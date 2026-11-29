@@ -687,7 +687,7 @@
   "ShearPanelPropNonlinear": "The nonlinear extension of the ShearPanelProp with the same property ID.",
   "ShellAxisym": "An axisymmetric thick shell line element with two end points and, optionally, a third point between them on the curve of the element.",
   "ShellConical2": "An axisymmetric conical shell element between two rings, with a ConicalShellProp property.",
-  "ShellNormal": "The surface normal vector at a grid point, for the ShellQuad4, ShellQuad4Drilling, ShellTria3 and ShellTria3Drilling shell elements.",
+  "ShellNormal": "The surface normal vector at a grid point, for the shell elements there or for the side of one of them where the surface folds.",
   "ShellPressureLoad": "A uniform pressure normal to a list of shell elements (ShellQuad4, ShearPanel4, ShellTria3).",
   "ShellProp": "Defines the membrane, bending and transverse-shear material associations and the reference thickness of a shell.",
   "ShellPropNodal": "The property of a shell with a thickness at each grid point, a formulation and the options of the explicit shell elements.",

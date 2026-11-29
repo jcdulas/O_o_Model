@@ -561,7 +561,7 @@ TEST_CASE("an AcousticSlotBoundary lists the slot points of a boundary in order 
 // ShellNormal
 // ---------------------------------------------------------------------------------------------------------------------
 
-TEST_CASE("a ShellNormal gives the normal of a grid point in a system and has one card per grid point",
+TEST_CASE("a ShellNormal gives the normal of a grid point in a system, for every shell there or for one side",
           "[model][cards][axisymmetric]")
 {
     Model model = readBulk(
@@ -576,8 +576,9 @@ TEST_CASE("a ShellNormal gives the normal of a grid point in a system and has on
     REQUIRE(
         (bare.nodeId == 5 && bare.frameId == 0 && bare.normal == base::Vec3{})); // the components are 0.0 when blank
     REQUIRE((cardAt<ShellNormalTable>(model, 3).normal == base::Vec3{0.5, 0.0, 2.0}));
+    REQUIRE((example.elementId == 0 && bare.elementId == 0)); // every shell at the grid point
     REQUIRE((ShellNormalTable::INFO.category == CardCategory::Other &&
-             ShellNormalTable::INFO.idSpace == base::IdSpace::PerCardType));
+             ShellNormalTable::INFO.idSpace == base::IdSpace::Group));
     requireRoundTrip(model);
 
     // The grid point and the system are references; the grids 5 and 6 are not defined.
@@ -590,8 +591,18 @@ TEST_CASE("a ShellNormal gives the normal of a grid point in a system and has on
     REQUIRE(basicVisitor.fields == std::vector<std::string>{"nodeId"});
     REQUIRE(unresolvedIn(model) == 2);
 
-    // One normal for a grid point, whatever other cards have the number; a renumbering of the nodes moves it.
-    REQUIRE_THROWS_AS(readBulk("ShellNormal;3\nShellNormal;3;2"), base::DeckError);
+    // A grid point where the surface folds has one card for each side, each with a shell element of that side: the
+    // element is a reference, and a blank one is not looked up.
+    Model fold = readBulk("Node;3\nShellNormal;3;;0.;0.;1.;11\nShellNormal;3;;0.;1.;0.;12");
+    const ShellNormalCard side = cardAt<ShellNormalTable>(fold, 1);
+    REQUIRE((side.nodeId == 3 && side.elementId == 12 && side.normal == base::Vec3{0.0, 1.0, 0.0}));
+    requireRoundTrip(fold);
+    RecordingVisitor sideVisitor;
+    fold.table<ShellNormalTable>().visitReferences(1, sideVisitor);
+    REQUIRE(sideVisitor.fields == std::vector<std::string>{"nodeId", "elementId"});
+    REQUIRE(sideVisitor.targets == std::vector<ReferenceTarget>{ReferenceTarget::Node, ReferenceTarget::Element});
+
+    // Whatever other cards have the number of the grid point; a renumbering of the nodes moves the card.
     REQUIRE_NOTHROW(readBulk("Node;3\nShellNormal;3"));
     Renumbering::apply(model, RenumberSpace::Node, Renumbering::offset(100));
     REQUIRE((cardAt<ShellNormalTable>(model, 0).nodeId == 103 && cardAt<ShellNormalTable>(model, 1).nodeId == 104));
@@ -601,6 +612,8 @@ TEST_CASE("a ShellNormal gives the normal of a grid point in a system and has on
     expectInvalid("ShellNormal;0;2;0.;1.;0.", "nodeId");
     expectInvalid("ShellNormal;3;-1;0.;1.;0.", "frameId");
     expectInvalid("ShellNormal;3;2;0.;x;0.", "directionY");
+    expectInvalid("ShellNormal;3;2;0.;1.;0.;-4", "elementId");
+    REQUIRE_THROWS_AS(readBulk("ShellNormal;3;2;0.;1.;0.;4;5"), base::DeckError); // a seventh field
 }
 
 // ---------------------------------------------------------------------------------------------------------------------

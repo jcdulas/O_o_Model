@@ -11095,7 +11095,8 @@
     {"name": "frameId", "slot": 2, "kind": "integer", "default": "0"},
     {"name": "directionX", "slot": 3, "kind": "real", "default": "0.0"},
     {"name": "directionY", "slot": 4, "kind": "real", "default": "0.0"},
-    {"name": "directionZ", "slot": 5, "kind": "real", "default": "0.0"}
+    {"name": "directionZ", "slot": 5, "kind": "real", "default": "0.0"},
+    {"name": "elementId", "slot": 6, "kind": "integer", "default": "0"}
    ]
   },
   "ShellPressureLoad": {

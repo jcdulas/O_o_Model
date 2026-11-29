@@ -461,6 +461,8 @@ void registerNodesColumns(StoredColumnCatalogue& catalogue)
                        { return exportColumn(model->template table<ShellNormalTable>().frameIdColumn()); });
         registerColumn(catalogue, type, "vector", [](const auto& model)
                        { return exportColumn(model->template table<ShellNormalTable>().normalColumn()); });
+        registerColumn(catalogue, type, "elementId", [](const auto& model)
+                       { return exportColumn(model->template table<ShellNormalTable>().elementIdColumn()); });
     }
     {
         using model::SurfaceEdgeTable;

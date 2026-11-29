@@ -2248,6 +2248,7 @@ const std::vector<Sample>& samples()
         {"ShellNormal basic system", "ShellNormal;81802;;1.;0.;0."},
         {"ShellNormal no components", "ShellNormal;81803"},
         {"ShellNormal tilted", "ShellNormal;81804;10;0.5;0.;2."},
+        {"ShellNormal for one side of a fold", "ShellNormal;81805;;0.;0.;1.;5012"},
         {"SurfaceEdge smooth", "SurfaceEdge;81901;301;302;Smooth"},
         {"SurfaceEdge sharp for one element", "SurfaceEdge;81902;201;202;Sharp;5012"},
         {"SurfaceEdge raw", "SurfaceEdge;81903;101;102;Raw"},

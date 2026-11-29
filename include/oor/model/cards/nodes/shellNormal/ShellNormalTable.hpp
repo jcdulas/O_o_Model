@@ -19,14 +19,15 @@ struct ShellNormalFormat
     static void write(const ShellNormalCard& card, FieldWriter& writer);
 };
 
-// All the ShellNormal cards of a model. The ID is the grid point, unique per card type (IdSpace::PerCardType: one
-// normal for a grid point, and the same number as a Node or another card is the same point). The normals are one column
-// of (n1, n2, n3) triples (an (N, 3) NumPy view). The GID names a grid point and the CID a coordinate system.
+// All the ShellNormal cards of a model. The ID is the grid point, shared by the cards that give the sides of a fold
+// their normals there (IdSpace::Group: several cards may have one ID). The normals are one column of (n1, n2, n3)
+// triples (an (N, 3) NumPy view). The GID names a grid point, the CID a coordinate system and the EID, when given, a
+// shell element.
 class ShellNormalTable final : public TypedTable<ShellNormalTable, ShellNormalCard>
 {
 public:
     static constexpr std::string_view NAME = "ShellNormal";
-    static inline const CardTypeInfo INFO{NAME, CardCategory::Other, base::IdSpace::PerCardType};
+    static inline const CardTypeInfo INFO{NAME, CardCategory::Other, base::IdSpace::Group};
     using Format = ShellNormalFormat;
 
     [[nodiscard]] static base::EntityId cardId(const ShellNormalCard& card) noexcept { return card.nodeId; }
@@ -42,11 +43,13 @@ public:
     [[nodiscard]] Column<base::EntityId>& nodeIdColumn() noexcept { return m_nodeId; }
     [[nodiscard]] Column<base::EntityId>& frameIdColumn() noexcept { return m_frameId; }
     [[nodiscard]] Column<std::array<double, 3>>& normalColumn() noexcept { return m_normal; }
+    [[nodiscard]] Column<base::EntityId>& elementIdColumn() noexcept { return m_elementId; }
 
 private:
     Column<base::EntityId> m_nodeId;
     Column<base::EntityId> m_frameId;
     Column<std::array<double, 3>> m_normal;
+    Column<base::EntityId> m_elementId;
 };
 
 } // namespace oor::model

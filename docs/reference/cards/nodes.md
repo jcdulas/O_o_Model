@@ -1959,11 +1959,11 @@ ScalarPoint;1001;Through;1008
 
 ## ShellNormal
 
-The surface normal vector at a grid point, for the [ShellQuad4](elements.md#shellquad4), [ShellQuad4Drilling](elements.md#shellquad4drilling), [ShellTria3](elements.md#shelltria3) and [ShellTria3Drilling](elements.md#shelltria3drilling) shell elements.
+The surface normal vector at a grid point, for the shell elements there or for the side of one of them where the surface folds.
 
 **Record format and fields**
 
-`ShellNormal;nodeId;frameId;directionX;directionY;directionZ`
+`ShellNormal;nodeId;frameId;directionX;directionY;directionZ;elementId`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
@@ -1972,6 +1972,7 @@ The surface normal vector at a grid point, for the [ShellQuad4](elements.md#shel
 | 3 | `directionX` | `real` | 0.0 | X component of the specified direction vector in its reference frame. |
 | 4 | `directionY` | `real` | 0.0 | Y component of the specified direction vector in its reference frame. |
 | 5 | `directionZ` | `real` | 0.0 | Z component of the specified direction vector in its reference frame. |
+| 6 | `elementId` | `integer` | 0 | Optional shell element at the grid point restricting the normal to its side, where the surface folds there. |
 
 Accepted words: `Constant`, `Element`, `Table`.
 

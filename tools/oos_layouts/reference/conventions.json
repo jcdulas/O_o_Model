@@ -6,6 +6,9 @@
     "position3": "Third coordinate in the position frame. It is z in rectangular and cylindrical coordinates and an angle in spherical coordinates.",
     "permanentConstraints": "Component digits fixed at this node in its displacement frame."
   },
+  "ShellNormal": {
+    "elementId": "Optional shell element at the grid point restricting the normal to its side, where the surface folds there."
+  },
   "SurfaceEdge": {
     "node1Id": "Grid point at one end of the declared edge.",
     "node2Id": "Grid point at the other end of the declared edge.",
