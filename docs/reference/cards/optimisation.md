@@ -751,11 +751,11 @@ Combines design variables, constants and other responses through a built-in func
 | 1 | `id` | `integer` | Required | Identifier in the namespace of this card type. |
 | 2 | `entryLabel` | `text` | — | User label associated with the entry. |
 | 3 | `equationId` | `integer` | — | Identifier selecting the equation record or set. Alternative to `function`. |
-| 4 | `function` | `text` | — | Selects the function used to combine or evaluate the supplied arguments. Alternative to `equationId`. |
+| 4 | `function` | `text` | — | Built-in function of every argument value, in the place of an equation: Sum, Average, SumOfSquares, RootSumSquare, Maximum, Minimum, or an envelope of the arguments for a constraint of an optimisation. KreisselmeierSteinhauser is a smooth maximum never below the largest argument; PNorm is the p-norm of the arguments. Alternative to `equationId`. Alternative to `equationId`. |
 | 5 | `regionId` | `integer` | 0 | Identifier of the region on which the definition acts. |
-| 6 | `methodName` | `text` | — | Text naming the method. |
-| 7 | `constant1` | `real` | 1.0 | Coefficient 1 in the DesignResp2 relation. |
-| 8 | `constant2` | `real` | 0.005 | Coefficient 2 in the DesignResp2 relation. |
+| 6 | `methodName` | `text` | — | Side of a KreisselmeierSteinhauser function: Maximum or blank for its smooth maximum, Minimum for its smooth minimum, never above the smallest argument. Otherwise the method of BetaFunction or MatchedResponses. |
+| 7 | `constant1` | `real` | 1.0 | Parameter of a KreisselmeierSteinhauser function (50 when blank) or exponent of a PNorm (6 when blank, at least 2): the larger, the closer to the largest argument. Otherwise coefficient 1 of BetaFunction or MatchedResponses (1.0 when blank). |
+| 8 | `constant2` | `real` | 0.005 | Value the arguments of a KreisselmeierSteinhauser function are measured in (1 when blank), such as the allowable of stresses, so that its parameter applies to numbers of order one. Otherwise coefficient 2 of BetaFunction or MatchedResponses (0.005 when blank). |
 | 9 | `constant3` | `real` | 10.0 | Coefficient 3 in the DesignResp2 relation. |
 
 **Keyed sections in `arguments`**
@@ -859,7 +859,7 @@ Begin each section with its key, then write its fixed fields and any counted lis
 | ---: | --- | --- | --- | --- |
 | 1 | `loadRelationId` | `integer` | — | Identifier selecting the load relation record or set. |
 
-Accepted words: `Average`, `BetaFunction`, `Constant`, `DesignConstants`, `DesignElemRelation1`, `DesignElemRelation2`, `DesignLoadRelation1`, `DesignMatRelation1`, `DesignMatRelation2`, `DesignNodes`, `DesignPropRelation1`, `DesignPropRelation2`, `DesignResp1`, `DesignResp2`, `DesignVar`, `Element`, `LeastSquares`, `MatchedResponses`, `Maximum`, `Minimum`, `RootSumSquare`, `SafetyFactorMax`, `Sum`, `SumOfSquares`, `Table`, `UserData`.
+Accepted words: `Average`, `BetaFunction`, `Constant`, `DesignConstants`, `DesignElemRelation1`, `DesignElemRelation2`, `DesignLoadRelation1`, `DesignMatRelation1`, `DesignMatRelation2`, `DesignNodes`, `DesignPropRelation1`, `DesignPropRelation2`, `DesignResp1`, `DesignResp2`, `DesignVar`, `Element`, `KreisselmeierSteinhauser`, `LeastSquares`, `MatchedResponses`, `Maximum`, `Minimum`, `PNorm`, `RootSumSquare`, `SafetyFactorMax`, `Sum`, `SumOfSquares`, `Table`, `UserData`.
 
 **Example record**
 

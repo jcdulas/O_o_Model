@@ -48,6 +48,9 @@ struct ResponseRow
     std::string card;          // DesignResp1, DesignResp2, DesignResp3
     std::int32_t equation = 0; // the DesignEquation of a DesignResp2; 0: null
     std::string function;      // the FUNC of a DesignResp2
+    std::string method;        // its METHOD; empty: null
+    double constant1 = 0.0;    // its C1 and C2, with a function
+    double constant2 = 0.0;
     std::string group;         // the GROUP of a DesignResp3
     std::string userType;      // the TYPE of a DesignResp3
 };
@@ -132,6 +135,9 @@ public:
                                                  row.card = "DesignResp2";
                                                  row.equation = card.equationId;
                                                  row.function = card.function;
+                                                 row.method = card.methodName;
+                                                 row.constant1 = card.constant1;
+                                                 row.constant2 = card.constant2;
                                                  rows.push_back(std::move(row));
                                              });
         forEachCard<model::DesignResp3Table>(model,
@@ -161,7 +167,9 @@ public:
         std::vector<std::uint8_t> propertyValid(count), regionValid(count), aValid(count), bValid(count),
             objective(count), senseValid(count), equationValid(count), functionValid(count), groupValid(count),
             userTypeValid(count);
-        std::vector<std::string> responseCard(count), function(count), group(count), userType(count);
+        std::vector<std::string> responseCard(count), function(count), group(count), userType(count), method(count);
+        std::vector<std::uint8_t> methodValid(count), constantValid(count);
+        std::vector<double> constant1(count), constant2(count);
         std::vector<std::int32_t> equation(count);
         std::vector<std::int64_t> offsets{0};
         std::vector<std::int32_t> targets;
@@ -190,6 +198,11 @@ public:
             equationValid[index] = row.equation != 0 ? 1 : 0;
             function[index] = row.function;
             functionValid[index] = row.function.empty() ? 0 : 1;
+            method[index] = row.method;
+            methodValid[index] = row.method.empty() ? 0 : 1;
+            constant1[index] = row.constant1;
+            constant2[index] = row.constant2;
+            constantValid[index] = functionValid[index];
             group[index] = row.group;
             groupValid[index] = row.group.empty() ? 0 : 1;
             userType[index] = row.userType;
@@ -211,6 +224,10 @@ public:
         builder.dictionary("function", function, std::move(functionValid));
         builder.text("group", group, std::move(groupValid));
         builder.text("userType", userType, std::move(userTypeValid));
+        builder.dictionary("method", method, std::move(methodValid));
+        std::vector<std::uint8_t> constant2Valid = constantValid;
+        builder.real("constant1", std::move(constant1), std::move(constantValid));
+        builder.real("constant2", std::move(constant2), std::move(constant2Valid));
         return builder.finish();
     }
 
@@ -238,7 +255,10 @@ private:
             "unless DESOBJ(MAX)). `responseCard` is the card type (DesignResp1, DesignResp2 or DesignResp3); a "
             "DesignResp2 "
             "gives its DesignEquation (`equationId`) or its "
-            "`function` (Sum, Average, ...), a DesignResp3 its `group` and `userType`. The ATTi of a DesignResp1 and "
+            "`function` (Sum, Average, KreisselmeierSteinhauser, ...) with its `method` and its constants 1 and 2 as "
+            "the function reads them (`constant1`, `constant2`: the parameter and the scale of "
+            "KreisselmeierSteinhauser, the exponent of PNorm), a DesignResp3 its `group` and `userType`. The ATTi of a "
+            "DesignResp1 and "
             "the "
             "arguments "
             "of a DesignResp2 and a DesignResp3 are in `designResponseArgumentsTable`.";
@@ -247,7 +267,7 @@ private:
         columns.int32("id").text("label").dictionary("responseType").dictionary("propertyType").int32("region");
         columns.text("attributeA").text("attributeB").intList("targets").flag("isObjective");
         columns.dictionary("objectiveSense").dictionary("responseCard").int32("equationId").dictionary("function");
-        columns.text("group").text("userType");
+        columns.text("group").text("userType").dictionary("method").real("constant1").real("constant2");
         info.columnSets.push_back(columns.build());
         return info;
     }

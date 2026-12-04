@@ -1,5 +1,6 @@
 #include "oor/model/cards/optimisation/designResp2/DesignResp2Table.hpp"
 
+#include "oor/base/text/NumberFormatter.hpp"
 #include "oor/base/text/NumberParser.hpp"
 #include "oor/base/text/TextUtilities.hpp"
 #include "oor/model/cards/explicit/ExplicitSupport.hpp"
@@ -41,8 +42,8 @@ std::optional<DesignResp2Card> DesignResp2Format::read(FieldReader& reader)
         card.function = std::string(third);
     card.regionId = reader.integer(4, "regionId", 0);
     card.methodName = std::string(reader.text(5));
-    card.constant1 = reader.real(6, "constant1", DesignResp2Card::DEFAULT_CONSTANT1);
-    card.constant2 = reader.real(7, "constant2", DesignResp2Card::DEFAULT_CONSTANT2);
+    card.constant1 = reader.real(6, "constant1", DesignResp2Card::defaultConstant1Of(card.function));
+    card.constant2 = reader.real(7, "constant2", DesignResp2Card::defaultConstant2Of(card.function));
     card.constant3 = reader.real(8, "constant3", DesignResp2Card::DEFAULT_CONSTANT3);
     card.groups = readDesignGroups(reader, FIRST_GROUP_FIELD, DESIGN_RESP2_GROUPS);
     if (!reader.failed())
@@ -87,7 +88,41 @@ std::optional<CardProblem> DesignResp2Format::check(const DesignResp2Card& card)
         return problem;
     if (const auto problem = checkReal(card.constant3, "constant3", RealRule::Finite))
         return problem;
+    if (const auto problem = checkEnvelopeFunction(card))
+        return problem;
     return checkResponseArguments(card.groups, DESIGN_RESP2_GROUPS);
+}
+
+// The settings of an envelope function: the parameter and the scale of KreisselmeierSteinhauser above zero and its
+// method Minimum, Maximum or blank; the exponent of PNorm at least 2 and no method.
+std::optional<CardProblem> DesignResp2Format::checkEnvelopeFunction(const DesignResp2Card& card)
+{
+    const bool isKs = card.function == DesignResp2Card::KS_FUNCTION;
+    const bool isPNorm = card.function == DesignResp2Card::P_NORM_FUNCTION;
+    if (!isKs && !isPNorm)
+        return std::nullopt;
+    const bool isSide = card.methodName == "Minimum" || card.methodName == "Maximum";
+    if (!card.methodName.empty() && (isPNorm || !isSide))
+        return CardProblem{"card.bad-value",
+                           std::string(CardProblem::FIELD) +
+                               (isPNorm ? " must be blank with the function PNorm, not "
+                                        : " must be Minimum, Maximum or blank with the function "
+                                          "KreisselmeierSteinhauser, not ") +
+                               card.methodName,
+                           "methodName"};
+    if (isKs)
+    {
+        if (const auto problem = checkReal(card.constant1, "constant1", RealRule::Positive))
+            return problem;
+        return checkReal(card.constant2, "constant2", RealRule::Positive);
+    }
+    if (card.constant1 < DesignResp2Card::SMALLEST_P_NORM_EXPONENT)
+        return CardProblem{"card.bad-value",
+                           std::string(CardProblem::FIELD) + " must be at least 2 with the function PNorm (its "
+                                                             "exponent), not " +
+                               base::NumberFormatter::formatRealFree(card.constant1),
+                           "constant1"};
+    return std::nullopt;
 }
 
 void DesignResp2Format::write(const DesignResp2Card& card, FieldWriter& writer)
@@ -101,8 +136,8 @@ void DesignResp2Format::write(const DesignResp2Card& card, FieldWriter& writer)
     if (card.regionId != 0)
         writer.integer(4, card.regionId);
     writer.text(5, card.methodName);
-    writer.realUnlessDefault(6, card.constant1, DesignResp2Card::DEFAULT_CONSTANT1);
-    writer.realUnlessDefault(7, card.constant2, DesignResp2Card::DEFAULT_CONSTANT2);
+    writer.realUnlessDefault(6, card.constant1, DesignResp2Card::defaultConstant1Of(card.function));
+    writer.realUnlessDefault(7, card.constant2, DesignResp2Card::defaultConstant2Of(card.function));
     writer.realUnlessDefault(8, card.constant3, DesignResp2Card::DEFAULT_CONSTANT3);
     writeDesignGroups(writer, FIRST_GROUP_FIELD, card.groups, DESIGN_RESP2_GROUPS);
 }

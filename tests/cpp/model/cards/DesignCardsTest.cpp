@@ -803,6 +803,39 @@ TEST_CASE("a DesignResp2 gives a response by an equation or a function over grou
     expectInvalid("DesignResp2;1;X;;;;;;;;DesignVar;1;1", "equationId");
 }
 
+TEST_CASE("a DesignResp2 takes an envelope function with its parameter, its scale and its side",
+          "[model][cards][design]")
+{
+    Model model = readBulk("ShellProp;10;1;0.01\n"
+                           "IsoMat;1;2.1E+11;;0.3\n"
+                           "DesignResp1;24;S;Stress;ShellProp;;9;;10\n"
+                           "DesignResp2;1;KSMAX;;KreisselmeierSteinhauser;;;;;;DesignResp1;1;24\n"
+                           "DesignResp2;2;KSMIN;;KreisselmeierSteinhauser;;Minimum;20.;3.5E+8;;DesignResp1;1;24\n"
+                           "DesignResp2;3;NORM;;PNorm;;;;;;DesignResp1;1;24\n"
+                           "DesignResp2;4;NORM8;;PNorm;;;8.;;;DesignResp1;1;24\n");
+    // Blank constants are the settings of the function: the parameter 50 and the scale 1, or the exponent 6.
+    const DesignResp2Card largest = cardAt<DesignResp2Table>(model, 0);
+    REQUIRE((largest.function == "KreisselmeierSteinhauser" && largest.methodName.empty() &&
+             largest.constant1 == 50.0 && largest.constant2 == 1.0));
+    const DesignResp2Card smallest = cardAt<DesignResp2Table>(model, 1);
+    REQUIRE((smallest.methodName == "Minimum" && smallest.constant1 == 20.0 && smallest.constant2 == 3.5e8));
+    REQUIRE(cardAt<DesignResp2Table>(model, 2).constant1 == 6.0);
+    REQUIRE(cardAt<DesignResp2Table>(model, 3).constant1 == 8.0);
+    REQUIRE(unresolvedIn(model) == 0);
+    requireRoundTrip(model);
+    // A setting equal to what a blank means is written blank.
+    const std::string text = writeModelText(model);
+    REQUIRE(text.find("DesignResp2;1;KSMAX;;KreisselmeierSteinhauser;;;;;;DesignResp1;1;24") != std::string::npos);
+    REQUIRE(text.find("DesignResp2;3;NORM;;PNorm;;;;;;DesignResp1;1;24") != std::string::npos);
+
+    // A parameter or a scale that is not above zero, an exponent below 2, a side that is none or that PNorm has not.
+    expectInvalid("DesignResp2;1;X;;KreisselmeierSteinhauser;;;0.;;;DesignResp1;1;1", "constant1");
+    expectInvalid("DesignResp2;1;X;;KreisselmeierSteinhauser;;;50.;-1.;;DesignResp1;1;1", "constant2");
+    expectInvalid("DesignResp2;1;X;;KreisselmeierSteinhauser;;LeastSquares;;;;DesignResp1;1;1", "methodName");
+    expectInvalid("DesignResp2;1;X;;PNorm;;;1.5;;;DesignResp1;1;1", "constant1");
+    expectInvalid("DesignResp2;1;X;;PNorm;;Minimum;;;;DesignResp1;1;1", "methodName");
+}
+
 TEST_CASE("a DesignResp3 names a group and a type of external response and keeps its user data",
           "[model][cards][design]")
 {

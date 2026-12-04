@@ -562,7 +562,7 @@ Begin each section with its key, then write its fixed fields and any counted lis
 | 1 | `superelementId` | `integer` | — | Identifier of the superelement associated with the entry. |
 | 2 | `matRelation2Id` | `integer` | — | Identifier selecting the material relation 2 record or set. |
 
-Accepted words: `All`, `Average`, `BetaFunction`, `Constant`, `DesignConstants`, `DesignElemRelation1`, `DesignElemRelation2`, `DesignMatRelation1`, `DesignMatRelation2`, `DesignNodes`, `DesignPropRelation1`, `DesignPropRelation2`, `DesignResp1`, `DesignVar`, `Element`, `MatchedResponses`, `Maximum`, `Minimum`, `RootSumSquare`, `SafetyFactorMax`, `Sum`, `SumOfSquares`, `Table`, `Through`.
+Accepted words: `All`, `Average`, `BetaFunction`, `Constant`, `DesignConstants`, `DesignElemRelation1`, `DesignElemRelation2`, `DesignMatRelation1`, `DesignMatRelation2`, `DesignNodes`, `DesignPropRelation1`, `DesignPropRelation2`, `DesignResp1`, `DesignVar`, `Element`, `KreisselmeierSteinhauser`, `MatchedResponses`, `Maximum`, `Minimum`, `PNorm`, `RootSumSquare`, `SafetyFactorMax`, `Sum`, `SumOfSquares`, `Table`, `Through`.
 
 **Example record**
 

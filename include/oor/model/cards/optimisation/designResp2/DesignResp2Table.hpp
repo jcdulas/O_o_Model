@@ -13,10 +13,11 @@
 namespace oor::model
 {
 
-// The functions the third field may name instead of a DesignEquation.
-inline constexpr std::array<std::string_view, 9> DESIGN_RESP2_FUNCTIONS{
-    "Sum",     "SafetyFactorMax", "Average",      "SumOfSquares",    "RootSumSquare",
-    "Maximum", "Minimum",         "BetaFunction", "MatchedResponses"};
+// The functions the third field may name instead of a DesignEquation: those of the format reference, then the two
+// envelope functions (DesignResp2Card).
+inline constexpr std::array<std::string_view, 11> DESIGN_RESP2_FUNCTIONS{
+    "Sum",          "SafetyFactorMax",  "Average",                  "SumOfSquares", "RootSumSquare", "Maximum", "Minimum",
+    "BetaFunction", "MatchedResponses", "KreisselmeierSteinhauser", "PNorm"};
 // The words METHOD may hold.
 inline constexpr std::array<std::string_view, 4> DESIGN_RESP2_METHODS{"Minimum", "Maximum", "LeastSquares",
                                                                       "BetaFunction"};
@@ -25,6 +26,9 @@ struct DesignResp2Format
 {
     // The first thing wrong with the values of a card, if anything (used by read and by editing).
     [[nodiscard]] static std::optional<CardProblem> check(const DesignResp2Card& card);
+    // The first thing wrong with the settings of an envelope function (KreisselmeierSteinhauser, PNorm), if anything;
+    // nothing for another function or an equation.
+    [[nodiscard]] static std::optional<CardProblem> checkEnvelopeFunction(const DesignResp2Card& card);
     [[nodiscard]] static std::optional<DesignResp2Card> read(FieldReader& reader);
     static void write(const DesignResp2Card& card, FieldWriter& writer);
 };
