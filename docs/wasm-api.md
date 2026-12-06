@@ -19,7 +19,7 @@ it refuses to compile the module).
 import { loadOoModel } from "./model/index.js";
 
 const oor = await loadOoModel();
-console.log(oor.version()); // "0.2.5"
+console.log(oor.version()); // "0.3.0"
 ```
 
 **Python**
