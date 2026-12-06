@@ -27,8 +27,10 @@ struct SplineEntry
     std::optional<double> dz;
     std::string_view method;            // empty: the card has no method
     std::string_view usage;             // FORCE, DISP or BOTH
-    std::vector<base::EntityId> points; // AeroSplineEquation3: the points G of its independent degrees of freedom
-    bool hasPointList = false;          // AeroSplineEquation3 gives its structural points itself, with no set
+    // AeroSplineEquation3: the points G of its independent degrees of freedom; AeroRigidSpline: the grid points of
+    // the degrees of freedom that hold it.
+    std::vector<base::EntityId> points;
+    bool hasPointList = false; // such a card gives its structural points itself, with no set
 };
 
 // The splines of the model, by EID (cards that share an EID stay in the order of the deck).

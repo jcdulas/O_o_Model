@@ -113,6 +113,39 @@ void registerAeroColumns(StoredColumnCatalogue& catalogue)
         const std::uint16_t type = model::typeIndexOf<AeroDownwashTable>();
         registerColumn(catalogue, type, "controlVectorId", [](const auto& model)
                        { return exportColumn(model->template table<AeroDownwashTable>().controlVectorIdColumn()); });
+        // The fields of the card: the Mach number and the symmetries the vector is given for, and where it is.
+        registerColumn(catalogue, type, "machNumber",
+                       [](const auto& model)
+                       {
+                           return exportCardValues(model->template table<AeroDownwashTable>(),
+                                                   [](const model::AeroDownwashCard& card) { return card.machNumber; });
+                       });
+        registerColumn(catalogue, type, "symmetricXz",
+                       [](const auto& model)
+                       {
+                           return exportCardValues(
+                               model->template table<AeroDownwashTable>(), [](const model::AeroDownwashCard& card)
+                               {
+                                   return std::string(
+                                       model::FORCE_SYMMETRY_WORDS[static_cast<std::size_t>(card.symmetricXz)]);
+                               });
+                       });
+        registerColumn(catalogue, type, "symmetricXy",
+                       [](const auto& model)
+                       {
+                           return exportCardValues(
+                               model->template table<AeroDownwashTable>(), [](const model::AeroDownwashCard& card)
+                               {
+                                   return std::string(
+                                       model::FORCE_SYMMETRY_WORDS[static_cast<std::size_t>(card.symmetricXy)]);
+                               });
+                       });
+        registerColumn(catalogue, type, "matrixName",
+                       [](const auto& model)
+                       {
+                           return exportCardValues(model->template table<AeroDownwashTable>(),
+                                                   [](const model::AeroDownwashCard& card) { return card.matrixName; });
+                       });
     }
     {
         using model::AeroFactorListTable;
@@ -127,6 +160,65 @@ void registerAeroColumns(StoredColumnCatalogue& catalogue)
         const std::uint16_t type = model::typeIndexOf<AeroForceVectorTable>();
         registerColumn(catalogue, type, "controlVectorId", [](const auto& model)
                        { return exportColumn(model->template table<AeroForceVectorTable>().controlVectorIdColumn()); });
+        // The fields of the card: the Mach number and the symmetries the vector is given for, and where it is.
+        registerColumn(catalogue, type, "machNumber",
+                       [](const auto& model)
+                       {
+                           return exportCardValues(model->template table<AeroForceVectorTable>(),
+                                                   [](const model::AeroForceVectorCard& card) { return card.machNumber; });
+                       });
+        registerColumn(catalogue, type, "symmetricXz",
+                       [](const auto& model)
+                       {
+                           return exportCardValues(
+                               model->template table<AeroForceVectorTable>(), [](const model::AeroForceVectorCard& card)
+                               {
+                                   return std::string(
+                                       model::FORCE_SYMMETRY_WORDS[static_cast<std::size_t>(card.symmetricXz)]);
+                               });
+                       });
+        registerColumn(catalogue, type, "symmetricXy",
+                       [](const auto& model)
+                       {
+                           return exportCardValues(
+                               model->template table<AeroForceVectorTable>(), [](const model::AeroForceVectorCard& card)
+                               {
+                                   return std::string(
+                                       model::FORCE_SYMMETRY_WORDS[static_cast<std::size_t>(card.symmetricXy)]);
+                               });
+                       });
+        registerColumn(catalogue, type, "mesh",
+                       [](const auto& model)
+                       {
+                           return exportCardValues(
+                               model->template table<AeroForceVectorTable>(), [](const model::AeroForceVectorCard& card)
+                               {
+                                   return std::string(
+                                       model::AERO_FORCE_VECTOR_MESH_WORDS[static_cast<std::size_t>(card.mesh)]);
+                               });
+                       });
+        registerColumn(catalogue, type, "loadSetId",
+                       [](const auto& model)
+                       {
+                           return exportCardValues(model->template table<AeroForceVectorTable>(),
+                                                   [](const model::AeroForceVectorCard& card)
+                                                   { return card.loadSetId; });
+                       });
+        // The name of the matrix of forces of the aerodynamic mesh; empty for a load set of the structure.
+        registerColumn(catalogue, type, "matrixName",
+                       [](const auto& model)
+                       {
+                           return exportCardValues(model->template table<AeroForceVectorTable>(),
+                                                   [](const model::AeroForceVectorCard& card)
+                                                   { return card.matrixName.value_or(std::string()); });
+                       });
+        registerColumn(catalogue, type, "perUnitPressure",
+                       [](const auto& model)
+                       {
+                           return exportCardValues(model->template table<AeroForceVectorTable>(),
+                                                   [](const model::AeroForceVectorCard& card)
+                                                   { return static_cast<std::uint8_t>(card.perUnitPressure ? 1 : 0); });
+                       });
     }
     {
         using model::AeroNodeTable;
@@ -209,6 +301,39 @@ void registerAeroColumns(StoredColumnCatalogue& catalogue)
         registerColumn(
             catalogue, type, "controlVectorId", [](const auto& model)
             { return exportColumn(model->template table<AeroPressureVectorTable>().controlVectorIdColumn()); });
+        // The fields of the card: the Mach number and the symmetries the vector is given for, and where it is.
+        registerColumn(catalogue, type, "machNumber",
+                       [](const auto& model)
+                       {
+                           return exportCardValues(model->template table<AeroPressureVectorTable>(),
+                                                   [](const model::AeroPressureVectorCard& card) { return card.machNumber; });
+                       });
+        registerColumn(catalogue, type, "symmetricXz",
+                       [](const auto& model)
+                       {
+                           return exportCardValues(
+                               model->template table<AeroPressureVectorTable>(), [](const model::AeroPressureVectorCard& card)
+                               {
+                                   return std::string(
+                                       model::FORCE_SYMMETRY_WORDS[static_cast<std::size_t>(card.symmetricXz)]);
+                               });
+                       });
+        registerColumn(catalogue, type, "symmetricXy",
+                       [](const auto& model)
+                       {
+                           return exportCardValues(
+                               model->template table<AeroPressureVectorTable>(), [](const model::AeroPressureVectorCard& card)
+                               {
+                                   return std::string(
+                                       model::FORCE_SYMMETRY_WORDS[static_cast<std::size_t>(card.symmetricXy)]);
+                               });
+                       });
+        registerColumn(catalogue, type, "matrixName",
+                       [](const auto& model)
+                       {
+                           return exportCardValues(model->template table<AeroPressureVectorTable>(),
+                                                   [](const model::AeroPressureVectorCard& card) { return card.matrixName; });
+                       });
     }
     {
         using model::AeroQuad4Table;
@@ -404,12 +529,40 @@ void registerAeroColumns(StoredColumnCatalogue& catalogue)
         const std::uint16_t type = model::typeIndexOf<AeroControlScheduleTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
                        { return exportColumn(model->template table<AeroControlScheduleTable>().idColumn()); });
+        // The fields of the card: the AeroControlSurface it schedules and its three AeroFactorList (0: blank).
+        const auto registerField = [&](const char* name, base::EntityId model::AeroControlScheduleCard::* field)
+        {
+            registerColumn(catalogue, type, name,
+                           [field](const auto& model)
+                           {
+                               return exportCardValues(model->template table<AeroControlScheduleTable>(),
+                                                       [field](const model::AeroControlScheduleCard& card)
+                                                       { return card.*field; });
+                           });
+        };
+        registerField("controlSurfaceId", &model::AeroControlScheduleCard::controlSurfaceId);
+        registerField("angleOfAttackListId", &model::AeroControlScheduleCard::angleOfAttackListId);
+        registerField("machListId", &model::AeroControlScheduleCard::machListId);
+        registerField("scheduleListId", &model::AeroControlScheduleCard::scheduleListId);
     }
     {
         using model::AeroDivergenceTable;
         const std::uint16_t type = model::typeIndexOf<AeroDivergenceTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
                        { return exportColumn(model->template table<AeroDivergenceTable>().idColumn()); });
+        registerColumn(catalogue, type, "rootCount",
+                       [](const auto& model)
+                       {
+                           return exportCardValues(model->template table<AeroDivergenceTable>(),
+                                                   [](const model::AeroDivergenceCard& card)
+                                                   { return card.rootCount; });
+                       });
+        registerColumn(catalogue, type, "machNumbers",
+                       [](const auto& model)
+                       {
+                           return exportCardLists(model->template table<AeroDivergenceTable>(),
+                                                  [](const model::AeroDivergenceCard& card) { return card.machs; });
+                       });
     }
     {
         using model::AeroFlutterFactorsTable;
@@ -616,6 +769,51 @@ void registerAeroColumns(StoredColumnCatalogue& catalogue)
         const std::uint16_t type = model::typeIndexOf<AeroSplineEquation3Table>();
         registerColumn(catalogue, type, "id", [](const auto& model)
                        { return exportColumn(model->template table<AeroSplineEquation3Table>().idColumn()); });
+        // The component of the box the equation gives, and its terms: the grid point, its component and the
+        // coefficient of each.
+        registerColumn(catalogue, type, "component",
+                       [](const auto& model)
+                       {
+                           return exportCardValues(model->template table<AeroSplineEquation3Table>(),
+                                                   [](const model::AeroSplineEquation3Card& card)
+                                                   { return card.component; });
+                       });
+        registerColumn(catalogue, type, "nodes",
+                       [](const auto& model)
+                       {
+                           return exportCardLists(model->template table<AeroSplineEquation3Table>(),
+                                                  [](const model::AeroSplineEquation3Card& card)
+                                                  {
+                                                      std::vector<base::EntityId> nodes;
+                                                      for (const auto& point : card.points)
+                                                          nodes.push_back(point.node);
+                                                      return nodes;
+                                                  });
+                       });
+        registerColumn(catalogue, type, "components",
+                       [](const auto& model)
+                       {
+                           return exportCardLists(model->template table<AeroSplineEquation3Table>(),
+                                                  [](const model::AeroSplineEquation3Card& card)
+                                                  {
+                                                      std::vector<std::int32_t> components;
+                                                      for (const auto& point : card.points)
+                                                          components.push_back(point.component);
+                                                      return components;
+                                                  });
+                       });
+        registerColumn(catalogue, type, "coefficients",
+                       [](const auto& model)
+                       {
+                           return exportCardLists(model->template table<AeroSplineEquation3Table>(),
+                                                  [](const model::AeroSplineEquation3Card& card)
+                                                  {
+                                                      std::vector<double> coefficients;
+                                                      for (const auto& point : card.points)
+                                                          coefficients.push_back(point.coefficient);
+                                                      return coefficients;
+                                                  });
+                       });
     }
     {
         using model::AeroSurfaceSpline4Table;
@@ -702,6 +900,31 @@ void registerAeroColumns(StoredColumnCatalogue& catalogue)
         const std::uint16_t type = model::typeIndexOf<AeroRigidSplineTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
                        { return exportColumn(model->template table<AeroRigidSplineTable>().idColumn()); });
+        // The degrees of freedom that hold the rigid body: the grid point and the components of each pair.
+        registerColumn(catalogue, type, "nodes",
+                       [](const auto& model)
+                       {
+                           return exportCardLists(model->template table<AeroRigidSplineTable>(),
+                                                  [](const model::AeroRigidSplineCard& card)
+                                                  {
+                                                      std::vector<base::EntityId> nodes;
+                                                      for (const model::DofPair& dof : card.dofs)
+                                                          nodes.push_back(dof.node);
+                                                      return nodes;
+                                                  });
+                       });
+        registerColumn(catalogue, type, "components",
+                       [](const auto& model)
+                       {
+                           return exportCardLists(model->template table<AeroRigidSplineTable>(),
+                                                  [](const model::AeroRigidSplineCard& card)
+                                                  {
+                                                      std::vector<std::int32_t> components;
+                                                      for (const model::DofPair& dof : card.dofs)
+                                                          components.push_back(dof.components);
+                                                      return components;
+                                                  });
+                       });
     }
     {
         using model::AeroSplineRelaxationTable;
@@ -726,6 +949,32 @@ void registerAeroColumns(StoredColumnCatalogue& catalogue)
         const std::uint16_t type = model::typeIndexOf<AeroControlVectorTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
                        { return exportColumn(model->template table<AeroControlVectorTable>().idColumn()); });
+        // The pairs of the card: the label of each variable and its magnitude.
+        registerColumn(catalogue, type, "labels",
+                       [](const auto& model)
+                       {
+                           auto& table = model->template table<AeroControlVectorTable>();
+                           std::vector<std::vector<std::string>> labels;
+                           for (std::uint32_t row = 0; row < table.rows().rowCount(); ++row)
+                           {
+                               std::vector<std::string>& own = labels.emplace_back();
+                               for (const model::LabeledValue& variable : table.card(row).variables)
+                                   own.push_back(variable.label);
+                           }
+                           return exportTextListColumn(labels);
+                       });
+        registerColumn(catalogue, type, "values",
+                       [](const auto& model)
+                       {
+                           return exportCardLists(model->template table<AeroControlVectorTable>(),
+                                                  [](const model::AeroControlVectorCard& card)
+                                                  {
+                                                      std::vector<double> values;
+                                                      for (const model::LabeledValue& variable : card.variables)
+                                                          values.push_back(variable.value);
+                                                      return values;
+                                                  });
+                       });
     }
 }
 

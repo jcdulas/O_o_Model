@@ -65,7 +65,7 @@ TEST_CASE("the registry has every query once, in the order of its families, with
                 CHECK(parameter.name != common.name);
         }
     }
-    CHECK(names.size() == 169);
+    CHECK(names.size() == 170);
     CHECK(registry.find("panels") == nullptr); // removed, with panel_stiffeners and fastener_patches
     CHECK(registry.find("freeEdges") != nullptr);
     CHECK(registry.find("no_such_query") == nullptr);

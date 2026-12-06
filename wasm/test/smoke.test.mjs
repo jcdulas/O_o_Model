@@ -229,3 +229,79 @@ test("cards are read by ID, edited in place, added and removed", () => {
   assert.equal(deck.elements[12], undefined);
   deck.delete();
 });
+
+// The static aeroelastic cards a solver reads beside the trim: the selections of a subcase are columns of the
+// subcases table, and the fields of the cards columns of their card tables.
+test("the aeroelastic selections of a subcase and the fields of their cards are columns of the tables", () => {
+  oor.writeFile("/work/aero-tables.oos", ["[executive]", "SolutionSequence;144", "[case]", "SubcaseStart;1",
+    "DivergenceSelection;7", "ControlScheduleSelection;40", "[model]", "AeroDivergence;7;2;0.;0.3",
+    "AeroControlSchedule;40;80;31;;32", "AeroFactorList;31;0.;0.1", "AeroFactorList;32;0.;0.2",
+    "AeroControlVector;95;Camber;2.", "AeroDownwash;0.3;Asymmetric;Asymmetric;95;WCAMB",
+    "AeroForceVector;0.3;Asymmetric;Asymmetric;95;Structure;9;;PerDynamicPressure",
+    "AeroPressureVector;0.3;Symmetric;Antisymmetric;95;PCAMB", ""].join("\n"));
+  const deck = oor.readModel("/work/aero-tables.oos");
+  const tables = [];
+  const valuesOf = (table, name) => Array.from(table.column(name).values);
+  const cardTable = (card) => { tables.push(oor.cardTable(deck, card, null)); return tables.at(-1); };
+  try {
+    tables.push(oor.runQuery("subcasesTable", { deck }));
+    assert.deepEqual(valuesOf(tables[0], "divergenceSelection"), [7]);
+    assert.deepEqual(valuesOf(tables[0], "controlScheduleSelection"), [40]);
+    const divergence = cardTable("AeroDivergence");
+    assert.deepEqual(valuesOf(divergence, "rootCount"), [2]);
+    assert.deepEqual(valuesOf(divergence, "machNumbers"), [0, 0.3]);
+    const schedule = cardTable("AeroControlSchedule");
+    // A blank list is 0: this schedule has no list of Mach numbers.
+    assert.deepEqual(["controlSurfaceId", "angleOfAttackListId", "machListId", "scheduleListId"]
+      .map((name) => valuesOf(schedule, name)[0]), [80, 31, 0, 32]);
+    const vector = cardTable("AeroControlVector");
+    assert.deepEqual([valuesOf(vector, "labels"), valuesOf(vector, "values")], [["Camber"], [2]]);
+    const downwash = cardTable("AeroDownwash");
+    assert.deepEqual(["controlVectorId", "machNumber", "symmetricXz", "symmetricXy", "matrixName"]
+      .map((name) => valuesOf(downwash, name)[0]), [95, 0.3, "Asymmetric", "Asymmetric", "WCAMB"]);
+    const force = cardTable("AeroForceVector");
+    assert.deepEqual(["mesh", "loadSetId", "matrixName", "perUnitPressure"].map((name) => valuesOf(force, name)[0]),
+      ["Structure", 9, "", 1]);
+    const pressure = cardTable("AeroPressureVector");
+    assert.deepEqual(["symmetricXz", "symmetricXy", "matrixName"].map((name) => valuesOf(pressure, name)[0]),
+      ["Symmetric", "Antisymmetric", "PCAMB"]);
+  } finally {
+    for (const table of tables) table.delete();
+    deck.delete();
+  }
+});
+
+// The monitor points with what each one sums, resolved for a solver: the boxes of the lists of a component, the
+// panels of a component given by its panels, the grid points of a structural one, a union, and the sets of a node
+// force monitor.
+test("the monitor points table gives each point with the boxes, panels, grid points and elements it sums", () => {
+  oor.writeFile("/work/monitor-points.oos", ["[executive]", "SolutionSequence;144", "[case]", "SubcaseStart;1",
+    "[model]", "AeroBoxList;26;103;107", "AeroBoxList;27;100;Through;102", "IdListSet1;51;1;2;3",
+    "IdListSet1;61;1;2", "IdListSet1;62;11;12", "AeroComponent;PANEL;AeroPanels;100",
+    "AeroComponent;AFT;AeroBoxList;26", "AeroComponent;FORE;AeroBoxList;27", "AeroComponentUnion;BOTH;AFT;FORE",
+    "AeroComponent;WING;IdListSet1;51", "MonitorIntegratedLoad1;MPANEL;the panel;123456;PANEL;0;0.;0.;0.",
+    "MonitorIntegratedLoad1;MBOTH;both lists;35;BOTH;0;1.;2.;3.",
+    "MonitorIntegratedLoad1;MWING;the structure;123456;WING;0;0.;0.;0.",
+    "MonitorIntegratedLoad1;LOST;no such component;123456;NOWHERE;0;0.;0.;0.",
+    "MonitorNodeForceSum3;ROOT;the root;123456;61;62;0;0.;0.;0.;S", ""].join("\n"));
+  const deck = oor.readModel("/work/monitor-points.oos");
+  const table = oor.runQuery("aeroMonitorPointsTable", { deck });
+  try {
+    const values = (name) => Array.from(table.column(name).values);
+    const list = (name, row) => {
+      const column = table.column(name);
+      return Array.from(column.values.slice(Number(column.offsets[row]), Number(column.offsets[row + 1])));
+    };
+    assert.deepEqual(values("name"), ["MPANEL", "MBOTH", "MWING", "LOST", "ROOT"]);
+    assert.deepEqual(values("kind"), ["integratedLoad1", "integratedLoad1", "integratedLoad1", "integratedLoad1",
+      "nodeForceSum3"]);
+    assert.deepEqual(values("isAerodynamic").map(Boolean), [true, true, false, false, false]);
+    assert.deepEqual(values("isResolved").map(Boolean), [true, true, true, false, true]);
+    assert.deepEqual(list("panelIds", 0), [100]);
+    assert.deepEqual(list("ids", 1), [100, 101, 102, 103, 107]); // the union, distinct and in increasing order
+    assert.deepEqual(list("ids", 2), [1, 2, 3]);
+    assert.deepEqual([list("ids", 4), list("elementIds", 4)], [[1, 2], [11, 12]]);
+    assert.deepEqual([values("outputAxes")[1], values("x")[1], values("y")[1], values("z")[1]], [35, 1, 2, 3]);
+    assert.equal(values("excludedForces")[4], "S");
+  } finally { table.delete(); deck.delete(); }
+});

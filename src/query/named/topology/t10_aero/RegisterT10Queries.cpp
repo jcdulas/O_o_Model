@@ -14,6 +14,7 @@ void addT10Queries(NamedQueryRegistry& registry)
     addTrimCasesTableQuery(registry);
     addFlutterCasesTableQuery(registry);
     addGustsTableQuery(registry);
+    addAeroMonitorPointsTableQuery(registry);
 }
 
 } // namespace oor::query

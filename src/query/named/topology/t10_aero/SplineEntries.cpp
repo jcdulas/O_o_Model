@@ -5,6 +5,7 @@
 #include "oor/model/cards/aero/aeroBeamSpline5/AeroBeamSpline5Table.hpp"
 #include "oor/model/cards/aero/aeroFiniteBeamSpline7/AeroFiniteBeamSpline7Table.hpp"
 #include "oor/model/cards/aero/aeroFiniteSurfaceSpline6/AeroFiniteSurfaceSpline6Table.hpp"
+#include "oor/model/cards/aero/aeroRigidSpline/AeroRigidSplineTable.hpp"
 #include "oor/model/cards/aero/aeroSplineEquation3/AeroSplineEquation3Table.hpp"
 #include "oor/model/cards/aero/aeroSurfaceSpline1/AeroSurfaceSpline1Table.hpp"
 #include "oor/model/cards/aero/aeroSurfaceSpline4/AeroSurfaceSpline4Table.hpp"
@@ -165,6 +166,27 @@ void addUserSplines(const model::Model& model, std::vector<SplineEntry>& entries
     }
 }
 
+// An AeroRigidSpline moves the boxes of its AeroBoxList as a rigid body held by the degrees of freedom it lists: its
+// structural points are the grid points of those, listed on the card.
+void addRigidSplines(const model::Model& model, std::vector<SplineEntry>& entries)
+{
+    for (const model::AeroRigidSplineCard& card : cardsOf<model::AeroRigidSplineTable>(model))
+    {
+        SplineEntry entry;
+        entry.eid = card.id;
+        entry.type = "AeroRigidSpline";
+        entry.caero = card.aeroPanelId;
+        entry.aelist = card.aeroBoxListId;
+        entry.usage = usageWord(card.usage);
+        entry.hasPointList = true;
+        std::set<base::EntityId> distinct;
+        for (const model::DofPair& dof : card.dofs)
+            distinct.insert(dof.node);
+        entry.points.assign(distinct.begin(), distinct.end());
+        entries.push_back(std::move(entry));
+    }
+}
+
 } // namespace
 
 std::vector<SplineEntry> readSplines(const model::Model& model)
@@ -178,6 +200,7 @@ std::vector<SplineEntry> readSplines(const model::Model& model)
     addFiniteSurfaceSplines6(model, entries);
     addFiniteBeamSplines7(model, entries);
     addUserSplines(model, entries);
+    addRigidSplines(model, entries);
     std::ranges::stable_sort(entries, {}, &SplineEntry::eid);
     return entries;
 }

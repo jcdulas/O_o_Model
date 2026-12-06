@@ -81,7 +81,7 @@ struct SelectionColumn
     const char* variant;
 };
 constexpr std::size_t FIRST_SELECTIONS = 10;
-constexpr std::array<SelectionColumn, 17> SELECTIONS{{
+constexpr std::array<SelectionColumn, 19> SELECTIONS{{
     {"spc", "SinglePointConstrSelection", ""},
     {"mpc", "MultiPointConstrSelection", ""},
     {"load", "StaticLoadSelection", ""},
@@ -99,6 +99,8 @@ constexpr std::array<SelectionColumn, 17> SELECTIONS{{
     {"designObjectiveSelection", "DesignObjectiveSelection", ""},
     {"subcaseDesignConstrSelection", "SubcaseDesignConstrSelection", ""},
     {"globalDesignConstrSelection", "GlobalDesignConstrSelection", ""},
+    {"divergenceSelection", "DivergenceSelection", ""},
+    {"controlScheduleSelection", "ControlScheduleSelection", ""},
 }};
 
 // format reference SUPER: the superelements a subcase is assigned to. `kind` is "superelement" (SUPER = i), "set"
@@ -384,7 +386,7 @@ private:
             "The analysis subcases of the Case Control (SUBCASE, SUBCOM, SYM, SYMCOM, REPCASE; the global section when "
             "there is no subcase) with the effective value of their commands, inherited from the global section: the "
             "title, subtitle and label, the sets selected (SPC, MPC, LOAD, DLOAD, METHOD, TEMPERATURE(LOAD), "
-            "TEMPERATURE(INITIAL), TEMPERATURE(MATERIAL), NLPARM, FREQUENCY, TSTEP, NSM, STATSUB, SUPORT1; "
+            "TEMPERATURE(INITIAL), TEMPERATURE(MATERIAL), NLPARM, FREQUENCY, TSTEP, NSM, STATSUB, SUPORT1, DIVERG, CSSCHD; "
             "TEMPERATURE(BOTH) and a bare TEMPERATURE, which the format reference reads as both, fill temperatureLoad "
             "and "
             "temperatureMaterial), the design commands (DESOBJ with objectiveSense min or max, DESSUB, DESGLB, "
@@ -435,6 +437,8 @@ private:
         columns.dictionary("objectiveSense")
             .int32("subcaseDesignConstrSelection")
             .int32("globalDesignConstrSelection")
+            .int32("divergenceSelection")
+            .int32("controlScheduleSelection")
             .dictionary("analysis")
             .text("designSensitivityOutput");
         columns.text("designModelName")

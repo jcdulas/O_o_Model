@@ -174,6 +174,7 @@ add_library(oor_query STATIC
     named/topology/t10_aero/ControlSurfacesTable.cpp
     named/topology/t10_aero/FlutterCasesTable.cpp
     named/topology/t10_aero/GustsTable.cpp
+    named/topology/t10_aero/MonitorPointsTable.cpp
     named/topology/t10_aero/RegisterT10Queries.cpp
     named/topology/t10_aero/SplineEntries.cpp
     named/topology/t10_aero/SplineNodes.cpp
