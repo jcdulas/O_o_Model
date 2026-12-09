@@ -34,6 +34,18 @@ const query::NamedQuery& findQuery(const std::string& name)
     return *found;
 }
 
+#if !defined(__EMSCRIPTEN__)
+// The workers every runQuery call shares, started by the first call and deliberately never destroyed. Destroying a
+// pool joins its workers; at the end of a process that would happen among the static destructors, and when the
+// library is inside a shared library on Windows the system has already ended the workers by then: the join would
+// wait for ever and the process would never end. Idle workers hold nothing to release, so the system ends them.
+base::ThreadPool& sharedQueryPool()
+{
+    static base::ThreadPool* const pool = new base::ThreadPool(base::ThreadPool::defaultWorkerCount() - 1);
+    return *pool;
+}
+#endif
+
 } // namespace
 
 std::vector<QueryDescription> queryCatalogue()
@@ -75,8 +87,7 @@ std::shared_ptr<const query::QueryTable> runQuery(const std::string& name, const
 #if defined(__EMSCRIPTEN__)
     return runQueryWithPool(name, deck, results, arguments, nullptr);
 #else
-    static base::ThreadPool sharedPool(base::ThreadPool::defaultWorkerCount() - 1);
-    return runQueryWithPool(name, deck, results, arguments, &sharedPool);
+    return runQueryWithPool(name, deck, results, arguments, &sharedQueryPool());
 #endif
 }
 

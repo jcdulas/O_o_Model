@@ -7,6 +7,22 @@ oor_enable_warnings(oor_memory_check)
 oor_link_static_runtime(oor_memory_check)
 add_test(NAME reader.memory-only COMMAND oor_memory_check)
 
+# A query run from inside a shared library (what an extension module of another program is), then the end of the
+# process: the library sits next to the program so that the program finds it without an install step.
+include(GenerateExportHeader)
+add_library(oor_exit_probe SHARED ExitProbe.cpp)
+generate_export_header(oor_exit_probe)
+target_include_directories(oor_exit_probe PUBLIC ${CMAKE_CURRENT_BINARY_DIR})
+target_link_libraries(oor_exit_probe PRIVATE oor::core)
+oor_enable_warnings(oor_exit_probe)
+oor_link_static_runtime(oor_exit_probe)
+add_executable(oor_exit_check ExitCheck.cpp)
+target_link_libraries(oor_exit_check PRIVATE oor_exit_probe)
+oor_enable_warnings(oor_exit_check)
+oor_link_static_runtime(oor_exit_check)
+add_test(NAME reader.exit-after-query COMMAND oor_exit_check)
+set_tests_properties(reader.exit-after-query PROPERTIES TIMEOUT 5)
+
 foreach(format oos ooh5)
     if(TARGET oor::${format})
         add_executable(oor_${format}_check AdapterCheck.cpp)

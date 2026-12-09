@@ -166,10 +166,15 @@ layout and metadata rather than exposing the reader's memory.
 - Everything is written in English. Comments say *why*; the code says *what*.
 - WebAssembly: 64-bit (Memory64) and one thread; the thread pool has zero workers there and runs everything on the
   calling thread.
+- Natively, the calls of `runQuery` share worker threads that are never destroyed: a pool destroyed at the end of the
+  process would wait for workers the system has already ended when the library is inside a shared library on Windows.
+  A host that unloads the library earlier gives its own pool to `runQueryWithPool`, as the Python extension does.
 
 ## Tests
 
 - `tests/cpp/<module>/`: one Catch2 executable per module; each test case is a ctest test. They run natively only.
+- `tests/cpp/ExitCheck.cpp` runs a query through a small shared library (`ExitProbe.cpp`) and checks that the process
+  ends afterwards.
 - `wasm/test/*.test.mjs`: the WebAssembly package and structured model-construction API end to end, in Node.js.
 - The tests of the archive and the workbook (`tests/cpp/results/ArchiveTest.cpp`, `XlsxTest.cpp`) write tables and
   read them back (the workbook through `io::readZip`).

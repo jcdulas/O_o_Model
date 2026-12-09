@@ -36,6 +36,9 @@ struct QueryDescription
 
 // Runs a named query on a deck and/or results (either may be null when the query does not need it). Throws QueryError
 // for an unknown query, parameter or column.
+// The calls share worker threads that start with the first call and stay until the process ends, wherever the library
+// is linked (a program or a shared library). A host that unloads the library before the process ends uses
+// runQueryWithPool instead.
 [[nodiscard]] std::shared_ptr<const query::QueryTable> runQuery(const std::string& name,
                                                                 const std::shared_ptr<Deck>& deck,
                                                                 const std::shared_ptr<Results>& results,
