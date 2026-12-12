@@ -63,12 +63,12 @@ void fillWithoutMass(ElementMasses& masses, std::size_t count, double mass)
 
 // The materials of the structural mass of a property and the fraction each one has: one material for most properties,
 // the plies for a laminate (by density times thickness).
-std::vector<std::pair<base::EntityId, double>> materialShares(const model::Model& model, base::EntityId pid,
-                                                              base::EntityId material)
+std::vector<std::pair<base::EntityId, double>> materialShares(const model::Model& model, std::uint16_t elementType,
+                                                              base::EntityId pid, base::EntityId material)
 {
     if (pid != 0)
     {
-        if (const auto location = model.locate(base::IdSpace::Property, pid);
+        if (const auto location = model.locatePropertyOf(elementType, pid);
             location && Laminate::supports(location->table))
         {
             std::vector<std::pair<base::EntityId, double>> shares;
@@ -284,7 +284,8 @@ MassGroups MassCalculator::group(const model::Model& model, const std::vector<Ro
     MassGroups groups;
     MassTotals ignored;
     const model::CardRegistry& registry = model::CardRegistry::instance();
-    std::map<base::EntityId, std::vector<std::pair<base::EntityId, double>>> shareCache;
+    // by the property and its family (base::idInClass)
+    std::map<std::uint64_t, std::vector<std::pair<base::EntityId, double>>> shareCache;
     for (const RowSet& set : sets)
     {
         ElementMasses masses = compute(model, set.type, set.rows, options, pool);
@@ -317,9 +318,10 @@ MassGroups MassCalculator::group(const model::Model& model, const std::vector<Ro
                             }
                             else
                             {
-                                auto cached = shareCache.find(pid);
+                                const std::uint64_t key = base::idInClass(registry.propertyClassOf(set.type), pid);
+                                auto cached = shareCache.find(key);
                                 if (cached == shareCache.end())
-                                    cached = shareCache.emplace(pid, materialShares(model, pid, 0)).first;
+                                    cached = shareCache.emplace(key, materialShares(model, set.type, pid, 0)).first;
                                 shares = &cached->second;
                             }
                             const auto& list = *shares;

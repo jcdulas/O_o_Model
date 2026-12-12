@@ -26,7 +26,8 @@ class Beam2Table final : public TypedTable<Beam2Table, Beam2Card>
 {
 public:
     static constexpr std::string_view NAME = "Beam2";
-    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element};
+    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element, false,
+                                          base::IdClass::Shared, base::IdClass::BeamProperty};
     using Format = Beam2Format;
 
     Beam2Table() : m_offsetKind(std::string(Beam2Card::DEFAULT_OFFSET_KIND)) {}

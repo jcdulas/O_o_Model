@@ -25,7 +25,8 @@ class CompPropGlobalTable final : public TypedTable<CompPropGlobalTable, CompPro
 {
 public:
     static constexpr std::string_view NAME = "CompPropGlobal";
-    static inline const CardTypeInfo INFO{NAME, CardCategory::Property, base::IdSpace::Property};
+    static inline const CardTypeInfo INFO{NAME, CardCategory::Property, base::IdSpace::Property, false,
+                                          base::IdClass::ShellProperty};
     using Format = CompPropGlobalFormat;
 
     [[nodiscard]] static base::EntityId cardId(const CompPropGlobalCard& card) noexcept { return card.id; }

@@ -23,7 +23,8 @@ class ViscousDamper2Table final : public TypedTable<ViscousDamper2Table, Viscous
 {
 public:
     static constexpr std::string_view NAME = "ViscousDamper2";
-    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element};
+    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element, false,
+                                          base::IdClass::Shared, base::IdClass::ViscousDamperProperty};
     using Format = ViscousDamper2Format;
 
     [[nodiscard]] static base::EntityId cardId(const ViscousDamper2Card& card) noexcept { return card.id; }

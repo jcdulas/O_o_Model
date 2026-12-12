@@ -78,12 +78,13 @@ double meanThickness(const model::ShellPropNodalCard& card)
 
 } // namespace
 
-double GeometryContext::shellThickness(base::EntityId pid) const
+double GeometryContext::shellThickness(base::IdClass family, base::EntityId pid) const
 {
-    if (const auto known = m_thickness.find(pid); known != m_thickness.end())
+    const std::uint64_t key = base::idInClass(family, pid);
+    if (const auto known = m_thickness.find(key); known != m_thickness.end())
         return known->second;
     double thickness = NOT_DEFINED;
-    if (const auto location = m_model.locate(base::IdSpace::Property, pid))
+    if (const auto location = m_model.locateProperty(family, pid))
     {
         const std::uint16_t type = location->table;
         const model::CardTable& table = *m_model.findTable(type);
@@ -98,23 +99,24 @@ double GeometryContext::shellThickness(base::EntityId pid) const
         else if (type == model::typeIndexOf<model::ShellPropNodalTable>())
             thickness = meanThickness(static_cast<const model::ShellPropNodalTable&>(table).card(location->row));
     }
-    m_thickness.emplace(pid, thickness);
+    m_thickness.emplace(key, thickness);
     return thickness;
 }
 
-bool GeometryContext::isLaminate(base::EntityId pid) const
+bool GeometryContext::isLaminate(base::IdClass family, base::EntityId pid) const
 {
-    const auto location = m_model.locate(base::IdSpace::Property, pid);
+    const auto location = m_model.locateProperty(family, pid);
     return location && (location->table == model::typeIndexOf<model::CompPropTable>() ||
                         location->table == model::typeIndexOf<model::CompPropGlobalTable>());
 }
 
-double GeometryContext::sectionArea(base::EntityId pid) const
+double GeometryContext::sectionArea(base::IdClass family, base::EntityId pid) const
 {
-    if (const auto known = m_area.find(pid); known != m_area.end())
+    const std::uint64_t key = base::idInClass(family, pid);
+    if (const auto known = m_area.find(key); known != m_area.end())
         return known->second;
     double area = NOT_DEFINED;
-    if (const auto location = m_model.locate(base::IdSpace::Property, pid))
+    if (const auto location = m_model.locateProperty(family, pid))
     {
         const std::uint16_t type = location->table;
         const model::CardTable& table = *m_model.findTable(type);
@@ -141,7 +143,7 @@ double GeometryContext::sectionArea(base::EntityId pid) const
                 area = section->meanArea();
         }
     }
-    m_area.emplace(pid, area);
+    m_area.emplace(key, area);
     return area;
 }
 

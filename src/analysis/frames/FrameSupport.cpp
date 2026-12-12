@@ -56,9 +56,9 @@ std::optional<base::EntityId> elementPropertyId(const model::Model& model, model
     return std::nullopt;
 }
 
-std::optional<base::EntityId> solidCordm(const model::Model& model, base::EntityId pid)
+std::optional<base::EntityId> solidCordm(const model::Model& model, model::CardLocation element, base::EntityId pid)
 {
-    const std::optional<model::CardLocation> location = model.locate(base::IdSpace::Property, pid);
+    const std::optional<model::CardLocation> location = model.locatePropertyOf(element.table, pid);
     if (!location || location->table != model::typeIndexOf<model::SolidPropTable>())
         return std::nullopt;
     const model::SolidPropTable* table = model.findTable<model::SolidPropTable>();

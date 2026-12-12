@@ -24,7 +24,8 @@ class ViscousDamperPropTable final : public TypedTable<ViscousDamperPropTable, V
 {
 public:
     static constexpr std::string_view NAME = "ViscousDamperProp";
-    static inline const CardTypeInfo INFO{NAME, CardCategory::Property, base::IdSpace::Property};
+    static inline const CardTypeInfo INFO{NAME, CardCategory::Property, base::IdSpace::Property, false,
+                                          base::IdClass::ViscousDamperProperty};
     using Format = ViscousDamperPropFormat;
 
     [[nodiscard]] static base::EntityId cardId(const ViscousDamperPropCard& card) noexcept { return card.id; }

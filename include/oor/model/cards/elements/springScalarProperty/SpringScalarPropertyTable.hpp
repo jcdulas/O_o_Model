@@ -23,7 +23,8 @@ class SpringScalarPropertyTable final : public TypedTable<SpringScalarPropertyTa
 {
 public:
     static constexpr std::string_view NAME = "SpringScalarProperty";
-    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element};
+    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element, false,
+                                          base::IdClass::Shared, base::IdClass::SpringProperty};
     using Format = SpringScalarPropertyFormat;
 
     SpringScalarPropertyTable() : m_scalarPoint1(0), m_scalarPoint2(0) {}

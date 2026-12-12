@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <string>
 #include <string_view>
 
 namespace oor::base
@@ -57,18 +58,46 @@ enum class IdSpace
 // element: the references, the renumbering and the topology of the elements see it); only the question "is this ID
 // already taken?" is asked class by class. The files of the input format show a mass element with the ID of a damper
 // or of a rigid element, and a rigid element with the ID of a shell: the format numbers these three kinds apart.
+//
+// The property space has a class per family of properties: the property cards one element type may name. A shell
+// names a ShellProp or a CompProp, never a SolidProp, so a shell property and a solid property may have one ID, as the
+// files of the input format show; two properties of one family may not. An element type says which family its
+// property is of (CardTypeInfo::propertyClass), and its property is looked for there first (Model::locatePropertyOf).
 enum class IdClass : std::uint8_t
 {
     Shared,       // the cards of the space that are in no class of their own (the structural elements)
     MassElement,  // PointMassMatrix, PointMassInertia and the four scalar masses, in the element space
     RigidElement, // the rigid elements (RigidBar, RigidBodyStar, RigidInterpolation, ...), in the element space
+    // The families of the property space:
+    ShellProperty,      // ShellProp, ShellPropNodal, PerforatedShellProp, CompProp, CompPropGlobal, plane properties
+    SolidProperty,      // SolidProp, SolidPropHyperelastic, the solid laminates, the properties of Euler elements
+    BarProperty,        // BarProp, BarShapeProp, BarArbitrarySectionProp
+    BeamProperty,       // BeamProp, BeamShapeProp, BeamLumpedAreaProp, BeamArbitrarySectionProp
+    RodProperty,        // RodProp, BeltProp
+    TubeProperty,       // TubeProp
+    BushProperty,       // BushProp
+    SpringProperty,     // SpringProp, SpringPropTable
+    DamperProperty,     // DamperProp, HeatCapacityProp5
+    ViscousDamperProperty, // ViscousDamperProp, ViscousDamperPropNonlinear
+    ShearPanelProperty, // ShearPanelProp
+    MassProperty,       // MassProp
+    GapProperty,        // GapProp
+    FastenerProperty,   // FastenerProp
 };
 
 // The number of classes, Shared included (for the arrays indexed by a class).
-inline constexpr std::size_t ID_CLASS_COUNT = 3;
+inline constexpr std::size_t ID_CLASS_COUNT = 17;
 
 // The words that name the cards of a class in a message ("mass element"); empty for IdClass::Shared.
 [[nodiscard]] std::string_view idClassName(IdClass idClass) noexcept;
+// The same for several cards ("mass elements", "shell properties").
+[[nodiscard]] std::string idClassPlural(IdClass idClass);
+
+// One number for an ID within a class: the key of a property and its family in a cache.
+[[nodiscard]] constexpr std::uint64_t idInClass(IdClass idClass, std::int32_t id) noexcept
+{
+    return (static_cast<std::uint64_t>(idClass) << 32U) | static_cast<std::uint32_t>(id);
+}
 
 // The ID space the cards of a class live in (IdSpace::None for IdClass::Shared, which belongs to every space).
 [[nodiscard]] IdSpace idSpaceOfClass(IdClass idClass) noexcept;

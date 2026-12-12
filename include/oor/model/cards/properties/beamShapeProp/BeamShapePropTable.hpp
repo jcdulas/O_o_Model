@@ -33,7 +33,8 @@ class BeamShapePropTable final : public TypedTable<BeamShapePropTable, BeamShape
 {
 public:
     static constexpr std::string_view NAME = "BeamShapeProp";
-    static inline const CardTypeInfo INFO{NAME, CardCategory::Property, base::IdSpace::Property};
+    static inline const CardTypeInfo INFO{NAME, CardCategory::Property, base::IdSpace::Property, false,
+                                          base::IdClass::BeamProperty};
     using Format = BeamShapePropFormat;
 
     [[nodiscard]] static base::EntityId cardId(const BeamShapePropCard& card) noexcept { return card.id; }

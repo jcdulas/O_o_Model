@@ -23,7 +23,8 @@ class Tube2Table final : public TypedTable<Tube2Table, Tube2Card>
 {
 public:
     static constexpr std::string_view NAME = "Tube2";
-    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element};
+    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element, false,
+                                          base::IdClass::Shared, base::IdClass::TubeProperty};
     using Format = Tube2Format;
 
     [[nodiscard]] static base::EntityId cardId(const Tube2Card& card) noexcept { return card.id; }

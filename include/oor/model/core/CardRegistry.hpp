@@ -34,6 +34,11 @@ public:
 
     [[nodiscard]] std::size_t size() const noexcept { return m_entries.size(); }
     [[nodiscard]] const Entry& entry(std::uint16_t typeIndex) const noexcept { return m_entries[typeIndex]; }
+    // The family of the properties an element card type names (CardTypeInfo::propertyClass).
+    [[nodiscard]] base::IdClass propertyClassOf(std::uint16_t elementType) const noexcept
+    {
+        return m_entries[elementType].info.propertyClass;
+    }
     // The type index of a card type by the name the code gives it (exactly); nullopt for a card the library does not
     // know.
     [[nodiscard]] std::optional<std::uint16_t> typeIndexOf(std::string_view name) const;

@@ -58,7 +58,7 @@ ComponentSet rodComponents(const model::Model& model, model::CardLocation card, 
     else
     {
         const model::Rod2Card rod = model.findTable<model::Rod2Table>()->card(card.row);
-        const auto property = model.locate(base::IdSpace::Property, rod.propId);
+        const auto property = model.locatePropertyOf(card.table, rod.propId);
         if (!property || property->table != model::typeIndexOf<model::RodPropTable>())
             return ALL_SIX; // a property the model does not have: nothing tells what the rod carries
         torsion = model.findTable<model::RodPropTable>()->card(property->row).torsion;
@@ -69,7 +69,7 @@ ComponentSet rodComponents(const model::Model& model, model::CardLocation card, 
 ComponentSet bushComponents(const model::Model& model, model::CardLocation card)
 {
     const model::BushingCard bush = model.findTable<model::BushingTable>()->card(card.row);
-    const auto property = model.locate(base::IdSpace::Property, bush.propId);
+    const auto property = model.locatePropertyOf(card.table, bush.propId);
     if (!property || property->table != model::typeIndexOf<model::BushPropTable>())
         return ALL_SIX;
     const model::BushPropCard values = model.findTable<model::BushPropTable>()->card(property->row);

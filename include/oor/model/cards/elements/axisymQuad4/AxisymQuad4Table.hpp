@@ -24,7 +24,9 @@ class AxisymQuad4Table final : public TypedTable<AxisymQuad4Table, AxisymQuad4Ca
 {
 public:
     static constexpr std::string_view NAME = "AxisymQuad4";
-    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element};
+    // its property is a solid property (or, for a hyperelastic material, a nonlinear plane property)
+    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element, false,
+                                          base::IdClass::Shared, base::IdClass::SolidProperty};
     using Format = AxisymQuad4Format;
 
     [[nodiscard]] static base::EntityId cardId(const AxisymQuad4Card& card) noexcept { return card.id; }

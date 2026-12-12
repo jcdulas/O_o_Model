@@ -22,7 +22,8 @@ class GapPropTable final : public TypedTable<GapPropTable, GapPropCard>
 {
 public:
     static constexpr std::string_view NAME = "GapProp";
-    static inline const CardTypeInfo INFO{NAME, CardCategory::Property, base::IdSpace::Property};
+    static inline const CardTypeInfo INFO{NAME, CardCategory::Property, base::IdSpace::Property, false,
+                                          base::IdClass::GapProperty};
     using Format = GapPropFormat;
 
     GapPropTable()

@@ -24,7 +24,8 @@ class DamperPropTable final : public TypedTable<DamperPropTable, DamperPropCard>
 {
 public:
     static constexpr std::string_view NAME = "DamperProp";
-    static inline const CardTypeInfo INFO{NAME, CardCategory::Property, base::IdSpace::Property};
+    static inline const CardTypeInfo INFO{NAME, CardCategory::Property, base::IdSpace::Property, false,
+                                          base::IdClass::DamperProperty};
     using Format = DamperPropFormat;
 
     [[nodiscard]] static base::EntityId cardId(const DamperPropCard& card) noexcept { return card.id; }

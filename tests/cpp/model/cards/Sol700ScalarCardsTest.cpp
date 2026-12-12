@@ -241,7 +241,8 @@ TEST_CASE("a SpringPropTable is a spring property of the one property space and 
     // All the SpringProp and SpringPropTable IDs are one space: it is the space of every property.
     REQUIRE_THROWS_AS(readBulk("SpringPropTable;5;10\nSpringProp;5;100."), base::DeckError);
     REQUIRE_THROWS_AS(readBulk("SpringPropTable;5;10\nSpringPropTable;5;11"), base::DeckError);
-    REQUIRE_THROWS_AS(readBulk("SpringPropTable;5;10\nShellProp;5;1;0.1"), base::DeckError);
+    // a property of another family may have the ID
+    REQUIRE_NOTHROW(readBulk("SpringPropTable;5;10\nShellProp;5;1;0.1"));
 
     Renumbering::apply(model, RenumberSpace::DynamicTable, Renumbering::offset(1000));
     REQUIRE((cardAt<SpringPropTableTable>(model, 0).tableId == 1043 &&

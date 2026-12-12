@@ -90,7 +90,11 @@ public:
         // What the elements of each property add up to.
         const CardList elements = listCards(model, typesOfCategory(model::CardCategory::Element));
         ElementData data(run.model, elements, run.context);
-        std::unordered_map<std::int32_t, Totals> byProperty;
+        // By the property card (its table and row): the property of an element is the one of its family, and two
+        // families may have one ID.
+        const auto cardKey = [](model::CardLocation card)
+        { return (static_cast<std::uint64_t>(card.table) << 32U) | card.row; };
+        std::unordered_map<std::uint64_t, Totals> byProperty;
         if (elements.size() > 0)
         {
             const std::vector<std::int32_t>& pids = data.properties();
@@ -100,7 +104,11 @@ public:
             const ElementMassData& masses = data.masses();
             for (std::size_t index = 0; index < elements.size(); ++index)
             {
-                Totals& totals = byProperty[pids[index]];
+                const auto id = base::toEntityId(pids[index]);
+                const auto property = id ? model.locatePropertyOf(elements.types[index], *id) : std::nullopt;
+                if (!property)
+                    continue;
+                Totals& totals = byProperty[cardKey(*property)];
                 ++totals.count;
                 addFinite(totals.length, lengths[index]);
                 addFinite(totals.area, areas[index]);
@@ -138,7 +146,7 @@ public:
             thickness[index] = thicknessOf(model, facts, location);
             sectionArea[index] = sectionAreaOf(model, location);
             nsm[index] = facts.realField(model, location, "nonStructMass");
-            if (const auto found = byProperty.find(list.ids[index]); found != byProperty.end())
+            if (const auto found = byProperty.find(cardKey(location)); found != byProperty.end())
             {
                 elementCount[index] = found->second.count;
                 totalLength[index] = found->second.length;

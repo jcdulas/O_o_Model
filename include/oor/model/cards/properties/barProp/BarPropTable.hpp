@@ -24,7 +24,8 @@ class BarPropTable final : public TypedTable<BarPropTable, BarPropCard>
 {
 public:
     static constexpr std::string_view NAME = "BarProp";
-    static inline const CardTypeInfo INFO{NAME, CardCategory::Property, base::IdSpace::Property};
+    static inline const CardTypeInfo INFO{NAME, CardCategory::Property, base::IdSpace::Property, false,
+                                          base::IdClass::BarProperty};
     using Format = BarPropFormat;
 
     BarPropTable() : m_shearFactor({BarPropCard::NO_SHEAR_FACTOR, BarPropCard::NO_SHEAR_FACTOR}) {}

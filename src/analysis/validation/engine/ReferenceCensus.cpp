@@ -11,8 +11,15 @@ ReferenceCensus ReferenceCensus::build(const model::Model& model)
     const model::CardRegistry& registry = model::CardRegistry::instance();
     model::ReferenceChecker::scan(
         model,
-        [&census, &registry](const model::ReferenceUse& use)
+        [&census, &registry, &model](const model::ReferenceUse& use)
         {
+            // The property of an element is one card: the one of the element's family.
+            const bool ownProperty = model::isOwnPropertyOfElement(use);
+            if (ownProperty)
+            {
+                if (const auto property = model.locatePropertyOf(use.location.table, use.id))
+                    census.elementPropertyCards.insert(cardKey(*property));
+            }
             if (!use.inCaseControl)
             {
                 const model::CardCategory category = registry.entry(use.location.table).info.category;
@@ -35,7 +42,8 @@ ReferenceCensus ReferenceCensus::build(const model::Model& model)
                 break;
             case model::ReferenceTarget::Property:
             case model::ReferenceTarget::PropertyInRange:
-                census.properties.insert(use.id);
+                if (!ownProperty)
+                    census.properties.insert(use.id);
                 break;
             case model::ReferenceTarget::Material:
                 census.materials.insert(use.id);

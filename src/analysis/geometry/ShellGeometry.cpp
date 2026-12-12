@@ -97,7 +97,8 @@ void finishShell(const Evaluation& evaluation, const ShellInput& input, const ba
         values.area = area;
     if (evaluation.wants(Quantity::Thickness) || evaluation.wants(Quantity::Volume))
     {
-        const double thickness = effectiveShellThickness(evaluation.context, input);
+        const double thickness =
+            effectiveShellThickness(evaluation.context, evaluation.table.info().propertyClass, input);
         if (evaluation.wants(Quantity::Thickness))
             values.thickness = thickness;
         if (evaluation.wants(Quantity::Volume))
@@ -118,14 +119,14 @@ void finishShell(const Evaluation& evaluation, const ShellInput& input, const ba
 
 } // namespace
 
-double effectiveShellThickness(const GeometryContext& context, const ShellInput& input)
+double effectiveShellThickness(const GeometryContext& context, base::IdClass family, const ShellInput& input)
 {
     if (!input.hasThickness)
         return NOT_DEFINED;
     if (input.fixedThickness == input.fixedThickness)
         return input.fixedThickness;
-    const double property = context.shellThickness(input.pid);
-    if (input.cornerThickness == nullptr || context.isLaminate(input.pid))
+    const double property = context.shellThickness(family, input.pid);
+    if (input.cornerThickness == nullptr || context.isLaminate(family, input.pid))
         return property;
     double sum = 0.0;
     for (std::size_t corner = 0; corner < input.corners.size(); ++corner)

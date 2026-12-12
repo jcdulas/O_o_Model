@@ -61,8 +61,10 @@ TEST_CASE("an EulerProp is a property: its ID is shared with the other propertie
     REQUIRE(visitor.fields == std::vector<std::string>{"matId"});
     REQUIRE(visitor.targets == std::vector<ReferenceTarget>{ReferenceTarget::Material});
 
-    // The property space is shared by every property type; the material space by every material.
-    REQUIRE_THROWS_AS(readBulk("EulerProp;100;25\nShellProp;100;1;0.1"), base::DeckError);
+    // An EulerProp is of the family of the solid properties (a shell property may have its ID); the material space
+    // is shared by every material.
+    REQUIRE_THROWS_AS(readBulk("EulerProp;100;25\nSolidProp;100;1"), base::DeckError);
+    REQUIRE_NOTHROW(readBulk("EulerProp;100;25\nShellProp;100;1;0.1"));
     Renumbering::apply(model, RenumberSpace::Material, Renumbering::offset(1000));
     REQUIRE((cardAt<EulerPropTable>(model, 0).matId == 1025 && cardAt<EulerPropTable>(model, 1).matId == 1026));
     Renumbering::apply(model, RenumberSpace::Property, Renumbering::offset(5));

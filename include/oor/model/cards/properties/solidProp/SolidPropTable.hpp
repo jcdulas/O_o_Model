@@ -39,7 +39,8 @@ class SolidPropTable final : public TypedTable<SolidPropTable, SolidPropCard>
 {
 public:
     static constexpr std::string_view NAME = "SolidProp";
-    static inline const CardTypeInfo INFO{NAME, CardCategory::Property, base::IdSpace::Property};
+    static inline const CardTypeInfo INFO{NAME, CardCategory::Property, base::IdSpace::Property, false,
+                                          base::IdClass::SolidProperty};
     using Format = SolidPropFormat;
 
     SolidPropTable() : m_elementFunction(std::string(SolidPropCard::DEFAULT_ELEMENT_FUNCTION)) {}

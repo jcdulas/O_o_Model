@@ -37,7 +37,7 @@ void reportWrongPropertyType(const ValidationContext& context, FindingSink& sink
         // Only the property of the element: a Fastener names the shell properties it joins in IDA and IDB.
         if (use.field != "propId" || !isOneOf(element, elements))
             continue;
-        const std::optional<model::CardLocation> property = model.locate(base::IdSpace::Property, use.id);
+        const std::optional<model::CardLocation> property = model.locatePropertyOf(use.location.table, use.id);
         if (!property)
             continue; // a property that does not exist is the business of ref.unresolved
         const std::string_view name = cardNameAt(model, *property);

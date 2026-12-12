@@ -25,7 +25,8 @@ class ShellTria3DrillingTable final : public TypedTable<ShellTria3DrillingTable,
 {
 public:
     static constexpr std::string_view NAME = "ShellTria3Drilling";
-    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element};
+    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element, false,
+                                          base::IdClass::Shared, base::IdClass::ShellProperty};
     using Format = ShellTria3DrillingFormat;
 
     ShellTria3DrillingTable()

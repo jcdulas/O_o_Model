@@ -22,7 +22,8 @@ class TubePropTable final : public TypedTable<TubePropTable, TubePropCard>
 {
 public:
     static constexpr std::string_view NAME = "TubeProp";
-    static inline const CardTypeInfo INFO{NAME, CardCategory::Property, base::IdSpace::Property};
+    static inline const CardTypeInfo INFO{NAME, CardCategory::Property, base::IdSpace::Property, false,
+                                          base::IdClass::TubeProperty};
     using Format = TubePropFormat;
 
     [[nodiscard]] static base::EntityId cardId(const TubePropCard& card) noexcept { return card.id; }

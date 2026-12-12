@@ -26,7 +26,8 @@ class EulerRegionPropTable final : public TypedTable<EulerRegionPropTable, Euler
 {
 public:
     static constexpr std::string_view NAME = "EulerRegionProp";
-    static inline const CardTypeInfo INFO{NAME, CardCategory::Property, base::IdSpace::Property};
+    static inline const CardTypeInfo INFO{NAME, CardCategory::Property, base::IdSpace::Property, false,
+                                          base::IdClass::SolidProperty};
     using Format = EulerRegionPropFormat;
 
     [[nodiscard]] static base::EntityId cardId(const EulerRegionPropCard& card) noexcept { return card.id; }

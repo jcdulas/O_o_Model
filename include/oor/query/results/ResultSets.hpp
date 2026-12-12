@@ -176,6 +176,7 @@ public:
         std::int32_t pid = 0;
         std::int32_t modelId = 0;
         std::string card;
+        std::uint16_t type = 0; // the card type of the model card (0: not linked); its property is of its family
         bool linked = false;
     };
     [[nodiscard]] ElementCard elementCard(std::size_t set, std::int32_t resultId) const;

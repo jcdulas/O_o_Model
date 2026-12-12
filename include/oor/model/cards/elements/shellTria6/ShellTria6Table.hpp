@@ -25,7 +25,8 @@ class ShellTria6Table final : public TypedTable<ShellTria6Table, ShellTria6Card>
 {
 public:
     static constexpr std::string_view NAME = "ShellTria6";
-    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element};
+    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element, false,
+                                          base::IdClass::Shared, base::IdClass::ShellProperty};
     using Format = ShellTria6Format;
 
     ShellTria6Table()

@@ -358,7 +358,7 @@ TEST_CASE("the PDUM cards of every number share the property ID space, with ever
 {
     REQUIRE_NOTHROW(readBulk("UserDefined1Prop;5;1\nUserDefined2Prop;6;1\nShellProp;7;1;0.1"));
     REQUIRE_THROWS_AS(readBulk("UserDefined1Prop;5;1\nUserDefined2Prop;5;1"), base::DeckError);
-    REQUIRE_THROWS_AS(readBulk("UserDefined9Prop;5;1\nShellProp;5;1;0.1"), base::DeckError);
+    REQUIRE_THROWS_AS(readBulk("UserDefined9Prop;5;1\nPlaneProp;5;1;1."), base::DeckError);
 }
 
 // --- the 27 cards together ---------------------------------------------------------------------------------------

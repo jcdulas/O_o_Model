@@ -208,3 +208,25 @@ TEST_CASE("the checks leave a model with parts and Case Control alone", "[valida
     REQUIRE(model.cardCount() == cards);
     REQUIRE(model.parts().size() == 1);
 }
+
+TEST_CASE("an element is judged on the property of its family when two families share an ID",
+          "[validation][compatibility]")
+{
+    // ShellProp 1 (MATERIALS) and a SolidProp 1: the shell has its shell property, the solid its solid property.
+    std::string bulk = "SolidProp;1;1\n" + gridsOf(4);
+    for (int id = 5; id <= 8; ++id)
+        bulk += modelRecord("Node", id, "", static_cast<double>(id), static_cast<double>(id % 3), "1.");
+    bulk += "ShellQuad4;10;1;1;2;3;4\nSolidHexa;20;1;1;2;3;4;5;6;7;8\n";
+    const std::set<std::string> found =
+        findingsOf(bulk, {"compat.shell-property-type", "compat.solid-property-type", "ref.orphan-property"});
+    REQUIRE(found.empty());
+
+    // Without the solid, its property is an orphan although the shell property of the same ID is used; a shell on a
+    // solid property alone is still told.
+    const std::string shellOnly = "SolidProp;1;1\n" + gridsOf(4) + "ShellQuad4;10;1;1;2;3;4\n";
+    REQUIRE(findingsOf(shellOnly, {"compat.shell-property-type", "ref.orphan-property"}) ==
+            std::set<std::string>{"ref.orphan-property"});
+    const std::string wrong = "SolidProp;2;1\n" + gridsOf(4) + "ShellQuad4;10;2;1;2;3;4\n";
+    REQUIRE(findingsOf(wrong, {"compat.shell-property-type"}) ==
+            std::set<std::string>{"compat.shell-property-type"});
+}

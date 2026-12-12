@@ -567,6 +567,7 @@ ResultQueryContext::ElementCard ResultQueryContext::elementCard(std::size_t set,
             card.linked = true;
             card.modelId = static_cast<std::int32_t>(model->findTable(location->table)->idAt(location->row));
             card.card = std::string(model::CardRegistry::instance().entry(location->table).info.name);
+            card.type = location->table;
             if (const auto pid = analysis::StoredFrames::propertyOf(*model, *location))
                 card.pid = static_cast<std::int32_t>(*pid);
         }

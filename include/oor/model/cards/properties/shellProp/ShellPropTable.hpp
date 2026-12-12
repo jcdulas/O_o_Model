@@ -23,7 +23,8 @@ class ShellPropTable final : public TypedTable<ShellPropTable, ShellPropCard>
 {
 public:
     static constexpr std::string_view NAME = "ShellProp";
-    static inline const CardTypeInfo INFO{NAME, CardCategory::Property, base::IdSpace::Property};
+    static inline const CardTypeInfo INFO{NAME, CardCategory::Property, base::IdSpace::Property, false,
+                                          base::IdClass::ShellProperty};
     using Format = ShellPropFormat;
 
     ShellPropTable() : m_bendingStiffnessRatio(1.0), m_shearThicknessRatio(0.833333) {}

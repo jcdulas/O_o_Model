@@ -152,8 +152,8 @@ TEST_CASE("an AxisymShellProp is a primary property with a material, two thickne
     Model missing = readBulk("AxisymShellProp;2098;2017;0.125\n");
     REQUIRE(unresolvedIn(missing) == 1);
 
-    // The property space is the one of every property: a ShellProp and an AxisymShellProp cannot share an ID.
-    REQUIRE_THROWS_AS(readBulk("AxisymShellProp;2098;2017;0.125\nShellProp;2098;2017;0.125"), base::DeckError);
+    // An AxisymShellProp is in no family of properties: its ID is shared with the others that are in none.
+    REQUIRE_THROWS_AS(readBulk("AxisymShellProp;2098;2017;0.125\nPlaneProp;2098;2017;1."), base::DeckError);
 
     expectInvalid("AxisymShellProp;0;2017;0.125", "id");
     expectInvalid("AxisymShellProp;2098", "matId"); // required
@@ -455,7 +455,7 @@ TEST_CASE("a SpringOffsetProp is named by a SpringOffsetExplicit, names its curv
     edited.loadingTableId = 0;
     REQUIRE(SpringOffsetPropFormat::check(edited).has_value()); // neither
 
-    REQUIRE_THROWS_AS(readBulk("SpringOffsetProp;1;12500.\nSpringProp;1;1.\n"), base::DeckError); // the property space
+    REQUIRE_THROWS_AS(readBulk("SpringOffsetProp;1;12500.\nPlaneProp;1;1;1.\n"), base::DeckError); // in no family
 }
 
 TEST_CASE("a SpringOffsetProp refuses a mix of the two forms, a missing K or LOAD and a K in the wrong field",

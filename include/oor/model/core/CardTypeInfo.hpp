@@ -249,6 +249,10 @@ struct CardTypeInfo
     // The class of the card within its ID space (base::IdClass): its ID is unique among the cards of its class only.
     // Shared for nearly every card; the mass elements and the rigid elements are two classes of the element space.
     base::IdClass idClass = base::IdClass::Shared;
+    // For an element card: the family of the properties its property ID names (a class of the property space), so
+    // that a property of another family with the same ID is not taken for it. Shared for an element with no
+    // property, or whose property cards are in no family: its property is then looked for in the whole space.
+    base::IdClass propertyClass = base::IdClass::Shared;
 };
 
 } // namespace oor::model

@@ -299,7 +299,7 @@ TEST_CASE("a CrackTipProp2D has the defaults of the format reference and names a
     REQUIRE(visitor.fields == std::vector<std::string>{"matId"});
     REQUIRE(visitor.targets == std::vector<ReferenceTarget>{ReferenceTarget::Material});
 
-    REQUIRE_THROWS_AS(readBulk("CrackTipProp2D;7;1;0.1\nShellProp;7;1;0.1"), base::DeckError); // one property space
+    REQUIRE_THROWS_AS(readBulk("CrackTipProp2D;7;1;0.1\nPlaneProp;7;1;1."), base::DeckError); // one ID among them
     REQUIRE_THROWS_AS(readBulk("CrackTipProp2D;7;1;0.1\nCrackTipProp2D;7;1;0.2"), base::DeckError);
     Renumbering::apply(model, RenumberSpace::Material, Renumbering::offset(100));
     REQUIRE((cardAt<CrackTipProp2DTable>(model, 0).matId == 101 && cardAt<CrackTipProp2DTable>(model, 1).matId == 102));

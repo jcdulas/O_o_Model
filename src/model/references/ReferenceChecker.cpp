@@ -1129,6 +1129,12 @@ std::vector<CardLocation> cardsOfSet(const Model& model, CardCategory category, 
     return cards;
 }
 
+bool isOwnPropertyOfElement(const ReferenceUse& use)
+{
+    return !use.inCaseControl && use.target == ReferenceTarget::Property && use.field == "propId" &&
+           CardRegistry::instance().entry(use.location.table).info.category == CardCategory::Element;
+}
+
 std::optional<CardLocation> resolveReference(const Model& model, ReferenceTarget target, base::EntityId id)
 {
     if (const std::span<const CardCategory> categories = categoriesOfSet(target); !categories.empty())

@@ -77,7 +77,7 @@ const PanelRods& ShearPanelRodFacts::panel(std::int32_t resultEid)
             break;
         }
         const model::ShearPanel4Card panel = m_model->findTable<model::ShearPanel4Table>()->card(element->row);
-        const auto property = m_model->locate(base::IdSpace::Property, panel.propId);
+        const auto property = m_model->locatePropertyOf(element->table, panel.propId);
         if (!property || property->table != model::typeIndexOf<model::ShearPanelPropTable>())
         {
             rods.why = "the property " + std::to_string(panel.propId) + " is not a ShearPanelProp";

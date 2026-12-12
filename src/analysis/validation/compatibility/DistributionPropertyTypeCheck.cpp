@@ -39,12 +39,12 @@ private:
     static void judge(const model::Model& model, FindingSink& sink, model::CardLocation where,
                       model::DistributedPropertyType type, base::EntityId pid)
     {
-        const std::optional<model::CardLocation> property = model.locate(base::IdSpace::Property, pid);
-        if (!property)
-            return;
         // The word table holds the neutral card names: the card type of the property is compared by its name, and the
         // message shows the deck keywords.
         const std::string_view wantedName = model::keywordText(model::DISTRIBUTED_PROPERTY_WORDS, type);
+        const std::optional<model::CardLocation> property = model.locatePropertyNamed(wantedName, pid);
+        if (!property)
+            return;
         const std::string_view foundName = cardNameAt(model, *property);
         if (foundName == wantedName)
             return;

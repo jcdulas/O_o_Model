@@ -138,22 +138,30 @@ private:
     {
         prepareProperties();
         const std::shared_ptr<const ReferenceIndex> references = ComponentCache::of(m_model).references(m_model);
-        std::set<base::EntityId> properties;
+        // Whether each property card has one of the materials, by its table and row: the property of an element is the
+        // one of its family, and two families may have one ID.
+        std::map<std::pair<std::uint16_t, std::uint32_t>, bool> hasMaterial;
+        std::vector<model::CardLocation> elements;
         for (const auto& [pid, element] : m_byProperty)
         {
-            if (properties.contains(pid))
-                continue;
-            const auto property = m_model.locate(base::IdSpace::Property, pid);
+            const auto property = m_model.locatePropertyOf(element.table, pid);
             if (!property)
                 continue;
-            for (const ReferenceEdge& edge : references->from(*property))
+            const auto [known, isNew] = hasMaterial.try_emplace({property->table, property->row}, false);
+            if (isNew)
             {
-                if (edge.target == model::ReferenceTarget::Material &&
-                    std::find(materials.begin(), materials.end(), edge.id) != materials.end())
-                    properties.insert(pid);
+                for (const ReferenceEdge& edge : references->from(*property))
+                {
+                    if (edge.target == model::ReferenceTarget::Material &&
+                        std::find(materials.begin(), materials.end(), edge.id) != materials.end())
+                        known->second = true;
+                }
             }
+            if (known->second)
+                elements.push_back(element);
         }
-        return elementsWithProperty(properties);
+        sortUnique(elements);
+        return elements;
     }
 
     void prepareProperties()

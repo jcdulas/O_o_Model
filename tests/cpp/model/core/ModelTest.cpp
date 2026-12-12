@@ -103,6 +103,52 @@ TEST_CASE("a mass element and a rigid element are numbered apart from the struct
         base::DeckError);
 }
 
+TEST_CASE("properties of two families may have one ID, and an element has the one of its family", "[model][core]")
+{
+    // one ID for a shell property, a solid property and a rod property, as the input format reads them
+    const std::string deck = "[model]\nIsoMat;1;2.1E+5;;0.3;0.001\nShellProp;5;1;2.\nSolidProp;5;1\n"
+                             "RodProp;5;1;2.\nBarProp;8;1;3.;1.;1.;1.\n";
+    const Model model = readModelText(deck, true);
+    const CardRegistry& registry = CardRegistry::instance();
+    const std::uint16_t shellProp = *registry.typeIndexOf("ShellProp");
+    const std::uint16_t solidProp = *registry.typeIndexOf("SolidProp");
+    const std::uint16_t rodProp = *registry.typeIndexOf("RodProp");
+    const std::uint16_t barProp = *registry.typeIndexOf("BarProp");
+    // the families of the property cards, and the family each element type names
+    REQUIRE(registry.entry(shellProp).info.idSpace == base::IdSpace::Property);
+    REQUIRE(registry.entry(shellProp).info.idClass == base::IdClass::ShellProperty);
+    REQUIRE(registry.entry(*registry.typeIndexOf("CompProp")).info.idClass == base::IdClass::ShellProperty);
+    REQUIRE(registry.entry(solidProp).info.idClass == base::IdClass::SolidProperty);
+    REQUIRE(registry.entry(barProp).info.idClass == base::IdClass::BarProperty);
+    REQUIRE(registry.entry(*registry.typeIndexOf("BeamProp")).info.idClass == base::IdClass::BeamProperty);
+    REQUIRE(registry.propertyClassOf(*registry.typeIndexOf("ShellQuad4")) == base::IdClass::ShellProperty);
+    REQUIRE(registry.propertyClassOf(*registry.typeIndexOf("SolidHexa")) == base::IdClass::SolidProperty);
+    REQUIRE(registry.propertyClassOf(*registry.typeIndexOf("Rod2")) == base::IdClass::RodProperty);
+    REQUIRE(registry.propertyClassOf(*registry.typeIndexOf("MassDofProperty")) == base::IdClass::MassProperty);
+    REQUIRE(base::idSpaceOfClass(base::IdClass::GapProperty) == base::IdSpace::Property);
+
+    // each element type finds the property of its family
+    REQUIRE(model.locatePropertyOf(*registry.typeIndexOf("ShellQuad4"), 5)->table == shellProp);
+    REQUIRE(model.locatePropertyOf(*registry.typeIndexOf("ShellTria3"), 5)->table == shellProp);
+    REQUIRE(model.locatePropertyOf(*registry.typeIndexOf("SolidHexa"), 5)->table == solidProp);
+    REQUIRE(model.locatePropertyOf(*registry.typeIndexOf("Rod2"), 5)->table == rodProp);
+    REQUIRE(model.locateProperty(base::IdClass::SolidProperty, 5)->table == solidProp);
+    REQUIRE(model.locatePropertyNamed("RodProp", 5)->table == rodProp);
+    REQUIRE(model.locateOfType(solidProp, 5)->table == solidProp);
+    // a family that has no property of the ID gets the property another family has (a wrong reference can be told),
+    // and nothing for an ID no property has
+    REQUIRE(model.locatePropertyOf(*registry.typeIndexOf("Bar2"), 5).has_value());
+    REQUIRE(model.locatePropertyOf(*registry.typeIndexOf("Bar2"), 8)->table == barProp);
+    REQUIRE(model.locatePropertyOf(*registry.typeIndexOf("ShellQuad4"), 8)->table == barProp);
+    REQUIRE_FALSE(model.locatePropertyOf(*registry.typeIndexOf("ShellQuad4"), 9).has_value());
+    // the ID alone names one of them
+    REQUIRE(model.locate(base::IdSpace::Property, 5).has_value());
+
+    // within a family an ID is still taken once
+    REQUIRE_THROWS_AS(readModelText("[model]\nShellProp;5;1;2.\nShellPropNodal;5;1\n", true), base::DeckError);
+    REQUIRE_THROWS_AS(readModelText("[model]\nRodProp;5;1;2.\nRodProp;5;1;3.\n", true), base::DeckError);
+}
+
 TEST_CASE("a duplicate ID is an error in strict mode and a warning in tolerant mode", "[model][core]")
 {
     const std::string deck = "[model]\nNode;1;;0.;0.;0.\nNode;1;;5.;0.;0.\n";

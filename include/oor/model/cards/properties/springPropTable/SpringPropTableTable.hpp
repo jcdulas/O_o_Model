@@ -24,7 +24,8 @@ class SpringPropTableTable final : public TypedTable<SpringPropTableTable, Sprin
 {
 public:
     static constexpr std::string_view NAME = "SpringPropTable";
-    static inline const CardTypeInfo INFO{NAME, CardCategory::Property, base::IdSpace::Property};
+    static inline const CardTypeInfo INFO{NAME, CardCategory::Property, base::IdSpace::Property, false,
+                                          base::IdClass::SpringProperty};
     using Format = SpringPropTableFormat;
 
     [[nodiscard]] static base::EntityId cardId(const SpringPropTableCard& card) noexcept { return card.id; }

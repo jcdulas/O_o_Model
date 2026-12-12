@@ -242,7 +242,7 @@ public:
                 stiffness[0][index] = fastener.elementStiffness;
             if (fastener.pid != 0)
             {
-                if (const auto property = model.locate(base::IdSpace::Property, fastener.pid))
+                if (const auto property = model.locatePropertyOf(list.types[index], fastener.pid))
                 {
                     const std::uint16_t kind = property->table;
                     if (kind == model::typeIndexOf<model::BushPropTable>())

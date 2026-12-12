@@ -24,7 +24,8 @@ class FastenerPropTable final : public TypedTable<FastenerPropTable, FastenerPro
 {
 public:
     static constexpr std::string_view NAME = "FastenerProp";
-    static inline const CardTypeInfo INFO{NAME, CardCategory::Property, base::IdSpace::Property};
+    static inline const CardTypeInfo INFO{NAME, CardCategory::Property, base::IdSpace::Property, false,
+                                          base::IdClass::FastenerProperty};
     using Format = FastenerPropFormat;
 
     FastenerPropTable() : m_matFrameId(FastenerPropCard::NO_FRAME) {}

@@ -275,7 +275,7 @@ base::IdClass classOf(std::uint16_t type, base::IdSpace space) noexcept
 std::string scopeOf(const CardTypeInfo& info)
 {
     if (info.idClass != base::IdClass::Shared)
-        return "among the " + std::string(base::idClassName(info.idClass)) + "s";
+        return "among the " + base::idClassPlural(info.idClass);
     return "in the " + std::string(base::idSpaceName(info.idSpace)) + " ID space";
 }
 
@@ -323,6 +323,26 @@ std::optional<CardLocation> Model::locate(base::IdSpace space, base::EntityId id
             return found;
     }
     return std::nullopt;
+}
+
+std::optional<CardLocation> Model::locateProperty(base::IdClass propertyClass, base::EntityId id) const noexcept
+{
+    if (propertyClass != base::IdClass::Shared && base::idSpaceOfClass(propertyClass) == base::IdSpace::Property)
+        if (const std::optional<CardLocation> found = m_classIndexes[static_cast<std::size_t>(propertyClass)].find(id))
+            return found;
+    return locate(base::IdSpace::Property, id);
+}
+
+std::optional<CardLocation> Model::locatePropertyNamed(std::string_view propertyCard, base::EntityId id) const
+{
+    const CardRegistry& registry = CardRegistry::instance();
+    const std::optional<std::uint16_t> type = registry.typeIndexOf(propertyCard);
+    return locateProperty(type ? registry.entry(*type).info.idClass : base::IdClass::Shared, id);
+}
+
+std::optional<CardLocation> Model::locatePropertyOf(std::uint16_t elementType, base::EntityId id) const noexcept
+{
+    return locateProperty(CardRegistry::instance().propertyClassOf(elementType), id);
 }
 
 std::optional<CardLocation> Model::locateOfType(std::uint16_t typeIndex, base::EntityId id) const noexcept

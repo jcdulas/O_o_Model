@@ -27,10 +27,10 @@ std::int32_t ResultModelIndex::property(std::size_t set, std::int32_t resultEid)
 std::optional<model::CardLocation> ResultModelIndex::propertyLocation(std::size_t set, std::int32_t resultEid)
 {
     const model::Model* model = m_context.modelOf(set);
-    const std::int32_t pid = property(set, resultEid);
-    if (model == nullptr || pid <= 0)
+    const auto card = m_context.elementCard(set, resultEid);
+    if (model == nullptr || card.pid <= 0)
         return std::nullopt;
-    return model->locate(base::IdSpace::Property, pid);
+    return model->locatePropertyOf(card.type, card.pid);
 }
 
 std::int32_t ResultModelIndex::material(std::size_t set, std::int32_t resultEid)

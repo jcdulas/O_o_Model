@@ -25,7 +25,8 @@ class ShellQuad4DrillingTable final : public TypedTable<ShellQuad4DrillingTable,
 {
 public:
     static constexpr std::string_view NAME = "ShellQuad4Drilling";
-    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element};
+    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element, false,
+                                          base::IdClass::Shared, base::IdClass::ShellProperty};
     using Format = ShellQuad4DrillingFormat;
 
     ShellQuad4DrillingTable()

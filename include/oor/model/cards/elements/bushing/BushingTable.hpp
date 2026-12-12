@@ -24,7 +24,8 @@ class BushingTable final : public TypedTable<BushingTable, BushingCard>
 {
 public:
     static constexpr std::string_view NAME = "Bushing";
-    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element};
+    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element, false,
+                                          base::IdClass::Shared, base::IdClass::BushProperty};
     using Format = BushingFormat;
 
     BushingTable()

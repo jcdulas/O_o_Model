@@ -60,7 +60,8 @@ std::vector<std::string> cardsCountedAs(const std::string& type)
 std::string propertyCardNamed(const model::Model& model, const std::string& type, std::int32_t id)
 {
     const auto entity = base::toEntityId(id);
-    const auto location = entity ? model.locate(base::IdSpace::Property, *entity) : std::nullopt;
+    // the property of the family of `type`, when two families have this ID
+    const auto location = entity ? model.locatePropertyNamed(type, *entity) : std::nullopt;
     if (!location)
         return type;
     const std::vector<std::string> names = cardsCountedAs(type);

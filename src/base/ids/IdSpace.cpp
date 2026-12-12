@@ -57,10 +57,46 @@ std::string_view idClassName(IdClass idClass) noexcept
         return "mass element";
     case IdClass::RigidElement:
         return "rigid element";
+    case IdClass::ShellProperty:
+        return "shell property";
+    case IdClass::SolidProperty:
+        return "solid property";
+    case IdClass::BarProperty:
+        return "bar property";
+    case IdClass::BeamProperty:
+        return "beam property";
+    case IdClass::RodProperty:
+        return "rod property";
+    case IdClass::TubeProperty:
+        return "tube property";
+    case IdClass::BushProperty:
+        return "bushing property";
+    case IdClass::SpringProperty:
+        return "spring property";
+    case IdClass::DamperProperty:
+        return "damper property";
+    case IdClass::ViscousDamperProperty:
+        return "viscous damper property";
+    case IdClass::ShearPanelProperty:
+        return "shear panel property";
+    case IdClass::MassProperty:
+        return "mass property";
+    case IdClass::GapProperty:
+        return "gap property";
+    case IdClass::FastenerProperty:
+        return "fastener property";
     case IdClass::Shared:
         break;
     }
     return "";
+}
+
+std::string idClassPlural(IdClass idClass)
+{
+    std::string name(idClassName(idClass));
+    if (!name.empty() && name.back() == 'y')
+        return name.substr(0, name.size() - 1) + "ies";
+    return name + "s";
 }
 
 IdSpace idSpaceOfClass(IdClass idClass) noexcept
@@ -70,6 +106,21 @@ IdSpace idSpaceOfClass(IdClass idClass) noexcept
     case IdClass::MassElement:
     case IdClass::RigidElement:
         return IdSpace::Element;
+    case IdClass::ShellProperty:
+    case IdClass::SolidProperty:
+    case IdClass::BarProperty:
+    case IdClass::BeamProperty:
+    case IdClass::RodProperty:
+    case IdClass::TubeProperty:
+    case IdClass::BushProperty:
+    case IdClass::SpringProperty:
+    case IdClass::DamperProperty:
+    case IdClass::ViscousDamperProperty:
+    case IdClass::ShearPanelProperty:
+    case IdClass::MassProperty:
+    case IdClass::GapProperty:
+    case IdClass::FastenerProperty:
+        return IdSpace::Property;
     case IdClass::Shared:
         break;
     }

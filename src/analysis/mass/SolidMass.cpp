@@ -25,7 +25,7 @@ struct SolidShape
                          MassValue& value)
     {
         const base::EntityId pid = table.card(row).propId;
-        const Owner owner{TableT::NAME.data(), table.idAtRow(row)};
+        const Owner owner{TableT::NAME.data(), table.idAtRow(row), TableT::INFO.propertyClass};
         const SolidData& data = context.solid(pid, owner);
         if (!data.found)
         {

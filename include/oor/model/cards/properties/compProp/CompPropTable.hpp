@@ -25,7 +25,8 @@ class CompPropTable final : public TypedTable<CompPropTable, CompPropCard>
 {
 public:
     static constexpr std::string_view NAME = "CompProp";
-    static inline const CardTypeInfo INFO{NAME, CardCategory::Property, base::IdSpace::Property};
+    static inline const CardTypeInfo INFO{NAME, CardCategory::Property, base::IdSpace::Property, false,
+                                          base::IdClass::ShellProperty};
     using Format = CompPropFormat;
 
     [[nodiscard]] static base::EntityId cardId(const CompPropCard& card) noexcept { return card.id; }

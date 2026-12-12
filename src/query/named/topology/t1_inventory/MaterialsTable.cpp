@@ -120,7 +120,6 @@ public:
         std::map<std::int32_t, double> massOf;
         if (elements.size() > 0)
         {
-            const std::vector<std::int32_t>& pids = data.properties();
             const ElementMassData& masses = data.masses();
             for (std::size_t index = 0; index < elements.size(); ++index)
             {
@@ -134,7 +133,7 @@ public:
                     continue;
                 }
                 // A laminate carries its mass in its plies: each material takes the share of its plies.
-                if (const auto* shares = data.laminateShares(pids[index]))
+                if (const auto* shares = data.laminateShares(index))
                 {
                     for (const auto& [id, share] : *shares)
                     {

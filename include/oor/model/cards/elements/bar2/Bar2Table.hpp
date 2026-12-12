@@ -25,7 +25,8 @@ class Bar2Table final : public TypedTable<Bar2Table, Bar2Card>
 {
 public:
     static constexpr std::string_view NAME = "Bar2";
-    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element};
+    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element, false,
+                                          base::IdClass::Shared, base::IdClass::BarProperty};
     using Format = Bar2Format;
 
     Bar2Table() : m_offsetKind(std::string(Bar2Card::DEFAULT_OFFSET_KIND)) {}

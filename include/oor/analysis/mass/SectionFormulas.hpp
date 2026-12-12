@@ -230,6 +230,8 @@ public:
     // The same with the rule of the model (ruleOf).
     [[nodiscard]] static std::optional<BeamSection> of(const model::Model& model, model::CardLocation location);
     // The section of the property with this ID, or nullopt (the rule of the model).
+    // By the ID alone: the first property of the ID, when two families have it (Model::locate). A caller that knows
+    // the element gives the location of its property (Model::locatePropertyOf).
     [[nodiscard]] static std::optional<BeamSection> of(const model::Model& model, base::EntityId pid);
 };
 

@@ -42,16 +42,19 @@ public:
     // system.
     [[nodiscard]] base::Vec3 pointInSystem(base::EntityId cid, const base::Vec3& coordinates) const;
 
+    // The three below take the family of the properties of the element that names `pid` (the propertyClass of its
+    // card type): two properties of different families may have one ID.
+    //
     // The thickness of a shell property: ShellProp, CompProp, CompPropGlobal, ShearPanelProp (NaN for another property
     // or none).
-    [[nodiscard]] double shellThickness(base::EntityId pid) const;
+    [[nodiscard]] double shellThickness(base::IdClass family, base::EntityId pid) const;
     // True for a CompProp or CompPropGlobal: its thickness is the total of the plies, whatever the thicknesses of the
     // corners.
-    [[nodiscard]] bool isLaminate(base::EntityId pid) const;
+    [[nodiscard]] bool isLaminate(base::IdClass family, base::EntityId pid) const;
     // The cross-section area of a rod, bar or beam property: RodProp, TubeProp, BarProp, and the mean over the length
     // of BeamProp, BeamShapeProp, BeamProp3, BeamLumpedAreaProp, BarShapeProp (the section formulas of the mass step);
     // the area of Rod2InlineSection is on the card (NaN for another property or none).
-    [[nodiscard]] double sectionArea(base::EntityId pid) const;
+    [[nodiscard]] double sectionArea(base::IdClass family, base::EntityId pid) const;
 
 private:
     [[nodiscard]] const CoordinateFrame& frameOf(base::EntityId cid) const;
@@ -59,8 +62,8 @@ private:
     const model::Model& m_model;
     BasicPositionCache& m_cache;
     mutable std::unordered_map<base::EntityId, CoordinateFrame> m_frames;
-    mutable std::unordered_map<base::EntityId, double> m_thickness;
-    mutable std::unordered_map<base::EntityId, double> m_area;
+    mutable std::unordered_map<std::uint64_t, double> m_thickness; // by base::idInClass(family, pid)
+    mutable std::unordered_map<std::uint64_t, double> m_area;      // the same
 };
 
 // Everything the evaluation of one element is given.

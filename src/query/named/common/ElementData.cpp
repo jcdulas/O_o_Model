@@ -66,13 +66,17 @@ const std::vector<double>& ElementData::volumes()
     return *m_volumes;
 }
 
-const std::vector<std::pair<std::int32_t, double>>* ElementData::laminateShares(std::int32_t pid)
+const std::vector<std::pair<std::int32_t, double>>* ElementData::laminateShares(std::size_t index)
 {
-    const auto cached = m_shares.find(pid);
+    // The property of the element is the one of its family: two families may have one ID.
+    const std::uint16_t elementType = m_list.types[index];
+    const std::int32_t pid = properties()[index];
+    const std::uint64_t key = base::idInClass(model::CardRegistry::instance().propertyClassOf(elementType), pid);
+    const auto cached = m_shares.find(key);
     if (cached != m_shares.end())
         return cached->second ? &*cached->second : nullptr;
     std::optional<std::vector<std::pair<std::int32_t, double>>> shares;
-    if (const auto location = m_model->locate(base::IdSpace::Property, pid);
+    if (const auto location = m_model->locatePropertyOf(elementType, pid);
         location && analysis::Laminate::supports(location->table))
     {
         std::map<std::int32_t, double> weights;
@@ -90,7 +94,7 @@ const std::vector<std::pair<std::int32_t, double>>* ElementData::laminateShares(
                 shares->emplace_back(material, weight / total);
         }
     }
-    const auto inserted = m_shares.emplace(pid, std::move(shares));
+    const auto inserted = m_shares.emplace(key, std::move(shares));
     return inserted.first->second ? &*inserted.first->second : nullptr;
 }
 
@@ -174,7 +178,7 @@ std::vector<std::int32_t> mainMaterials(model::Model& model, CardFacts& facts, c
                                         const std::vector<std::int32_t>& pids)
 {
     std::vector<std::int32_t> mids(list.size(), 0);
-    std::unordered_map<std::int32_t, std::int32_t> byProperty;
+    std::unordered_map<std::uint64_t, std::int32_t> byProperty; // by the property and its family
     for (std::size_t index = 0; index < list.size(); ++index)
     {
         if (facts.hasField(list.types[index], "matId"))
@@ -186,16 +190,18 @@ std::vector<std::int32_t> mainMaterials(model::Model& model, CardFacts& facts, c
         const std::int32_t pid = pids[index];
         if (pid == 0)
             continue;
-        const auto cached = byProperty.find(pid);
+        const std::uint64_t key =
+            base::idInClass(model::CardRegistry::instance().propertyClassOf(list.types[index]), pid);
+        const auto cached = byProperty.find(key);
         if (cached != byProperty.end())
         {
             mids[index] = cached->second;
             continue;
         }
         std::int32_t material = 0;
-        if (const auto location = model.locate(base::IdSpace::Property, pid))
+        if (const auto location = model.locatePropertyOf(list.types[index], pid))
             material = facts.firstReference(*location, model::ReferenceTarget::Material);
-        byProperty.emplace(pid, material);
+        byProperty.emplace(key, material);
         mids[index] = material;
     }
     return mids;

@@ -78,11 +78,14 @@ base::IdSpace spaceOf(DesignTargetKind kind)
 }
 
 // The card of a design target: the card named `cardName` with this ID when the registry knows the name (an ID may be
-// that of two elements of different classes, a mass element and a damper: the name tells which), else the card of
-// the ID space of the kind.
+// that of two elements of different classes, a mass element and a damper, or of two properties of different
+// families: the name tells which), else the card of the ID space of the kind. A property is looked for in the family
+// of the name first, then among all: a property of another type is found, and told.
 std::optional<CardLocation> locateTarget(const Model& model, DesignTargetKind kind, std::string_view cardName,
                                          base::EntityId id)
 {
+    if (kind == DesignTargetKind::Property)
+        return model.locatePropertyNamed(cardName, id);
     if (const std::optional<std::uint16_t> type = CardRegistry::instance().typeIndexOf(cardName))
         if (CardRegistry::instance().entry(*type).info.idSpace == spaceOf(kind))
             return model.locateOfType(*type, id);

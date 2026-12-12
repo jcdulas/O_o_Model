@@ -189,7 +189,9 @@ struct MassDofPropertyShape
     {
         const model::MassDofPropertyCard card = table.card(row);
         value.property = card.propId;
-        const double mass = context.lumpedMass(card.propId, Owner{model::MassDofPropertyTable::NAME.data(), card.id}, true);
+        const Owner owner{model::MassDofPropertyTable::NAME.data(), card.id,
+                          model::MassDofPropertyTable::INFO.propertyClass};
+        const double mass = context.lumpedMass(card.propId, owner, true);
         scalarMass(context, mass, card.node1, card.components1, card.node2, card.components2, geometry, value);
     }
 };
@@ -218,7 +220,8 @@ struct LumpedShape
         const base::EntityId pid = table.card(row).propId;
         value.property = pid;
         value.center = geometry.center;
-        value.structural = context.lumpedMass(pid, Owner{TableT::NAME.data(), table.idAtRow(row)}, false);
+        const Owner owner{TableT::NAME.data(), table.idAtRow(row), TableT::INFO.propertyClass};
+        value.structural = context.lumpedMass(pid, owner, false);
     }
 };
 

@@ -280,6 +280,7 @@ struct Underlying
     ElementKind kind = ElementKind::None;
     std::vector<base::EntityId> corners; // the corner node IDs, in the order of the element
     base::EntityId pid = 0;              // a shell's or a line element's property
+    base::IdClass family = base::IdClass::Shared; // the family of that property (the element's propertyClass)
     double ownArea = NOT_DEFINED;        // a Rod2InlineSection's cross-section
 };
 
@@ -358,6 +359,7 @@ auto cardAt(const model::Model& model, const model::CardLocation& location)
 Side sideOfElement(const model::Model& model, const model::CardLocation& element, int number, Underlying& underlying)
 {
     const std::uint16_t type = element.table;
+    underlying.family = model::CardRegistry::instance().propertyClassOf(type);
     if (type == model::typeIndexOf<model::SolidHexaTable>())
     {
         underlying.kind = ElementKind::Solid;
@@ -547,7 +549,8 @@ struct HeatSurfaceSideShape
                 // The edge of a shell: as long as the edge and as thick as the shell; its normal lies in the plane of
                 // the shell, away from it.
                 if (evaluation.wants(Quantity::Area))
-                    values.area = base::norm(tangent) * evaluation.context.shellThickness(underlying.pid);
+                    values.area = base::norm(tangent) *
+                                  evaluation.context.shellThickness(underlying.family, underlying.pid);
                 if (evaluation.wants(Quantity::Normal) && allFinite(corners))
                 {
                     const Vec3 shellNormal = unitOrNan(areaVectorOf(corners));
@@ -564,8 +567,9 @@ struct HeatSurfaceSideShape
             values.normal = unitOrNan(card.sideCode == 2 ? corners[0] - corners[1] : corners[1] - corners[0]);
         if (evaluation.wants(Quantity::Area))
         {
-            values.area = underlying.ownArea == underlying.ownArea ? underlying.ownArea
-                                                                   : evaluation.context.sectionArea(underlying.pid);
+            values.area = underlying.ownArea == underlying.ownArea
+                              ? underlying.ownArea
+                              : evaluation.context.sectionArea(underlying.family, underlying.pid);
         }
     }
 };

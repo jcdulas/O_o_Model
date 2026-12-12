@@ -201,9 +201,10 @@ struct Rod2Shape
     }
     static void evaluate(const model::Rod2Table& table, const Evaluation& evaluation, ElementValues& values)
     {
-        const double area = evaluation.wants(Quantity::Area) || evaluation.wants(Quantity::Volume)
-                                ? evaluation.context.sectionArea(table.card(evaluation.row).propId)
-                                : NOT_DEFINED;
+        const double area =
+            evaluation.wants(Quantity::Area) || evaluation.wants(Quantity::Volume)
+                ? evaluation.context.sectionArea(table.info().propertyClass, table.card(evaluation.row).propId)
+                : NOT_DEFINED;
         evaluateRod(evaluation, evaluation.points[0], evaluation.points[1], area, values);
     }
 };
@@ -228,9 +229,10 @@ struct Tube2Shape
     }
     static void evaluate(const model::Tube2Table& table, const Evaluation& evaluation, ElementValues& values)
     {
-        const double area = evaluation.wants(Quantity::Area) || evaluation.wants(Quantity::Volume)
-                                ? evaluation.context.sectionArea(table.card(evaluation.row).propId)
-                                : NOT_DEFINED;
+        const double area =
+            evaluation.wants(Quantity::Area) || evaluation.wants(Quantity::Volume)
+                ? evaluation.context.sectionArea(table.info().propertyClass, table.card(evaluation.row).propId)
+                : NOT_DEFINED;
         evaluateRod(evaluation, evaluation.points[0], evaluation.points[1], area, values);
     }
 };
@@ -258,7 +260,7 @@ struct Bar2Shape
         input.offsetA = Vec3{card.offsetA[0], card.offsetA[1], card.offsetA[2]};
         input.offsetB = Vec3{card.offsetB[0], card.offsetB[1], card.offsetB[2]};
         const double area = evaluation.wants(Quantity::Area) || evaluation.wants(Quantity::Volume)
-                                ? evaluation.context.sectionArea(card.propId)
+                                ? evaluation.context.sectionArea(table.info().propertyClass, card.propId)
                                 : NOT_DEFINED;
         evaluateBar(evaluation, input, area, values);
     }
@@ -284,7 +286,7 @@ struct Beam2Shape
         input.offsetA = Vec3{card.offsetA[0], card.offsetA[1], card.offsetA[2]};
         input.offsetB = Vec3{card.offsetB[0], card.offsetB[1], card.offsetB[2]};
         const double area = evaluation.wants(Quantity::Area) || evaluation.wants(Quantity::Volume)
-                                ? evaluation.context.sectionArea(card.propId)
+                                ? evaluation.context.sectionArea(table.info().propertyClass, card.propId)
                                 : NOT_DEFINED;
         evaluateBar(evaluation, input, area, values);
     }
@@ -313,7 +315,7 @@ struct Beam3Shape
         input.offsetA = Vec3{card.offsetA[0], card.offsetA[1], card.offsetA[2]};
         input.offsetB = Vec3{card.offsetB[0], card.offsetB[1], card.offsetB[2]};
         const double area = evaluation.wants(Quantity::Area) || evaluation.wants(Quantity::Volume)
-                                ? evaluation.context.sectionArea(card.propId)
+                                ? evaluation.context.sectionArea(table.info().propertyClass, card.propId)
                                 : NOT_DEFINED;
         evaluateBar(evaluation, input, area, values);
         // With the middle node GC the axis is the quadratic curve through the three offset points, taken at t = 0, 1/2,

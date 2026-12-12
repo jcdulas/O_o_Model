@@ -287,7 +287,7 @@ EntitySet computeEntityFrames(const model::Model& model, const results::ResultAt
             if (!locations[entity])
                 continue;
             const auto pid = elementPropertyId(model, *locations[entity]);
-            const auto cordm = pid ? solidCordm(model, *pid) : std::nullopt;
+            const auto cordm = pid ? solidCordm(model, *locations[entity], *pid) : std::nullopt;
             if (!cordm)
                 continue;
             if (*cordm == 0)
@@ -517,7 +517,7 @@ EntityFrames buildEntityFrames(const model::Model& model, const results::ResultA
     }
     if (stored.kind == StoredFrame::Ply || out.targetIsPly)
     {
-        std::unordered_map<base::EntityId, std::vector<double>> angles;
+        std::unordered_map<std::uint64_t, std::vector<double>> angles; // by the property and its family
         std::vector<const std::vector<double>*> anglesOfEntity(count, nullptr);
         for (std::size_t entity = 0; entity < count; ++entity)
         {
@@ -527,14 +527,16 @@ EntityFrames buildEntityFrames(const model::Model& model, const results::ResultA
             const auto pid = elementPropertyId(model, *location);
             if (!pid)
                 continue;
-            auto found = angles.find(*pid);
+            const std::uint64_t key =
+                base::idInClass(model::CardRegistry::instance().propertyClassOf(location->table), *pid);
+            auto found = angles.find(key);
             if (found == angles.end())
             {
                 std::vector<double> list;
-                if (const auto property = model.locate(base::IdSpace::Property, *pid))
+                if (const auto property = model.locatePropertyOf(location->table, *pid))
                     for (const LaminatePly& ply : Laminate::stack(model, *property))
                         list.push_back(ply.angleInDegrees * (std::numbers::pi / 180.0));
-                found = angles.emplace(*pid, std::move(list)).first;
+                found = angles.emplace(key, std::move(list)).first;
             }
             anglesOfEntity[entity] = &found->second;
         }

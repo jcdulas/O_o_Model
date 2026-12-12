@@ -130,7 +130,7 @@ public:
             }
             if (criterion == "composite" || criterion == "bond")
             {
-                addPlies(model, rows, caller, eid, card, pid, criterion == "bond");
+                addPlies(model, rows, caller, eid, list.types[index], pid, criterion == "bond");
                 continue;
             }
             // Metallic: an element with no material (a spring, a rigid element) is not judged by these criteria.
@@ -200,11 +200,12 @@ private:
     // The plies of the laminate of an element, one row each, with the allowables of their OrthoMat2D and the SB of the
     // laminate; `bond`: the bonding index is judged (against 1, when the laminate has an SB).
     static void addPlies(const model::Model& model, AllowableRows& rows, const CallerAllowables& caller,
-                         std::int32_t eid, const std::string& card, std::int32_t pid, bool bond)
+                         std::int32_t eid, std::uint16_t elementType, std::int32_t pid, bool bond)
     {
         if (pid == 0)
             return;
-        const auto location = model.locate(base::IdSpace::Property, pid);
+        const std::string card(typeName(elementType));
+        const auto location = model.locatePropertyOf(elementType, pid);
         if (!location)
             return;
         const std::optional<LaminateInfo> laminate = readLaminate(model, *location);

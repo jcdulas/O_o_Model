@@ -688,6 +688,21 @@ TEST_CASE("a wrong property or a missing material is an error that names the ele
     REQUIRE_THROWS_AS(mass(noMaterial, 10), MassError);
 }
 
+TEST_CASE("elements whose properties share an ID each weigh with the property of their family", "[analysis][mass]")
+{
+    // Property 5 is a shell property (thickness 2), a solid property and a rod property (area 3): a unit square, a
+    // unit cube and a rod of length 1.
+    std::string deck = std::string(MATERIAL) + "ShellProp;5;1;2.\nSolidProp;5;1\nRodProp;5;1;3.\n";
+    deck += grid(1, 0, 0, 0) + grid(2, 1, 0, 0) + grid(3, 1, 1, 0) + grid(4, 0, 1, 0);
+    deck += grid(5, 0, 0, 1) + grid(6, 1, 0, 1) + grid(7, 1, 1, 1) + grid(8, 0, 1, 1);
+    deck += "ShellQuad4;10;5;1;2;3;4\nSolidHexa;20;5;1;2;3;4;5;6;7;8\nRod2;30;5;1;2\n";
+    const model::Model model = readModelText(deck);
+    REQUIRE(mass(model, 10) == Approx(RHO * 2.0));
+    REQUIRE(mass(model, 20) == Approx(RHO * 1.0));
+    REQUIRE(mass(model, 30) == Approx(RHO * 3.0));
+    REQUIRE(totalOf(model).sums.mass() == Approx(RHO * 6.0));
+}
+
 TEST_CASE("the mass of many elements equals the mass of each one", "[analysis][mass]")
 {
     const model::Model model = readModelText(nsmDeck());

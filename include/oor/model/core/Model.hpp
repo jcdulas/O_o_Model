@@ -134,6 +134,18 @@ public:
     // Where the card with this ID is among the cards that share their IDs with the card type `typeIndex`: its class
     // within its space, its space, or the type alone (IdSpace::PerCardType).
     [[nodiscard]] std::optional<CardLocation> locateOfType(std::uint16_t typeIndex, base::EntityId id) const noexcept;
+    // The property with this ID for an element whose properties are of the family `propertyClass` (a class of the
+    // property space): the property of that family when there is one, else the property of the ID in the whole
+    // space (locate), so that a wrong reference is still found and can be told. For IdClass::Shared, locate.
+    [[nodiscard]] std::optional<CardLocation> locateProperty(base::IdClass propertyClass,
+                                                             base::EntityId id) const noexcept;
+    // The same for a card that names a property of the card type `propertyCard` ("ShellProp"): the family of that
+    // card type first. The whole space for a name that is not a property card of a family.
+    [[nodiscard]] std::optional<CardLocation> locatePropertyNamed(std::string_view propertyCard,
+                                                                  base::EntityId id) const;
+    // The property the element card type `elementType` names by this ID (locateProperty with its propertyClass).
+    [[nodiscard]] std::optional<CardLocation> locatePropertyOf(std::uint16_t elementType,
+                                                               base::EntityId id) const noexcept;
     // The same for a card type whose IDs are unique per type only (IdSpace::PerCardType).
     [[nodiscard]] std::optional<CardLocation> locateInType(std::uint16_t typeIndex, base::EntityId id) const noexcept;
     // The location of the live card with `key` in a table, or nullopt when it is dead or gone.

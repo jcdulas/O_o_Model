@@ -34,8 +34,10 @@ namespace oor::analysis::detail
 // another card type.
 [[nodiscard]] std::optional<base::EntityId> elementPropertyId(const model::Model& model, model::CardLocation location);
 
-// The CORDM of the SolidProp with this ID; nullopt when the property is not a SolidProp or does not exist.
-[[nodiscard]] std::optional<base::EntityId> solidCordm(const model::Model& model, base::EntityId pid);
+// The CORDM of the SolidProp the element at `element` names with this ID; nullopt when its property is not a SolidProp
+// or does not exist.
+[[nodiscard]] std::optional<base::EntityId> solidCordm(const model::Model& model, model::CardLocation element,
+                                                       base::EntityId pid);
 
 // True when the table says the frame of its values itself, so that the model is not asked for it: a table a frame
 // change made (its derivation starts with "inFrame("), and a table made in memory that declares a frame (a program

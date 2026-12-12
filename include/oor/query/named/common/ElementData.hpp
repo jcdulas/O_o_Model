@@ -76,7 +76,7 @@ public:
     [[nodiscard]] const ElementMassData& masses();
     // For a property that is a laminate: the share of the structural mass of its elements that each material carries
     // (the plies' density times thickness, summed per material; the shares add to 1). Null for any other property.
-    [[nodiscard]] const std::vector<std::pair<std::int32_t, double>>* laminateShares(std::int32_t pid);
+    [[nodiscard]] const std::vector<std::pair<std::int32_t, double>>* laminateShares(std::size_t index);
 
 private:
     std::shared_ptr<model::Model> m_model;
@@ -88,7 +88,8 @@ private:
     std::optional<std::vector<double>> m_areas;
     std::optional<std::vector<double>> m_volumes;
     std::optional<ElementMassData> m_masses;
-    std::map<std::int32_t, std::optional<std::vector<std::pair<std::int32_t, double>>>> m_shares;
+    // by the property and its family (base::idInClass)
+    std::map<std::uint64_t, std::optional<std::vector<std::pair<std::int32_t, double>>>> m_shares;
 };
 
 } // namespace oor::query

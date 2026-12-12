@@ -24,7 +24,8 @@ class Gap2Table final : public TypedTable<Gap2Table, Gap2Card>
 {
 public:
     static constexpr std::string_view NAME = "Gap2";
-    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element};
+    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element, false,
+                                          base::IdClass::Shared, base::IdClass::GapProperty};
     using Format = Gap2Format;
 
     Gap2Table() : m_orientationNode(0), m_frameId(Gap2Card::NO_FRAME_ID) {}

@@ -42,6 +42,7 @@ void evaluateQuadrilateral(const Evaluation& evaluation, const ShellInput& input
 // The thickness of a shell element: the property's, or the mean of the corner thicknesses of the element when it gives
 // some (a blank corner takes the property's thickness; with TFLAG 1 the corner values are fractions of it). A laminate
 // has its total thickness whatever the corners say. NaN when there is no property.
-[[nodiscard]] double effectiveShellThickness(const GeometryContext& context, const ShellInput& input);
+[[nodiscard]] double effectiveShellThickness(const GeometryContext& context, base::IdClass family,
+                                             const ShellInput& input);
 
 } // namespace oor::analysis::detail

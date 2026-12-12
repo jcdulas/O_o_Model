@@ -471,11 +471,11 @@ TEST_CASE("a CompSolidPropNonlinear has plies with global IDs, the C8 and C20 li
 
     requireRoundTrip(model);
 
-    // A CompSolidPropNonlinear is a property: it shares the number space with the SolidProp, the PlaneCompProp and the
-    // others.
+    // A CompSolidPropNonlinear is a property of the family of the solids: it shares its numbers with the SolidProp,
+    // not with the PlaneCompProp, a property of the shells.
     REQUIRE_THROWS_AS(readBulk("CompSolidPropNonlinear;6601;;;;;;1;1420;0.5\nSolidProp;6601;1420"), base::DeckError);
-    REQUIRE_THROWS_AS(readBulk("CompSolidPropNonlinear;6601;;;;;;1;1420;0.5\nPlaneCompProp;6601;;;;;;1;1420;0.5"),
-                      base::DeckError);
+    REQUIRE_NOTHROW(
+        readBulk("CompSolidPropNonlinear;6601;;;;;;1;1420;0.5\nPlaneCompProp;6601;;;;;;1;1420;0.5"));
     Renumbering::apply(model, RenumberSpace::Property, Renumbering::offset(1000));
     REQUIRE((cardAt<CompSolidPropNonlinearTable>(model, 0).id == 7601 &&
              cardAt<CompSolidPropNonlinearTable>(model, 2).id == 7603));

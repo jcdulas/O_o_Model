@@ -51,7 +51,8 @@ public:
             {
                 if (companion != rule.companion)
                     continue;
-                const std::optional<model::CardLocation> property = model.locate(base::IdSpace::Property, use.id);
+                // the property of the family the companion extends, when two families have this ID
+                const std::optional<model::CardLocation> property = model.locatePropertyNamed(rule.first, use.id);
                 if (!property)
                     break; // a property that does not exist is the business of ref.unresolved
                 const std::string_view name = cardNameAt(model, *property);

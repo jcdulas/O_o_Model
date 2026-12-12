@@ -26,7 +26,8 @@ class BarArbitrarySectionPropTable final : public TypedTable<BarArbitrarySection
 {
 public:
     static constexpr std::string_view NAME = "BarArbitrarySectionProp";
-    static inline const CardTypeInfo INFO{NAME, CardCategory::Property, base::IdSpace::Property};
+    static inline const CardTypeInfo INFO{NAME, CardCategory::Property, base::IdSpace::Property, false,
+                                          base::IdClass::BarProperty};
     using Format = BarArbitrarySectionPropFormat;
 
     [[nodiscard]] static base::EntityId cardId(const BarArbitrarySectionPropCard& card) noexcept { return card.id; }

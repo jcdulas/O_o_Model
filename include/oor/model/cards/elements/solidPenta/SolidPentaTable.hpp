@@ -25,7 +25,8 @@ class SolidPentaTable final : public TypedTable<SolidPentaTable, SolidPentaCard>
 {
 public:
     static constexpr std::string_view NAME = "SolidPenta";
-    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element};
+    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element, false,
+                                          base::IdClass::Shared, base::IdClass::SolidProperty};
     using Format = SolidPentaFormat;
 
     [[nodiscard]] static base::EntityId cardId(const SolidPentaCard& card) noexcept { return card.id; }

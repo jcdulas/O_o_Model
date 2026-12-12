@@ -35,7 +35,10 @@ ReferenceIndex ReferenceIndex::build(const model::Model& model)
             ReferenceEdge edge;
             edge.target = use.target;
             edge.id = use.id;
-            if (const auto found = resolver.resolve(use.target, use.id))
+            // the property of an element is the one of its family, when two families have the ID
+            const auto found = model::isOwnPropertyOfElement(use) ? copy.locatePropertyOf(use.location.table, use.id)
+                                                                  : resolver.resolve(use.target, use.id);
+            if (found)
             {
                 edge.to = *found;
                 edge.resolved = true;

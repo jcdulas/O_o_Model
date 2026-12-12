@@ -80,22 +80,24 @@ ShellSet::ShellSet(const QueryRun& run, const std::optional<std::vector<std::int
     {
         CardFacts facts(model);
         m_materials.assign(count, 0);
-        std::unordered_map<std::int32_t, std::int32_t> byProperty;
+        std::unordered_map<std::uint64_t, std::int32_t> byProperty; // by the property and its family
         for (std::size_t index = 0; index < count; ++index)
         {
             const std::int32_t pid = m_properties[index];
             if (pid == 0)
                 continue;
-            const auto cached = byProperty.find(pid);
+            const std::uint64_t key =
+                base::idInClass(model::CardRegistry::instance().propertyClassOf(m_list.types[index]), pid);
+            const auto cached = byProperty.find(key);
             if (cached != byProperty.end())
             {
                 m_materials[index] = cached->second;
                 continue;
             }
             std::int32_t material = 0;
-            if (const auto location = model.locate(base::IdSpace::Property, pid))
+            if (const auto location = model.locatePropertyOf(m_list.types[index], pid))
                 material = facts.firstReference(*location, model::ReferenceTarget::Material);
-            byProperty.emplace(pid, material);
+            byProperty.emplace(key, material);
             m_materials[index] = material;
         }
     }

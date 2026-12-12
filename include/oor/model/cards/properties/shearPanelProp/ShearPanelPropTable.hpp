@@ -22,7 +22,8 @@ class ShearPanelPropTable final : public TypedTable<ShearPanelPropTable, ShearPa
 {
 public:
     static constexpr std::string_view NAME = "ShearPanelProp";
-    static inline const CardTypeInfo INFO{NAME, CardCategory::Property, base::IdSpace::Property};
+    static inline const CardTypeInfo INFO{NAME, CardCategory::Property, base::IdSpace::Property, false,
+                                          base::IdClass::ShearPanelProperty};
     using Format = ShearPanelPropFormat;
 
     [[nodiscard]] static base::EntityId cardId(const ShearPanelPropCard& card) noexcept { return card.id; }

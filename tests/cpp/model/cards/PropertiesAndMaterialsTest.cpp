@@ -328,14 +328,17 @@ TEST_CASE("SpringProp gives one property per spring, two for a card with two", "
     REQUIRE(model.locate(base::IdSpace::Property, 23).has_value());
 }
 
-TEST_CASE("SpringProp needs the ID and the stiffness of each spring, and shares the property IDs", "[model][cards]")
+TEST_CASE("SpringProp needs the ID and the stiffness of each spring, and shares the IDs of its family",
+          "[model][cards]")
 {
     REQUIRE_THROWS_AS(readBulk("SpringProp;1"), base::DeckError);
     REQUIRE_THROWS_AS(readBulk("SpringProp;1;1.;;;2"), base::DeckError);    // the second has no K2
     REQUIRE_THROWS_AS(readBulk("SpringProp;1;1.;;;;3."), base::DeckError);  // the second has no PID2
     REQUIRE_THROWS_AS(readBulk("SpringProp;1;1.;;;1;2."), base::DeckError); // the same ID twice
-    REQUIRE_THROWS_AS(readBulk("SpringProp;1;1.\nShellProp;1;1;0.1"), base::DeckError);
-    REQUIRE_THROWS_AS(readBulk("SpringProp;1;1.\nBushProp;1;Stiffness;1."), base::DeckError);
+    REQUIRE_THROWS_AS(readBulk("SpringProp;1;1.\nSpringPropTable;1;10"), base::DeckError);
+    // a property of another family may have the ID
+    REQUIRE_NOTHROW(readBulk("SpringProp;1;1.\nShellProp;1;1;0.1"));
+    REQUIRE_NOTHROW(readBulk("SpringProp;1;1.\nBushProp;1;Stiffness;1."));
 }
 
 TEST_CASE("BushProp reads its groups in any order and defaults what is not there", "[model][cards]")

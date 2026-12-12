@@ -58,14 +58,12 @@ std::string columnOfEntry(const model::Model& model, const model::DesignFieldCon
     const std::optional<model::ReferenceTarget> target = model::targetOfDesignedCard(entry.cardName);
     if (fields == nullptr || !target)
         return entry.field;
-    base::IdSpace space = base::IdSpace::Element;
-    if (*target == model::ReferenceTarget::Property)
-        space = base::IdSpace::Property;
-    else if (*target == model::ReferenceTarget::Material)
-        space = base::IdSpace::Material;
-    const std::optional<model::CardLocation> location = model.locate(space, entry.targetId);
-    // the card of a DesignFieldConstants entry is a keyword of the deck; the registry knows the card type
-    if (!location || model::CardRegistry::instance().entry(location->table).info.name != entry.cardName)
+    // The card of a DesignFieldConstants entry is a keyword of the deck; the registry knows the card type, and the
+    // card is looked for among the cards its ID is unique in (two families of properties may have one ID).
+    const std::optional<std::uint16_t> type = model::CardRegistry::instance().typeIndexOf(entry.cardName);
+    const std::optional<model::CardLocation> location =
+        type ? model.locateOfType(*type, entry.targetId) : std::nullopt;
+    if (!location || location->table != *type)
         return entry.field;
     const model::DesignFieldLookup lookup = fields->find(model, location->row, model::DesignField{entry.field});
     if (!lookup.facts)

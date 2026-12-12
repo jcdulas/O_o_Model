@@ -22,7 +22,8 @@ class HeatCapacityProp5Table final : public TypedTable<HeatCapacityProp5Table, H
 {
 public:
     static constexpr std::string_view NAME = "HeatCapacityProp5";
-    static inline const CardTypeInfo INFO{NAME, CardCategory::Property, base::IdSpace::Property};
+    static inline const CardTypeInfo INFO{NAME, CardCategory::Property, base::IdSpace::Property, false,
+                                          base::IdClass::DamperProperty};
     using Format = HeatCapacityProp5Format;
 
     [[nodiscard]] static base::EntityId cardId(const HeatCapacityProp5Card& card) noexcept { return card.id; }

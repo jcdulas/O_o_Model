@@ -87,7 +87,7 @@ TEST_CASE("AcousticInfiniteTria3, AcousticInfiniteQuad4 and AcousticInfiniteProp
     REQUIRE_THROWS_AS(readBulk("AcousticInfiniteTria3;1;100;1;2;3\nRod2;1;1;1;2"), base::DeckError);
     REQUIRE_THROWS_AS(readBulk("AcousticInfiniteTria3;1;100;1;2;3\nAcousticInfiniteQuad4;1;100;1;2;3;4"),
                       base::DeckError);
-    REQUIRE_THROWS_AS(readBulk("AcousticInfiniteProp;100;10;5\nShellProp;100;1;0.1"), base::DeckError);
+    REQUIRE_THROWS_AS(readBulk("AcousticInfiniteProp;100;10;5\nPlaneProp;100;1;1."), base::DeckError);
 
     Renumbering::apply(model, RenumberSpace::Property, Renumbering::offset(1000));
     REQUIRE((cardAt<AcousticInfinitePropTable>(model, 0).id == 1100 &&
@@ -280,8 +280,8 @@ TEST_CASE("a BushProp2D is the nominal line alone, with a squeeze film damper or
     RecordingVisitor visitor;
     model.table<BushProp2DTable>().visitReferences(0, visitor);
     REQUIRE(visitor.fields.empty()); // a BushProp2D names no other card
-    // A property: its ID is in the space of all the properties.
-    REQUIRE_THROWS_AS(readBulk("BushProp2D;5;1.;2.\nShellProp;5;1;0.1"), base::DeckError);
+    // A property: its ID is shared with the other properties that are in no family.
+    REQUIRE_THROWS_AS(readBulk("BushProp2D;5;1.;2.\nPlaneProp;5;1;1."), base::DeckError);
     REQUIRE_THROWS_AS(readBulk("BushProp2D;5;1.;2.\nBushProp2D;5;3.;4."), base::DeckError);
     Renumbering::apply(model, RenumberSpace::Property, Renumbering::offset(10));
     REQUIRE((cardAt<BushProp2DTable>(model, 0).id == 1010 && cardAt<BushProp2DTable>(model, 3).id == 1013));
@@ -371,7 +371,7 @@ TEST_CASE("a CohesiveProp has its defaults, names a CohesiveMat and a cohesive e
     model.table<CohesivePropTable>().visitReferences(0, visitor);
     REQUIRE(visitor.fields == std::vector<std::string>{"matId"});
     REQUIRE(visitor.targets == std::vector<ReferenceTarget>{ReferenceTarget::Material});
-    REQUIRE_THROWS_AS(readBulk("CohesiveProp;7;7701\nShellProp;7;1;0.1"), base::DeckError);
+    REQUIRE_THROWS_AS(readBulk("CohesiveProp;7;7701\nPlaneProp;7;1;1."), base::DeckError);
     REQUIRE_THROWS_AS(readBulk("CohesiveProp;7;7701\nCohesiveProp;7;7702"), base::DeckError);
 
     Renumbering::apply(model, RenumberSpace::Property, Renumbering::offset(1000));

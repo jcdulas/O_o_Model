@@ -27,7 +27,8 @@ class BeamArbitrarySectionPropTable final
 {
 public:
     static constexpr std::string_view NAME = "BeamArbitrarySectionProp";
-    static inline const CardTypeInfo INFO{NAME, CardCategory::Property, base::IdSpace::Property};
+    static inline const CardTypeInfo INFO{NAME, CardCategory::Property, base::IdSpace::Property, false,
+                                          base::IdClass::BeamProperty};
     using Format = BeamArbitrarySectionPropFormat;
 
     [[nodiscard]] static base::EntityId cardId(const BeamArbitrarySectionPropCard& card) noexcept { return card.id; }

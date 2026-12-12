@@ -63,7 +63,7 @@ struct ShellShape
                          MassValue& value)
     {
         const base::EntityId pid = table.card(row).propId;
-        const Owner owner{TableT::NAME.data(), table.idAtRow(row)};
+        const Owner owner{TableT::NAME.data(), table.idAtRow(row), TableT::INFO.propertyClass};
         const ShellData& data = context.shell(pid, owner);
         value.property = pid;
         value.material = data.material;

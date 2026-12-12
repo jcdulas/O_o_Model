@@ -130,7 +130,8 @@ struct RodShape
                          MassValue& value)
     {
         const base::EntityId pid = table.card(row).propId;
-        const MassContext::LineData& data = context.line(pid, Owner{TableT::NAME.data(), table.idAtRow(row)});
+        const Owner owner{TableT::NAME.data(), table.idAtRow(row), TableT::INFO.propertyClass};
+        const MassContext::LineData& data = context.line(pid, owner);
         const SectionProperties& station = data.section.stations.front();
         value.property = pid;
         value.material = data.section.materialId;
@@ -166,7 +167,8 @@ struct BarShape
                          const ElementValues& geometry, MassValue& value)
     {
         const model::Bar2Card card = table.card(row);
-        const MassContext::LineData& data = context.line(card.propId, Owner{model::Bar2Table::NAME.data(), card.id});
+        const Owner owner{model::Bar2Table::NAME.data(), card.id, model::Bar2Table::INFO.propertyClass};
+        const MassContext::LineData& data = context.line(card.propId, owner);
         value.property = card.propId;
         value.material = data.section.materialId;
         const bool atGrids = !context.massOnOffsets() && hasOffsets(card.offsetA, card.offsetB);
@@ -187,7 +189,8 @@ struct BeamShape
                          MassValue& value)
     {
         const auto card = table.card(row);
-        const MassContext::LineData& data = context.line(card.propId, Owner{TableT::NAME.data(), table.idAtRow(row)});
+        const Owner owner{TableT::NAME.data(), table.idAtRow(row), TableT::INFO.propertyClass};
+        const MassContext::LineData& data = context.line(card.propId, owner);
         value.property = card.propId;
         value.material = data.section.materialId;
         if constexpr (std::is_same_v<TableT, model::Beam2Table>)

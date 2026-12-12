@@ -27,6 +27,9 @@ struct Owner
 {
     const char* card = "";
     base::EntityId id = 0;
+    // For an element: the family of the property it names (the propertyClass of its card type), which the property
+    // is looked for in.
+    base::IdClass propertyClass = base::IdClass::Shared;
 
     [[nodiscard]] std::string text(const model::Model&) const { return std::string(card) + " " + std::to_string(id); }
 };
@@ -113,10 +116,12 @@ private:
     GeometryContext& m_geometry;
     bool m_massOnOffsets = false;
     std::unordered_map<base::EntityId, double> m_density;
-    std::unordered_map<base::EntityId, ShellData> m_shell;
-    std::unordered_map<base::EntityId, SolidData> m_solid;
-    std::unordered_map<base::EntityId, LineData> m_line;
-    std::unordered_map<base::EntityId, double> m_lumped;
+    // The four below by base::idInClass(the owner's propertyClass, pid): two properties of different families may
+    // have one ID.
+    std::unordered_map<std::uint64_t, ShellData> m_shell;
+    std::unordered_map<std::uint64_t, SolidData> m_solid;
+    std::unordered_map<std::uint64_t, LineData> m_line;
+    std::unordered_map<std::uint64_t, double> m_lumped;
 };
 
 // The mass of one card type.

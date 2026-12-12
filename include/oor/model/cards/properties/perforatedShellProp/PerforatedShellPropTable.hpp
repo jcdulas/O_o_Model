@@ -26,7 +26,8 @@ class PerforatedShellPropTable final : public TypedTable<PerforatedShellPropTabl
 {
 public:
     static constexpr std::string_view NAME = "PerforatedShellProp";
-    static inline const CardTypeInfo INFO{NAME, CardCategory::Property, base::IdSpace::Property};
+    static inline const CardTypeInfo INFO{NAME, CardCategory::Property, base::IdSpace::Property, false,
+                                          base::IdClass::ShellProperty};
     using Format = PerforatedShellPropFormat;
 
     [[nodiscard]] static base::EntityId cardId(const PerforatedShellPropCard& card) noexcept { return card.id; }

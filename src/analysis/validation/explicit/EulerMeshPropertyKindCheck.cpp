@@ -13,8 +13,8 @@ namespace
 {
 
 // An EulerMeshGenerator whose PID names a property that is not an Eulerian one. The PID field says "an EulerProp or
-// EulerRegionProp" and the property space is shared by every property card, so a ShellProp with that number resolves as
-// a reference: only the kind of card tells the mistake.
+// EulerRegionProp" and a property of any family with that number resolves the reference (a ShellProp, when no solid
+// property has the number): only the kind of card tells the mistake.
 class EulerMeshPropertyKindCheck final : public ValidationCheck
 {
 public:
@@ -32,7 +32,8 @@ public:
             {
                 if (card.propId == 0)
                     return;
-                const std::optional<model::CardLocation> property = model.locate(base::IdSpace::Property, card.propId);
+                const std::optional<model::CardLocation> property =
+                    model.locateProperty(base::IdClass::SolidProperty, card.propId);
                 // A PID that names no card is for ref.unresolved.
                 if (!property || isType<model::EulerPropTable>(*property) ||
                     isType<model::EulerRegionPropTable>(*property))

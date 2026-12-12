@@ -24,7 +24,8 @@ public:
             [&](model::CardLocation location)
             {
                 const base::EntityId pid = context.model().findTable(location.table)->idAt(location.row);
-                if (!census.properties.contains(pid))
+                if (!census.properties.contains(pid) &&
+                    !census.elementPropertyCards.contains(ReferenceCensus::cardKey(location)))
                     sink.reportCard(location, idFieldAt(context.model(), location), "no element uses this property",
                                     "delete the property if it is not needed");
             });

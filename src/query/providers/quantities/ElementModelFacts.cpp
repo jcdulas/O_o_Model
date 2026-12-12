@@ -116,7 +116,7 @@ const ShellFacts& ElementModelFacts::shell(std::int32_t resultEid)
             facts.why = "the element is not linked to a card of the model that has a property";
             break;
         }
-        const auto property = m_model->locate(base::IdSpace::Property, card.pid);
+        const auto property = m_model->locatePropertyOf(card.type, card.pid);
         if (!property || property->table != model::typeIndexOf<model::ShellPropTable>())
         {
             facts.why = "the property " + std::to_string(card.pid) + " is not a ShellProp";
@@ -182,7 +182,7 @@ const ElementModelFacts::ShellPlaces& ElementModelFacts::shellPlaces(std::int32_
         if (m_model == nullptr || !card.linked || card.pid == 0)
             break;
         const auto element = m_model->locate(base::IdSpace::Element, card.modelId);
-        const auto property = m_model->locate(base::IdSpace::Property, card.pid);
+        const auto property = m_model->locatePropertyOf(card.type, card.pid);
         if (!element || !property)
             break;
         const std::optional<ShellCorners> corners = shellCornersOf(*m_model, *element);
@@ -274,7 +274,7 @@ const RodFacts& ElementModelFacts::rod(std::int32_t resultEid)
             facts.why = "the element is not linked to a card of the model that has a property";
             break;
         }
-        const auto property = m_model->locate(base::IdSpace::Property, card.pid);
+        const auto property = m_model->locatePropertyOf(card.type, card.pid);
         if (!property || property->table != model::typeIndexOf<model::RodPropTable>())
         {
             facts.why = "the property " + std::to_string(card.pid) + " is not a RodProp";
@@ -325,7 +325,7 @@ const SolidFacts& ElementModelFacts::solid(std::int32_t resultEid)
             facts.why = "the element is not linked to a card of the model that has a property";
             break;
         }
-        const auto property = m_model->locate(base::IdSpace::Property, card.pid);
+        const auto property = m_model->locatePropertyOf(card.type, card.pid);
         if (!property || property->table != model::typeIndexOf<model::SolidPropTable>())
         {
             facts.why = "the property " + std::to_string(card.pid) + " is not a SolidProp";

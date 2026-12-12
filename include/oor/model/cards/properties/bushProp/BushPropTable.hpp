@@ -25,7 +25,8 @@ class BushPropTable final : public TypedTable<BushPropTable, BushPropCard>
 {
 public:
     static constexpr std::string_view NAME = "BushProp";
-    static inline const CardTypeInfo INFO{NAME, CardCategory::Property, base::IdSpace::Property};
+    static inline const CardTypeInfo INFO{NAME, CardCategory::Property, base::IdSpace::Property, false,
+                                          base::IdClass::BushProperty};
     using Format = BushPropFormat;
 
     BushPropTable() : m_recovery({1.0, 1.0, 1.0, 1.0}) {}

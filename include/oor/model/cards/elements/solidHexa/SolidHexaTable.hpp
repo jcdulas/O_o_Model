@@ -25,7 +25,8 @@ class SolidHexaTable final : public TypedTable<SolidHexaTable, SolidHexaCard>
 {
 public:
     static constexpr std::string_view NAME = "SolidHexa";
-    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element};
+    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element, false,
+                                          base::IdClass::Shared, base::IdClass::SolidProperty};
     using Format = SolidHexaFormat;
 
     [[nodiscard]] static base::EntityId cardId(const SolidHexaCard& card) noexcept { return card.id; }

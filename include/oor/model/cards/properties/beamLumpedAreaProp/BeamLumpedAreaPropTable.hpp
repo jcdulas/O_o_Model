@@ -26,7 +26,8 @@ class BeamLumpedAreaPropTable final : public TypedTable<BeamLumpedAreaPropTable,
 {
 public:
     static constexpr std::string_view NAME = "BeamLumpedAreaProp";
-    static inline const CardTypeInfo INFO{NAME, CardCategory::Property, base::IdSpace::Property};
+    static inline const CardTypeInfo INFO{NAME, CardCategory::Property, base::IdSpace::Property, false,
+                                          base::IdClass::BeamProperty};
     using Format = BeamLumpedAreaPropFormat;
 
     BeamLumpedAreaPropTable() : m_shearFactor({1.0, 1.0}) {}

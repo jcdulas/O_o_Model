@@ -48,7 +48,10 @@ struct ReferenceCensus
         // the property that a property card names (the PID of a BarPropNonlinear, CompPropExplicit, ...)
         propertyExtensions;
     std::unordered_set<base::EntityId> nodes;       // grid and scalar point IDs some card names
-    std::unordered_set<base::EntityId> properties;  // property IDs
+    // property IDs a card names, but for the property of an element (its propId), which is in elementPropertyCards
+    std::unordered_set<base::EntityId> properties;
+    // The property card each element has (cardKey): the property of its family, when two families have one ID.
+    std::unordered_set<std::uint64_t> elementPropertyCards;
     std::unordered_set<base::EntityId> materials;   // material IDs
     std::unordered_set<base::EntityId> coordinates; // coordinate system IDs
     std::unordered_set<base::EntityId>
@@ -56,6 +59,12 @@ struct ReferenceCensus
         loadSets;
     // constraint set IDs a SinglePointConstrUnion, MultiPointConstrUnion or the Case Control names
     std::unordered_set<base::EntityId> constraintSets;
+
+    // The key of a card in elementPropertyCards.
+    [[nodiscard]] static constexpr std::uint64_t cardKey(model::CardLocation card) noexcept
+    {
+        return (static_cast<std::uint64_t>(card.table) << 32U) | card.row;
+    }
 
     [[nodiscard]] static ReferenceCensus build(const model::Model& model);
 };

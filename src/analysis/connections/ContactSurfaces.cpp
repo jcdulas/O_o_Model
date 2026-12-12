@@ -188,11 +188,13 @@ public:
         const std::optional<base::EntityId> pid = StoredFrames::propertyOf(m_model, element);
         if (!pid)
             return 0.0;
-        const auto found = m_centres.find(*pid);
+        const std::uint64_t key =
+            base::idInClass(model::CardRegistry::instance().propertyClassOf(element.table), *pid);
+        const auto found = m_centres.find(key);
         if (found != m_centres.end())
             return found->second;
         double centre = 0.0;
-        if (const auto property = m_model.locate(base::IdSpace::Property, *pid);
+        if (const auto property = m_model.locatePropertyOf(element.table, *pid);
             property && Laminate::supports(property->table))
         {
             try
@@ -206,13 +208,13 @@ public:
                 centre = 0.0; // a laminate that cannot be stacked is taken as centred, as its thickness is unknown too
             }
         }
-        m_centres.emplace(*pid, centre);
+        m_centres.emplace(key, centre);
         return centre;
     }
 
 private:
     const model::Model& m_model;
-    std::map<base::EntityId, double> m_centres;
+    std::map<std::uint64_t, double> m_centres; // by the property and its family
 };
 
 // The thickness of each shell of `elements` (ElementGeometry: the corner thicknesses of the element, else its

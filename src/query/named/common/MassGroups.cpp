@@ -41,7 +41,6 @@ std::map<std::int32_t, GroupTotals> materialGroups(ElementData& data)
     const CardList& elements = data.list();
     if (elements.size() == 0)
         return groups;
-    const std::vector<std::int32_t>& pids = data.properties();
     const ElementMassData& masses = data.masses();
     const auto addNonStructural = [&](std::size_t index)
     {
@@ -59,7 +58,7 @@ std::map<std::int32_t, GroupTotals> materialGroups(ElementData& data)
         if (!std::isfinite(masses.mass[index]))
             continue;
         const std::int32_t material = masses.material[index];
-        const auto* shares = material == 0 ? data.laminateShares(pids[index]) : nullptr;
+        const auto* shares = material == 0 ? data.laminateShares(index) : nullptr;
         if (material != 0)
         {
             addElementMass(groups[material], masses, index, 1.0, false, true);

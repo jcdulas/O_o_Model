@@ -25,7 +25,8 @@ class ShellQuad8Table final : public TypedTable<ShellQuad8Table, ShellQuad8Card>
 {
 public:
     static constexpr std::string_view NAME = "ShellQuad8";
-    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element};
+    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element, false,
+                                          base::IdClass::Shared, base::IdClass::ShellProperty};
     using Format = ShellQuad8Format;
 
     ShellQuad8Table()

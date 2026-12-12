@@ -23,7 +23,8 @@ class Rod2Table final : public TypedTable<Rod2Table, Rod2Card>
 {
 public:
     static constexpr std::string_view NAME = "Rod2";
-    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element};
+    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element, false,
+                                          base::IdClass::Shared, base::IdClass::RodProperty};
     using Format = Rod2Format;
 
     [[nodiscard]] static base::EntityId cardId(const Rod2Card& card) noexcept { return card.id; }

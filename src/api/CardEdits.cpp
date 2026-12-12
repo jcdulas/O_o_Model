@@ -379,7 +379,7 @@ std::vector<AddedCard> readInputs(model::Model& model, std::size_t count,
                     throw base::DuplicateIdError(
                         "ID " + std::to_string(id) + " is already used " +
                         (idClass != base::IdClass::Shared
-                             ? "among the " + std::string(base::idClassName(idClass)) + "s"
+                             ? "among the " + base::idClassPlural(idClass)
                              : "in the " + std::string(base::idSpaceName(space)) + " ID space"));
             }
         }

@@ -23,7 +23,8 @@ class DamperDofPropertyTable final : public TypedTable<DamperDofPropertyTable, D
 {
 public:
     static constexpr std::string_view NAME = "DamperDofProperty";
-    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element};
+    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element, false,
+                                          base::IdClass::Shared, base::IdClass::DamperProperty};
     using Format = DamperDofPropertyFormat;
 
     DamperDofPropertyTable() : m_node1(0), m_components1(0), m_node2(0), m_components2(0) {}

@@ -80,7 +80,7 @@ StoredFrameInfo describeSolids(const model::Model& model, const results::ResultA
         if (!location)
             continue;
         const auto pid = detail::elementPropertyId(model, *location);
-        const auto cordm = pid ? detail::solidCordm(model, *pid) : std::nullopt;
+        const auto cordm = pid ? detail::solidCordm(model, *location, *pid) : std::nullopt;
         if (!cordm)
         {
             missingProperty = true;

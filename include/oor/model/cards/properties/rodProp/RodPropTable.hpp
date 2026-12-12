@@ -22,7 +22,8 @@ class RodPropTable final : public TypedTable<RodPropTable, RodPropCard>
 {
 public:
     static constexpr std::string_view NAME = "RodProp";
-    static inline const CardTypeInfo INFO{NAME, CardCategory::Property, base::IdSpace::Property};
+    static inline const CardTypeInfo INFO{NAME, CardCategory::Property, base::IdSpace::Property, false,
+                                          base::IdClass::RodProperty};
     using Format = RodPropFormat;
 
     [[nodiscard]] static base::EntityId cardId(const RodPropCard& card) noexcept { return card.id; }

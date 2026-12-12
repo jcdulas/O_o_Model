@@ -131,8 +131,9 @@ TEST_CASE("an EulerRegionProp is a property: its SID names an EulerInitialRegion
     model.table<EulerRegionPropTable>().visitReferences(0, visitor);
     REQUIRE(visitor.fields == std::vector<std::string>{"initialRegionsId"}); // a blank SID2 names nothing
 
-    // The property space is shared by every property type, EulerProp included.
-    REQUIRE_THROWS_AS(readBulk("EulerRegionProp;100;;300\nShellProp;100;1;0.1"), base::DeckError);
+    // An EulerRegionProp is of the family of the solid properties: a shell property may have its ID.
+    REQUIRE_THROWS_AS(readBulk("EulerRegionProp;100;;300\nSolidProp;100;1"), base::DeckError);
+    REQUIRE_NOTHROW(readBulk("EulerRegionProp;100;;300\nShellProp;100;1;0.1"));
     REQUIRE_THROWS_AS(readBulk("EulerRegionProp;100;;300\nEulerProp;100"), base::DeckError);
     Renumbering::apply(model, RenumberSpace::Property, Renumbering::offset(1000));
     REQUIRE((cardAt<EulerRegionPropTable>(model, 0).id == 1100 && cardAt<EulerRegionPropTable>(model, 2).id == 1102));
@@ -189,7 +190,7 @@ TEST_CASE("a MarkerProp is a property and the marker elements are elements, so e
     // A marker element may not have the ID of a structural element, nor a marker property that of another property.
     REQUIRE_THROWS_AS(readBulk("MarkerBody;50;7;9;10\nRod2;50;1;9;10"), base::DeckError);
     REQUIRE_THROWS_AS(readBulk("MarkerBody;50;7;9;10\nMarkerNode;50;7;9"), base::DeckError);
-    REQUIRE_THROWS_AS(readBulk("MarkerProp;7\nShellProp;7;1;0.1"), base::DeckError);
+    REQUIRE_THROWS_AS(readBulk("MarkerProp;7\nPlaneProp;7;1;1."), base::DeckError);
 
     Renumbering::apply(model, RenumberSpace::Property, Renumbering::offset(100));
     REQUIRE((cardAt<MarkerPropTable>(model, 0).id == 107 && cardAt<MarkerBodyTable>(model, 0).propId == 107));

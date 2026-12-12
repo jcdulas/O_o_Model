@@ -117,6 +117,11 @@ struct ReferenceUse
     std::int64_t scopeNumber = 0;
 };
 
+// True when a reference is the property an element card names as its own (its propId). It is then the property of the
+// family of the element (Model::locatePropertyOf): another family may have a property with the same ID, which
+// resolveReference would give when it comes first. `use` is a reference of a card, as ReferenceChecker::scan shows it.
+[[nodiscard]] bool isOwnPropertyOfElement(const ReferenceUse& use);
+
 // Looks at every reference field of every card and reports the ones that point at a card (or at a set of cards) that
 // does not exist, each as an error with the card name and the field.
 struct ReferenceChecker

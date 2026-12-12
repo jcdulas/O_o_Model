@@ -24,7 +24,8 @@ class SpringDofPropertyExplicitTable final : public TypedTable<SpringDofProperty
 {
 public:
     static constexpr std::string_view NAME = "SpringDofPropertyExplicit";
-    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element};
+    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element, false,
+                                          base::IdClass::Shared, base::IdClass::SpringProperty};
     using Format = SpringDofPropertyExplicitFormat;
 
     [[nodiscard]] static base::EntityId cardId(const SpringDofPropertyExplicitCard& card) noexcept { return card.id; }

@@ -147,8 +147,8 @@ TEST_CASE("a PlaneProp has the fields of another implementation of the format an
     REQUIRE((PlanePropTable::INFO.category == CardCategory::Property &&
              PlanePropTable::INFO.idSpace == base::IdSpace::Property));
     requireRoundTrip(model);
-    // A property: its number is shared with the other properties.
-    REQUIRE_THROWS_AS(readBulk("PlaneProp;3;1;1.\nShellProp;3;1;0.1"), base::DeckError);
+    // A property: its number is shared with the other properties that are in no family.
+    REQUIRE_THROWS_AS(readBulk("PlaneProp;3;1;1.\nCohesiveProp;3;7701"), base::DeckError);
 }
 
 TEST_CASE("a PlaneProp refuses what it does not know", "[model][cards][outside]")

@@ -84,10 +84,11 @@ double MassContext::density(base::EntityId mid, const Owner& owner)
 
 const ShellData& MassContext::shell(base::EntityId pid, const Owner& owner)
 {
-    if (const auto known = m_shell.find(pid); known != m_shell.end())
+    const std::uint64_t key = base::idInClass(owner.propertyClass, pid);
+    if (const auto known = m_shell.find(key); known != m_shell.end())
         return known->second;
     ShellData data;
-    const auto location = model().locate(base::IdSpace::Property, pid);
+    const auto location = model().locateProperty(owner.propertyClass, pid);
     if (!location)
         throw MassError(owner.text(model()) + " refers to property " + std::to_string(pid) + ", which does not exist");
     const std::uint16_t type = location->table;
@@ -140,15 +141,16 @@ const ShellData& MassContext::shell(base::EntityId pid, const Owner& owner)
         data.density = propertyDensity(card.matId, pid, owner);
         data.material = card.matId;
     }
-    return m_shell.emplace(pid, data).first->second;
+    return m_shell.emplace(key, data).first->second;
 }
 
 const SolidData& MassContext::solid(base::EntityId pid, const Owner& owner)
 {
-    if (const auto known = m_solid.find(pid); known != m_solid.end())
+    const std::uint64_t key = base::idInClass(owner.propertyClass, pid);
+    if (const auto known = m_solid.find(key); known != m_solid.end())
         return known->second;
     SolidData data;
-    const auto location = model().locate(base::IdSpace::Property, pid);
+    const auto location = model().locateProperty(owner.propertyClass, pid);
     if (!location)
         throw MassError(owner.text(model()) + " refers to property " + std::to_string(pid) + ", which does not exist");
     const std::uint16_t type = location->table;
@@ -174,14 +176,15 @@ const SolidData& MassContext::solid(base::EntityId pid, const Owner& owner)
         data.density = propertyDensity(card.matId, pid, owner);
         data.material = card.matId;
     }
-    return m_solid.emplace(pid, data).first->second;
+    return m_solid.emplace(key, data).first->second;
 }
 
 const MassContext::LineData& MassContext::line(base::EntityId pid, const Owner& owner)
 {
-    if (const auto known = m_line.find(pid); known != m_line.end())
+    const std::uint64_t key = base::idInClass(owner.propertyClass, pid);
+    if (const auto known = m_line.find(key); known != m_line.end())
         return known->second;
-    const auto location = model().locate(base::IdSpace::Property, pid);
+    const auto location = model().locateProperty(owner.propertyClass, pid);
     if (!location)
         throw MassError(owner.text(model()) + " refers to property " + std::to_string(pid) + ", which does not exist");
     std::optional<BeamSection> section = SectionFormulas::of(model(), *location, ShearFactorRule::None);
@@ -193,14 +196,15 @@ const MassContext::LineData& MassContext::line(base::EntityId pid, const Owner& 
     LineData data;
     data.density = propertyDensity(section->materialId, pid, owner);
     data.section = std::move(*section);
-    return m_line.emplace(pid, std::move(data)).first->second;
+    return m_line.emplace(key, std::move(data)).first->second;
 }
 
 double MassContext::lumpedMass(base::EntityId pid, const Owner& owner, bool required)
 {
-    if (const auto known = m_lumped.find(pid); known != m_lumped.end())
+    const std::uint64_t key = base::idInClass(owner.propertyClass, pid);
+    if (const auto known = m_lumped.find(key); known != m_lumped.end())
         return known->second;
-    const auto location = model().locate(base::IdSpace::Property, pid);
+    const auto location = model().locateProperty(owner.propertyClass, pid);
     if (!location)
     {
         if (!required)
@@ -215,7 +219,7 @@ double MassContext::lumpedMass(base::EntityId pid, const Owner& owner, bool requ
         mass = cardAt<model::BushPropTable>(model(), *location).mass;
     else if (type == model::typeIndexOf<model::FastenerPropTable>())
         mass = cardAt<model::FastenerPropTable>(model(), *location).mass;
-    return m_lumped.emplace(pid, mass).first->second;
+    return m_lumped.emplace(key, mass).first->second;
 }
 
 const MassRegistry& MassRegistry::instance()

@@ -25,7 +25,8 @@ class SolidPyramidTable final : public TypedTable<SolidPyramidTable, SolidPyrami
 {
 public:
     static constexpr std::string_view NAME = "SolidPyramid";
-    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element};
+    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element, false,
+                                          base::IdClass::Shared, base::IdClass::SolidProperty};
     using Format = SolidPyramidFormat;
 
     [[nodiscard]] static base::EntityId cardId(const SolidPyramidCard& card) noexcept { return card.id; }

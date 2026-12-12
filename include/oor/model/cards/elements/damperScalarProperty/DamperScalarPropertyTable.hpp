@@ -23,7 +23,8 @@ class DamperScalarPropertyTable final : public TypedTable<DamperScalarPropertyTa
 {
 public:
     static constexpr std::string_view NAME = "DamperScalarProperty";
-    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element};
+    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element, false,
+                                          base::IdClass::Shared, base::IdClass::DamperProperty};
     using Format = DamperScalarPropertyFormat;
 
     DamperScalarPropertyTable() : m_scalarPoint1(0), m_scalarPoint2(0) {}

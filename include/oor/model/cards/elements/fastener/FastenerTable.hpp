@@ -25,7 +25,8 @@ class FastenerTable final : public TypedTable<FastenerTable, FastenerCard>
 {
 public:
     static constexpr std::string_view NAME = "Fastener";
-    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element};
+    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element, false,
+                                          base::IdClass::Shared, base::IdClass::FastenerProperty};
     using Format = FastenerFormat;
 
     FastenerTable()

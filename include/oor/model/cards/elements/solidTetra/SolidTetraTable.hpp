@@ -25,7 +25,8 @@ class SolidTetraTable final : public TypedTable<SolidTetraTable, SolidTetraCard>
 {
 public:
     static constexpr std::string_view NAME = "SolidTetra";
-    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element};
+    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element, false,
+                                          base::IdClass::Shared, base::IdClass::SolidProperty};
     using Format = SolidTetraFormat;
 
     [[nodiscard]] static base::EntityId cardId(const SolidTetraCard& card) noexcept { return card.id; }

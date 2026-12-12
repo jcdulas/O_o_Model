@@ -24,7 +24,8 @@ class ShellQuad4Table final : public TypedTable<ShellQuad4Table, ShellQuad4Card>
 {
 public:
     static constexpr std::string_view NAME = "ShellQuad4";
-    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element};
+    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element, false,
+                                          base::IdClass::Shared, base::IdClass::ShellProperty};
     using Format = ShellQuad4Format;
 
     ShellQuad4Table()

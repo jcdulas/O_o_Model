@@ -4,6 +4,7 @@
 #include "QueryTestSupport.hpp"
 #include "oor/analysis/geometry/ElementGeometry.hpp"
 #include "oor/model/cards/elements/shellQuad4/ShellQuad4Table.hpp"
+#include "oor/model/cards/elements/solidHexa/SolidHexaTable.hpp"
 #include "oor/model/cards/elements/shellTria3/ShellTria3Table.hpp"
 #include "oor/model/cards/materials/isoMat/IsoMatTable.hpp"
 #include "oor/model/cards/nodes/node/NodeTable.hpp"
@@ -442,4 +443,34 @@ TEST_CASE("a model query gives the same table on one thread and on twelve", "[qu
     const auto twelve = runOn(query, 12);
     CHECK(one->rowCount() > 1000);
     CHECK(q::testing::sameTable(*one, *twelve));
+}
+
+TEST_CASE("the resolved property of an element is the one of its family", "[query][model]")
+{
+    registerColumns();
+    // Property 1 is a shell property and a solid property: the quadrilateral has the first, the hexahedron the second.
+    std::string deck = "IsoMat;7;2.1E+5;;0.3;100.\nShellProp;1;7;0.5\nSolidProp;1;7\n";
+    for (int k = 0; k < 2; ++k)
+    {
+        deck += modelRecord("Node", 1 + 4 * k, "", "0.", "0.", static_cast<double>(k));
+        deck += modelRecord("Node", 2 + 4 * k, "", "1.", "0.", static_cast<double>(k));
+        deck += modelRecord("Node", 3 + 4 * k, "", "1.", "1.", static_cast<double>(k));
+        deck += modelRecord("Node", 4 + 4 * k, "", "0.", "1.", static_cast<double>(k));
+    }
+    deck += "ShellQuad4;10;1;1;2;3;4\nSolidHexa;20;1;1;2;3;4;5;6;7;8\n";
+    const auto model = std::make_shared<model::Model>(readModelText(deck));
+    q::SelectItem type;
+    type.name = "propType";
+    q::SelectItem mass;
+    mass.name = "mass";
+    const std::uint16_t quad = model::typeIndexOf<model::ShellQuad4Table>();
+    const std::uint16_t hexa = model::typeIndexOf<model::SolidHexaTable>();
+    const auto shells = runOn(on(model, quad, "CQUAD4").select({type, mass}), 1);
+    const auto solids = runOn(on(model, hexa, "CHEXA").select({type, mass}), 1);
+    REQUIRE(shells->rowCount() == 1);
+    REQUIRE(solids->rowCount() == 1);
+    CHECK(shells->column("propType").textAt(0) == "ShellProp");
+    CHECK(solids->column("propType").textAt(0) == "SolidProp");
+    CHECK(shells->column("mass").as<double>()[0] == Catch::Approx(100.0 * 0.5));
+    CHECK(solids->column("mass").as<double>()[0] == Catch::Approx(100.0));
 }

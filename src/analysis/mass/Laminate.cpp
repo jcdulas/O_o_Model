@@ -415,7 +415,8 @@ LaminateMatrices Laminate::matrices(std::span<const std::array<double, 9>> stiff
 
 std::optional<LaminateStiffness> Laminate::of(const model::Model& model, base::EntityId pid)
 {
-    const auto location = model.locate(base::IdSpace::Property, pid);
+    // a laminate is a shell property: the one of that family, when another family has the ID too
+    const auto location = model.locateProperty(base::IdClass::ShellProperty, pid);
     if (!location)
         return std::nullopt;
     return of(model, *location);

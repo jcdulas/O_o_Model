@@ -112,7 +112,7 @@ PlyAllowables plyAllowables(const model::Model& model, const std::vector<std::in
     PlyAllowables result;
     result.slots.assign(layers.size(), -1);
     // the plies of each property, read once for its elements
-    std::unordered_map<std::int32_t, std::vector<std::int32_t>> plies;
+    std::unordered_map<std::uint64_t, std::vector<std::int32_t>> plies; // by the property and its family
     for (std::size_t element = 0; element < elementIds.size(); ++element)
     {
         const auto location = model.locate(base::IdSpace::Element, elementIds[element]);
@@ -122,12 +122,14 @@ PlyAllowables plyAllowables(const model::Model& model, const std::vector<std::in
         if (!property)
             continue;
         const auto pid = static_cast<std::int32_t>(*property);
-        auto found = plies.find(pid);
+        const std::uint64_t key =
+            base::idInClass(model::CardRegistry::instance().propertyClassOf(location->table), pid);
+        auto found = plies.find(key);
         if (found == plies.end())
         {
-            const auto propertyLocation = model.locate(base::IdSpace::Property, pid);
+            const auto propertyLocation = model.locatePropertyOf(location->table, pid);
             found = plies
-                        .emplace(pid, propertyLocation ? addPlies(model, pid, *propertyLocation, theory, result)
+                        .emplace(key, propertyLocation ? addPlies(model, pid, *propertyLocation, theory, result)
                                                        : std::vector<std::int32_t>{})
                         .first;
         }

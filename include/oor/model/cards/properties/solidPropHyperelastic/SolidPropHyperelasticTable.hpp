@@ -22,7 +22,8 @@ class SolidPropHyperelasticTable final : public TypedTable<SolidPropHyperelastic
 {
 public:
     static constexpr std::string_view NAME = "SolidPropHyperelastic";
-    static inline const CardTypeInfo INFO{NAME, CardCategory::Property, base::IdSpace::Property};
+    static inline const CardTypeInfo INFO{NAME, CardCategory::Property, base::IdSpace::Property, false,
+                                          base::IdClass::SolidProperty};
     using Format = SolidPropHyperelasticFormat;
 
     [[nodiscard]] static base::EntityId cardId(const SolidPropHyperelasticCard& card) noexcept { return card.id; }

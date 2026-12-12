@@ -24,7 +24,8 @@ class ShearPanel4Table final : public TypedTable<ShearPanel4Table, ShearPanel4Ca
 {
 public:
     static constexpr std::string_view NAME = "ShearPanel4";
-    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element};
+    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element, false,
+                                          base::IdClass::Shared, base::IdClass::ShearPanelProperty};
     using Format = ShearPanel4Format;
 
     [[nodiscard]] static base::EntityId cardId(const ShearPanel4Card& card) noexcept { return card.id; }

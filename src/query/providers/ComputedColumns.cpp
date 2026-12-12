@@ -633,7 +633,8 @@ std::vector<NamedColumn> computeResolvedProperty(model::Model& model, const Card
                              const auto id = base::toEntityId(pid);
                              if (!id)
                                  continue;
-                             const auto location = model.locate(base::IdSpace::Property, *id);
+                             // the property of the element's family: two families may have one ID
+                             const auto location = model.locatePropertyOf(cards.typeAt(index), *id);
                              if (!location)
                                  continue;
                              rows[index] = static_cast<std::int32_t>(location->row);

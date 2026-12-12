@@ -30,7 +30,8 @@ class BarShapePropTable final : public TypedTable<BarShapePropTable, BarShapePro
 {
 public:
     static constexpr std::string_view NAME = "BarShapeProp";
-    static inline const CardTypeInfo INFO{NAME, CardCategory::Property, base::IdSpace::Property};
+    static inline const CardTypeInfo INFO{NAME, CardCategory::Property, base::IdSpace::Property, false,
+                                          base::IdClass::BarProperty};
     using Format = BarShapePropFormat;
 
     [[nodiscard]] static base::EntityId cardId(const BarShapePropCard& card) noexcept { return card.id; }

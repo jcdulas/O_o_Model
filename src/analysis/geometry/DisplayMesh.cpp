@@ -211,7 +211,8 @@ DisplayMesh buildDisplayMesh(const model::Model& model, const DisplayMeshOptions
 
     const model::CardRegistry& registry = model::CardRegistry::instance();
     std::vector<base::EntityId> slots;
-    std::set<base::EntityId> sectionPids;
+    // The properties of the line elements, each with its family (two families may have one ID).
+    std::set<std::pair<base::IdClass, base::EntityId>> sectionPids;
 
     // ---- the shells, by card type, the IDs increasing within a type, then all of them by ID
     for (std::uint16_t type = 1; type < registry.size(); ++type)
@@ -445,7 +446,7 @@ DisplayMesh buildDisplayMesh(const model::Model& model, const DisplayMeshOptions
                 else
                     addLine(first, second, a, b);
                 if (pid != 0)
-                    sectionPids.insert(pid);
+                    sectionPids.emplace(registry.propertyClassOf(type), pid);
             }
             continue;
         }
@@ -469,7 +470,7 @@ DisplayMesh buildDisplayMesh(const model::Model& model, const DisplayMeshOptions
                 else
                 {
                     const base::EntityId pid = model.findTable<model::MassDofPropertyTable>()->card(row).propId;
-                    const auto property = model.locate(base::IdSpace::Property, pid);
+                    const auto property = model.locateProperty(base::IdClass::MassProperty, pid);
                     if (property && property->table == model::typeIndexOf<model::MassPropTable>())
                         value = model.findTable<model::MassPropTable>()->card(property->row).mass;
                 }
@@ -567,9 +568,9 @@ DisplayMesh buildDisplayMesh(const model::Model& model, const DisplayMeshOptions
     if (options.sections)
     {
         const ShearFactorRule rule = ShearFactorRule::Solver;
-        for (const base::EntityId pid : sectionPids)
+        for (const auto& [family, pid] : sectionPids)
         {
-            const auto location = model.locate(base::IdSpace::Property, pid);
+            const auto location = model.locateProperty(family, pid);
             if (!location)
                 continue;
             std::string type;

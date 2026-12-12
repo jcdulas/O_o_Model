@@ -13,7 +13,7 @@ std::optional<model::CardLocation> thermalMaterialOfElement(CardFacts& facts, co
     base::EntityId material = 0;
     if (const base::EntityId pid = facts.firstReference(element, model::ReferenceTarget::Property); pid != 0)
     {
-        if (const auto property = model.locate(base::IdSpace::Property, pid))
+        if (const auto property = model.locatePropertyOf(element.table, pid))
             material = facts.firstReference(*property, model::ReferenceTarget::Material);
     }
     else

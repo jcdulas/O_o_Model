@@ -106,12 +106,13 @@ public:
             const std::int32_t pid = shells.property(index);
             if (pid == 0 || !shells.isSelected(index))
                 continue;
+            // The property of the shell is the one of its family: a shear panel with the ID of a laminate has none.
+            const auto location = model.locatePropertyOf(shells.list().types[index], pid);
+            if (!location || !analysis::Laminate::supports(location->table))
+                continue;
             if (laminates.find(pid) == laminates.end())
             {
-                const auto location = model.locate(base::IdSpace::Property, pid);
-                std::optional<LaminateInfo> info;
-                if (location)
-                    info = readLaminate(model, *location);
+                std::optional<LaminateInfo> info = readLaminate(model, *location);
                 if (!info)
                     continue;
                 laminates.emplace(pid, std::move(*info));

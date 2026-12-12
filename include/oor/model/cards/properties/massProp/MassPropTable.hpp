@@ -24,7 +24,8 @@ class MassPropTable final : public TypedTable<MassPropTable, MassPropCard>
 {
 public:
     static constexpr std::string_view NAME = "MassProp";
-    static inline const CardTypeInfo INFO{NAME, CardCategory::Property, base::IdSpace::Property};
+    static inline const CardTypeInfo INFO{NAME, CardCategory::Property, base::IdSpace::Property, false,
+                                          base::IdClass::MassProperty};
     using Format = MassPropFormat;
 
     [[nodiscard]] static base::EntityId cardId(const MassPropCard& card) noexcept { return card.id; }

@@ -46,7 +46,7 @@ private:
             {
                 if (card.offset == 0.0)
                     return;
-                const std::optional<model::CardLocation> property = model.locate(base::IdSpace::Property, card.propId);
+                const std::optional<model::CardLocation> property = model.locatePropertyOf(where.table, card.propId);
                 if (!property || !isType<model::ShellPropTable>(*property))
                     return;
                 const model::ShellPropCard pshell = cardAt<model::ShellPropTable>(model, *property);

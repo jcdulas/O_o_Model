@@ -24,7 +24,8 @@ class ViscousDamperPropNonlinearTable final
 {
 public:
     static constexpr std::string_view NAME = "ViscousDamperPropNonlinear";
-    static inline const CardTypeInfo INFO{NAME, CardCategory::Property, base::IdSpace::Property};
+    static inline const CardTypeInfo INFO{NAME, CardCategory::Property, base::IdSpace::Property, false,
+                                          base::IdClass::ViscousDamperProperty};
     using Format = ViscousDamperPropNonlinearFormat;
 
     [[nodiscard]] static base::EntityId cardId(const ViscousDamperPropNonlinearCard& card) noexcept { return card.id; }
