@@ -77,7 +77,7 @@ std::optional<CardLocation> locateInType(const model::Model& model, std::uint16_
         return model.locateInType(type, id);
     if (space != base::IdSpace::Group && space != base::IdSpace::None)
     {
-        const std::optional<CardLocation> found = model.locate(space, id);
+        const std::optional<CardLocation> found = model.locateOfType(type, id);
         return found && found->table == type ? found : std::nullopt;
     }
     for (std::uint32_t row = 0; row < table->rows().rowCount(); ++row)
@@ -216,7 +216,9 @@ std::optional<CardLocation> takenBy(const model::Model& model, std::uint16_t typ
     const base::IdSpace space = CardRegistry::instance().entry(type).info.idSpace;
     if (space == base::IdSpace::Group || space == base::IdSpace::None)
         return std::nullopt;
-    return space == base::IdSpace::PerCardType ? model.locateInType(type, id) : model.locate(space, id);
+    // Among the cards that share their IDs with the type: its class within its space (a mass element may have the ID
+    // of a structural element), its space, or the type alone.
+    return model.locateOfType(type, id);
 }
 
 // Map a compact record to native slots. Fixed layouts keep numeric values typed; complex layouts use the
@@ -361,13 +363,24 @@ std::vector<AddedCard> readInputs(model::Model& model, std::size_t count,
                 const base::IdSpace space = table.info().idSpace;
                 const std::optional<CardLocation> other = takenBy(model, *type, id);
                 const bool takenInModel = other && !(replacing && *other == *replacing);
-                const auto spaceKey = static_cast<std::uint64_t>(
-                    space == base::IdSpace::PerCardType ? 1000 + *type : static_cast<int>(space));
+                // The cards of the batch that share their IDs: a card type alone, a class of a space, or a space.
+                const base::IdClass idClass = table.info().idClass;
+                constexpr int TYPE_KEYS = 1000;
+                constexpr int CLASS_KEYS = 100;
+                int scopeKey = static_cast<int>(space);
+                if (space == base::IdSpace::PerCardType)
+                    scopeKey = TYPE_KEYS + *type;
+                else if (idClass != base::IdClass::Shared)
+                    scopeKey = CLASS_KEYS + static_cast<int>(idClass);
+                const auto spaceKey = static_cast<std::uint64_t>(scopeKey);
                 const std::uint64_t batchKey = (spaceKey << 32) | static_cast<std::uint32_t>(id);
                 const bool indexed = space != base::IdSpace::Group && space != base::IdSpace::None;
                 if (indexed && (takenInModel || !idsOfBatch.insert(batchKey).second))
-                    throw base::DuplicateIdError("ID " + std::to_string(id) + " is already used in the " +
-                                                 std::string(base::idSpaceName(space)) + " ID space");
+                    throw base::DuplicateIdError(
+                        "ID " + std::to_string(id) + " is already used " +
+                        (idClass != base::IdClass::Shared
+                             ? "among the " + std::string(base::idClassName(idClass)) + "s"
+                             : "in the " + std::string(base::idSpaceName(space)) + " ID space"));
             }
         }
     }

@@ -338,6 +338,25 @@ TEST_CASE("cards are added all or none, and removed", "[api][cards]")
     CHECK(api::Deck::readModel(files.write("copy.oos", deck->toModelText()).string())->cardCount() == before + 2);
 }
 
+
+TEST_CASE("a mass element and a rigid element take the ID of a structural element, each numbered among its own",
+          "[api]")
+{
+    const testing::TestFiles files;
+    const auto deck = api::Deck::readModel(files.write("plate.oos", PLATE).string());
+    api::addCards(*deck, "Node;7;;3.;0.;0.\nNode;8;;3.;1.;0.\nShellQuad4;12;1;3;7;8;6");
+    // the ID of the shell 12 is free for a mass and for a rigid element, in one batch, and taken once among the
+    // masses and among the rigid elements
+    CHECK(api::addCards(*deck, "PointMassInertia;12;7;;1.\nRigidBar;12;7;8;123456").size() == 2);
+    CHECK(api::findCard(*deck, "PointMassInertia", 12));
+    CHECK(api::findCard(*deck, "RigidBar", 12));
+    CHECK(api::findCard(*deck, "ShellQuad4", 12));
+    // the category names the structural element first
+    CHECK(api::findCard(*deck, "elements", 12)->type == "ShellQuad4");
+    CHECK_THROWS_AS(api::addCards(*deck, "MassDofInline;12;1.;7;1"), base::DuplicateIdError);
+    CHECK_THROWS_AS(api::addCards(*deck, "RigidBar;13;7;8;123456\nRigidRod;13;7;8;1"), base::DuplicateIdError);
+}
+
 TEST_CASE("a field of a card is set by the name its reader gives it", "[api][cards]")
 {
     const testing::TestFiles files;

@@ -20,13 +20,14 @@ struct RigidSplineFormat
     static void write(const RigidSplineCard& card, FieldWriter& writer);
 };
 
-// All the RigidSpline cards. A rigid element is an element: its ID is in the ID space shared by all the elements. The
+// All the RigidSpline cards. A rigid element is an element: its ID is unique among the rigid elements. The
 // points and the components of every card are two lists in CSR form.
 class RigidSplineTable final : public TypedTable<RigidSplineTable, RigidSplineCard>
 {
 public:
     static constexpr std::string_view NAME = "RigidSpline";
-    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element};
+    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element, false,
+                                          base::IdClass::RigidElement};
     using Format = RigidSplineFormat;
 
     [[nodiscard]] static base::EntityId cardId(const RigidSplineCard& card) noexcept { return card.id; }

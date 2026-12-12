@@ -246,6 +246,9 @@ struct CardTypeInfo
     // True when a deck may define the same ID twice and the repeat is the same object, not an error (ScalarPoint and
     // ExtraPoint: the format reference allows repeated scalar point IDs). The reader keeps one row for the ID.
     bool repeatsAllowed = false;
+    // The class of the card within its ID space (base::IdClass): its ID is unique among the cards of its class only.
+    // Shared for nearly every card; the mass elements and the rigid elements are two classes of the element space.
+    base::IdClass idClass = base::IdClass::Shared;
 };
 
 } // namespace oor::model

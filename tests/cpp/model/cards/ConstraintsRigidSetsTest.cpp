@@ -358,10 +358,13 @@ TEST_CASE("RigidBar resolves its blank independent and dependent components", "[
     // The resolved values are written (they depend on other fields), the zero ones are blank.
 
     requireRoundTrip(model);
-    // The rigid elements share the element ID space.
+    // The rigid elements are elements of the element ID space, numbered among themselves: the ID of a rod may be
+    // that of a rigid bar, and two rigid elements may not share one.
     REQUIRE(RigidBarTable::INFO.category == CardCategory::Element);
     REQUIRE(RigidBarTable::INFO.idSpace == base::IdSpace::Element);
-    REQUIRE_THROWS_AS(readBulk("Rod2;6;1;1;2\nRigidBar;6;1;2"), base::DeckError);
+    REQUIRE(RigidBarTable::INFO.idClass == base::IdClass::RigidElement);
+    REQUIRE(readBulk("Rod2;6;1;1;2\nRigidBar;6;1;2").cardCount() == 2);
+    REQUIRE_THROWS_AS(readBulk("RigidBar;6;1;2\nRigidRod;6;1;2;1"), base::DeckError);
 
     expectInvalid("RigidBar;0;1;2", "id");
     expectInvalid("RigidBar;1;0;2", "nodeA");

@@ -52,7 +52,7 @@ TEST_CASE("added cards are found by ID in their ID space", "[model][core]")
     REQUIRE(model.table<NodeTable>().xyz(first.row).x == 1.0);
 }
 
-TEST_CASE("elements of different types share one ID space", "[model][core]")
+TEST_CASE("structural elements of different types share one ID space", "[model][core]")
 {
     Model model;
     Rod2Card rod;
@@ -66,6 +66,41 @@ TEST_CASE("elements of different types share one ID space", "[model][core]")
     quad.nodes = {1, 2, 3, 4};
     REQUIRE_THROWS_AS(model.add<ShellQuad4Table>(quad), base::DuplicateIdError);
     REQUIRE(model.cardCount() == 1); // the failed add left no trace
+}
+
+TEST_CASE("a mass element and a rigid element are numbered apart from the structural elements, each among its own",
+          "[model][core]")
+{
+    // one ID for a rod, a concentrated mass and a rigid bar: three cards, as the input format reads them
+    const std::string deck = "[model]\nNode;1;;0.;0.;0.\nNode;2;;1.;0.;0.\nRod2;7;1;1;2\nPointMassInertia;7;2;;1.\n"
+                             "RigidBar;7;1;2;123456\n";
+    const Model model = readModelText(deck, true);
+    const CardRegistry& registry = CardRegistry::instance();
+    const std::uint16_t rodType = *registry.typeIndexOf("Rod2");
+    const std::uint16_t massType = *registry.typeIndexOf("PointMassInertia");
+    const std::uint16_t rigidType = *registry.typeIndexOf("RigidBar");
+    // the three are elements of the element space, of three classes
+    REQUIRE(registry.entry(massType).info.idSpace == base::IdSpace::Element);
+    REQUIRE(registry.entry(massType).info.idClass == base::IdClass::MassElement);
+    REQUIRE(registry.entry(rigidType).info.idClass == base::IdClass::RigidElement);
+    REQUIRE(registry.entry(rodType).info.idClass == base::IdClass::Shared);
+    // the ID alone names the structural element; with its type, each card
+    REQUIRE(model.locate(base::IdSpace::Element, 7)->table == rodType);
+    REQUIRE(model.locateOfType(massType, 7)->table == massType);
+    REQUIRE(model.locateOfType(rigidType, 7)->table == rigidType);
+    REQUIRE(model.locateOfType(rodType, 7)->table == rodType);
+
+    // an ID no structural element has names the card of a class
+    const Model masses = readModelText("[model]\nNode;1;;0.;0.;0.\nPointMassInertia;9;1;;1.\n", true);
+    REQUIRE(masses.locate(base::IdSpace::Element, 9)->table == massType);
+
+    // within a class an ID is still taken once: two masses of two types, two rigid elements
+    REQUIRE_THROWS_AS(
+        readModelText("[model]\nNode;1;;0.;0.;0.\nPointMassInertia;9;1;;1.\nMassDofInline;9;1.;1;1\n", true),
+        base::DeckError);
+    REQUIRE_THROWS_AS(
+        readModelText("[model]\nNode;1;;0.;0.;0.\nNode;2;;1.;0.;0.\nRigidBar;9;1;2;123456\nRigidRod;9;1;2;1\n", true),
+        base::DeckError);
 }
 
 TEST_CASE("a duplicate ID is an error in strict mode and a warning in tolerant mode", "[model][core]")

@@ -23,12 +23,13 @@ struct RigidBarFormat
     static void resolveDefaults(RigidBarCard& card) noexcept;
 };
 
-// All the RigidBar cards. A rigid element is an element: its ID is in the ID space shared by all the elements.
+// All the RigidBar cards. A rigid element is an element: its ID is unique among the rigid elements.
 class RigidBarTable final : public TypedTable<RigidBarTable, RigidBarCard>
 {
 public:
     static constexpr std::string_view NAME = "RigidBar";
-    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element};
+    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element, false,
+                                          base::IdClass::RigidElement};
     using Format = RigidBarFormat;
 
     [[nodiscard]] static base::EntityId cardId(const RigidBarCard& card) noexcept { return card.id; }

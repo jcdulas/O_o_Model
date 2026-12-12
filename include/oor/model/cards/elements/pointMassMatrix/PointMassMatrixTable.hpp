@@ -24,7 +24,8 @@ class PointMassMatrixTable final : public TypedTable<PointMassMatrixTable, Point
 {
 public:
     static constexpr std::string_view NAME = "PointMassMatrix";
-    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element};
+    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element, false,
+                                          base::IdClass::MassElement};
     using Format = PointMassMatrixFormat;
 
     PointMassMatrixTable() : m_frameId(0) {}

@@ -24,7 +24,8 @@ class PointMassInertiaTable final : public TypedTable<PointMassInertiaTable, Poi
 {
 public:
     static constexpr std::string_view NAME = "PointMassInertia";
-    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element};
+    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element, false,
+                                          base::IdClass::MassElement};
     using Format = PointMassInertiaFormat;
 
     PointMassInertiaTable() : m_frameId(0) {}

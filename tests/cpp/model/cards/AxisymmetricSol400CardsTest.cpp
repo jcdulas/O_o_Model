@@ -508,8 +508,9 @@ TEST_CASE("a RigidAxisymConnection is a rigid element between a point on the axi
     Model missing = readBulk("Node;4010;;0.;0.;1.\nRigidAxisymConnection;4100;4010;4020\n");
     REQUIRE(unresolvedIn(missing) == 1);
 
-    // A rigid element is an element: the ID is shared with all the others.
-    REQUIRE_THROWS_AS(readBulk("RigidAxisymConnection;4100;4010;4020\nRod2;4100;1;1;2"), base::DeckError);
+    // A rigid element is numbered among the rigid elements: a rod may have its ID, another rigid element may not.
+    REQUIRE(readBulk("RigidAxisymConnection;4100;4010;4020\nRod2;4100;1;1;2").cardCount() == 2);
+    REQUIRE_THROWS_AS(readBulk("RigidAxisymConnection;4100;4010;4020\nRigidBar;4100;1;2"), base::DeckError);
 
     Renumbering::apply(model, RenumberSpace::Node, Renumbering::offset(1000));
     REQUIRE((cardAt<RigidAxisymConnectionTable>(model, 0).node3D == 5010 &&

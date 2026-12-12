@@ -24,7 +24,8 @@ class MassScalarInlineTable final : public TypedTable<MassScalarInlineTable, Mas
 {
 public:
     static constexpr std::string_view NAME = "MassScalarInline";
-    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element};
+    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element, false,
+                                          base::IdClass::MassElement};
     using Format = MassScalarInlineFormat;
 
     MassScalarInlineTable() : m_scalarPoint1(0), m_scalarPoint2(0) {}

@@ -287,9 +287,11 @@ TEST_CASE("RigidBodyStar reads ALPHA and TREF after the last grid point", "[mode
     REQUIRE(trefOnly.referenceTemperature == 20.0);
 }
 
-TEST_CASE("a rigid element shares the element ID space and lists its grid points as references", "[model][cards]")
+TEST_CASE("a rigid element is numbered among the rigid elements and lists its grid points as references",
+          "[model][cards]")
 {
-    REQUIRE_THROWS_AS(readBulk("ShellQuad4;1;1;1;2;3;4\nRigidBodyStar;1;5;123;10"), base::DeckError);
+    // the ID of a structural element may be that of a rigid element; two rigid elements may not share one
+    REQUIRE(readBulk("ShellQuad4;1;1;1;2;3;4\nRigidBodyStar;1;5;123;10").cardCount() == 2);
     REQUIRE_THROWS_AS(readBulk("RigidBodyStar;7;5;123;10\nRigidInterpolation;7;5;123;1;1.;123;1;1"), base::DeckError);
     Model model =
         readBulk("RigidBodyStar;1;5;123;10;11\nRigidInterpolation;2;5;123;2;1.;123;2;1;2;3.;1;1;4;DependentDofs;1;6;1");

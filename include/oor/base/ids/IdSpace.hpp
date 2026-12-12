@@ -1,11 +1,13 @@
 #pragma once
 
+#include <cstddef>
+#include <cstdint>
 #include <string_view>
 
 namespace oor::base
 {
 
-// The ID spaces of a model. All element types share one EID space, likewise properties,
+// The ID spaces of a model. All element types share one EID space (in three classes: IdClass), likewise properties,
 // materials, coordinate systems and methods; dynamic tables, material tables, stress tables, heat tables, damping
 // tables and random tables have separate spaces. Categories
 // of the long tail have no cross-type space: an ID is unique per card type there (IdSpace::PerCardType).
@@ -49,5 +51,26 @@ enum class IdSpace
 };
 
 [[nodiscard]] std::string_view idSpaceName(IdSpace space) noexcept;
+
+// A class of card types within an ID space: an ID is unique within a class, and two cards of different classes may
+// have the same ID. The cards of a class are still cards of their space for everything else (a mass element is an
+// element: the references, the renumbering and the topology of the elements see it); only the question "is this ID
+// already taken?" is asked class by class. The files of the input format show a mass element with the ID of a damper
+// or of a rigid element, and a rigid element with the ID of a shell: the format numbers these three kinds apart.
+enum class IdClass : std::uint8_t
+{
+    Shared,       // the cards of the space that are in no class of their own (the structural elements)
+    MassElement,  // PointMassMatrix, PointMassInertia and the four scalar masses, in the element space
+    RigidElement, // the rigid elements (RigidBar, RigidBodyStar, RigidInterpolation, ...), in the element space
+};
+
+// The number of classes, Shared included (for the arrays indexed by a class).
+inline constexpr std::size_t ID_CLASS_COUNT = 3;
+
+// The words that name the cards of a class in a message ("mass element"); empty for IdClass::Shared.
+[[nodiscard]] std::string_view idClassName(IdClass idClass) noexcept;
+
+// The ID space the cards of a class live in (IdSpace::None for IdClass::Shared, which belongs to every space).
+[[nodiscard]] IdSpace idSpaceOfClass(IdClass idClass) noexcept;
 
 } // namespace oor::base

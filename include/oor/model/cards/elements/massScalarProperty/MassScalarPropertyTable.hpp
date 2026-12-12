@@ -23,7 +23,8 @@ class MassScalarPropertyTable final : public TypedTable<MassScalarPropertyTable,
 {
 public:
     static constexpr std::string_view NAME = "MassScalarProperty";
-    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element};
+    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element, false,
+                                          base::IdClass::MassElement};
     using Format = MassScalarPropertyFormat;
 
     MassScalarPropertyTable() : m_scalarPoint1(0), m_scalarPoint2(0) {}

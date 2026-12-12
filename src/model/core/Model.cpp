@@ -118,6 +118,7 @@ ControlSections& Model::control()
 
 Model::Model(const Model& other)
     : m_spaceIndexes(other.m_spaceIndexes),
+      m_classIndexes(other.m_classIndexes),
       m_typeIndexes(other.m_typeIndexes),
       m_nextKey(other.m_nextKey),
       m_structureVersion(other.m_structureVersion),
@@ -150,6 +151,7 @@ Model::Model(const Model& other)
 Model::Model(Model&& other) noexcept
     : m_tables(std::move(other.m_tables)),
       m_spaceIndexes(std::move(other.m_spaceIndexes)),
+      m_classIndexes(std::move(other.m_classIndexes)),
       m_typeIndexes(std::move(other.m_typeIndexes)),
       m_nextKey(other.m_nextKey),
       m_structureVersion(other.m_structureVersion),
@@ -180,6 +182,7 @@ Model& Model::operator=(Model&& other) noexcept
         return *this;
     m_tables = std::move(other.m_tables);
     m_spaceIndexes = std::move(other.m_spaceIndexes);
+    m_classIndexes = std::move(other.m_classIndexes);
     m_typeIndexes = std::move(other.m_typeIndexes);
     m_nextKey = other.m_nextKey;
     m_structureVersion = other.m_structureVersion;
@@ -256,6 +259,28 @@ CardTable& Model::ensureTable(std::uint16_t typeIndex)
 
 // ------------------------------------------------------------------------------------------------ ID indexes
 
+namespace
+{
+
+// The class of a card type within its space (base::IdClass); Shared for type 0, which is no card type.
+base::IdClass classOf(std::uint16_t type, base::IdSpace space) noexcept
+{
+    if (type == 0)
+        return base::IdClass::Shared;
+    const CardTypeInfo& info = CardRegistry::instance().entry(type).info;
+    return info.idSpace == space ? info.idClass : base::IdClass::Shared;
+}
+
+// The words that say where an ID must be unique for a card: its class ("among the mass elements") or its space.
+std::string scopeOf(const CardTypeInfo& info)
+{
+    if (info.idClass != base::IdClass::Shared)
+        return "among the " + std::string(base::idClassName(info.idClass)) + "s";
+    return "in the " + std::string(base::idSpaceName(info.idSpace)) + " ID space";
+}
+
+} // namespace
+
 IdIndex* Model::indexFor(std::uint16_t type, base::IdSpace space) noexcept
 {
     if (space == base::IdSpace::Group || space == base::IdSpace::None)
@@ -266,6 +291,8 @@ IdIndex* Model::indexFor(std::uint16_t type, base::IdSpace space) noexcept
             m_typeIndexes.resize(CardRegistry::instance().size());
         return &m_typeIndexes[type];
     }
+    if (const base::IdClass idClass = classOf(type, space); idClass != base::IdClass::Shared)
+        return &m_classIndexes[static_cast<std::size_t>(idClass)];
     return &m_spaceIndexes[static_cast<std::size_t>(space)];
 }
 
@@ -275,12 +302,32 @@ const IdIndex* Model::indexFor(std::uint16_t type, base::IdSpace space) const no
         return nullptr;
     if (space == base::IdSpace::PerCardType)
         return m_typeIndexes.empty() ? nullptr : &m_typeIndexes[type];
+    if (const base::IdClass idClass = classOf(type, space); idClass != base::IdClass::Shared)
+        return &m_classIndexes[static_cast<std::size_t>(idClass)];
     return &m_spaceIndexes[static_cast<std::size_t>(space)];
 }
 
 std::optional<CardLocation> Model::locate(base::IdSpace space, base::EntityId id) const noexcept
 {
     const IdIndex* index = indexFor(0, space);
+    if (index == nullptr)
+        return std::nullopt;
+    if (const std::optional<CardLocation> found = index->find(id))
+        return found;
+    // The classes of the space, in their order: a card of a class has the ID when no card of the space itself has.
+    for (std::size_t idClass = 1; idClass < base::ID_CLASS_COUNT; ++idClass)
+    {
+        if (base::idSpaceOfClass(static_cast<base::IdClass>(idClass)) != space)
+            continue;
+        if (const std::optional<CardLocation> found = m_classIndexes[idClass].find(id))
+            return found;
+    }
+    return std::nullopt;
+}
+
+std::optional<CardLocation> Model::locateOfType(std::uint16_t typeIndex, base::EntityId id) const noexcept
+{
+    const IdIndex* index = indexFor(typeIndex, CardRegistry::instance().entry(typeIndex).info.idSpace);
     return index != nullptr ? index->find(id) : std::nullopt;
 }
 
@@ -306,8 +353,8 @@ void Model::checkFree(std::uint16_t type, base::IdSpace space, base::EntityId id
     const IdIndex* index = indexFor(type, space);
     if (index == nullptr || !index->find(id))
         return;
-    throw base::DuplicateIdError("ID " + std::to_string(id) + " is already used by another card in the " +
-                                 std::string(base::idSpaceName(space)) + " ID space");
+    throw base::DuplicateIdError("ID " + std::to_string(id) + " is already used by another card " +
+                                 scopeOf(CardRegistry::instance().entry(type).info));
 }
 
 void Model::indexInsert(std::uint16_t type, base::IdSpace space, base::EntityId id, CardLocation location)
@@ -341,8 +388,7 @@ void Model::registerRead(CardLocation location, base::EntityId id, base::Diagnos
         return;
     }
     const base::SourceLocation where{fileName, line, std::string(info.name), ""};
-    const std::string message = "ID " + std::to_string(id) + " is used by two cards in the " +
-                                std::string(base::idSpaceName(info.idSpace)) + " ID space";
+    const std::string message = "ID " + std::to_string(id) + " is used by two cards " + scopeOf(info);
     if (sink.mode() == base::ReadMode::Strict)
     {
         sink.error("deck.duplicate-id", message, where);
@@ -385,8 +431,8 @@ void Model::setId(CardLocation location, base::EntityId id)
     if (index != nullptr)
     {
         if (index->find(id))
-            throw base::DuplicateIdError("ID " + std::to_string(id) + " is already used by another card in the " +
-                                         std::string(base::idSpaceName(info.idSpace)) + " ID space");
+            throw base::DuplicateIdError("ID " + std::to_string(id) + " is already used by another card " +
+                                         scopeOf(info));
         index->erase(old);
         index->insert(id, location);
     }
@@ -397,6 +443,8 @@ void Model::setId(CardLocation location, base::EntityId id)
 void Model::rebuildIndexes()
 {
     for (IdIndex& index : m_spaceIndexes)
+        index.clear();
+    for (IdIndex& index : m_classIndexes)
         index.clear();
     for (IdIndex& index : m_typeIndexes)
         index.clear();

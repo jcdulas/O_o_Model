@@ -20,13 +20,14 @@ struct RigidBodyMultiFormat
     static void write(const RigidBodyMultiCard& card, FieldWriter& writer);
 };
 
-// All the RigidBodyMulti cards. A rigid element is an element: its ID is in the ID space shared by all the elements.
+// All the RigidBodyMulti cards. A rigid element is an element: its ID is unique among the rigid elements.
 // The points and the components of the independent and of the dependent pairs are four lists in CSR form.
 class RigidBodyMultiTable final : public TypedTable<RigidBodyMultiTable, RigidBodyMultiCard>
 {
 public:
     static constexpr std::string_view NAME = "RigidBodyMulti";
-    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element};
+    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element, false,
+                                          base::IdClass::RigidElement};
     using Format = RigidBodyMultiFormat;
 
     [[nodiscard]] static base::EntityId cardId(const RigidBodyMultiCard& card) noexcept { return card.id; }

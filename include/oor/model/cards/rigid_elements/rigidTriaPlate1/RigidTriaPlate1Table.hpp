@@ -20,12 +20,13 @@ struct RigidTriaPlate1Format
     static void write(const RigidTriaPlate1Card& card, FieldWriter& writer);
 };
 
-// All the RigidTriaPlate1 cards. A rigid element is an element: its ID is in the ID space shared by all the elements.
+// All the RigidTriaPlate1 cards. A rigid element is an element: its ID is unique among the rigid elements.
 class RigidTriaPlate1Table final : public TypedTable<RigidTriaPlate1Table, RigidTriaPlate1Card>
 {
 public:
     static constexpr std::string_view NAME = "RigidTriaPlate1";
-    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element};
+    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element, false,
+                                          base::IdClass::RigidElement};
     using Format = RigidTriaPlate1Format;
 
     [[nodiscard]] static base::EntityId cardId(const RigidTriaPlate1Card& card) noexcept { return card.id; }

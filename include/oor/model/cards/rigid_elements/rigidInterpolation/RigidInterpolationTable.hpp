@@ -20,14 +20,15 @@ struct RigidInterpolationFormat
     static void write(const RigidInterpolationCard& card, FieldWriter& writer);
 };
 
-// All the RigidInterpolation cards. A rigid element is an element: its ID is in the ID space shared by all the
+// All the RigidInterpolation cards. A rigid element is an element: its ID is unique among the rigid
 // elements. The groups of every card are four lists in CSR form (weights, components, number of nodes, and all the
 // nodes one group after the other); the UM list is two more.
 class RigidInterpolationTable final : public TypedTable<RigidInterpolationTable, RigidInterpolationCard>
 {
 public:
     static constexpr std::string_view NAME = "RigidInterpolation";
-    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element};
+    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element, false,
+                                          base::IdClass::RigidElement};
     using Format = RigidInterpolationFormat;
 
     [[nodiscard]] static base::EntityId cardId(const RigidInterpolationCard& card) noexcept { return card.id; }

@@ -21,7 +21,7 @@ struct RigidShellSolidConnectionFormat
     static void write(const RigidShellSolidConnectionCard& card, FieldWriter& writer);
 };
 
-// All the RigidShellSolidConnection cards. A rigid element is an element: its ID is in the ID space shared by all the
+// All the RigidShellSolidConnection cards. A rigid element is an element: its ID is unique among the rigid
 // elements. The six IDs of a card are one column of six values; they are element references for TYPE = ELEM and grid
 // point references for TYPE = GRID.
 class RigidShellSolidConnectionTable final
@@ -29,7 +29,8 @@ class RigidShellSolidConnectionTable final
 {
 public:
     static constexpr std::string_view NAME = "RigidShellSolidConnection";
-    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element};
+    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element, false,
+                                          base::IdClass::RigidElement};
     using Format = RigidShellSolidConnectionFormat;
 
     [[nodiscard]] static base::EntityId cardId(const RigidShellSolidConnectionCard& card) noexcept { return card.id; }

@@ -24,13 +24,14 @@ struct RigidTriaPlateFormat
     static void resolveDefaults(RigidTriaPlateCard& card) noexcept;
 };
 
-// All the RigidTriaPlate cards. A rigid element is an element: its ID is in the ID space shared by all the elements.
+// All the RigidTriaPlate cards. A rigid element is an element: its ID is unique among the rigid elements.
 // The three grid points, the independent and the dependent components are three columns of three values.
 class RigidTriaPlateTable final : public TypedTable<RigidTriaPlateTable, RigidTriaPlateCard>
 {
 public:
     static constexpr std::string_view NAME = "RigidTriaPlate";
-    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element};
+    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element, false,
+                                          base::IdClass::RigidElement};
     using Format = RigidTriaPlateFormat;
 
     [[nodiscard]] static base::EntityId cardId(const RigidTriaPlateCard& card) noexcept { return card.id; }

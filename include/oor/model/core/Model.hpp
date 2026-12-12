@@ -126,8 +126,14 @@ public:
 
     // --- IDs --------------------------------------------------------------------------------------------------
 
-    // Where the card with this ID is, in an ID space shared by several card types.
+    // Where the card with this ID is, in an ID space shared by several card types. In a space with classes
+    // (base::IdClass: the mass elements and the rigid elements of the element space) two cards of different classes
+    // may have the ID: the card of no class (a structural element) is given first, then the classes in their order.
+    // A caller that knows the card type it looks for asks locateOfType.
     [[nodiscard]] std::optional<CardLocation> locate(base::IdSpace space, base::EntityId id) const noexcept;
+    // Where the card with this ID is among the cards that share their IDs with the card type `typeIndex`: its class
+    // within its space, its space, or the type alone (IdSpace::PerCardType).
+    [[nodiscard]] std::optional<CardLocation> locateOfType(std::uint16_t typeIndex, base::EntityId id) const noexcept;
     // The same for a card type whose IDs are unique per type only (IdSpace::PerCardType).
     [[nodiscard]] std::optional<CardLocation> locateInType(std::uint16_t typeIndex, base::EntityId id) const noexcept;
     // The location of the live card with `key` in a table, or nullopt when it is dead or gone.
@@ -355,6 +361,8 @@ private:
 
     std::vector<std::unique_ptr<CardTable>> m_tables; // one slot per card type, null until a card of the type exists
     std::array<IdIndex, SHARED_SPACES> m_spaceIndexes;
+    // The IDs of the cards of each class (base::IdClass) but Shared, whose IDs are in the index of their space.
+    std::array<IdIndex, base::ID_CLASS_COUNT> m_classIndexes;
     std::vector<IdIndex> m_typeIndexes; // IdSpace::PerCardType: one index per card type (empty until used)
     std::uint32_t m_nextKey = 0;
     std::uint64_t m_structureVersion = 1;

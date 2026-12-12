@@ -28,7 +28,8 @@ class RigidBodySearchedTable final : public TypedTable<RigidBodySearchedTable, R
 {
 public:
     static constexpr std::string_view NAME = "RigidBodySearched";
-    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element};
+    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element, false,
+                                          base::IdClass::RigidElement};
     using Format = RigidBodySearchedFormat;
 
     [[nodiscard]] static base::EntityId cardId(const RigidBodySearchedCard& card) noexcept { return card.id; }

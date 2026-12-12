@@ -20,13 +20,14 @@ struct RigidBodyStarFormat
     static void write(const RigidBodyStarCard& card, FieldWriter& writer);
 };
 
-// All the RigidBodyStar cards. A rigid element is an element: its ID is in the ID space shared by all the elements. The
+// All the RigidBodyStar cards. A rigid element is an element: its ID is unique among the rigid elements. The
 // dependent grid points of every card are one list in CSR form.
 class RigidBodyStarTable final : public TypedTable<RigidBodyStarTable, RigidBodyStarCard>
 {
 public:
     static constexpr std::string_view NAME = "RigidBodyStar";
-    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element};
+    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element, false,
+                                          base::IdClass::RigidElement};
     using Format = RigidBodyStarFormat;
 
     [[nodiscard]] static base::EntityId cardId(const RigidBodyStarCard& card) noexcept { return card.id; }

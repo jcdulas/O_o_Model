@@ -19,12 +19,13 @@ struct RigidJointFormat
     static void write(const RigidJointCard& card, FieldWriter& writer);
 };
 
-// All the RigidJoint cards. A rigid element is an element: its ID is in the ID space shared by all the elements.
+// All the RigidJoint cards. A rigid element is an element: its ID is unique among the rigid elements.
 class RigidJointTable final : public TypedTable<RigidJointTable, RigidJointCard>
 {
 public:
     static constexpr std::string_view NAME = "RigidJoint";
-    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element};
+    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element, false,
+                                          base::IdClass::RigidElement};
     using Format = RigidJointFormat;
 
     [[nodiscard]] static base::EntityId cardId(const RigidJointCard& card) noexcept { return card.id; }

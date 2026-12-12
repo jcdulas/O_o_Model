@@ -24,7 +24,8 @@ class RigidAxisymConnectionTable final : public TypedTable<RigidAxisymConnection
 {
 public:
     static constexpr std::string_view NAME = "RigidAxisymConnection";
-    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element};
+    static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element, false,
+                                          base::IdClass::RigidElement};
     using Format = RigidAxisymConnectionFormat;
 
     [[nodiscard]] static base::EntityId cardId(const RigidAxisymConnectionCard& card) noexcept { return card.id; }

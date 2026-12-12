@@ -77,6 +77,18 @@ base::IdSpace spaceOf(DesignTargetKind kind)
     }
 }
 
+// The card of a design target: the card named `cardName` with this ID when the registry knows the name (an ID may be
+// that of two elements of different classes, a mass element and a damper: the name tells which), else the card of
+// the ID space of the kind.
+std::optional<CardLocation> locateTarget(const Model& model, DesignTargetKind kind, std::string_view cardName,
+                                         base::EntityId id)
+{
+    if (const std::optional<std::uint16_t> type = CardRegistry::instance().typeIndexOf(cardName))
+        if (CardRegistry::instance().entry(*type).info.idSpace == spaceOf(kind))
+            return model.locateOfType(*type, id);
+    return model.locate(spaceOf(kind), id);
+}
+
 const char* nameOf(DesignTargetKind kind)
 {
     switch (kind)
@@ -492,7 +504,8 @@ private:
         if (relation.fields == nullptr)
             return refuse(NO_FIELDS_OF_THIS_CARD + relation.targetLabel + " (it can design " +
                           joined(designableKeywords()) + ")");
-        const std::optional<CardLocation> location = m_model.locate(spaceOf(relation.targetKind), relation.targetId);
+        const std::optional<CardLocation> location =
+            locateTarget(m_model, relation.targetKind, relation.targetCard, relation.targetId);
         if (!location)
             return refuse(std::string("the ") + nameOf(relation.targetKind) + " " + std::to_string(relation.targetId) +
                           " does not exist");
@@ -701,7 +714,7 @@ std::optional<double> DesignModel::constant(const Model& model, const std::strin
         kind = DesignTargetKind::Property;
     else if (target && *target == ReferenceTarget::Material)
         kind = DesignTargetKind::Material;
-    const std::optional<CardLocation> location = model.locate(spaceOf(kind), entry.id);
+    const std::optional<CardLocation> location = locateTarget(model, kind, entry.cardName, entry.id);
     // The card of a DesignFieldConstants entry is a neutral card name.
     if (!location || CardRegistry::instance().entry(location->table).info.name != entry.cardName)
         return fail("the " + fieldConstantsCard + " constant " + label + " reads " + std::string(entry.cardName) + " " +

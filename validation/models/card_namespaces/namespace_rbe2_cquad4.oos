@@ -6,13 +6,13 @@
 #   - whether the solver accepts two entries of these types with one ID (a fatal
 #     message, a warning, or both kept), and which survives in GEOM2 / GEOM4
 #     (PARAM,POST,-1 with the geometry) and in the listing echo
-# Settles (library item: current status):
-#   - the 'duplicate-ID' readings (the library has one element ID space and
-#     drops the earlier card)
+# Settled (library item):
+#   - a rigid element is numbered apart from the other elements: its ID is unique
+#     within its class of elements only, and both cards are kept (public
+#     files of the input format have such pairs)
 # Run notes:
-#   - this deck is refused by O_o_Model in strict mode on purpose
-#     (check_decks.py expects the DeckError); a FATAL from the solver is a result
-#     too: bring the listing back whatever happens
+#   - a FATAL from the solver is a result too: bring the listing back whatever
+#     happens
 # Written for this project, to exercise the reader.
 # How to run it, what to bring back: validation/models/README.md.
 # ============================================================================

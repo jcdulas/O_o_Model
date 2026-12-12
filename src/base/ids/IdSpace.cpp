@@ -49,4 +49,31 @@ std::string_view idSpaceName(IdSpace space) noexcept
     return "unknown";
 }
 
+std::string_view idClassName(IdClass idClass) noexcept
+{
+    switch (idClass)
+    {
+    case IdClass::MassElement:
+        return "mass element";
+    case IdClass::RigidElement:
+        return "rigid element";
+    case IdClass::Shared:
+        break;
+    }
+    return "";
+}
+
+IdSpace idSpaceOfClass(IdClass idClass) noexcept
+{
+    switch (idClass)
+    {
+    case IdClass::MassElement:
+    case IdClass::RigidElement:
+        return IdSpace::Element;
+    case IdClass::Shared:
+        break;
+    }
+    return IdSpace::None;
+}
+
 } // namespace oor::base
