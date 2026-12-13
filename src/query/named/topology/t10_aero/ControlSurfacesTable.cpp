@@ -1,10 +1,16 @@
 #include "AeroQuerySupport.hpp"
 #include "oor/model/cards/aero/aeroControlSurface/AeroControlSurfaceTable.hpp"
+#include "oor/model/cards/aero/aeroControlSurfaceNodes/AeroControlSurfaceNodesTable.hpp"
 #include "oor/query/named/TableBuilder.hpp"
 #include "oor/query/named/topology/t10_aero/AeroQueries.hpp"
 
 #include <algorithm>
+#include <array>
+#include <cctype>
 #include <limits>
+#include <optional>
+#include <string>
+#include <vector>
 
 namespace oor::query
 {
@@ -37,6 +43,44 @@ SurfaceBoxes boxesOf(const model::Model& model, const model::AeroControlSurfaceC
     return boxes;
 }
 
+// The structural grid points of the two components of a control surface: the IdListSet1 LIST1 and LIST2 of the
+// AeroControlSurfaceNodes cards whose LABEL is the surface's (compared without regard to the case; several cards
+// join). `complete` is false when a list a card names does not exist.
+struct SurfaceNodes
+{
+    std::array<aero::IdRuns, 2> components;
+    bool complete = true;
+};
+
+std::string upperCase(std::string text)
+{
+    std::ranges::transform(text, text.begin(), [](unsigned char c) { return static_cast<char>(std::toupper(c)); });
+    return text;
+}
+
+SurfaceNodes nodesOf(const model::Model& model, const std::vector<model::AeroControlSurfaceNodesCard>& cards,
+                     const std::string& label)
+{
+    SurfaceNodes nodes;
+    const std::string wanted = upperCase(label);
+    for (const model::AeroControlSurfaceNodesCard& card : cards)
+    {
+        if (upperCase(card.label) != wanted)
+            continue;
+        const std::array<base::EntityId, 2> lists{card.nodeSetId1, card.nodeSetId2};
+        for (std::size_t component = 0; component < lists.size(); ++component)
+        {
+            if (lists[component] == 0)
+                continue;
+            if (const std::optional<aero::IdRuns> members = aero::setMembers(model, lists[component]))
+                nodes.components[component] = nodes.components[component].united(*members);
+            else
+                nodes.complete = false;
+        }
+    }
+    return nodes;
+}
+
 // controlSurfacesTable: the AeroControlSurface cards with the boxes of their AeroBoxList cards.
 class ControlSurfacesTableQuery final : public QueryBase
 {
@@ -60,6 +104,12 @@ public:
         std::vector<std::int64_t> boxCount(count), boxOffsets{0};
         std::vector<std::uint8_t> boxCountValid(count);
         std::vector<std::int32_t> boxes;
+        const std::vector<model::AeroControlSurfaceNodesCard> nodeCards =
+            aero::cardsOf<model::AeroControlSurfaceNodesTable>(model);
+        std::array<std::vector<std::int64_t>, 2> nodeOffsets{{{0}, {0}}};
+        std::array<std::vector<std::int32_t>, 2> nodes;
+        std::vector<std::int64_t> nodeCount(count);
+        std::vector<std::uint8_t> nodeCountValid(count);
         for (std::size_t row = 0; row < count; ++row)
         {
             const model::AeroControlSurfaceCard& card = cards[row];
@@ -86,6 +136,16 @@ public:
             boxOffsets.push_back(static_cast<std::int64_t>(boxes.size()));
             boxCount[row] = surfaceBoxes.items.count();
             boxCountValid[row] = surfaceBoxes.complete ? 1 : 0;
+            const SurfaceNodes surfaceNodes = nodesOf(model, nodeCards, card.label);
+            const std::string what = "the AeroControlSurfaceNodes of " + card.label;
+            for (std::size_t component = 0; component < nodes.size(); ++component)
+            {
+                const std::vector<base::EntityId> ids = surfaceNodes.components[component].expand(what);
+                nodes[component].insert(nodes[component].end(), ids.begin(), ids.end());
+                nodeOffsets[component].push_back(static_cast<std::int64_t>(nodes[component].size()));
+            }
+            nodeCount[row] = surfaceNodes.components[0].united(surfaceNodes.components[1]).count();
+            nodeCountValid[row] = surfaceNodes.complete ? 1 : 0;
         }
         TableBuilder builder;
         builder.int32("id", std::move(id));
@@ -104,6 +164,9 @@ public:
         builder.real("hingeMomentUpper", std::move(upperMoment));
         builder.int64("boxCount", std::move(boxCount), std::move(boxCountValid));
         builder.intList("boxes", std::move(boxOffsets), std::move(boxes));
+        builder.int64("structureNodeCount", std::move(nodeCount), std::move(nodeCountValid));
+        builder.intList("structureNodes1", std::move(nodeOffsets[0]), std::move(nodes[0]));
+        builder.intList("structureNodes2", std::move(nodeOffsets[1]), std::move(nodes[1]));
         return builder.finish();
     }
 
@@ -124,12 +187,17 @@ private:
             "(null: no limit). `frameId2` and `aeroListId2` are null for a surface with one component. `boxes` are the "
             "distinct "
             "items of the AELIST cards ALID1 and ALID2 in increasing order and `boxCount` their number (null when a "
-            "list the card names does not exist).";
+            "list the card names does not exist). `structureNodes1` and `structureNodes2` are the structural grid "
+            "points of the first and of the second component, the members of LIST1 and LIST2 of the "
+            "AeroControlSurfaceNodes cards whose LABEL is the surface's (compared without regard to the case), distinct "
+            "and in increasing order, empty without such a card; `structureNodeCount` is the number of distinct grid "
+            "points of both (null when a list such a card names does not exist).";
         info.defaultSort = "id";
         ColumnListBuilder columns;
         columns.int32("id").text("label").int32("frameId1").int32("aeroListId1").int32("frameId2").int32("aeroListId2");
         columns.real("effectiveness").flag("isLinear").reals("refChord refArea positionLower positionUpper");
         columns.reals("hingeMomentLower hingeMomentUpper").int64("boxCount").intList("boxes");
+        columns.int64("structureNodeCount").intList("structureNodes1").intList("structureNodes2");
         info.columnSets.push_back(columns.build());
         return info;
     }

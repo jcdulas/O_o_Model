@@ -1,6 +1,9 @@
 #include "AeroQuerySupport.hpp"
 #include "oor/model/cards/aero/aeroComponent/AeroComponentTable.hpp"
 #include "oor/model/cards/aero/aeroComponentUnion/AeroComponentUnionTable.hpp"
+#include "oor/model/cards/aero/aeroLiftingPanel1/AeroLiftingPanel1Table.hpp"
+#include "oor/model/cards/matrices/monitorChordNormalCoeffs/MonitorChordNormalCoeffsTable.hpp"
+#include "oor/model/cards/matrices/monitorDisplacement/MonitorDisplacementTable.hpp"
 #include "oor/model/cards/matrices/monitorIntegratedLoad1/MonitorIntegratedLoad1Table.hpp"
 #include "oor/model/cards/matrices/monitorNodeForceSum3/MonitorNodeForceSum3Table.hpp"
 #include "oor/query/named/TableBuilder.hpp"
@@ -116,6 +119,11 @@ struct Rows
     std::vector<std::uint8_t> componentValid, isAerodynamic, isResolved;
     std::vector<std::int32_t> axes, positionFrame, displacementFrame;
     std::vector<double> x, y, z;
+    // INDDOF of a displacement point and MREF of a strip coefficient point; null on the other rows.
+    std::vector<std::int32_t> sampledComponents;
+    std::vector<std::uint8_t> sampledValid;
+    std::vector<double> momentChordFraction;
+    std::vector<std::uint8_t> fractionValid;
     std::vector<std::int64_t> idOffsets{0}, panelOffsets{0}, elementOffsets{0};
     std::vector<std::int32_t> ids, panels, elements;
 
@@ -140,28 +148,23 @@ public:
             aero::cardsOf<model::MonitorIntegratedLoad1Table>(model);
         const std::vector<model::MonitorNodeForceSum3Card> summed =
             aero::cardsOf<model::MonitorNodeForceSum3Table>(model);
-        if (integrated.empty() && summed.empty())
+        const std::vector<model::MonitorDisplacementCard> displacements =
+            aero::cardsOf<model::MonitorDisplacementTable>(model);
+        const std::vector<model::MonitorChordNormalCoeffsCard> strips =
+            aero::cardsOf<model::MonitorChordNormalCoeffsTable>(model);
+        if (integrated.empty() && summed.empty() && displacements.empty() && strips.empty())
             return emptyTable(info().defaultColumns());
         const std::map<std::string, ResolvedComponent> components = readComponents(model);
 
         Rows rows;
         for (const model::MonitorIntegratedLoad1Card& card : integrated)
         {
-            const auto found = components.find(card.component);
-            const bool isKnown = found != components.end();
             rows.kind.emplace_back("integratedLoad1");
             addPoint(rows, card.name, card.label, card.outputAxes, card.positionFrameId, card.displacementFrameId,
                      {card.xCoord, card.yCoord, card.zCoord});
-            rows.component.push_back(card.component);
-            rows.componentValid.push_back(1);
+            addComponent(rows, components, card.component);
             rows.excluded.emplace_back();
-            rows.isAerodynamic.push_back(isKnown && found->second.isAerodynamic ? 1 : 0);
-            rows.isResolved.push_back(isKnown && found->second.complete ? 1 : 0);
-            if (isKnown)
-            {
-                rows.ids.insert(rows.ids.end(), found->second.ids.begin(), found->second.ids.end());
-                rows.panels.insert(rows.panels.end(), found->second.panels.begin(), found->second.panels.end());
-            }
+            addOptionals(rows, std::nullopt, std::nullopt);
             rows.closeLists();
         }
         for (const model::MonitorNodeForceSum3Card& card : summed)
@@ -172,6 +175,7 @@ public:
             rows.component.emplace_back();
             rows.componentValid.push_back(0);
             rows.excluded.push_back(card.excluded);
+            addOptionals(rows, std::nullopt, std::nullopt);
             rows.isAerodynamic.push_back(0);
             const std::string what = "the MonitorNodeForceSum3 " + card.name;
             const std::optional<aero::IdRuns> grids = aero::setMembers(model, card.nodeSetId);
@@ -187,6 +191,44 @@ public:
             {
                 const std::vector<base::EntityId> ids = elements->expand(what);
                 rows.elements.insert(rows.elements.end(), ids.begin(), ids.end());
+            }
+            rows.closeLists();
+        }
+        for (const model::MonitorDisplacementCard& card : displacements)
+        {
+            rows.kind.emplace_back("displacement");
+            addPoint(rows, card.name, card.label, card.outputAxes, card.positionFrameId, card.displacementFrameId,
+                     {card.xCoord, card.yCoord, card.zCoord});
+            addComponent(rows, components, card.component);
+            rows.excluded.emplace_back();
+            addOptionals(rows, card.sampledComponents, std::nullopt);
+            rows.closeLists();
+        }
+        // The strips of the AeroLiftingPanel1 panels a card lists, or of every one of them (ALL).
+        std::set<base::EntityId> liftingPanels;
+        for (const model::AeroLiftingPanel1Card& panel : aero::cardsOf<model::AeroLiftingPanel1Table>(model))
+            liftingPanels.insert(panel.id);
+        for (const model::MonitorChordNormalCoeffsCard& card : strips)
+        {
+            rows.kind.emplace_back("chordNormalCoeffs");
+            addPoint(rows, card.name, card.label, 0, 0, 0, {0.0, 0.0, 0.0});
+            rows.component.emplace_back();
+            rows.componentValid.push_back(0);
+            rows.excluded.emplace_back();
+            addOptionals(rows, std::nullopt, card.momentChordFraction);
+            rows.isAerodynamic.push_back(1);
+            if (card.allStrips)
+            {
+                rows.panels.insert(rows.panels.end(), liftingPanels.begin(), liftingPanels.end());
+                rows.isResolved.push_back(liftingPanels.empty() ? 0 : 1);
+            }
+            else
+            {
+                const std::set<base::EntityId> listed(card.aeroPanelIds.begin(), card.aeroPanelIds.end());
+                rows.panels.insert(rows.panels.end(), listed.begin(), listed.end());
+                const bool isKnown = std::ranges::all_of(
+                    listed, [&liftingPanels](base::EntityId id) { return liftingPanels.contains(id); });
+                rows.isResolved.push_back(isKnown && !listed.empty() ? 1 : 0);
             }
             rows.closeLists();
         }
@@ -208,10 +250,39 @@ public:
         builder.real("z", std::move(rows.z));
         builder.int32("displacementFrameId", std::move(rows.displacementFrame));
         builder.text("excludedForces", rows.excluded);
+        builder.int32("sampledComponents", std::move(rows.sampledComponents), std::move(rows.sampledValid));
+        builder.real("momentChordFraction", std::move(rows.momentChordFraction), std::move(rows.fractionValid));
         return builder.finish();
     }
 
 private:
+    // The component of an integratedLoad1 or a displacement point: its kind, whether it is resolved, its boxes or grid
+    // points and its panels.
+    static void addComponent(Rows& rows, const std::map<std::string, ResolvedComponent>& components,
+                             const std::string& name)
+    {
+        const auto found = components.find(name);
+        const bool isKnown = found != components.end();
+        rows.component.push_back(name);
+        rows.componentValid.push_back(1);
+        rows.isAerodynamic.push_back(isKnown && found->second.isAerodynamic ? 1 : 0);
+        rows.isResolved.push_back(isKnown && found->second.complete ? 1 : 0);
+        if (!isKnown)
+            return;
+        rows.ids.insert(rows.ids.end(), found->second.ids.begin(), found->second.ids.end());
+        rows.panels.insert(rows.panels.end(), found->second.panels.begin(), found->second.panels.end());
+    }
+
+    // The columns that apply to one kind of point only: null on the others.
+    static void addOptionals(Rows& rows, std::optional<std::int32_t> sampledComponents,
+                             std::optional<double> momentChordFraction)
+    {
+        rows.sampledComponents.push_back(sampledComponents.value_or(0));
+        rows.sampledValid.push_back(sampledComponents ? 1 : 0);
+        rows.momentChordFraction.push_back(momentChordFraction.value_or(0.0));
+        rows.fractionValid.push_back(momentChordFraction ? 1 : 0);
+    }
+
     static void addPoint(Rows& rows, const std::string& name, const std::string& label, std::int32_t axes,
                          base::EntityId positionFrame, base::EntityId displacementFrame,
                          const std::array<double, 3>& point)
@@ -232,24 +303,33 @@ private:
         info.name = "aeroMonitorPointsTable";
         info.family = "T10";
         info.description =
-            "The monitor points of the model with what each one sums, one row a point: the MonitorIntegratedLoad1 "
-            "cards (`kind` integratedLoad1), then the MonitorNodeForceSum3 cards (nodeForceSum3), in the order of "
-            "the deck. `outputAxes` are the components reported (digits 1 to 6); the point is `x`, `y`, `z` in "
-            "`positionFrameId`, and the loads are given in `displacementFrameId` (that of the position when the "
-            "card leaves it blank). An integratedLoad1 sums its `component`, an AeroComponent or an "
-            "AeroComponentUnion (the unions expanded): `isAerodynamic` says whether it is made of boxes or of grid "
-            "points; `ids` are the boxes of its AeroBoxList cards, or the grid points of its IdListSet1 cards, "
-            "distinct and in increasing order, and `panelIds` the aerodynamic panels of a component given by its "
-            "panels (every box of each belongs to it). A nodeForceSum3 sums at the grid points `ids` of its "
-            "IdListSet1 the forces of the elements `elementIds` of its other IdListSet1 (empty when blank), less "
-            "what `excludedForces` leaves out. `isResolved` is false when a component, a list or a set the point "
-            "names does not exist, when a union joins boxes with grid points, or when the component is one of an "
-            "aerodynamic mesh.";
-        info.defaultSort = "(the MonitorIntegratedLoad1 cards, then the MonitorNodeForceSum3 cards)";
+            "The monitor points of the model with what each one sums or follows, one row a point: the "
+            "MonitorIntegratedLoad1 cards (`kind` integratedLoad1), the MonitorNodeForceSum3 cards (nodeForceSum3), "
+            "the MonitorDisplacement cards (displacement), then the MonitorChordNormalCoeffs cards "
+            "(chordNormalCoeffs), each kind in the order of the deck. `outputAxes` are the components reported "
+            "(digits 1 to 6); the point is `x`, `y`, `z` in `positionFrameId`, and the loads or the displacements are "
+            "given in `displacementFrameId` (that of the position when the card leaves it blank). An integratedLoad1 "
+            "sums its `component`, an AeroComponent or an AeroComponentUnion (the unions expanded): `isAerodynamic` "
+            "says whether it is made of boxes or of grid points; `ids` are the boxes of its AeroBoxList cards, or the "
+            "grid points of its IdListSet1 cards, distinct and in increasing order, and `panelIds` the aerodynamic "
+            "panels of a component given by its panels (every box of each belongs to it). A displacement point "
+            "follows the motion of its `component`, given the same way, through the components `sampledComponents` "
+            "(INDDOF: digits 1 to 6) of its grid points or boxes. A nodeForceSum3 sums at the grid points `ids` of "
+            "its IdListSet1 the forces of the elements `elementIds` of its other IdListSet1 (empty when blank), less "
+            "what `excludedForces` leaves out. A chordNormalCoeffs point gives the coefficients of the chordwise "
+            "strips of the AeroLiftingPanel1 panels `panelIds` (every one of them for ALL), the moment about the "
+            "fraction `momentChordFraction` of the chord; its point, axes and frames are 0. `isResolved` is false "
+            "when a component, a list, a set or a panel the point names does not exist (a panel that is not an "
+            "AeroLiftingPanel1 included), when a union joins boxes with grid points, or when the component is one of "
+            "an aerodynamic mesh. `sampledComponents` and `momentChordFraction` are null on the rows they do not "
+            "apply to.";
+        info.defaultSort = "(the MonitorIntegratedLoad1, MonitorNodeForceSum3, MonitorDisplacement, then "
+                           "MonitorChordNormalCoeffs cards)";
         ColumnListBuilder columns;
         columns.dictionary("kind").text("name").text("label").int32("outputAxes").text("component");
         columns.flag("isAerodynamic").flag("isResolved").intList("ids").intList("panelIds").intList("elementIds");
         columns.int32("positionFrameId").reals("x y z").int32("displacementFrameId").text("excludedForces");
+        columns.int32("sampledComponents").real("momentChordFraction");
         info.columnSets.push_back(columns.build());
         return info;
     }

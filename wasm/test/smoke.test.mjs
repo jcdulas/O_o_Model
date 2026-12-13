@@ -303,5 +303,69 @@ test("the monitor points table gives each point with the boxes, panels, grid poi
     assert.deepEqual([list("ids", 4), list("elementIds", 4)], [[1, 2], [11, 12]]);
     assert.deepEqual([values("outputAxes")[1], values("x")[1], values("y")[1], values("z")[1]], [35, 1, 2, 3]);
     assert.equal(values("excludedForces")[4], "S");
+    // The columns of the displacement and strip points are null on these rows.
+    assert.deepEqual(Array.from(table.column("sampledComponents").valid), [0, 0, 0, 0, 0]);
+    assert.deepEqual(Array.from(table.column("momentChordFraction").valid), [0, 0, 0, 0, 0]);
+  } finally { table.delete(); deck.delete(); }
+});
+
+// A displacement point follows a component given as the integrated loads' are, through the components of its grid
+// points that it samples (INDDOF, 123 when blank); a strip coefficient point lists the AeroLiftingPanel1 panels whose
+// strips it gives, or every one of them for ALL, and its moment reference on the chord (a quarter when blank).
+test("the monitor points table gives the displacement and strip coefficient points with what they follow", () => {
+  oor.writeFile("/work/monitor-displacements.oos", ["[executive]", "SolutionSequence;144", "[case]",
+    "SubcaseStart;1", "[model]", "AeroLiftingPanelProp1;10", "AeroLiftingPanel1;100;10;;2;2;;;1;0.;0.;0.;1.;0.;1.;0.;1.",
+    "AeroLiftingPanel1;200;10;;2;2;;;1;0.;2.;0.;1.;0.;3.;0.;1.", "IdListSet1;51;1;2;3",
+    "AeroComponent;WING;IdListSet1;51", "AeroComponent;PANEL;AeroPanels;100",
+    "MonitorDisplacement;TIP;the tip;35;WING;0;1.;2.;0.;;1236",
+    "MonitorDisplacement;BOXES;the boxes;3;PANEL;0;0.5;0.5;0.",
+    "MonitorDisplacement;LOST;no such component;3;NOWHERE;0;0.;0.;0.",
+    "MonitorChordNormalCoeffs;EVERY;every strip;;All", "MonitorChordNormalCoeffs;OUTER;the outer panel;0.5;200",
+    "MonitorChordNormalCoeffs;WRONG;no such panel;0.25;300", ""].join("\n"));
+  const deck = oor.readModel("/work/monitor-displacements.oos");
+  const table = oor.runQuery("aeroMonitorPointsTable", { deck });
+  try {
+    const values = (name) => Array.from(table.column(name).values);
+    const list = (name, row) => {
+      const column = table.column(name);
+      return Array.from(column.values.slice(Number(column.offsets[row]), Number(column.offsets[row + 1])));
+    };
+    assert.deepEqual(values("name"), ["TIP", "BOXES", "LOST", "EVERY", "OUTER", "WRONG"]);
+    assert.deepEqual(values("kind"), ["displacement", "displacement", "displacement", "chordNormalCoeffs",
+      "chordNormalCoeffs", "chordNormalCoeffs"]);
+    assert.deepEqual(values("isAerodynamic").map(Boolean), [false, true, false, true, true, true]);
+    assert.deepEqual(values("isResolved").map(Boolean), [true, true, false, true, true, false]);
+    assert.deepEqual(list("ids", 0), [1, 2, 3]);
+    assert.deepEqual([list("panelIds", 1), list("panelIds", 3), list("panelIds", 4)], [[100], [100, 200], [200]]);
+    assert.deepEqual([values("outputAxes")[0], values("x")[0], values("y")[0]], [35, 1, 2]);
+    const sampled = table.column("sampledComponents");
+    assert.deepEqual([Array.from(sampled.values.slice(0, 3)), Array.from(sampled.valid)],
+      [[1236, 123, 123], [1, 1, 1, 0, 0, 0]]);
+    const fraction = table.column("momentChordFraction");
+    assert.deepEqual([Array.from(fraction.values.slice(3)), Array.from(fraction.valid)],
+      [[0.25, 0.5, 0.25], [0, 0, 0, 1, 1, 1]]);
+  } finally { table.delete(); deck.delete(); }
+});
+
+// The structural grid points of each component of a control surface, from the AeroControlSurfaceNodes cards of its
+// label (whatever the case): none without a card, and no count when a list a card names does not exist.
+test("the control surfaces table gives the structural grid points of each component of a surface", () => {
+  oor.writeFile("/work/surface-nodes.oos", ["[executive]", "SolutionSequence;144", "[case]", "SubcaseStart;1",
+    "[model]", "RectFrame2;7;;0.75;0.;0.;0.75;0.;1.;1.75;0.;0.", "AeroBoxList;26;103;107", "AeroBoxList;27;100;101",
+    "IdListSet1;61;11;12;13", "IdListSet1;62;21;22", "AeroControlSurface;1;Flap;7;26;7;27",
+    "AeroControlSurface;2;Tab;7;26", "AeroControlSurface;3;Slat;7;27", "AeroControlSurfaceNodes;5;FLAP;61;62",
+    "AeroControlSurfaceNodes;6;Slat;99", ""].join("\n"));
+  const deck = oor.readModel("/work/surface-nodes.oos");
+  assert.deepEqual(deck.diagnostics().filter((diagnostic) => diagnostic.severity === "error"), []);
+  const table = oor.runQuery("controlSurfacesTable", { deck });
+  try {
+    const list = (name, row) => {
+      const column = table.column(name);
+      return Array.from(column.values.slice(Number(column.offsets[row]), Number(column.offsets[row + 1])));
+    };
+    assert.deepEqual([list("structureNodes1", 0), list("structureNodes2", 0)], [[11, 12, 13], [21, 22]]);
+    assert.deepEqual([list("structureNodes1", 1), list("structureNodes2", 1)], [[], []]);
+    const count = table.column("structureNodeCount");
+    assert.deepEqual([Array.from(count.values.slice(0, 2), Number), Array.from(count.valid)], [[5, 0], [1, 1, 0]]);
   } finally { table.delete(); deck.delete(); }
 });
