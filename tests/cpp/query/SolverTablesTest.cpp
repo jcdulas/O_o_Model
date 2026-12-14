@@ -155,6 +155,24 @@ double numberAt(const q::QueryTable& table, const char* name, std::size_t row)
 
 } // namespace
 
+TEST_CASE("subcasesTable gives the number of modes a subcase of normal modes takes", "[queries][named]")
+{
+    // ModeRepetition is inherited from the global section like a selection; a subcase without one has none.
+    const auto table = runNamed("subcasesTable",
+                                "[executive]\nSolutionSequence;103\n[case]\nModeRepetition;2\n"
+                                "SubcaseStart;1\nSubcaseStart;3\nModeRepetition;4\n"
+                                "[model]\nNode;1;;0.;0.;0.\n");
+    REQUIRE(table->rowCount() == 2);
+    const q::QueryColumn& repetition = table->column("modeRepetition");
+    REQUIRE(repetition.type() == q::ColumnType::Int32);
+    CHECK(repetition.as<std::int32_t>()[0] == 2);
+    CHECK(repetition.as<std::int32_t>()[1] == 4);
+    const auto plain = runNamed("subcasesTable",
+                                "[executive]\nSolutionSequence;103\n[case]\nSubcaseStart;1\n"
+                                "[model]\nNode;1;;0.;0.;0.\n");
+    CHECK(plain->column("modeRepetition").isNull(0));
+}
+
 TEST_CASE("the constants of materialsTable are numbers whatever materials the model holds", "[queries][named]")
 {
     // An AnisoMat3D keeps six expansion coefficients and an AnisoMat2D three under the name an IsoMat gives to its
