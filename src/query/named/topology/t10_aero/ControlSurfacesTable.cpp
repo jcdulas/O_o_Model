@@ -97,7 +97,8 @@ public:
 
         const std::size_t count = cards.size();
         std::vector<std::int32_t> id(count), cid1(count), alid1(count), cid2(count), alid2(count);
-        std::vector<std::uint8_t> secondValid(count), linear(count);
+        std::vector<std::int32_t> lowerTable(count), upperTable(count);
+        std::vector<std::uint8_t> secondValid(count), linear(count), lowerTableValid(count), upperTableValid(count);
         std::vector<std::string> label(count);
         std::vector<double> effectiveness(count), chord(count), area(count), lowerPosition(count), upperPosition(count),
             lowerMoment(count), upperMoment(count);
@@ -127,6 +128,10 @@ public:
             // a limit that a table gives (TQLLIM, TQULIM) is a function of the dynamic pressure, not a number
             lowerPosition[row] = card.lowerLimitTableId != 0 ? NOT_A_NUMBER : card.deflectionLowerLimit;
             upperPosition[row] = card.upperLimitTableId != 0 ? NOT_A_NUMBER : card.deflectionUpperLimit;
+            lowerTable[row] = card.lowerLimitTableId;
+            upperTable[row] = card.upperLimitTableId;
+            lowerTableValid[row] = card.lowerLimitTableId != 0 ? 1 : 0;
+            upperTableValid[row] = card.upperLimitTableId != 0 ? 1 : 0;
             lowerMoment[row] = card.hingeMomentLowerLimit.value_or(NOT_A_NUMBER);
             upperMoment[row] = card.hingeMomentUpperLimit.value_or(NOT_A_NUMBER);
             const SurfaceBoxes surfaceBoxes = boxesOf(model, card);
@@ -160,6 +165,8 @@ public:
         builder.real("refArea", std::move(area));
         builder.real("positionLower", std::move(lowerPosition));
         builder.real("positionUpper", std::move(upperPosition));
+        builder.int32("positionLowerTableId", std::move(lowerTable), std::move(lowerTableValid));
+        builder.int32("positionUpperTableId", std::move(upperTable), std::move(upperTableValid));
         builder.real("hingeMomentLower", std::move(lowerMoment));
         builder.real("hingeMomentUpper", std::move(upperMoment));
         builder.int64("boxCount", std::move(boxCount), std::move(boxCountValid));
@@ -183,19 +190,23 @@ private:
             "(linear downwash) and false for NOLDW, `refChord` and `refArea` are CREFC and CREFS. `positionLower` "
             "and "
             "`positionUpper` are the deflection limits PLLIM and PULIM in radians (null when a TABLED gives the limit "
-            "as a function of the dynamic pressure), `hingeMomentLower` and `hingeMomentUpper` HMLLIM and HMULIM "
+            "as a function of the dynamic pressure), `positionLowerTableId` and `positionUpperTableId` the IDs of "
+            "those "
+            "tables, TQLLIM and TQULIM (null: no table), `hingeMomentLower` and `hingeMomentUpper` HMLLIM and HMULIM "
             "(null: no limit). `frameId2` and `aeroListId2` are null for a surface with one component. `boxes` are the "
             "distinct "
             "items of the AELIST cards ALID1 and ALID2 in increasing order and `boxCount` their number (null when a "
             "list the card names does not exist). `structureNodes1` and `structureNodes2` are the structural grid "
             "points of the first and of the second component, the members of LIST1 and LIST2 of the "
-            "AeroControlSurfaceNodes cards whose LABEL is the surface's (compared without regard to the case), distinct "
+            "AeroControlSurfaceNodes cards whose LABEL is the surface's (compared without regard to the case), "
+            "distinct "
             "and in increasing order, empty without such a card; `structureNodeCount` is the number of distinct grid "
             "points of both (null when a list such a card names does not exist).";
         info.defaultSort = "id";
         ColumnListBuilder columns;
         columns.int32("id").text("label").int32("frameId1").int32("aeroListId1").int32("frameId2").int32("aeroListId2");
         columns.real("effectiveness").flag("isLinear").reals("refChord refArea positionLower positionUpper");
+        columns.int32("positionLowerTableId").int32("positionUpperTableId");
         columns.reals("hingeMomentLower hingeMomentUpper").int64("boxCount").intList("boxes");
         columns.int64("structureNodeCount").intList("structureNodes1").intList("structureNodes2");
         info.columnSets.push_back(columns.build());

@@ -173,6 +173,30 @@ TEST_CASE("subcasesTable gives the number of modes a subcase of normal modes tak
     CHECK(plain->column("modeRepetition").isNull(0));
 }
 
+TEST_CASE("controlSurfacesTable gives the tables of the deflection limits of a control surface", "[queries][named]")
+{
+    // TQLLIM and TQULIM name the TableDynamic1 of the limits against the dynamic pressure: their limit values are
+    // null then; a surface with constant limits has no table.
+    const auto table = runNamed("controlSurfacesTable",
+                                "[executive]\nSolutionSequence;144\n[case]\nSubcaseStart;1\n"
+                                "[model]\nRectFrame2;7;;0.75;0.;0.;0.75;0.;1.;1.75;0.;0.\n"
+                                "AeroBoxList;26;103;107\nAeroBoxList;27;100;101\n"
+                                "TableDynamic1;61;;;0.;-0.3;0.01;-0.01;EndTable\n"
+                                "TableDynamic1;62;;;0.;0.3;0.01;0.01;EndTable\n"
+                                "AeroControlSurface;1;FLAP;7;26;;;;;;;;;;;61;62\n"
+                                "AeroControlSurface;2;TAB;7;27;;;;;;;-0.25;0.25\n");
+    REQUIRE(table->rowCount() == 2);
+    const q::QueryColumn& lower = table->column("positionLowerTableId");
+    const q::QueryColumn& upper = table->column("positionUpperTableId");
+    REQUIRE(lower.type() == q::ColumnType::Int32);
+    CHECK(lower.as<std::int32_t>()[0] == 61);
+    CHECK(upper.as<std::int32_t>()[0] == 62);
+    CHECK(std::isnan(numberAt(*table, "positionLower", 0)));
+    CHECK(lower.isNull(1));
+    CHECK(upper.isNull(1));
+    CHECK(table->column("positionUpper").as<double>()[1] == 0.25);
+}
+
 TEST_CASE("the constants of materialsTable are numbers whatever materials the model holds", "[queries][named]")
 {
     // An AnisoMat3D keeps six expansion coefficients and an AnisoMat2D three under the name an IsoMat gives to its

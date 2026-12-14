@@ -8,6 +8,6 @@ namespace oor::model
 // the tables of the named queries, and the layout of each result table and named result a companion package may hand
 // back (`result_tables`, `named_results`). It changes whenever those layouts or the meanings of their values change.
 // The element types are descriptive, identical in model records and result containers.
-inline constexpr int DATA_CONTRACT_VERSION = 76;
+inline constexpr int DATA_CONTRACT_VERSION = 77;
 
 } // namespace oor::model
