@@ -45,10 +45,12 @@ SurfaceBoxes boxesOf(const model::Model& model, const model::AeroControlSurfaceC
 
 // The structural grid points of the two components of a control surface: the IdListSet1 LIST1 and LIST2 of the
 // AeroControlSurfaceNodes cards whose LABEL is the surface's (compared without regard to the case; several cards
-// join). `complete` is false when a list a card names does not exist.
+// join), and the list of each component that the first of these cards names (0: none). `complete` is false when a
+// list a card names does not exist.
 struct SurfaceNodes
 {
     std::array<aero::IdRuns, 2> components;
+    std::array<base::EntityId, 2> firstLists{0, 0};
     bool complete = true;
 };
 
@@ -72,6 +74,8 @@ SurfaceNodes nodesOf(const model::Model& model, const std::vector<model::AeroCon
         {
             if (lists[component] == 0)
                 continue;
+            if (nodes.firstLists[component] == 0)
+                nodes.firstLists[component] = lists[component];
             if (const std::optional<aero::IdRuns> members = aero::setMembers(model, lists[component]))
                 nodes.components[component] = nodes.components[component].united(*members);
             else
@@ -111,6 +115,10 @@ public:
         std::array<std::vector<std::int32_t>, 2> nodes;
         std::vector<std::int64_t> nodeCount(count);
         std::vector<std::uint8_t> nodeCountValid(count);
+        std::array<std::vector<std::int32_t>, 2> nodeLists{std::vector<std::int32_t>(count),
+                                                           std::vector<std::int32_t>(count)};
+        std::array<std::vector<std::uint8_t>, 2> nodeListValid{std::vector<std::uint8_t>(count),
+                                                               std::vector<std::uint8_t>(count)};
         for (std::size_t row = 0; row < count; ++row)
         {
             const model::AeroControlSurfaceCard& card = cards[row];
@@ -148,6 +156,8 @@ public:
                 const std::vector<base::EntityId> ids = surfaceNodes.components[component].expand(what);
                 nodes[component].insert(nodes[component].end(), ids.begin(), ids.end());
                 nodeOffsets[component].push_back(static_cast<std::int64_t>(nodes[component].size()));
+                nodeLists[component][row] = surfaceNodes.firstLists[component];
+                nodeListValid[component][row] = surfaceNodes.firstLists[component] != 0 ? 1 : 0;
             }
             nodeCount[row] = surfaceNodes.components[0].united(surfaceNodes.components[1]).count();
             nodeCountValid[row] = surfaceNodes.complete ? 1 : 0;
@@ -174,6 +184,8 @@ public:
         builder.int64("structureNodeCount", std::move(nodeCount), std::move(nodeCountValid));
         builder.intList("structureNodes1", std::move(nodeOffsets[0]), std::move(nodes[0]));
         builder.intList("structureNodes2", std::move(nodeOffsets[1]), std::move(nodes[1]));
+        builder.int32("structureSetId1", std::move(nodeLists[0]), std::move(nodeListValid[0]));
+        builder.int32("structureSetId2", std::move(nodeLists[1]), std::move(nodeListValid[1]));
         return builder.finish();
     }
 
@@ -201,7 +213,8 @@ private:
             "AeroControlSurfaceNodes cards whose LABEL is the surface's (compared without regard to the case), "
             "distinct "
             "and in increasing order, empty without such a card; `structureNodeCount` is the number of distinct grid "
-            "points of both (null when a list such a card names does not exist).";
+            "points of both (null when a list such a card names does not exist). `structureSetId1` and "
+            "`structureSetId2` are the LIST1 and LIST2 of the first such card that names one (null: none).";
         info.defaultSort = "id";
         ColumnListBuilder columns;
         columns.int32("id").text("label").int32("frameId1").int32("aeroListId1").int32("frameId2").int32("aeroListId2");
@@ -209,6 +222,7 @@ private:
         columns.int32("positionLowerTableId").int32("positionUpperTableId");
         columns.reals("hingeMomentLower hingeMomentUpper").int64("boxCount").intList("boxes");
         columns.int64("structureNodeCount").intList("structureNodes1").intList("structureNodes2");
+        columns.int32("structureSetId1").int32("structureSetId2");
         info.columnSets.push_back(columns.build());
         return info;
     }

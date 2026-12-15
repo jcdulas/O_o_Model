@@ -303,6 +303,9 @@ test("the monitor points table gives each point with the boxes, panels, grid poi
     assert.deepEqual([list("ids", 4), list("elementIds", 4)], [[1, 2], [11, 12]]);
     assert.deepEqual([values("outputAxes")[1], values("x")[1], values("y")[1], values("z")[1]], [35, 1, 2, 3]);
     assert.equal(values("excludedForces")[4], "S");
+    // The sets of the node force monitor, null on the other rows.
+    assert.deepEqual([values("nodeSetId")[4], values("elementSetId")[4]], [61, 62]);
+    assert.deepEqual(Array.from(table.column("nodeSetId").valid), [0, 0, 0, 0, 1]);
     // The columns of the displacement and strip points are null on these rows.
     assert.deepEqual(Array.from(table.column("sampledComponents").valid), [0, 0, 0, 0, 0]);
     assert.deepEqual(Array.from(table.column("momentChordFraction").valid), [0, 0, 0, 0, 0]);

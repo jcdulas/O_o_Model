@@ -197,6 +197,28 @@ TEST_CASE("controlSurfacesTable gives the tables of the deflection limits of a c
     CHECK(table->column("positionUpper").as<double>()[1] == 0.25);
 }
 
+TEST_CASE("controlSurfacesTable gives the lists of the structural grid points of each component", "[queries][named]")
+{
+    // An AeroControlSurfaceNodes gives the IdListSet1 of each component: its IDs beside the grid points they hold; a
+    // surface without the card has none.
+    const auto table = runNamed("controlSurfacesTable",
+                                "[executive]\nSolutionSequence;144\n[case]\nSubcaseStart;1\n"
+                                "[model]\nRectFrame2;7;;0.75;0.;0.;0.75;0.;1.;1.75;0.;0.\n"
+                                "AeroBoxList;26;103;107\nAeroBoxList;27;100;101\nAeroBoxList;28;104;108\n"
+                                "IdListSet1;41;3;6\nIdListSet1;42;9\n"
+                                "AeroControlSurface;1;FLAP;7;26;7;28\n"
+                                "AeroControlSurface;2;TAB;7;27\n"
+                                "AeroControlSurfaceNodes;5;FLAP;41;42\n");
+    REQUIRE(table->rowCount() == 2);
+    const q::QueryColumn& first = table->column("structureSetId1");
+    const q::QueryColumn& second = table->column("structureSetId2");
+    REQUIRE(first.type() == q::ColumnType::Int32);
+    CHECK(first.as<std::int32_t>()[0] == 41);
+    CHECK(second.as<std::int32_t>()[0] == 42);
+    CHECK(first.isNull(1));
+    CHECK(second.isNull(1));
+}
+
 TEST_CASE("the constants of materialsTable are numbers whatever materials the model holds", "[queries][named]")
 {
     // An AnisoMat3D keeps six expansion coefficients and an AnisoMat2D three under the name an IsoMat gives to its

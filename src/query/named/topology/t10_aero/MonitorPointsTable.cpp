@@ -124,6 +124,9 @@ struct Rows
     std::vector<std::uint8_t> sampledValid;
     std::vector<double> momentChordFraction;
     std::vector<std::uint8_t> fractionValid;
+    // GRIDSET and ELEMSET of a point of grid point forces (ELEMSET 0 when blank); null on the other rows.
+    std::vector<std::int32_t> nodeSet, elementSet;
+    std::vector<std::uint8_t> setValid;
     std::vector<std::int64_t> idOffsets{0}, panelOffsets{0}, elementOffsets{0};
     std::vector<std::int32_t> ids, panels, elements;
 
@@ -175,7 +178,7 @@ public:
             rows.component.emplace_back();
             rows.componentValid.push_back(0);
             rows.excluded.push_back(card.excluded);
-            addOptionals(rows, std::nullopt, std::nullopt);
+            addOptionals(rows, std::nullopt, std::nullopt, std::pair{card.nodeSetId, card.elementSet});
             rows.isAerodynamic.push_back(0);
             const std::string what = "the MonitorNodeForceSum3 " + card.name;
             const std::optional<aero::IdRuns> grids = aero::setMembers(model, card.nodeSetId);
@@ -252,6 +255,9 @@ public:
         builder.text("excludedForces", rows.excluded);
         builder.int32("sampledComponents", std::move(rows.sampledComponents), std::move(rows.sampledValid));
         builder.real("momentChordFraction", std::move(rows.momentChordFraction), std::move(rows.fractionValid));
+        std::vector<std::uint8_t> elementSetValid = rows.setValid;
+        builder.int32("nodeSetId", std::move(rows.nodeSet), std::move(rows.setValid));
+        builder.int32("elementSetId", std::move(rows.elementSet), std::move(elementSetValid));
         return builder.finish();
     }
 
@@ -275,12 +281,16 @@ private:
 
     // The columns that apply to one kind of point only: null on the others.
     static void addOptionals(Rows& rows, std::optional<std::int32_t> sampledComponents,
-                             std::optional<double> momentChordFraction)
+                             std::optional<double> momentChordFraction,
+                             std::optional<std::pair<base::EntityId, base::EntityId>> sets = std::nullopt)
     {
         rows.sampledComponents.push_back(sampledComponents.value_or(0));
         rows.sampledValid.push_back(sampledComponents ? 1 : 0);
         rows.momentChordFraction.push_back(momentChordFraction.value_or(0.0));
         rows.fractionValid.push_back(momentChordFraction ? 1 : 0);
+        rows.nodeSet.push_back(sets ? static_cast<std::int32_t>(sets->first) : 0);
+        rows.elementSet.push_back(sets ? static_cast<std::int32_t>(sets->second) : 0);
+        rows.setValid.push_back(sets ? 1 : 0);
     }
 
     static void addPoint(Rows& rows, const std::string& name, const std::string& label, std::int32_t axes,
@@ -316,20 +326,21 @@ private:
             "follows the motion of its `component`, given the same way, through the components `sampledComponents` "
             "(INDDOF: digits 1 to 6) of its grid points or boxes. A nodeForceSum3 sums at the grid points `ids` of "
             "its IdListSet1 the forces of the elements `elementIds` of its other IdListSet1 (empty when blank), less "
-            "what `excludedForces` leaves out. A chordNormalCoeffs point gives the coefficients of the chordwise "
+            "what `excludedForces` leaves out; `nodeSetId` and `elementSetId` are these sets (GRIDSET, ELEMSET, 0 "
+            "when blank). A chordNormalCoeffs point gives the coefficients of the chordwise "
             "strips of the AeroLiftingPanel1 panels `panelIds` (every one of them for ALL), the moment about the "
             "fraction `momentChordFraction` of the chord; its point, axes and frames are 0. `isResolved` is false "
             "when a component, a list, a set or a panel the point names does not exist (a panel that is not an "
             "AeroLiftingPanel1 included), when a union joins boxes with grid points, or when the component is one of "
-            "an aerodynamic mesh. `sampledComponents` and `momentChordFraction` are null on the rows they do not "
-            "apply to.";
+            "an aerodynamic mesh. `sampledComponents`, `momentChordFraction`, `nodeSetId` and `elementSetId` are null "
+            "on the rows they do not apply to.";
         info.defaultSort = "(the MonitorIntegratedLoad1, MonitorNodeForceSum3, MonitorDisplacement, then "
                            "MonitorChordNormalCoeffs cards)";
         ColumnListBuilder columns;
         columns.dictionary("kind").text("name").text("label").int32("outputAxes").text("component");
         columns.flag("isAerodynamic").flag("isResolved").intList("ids").intList("panelIds").intList("elementIds");
         columns.int32("positionFrameId").reals("x y z").int32("displacementFrameId").text("excludedForces");
-        columns.int32("sampledComponents").real("momentChordFraction");
+        columns.int32("sampledComponents").real("momentChordFraction").int32("nodeSetId").int32("elementSetId");
         info.columnSets.push_back(columns.build());
         return info;
     }
