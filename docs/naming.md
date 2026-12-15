@@ -40,7 +40,7 @@ names, query columns and query values expose those names directly.
 
 ## Data contract
 
-The table-package contract is version 79. Stored columns and computed query columns use neutral field names; word
+The table-package contract is version 80. Stored columns and computed query columns use neutral field names; word
 values use neutral names too. A schema or value change that makes a consumer incompatible raises
 `DATA_CONTRACT_VERSION` once for the change. The solver verifies that version when it imports tables.
 

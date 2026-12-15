@@ -155,6 +155,28 @@ double numberAt(const q::QueryTable& table, const char* name, std::size_t row)
 
 } // namespace
 
+TEST_CASE("subcasesTable gives the static subcases of a constant and of a variable preload", "[queries][named]")
+{
+    // StaticSubcaseSelection alone is that of the variant Buckling; the variant Preload is a selection of its own.
+    const auto table = runNamed("subcasesTable",
+                                "[executive]\nSolutionSequence;105\n[case]\nSubcaseStart;1\nSubcaseStart;2\n"
+                                "SubcaseStart;3\nStaticSubcaseSelection;1;Buckling\nStaticSubcaseSelection;2;Preload\n"
+                                "SubcaseStart;4\nStaticSubcaseSelection;2\nSubcaseStart;5\n"
+                                "StaticSubcaseSelection;1;Preload\n[model]\nNode;1;;0.;0.;0.\n");
+    REQUIRE(table->rowCount() == 5);
+    const q::QueryColumn& variable = table->column("staticSubcaseSelection");
+    const q::QueryColumn& constant = table->column("preloadSubcaseSelection");
+    REQUIRE(constant.type() == q::ColumnType::Int32);
+    CHECK(variable.isNull(0));
+    CHECK(constant.isNull(0));
+    CHECK(variable.as<std::int32_t>()[2] == 1);
+    CHECK(constant.as<std::int32_t>()[2] == 2);
+    CHECK(variable.as<std::int32_t>()[3] == 2);
+    CHECK(constant.isNull(3));
+    CHECK(variable.isNull(4));
+    CHECK(constant.as<std::int32_t>()[4] == 1);
+}
+
 TEST_CASE("subcasesTable gives the method of complex eigenvalues a subcase selects", "[queries][named]")
 {
     // ComplexEigenMethodSelection is inherited from the global section like any selection; none gives a null.

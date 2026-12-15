@@ -20,6 +20,7 @@ namespace
 // The neutral names of the commands the table reads more than once.
 constexpr std::string_view TEMPERATURE = "TemperatureSelection";
 constexpr std::string_view OBJECTIVE = "DesignObjectiveSelection";
+constexpr std::string_view STATIC_SUBCASE = "StaticSubcaseSelection";
 
 // The command `name` that applies to a subcase among those whose variant `accepts`: the nearest section (the subcase,
 // then the sections it inherits from) that has one gives its last one. Null when no section has one.
@@ -81,7 +82,7 @@ struct SelectionColumn
     const char* variant;
 };
 constexpr std::size_t FIRST_SELECTIONS = 10;
-constexpr std::array<SelectionColumn, 21> SELECTIONS{{
+constexpr std::array<SelectionColumn, 22> SELECTIONS{{
     {"spc", "SinglePointConstrSelection", ""},
     {"mpc", "MultiPointConstrSelection", ""},
     {"load", "StaticLoadSelection", ""},
@@ -103,6 +104,7 @@ constexpr std::array<SelectionColumn, 21> SELECTIONS{{
     {"controlScheduleSelection", "ControlScheduleSelection", ""},
     {"modeRepetition", "ModeRepetition", ""},
     {"complexMethod", "ComplexEigenMethodSelection", ""},
+    {"preloadSubcaseSelection", "StaticSubcaseSelection", "Preload"},
 }};
 
 // format reference SUPER: the superelements a subcase is assigned to. `kind` is "superelement" (SUPER = i), "set"
@@ -268,6 +270,15 @@ public:
                 std::optional<std::int64_t> value;
                 if (command == TEMPERATURE && variant != "InitialTemperature")
                     value = temperatureFor(lineages, subcase, variant);
+                else if (command == STATIC_SUBCASE && variant.empty())
+                {
+                    // StaticSubcaseSelection without a variant is that of the variant Buckling: the nearest of the two.
+                    if (const model::CaseEntry* entry =
+                            nearestCommand(lineages, subcase, STATIC_SUBCASE, [](std::string_view given)
+                                           { return given.empty() || given == "Buckling"; });
+                        entry != nullptr && entry->value.kind == model::CaseValueKind::Integer)
+                        value = entry->value.integer;
+                }
                 else if (command == OBJECTIVE)
                 {
                     // DESOBJ(MAX) = n maximises, DESOBJ = n and DESOBJ(MIN) = n minimise (format reference DESOBJ).
@@ -420,7 +431,9 @@ private:
             "loadSequence the load sequence number l of SUPER = i, l (1 when not given, null for ALL). deform is the "
             "element deformation set (format reference DEFORM, effective; null for none); a SUBCOM or SYMCOM has its "
             "own or the "
-            "global section's, never that of the subcases it combines.";
+            "global section's, never that of the subcases it combines. staticSubcaseSelection is the static subcase "
+            "whose load a buckling analysis multiplies (StaticSubcaseSelection alone or with the variant Buckling), "
+            "preloadSubcaseSelection the one whose state stays constant (its variant Preload).";
         info.defaultSort = "(the order of the Case Control)";
         ColumnListBuilder columns;
         columns.int32("subcase").dictionary("kind").text("title").text("subtitle").text("label");
@@ -447,6 +460,7 @@ private:
             .int32("controlScheduleSelection")
             .int32("modeRepetition")
             .int32("complexMethod")
+            .int32("preloadSubcaseSelection")
             .dictionary("analysis")
             .text("designSensitivityOutput");
         columns.text("designModelName")

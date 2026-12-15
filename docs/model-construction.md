@@ -386,7 +386,7 @@ node wasm/bench/model-construction.mjs
 It constructs 200,000 nodes from typed columns, edits 1,000 scattered nodes, checks identifiers and coordinates, then
 compacts the model. It reports one warm sample for each operation; compare runs on the same runtime and machine.
 
-These interfaces leave data contract 79, archive format 4 and native model schema 1 unchanged.
+These interfaces leave data contract 80, archive format 4 and native model schema 1 unchanged.
 
 
 Applications can also attach named text documents with `deck.setDocument(name, text)`. Use `documentNames()` to list them, `document(name)` to read them and `removeDocument(name)` to remove them. A copied deck owns its edits. The OOH5 adapter persists these per model part. The OOS adapter reports documents that its text format cannot represent.

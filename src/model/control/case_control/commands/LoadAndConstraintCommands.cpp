@@ -32,7 +32,9 @@ void defineLoadAndConstraintCommands(CommandCatalogue& commands)
 
     // Static solution conditions (the FreeBodySupportSet of a deck may be written FreeBodySupport: the abbreviation
     // rule covers it).
-    commands.integer("StaticSubcaseSelection");
+    // StaticSubcaseSelection names the static subcase whose state stiffens the structure: alone or with the variant
+    // Buckling, the load that a buckling analysis multiplies; with Preload, a state that stays constant.
+    commands.integer("StaticSubcaseSelection").variant("Buckling").variant("Preload");
 
     // format reference: TEMPERATURE(INITIAL), (LOAD), (MATERIAL) and (BOTH) select a temperature set for different
     // uses: each is an attribute of its own. All of them name a set of NodeTemperatureLoad cards.

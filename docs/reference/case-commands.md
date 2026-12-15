@@ -1023,6 +1023,8 @@ Opens the `Postprocessing` block.
 
 `StaticSubcaseSelection;integer`
 
+Variant options `Buckling` `Preload`
+
 ### StepEnd
 
 `StepEnd;integer`
