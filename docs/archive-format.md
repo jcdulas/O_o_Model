@@ -483,7 +483,7 @@ that readers can ignore does not change the version.
 | --- | --- | --- | --- |
 | Root archive `format_version` | `4` | `3`, `4` | Model/results container and result layout |
 | `/model` `format_version` | `1` | `1` when a model is requested | Native model slot layout and interpretation |
-| Table-package data contract | `78` | Checked by the receiving module | Query-table transport between Model and Solver |
+| Table-package data contract | `79` | Checked by the receiving module | Query-table transport between Model and Solver |
 
 Archive and model version constants are in `ArchiveFormat.hpp`; the table-package contract is in
 `include/oor/model/DataContract.hpp`. Changing a native slot's meaning requires a new model schema version. A change

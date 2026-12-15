@@ -155,6 +155,24 @@ double numberAt(const q::QueryTable& table, const char* name, std::size_t row)
 
 } // namespace
 
+TEST_CASE("subcasesTable gives the method of complex eigenvalues a subcase selects", "[queries][named]")
+{
+    // ComplexEigenMethodSelection is inherited from the global section like any selection; none gives a null.
+    const auto table = runNamed("subcasesTable",
+                                "[executive]\nSolutionSequence;144\n[case]\nComplexEigenMethodSelection;101\n"
+                                "SubcaseStart;1\nSubcaseStart;2\nComplexEigenMethodSelection;102\n"
+                                "[model]\nNode;1;;0.;0.;0.\n");
+    REQUIRE(table->rowCount() == 2);
+    const q::QueryColumn& method = table->column("complexMethod");
+    REQUIRE(method.type() == q::ColumnType::Int32);
+    CHECK(method.as<std::int32_t>()[0] == 101);
+    CHECK(method.as<std::int32_t>()[1] == 102);
+    const auto plain = runNamed("subcasesTable",
+                                "[executive]\nSolutionSequence;144\n[case]\nSubcaseStart;1\n"
+                                "[model]\nNode;1;;0.;0.;0.\n");
+    CHECK(plain->column("complexMethod").isNull(0));
+}
+
 TEST_CASE("subcasesTable gives the number of modes a subcase of normal modes takes", "[queries][named]")
 {
     // ModeRepetition is inherited from the global section like a selection; a subcase without one has none.

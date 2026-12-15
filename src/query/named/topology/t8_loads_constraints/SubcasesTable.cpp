@@ -81,7 +81,7 @@ struct SelectionColumn
     const char* variant;
 };
 constexpr std::size_t FIRST_SELECTIONS = 10;
-constexpr std::array<SelectionColumn, 20> SELECTIONS{{
+constexpr std::array<SelectionColumn, 21> SELECTIONS{{
     {"spc", "SinglePointConstrSelection", ""},
     {"mpc", "MultiPointConstrSelection", ""},
     {"load", "StaticLoadSelection", ""},
@@ -102,6 +102,7 @@ constexpr std::array<SelectionColumn, 20> SELECTIONS{{
     {"divergenceSelection", "DivergenceSelection", ""},
     {"controlScheduleSelection", "ControlScheduleSelection", ""},
     {"modeRepetition", "ModeRepetition", ""},
+    {"complexMethod", "ComplexEigenMethodSelection", ""},
 }};
 
 // format reference SUPER: the superelements a subcase is assigned to. `kind` is "superelement" (SUPER = i), "set"
@@ -389,7 +390,9 @@ private:
             "title, subtitle and label, the sets selected (SPC, MPC, LOAD, DLOAD, METHOD, TEMPERATURE(LOAD), "
             "TEMPERATURE(INITIAL), TEMPERATURE(MATERIAL), NLPARM, FREQUENCY, TSTEP, NSM, STATSUB, SUPORT1, DIVERG, "
             "CSSCHD; "
-            "MODES as modeRepetition, the number of modes a subcase of normal modes takes; "
+            "MODES as modeRepetition, the number of modes a subcase of normal modes takes; CMETHOD as complexMethod, "
+            "the "
+            "method of complex eigenvalues (the divergence of a static aeroelastic analysis reads it); "
             "TEMPERATURE(BOTH) and a bare TEMPERATURE, which the format reference reads as both, fill temperatureLoad "
             "and "
             "temperatureMaterial), the design commands (DESOBJ with objectiveSense min or max, DESSUB, DESGLB, "
@@ -443,6 +446,7 @@ private:
             .int32("divergenceSelection")
             .int32("controlScheduleSelection")
             .int32("modeRepetition")
+            .int32("complexMethod")
             .dictionary("analysis")
             .text("designSensitivityOutput");
         columns.text("designModelName")
