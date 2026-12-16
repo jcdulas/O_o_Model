@@ -1,3 +1,4 @@
+#include "oor/model/cards/loads/axisymTractionLoad/AxisymTractionLoadTable.hpp"
 #include "oor/model/cards/loads/facePressureLoad/FacePressureLoadTable.hpp"
 #include "oor/model/cards/loads/pointsPressureLoad/PointsPressureLoadTable.hpp"
 #include "oor/model/cards/loads/shellPressureLoad/ShellPressureLoadTable.hpp"
@@ -60,12 +61,14 @@ struct PressureCard
     double factor = 1.0;
     const char* surfaceOrLine = nullptr;
     const char* lineDirection = nullptr;
+    double tractionAngle = NOT_A_NUMBER; // an AxisymTractionLoad: degrees from the normal into the element
 };
 
 // The rows of the pressure cards of the sets listed, in the order of the table: for each set, its cards in their
 // order, for each card its elements in increasing IDs (a PointsPressureLoad one row for the face of its grid points).
 // `sink` gets begin(card), then row(element, elementKnown, face) for each row (face: the corners of the face of a
-// solid, the grid points of a PointsPressureLoad; empty for a shell), then end().
+// solid, the grid points of a PointsPressureLoad, the two ends of the side of an AxisymTractionLoad; empty for a
+// shell), then end().
 template <typename Sink>
 void walkPressures(const model::Model& model, const LoadSetListing& listing, std::span<const std::uint16_t> types,
                    const std::optional<std::vector<std::int64_t>>& onlyElements, const CardList& elementList,
@@ -76,12 +79,30 @@ void walkPressures(const model::Model& model, const LoadSetListing& listing, std
     {
         for (const analysis::ElementaryLoad& load : listing.loadsOf(set, types))
         {
-            if (load.kind != analysis::LoadKind::Pressure)
-                continue;
             const std::uint16_t type = load.card.table;
+            const bool isTraction = type == model::typeIndexOf<model::AxisymTractionLoadTable>();
+            if (load.kind != analysis::LoadKind::Pressure && !isTraction)
+                continue;
             PressureCard card;
             card.set = set;
             card.factor = load.scale;
+            if (isTraction)
+            {
+                // The side of an axisymmetric element between two of its corners.
+                const model::AxisymTractionLoadCard data =
+                    static_cast<const model::AxisymTractionLoadTable&>(*model.findTable(type)).card(load.card.row);
+                if (onlyElements && !std::binary_search(onlyElements->begin(), onlyElements->end(),
+                                                        static_cast<std::int64_t>(data.elemId)))
+                    continue;
+                card.name = "AxisymTractionLoad";
+                card.values = {data.tractionA, data.tractionB, 0.0, 0.0};
+                card.tractionAngle = data.tractionAngle;
+                face.assign({data.nodeA, data.nodeB});
+                sink.begin(card);
+                sink.row(data.elemId, true, face);
+                sink.end();
+                continue;
+            }
             if (type == model::typeIndexOf<model::PointsPressureLoadTable>())
             {
                 if (onlyElements)
@@ -180,14 +201,14 @@ public:
         for (auto* column : {&m_card, &m_sorl, &m_ldir})
             column->reserve(rows);
         for (auto* column : {&m_pressures[0], &m_pressures[1], &m_pressures[2], &m_pressures[3], &m_direction[0],
-                             &m_direction[1], &m_direction[2], &m_scale})
+                             &m_direction[1], &m_direction[2], &m_scale, &m_tractionAngle})
             column->reserve(rows);
         m_cid.reserve(rows);
         m_faceOffsets.reserve(rows + 1);
     }
 
     void begin(const PressureCard& card) { m_card0 = &card; }
-    void end() {}
+    void end() { m_card0 = nullptr; }
     void row(std::int32_t element, bool elementKnown, const std::vector<std::int32_t>& face)
     {
         const PressureCard& card = *m_card0;
@@ -208,6 +229,7 @@ public:
         for (std::size_t item = 0; item < 3; ++item)
             m_direction[item].push_back(card.vector[item]);
         m_scale.push_back(card.factor);
+        m_tractionAngle.push_back(card.tractionAngle);
     }
 
     [[nodiscard]] std::shared_ptr<const QueryTable> finish()
@@ -227,6 +249,7 @@ public:
         builder.real("scale", std::move(m_scale));
         builder.dictionary("surfaceOrLine", m_sorl, m_wordsValid);
         builder.dictionary("loadDirection", m_ldir, std::move(m_wordsValid));
+        builder.real("tractionAngle", std::move(m_tractionAngle));
         return builder.finish();
     }
 
@@ -244,6 +267,7 @@ private:
     std::vector<std::uint8_t> m_cidValid;
     std::array<std::vector<double>, 3> m_direction;
     std::vector<double> m_scale;
+    std::vector<double> m_tractionAngle;
     std::vector<std::string_view> m_sorl;
     std::vector<std::string_view> m_ldir;
     std::vector<std::uint8_t> m_wordsValid;
@@ -327,6 +351,7 @@ public:
         builder.real("scale", std::move(m_scale));
         builder.dictionary("surfaceOrLine", m_sorl, m_wordsValid);
         builder.dictionary("loadDirection", m_ldir, std::move(m_wordsValid));
+        builder.real("tractionAngle", std::move(m_tractionAngle));
         return builder.finish();
     }
 
@@ -473,6 +498,7 @@ private:
         for (std::size_t item = 0; item < 3; ++item)
             m_direction[item].push_back(field.card.vector[item]);
         m_scale.push_back(field.card.factor);
+        m_tractionAngle.push_back(field.card.tractionAngle);
         m_sorl.emplace_back(field.card.surfaceOrLine != nullptr ? std::string_view(field.card.surfaceOrLine)
                                                                 : std::string_view());
         m_ldir.emplace_back(field.card.lineDirection != nullptr ? std::string_view(field.card.lineDirection)
@@ -506,6 +532,7 @@ private:
     std::vector<std::uint8_t> m_cidValid;
     std::array<std::vector<double>, 3> m_direction;
     std::vector<double> m_scale;
+    std::vector<double> m_tractionAngle;
     std::vector<std::string_view> m_sorl;
     std::vector<std::string_view> m_ldir;
     std::vector<std::uint8_t> m_wordsValid;
@@ -532,7 +559,7 @@ public:
         // the cards the table lists (the others of an unexpanded set are not read)
         const std::vector<std::uint16_t> types =
             sortedTypesOf<model::PointsPressureLoadTable, model::ShellPressureLoadTable,
-                          model::FacePressureLoadTable>();
+                          model::FacePressureLoadTable, model::AxisymTractionLoadTable>();
         if (detail == "fields")
         {
             PressureFields fields;
@@ -573,7 +600,9 @@ private:
             "YDirection, ZDirection, Tangent) are the words of a FacePressureLoad, as given or by default (null for "
             "PointsPressureLoad and "
             "ShellPressureLoad); "
-            "a Line load acts on the edges of a ShellQuad4Drilling or ShellTria3Drilling only. elementIds keeps these "
+            "a Line load acts on the edges of a ShellQuad4Drilling or ShellTria3Drilling only. An AxisymTractionLoad is a "
+            "row on the side of its element: faceNodes its two ends, p1 and p2 the tractions there (p3 and p4 zero), "
+            "tractionAngle the degrees from the normal into the element (null for the other cards). elementIds keeps these "
             "elements. "
             "expandCombinations=False leaves the LOAD combinations unexpanded: each load set once, "
             "its own cards (setId the set of the card, scale 1), a combination asked for replaced by the sets it "
@@ -605,11 +634,13 @@ private:
             .reals("p1 p2 p3 p4")
             .int32("frameId");
         columns.vector3("direction", "XYZ").real("scale").dictionary("surfaceOrLine").dictionary("loadDirection");
+        columns.real("tractionAngle");
         info.columnSets.push_back(columns.build());
         ColumnListBuilder fields;
         fields.int32("setId").dictionary("card").int64("elementCount").int32("elementList").intList("eidRuns");
         fields.intList("faceNodes").flag("isUniform").int32("cornerCount").realList("values").int32("frameId");
         fields.vector3("direction", "XYZ").real("scale").dictionary("surfaceOrLine").dictionary("loadDirection");
+        fields.real("tractionAngle");
         info.columnSets.push_back(fields.build("fields"));
         return info;
     }

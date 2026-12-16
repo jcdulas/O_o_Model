@@ -1,6 +1,7 @@
 #include "oor/analysis/components/LoadSets.hpp"
 
 #include "oor/model/cards/constraints/enforcedMotionConstr/EnforcedMotionConstrTable.hpp"
+#include "oor/model/cards/loads/axisymTractionLoad/AxisymTractionLoadTable.hpp"
 #include "oor/model/cards/loads/accelFieldLoad/AccelFieldLoadTable.hpp"
 #include "oor/model/cards/loads/accelNodeLoad/AccelNodeLoadTable.hpp"
 #include "oor/model/cards/loads/axialDeformationLoad/AxialDeformationLoadTable.hpp"
@@ -162,6 +163,12 @@ bool describe(const model::Model& model, model::CardLocation location, Elementar
         load.kind = LoadKind::Pressure;
         const model::FacePressureLoadCard card = static_cast<const model::FacePressureLoadTable&>(table).card(row);
         load.elements.push_back(IdRun{card.elemId, card.elemId2 != 0 ? card.elemId2 : card.elemId});
+    }
+    else if (type == typeOf<model::AxisymTractionLoadTable>())
+    {
+        load.kind = LoadKind::SideTraction;
+        const base::EntityId element = static_cast<const model::AxisymTractionLoadTable&>(table).card(row).elemId;
+        load.elements.push_back(IdRun{element, element});
     }
     else if (type == typeOf<model::GravityLoadTable>())
     {
@@ -431,6 +438,7 @@ LoadKind LoadSets::kindOfType(std::uint16_t typeIndex)
         kinds[typeOf<model::BeamDistributedLoadTable>()] = LoadKind::LineLoad;
         kinds[typeOf<model::ShellPressureLoadTable>()] = LoadKind::Pressure;
         kinds[typeOf<model::FacePressureLoadTable>()] = LoadKind::Pressure;
+        kinds[typeOf<model::AxisymTractionLoadTable>()] = LoadKind::SideTraction;
         kinds[typeOf<model::GravityLoadTable>()] = LoadKind::Gravity;
         kinds[typeOf<model::AccelFieldLoadTable>()] = LoadKind::Acceleration;
         kinds[typeOf<model::AccelNodeLoadTable>()] = LoadKind::PointAcceleration;

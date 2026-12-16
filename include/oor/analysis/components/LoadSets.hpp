@@ -23,6 +23,7 @@ enum class LoadKind : std::uint8_t
     // faces
     Pressure,
     LineLoad,           // BeamDistributedLoad: a distributed load on a bar or a beam
+    SideTraction,       // AxisymTractionLoad: a traction on the side of an axisymmetric element
     Gravity,            // GravityLoad: an acceleration of the whole model
     Acceleration,       // ACCEL: an acceleration of the whole model that varies along an axis
     PointAcceleration,  // AccelNodeLoad: an acceleration of the grid points it lists

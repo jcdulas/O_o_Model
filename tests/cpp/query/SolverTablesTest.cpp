@@ -155,6 +155,19 @@ double numberAt(const q::QueryTable& table, const char* name, std::size_t row)
 
 } // namespace
 
+TEST_CASE("pressureTable gives the traction on the side of an axisymmetric element", "[queries][named]")
+{
+    const auto table = runNamed("pressureTable",
+                                "[model]\nNode;1;;1.;0.;0.\nNode;2;;2.;0.;0.\nNode;3;;2.;0.;1.\nNode;4;;1.;0.;1.\n"
+                                "AxisymQuad4;7;1;1;2;3;4\nAxisymTractionLoad;5;7;10.;20.;2;3;30.\n");
+    REQUIRE(table->rowCount() == 1);
+    CHECK(faceOf(*table, 0) == std::vector<std::int32_t>{2, 3});
+    CHECK(table->column("elementId").as<std::int32_t>()[0] == 7);
+    CHECK(table->column("p1").as<double>()[0] == 10.0);
+    CHECK(table->column("p2").as<double>()[0] == 20.0);
+    CHECK(table->column("tractionAngle").as<double>()[0] == 30.0);
+}
+
 TEST_CASE("subcasesTable gives the static subcases of a constant and of a variable preload", "[queries][named]")
 {
     // StaticSubcaseSelection alone is that of the variant Buckling; the variant Preload is a selection of its own.

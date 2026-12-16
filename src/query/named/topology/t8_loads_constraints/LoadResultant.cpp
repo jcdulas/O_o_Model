@@ -339,6 +339,7 @@ public:
                     }
                 }
                 else if (load.kind == analysis::LoadKind::Rotation || load.kind == analysis::LoadKind::LineLoad ||
+                         load.kind == analysis::LoadKind::SideTraction ||
                          load.kind == analysis::LoadKind::Acceleration ||
                          load.kind == analysis::LoadKind::PointAcceleration)
                 {
