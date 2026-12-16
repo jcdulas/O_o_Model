@@ -330,6 +330,7 @@ Accepted words: `Constant`, `Element`, `No`, `None`, `Step`, `Table`, `Through`,
 The following messages identify invalid input for the applicable field or form.
 
 - `harmonic` — a harmonic must be an integer from 0 to 99.
+- `harmonic` — an item without Through is one harmonic and has no step.
 - `lastHarmonic` — the end of a range must be above its start and at most 99.
 - `harmonicStep` — `harmonicStep` must be a positive integer.
 - `harmonic` — the harmonics must be in increasing order.
@@ -716,6 +717,8 @@ The following messages identify invalid input for the applicable field or form.
 
 - `sourceModuleId` — `sourceModuleId` must be zero or a positive module number.
 - `unitNumber` — `unitNumber` must be zero or a positive unit number.
+- `kind` — a card with All has no `kind`.
+- `sourceModuleId` — a card with All has no `sourceModuleId`.
 
 **Example record**
 
@@ -1800,6 +1803,10 @@ The following messages identify invalid input for the applicable field or form.
 
 - `id` — the element ID must be an integer from 1 to 99999999.
 - `matFrameId` — `matFrameId` must be -1 (blank) or a coordinate system ID.
+- `patchTypes` — `patchTypes` is required by the NodeIdPatch format.
+- `patchTypes` — `patchTypes` belongs to the NodeIdPatch format.
+- `spotModuleId` — `spotModuleId` belongs to the ElemIdPatch format.
+- `spotNode` — the AlignedNodes format has no `spotNode`.
 - `nodeA1` — the grid point IDs must not be negative.
 - `patchIdB` — the two patches must be different.
 

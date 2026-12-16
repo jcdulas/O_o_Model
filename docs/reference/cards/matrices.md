@@ -57,6 +57,7 @@ The following messages identify invalid input for the applicable field or form.
 - `columnIndex` — a header card has no column elements.
 - `value` — an element of the matrix must be a finite number.
 - `row` — a row number must be a positive integer.
+- `row` — the row number after Through must be a positive integer.
 
 **Example record**
 
@@ -440,6 +441,12 @@ A monitor point of the stripwise normal force and pitching moment coefficients o
 | 1 | `aeroPanelId` | `any` | — | Identifier selecting the aero panel record or set. |
 
 Accepted words: `All`, `Constant`, `Element`, `Table`.
+
+**Model diagnostics**
+
+The following messages identify invalid input for the applicable field or form.
+
+- `aeroPanelIds` — no `aeroPanelIds` may follow All.
 
 **Example record**
 

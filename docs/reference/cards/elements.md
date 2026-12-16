@@ -3178,6 +3178,9 @@ The following messages identify invalid input for the applicable field or form.
 - `patchBStart` — `patchBStart` must be a positive integer or blank.
 - `patchAEnd` — `patchAEnd` must be a positive integer or blank.
 - `patchBEnd` — `patchBEnd` must be a positive integer or blank.
+- `patchBStart` — `patchBStart` is required when `patchKind` is Elements.
+- `patchBStart` — `patchAStart` and `patchBStart` must differ when `patchKind` is Elements.
+- `patchBEnd` — `patchAEnd` and `patchBEnd` must differ when `patchKind` is Elements.
 - `startNode` — the alternate format gives coordinates, not the grid points `startNode` and `endNode`.
 - `startNode` — `startNode` is required and must be a positive integer.
 - `endNode` — `endNode` is required and must be a positive integer.
@@ -3849,6 +3852,9 @@ Accepted words: `AssumedStrain`, `AxisymComposite`, `Bar`, `Beam`, `Constant`, `
 The following messages identify invalid input for the applicable field or form.
 
 - `direction` — `direction` must be 1, 2 or 3.
+- `integration8` — `integration8` of a layered solid (SolidComposite) must be Linear or AssumedStrain.
+- `integration8` — `integration8` of AssumedStrain needs `behavior8` of SolidComposite.
+- `direction` — the solid shell (SolidComposite with AssumedStrain) takes `direction` 1 only.
 
 **Example record**
 
@@ -5488,9 +5494,13 @@ The following messages identify invalid input for the applicable field or form.
 - `spotNode` — `spotNode`, `nodeA` and `nodeB` must be 0 (blank) or grid point IDs.
 - `matFrameId` — `matFrameId` must be -1 or a coordinate system ID.
 - `patchShapes` — `nodeA1` to `nodeB8` and `patchShapes` belong to the NodeIdPatch format.
+- `patchIdA` — `patchIdA` and `patchIdB` belong to the PartPatch, ElemPatch and ElemIdPatch formats.
+- `locationX` — `locationX`, `locationY` and `locationZ` belong to the PartPatch and ElemPatch formats.
+- `nodeA` — `nodeA` and `nodeB` are required by the AlignedNodes format.
 - `nodeB` — `nodeA` and `nodeB` must be different.
 - `patchShapes` — `patchShapes` must be QuadQuadPatch, QuadTriaPatch, TriaTriaPatch, TriaQuadPatch, QuadPatch or TriaPatch.
 - `nodeA1` — the grid point IDs must not be negative.
+- `nodeA1` — `nodeA1`, `nodeA2` and `nodeA3` are required by the NodeIdPatch format.
 - `nodeB1` — `nodeB1`, `nodeB2` and `nodeB3` are required for a patch to patch connection.
 - `patchIdA` — the first patch (`propIdA` or `shellIdA`) must be a positive integer.
 - `patchIdB` — `shellIdB` must be 0 (blank) or an element ID.

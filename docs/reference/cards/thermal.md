@@ -384,6 +384,8 @@ Accepted words: `Axis`, `LocalAxis`.
 The following messages identify invalid input for the applicable field or form.
 
 - `fluidPointId` — the card needs at least one fluid point.
+- `fluidPointId` — Axis can only be the first point (use LocalAxis for the last).
+- `fluidPointId` — LocalAxis can only be the last point (use Axis for the first).
 - `fluidPointId` — a fluid point ID must be a positive integer.
 
 **Example record**
@@ -421,6 +423,8 @@ Accepted words: `Axis`, `LocalAxis`.
 The following messages identify invalid input for the applicable field or form.
 
 - `fluidPointId` — the card needs at least one fluid point.
+- `fluidPointId` — Axis can only be the first point (use LocalAxis for the last).
+- `fluidPointId` — LocalAxis can only be the last point (use Axis for the first).
 - `fluidPointId` — a fluid point ID must be a positive integer.
 
 **Example record**
@@ -483,6 +487,8 @@ The following messages identify invalid input for the applicable field or form.
 
 - `elemId1` — the card needs at least one element.
 - `elemId1` — an element ID must not be zero (a minus sign gives the wetted side).
+- `through` — the elements on both sides of Through must have the same sign.
+- `through` — the end of a Through range must not be below its start.
 
 **Example record**
 

@@ -675,6 +675,7 @@ The following messages identify invalid input for the applicable field or form.
 - `id` — the constraint set ID must be a positive integer.
 - `components` — C must be 0 or a list of the digits 1 to 6, each at most once.
 - `node1` — the card needs at least one grid point.
+- `node2` — the end of a Through range must not be below its start.
 
 **Example record**
 

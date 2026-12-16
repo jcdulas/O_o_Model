@@ -74,6 +74,12 @@ A beam spline like [AeroBeamSpline2](aero.md#aerobeamspline2), for any aerodynam
 
 Accepted words: `Antisymmetric`, `Asymmetric`, `Beam`, `Both`, `Constant`, `Displacement`, `Element`, `Force`, `RigidSurfaceSpline`, `Symmetric`, `Table`, `WendlandFunction0`, `WendlandFunction2`.
 
+**Model diagnostics**
+
+The following messages identify invalid input for the applicable field or form.
+
+- `coreRadius` — `coreRadius` is required when `method` is RigidSurfaceSpline.
+
 **Example record**
 
 ~~~text
@@ -628,6 +634,7 @@ Accepted words: `AeroMesh`, `Antisymmetric`, `Asymmetric`, `Both`, `CircularBias
 
 The following messages identify invalid input for the applicable field or form.
 
+- `surfaceElemListId` — `surfaceElemListId` is required unless `aeroPanelId` is given and `surfaceKind` is AeroMesh.
 - `independentPointCount` — `independentPointCount` must be a positive integer.
 - `dependentPointCount` — `dependentPointCount` must be a positive integer.
 - `nodeCount` — `nodeCount` must be a positive integer.
@@ -670,6 +677,8 @@ Accepted words: `Constant`, `Element`, `KMethod`, `KMethodEfficient`, `Linear`, 
 The following messages identify invalid input for the applicable field or form.
 
 - `eigenvalueCount` — `eigenvalueCount` must be a positive integer, or blank.
+- `interpolationMethod` — `interpolationMethod` TermwiseCubic is for the PkMethod family, not for KMethod and KMethodEfficient.
+- `maxFrequency` — `maxFrequency` is for the PkMethodSweep and PkMethodNoLoopSweep methods; the others take `eigenvalueCount`.
 
 **Example record**
 
@@ -706,6 +715,7 @@ Accepted words: `Antisymmetric`, `Asymmetric`, `Both`, `Constant`, `Displacement
 The following messages identify invalid input for the applicable field or form.
 
 - `factor1` — the card needs at least one factor (`factor1`).
+- `factor1` — a card in the Through form lists no factors.
 - `factorCount` — `factorCount` must be a positive integer.
 - `factorCount` — `factorCount` is at most 1000000.
 
@@ -745,6 +755,10 @@ Accepted words: `AeroMesh`, `Antisymmetric`, `Asymmetric`, `Both`, `Constant`, `
 The following messages identify invalid input for the applicable field or form.
 
 - `matrixName` — `matrixName` must be a nonempty matrix name without control characters.
+- `matrixName` — `matrixName` is required when `mesh` is AeroMesh.
+- `loadSetId` — `loadSetId` is only used when `mesh` is Structure: leave it blank for AeroMesh.
+- `loadSetId` — `loadSetId` is required when `mesh` is Structure.
+- `matrixName` — `matrixName` is only used when `mesh` is AeroMesh: leave it blank for Structure.
 
 **Example record**
 
@@ -1508,6 +1522,9 @@ Accepted words: `Constant`, `Cubic`, `Element`, `Linear`, `Table`, `WeightedAver
 The following messages identify invalid input for the applicable field or form.
 
 - `weight1` — `weight1` must be greater than 0.0 and at most 1.0.
+- `nodeId` — `nodeId` is required unless `option` is WeightedAverage.
+- `depth1` — `depth1` is required unless `option` is WeightedAverage.
+- `depth2` — `depth2` is required unless `option` is WeightedAverage.
 
 **Example record**
 
@@ -1713,6 +1730,7 @@ The following messages identify invalid input for the applicable field or form.
 
 - `elemCountX` — `elemCountX` must be a positive integer.
 - `elemCountY` — `elemCountY` must be a positive integer.
+- `coreRadius` — `coreRadius` is required when `method` is RigidSurfaceSpline.
 
 **Example record**
 
@@ -1863,6 +1881,8 @@ Accepted words: `Always`, `AngleOfAttack`, `Constant`, `Element`, `PitchRate`, `
 
 The following messages identify invalid input for the applicable field or form.
 
+- `id` — `id` must be 0, Always or a positive integer.
+- `id` — `id` is written as Always, so it must be 0.
 - `independentLabels` — the card needs at least one independent variable (`independentLabels`).
 
 **Example record**

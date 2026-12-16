@@ -134,7 +134,11 @@ Accepted words: `By`, `Constant`, `Element`, `Point`, `Surface`, `Table`, `Throu
 
 The following messages identify invalid input for the applicable field or form.
 
+- `kind` — a Surface area lists elements and faces, not a run of IDs.
+- `elemIds` — a Surface area needs at least one element and face.
 - `faceIds` — FaceID must be between 1 and 6.
+- `kind` — only a Surface area lists elements and faces.
+- `nodeIds` — a Point area needs at least one grid point.
 
 **Example record**
 
@@ -1378,6 +1382,7 @@ Accepted words: `By`, `Constant`, `Element`, `Elements`, `Node`, `Property`, `Ta
 The following messages identify invalid input for the applicable field or form.
 
 - `nodeIds` — the card needs at least one ID.
+- `nodeIds` — a Node list needs at least two grid points (the axis of the rotor).
 
 **Example record**
 
@@ -1483,6 +1488,8 @@ The following messages identify invalid input for the applicable field or form.
 - `id` — the rotor ID must be a positive integer.
 - `nodeIds` — the card needs at least one grid.
 - `nodeIds` — the grids must be positive integers.
+- `nodeIds` — the end of a Through range must not be below its start.
+- `increment` — the increment of a Through range must be a positive integer.
 - `increment` — a single grid has no increment.
 
 **Example record**
@@ -1537,6 +1544,13 @@ Begin each section with its key, then write its fixed fields and any counted lis
 | 1 | `axisNode` | `integer` | — | Grid point used to define the axis of the specified rotor or rotation. |
 
 Accepted words: `Axis`, `By`, `Constant`, `Element`, `Elements`, `FixedEnd`, `Property`, `Rotation`, `Table`, `Through`.
+
+**Model diagnostics**
+
+The following messages identify invalid input for the applicable field or form.
+
+- `listKind` — the card lists elements (Elements), properties (Property) or both.
+- `ids` — the Axis of the card needs at least two grid points.
 
 **Example record**
 
@@ -1815,6 +1829,15 @@ Begin each section with its key, then write its fixed fields and any counted lis
 | 2 | `channel` | `integer` | — | Channel of the external data file supplying the sampled history. |
 
 Accepted words: `CommaSeparatedFile`, `Constant`, `Delete`, `Element`, `Event`, `HanningWindow`, `LoadHistoryFile`, `Map`, `No`, `None`, `Table`, `Yes`.
+
+**Model diagnostics**
+
+The following messages identify invalid input for the applicable field or form.
+
+- `eventIds` — the card needs an Event section with at least one event.
+- `sliceStart` — a Delete record has one to three pairs of times.
+- `sliceStart` — the times of a Delete record must be greater than zero.
+- `sliceStart` — the times of a Delete record must not decrease.
 
 **Example record**
 

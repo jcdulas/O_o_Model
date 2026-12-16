@@ -43,6 +43,8 @@ Accepted words: `Bottom`, `Top`.
 
 The following messages identify invalid input for the applicable field or form.
 
+- `topList` — the bolt needs grid points in Top and in Bottom.
+- `bottomList` — Top and Bottom have the same number of grid points.
 - `topNodes` — a grid point ID must be a positive integer.
 - `bottomNodes` — a grid point ID must be a positive integer.
 
@@ -697,7 +699,8 @@ The following messages identify invalid input for the applicable field or form.
 
 - `rigid` — the rigid body name has no comma, $ or tab.
 - `rigid` — the rigid body name does not begin or end with a blank.
-- `patches` — PATCH3D needs at least one patch.
+- `patches` — only one of PatchSurface, BezierSurface, NurbsCurve and NurbsSurface describes the surface.
+- `patches` — PatchSurface needs at least one patch.
 - `patches` — a grid point ID must be a positive integer.
 - `bezier` — a grid point ID must be a positive integer.
 
@@ -805,6 +808,8 @@ Accepted words: `Approach`, `Release`, `Synchronous`.
 
 The following messages identify invalid input for the applicable field or form.
 
+- `bodies` — the bodies are given for Release only.
+- `bodies` — Release needs the bodies to release.
 - `bodies` — a body ID must be a positive integer.
 
 **Example record**
@@ -2486,6 +2491,13 @@ Selects additional quantities for nonlinear result output.
 
 Accepted words: `CauchyCreepStrain`, `CauchyElasticStrain`, `CauchyPlasticStrain`, `CauchyStress`, `CauchyThermalStrain`, `CauchyTotalStrain`, `ElemStateVariables`, `EquivalentElasticStrain`, `EquivalentVonMisesStress`, `FailureIndex1`, `FailureIndex2`, `FailureIndex3`, `FailureIndex4`, `MajorEngineeringStrain`, `TotalTemperature`.
 
+**Model diagnostics**
+
+The following messages identify invalid input for the applicable field or form.
+
+- `outputs` — ElemStateVariables is the keyword of the state variables, not an output request.
+- `stateVariables` — ElemStateVariables is the keyword of the state variables, not a name.
+
 **Example record**
 
 ~~~text
@@ -2718,6 +2730,12 @@ Accepted words: `AdaptiveStepping`, `ArcLengthMethod`, `CoupledAnalysis`, `Crisf
 
 Accepted parameter names: `ConvergenceCoupled`, `ConvergenceCriteria`, `ConvergenceHeat`, `CreepOption`, `CriteriaTableId`, `DampingFactor`, `DampingKind`, `DesiredIterations`, `DesiredIterationsAdapted`, `DisplacementConvergence`, `DisplacementTolerance`, `DisplacementToleranceCoupled`, `DisplacementToleranceHeat`, `EnergyTolerance`, `EnergyToleranceCoupled`, `EnergyToleranceHeat`, `FrictionStress`, `HeatFromFriction`, `HeatFromPlasticWork`, `IncrementCount`, `IncrementCountCoupled`, `InitialTimeStepFactor`, `InitialTimeStepFactorAdapted`, `IntermediateOutput`, `LineSearchTolerance`, `LineSearchToleranceHeat`, `LoadTolerance`, `LoadToleranceCoupled`, `LoadToleranceHeat`, `MassRatioConvergence`, `MaxAdaptiveRatio`, `MaxBisections`, `MaxBisectionsCoupled`, `MaxDivergencesCoupled`, `MaxIterations`, `MaxIterationsCoupled`, `MaxLineSearches`, `MaxLineSearchesHeat`, `MaxQuasiNewtonVectors`, `MaxQuasiNewtonVectorsHeat`, `MaxStepRatio`, `MaxSubsteps`, `MaxSubstepsAdapted`, `MaxTimeStepFactor`, `MinAdaptiveRatio`, `MinIterations`, `MinIterationsCoupled`, `MinStepRatio`, `MinTimeStepFactor`, `OutputInterval`, `PhysicsOption`, `StepMultiplier`, `SteppingMethod`, `StiffnessMethod`, `StiffnessMethodHeat`, `StiffnessStepHeat`, `StiffnessUpdateStep`, `TargetLimit`, `TimeStepAdjustInterval`, `TimeStepHoldBounds`, `TimeStepScaleFactor`.
 
+**Model diagnostics**
+
+The following messages identify invalid input for the applicable field or form.
+
+- `sections` — only one of LoadCaseContinue, FixedStepping, AdaptiveStepping and ArcLengthMethod may be given.
+
 **Example record**
 
 ~~~text
@@ -2814,6 +2832,13 @@ The secondary nodes at which a slideline contact analysis writes output.
 
 Accepted words: `All`, `By`, `Through`.
 
+**Model diagnostics**
+
+The following messages identify invalid input for the applicable field or form.
+
+- `node` — with All the card has no grid points.
+- `node` — the card needs grid points, or All.
+
 **Example record**
 
 ~~~text
@@ -2887,8 +2912,8 @@ The following messages identify invalid input for the applicable field or form.
 - `width` — the card needs at least one width.
 - `width` — a width must be greater than zero.
 - `width` — a single width has no end.
-- `rangeStep` — the BY increment must be a finite number.
-- `rangeStep` — the BY increment must go from the first width to the last one.
+- `rangeStep` — the By increment must be a finite number.
+- `rangeStep` — the By increment must go from the first width to the last one.
 
 **Example record**
 

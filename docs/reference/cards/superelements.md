@@ -174,6 +174,12 @@ The degrees of freedom C of a list of points in the free boundary set (c-set).
 
 Accepted words: `All`, `Through`.
 
+**Model diagnostics**
+
+The following messages identify invalid input for the applicable field or form.
+
+- `components` — the card with All has no components and no points.
+
 **Example record**
 
 ~~~text
@@ -338,6 +344,8 @@ Accepted words: `All`, `Both`, `Constant`, `Element`, `Full`, `No`, `Off`, `On`,
 The following messages identify invalid input for the applicable field or form.
 
 - `nodeIdA` — a grid or scalar point ID must be a positive integer.
+- `nodeIdA` — the end of a Through range must not be below its start.
+- `nodeIdB` — the two Through ranges of a connection must have as many points.
 
 **Example record**
 
@@ -820,6 +828,7 @@ Accepted words: `All`, `Through`.
 The following messages identify invalid input for the applicable field or form.
 
 - `nodeId` — a grid or scalar point ID must be a positive integer.
+- `nodeId` — the end of a Through range must not be below its start.
 
 **Example record**
 
@@ -954,6 +963,12 @@ The degrees of freedom C of a list of exterior points of a superelement that are
 | 1 | `node` | `any` | — | Grid point to which this entry applies. |
 
 Accepted words: `All`, `Through`.
+
+**Model diagnostics**
+
+The following messages identify invalid input for the applicable field or form.
+
+- `components` — the card with All has no components and no points.
 
 **Example record**
 
@@ -1225,6 +1240,12 @@ Degrees of freedom of exterior grid points of a superelement that its connection
 | 1 | `node` | `any` | — | Grid point to which this entry applies. |
 
 Accepted words: `All`, `Through`.
+
+**Model diagnostics**
+
+The following messages identify invalid input for the applicable field or form.
+
+- `node1` — the card with All lists no points.
 
 **Example record**
 

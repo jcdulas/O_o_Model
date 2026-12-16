@@ -460,6 +460,7 @@ The following messages identify invalid input for the applicable field or form.
 - `id` — the property ID must be a positive integer.
 - `matId` — the material ID must be a positive integer.
 - `stationRatio` — the card has end A and at most ten more stations.
+- `stressOutput` — end A has no YesSameAsEndA output: its stress points are the reference.
 - `stressOutput` — the line of stress points at end A can only be left out when other stations follow.
 
 **Example record**
@@ -1115,6 +1116,12 @@ Form `plain`, for every other record.
 
 Accepted words: `Constant`, `Cross`, `Element`, `Long`, `Short`, `SqueezeFilm`, `Table`.
 
+**Model diagnostics**
+
+The following messages identify invalid input for the applicable field or form.
+
+- `crossCoupling` — the card has the SqueezeFilm option or the Cross option, not both.
+
 **Example record**
 
 ~~~text
@@ -1471,7 +1478,8 @@ Accepted words: `All`, `By`, `Constant`, `Element`, `Table`, `Through`, `ToKeywo
 
 The following messages identify invalid input for the applicable field or form.
 
-- `increment` — the BY increment must not be zero.
+- `increment` — By needs a Through range.
+- `increment` — the By increment must not be zero.
 
 **Example record**
 

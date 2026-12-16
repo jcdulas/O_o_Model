@@ -931,6 +931,7 @@ Accepted words: `Constant`, `DataAcquisitionFile`, `Element`, `EndTable`, `Linea
 
 The following messages identify invalid input for the applicable field or form.
 
+- `windowStart` — a field of a pair is a time or Skip, not both.
 - `windowStart` — the times of the pairs must be finite numbers.
 
 **Example record**

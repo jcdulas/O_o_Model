@@ -1526,6 +1526,13 @@ Form `mooney`, for every other record.
 
 Accepted words: `ArrudaBoyce`, `Foam`, `GeneralHyperelasticModel1`, `GeneralHyperelasticModel2`, `GeneralHyperelasticModel3`, `GeneralHyperelasticModel4`, `GeneralHyperelasticModel5`, `GeneralHyperelasticModel6`, `Gent`, `MooneyRivlin`, `Ogden`.
 
+**Model diagnostics**
+
+The following messages identify invalid input for the applicable field or form.
+
+- `coefficientC10` — the constants Cij belong to the MooneyRivlin model.
+- `tensionTableId` — the experiment tables belong to the MooneyRivlin model.
+
 **Example record**
 
 ~~~text
@@ -3078,6 +3085,8 @@ Accepted words: `Foam`, `FoamMaterial1`, `IsotropicForm`, `IsotropicForm1`, `Iso
 
 The following messages identify invalid input for the applicable field or form.
 
+- `youngsModulusX` — the orthotropic terms belong to the OrthotropicForm model.
+- `shearModulus` — the terms of an OrthotropicForm card are its orthotropic terms.
 - `shearModulus` — the values of a term must be finite numbers.
 
 **Example record**
