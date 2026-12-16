@@ -4,7 +4,9 @@
 
 #include "oor/analysis/components/ComponentBoundary.hpp"
 #include "oor/analysis/components/ComponentModel.hpp"
+#include "oor/analysis/components/EntityDofs.hpp"
 #include "oor/analysis/components/LoadCaseGroups.hpp"
+#include "oor/analysis/components/ModelEntities.hpp"
 #include "oor/analysis/components/RevisionStamp.hpp"
 #include "oor/model/cards/elements/shellQuad4/ShellQuad4Table.hpp"
 #include "oor/model/cards/nodes/node/NodeTable.hpp"
@@ -123,6 +125,30 @@ TEST_CASE("a chain of rods between two squares is a connection and does not join
     REQUIRE(owned->componentCount() == 1);
     CHECK(owned->component(1).lineCount == 1);
     CHECK(owned->connections().empty());
+}
+
+TEST_CASE("a Beam2 acts on its warping points, the scalar points that hold the rate of twist of its ends",
+          "[analysis][components]")
+{
+    std::string text;
+    for (int i = 1; i <= 3; ++i)
+        text += modelRecord("Node", i, "", static_cast<double>(i), "0.", "0.") + modelRecord("ScalarPoint", 100 + i);
+    text += modelRecord("Beam2", 1, 1, 1, 2, "0.", "", "0.", "1.", "", "", "", "", "", "", "", "", "", 101, 102);
+    text += modelRecord("Beam2", 2, 1, 2, 3, "0.", "", "0.", "1.");
+    const model::Model model = readModelText(text);
+    const analysis::ModelEntities entities = analysis::ModelEntities::build(model, nullptr);
+    REQUIRE(entities.size() == 2);
+    const auto nodesOf = [&](std::size_t index)
+    {
+        const auto nodes = entities.nodesOf(index);
+        return std::vector<base::EntityId>(nodes.begin(), nodes.end());
+    };
+    CHECK(nodesOf(0) == std::vector<base::EntityId>{1, 2, 101, 102});
+    CHECK(nodesOf(1) == std::vector<base::EntityId>{2, 3});
+    const auto componentsAt = [&](base::EntityId node)
+    { return analysis::EntityDofs::text(analysis::EntityDofs::at(model, entities.entity(0), node, nullptr)); };
+    CHECK(componentsAt(1) == "123456");
+    CHECK(componentsAt(101) == "0");
 }
 
 TEST_CASE("components are the same for one and for twelve threads", "[analysis][components]")

@@ -3,6 +3,7 @@
 #include "oor/analysis/adjacency/ElementTopology.hpp"
 #include "oor/base/threading/ParallelFor.hpp"
 #include "oor/model/cards/constraints/multiPointConstr/MultiPointConstrTable.hpp"
+#include "oor/model/cards/elements/beam2/Beam2Table.hpp"
 
 #include <algorithm>
 
@@ -33,6 +34,8 @@ ModelEntities ModelEntities::build(const model::Model& model, const FastenerPier
         }
     }
     const std::size_t elementCount = result.m_entities.size();
+    const auto* beams = model.findTable<model::Beam2Table>();
+    const std::uint16_t beamType = model::typeIndexOf<model::Beam2Table>();
 
     // The grid points of the elements, by chunks over the pool, then joined in order.
     constexpr std::size_t CHUNK = 16384;
@@ -55,6 +58,14 @@ ModelEntities ModelEntities::build(const model::Model& model, const FastenerPier
             if (nodes.empty() && ElementTopology::supports(entity.card.table))
                 ElementTopology::nodesOf(*model.findTable(entity.card.table), entity.card.table, entity.card.row,
                                          nodes);
+            if (beams != nullptr && entity.card.table == beamType)
+            {
+                // The warping variables of its ends couple the beam to what shares their points.
+                const model::Beam2Card card = beams->card(entity.card.row);
+                for (const base::EntityId point : {card.warpingPointA, card.warpingPointB})
+                    if (point != 0)
+                        nodes.push_back(point);
+            }
             parts[chunk].insert(parts[chunk].end(), nodes.begin(), nodes.end());
             sizes[chunk].push_back(static_cast<std::uint32_t>(parts[chunk].size() - before));
         }

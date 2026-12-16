@@ -27,7 +27,8 @@ struct ModelEntity
 // Every element of the model that has a role in the structure, with the grid points it acts on, and the MPC equations
 // with the grid points of their terms: what the components, the groups and the connection system are made of.
 //
-// The grid points of an element are those ElementTopology gives, except for a Fastener and a Weld, which act on the
+// The grid points of an element are those ElementTopology gives, with the two warping points of a Beam2 that has them
+// (scalar points), except for a Fastener and a Weld, which act on the
 // grid points of the elements they pierce (FastenerPiercings: the element of side A and the element of side B, the face
 // of grid points of a GRIDID side) and on their own GA and GB; GS only locates them, except in a point-to-patch
 // connection. A fastener with no own grid point and no side found keeps the grid points of its card.

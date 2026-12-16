@@ -18,7 +18,7 @@ using ComponentSet = std::uint8_t;
 // The components through which an element or an MPC equation acts on a grid point (for the zones):
 //   solids 123; shells 123456, the axisymmetric and plane elements (AxisymQuad, AxisymTria, CPLSTN, CPLSTS families)
 //   123; rods (Rod2, Rod2InlineSection) 123456 with a torsion constant J and 123 without one (J blank or 0: no torque),
-//   tubes, bars, beams and bends 123456; PointMassMatrix and PointMassInertia 123456;
+//   tubes, bars, beams and bends 123456, a Beam2 0 at its warping points; PointMassMatrix and PointMassInertia 123456;
 //   the scalar elements of grid points (SpringDofProperty, SpringDofInline, DamperDofProperty, DamperDofInline,
 //   MassDofProperty, MassDofInline) the component of the card at the point, the scalar elements of scalar points 0; a
 //   Bushing the components its BushProp gives a stiffness K for (all six when the BushProp is missing); Gap2 and

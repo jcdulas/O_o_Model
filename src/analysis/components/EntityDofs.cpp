@@ -2,6 +2,7 @@
 
 #include "oor/analysis/connections/RigidElementTerms.hpp"
 #include "oor/model/cards/constraints/multiPointConstr/MultiPointConstrTable.hpp"
+#include "oor/model/cards/elements/beam2/Beam2Table.hpp"
 #include "oor/model/cards/elements/bushing/BushingTable.hpp"
 #include "oor/model/cards/elements/damperDofProperty/DamperDofPropertyTable.hpp"
 #include "oor/model/cards/elements/damperDofInline/DamperDofInlineTable.hpp"
@@ -136,6 +137,12 @@ ComponentSet EntityDofs::at(const model::Model& model, const ModelEntity& entity
                    ? TRANSLATIONS
                    : ALL_SIX;
     case ElementRole::Line:
+        if (name == "Beam2")
+        {
+            const model::Beam2Card card = model.findTable<model::Beam2Table>()->card(entity.card.row);
+            const bool isEnd = node == card.nodeA || node == card.nodeB;
+            return !isEnd && (node == card.warpingPointA || node == card.warpingPointB) ? SCALAR : ALL_SIX;
+        }
         return name == "Rod2" || name == "Rod2InlineSection" ? rodComponents(model, entity.card, name) : ALL_SIX;
     case ElementRole::Mass:
         if (name == "MassDofProperty")
