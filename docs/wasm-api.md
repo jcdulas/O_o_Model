@@ -520,6 +520,31 @@ auto quads = oor::api::cardTable(*deck, "ShellQuad4", {"id", "propId", "nodes", 
 auto rotations = oor::api::displacementRotations(*deck);
 ```
 
+The columns of a card table are not the fields of a model record: their order is another one, and a column may gather
+several fields. To write a record, take the fields from `cardRecordForms`: one entry per form of the card, with its
+`fields` in the order they follow the card name, the fields `repeated` after them and the key words of its `sections`.
+
+**JavaScript / WebAssembly**
+
+```js
+oor.cardRecordForms("IsoMat")[0].fields;                 // ["id", "youngsModulus", "shearModulus", "poissonRatio", ...]
+```
+
+**Python**
+
+```python
+from oo_model import card_record_forms
+
+for form in card_record_forms("BeamProp"):
+    print(form["form"], form["fields"], form["sections"])
+```
+
+**C++20**
+
+```cpp
+auto forms = oor::api::cardRecordForms("BeamProp");
+```
+
 `nodesRows` indexes the rows of `cardTable(deck, "nodes")`, and `propIdRow` the rows of the property's card table.
 A table package hands a table to another WebAssembly module: [table-package.md](table-package.md).
 

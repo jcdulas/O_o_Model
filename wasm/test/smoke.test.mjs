@@ -372,3 +372,12 @@ test("the control surfaces table gives the structural grid points of each compon
     assert.deepEqual([Array.from(count.values.slice(0, 2), Number), Array.from(count.valid)], [[5, 0], [1, 1, 0]]);
   } finally { table.delete(); deck.delete(); }
 });
+
+test("the forms of a record give its fields in the order a model file writes them", () => {
+  const [material] = oor.cardRecordForms("IsoMat");
+  assert.deepEqual(material.fields.slice(0, 4), ["id", "youngsModulus", "shearModulus", "poissonRatio"]);
+  const forms = oor.cardRecordForms("BeamProp");
+  assert.equal(forms.length, 2);
+  for (const form of forms) assert.ok(form.sections.length > 0);
+  assert.throws(() => oor.cardRecordForms("NoSuchCard"));
+});

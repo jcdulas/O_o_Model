@@ -156,10 +156,33 @@ PYBIND11_MODULE(_native, m)
     m.def(
         "read_model", [](const std::string& path, bool strict) { return api::Deck::readModel(path, {strict}); },
         py::arg("path"), py::arg("strict") = true, py::call_guard<py::gil_scoped_release>());
-    m.def("card_columns",
-          [](const std::string& name)
-          {
-              const auto c = api::cardTableColumns(name);
-              return py::make_tuple(c.stored, c.computed);
-          });
+    m.def(
+        "card_columns",
+        [](const std::string& name)
+        {
+            const auto c = api::cardTableColumns(name);
+            return py::make_tuple(c.stored, c.computed);
+        },
+        py::arg("name"),
+        "The columns of the table of a card type in memory: (stored, computed). Their order is not that of the fields "
+        "of a model record: card_record_forms gives it.");
+    m.def(
+        "card_record_forms",
+        [](const std::string& name)
+        {
+            py::list forms;
+            for (const api::CardRecordForm& form : api::cardRecordForms(name))
+            {
+                py::dict entry;
+                entry["form"] = form.name;
+                entry["fields"] = form.fields;
+                entry["repeated"] = form.repeated;
+                entry["sections"] = form.sections;
+                forms.append(entry);
+            }
+            return forms;
+        },
+        py::arg("name"),
+        "The forms of the record of a card type, each with its fields in the order a model file writes them after the "
+        "card name, the fields repeated after them and the key words of its sections.");
 }

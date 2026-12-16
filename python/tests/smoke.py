@@ -83,3 +83,8 @@ with tempfile.TemporaryDirectory() as directory:
     del table
     gc.collect()
     assert batch.column("id").to_pylist() == [1]
+
+# The fields of a record in the order a model file writes them (card_columns gives the columns in memory).
+(material,) = oo_model.card_record_forms("IsoMat")
+assert material["fields"][:4] == ["id", "youngsModulus", "shearModulus", "poissonRatio"]
+assert [form["fields"][2] for form in oo_model.card_record_forms("BeamProp")] == ["area", "area"]

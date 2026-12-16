@@ -366,6 +366,10 @@ export declare class OoModel {
   writeQueryTables(path: string, tables: { name: string; table: QueryTable }[], compressionLevel?: number): void;
   cardTable(deck: Deck, source: string, columns?: string[] | null): QueryTable;
   cardTableColumns(source: string): { stored: string[]; computed: string[] };
+  // The fields of a record in the order a model file writes them after the card name (cardTableColumns gives the
+  // columns of the table in memory, in another order), the fields repeated after them and the key words of its
+  // sections: one entry per form of the card.
+  cardRecordForms(card: string): { form: string; fields: string[]; repeated: string[][]; sections: string[] }[];
   cardTypesOf(deck: Deck, category: "elements" | "properties" | "materials" | "methods" | "loads" | "constraints" |
     "coordinates" | "nodes" | "points"): string[];
   displacementRotations(deck: Deck): Float64Array;

@@ -713,6 +713,29 @@ val cardTableColumns(const std::string& source)
         });
 }
 
+// cardRecordForms(card): [{form, fields: [...], repeated: [[...]], sections: [...]}].
+val cardRecordForms(const std::string& card)
+{
+    return guarded(
+        [&]
+        {
+            val result = val::array();
+            for (const api::CardRecordForm& form : api::cardRecordForms(card))
+            {
+                val repeated = val::array();
+                for (const std::vector<std::string>& names : form.repeated)
+                    repeated.call<void>("push", textArray(names));
+                val entry = val::object();
+                entry.set("form", form.name);
+                entry.set("fields", textArray(form.fields));
+                entry.set("repeated", repeated);
+                entry.set("sections", textArray(form.sections));
+                result.call<void>("push", entry);
+            }
+            return result;
+        });
+}
+
 val cardTypesOf(const std::shared_ptr<api::Deck>& deck, const std::string& category)
 {
     return guarded([&] { return textArray(api::cardTypesOf(*deck, category)); });
@@ -890,6 +913,7 @@ EMSCRIPTEN_BINDINGS(oor_reader)
 
     function("cardTable", &cardTable);
     function("cardTableColumns", &cardTableColumns);
+    function("cardRecordForms", &cardRecordForms);
     function("cardTypesOf", &cardTypesOf);
     function("hasDisplacementFrames", &api::hasDisplacementFrames);
     function("displacementRotations", &displacementRotations);

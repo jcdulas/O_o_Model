@@ -247,6 +247,11 @@ export class OoModel {
     return this.core.cardTableColumns(source);
   }
 
+  // The forms of the record of a card type: the fields in the order a model file writes them after the card name.
+  cardRecordForms(card) {
+    return this.core.cardRecordForms(card);
+  }
+
   // The card types of the deck that have cards, in a category: "elements", "properties", "materials", "methods",
   // "loads", "constraints", "coordinates", "nodes" or "points".
   cardTypesOf(deck, category) {

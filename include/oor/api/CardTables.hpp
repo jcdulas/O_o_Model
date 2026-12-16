@@ -16,12 +16,30 @@ namespace oor::api
 {
 
 // The columns a card table can give: the stored ones (the fields of the card, given by default) and the computed ones
-// (given when asked for).
+// (given when asked for). Their order is that of the table in memory, not that of the fields of a model record, and a
+// column may gather several fields (`orientation`) or hold lists: cardRecordForms gives what a record writes.
 struct CardTableColumns
 {
     std::vector<std::string> stored;
     std::vector<std::string> computed;
 };
+
+// One form of the record of a card type in a model file: the names of its fields in the order they are written after
+// the card name, then what may follow them. Most card types have one form, whose name is empty; a card whose fields
+// change with a value (a BeamProp with or without stress points at its end A) has several, in the order they are tried.
+struct CardRecordForm
+{
+    std::string name;
+    std::vector<std::string> fields;
+    // The fields repeated after them, group by group (the plies of a laminate); empty when there are none.
+    std::vector<std::vector<std::string>> repeated;
+    // The key words of the sections that may come last (the stations of a beam); empty when there are none.
+    std::vector<std::string> sections;
+};
+
+// The forms of the record of a card type ("ShellQuad4", "BeamProp"). Throws QueryError for a name that is no card type
+// with a record.
+[[nodiscard]] std::vector<CardRecordForm> cardRecordForms(const std::string& card);
 
 // What a card table is made of. `source` names the cards: a card type ("ShellQuad4", "ShellProp",
 // "LanczosEigenMethod"), "nodes" for the grid points or "points" for the other points (ScalarPoint, ExtraPoint, ...).

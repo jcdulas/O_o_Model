@@ -3,6 +3,7 @@
 #include "oor/analysis/coordinates/CoordinateTransform.hpp"
 #include "oor/model/cards/nodes/node/NodeTable.hpp"
 #include "oor/model/core/CardRegistry.hpp"
+#include "oor/model/format/CardLayouts.hpp"
 #include "oor/query/QueryErrors.hpp"
 #include "oor/query/operators/ExecutionContext.hpp"
 #include "oor/query/plan/Query.hpp"
@@ -80,6 +81,32 @@ std::shared_ptr<const query::QueryTable> runSelect(std::shared_ptr<query::ModelS
     return query::Query(std::move(source)).select(std::move(items)).run(context);
 }
 
+CardRecordForm recordFormOf(const std::string& name, const model::CardLayout& layout)
+{
+    CardRecordForm form;
+    form.name = name;
+    for (const model::LayoutField& field : layout.fields)
+        form.fields.push_back(field.name);
+    const auto addGroup = [&](const model::LayoutGroup& group)
+    {
+        std::vector<std::string> names;
+        for (const model::LayoutGroupField& field : group.fields)
+            names.push_back(field.name);
+        if (group.list)
+            for (const model::LayoutGroupField& field : group.list->fields)
+                names.push_back(field.name);
+        form.repeated.push_back(std::move(names));
+    };
+    if (layout.group)
+        addGroup(*layout.group);
+    for (const model::LayoutGroup& group : layout.nextGroups)
+        addGroup(group);
+    if (layout.sections)
+        for (const model::LayoutSectionKind& kind : layout.sections->kinds)
+            form.sections.push_back(kind.key);
+    return form;
+}
+
 } // namespace
 
 CardTableColumns cardTableColumns(const std::string& source)
@@ -95,6 +122,20 @@ CardTableColumns cardTableColumns(const std::string& source)
             result.computed.push_back(column.name);
     }
     return result;
+}
+
+std::vector<CardRecordForm> cardRecordForms(const std::string& card)
+{
+    const model::CardLayout* layout = model::CardLayouts::standard()->find(card);
+    if (layout == nullptr)
+        throw query::QueryError("unknown card type '" + card +
+                                "': expected a card type such as ShellQuad4 or ShellProp");
+    std::vector<CardRecordForm> forms;
+    if (layout->forms.empty())
+        forms.push_back(recordFormOf({}, *layout));
+    for (const model::CardForm& form : layout->forms)
+        forms.push_back(recordFormOf(form.name, form.layout));
+    return forms;
 }
 
 std::shared_ptr<const query::QueryTable> cardTable(const Deck& deck, const std::string& source,
