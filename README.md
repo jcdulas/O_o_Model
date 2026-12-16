@@ -8,13 +8,43 @@ Build, edit and query finite element models through the O_o_Model API in JavaScr
 [Model construction](https://jcdulas.github.io/O_o_Model/docs/model-construction.html) ·
 [API reference](https://jcdulas.github.io/O_o_Model/docs/api.html)
 
+## What it does
+
+| Area | What the library offers |
+| --- | --- |
+| Models | Nodes, elements, properties, materials, loads, constraints, aerodynamic models and design variables, created and edited card by card or in batches from typed arrays; solution, case control and parameters; includes and parts ([model construction](https://jcdulas.github.io/O_o_Model/docs/model-construction.html)) |
+| Card descriptions | The [catalogue of the cards](https://jcdulas.github.io/O_o_Model/docs/model-format-cards.html) with their fields and accepted words. `cardRecordForms` (`card_record_forms` in Python) gives the fields of a card in the order a record writes them |
+| Checks | References between cards, and fields whose value is not accepted: the messages name the card, the field and the words accepted |
+| Queries | About 170 named queries: inventory, geometry, mesh quality, connections, mass, loads, design, aerodynamics, results and margins. Tables come as typed arrays in JavaScript and through the Arrow C Data Interface in Python and C++ ([queries](https://jcdulas.github.io/O_o_Model/docs/wasm-api.html#queries)) |
+| Files | A text model format (`.oos`), an HDF5 archive of the model and its results (`.ooh5`) and an Excel workbook of the results |
+| Link to the solver | Typed tables under a numbered data contract (80 in version 0.6.0), read by [O_o_Solver](https://github.com/jcdulas/O_o_Solver) ([table packages](https://jcdulas.github.io/O_o_Model/docs/table-package.html)) |
+
 ## Install
 
 | Interface | Install |
 | --- | --- |
 | JavaScript / WebAssembly | Extract the [Model ZIP](https://github.com/jcdulas/O_o_Model/releases/download/v0.6.0/O_o_Model-wasm.zip) into `model/` next to your script. Use Node.js 24+ or a browser with Memory64 support. |
 | Python | Install the [native wheel](https://pypi.org/project/oo-model/0.6.0/) with `python -m pip install oo-model==0.6.0`. For source builds, see the [native build requirements](docs/python.md#build-and-publish). |
-| C++20 / vcpkg | Add `oo-model` from the [O_o vcpkg registry](https://github.com/jcdulas/O_o_vcpkg) and link `oor::core`. [Native CMake example](https://github.com/jcdulas/O_o_vcpkg/tree/main/examples/rod) |
+| C++20 | Build version 0.6.0 [from the sources](#c-from-the-sources) and link `oor::core`. The [O_o vcpkg registry](https://github.com/jcdulas/O_o_vcpkg) has version 0.2.3, with a [CMake example](https://github.com/jcdulas/O_o_vcpkg/tree/main/examples/rod). |
+
+### C++ from the sources
+
+With a C++20 compiler, CMake 3.25 or later and Ninja, install the library in a folder (`sdk` here). `OOR_FORMATS` is left
+empty for models in memory; its default value adds the files and needs libhdf5
+([build profiles](docs/architecture.md#file-adapters)).
+
+```bash
+git clone --branch v0.6.0 --depth 1 https://github.com/jcdulas/O_o_Model.git
+cmake -S O_o_Model -B build/model -G Ninja -DCMAKE_BUILD_TYPE=Release -DOOR_BUILD_TESTS=OFF -DOOR_FORMATS= -DCMAKE_INSTALL_PREFIX="$PWD/sdk"
+cmake --build build/model --target install
+```
+
+Configure the application with `-DCMAKE_PREFIX_PATH` set to that folder, and link the library in its `CMakeLists.txt`:
+
+```cmake
+find_package(oo-model 0.6.0 CONFIG REQUIRED)
+target_link_libraries(my_application PRIVATE oor::core)
+```
 
 ## Build and query a model in memory
 
@@ -97,7 +127,7 @@ readable. See [choosing a format](docs/getting-started.md#choose-a-file-format) 
 | `wasm/` | the WebAssembly module: the embind interface (`src/Bindings.cpp`), the JavaScript wrapper (`js/`), its Node.js test (`test/`) |
 | `tests/cpp/<module>/` | the C++ tests (Catch2), run natively |
 | `validation/models/` | model files written for the project, read by the tests |
-| `docs/` | the archive format, JavaScript, Python and C++ interfaces, and architecture |
+| `docs/` | the JavaScript, Python and C++ interfaces, the model input reference, the model and archive formats, and architecture |
 | `scripts/` | the build scripts |
 | `tools/` | the layering check and the generator of the card catalogue (`oos_layouts/`) |
 | `formats/` | the card layout catalogue of the model format (`oos-layouts.json`, [docs/model-format-cards.md](docs/model-format-cards.md)) |

@@ -9,7 +9,7 @@ Build, edit and query finite element models through the O_o_Model API in JavaScr
 | --- | --- |
 | JavaScript / WebAssembly | Extract the [Model ZIP](https://github.com/jcdulas/O_o_Model/releases/download/v0.6.0/O_o_Model-wasm.zip) into `model/` next to your script. Use Node.js 24+ or a browser with Memory64 support. |
 | Python | Install the [native wheel](https://pypi.org/project/oo-model/0.6.0/) with `python -m pip install oo-model==0.6.0`. For source builds, see the [native build requirements](python.md#build-and-publish). |
-| C++20 / vcpkg | Add `oo-model` from the [O_o registry](https://github.com/jcdulas/O_o_vcpkg) and link `oor::core`. |
+| C++20 | Build version 0.6.0 [from the sources](../README.md#c-from-the-sources) and link `oor::core`. The [O_o vcpkg registry](https://github.com/jcdulas/O_o_vcpkg) has version 0.2.3, with a [CMake example](https://github.com/jcdulas/O_o_vcpkg/tree/main/examples/rod). |
 
 (read-and-query-a-model)=
 ## Build and query a model in memory
