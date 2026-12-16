@@ -85,7 +85,8 @@ std::optional<CreepMatCard> CreepMatFormat::read(FieldReader& reader)
             card.form = *form;
         else
             reader.error("card.bad-value",
-                         std::string("form") + " must be CRLAW or TABLE, found \"" + std::string(word) + "\"", "form");
+                         std::string("form") + " must be CreepLaw or Table, found \"" + std::string(word) + "\"",
+                         "form");
     }
     card.primaryStiffnessTableId = reader.integer(5, "primaryStiffnessTableId", 0);
     card.primaryDampingTableId = reader.integer(6, "primaryDampingTableId", 0);
@@ -132,24 +133,24 @@ std::optional<CardProblem> CreepMatFormat::check(const CreepMatCard& card)
         if (card.primaryStiffnessTableId <= 0)
             return CardProblem{
                 "card.missing-field",
-                std::string(CardProblem::FIELD) + " is required for " + CardProblem::fieldNamed("form") + " = TABLE",
+                std::string(CardProblem::FIELD) + " is required for " + CardProblem::fieldNamed("form") + " = Table",
                 "primaryStiffnessTableId"};
         if (card.primaryDampingTableId <= 0)
             return CardProblem{
                 "card.missing-field",
-                std::string(CardProblem::FIELD) + " is required for " + CardProblem::fieldNamed("form") + " = TABLE",
+                std::string(CardProblem::FIELD) + " is required for " + CardProblem::fieldNamed("form") + " = Table",
                 "primaryDampingTableId"};
         if (card.secondaryDampingTableId <= 0)
             return CardProblem{
                 "card.missing-field",
-                std::string(CardProblem::FIELD) + " is required for " + CardProblem::fieldNamed("form") + " = TABLE",
+                std::string(CardProblem::FIELD) + " is required for " + CardProblem::fieldNamed("form") + " = Table",
                 "secondaryDampingTableId"};
         if (card.kind != 0 || anyCoefficient)
             return CardProblem{"card.bad-value",
                                "the creep law (" + std::string(CardProblem::FIELD) + " and " +
                                    CardProblem::fieldNamed("coefficientA") + " to " +
                                    CardProblem::fieldNamed("coefficientG") + ") must be blank for " +
-                                   CardProblem::fieldNamed("form") + " = TABLE",
+                                   CardProblem::fieldNamed("form") + " = Table",
                                "kind"};
         return std::nullopt;
     }
@@ -159,7 +160,7 @@ std::optional<CardProblem> CreepMatFormat::check(const CreepMatCard& card)
                            "the tables " + std::string(CardProblem::FIELD) + ", " +
                                CardProblem::fieldNamed("primaryDampingTableId") + " and " +
                                CardProblem::fieldNamed("secondaryDampingTableId") + " belong to " +
-                               CardProblem::fieldNamed("form") + " = TABLE",
+                               CardProblem::fieldNamed("form") + " = Table",
                            "primaryStiffnessTableId"};
     if (!isLawType(card.kind))
         return CardProblem{"card.bad-value",

@@ -53,10 +53,10 @@ std::optional<CardProblem> AxisymFluidFreeSurfaceFormat::check(const AxisymFluid
     {
         const base::EntityId point = card.points[index];
         if (point == AXIS_POINT && index != 0)
-            return CardProblem{"card.bad-value", "AXIS can only be the first point (use LAXIS for the last)",
+            return CardProblem{"card.bad-value", "Axis can only be the first point (use LocalAxis for the last)",
                                "fluidPointId"};
         if (point == LAST_AXIS_POINT && index + 1 != card.points.size())
-            return CardProblem{"card.bad-value", "LAXIS can only be the last point (use AXIS for the first)",
+            return CardProblem{"card.bad-value", "LocalAxis can only be the last point (use Axis for the first)",
                                "fluidPointId"};
         if (point == 0 || point < LAST_AXIS_POINT)
             return CardProblem{"card.bad-id", "a fluid point ID must be a positive integer", "fluidPointId"};

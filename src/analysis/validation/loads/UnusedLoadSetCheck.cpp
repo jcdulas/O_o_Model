@@ -39,7 +39,7 @@ public:
                                       return;
                                   sink.reportCard(where, idFieldAt(model, where),
                                                   "no subcase selects load set " + std::to_string(sid),
-                                                  "select it with LOAD, or delete it");
+                                                  "select it with StaticLoadSelection, or delete it");
                               });
     }
 };

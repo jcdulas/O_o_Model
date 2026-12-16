@@ -42,12 +42,12 @@ std::optional<SlidelineWidthCard> SlidelineWidthFormat::read(FieldReader& reader
             const int end = next(field);
             if (card.widths.empty() || card.widths.back().isRange())
             {
-                reader.error("card.bad-value", "THRU must follow a single width", "through");
+                reader.error("card.bad-value", "Through must follow a single width", "through");
                 break;
             }
             if (end == 0)
             {
-                reader.error("card.missing-field", "THRU needs a last width", "through");
+                reader.error("card.missing-field", "Through needs a last width", "through");
                 break;
             }
             WidthRun& run = card.widths.back();
@@ -61,12 +61,12 @@ std::optional<SlidelineWidthCard> SlidelineWidthFormat::read(FieldReader& reader
             const int step = next(field);
             if (card.widths.empty() || !card.widths.back().isRange())
             {
-                reader.error("card.bad-value", "BY must follow a THRU range", "rangeStep");
+                reader.error("card.bad-value", "By must follow a Through range", "rangeStep");
                 break;
             }
             if (step == 0)
             {
-                reader.error("card.missing-field", "BY needs an increment", "rangeStep");
+                reader.error("card.missing-field", "By needs an increment", "rangeStep");
                 break;
             }
             card.widths.back().increment = reader.requiredReal(step, "increment");
@@ -99,9 +99,9 @@ std::optional<CardProblem> SlidelineWidthFormat::check(const SlidelineWidthCard&
             continue;
         }
         if (!std::isfinite(run.increment))
-            return CardProblem{"card.bad-value", "the BY increment must be a finite number", "rangeStep"};
+            return CardProblem{"card.bad-value", "the By increment must be a finite number", "rangeStep"};
         if ((run.increment > 0.0) != (run.last > run.first))
-            return CardProblem{"card.bad-value", "the BY increment must go from the first width to the last one",
+            return CardProblem{"card.bad-value", "the By increment must go from the first width to the last one",
                                "rangeStep"};
     }
     return std::nullopt;

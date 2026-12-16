@@ -88,7 +88,7 @@ std::optional<CardProblem> CompSolidPropNonlinearFormat::check(const CompSolidPr
     // The solid shell (ASTN) takes the first direction only.
     if (card.groups[COMP_SOLID_PROP_NONLINEAR_C8].integration == IntegrationScheme::AssumedStrain && direction != 1)
         return CardProblem{"card.bad-value",
-                           "the solid shell (" + CardProblem::fieldNamed("integration8") + " of ASTN) takes " +
+                           "the solid shell (" + CardProblem::fieldNamed("integration8") + " of AssumedStrain) takes " +
                                std::string(CardProblem::FIELD) + " 1 or -1 only",
                            "direction"};
     if (card.plies.empty())

@@ -155,7 +155,8 @@ std::optional<OrthoMat2DFailureCard> OrthoMat2DFailureFormat::read(FieldReader& 
     else
         reader.error("card.bad-value",
                      std::string("theory") +
-                         " must be blank, HILL, TSAI, MODTSAI, STRSS, CHANG, COMBINAT or HASHIN, not \"" +
+                         " must be blank, Hill, TsaiWu, ModifiedTsaiWu, StressTheory, ChangChangFailure, "
+                         "CombinedFailure or HashinFailure, not \"" +
                          std::string(reader.text(FIELD_THEORY)) + "\"",
                      "theory");
     card.historyVariableCount = reader.integer(FIELD_HISTORY_VARIABLE_COUNT, "historyVariableCount", 0);
@@ -167,7 +168,8 @@ std::optional<OrthoMat2DFailureCard> OrthoMat2DFailureFormat::read(FieldReader& 
             card.transverseShear = *value;
         else
             reader.error("card.bad-value",
-                         std::string("transverseShear") + " must be ELEM or SUBL, not \"" + std::string(word) + "\"",
+                         std::string("transverseShear") + " must be Elements or SublaminateShear, not \"" +
+                             std::string(word) + "\"",
                          "transverseShear");
     }
     card.interactionTerm12 = reader.real(FIELD_INTERACTION_TERM12, "interactionTerm12", 0.0);
@@ -182,7 +184,7 @@ std::optional<OrthoMat2DFailureCard> OrthoMat2DFailureFormat::read(FieldReader& 
         else
             reader.error(
                 "card.bad-value",
-                std::string("degradation") + " must be STEPS, TIME or VELOC, not \"" + std::string(word) + "\"",
+                std::string("degradation") + " must be Steps, Time or Velocity, not \"" + std::string(word) + "\"",
                 "degradation");
     }
     card.degradationParameter = reader.real(FIELD_DEGRADATION_PARAMETER, "degradationParameter", 100.0);
@@ -192,7 +194,8 @@ std::optional<OrthoMat2DFailureCard> OrthoMat2DFailureFormat::read(FieldReader& 
             card.degradationStart = *value;
         else
             reader.error("card.bad-value",
-                         std::string("degradationStart") + " must be INDV or ALL, not \"" + std::string(word) + "\"",
+                         std::string("degradationStart") + " must be IndividualDegradation or All, not \"" +
+                             std::string(word) + "\"",
                          "degradationStart");
     }
     for (std::size_t index = 0; index < card.modes.size(); ++index)
@@ -201,7 +204,7 @@ std::optional<OrthoMat2DFailureCard> OrthoMat2DFailureFormat::read(FieldReader& 
         const auto theory = parseTheory(word);
         if (!theory || !(definesAMode(*theory) || *theory == OrthoMat2DFailureTheory::None))
             reader.error("card.bad-value",
-                         std::string(MODE_NAMES[index]) + " must name a failure theory (not COMBINAT), not \"" +
+                         std::string(MODE_NAMES[index]) + " must name a failure theory (not CombinedFailure), not \"" +
                              std::string(word) + "\"",
                          MODE_NAMES[index]);
         else
@@ -259,13 +262,13 @@ std::optional<CardProblem> OrthoMat2DFailureFormat::check(const OrthoMat2DFailur
     for (std::size_t index = 0; index < card.modes.size(); ++index)
     {
         if (card.modes[index] == OrthoMat2DFailureTheory::Combination)
-            return CardProblem{"card.bad-value", std::string(CardProblem::FIELD) + " cannot be COMBINAT",
+            return CardProblem{"card.bad-value", std::string(CardProblem::FIELD) + " cannot be CombinedFailure",
                                MODE_NAMES[index]};
         // the individual failure modes are data of the COMBINAT theory.
         if (card.theory == OrthoMat2DFailureTheory::Combination && card.modes[index] == OrthoMat2DFailureTheory::None)
             return CardProblem{"card.bad-value",
                                std::string(CardProblem::FIELD) + " is required when " +
-                                   CardProblem::fieldNamed("theory") + " is COMBINAT",
+                                   CardProblem::fieldNamed("theory") + " is CombinedFailure",
                                MODE_NAMES[index]};
         if (!isDegradationWord(card.propertyDegradation[index]))
             return CardProblem{"card.bad-value", std::string(CardProblem::FIELD) + " must be four digits, each 0 or 1",

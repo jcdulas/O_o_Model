@@ -50,8 +50,8 @@ public:
             "SolutionSequence", *solution,
             "the deck has " +
                 cardLabels(root, {"SinglePointConstr", "SinglePointConstrList", "SinglePointConstrUnion"}) +
-                " cards and no subcase has an SPC command",
-            "add SPC = n to the subcase or to the global section");
+                " cards and no subcase has a SinglePointConstrSelection command",
+            "add SinglePointConstrSelection;n to the subcase or to the global section");
     }
 };
 

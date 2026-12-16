@@ -25,9 +25,9 @@ std::optional<CardProblem> ContactBodyMoveFormat::check(const ContactBodyMoveCar
         return problem;
     // with APPROACH and SYNCHRON the fields after MTYPE stay blank.
     if (card.moveKind != "Release" && !card.bodies.empty())
-        return CardProblem{"card.bad-value", "the bodies are given for RELEASE only", "bodies"};
+        return CardProblem{"card.bad-value", "the bodies are given for Release only", "bodies"};
     if (card.moveKind == "Release" && card.bodies.empty())
-        return CardProblem{"card.missing-field", "RELEASE needs the bodies to release", "bodies"};
+        return CardProblem{"card.missing-field", "Release needs the bodies to release", "bodies"};
     for (const base::EntityId body : card.bodies)
     {
         if (body <= 0)

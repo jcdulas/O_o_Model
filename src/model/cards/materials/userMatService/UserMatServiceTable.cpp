@@ -97,7 +97,7 @@ std::optional<UserMatServiceCard> UserMatServiceFormat::read(FieldReader& reader
             {
                 reader.error("card.bad-value",
                              "\"" + std::string(keyword) + "\" does not start a block of a " +
-                                 std::string(reader.cardName()) + ": INT, REAL or CHAR",
+                                 std::string(reader.cardName()) + ": IntegerBlock, RealBlock or TextBlock",
                              "");
                 return card;
             }
@@ -114,9 +114,10 @@ std::optional<UserMatServiceCard> UserMatServiceFormat::read(FieldReader& reader
             continue;
         else if (current == Block::None)
         {
-            reader.error(
-                "card.bad-value",
-                "a line of a " + std::string(reader.cardName()) + " after the first starts with INT, REAL or CHAR", "");
+            reader.error("card.bad-value",
+                         "a line of a " + std::string(reader.cardName()) +
+                             " after the first starts with IntegerBlock, RealBlock or TextBlock",
+                         "");
             return card;
         }
         bool gap = false;
@@ -180,8 +181,10 @@ std::optional<CardProblem> UserMatServiceFormat::check(const UserMatServiceCard&
         if (word.empty())
             return CardProblem{"card.bad-value", std::string(CardProblem::FIELD) + " must not be empty", "textData"};
         if (isKeyword(word))
-            return CardProblem{"card.bad-value",
-                               std::string(CardProblem::FIELD) + " cannot be the word INT, REAL or CHAR", "textData"};
+            return CardProblem{
+                "card.bad-value",
+                std::string(CardProblem::FIELD) + " cannot be the word IntegerBlock, RealBlock or TextBlock",
+                "textData"};
     }
     return std::nullopt;
 }

@@ -21,10 +21,10 @@ std::optional<ContactTrimCurveCard> ContactTrimCurveFormat::read(FieldReader& re
     for (const ContactSection& section : sections)
     {
         if (section.keyword.empty() && section.last > CONTACT_LINE_FIELDS)
-            reader.error(
-                "card.bad-value",
-                "a continuation line of a " + std::string(reader.cardName()) + " starts with COORD, HOMO or KNOT",
-                "coordinates");
+            reader.error("card.bad-value",
+                         "a continuation line of a " + std::string(reader.cardName()) +
+                             " starts with Coordinates, HomogeneousCoordinates or KnotVector",
+                         "coordinates");
     }
     if (!reader.failed())
         reader.report(check(card));

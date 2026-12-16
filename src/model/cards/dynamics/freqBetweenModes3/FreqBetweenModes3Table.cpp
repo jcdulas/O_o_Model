@@ -19,8 +19,8 @@ FrequencySpacing readType(FieldReader& reader, int field)
         return FrequencySpacing::Linear;
     if ((text == "Logarithmic"))
         return FrequencySpacing::Log;
-    reader.error("card.bad-value", std::string("kind") + " must be LINEAR or LOG, found \"" + std::string(text) + "\"",
-                 "kind");
+    reader.error("card.bad-value",
+                 std::string("kind") + " must be Linear or Logarithmic, found \"" + std::string(text) + "\"", "kind");
     return FrequencySpacing::Linear;
 }
 
@@ -49,12 +49,13 @@ std::optional<CardProblem> FreqBetweenModes3Format::check(const FreqBetweenModes
     // The format reference asks for F1 > 0 on a logarithmic spread (the spread works on the logarithm of the
     // frequencies) and >= 0 on a linear one.
     if (card.kind == FrequencySpacing::Log ? !(card.frequency1 > 0.0) : !(card.frequency1 >= 0.0))
-        return CardProblem{"card.bad-value",
-                           std::string(CardProblem::FIELD) +
-                               (card.kind == FrequencySpacing::Log
-                                    ? " must be greater than zero for " + CardProblem::fieldNamed("kind") + " = LOG"
-                                    : std::string(" must not be negative")),
-                           "frequency1"};
+        return CardProblem{
+            "card.bad-value",
+            std::string(CardProblem::FIELD) +
+                (card.kind == FrequencySpacing::Log
+                     ? " must be greater than zero for " + CardProblem::fieldNamed("kind") + " = Logarithmic"
+                     : std::string(" must not be negative")),
+            "frequency1"};
     // The format reference asks for F2 > 0 and F2 >= F1: a deck of the public set has F2 = F1 = 0.0 (F2 blank), so only
     // the order is checked.
     if (!(card.frequency2 >= card.frequency1))

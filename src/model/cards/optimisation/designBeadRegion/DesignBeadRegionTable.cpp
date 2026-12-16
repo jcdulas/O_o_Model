@@ -54,7 +54,7 @@ BeadDesignLine readDesignLine(FieldReader& reader, int line)
         if (!reader.isBlank(line + 2) || !reader.isBlank(line + 3))
             reader.error("card.bad-value",
                          std::string("directionY") + " and " + std::string("directionZ") + " go with an " +
-                             std::string("directionX") + ": after NORM or a blank field they are blank",
+                             std::string("directionX") + ": after ElementNormals or a blank field they are blank",
                          "directionY");
     }
     else

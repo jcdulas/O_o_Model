@@ -43,7 +43,7 @@ IdRun readSide(FieldReader& reader, int& field, int last, const char* name)
         const int end = skipBlanks(reader, thru + 1, last);
         if (end > last)
         {
-            reader.error("card.missing-field", "THRU needs a last point", name);
+            reader.error("card.missing-field", "Through needs a last point", name);
             field = end;
             return run;
         }
@@ -113,10 +113,11 @@ std::optional<CardProblem> SuperelementConnectionFormat::check(const Superelemen
             if (side.first <= 0 || side.last <= 0)
                 return CardProblem{"card.bad-id", "a grid or scalar point ID must be a positive integer", "nodeIdA"};
             if (side.last < side.first)
-                return CardProblem{"card.bad-value", "the end of a THRU range must not be below its start", "nodeIdA"};
+                return CardProblem{"card.bad-value", "the end of a Through range must not be below its start",
+                                   "nodeIdA"};
         }
         if (pair.a.last - pair.a.first != pair.b.last - pair.b.first)
-            return CardProblem{"card.bad-value", "the two THRU ranges of a connection must have as many points",
+            return CardProblem{"card.bad-value", "the two Through ranges of a connection must have as many points",
                                "nodeIdB"};
     }
     return std::nullopt;

@@ -38,13 +38,13 @@ std::optional<TableFatigueHistoryCard> TableFatigueHistoryFormat::read(FieldRead
         {
             ended = true;
             if (last > field)
-                reader.error("card.bad-value", "nothing may follow the end of the table, ENDT", "tableEnd");
+                reader.error("card.bad-value", "nothing may follow the end of the table, EndTable", "tableEnd");
             break;
         }
         card.ordinate.push_back(reader.requiredReal(field, "ordinate"));
     }
     if (!ended && !reader.failed())
-        reader.error("card.missing-field", "the end of the table, ENDT, is missing", "tableEnd");
+        reader.error("card.missing-field", "the end of the table, EndTable, is missing", "tableEnd");
     if (!reader.failed())
         reader.report(check(card));
     return card;

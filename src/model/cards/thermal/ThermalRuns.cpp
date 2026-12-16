@@ -40,12 +40,12 @@ std::vector<ThermalRun> readThermalRuns(FieldReader& reader, int first, const ch
             const int end = next(field);
             if (runs.empty() || runs.back().first != runs.back().last)
             {
-                reader.error("card.bad-value", "THRU must follow a single ID", "Through");
+                reader.error("card.bad-value", "Through must follow a single ID", "Through");
                 break;
             }
             if (end == 0)
             {
-                reader.error("card.missing-field", "THRU needs a last ID", "Through");
+                reader.error("card.missing-field", "Through needs a last ID", "Through");
                 break;
             }
             runs.back().last = reader.requiredInteger(end, name);
@@ -57,12 +57,12 @@ std::vector<ThermalRun> readThermalRuns(FieldReader& reader, int first, const ch
             const int step = next(field);
             if (runs.empty() || runs.back().first == runs.back().last)
             {
-                reader.error("card.bad-value", "BY must follow a THRU range", "By");
+                reader.error("card.bad-value", "By must follow a Through range", "By");
                 break;
             }
             if (step == 0)
             {
-                reader.error("card.missing-field", "BY needs an increment", "By");
+                reader.error("card.missing-field", "By needs an increment", "By");
                 break;
             }
             runs.back().increment = reader.requiredInteger(step, "By");
@@ -113,15 +113,15 @@ std::optional<CardProblem> checkThermalRuns(const std::vector<ThermalRun>& runs,
             if (run.first == 0 || (run.first < 0 && !allowNegative))
                 return CardProblem{"card.bad-id", "an ID must be a positive integer", name};
             if (run.increment != 1)
-                return CardProblem{"card.bad-value", "BY needs a THRU range", "By"};
+                return CardProblem{"card.bad-value", "By needs a Through range", "By"};
             continue;
         }
         if (run.first <= 0 || run.last <= 0)
-            return CardProblem{"card.bad-id", "the ends of a THRU range must be positive integers", name};
+            return CardProblem{"card.bad-id", "the ends of a Through range must be positive integers", name};
         if (run.last < run.first)
-            return CardProblem{"card.bad-value", "the end of a THRU range must not be below its start", name};
+            return CardProblem{"card.bad-value", "the end of a Through range must not be below its start", name};
         if (run.increment <= 0)
-            return CardProblem{"card.bad-value", "the BY increment must be positive", "By"};
+            return CardProblem{"card.bad-value", "the By increment must be positive", "By"};
     }
     return std::nullopt;
 }

@@ -317,7 +317,7 @@ std::optional<FatigueMatCard> FatigueMatFormat::read(FieldReader& reader)
                             materials.matIds.back().first != materials.matIds.back().last)
                         {
                             reader.error("card.bad-value",
-                                         "THRU in the " + std::string("servedMaterials") + " list of a " +
+                                         "Through in the " + std::string("servedMaterials") + " list of a " +
                                              std::string(reader.cardName()) + " needs an ID before it",
                                          "matIds");
                             return card;
@@ -339,7 +339,7 @@ std::optional<FatigueMatCard> FatigueMatFormat::read(FieldReader& reader)
             if (afterThru)
             {
                 reader.error("card.bad-value",
-                             "THRU in the " + std::string("servedMaterials") + " list of a " +
+                             "Through in the " + std::string("servedMaterials") + " list of a " +
                                  std::string(reader.cardName()) + " needs an ID after it",
                              "matIds");
                 return card;
@@ -435,7 +435,7 @@ std::optional<CardProblem> FatigueMatFormat::check(const FatigueMatCard& card)
             if (run.first <= 0 || run.last < run.first)
                 return CardProblem{"card.bad-id",
                                    "a " + std::string(CardProblem::FIELD) +
-                                       " must be a positive ID, and a THRU range must not run backwards",
+                                       " must be a positive ID, and a Through range must not run backwards",
                                    "matIds"};
         }
     }

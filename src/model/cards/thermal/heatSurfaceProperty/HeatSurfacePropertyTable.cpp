@@ -73,8 +73,10 @@ std::optional<CardProblem> HeatSurfacePropertyFormat::check(const HeatSurfacePro
     if (card.propId <= 0)
         return CardProblem{"card.bad-id", "the surface property ID must be a positive integer", "propId"};
     if (!isSurfaceType(card.kind))
-        return CardProblem{"card.bad-value",
-                           std::string(CardProblem::FIELD) + " must be POINT, LINE, ELCYL, FTUBE or TUBE", "kind"};
+        return CardProblem{
+            "card.bad-value",
+            std::string(CardProblem::FIELD) + " must be Point, Line, EllipticCylinder, ForcedConvectionTube or Tube",
+            "kind"};
     if (card.frontViewId < 0 || card.backViewId < 0)
         return CardProblem{"card.bad-id", std::string(CardProblem::FIELD) + " cannot be negative", "frontViewId"};
     if (card.frontRadiationPropId < 0 || card.backRadiationPropId < 0)
@@ -88,7 +90,7 @@ std::optional<CardProblem> HeatSurfacePropertyFormat::check(const HeatSurfacePro
         // A GeomPoint has one primary grid point.
         if (card.node2 != 0)
             return CardProblem{"card.bad-value",
-                               std::string("a POINT surface has ") + CardProblem::fieldNamed("node1") +
+                               std::string("a Point surface has ") + CardProblem::fieldNamed("node1") +
                                    " only: " + std::string(CardProblem::FIELD) + " must be blank",
                                "node2"};
     }

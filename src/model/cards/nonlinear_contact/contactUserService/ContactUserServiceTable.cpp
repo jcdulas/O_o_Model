@@ -53,10 +53,10 @@ std::optional<ContactUserServiceCard> ContactUserServiceFormat::read(FieldReader
         if (section.keyword.empty())
         {
             if (section.last > CONTACT_LINE_FIELDS)
-                reader.error(
-                    "card.bad-value",
-                    "a continuation line of a " + std::string(reader.cardName()) + " starts with INT, REAL or CHAR",
-                    "integerData");
+                reader.error("card.bad-value",
+                             "a continuation line of a " + std::string(reader.cardName()) +
+                                 " starts with IntegerData, RealData or TextData",
+                             "integerData");
             continue;
         }
         // Each list is given once: a second one would replace or add to the first, and the format reference has no such

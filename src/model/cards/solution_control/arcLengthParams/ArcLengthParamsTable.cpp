@@ -39,10 +39,10 @@ std::optional<ArcLengthParamsCard> ArcLengthParamsFormat::read(FieldReader& read
     else if ((typeText == "ModifiedRiks"))
         card.type = ArcLengthType::Mriks;
     else
-        reader.error(
-            "card.bad-value",
-            std::string("constraintKind") + " must be CRIS, RIKS or MRIKS, found \"" + std::string(typeText) + "\"",
-            "constraintKind");
+        reader.error("card.bad-value",
+                     std::string("constraintKind") + " must be Crisfield, Riks or ModifiedRiks, found \"" +
+                         std::string(typeText) + "\"",
+                     "constraintKind");
     card.minArcLengthRatio = reader.real(3, "minArcLengthRatio", 0.25);
     card.maxArcLengthRatio = reader.real(4, "maxArcLengthRatio", 4.0);
     card.scaleFactor = reader.real(5, "scaleFactor", 0.0);

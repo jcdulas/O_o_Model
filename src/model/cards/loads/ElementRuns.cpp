@@ -25,7 +25,7 @@ std::vector<ElementRun> readElementRuns(FieldReader& reader, int first, const ch
         {
             if (runs.empty() || runs.back().first != runs.back().last)
             {
-                reader.error("card.bad-value", "THRU must follow a single element", "Through");
+                reader.error("card.bad-value", "Through must follow a single element", "Through");
                 break;
             }
             int next = field + 1;
@@ -33,12 +33,12 @@ std::vector<ElementRun> readElementRuns(FieldReader& reader, int first, const ch
                 ++next;
             if (next > last)
             {
-                reader.error("card.missing-field", "THRU needs a last element", "Through");
+                reader.error("card.missing-field", "Through needs a last element", "Through");
                 break;
             }
             const base::EntityId end = reader.requiredInteger(next, name);
             if (!reader.failed() && end <= runs.back().first)
-                reader.error("card.bad-value", "the end of a THRU range must be above its start", name);
+                reader.error("card.bad-value", "the end of a Through range must be above its start", name);
             runs.back().last = end;
             field = next;
             continue;
@@ -106,7 +106,7 @@ std::optional<CardProblem> checkElementRuns(const std::vector<ElementRun>& runs,
         if (run.first <= 0 || run.last <= 0)
             return CardProblem{"card.bad-id", "an element ID must be a positive integer", name};
         if (run.last < run.first)
-            return CardProblem{"card.bad-value", "the end of a THRU range must not be below its start", name};
+            return CardProblem{"card.bad-value", "the end of a Through range must not be below its start", name};
     }
     return std::nullopt;
 }

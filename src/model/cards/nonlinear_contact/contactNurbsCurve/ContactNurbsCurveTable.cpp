@@ -20,10 +20,10 @@ std::optional<ContactNurbsCurveCard> ContactNurbsCurveFormat::read(FieldReader& 
     for (const ContactSection& section : sections)
     {
         if (section.keyword.empty() && section.last > CONTACT_LINE_FIELDS)
-            reader.error(
-                "card.bad-value",
-                "a continuation line of a " + std::string(reader.cardName()) + " starts with GRID, COORD, HOMO or KNOT",
-                "nodeId");
+            reader.error("card.bad-value",
+                         "a continuation line of a " + std::string(reader.cardName()) +
+                             " starts with Node, Coordinates, HomogeneousCoordinates or KnotVector",
+                         "nodeId");
     }
     if (!reader.failed())
         reader.report(check(card));
@@ -45,7 +45,7 @@ std::optional<CardProblem> ContactNurbsCurveFormat::check(const ContactNurbsCurv
     if (card.data.byCoordinates != (card.pointCountU < 0))
         return CardProblem{
             "card.bad-value",
-            std::string(CardProblem::FIELD) + " is negative if and only if the control points are given by COORD",
+            std::string(CardProblem::FIELD) + " is negative if and only if the control points are given by Coordinates",
             "pointCountU"};
     const std::int64_t points = std::abs(static_cast<std::int64_t>(card.pointCountU));
     return checkContactNurbsData(card.data, points, 2, points + card.orderU);

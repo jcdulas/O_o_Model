@@ -144,7 +144,7 @@ NonStructMassIdList readNonStructMassIds(FieldReader& reader, int first)
         if (word == "All")
         {
             if (field != first || next(field) != 0)
-                reader.error("card.bad-value", "ALL must be the only " + std::string("targetId") + " of the list",
+                reader.error("card.bad-value", "All must be the only " + std::string("targetId") + " of the list",
                              "targetId");
             list.all = true;
             break;
@@ -154,12 +154,12 @@ NonStructMassIdList readNonStructMassIds(FieldReader& reader, int first)
             const int end = next(field);
             if (list.runs.empty() || list.runs.back().first != list.runs.back().last)
             {
-                reader.error("card.bad-value", "THRU must follow a single " + std::string("targetId"), "through");
+                reader.error("card.bad-value", "Through must follow a single " + std::string("targetId"), "through");
                 break;
             }
             if (end == 0)
             {
-                reader.error("card.missing-field", "THRU needs a last " + std::string("targetId"), "through");
+                reader.error("card.missing-field", "Through needs a last " + std::string("targetId"), "through");
                 break;
             }
             list.runs.back().last = reader.requiredInteger(end, "targetId");
@@ -171,12 +171,12 @@ NonStructMassIdList readNonStructMassIds(FieldReader& reader, int first)
             const int step = next(field);
             if (list.runs.empty() || list.runs.back().first == list.runs.back().last)
             {
-                reader.error("card.bad-value", "BY must follow a THRU range", "increment");
+                reader.error("card.bad-value", "By must follow a Through range", "increment");
                 break;
             }
             if (step == 0)
             {
-                reader.error("card.missing-field", "BY needs an increment", "increment");
+                reader.error("card.missing-field", "By needs an increment", "increment");
                 break;
             }
             list.runs.back().increment = reader.requiredInteger(step, "increment");
@@ -225,24 +225,24 @@ std::optional<CardProblem> checkNonStructMassIds(const NonStructMassIdList& ids)
     if (ids.all)
     {
         if (!ids.runs.empty())
-            return CardProblem{"card.bad-value", "ALL cannot be followed by " + std::string(CardProblem::FIELD) + "s",
+            return CardProblem{"card.bad-value", "All cannot be followed by " + std::string(CardProblem::FIELD) + "s",
                                "targetId"};
         return std::nullopt;
     }
     if (ids.runs.empty())
         return CardProblem{"card.missing-field",
-                           "the card needs at least one " + std::string(CardProblem::FIELD) + ", or ALL", "targetId"};
+                           "the card needs at least one " + std::string(CardProblem::FIELD) + ", or All", "targetId"};
     for (const NonStructMassRun& run : ids.runs)
     {
         if (run.first <= 0 || run.last <= 0)
             return CardProblem{"card.bad-id", "an " + std::string(CardProblem::FIELD) + " must be a positive integer",
                                "targetId"};
         if (run.last < run.first)
-            return CardProblem{"card.bad-value", "the end of a THRU range must not be below its start", "targetId"};
+            return CardProblem{"card.bad-value", "the end of a Through range must not be below its start", "targetId"};
         if (run.increment <= 0)
-            return CardProblem{"card.bad-value", "the BY increment must be positive", "increment"};
+            return CardProblem{"card.bad-value", "the By increment must be positive", "increment"};
         if (run.first == run.last && run.increment != 1)
-            return CardProblem{"card.bad-value", "BY needs a THRU range", "increment"};
+            return CardProblem{"card.bad-value", "By needs a Through range", "increment"};
     }
     return std::nullopt;
 }

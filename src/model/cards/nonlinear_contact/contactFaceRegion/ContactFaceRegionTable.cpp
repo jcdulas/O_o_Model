@@ -167,7 +167,7 @@ std::optional<CardProblem> ContactFaceRegionFormat::check(const ContactFaceRegio
                                        " must be S1 to S6, E1 to E4, Top, Bottom, Both, EndA, EndB or blank",
                                    "faces"};
             if (entry.idType != "Elements" && entry.idType != "Set")
-                return CardProblem{"card.bad-value", CardProblem::fieldNamed("idType") + " must be ELEM or SET",
+                return CardProblem{"card.bad-value", CardProblem::fieldNamed("idType") + " must be Elements or Set",
                                    "faces"};
         }
     }

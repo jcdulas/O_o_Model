@@ -37,12 +37,12 @@ std::optional<CardProblem> ContactBeamRadiusFormat::check(const ContactBeamRadiu
     {
         if (!card.ids.empty())
             return CardProblem{"card.bad-value",
-                               "the IDs must be blank with " + CardProblem::fieldNamed("idKind") + " ALL", "ids"};
+                               "the IDs must be blank with " + CardProblem::fieldNamed("idKind") + " All", "ids"};
         return std::nullopt;
     }
     if (card.ids.empty())
         return CardProblem{"card.missing-field",
-                           "the card needs at least one ID, or " + CardProblem::fieldNamed("idKind") + " ALL", "ids"};
+                           "the card needs at least one ID, or " + CardProblem::fieldNamed("idKind") + " All", "ids"};
     return checkContactRuns(card.ids, "ids", RULES);
 }
 

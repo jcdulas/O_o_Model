@@ -71,15 +71,18 @@ std::optional<CardProblem> AeroSplineStripBlendFormat::check(const AeroSplineStr
     if (card.option != AeroSplineStripBlendOption::WeightedAverage)
     {
         if (card.nodeId == 0)
-            return CardProblem{"card.missing-field", "{field} is required unless {field:option} is WAVG", "nodeId"};
+            return CardProblem{"card.missing-field", "{field} is required unless {field:option} is WeightedAverage",
+                               "nodeId"};
         if (!card.depth1)
-            return CardProblem{"card.missing-field", "{field} is required unless {field:option} is WAVG", "depth1"};
+            return CardProblem{"card.missing-field", "{field} is required unless {field:option} is WeightedAverage",
+                               "depth1"};
         if (!card.depth2)
-            return CardProblem{"card.missing-field", "{field} is required unless {field:option} is WAVG", "depth2"};
+            return CardProblem{"card.missing-field", "{field} is required unless {field:option} is WeightedAverage",
+                               "depth2"};
         if (!hasDirection(card))
             return CardProblem{"card.missing-field",
                                "the direction vector {field}, {field:directionY}, {field:directionZ} is required "
-                               "unless {field:option} is WAVG",
+                               "unless {field:option} is WeightedAverage",
                                "directionX"};
     }
     return std::nullopt;

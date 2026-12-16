@@ -33,8 +33,8 @@ BushProp1DDefinition readDefinition(FieldReader& reader, int field)
         return BushProp1DDefinition::Table;
     if ((type == "Equation"))
         return BushProp1DDefinition::Equation;
-    reader.error("card.bad-value", std::string("kind") + " must be TABLE or EQUAT, found \"" + std::string(type) + "\"",
-                 "kind");
+    reader.error("card.bad-value",
+                 std::string("kind") + " must be Table or Equation, found \"" + std::string(type) + "\"", "kind");
     return BushProp1DDefinition::Table;
 }
 
@@ -88,7 +88,7 @@ BushProp1DGeneral readGeneral(FieldReader& reader, int field)
     if (const std::string_view type = reader.text(field + 1); !type.empty() && !(type == "Equation"))
         reader.error(
             "card.bad-value",
-            "the " + std::string("kind") + " of a GENER is EQUAT or blank, found \"" + std::string(type) + "\"",
+            "the " + std::string("kind") + " of a General is Equation or blank, found \"" + std::string(type) + "\"",
             "kind");
     general.tensionCurveId = reader.requiredInteger(field + 2, "tensionCurveId");
     general.compressionCurveId = reader.integer(field + 3, "compressionCurveId", general.tensionCurveId);
@@ -206,7 +206,7 @@ std::optional<CardProblem> BushProp1DFormat::check(const BushProp1DCard& card)
             if (shock.scaleTableId <= 0)
                 return CardProblem{"card.missing-field",
                                    std::string(CardProblem::FIELD) + " is required with " +
-                                       CardProblem::fieldNamed("kind") + " = TABLE",
+                                       CardProblem::fieldNamed("kind") + " = Table",
                                    "scaleTableId"};
             if (shock.scaleTensionEquationId != 0 || shock.scaleCompressionEquationId != 0 ||
                 shock.scaleTensionDerivativeEquationId != 0 || shock.scaleCompressionDerivativeEquationId != 0)
@@ -215,7 +215,7 @@ std::optional<CardProblem> BushProp1DFormat::check(const BushProp1DCard& card)
                                        CardProblem::fieldNamed("scaleCompressionEquationId") + ", " +
                                        CardProblem::fieldNamed("scaleTensionDerivativeEquationId") + " and " +
                                        CardProblem::fieldNamed("scaleCompressionDerivativeEquationId") + " belong to " +
-                                       CardProblem::fieldNamed("kind") + " = EQUAT",
+                                       CardProblem::fieldNamed("kind") + " = Equation",
                                    "scaleTensionEquationId"};
         }
         else
@@ -223,17 +223,17 @@ std::optional<CardProblem> BushProp1DFormat::check(const BushProp1DCard& card)
             if (shock.scaleTensionEquationId <= 0)
                 return CardProblem{"card.missing-field",
                                    std::string(CardProblem::FIELD) + " is required with " +
-                                       CardProblem::fieldNamed("kind") + " = EQUAT",
+                                       CardProblem::fieldNamed("kind") + " = Equation",
                                    "scaleTensionEquationId"};
             if (shock.scaleTensionDerivativeEquationId <= 0)
                 return CardProblem{"card.missing-field",
                                    std::string(CardProblem::FIELD) + " is required with " +
-                                       CardProblem::fieldNamed("kind") + " = EQUAT",
+                                       CardProblem::fieldNamed("kind") + " = Equation",
                                    "scaleTensionDerivativeEquationId"};
             if (shock.scaleTableId != 0)
                 return CardProblem{
                     "card.bad-value",
-                    std::string(CardProblem::FIELD) + " belongs to " + CardProblem::fieldNamed("kind") + " = TABLE",
+                    std::string(CardProblem::FIELD) + " belongs to " + CardProblem::fieldNamed("kind") + " = Table",
                     "scaleTableId"};
         }
     }
@@ -256,15 +256,16 @@ std::optional<CardProblem> BushProp1DFormat::check(const BushProp1DCard& card)
         if (curve.type == BushProp1DDefinition::Table)
         {
             if (curve.tensionDerivativeId != 0 || curve.compressionDerivativeId != 0)
-                return CardProblem{"card.bad-value",
-                                   "the derivative equations belong to " + CardProblem::fieldNamed("kind") + " = EQUAT",
-                                   derivativeField};
+                return CardProblem{
+                    "card.bad-value",
+                    "the derivative equations belong to " + CardProblem::fieldNamed("kind") + " = Equation",
+                    derivativeField};
         }
         else if (curve.tensionDerivativeId <= 0 || curve.compressionDerivativeId <= 0)
         {
             return CardProblem{
                 "card.missing-field",
-                "the derivative equations are required with " + CardProblem::fieldNamed("kind") + " = EQUAT",
+                "the derivative equations are required with " + CardProblem::fieldNamed("kind") + " = Equation",
                 derivativeField};
         }
     }

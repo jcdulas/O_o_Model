@@ -79,7 +79,8 @@ std::optional<MonteCarloParamsCard> MonteCarloParamsFormat::read(FieldReader& re
                 blankLine = blankLine && reader.isBlank(field);
             if (!blankLine)
                 reader.error("card.missing-field",
-                             "a line of a " + std::string(reader.cardName()) + " starts with STRVAR or FLUVAR",
+                             "a line of a " + std::string(reader.cardName()) +
+                                 " starts with StructuralVariation or FluidVariation",
                              "structuralVariability");
             continue;
         }
@@ -88,8 +89,8 @@ std::optional<MonteCarloParamsCard> MonteCarloParamsFormat::read(FieldReader& re
         if (!structural && !(word == FLUID_WORD))
         {
             reader.error("card.bad-value",
-                         "a line of a " + std::string(reader.cardName()) + " starts with STRVAR or FLUVAR, not \"" +
-                             std::string(word) + "\"",
+                         "a line of a " + std::string(reader.cardName()) +
+                             " starts with StructuralVariation or FluidVariation, not \"" + std::string(word) + "\"",
                          "structuralVariability");
             break;
         }

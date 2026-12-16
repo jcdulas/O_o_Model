@@ -166,7 +166,7 @@ std::optional<ViscoElasticMatCard> ViscoElasticMatFormat::read(FieldReader& read
                 {
                     reader.error("card.bad-value",
                                  "field " + std::to_string(gap) + " of a " + std::string(reader.cardName()) +
-                                     " of model ORTHO is not used and must be blank",
+                                     " of model OrthotropicForm is not used and must be blank",
                                  "model");
                     break;
                 }
@@ -240,16 +240,17 @@ std::optional<CardProblem> ViscoElasticMatFormat::check(const ViscoElasticMatCar
     if (card.model == ViscoElasticMatModel::IsoLin)
     {
         if (!card.orthoTerms.empty())
-            return CardProblem{"card.bad-value", "the orthotropic terms belong to the ORTHO model", "youngsModulusX"};
+            return CardProblem{"card.bad-value", "the orthotropic terms belong to the OrthotropicForm model",
+                               "youngsModulusX"};
         if (card.solidThermalExpansion != 0.0 || card.liquidThermalExpansion != 0.0)
             return CardProblem{"card.bad-value",
                                std::string(CardProblem::FIELD) + " and " +
                                    CardProblem::fieldNamed("liquidThermalExpansion") +
-                                   " are not used by the ISOLIN model",
+                                   " are not used by the IsotropicLinear model",
                                "solidThermalExpansion"};
         if (card.terms.size() != 1)
             return CardProblem{"card.bad-value",
-                               "an ISOLIN card has one term (" + std::string(CardProblem::FIELD) + ", " +
+                               "an IsotropicLinear card has one term (" + std::string(CardProblem::FIELD) + ", " +
                                    CardProblem::fieldNamed("longTimeShearModulus") + ", " +
                                    CardProblem::fieldNamed("decayConstant") + ", " +
                                    CardProblem::fieldNamed("viscosity") + ")",
@@ -265,13 +266,13 @@ std::optional<CardProblem> ViscoElasticMatFormat::check(const ViscoElasticMatCar
     if (card.model == ViscoElasticMatModel::Ortho)
     {
         if (!card.terms.empty())
-            return CardProblem{"card.bad-value", "the terms of an ORTHO card are its orthotropic terms",
+            return CardProblem{"card.bad-value", "the terms of an OrthotropicForm card are its orthotropic terms",
                                "shearModulus"};
         if (card.solidThermalExpansion != 0.0 || card.liquidThermalExpansion != 0.0)
             return CardProblem{"card.bad-value",
                                std::string(CardProblem::FIELD) + " and " +
                                    CardProblem::fieldNamed("liquidThermalExpansion") +
-                                   " are not used by the ORTHO model",
+                                   " are not used by the OrthotropicForm model",
                                "solidThermalExpansion"};
         for (const std::array<double, 10>& term : card.orthoTerms)
         {
@@ -289,11 +290,12 @@ std::optional<CardProblem> ViscoElasticMatFormat::check(const ViscoElasticMatCar
         return std::nullopt;
     }
     if (!card.orthoTerms.empty())
-        return CardProblem{"card.bad-value", "the orthotropic terms belong to the ORTHO model", "youngsModulusX"};
+        return CardProblem{"card.bad-value", "the orthotropic terms belong to the OrthotropicForm model",
+                           "youngsModulusX"};
     if (isFixedLayout(card.model) && card.terms.size() > static_cast<std::size_t>(FIXED_TERM_COUNT))
         return CardProblem{"card.bad-value",
                            "this model has the fixed layout of at most five terms (use ISO1, MOONEY1, "
-                           "OGDEN1 or FOAM1 for more)",
+                           "OgdenModel1 or FoamMaterial1 for more)",
                            "shearModulus"};
     for (const std::array<double, 4>& term : card.terms)
     {

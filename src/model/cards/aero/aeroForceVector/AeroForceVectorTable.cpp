@@ -23,7 +23,8 @@ bool readPerq(FieldReader& reader)
         return false;
     if ((text == AERO_FORCE_VECTOR_PER_PRESSURE_WORD))
         return true;
-    reader.report(CardProblem{"card.bad-value", "{field} must be PERQ or blank, not \"" + std::string(text) + "\"",
+    reader.report(CardProblem{"card.bad-value",
+                              "{field} must be PerDynamicPressure or blank, not \"" + std::string(text) + "\"",
                               "perUnitPressure"});
     return false;
 }
@@ -71,18 +72,18 @@ std::optional<CardProblem> AeroForceVectorFormat::check(const AeroForceVectorCar
     {
     case AeroForceVectorMesh::Aero:
         if (!card.matrixName)
-            return CardProblem{"card.missing-field", "{field} is required when {field:mesh} is AERO", "matrixName"};
+            return CardProblem{"card.missing-field", "{field} is required when {field:mesh} is AeroMesh", "matrixName"};
         if (card.loadSetId != 0)
             return CardProblem{"card.bad-value",
-                               "{field} is only used when {field:mesh} is STRUCT: leave it blank for AERO",
+                               "{field} is only used when {field:mesh} is Structure: leave it blank for AeroMesh",
                                "loadSetId"};
         break;
     case AeroForceVectorMesh::Struct:
         if (card.loadSetId == 0)
-            return CardProblem{"card.missing-field", "{field} is required when {field:mesh} is STRUCT", "loadSetId"};
+            return CardProblem{"card.missing-field", "{field} is required when {field:mesh} is Structure", "loadSetId"};
         if (card.matrixName)
             return CardProblem{"card.bad-value",
-                               "{field} is only used when {field:mesh} is AERO: leave it blank for STRUCT",
+                               "{field} is only used when {field:mesh} is AeroMesh: leave it blank for Structure",
                                "matrixName"};
         break;
     }

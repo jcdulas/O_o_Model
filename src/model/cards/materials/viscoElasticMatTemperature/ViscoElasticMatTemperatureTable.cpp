@@ -100,10 +100,11 @@ std::optional<ViscoElasticMatTemperatureCard> ViscoElasticMatTemperatureFormat::
             card.shift = *shift;
         else
         {
-            reader.error(
-                "card.bad-value",
-                std::string("shiftFunction") + " must be WLF, POWER, NARA or USER, not \"" + std::string(word) + "\"",
-                "shiftFunction");
+            reader.error("card.bad-value",
+                         std::string("shiftFunction") +
+                             " must be WilliamsLandelFerry, PowerLaw, Narayanaswamy or User, not \"" +
+                             std::string(word) + "\"",
+                         "shiftFunction");
             return card;
         }
     }
@@ -177,12 +178,13 @@ std::optional<CardProblem> ViscoElasticMatTemperatureFormat::check(const ViscoEl
         return CardProblem{"card.bad-value",
                            std::string(CardProblem::FIELD) + ", " + CardProblem::fieldNamed("structuralFraction") +
                                ", " + CardProblem::fieldNamed("temperatureDifference") + " and " +
-                               CardProblem::fieldNamed("referenceTemperature") + " are for the NARA function only",
+                               CardProblem::fieldNamed("referenceTemperature") +
+                               " are for the Narayanaswamy function only",
                            "activationEnergy"};
     if (nara &&
         !(card.activationEnergy && card.structuralFraction && card.temperatureDifference && card.referenceTemperature))
         return CardProblem{"card.bad-value",
-                           "the NARA function needs " + std::string(CardProblem::FIELD) + ", " +
+                           "the Narayanaswamy function needs " + std::string(CardProblem::FIELD) + ", " +
                                CardProblem::fieldNamed("structuralFraction") + ", " +
                                CardProblem::fieldNamed("temperatureDifference") + " and " +
                                CardProblem::fieldNamed("referenceTemperature"),
@@ -191,28 +193,29 @@ std::optional<CardProblem> ViscoElasticMatTemperatureFormat::check(const ViscoEl
     {
         if (card.termCount < 1 || card.termCount > ViscoElasticMatTemperatureCard::MAX_POWER_TERMS)
             return CardProblem{"card.bad-value",
-                               std::string(CardProblem::FIELD) + " must be from 1 to 11 for the POWER function",
+                               std::string(CardProblem::FIELD) + " must be from 1 to 11 for the PowerLaw function",
                                "termCount"};
         if (static_cast<int>(card.powerCoefficients.size()) != card.termCount)
             return CardProblem{"card.bad-value",
-                               "the POWER function needs " + std::string(CardProblem::FIELD) + " coefficients " +
+                               "the PowerLaw function needs " + std::string(CardProblem::FIELD) + " coefficients " +
                                    CardProblem::fieldNamed("powerCoefficient"),
                                "termCount"};
     }
     else if (!card.powerCoefficients.empty())
-        return CardProblem{"card.bad-value",
-                           "the coefficients " + std::string(CardProblem::FIELD) + " are for the POWER function only",
-                           "powerCoefficient"};
+        return CardProblem{
+            "card.bad-value",
+            "the coefficients " + std::string(CardProblem::FIELD) + " are for the PowerLaw function only",
+            "powerCoefficient"};
     if (nara)
     {
         if (card.termCount < 1)
             return CardProblem{"card.bad-value",
-                               std::string(CardProblem::FIELD) + " must be at least 1 for the NARA function",
+                               std::string(CardProblem::FIELD) + " must be at least 1 for the Narayanaswamy function",
                                "termCount"};
         if (static_cast<int>(card.naraWeights.size()) != card.termCount ||
             static_cast<int>(card.naraRelaxationTimes.size()) != card.termCount)
             return CardProblem{"card.bad-value",
-                               "the NARA function needs " + std::string(CardProblem::FIELD) + " weights " +
+                               "the Narayanaswamy function needs " + std::string(CardProblem::FIELD) + " weights " +
                                    CardProblem::fieldNamed("naraWeight") + " and " + std::string(CardProblem::FIELD) +
                                    " relaxation times " + CardProblem::fieldNamed("naraRelaxationTime"),
                                "termCount"};
@@ -224,7 +227,7 @@ std::optional<CardProblem> ViscoElasticMatTemperatureFormat::check(const ViscoEl
         return CardProblem{"card.bad-value",
                            std::string(CardProblem::FIELD) + ", " + CardProblem::fieldNamed("naraRelaxationTime") +
                                " and " + CardProblem::fieldNamed("fictiveTemperatureOption") +
-                               " are for the NARA function only",
+                               " are for the Narayanaswamy function only",
                            "naraWeight"};
     return std::nullopt;
 }

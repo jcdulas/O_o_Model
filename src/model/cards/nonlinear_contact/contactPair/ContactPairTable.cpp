@@ -24,7 +24,7 @@ std::optional<ContactPairCard> ContactPairFormat::read(FieldReader& reader)
             if (section.last > CONTACT_LINE_FIELDS)
                 reader.error(
                     "card.bad-value",
-                    "a continuation line of a " + std::string(reader.cardName()) + " starts with SECNDRY or PRIMARY",
+                    "a continuation line of a " + std::string(reader.cardName()) + " starts with Secondary or Primary",
                     "secondaryList");
             continue;
         }
@@ -68,12 +68,12 @@ std::optional<CardProblem> ContactPairFormat::check(const ContactPairCard& card)
     // secondary list 0 and no primary body at all.
     if (card.secondaryBodyId == 0 && card.secondaryBodies.empty())
         return CardProblem{"card.missing-field",
-                           "the pair needs " + std::string(CardProblem::FIELD) + " or a SECNDRY list",
+                           "the pair needs " + std::string(CardProblem::FIELD) + " or a Secondary list",
                            "secondaryBodyId"};
     const bool selfContact = card.secondaryBodies.size() == 1 && card.secondaryBodies.front() == 0;
     if (card.primaryBodyId == 0 && card.primaryBodies.empty() && !selfContact)
         return CardProblem{"card.missing-field",
-                           "the pair needs " + std::string(CardProblem::FIELD) + " or a PRIMARY list", "primaryBodyId"};
+                           "the pair needs " + std::string(CardProblem::FIELD) + " or a Primary list", "primaryBodyId"};
     return std::nullopt;
 }
 

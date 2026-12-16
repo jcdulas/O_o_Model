@@ -58,7 +58,7 @@ std::optional<BrakePropCard> BrakePropFormat::read(FieldReader& reader)
         else if (name != "AverageStiffnessMethod" && name != "TemperatureAverageStiffness" && name != "Friction")
             reader.error("card.bad-value",
                          "\"" + name + "\" is not a parameter of a " + std::string(reader.cardName()) +
-                             " (AVSTIF, TAVSTIF or FRICT)",
+                             " (AverageStiffnessMethod, TemperatureAverageStiffness or Friction)",
                          "parameterName");
     }
     if (!reader.failed())

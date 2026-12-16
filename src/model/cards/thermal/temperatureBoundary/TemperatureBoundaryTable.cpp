@@ -53,7 +53,7 @@ std::optional<TemperatureBoundaryCard> TemperatureBoundaryFormat::read(FieldRead
             const int endField = next(field);
             if (endField == 0)
             {
-                reader.error("card.missing-field", "THRU needs a last grid point", "nodeId");
+                reader.error("card.missing-field", "Through needs a last grid point", "nodeId");
                 break;
             }
             group.grids.last = reader.requiredInteger(endField, "nodeId");
@@ -63,7 +63,7 @@ std::optional<TemperatureBoundaryCard> TemperatureBoundaryFormat::read(FieldRead
                 const int stepField = next(field);
                 if (stepField == 0)
                 {
-                    reader.error("card.missing-field", "BY needs an increment", "increment");
+                    reader.error("card.missing-field", "By needs an increment", "increment");
                     break;
                 }
                 group.grids.increment = reader.requiredInteger(stepField, "increment");

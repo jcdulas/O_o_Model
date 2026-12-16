@@ -83,7 +83,7 @@ std::optional<CardProblem> PorousTimeFlowBoundaryFormat::check(const PorousTimeF
     if (card.type == FlowDirection::Out && card.matId > 0)
         return CardProblem{"card.bad-value",
                            std::string(CardProblem::FIELD) + " is not allowed when " +
-                               CardProblem::fieldNamed("flowDirection") + " is OUT",
+                               CardProblem::fieldNamed("flowDirection") + " is Out",
                            "matId"};
     if (const auto problem = checkSourcedValue(card.density, POROUS_TIME_FLOW_DENSITY_LAYOUT, RealRule::Finite))
         return problem;

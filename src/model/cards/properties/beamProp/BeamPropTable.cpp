@@ -148,10 +148,10 @@ std::optional<BeamPropCard> BeamPropFormat::read(FieldReader& reader)
         else if ((stressOutput == "No"))
             station.stressOutput = BeamStressOutput::No;
         else
-            reader.error(
-                "card.bad-value",
-                std::string("stressOutput") + " must be YES, YESA or NO, found \"" + std::string(stressOutput) + "\"",
-                "stressOutput");
+            reader.error("card.bad-value",
+                         std::string("stressOutput") + " must be Yes, YesSameAsEndA or No, found \"" +
+                             std::string(stressOutput) + "\"",
+                         "stressOutput");
         station.stationRatio = reader.requiredReal(field + 1, "stationRatio");
         for (int index = 0; index < 6; ++index)
         {
@@ -214,7 +214,7 @@ std::optional<CardProblem> BeamPropFormat::check(const BeamPropCard& card)
         return CardProblem{"card.bad-value", "end A is at " + std::string(CardProblem::FIELD) + " = 0.0",
                            "stationRatio"};
     if (endA.stressOutput == BeamStressOutput::YesA)
-        return CardProblem{"card.bad-value", "end A has no YESA output: its stress points are the reference",
+        return CardProblem{"card.bad-value", "end A has no YesSameAsEndA output: its stress points are the reference",
                            "stressOutput"};
     if (endA.stressOutput == BeamStressOutput::No && card.stations.size() == 1)
         return CardProblem{"card.bad-value",

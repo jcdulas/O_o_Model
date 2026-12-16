@@ -12,7 +12,7 @@ class CaseEmptySetCheck final : public ValidationCheck
 {
 public:
     static constexpr CheckInfo INFO{
-        "case.empty-set", base::Severity::Warning, "case_control", "A SET of the Case Control has no member.", false,
+        "case.empty-set", base::Severity::Warning, "case_control", "A set of the Case Control has no member.", false,
         CheckScope::Deck};
 
     [[nodiscard]] const CheckInfo& info() const noexcept override { return INFO; }

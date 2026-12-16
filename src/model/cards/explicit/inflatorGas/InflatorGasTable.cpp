@@ -15,17 +15,17 @@ std::optional<CardProblem> checkUnusedCoefficients(const InflatorGasCard& card)
     if (card.heatCoefficient2 != 0.0)
         return CardProblem{"card.bad-value",
                            std::string(CardProblem::FIELD) + " is used only with " +
-                               CardProblem::fieldNamed("heatLaw") + " = POLY and must be blank",
+                               CardProblem::fieldNamed("heatLaw") + " = Polynomial and must be blank",
                            "heatCoefficient2"};
     if (card.heatCoefficient3 != 0.0)
         return CardProblem{"card.bad-value",
                            std::string(CardProblem::FIELD) + " is used only with " +
-                               CardProblem::fieldNamed("heatLaw") + " = POLY and must be blank",
+                               CardProblem::fieldNamed("heatLaw") + " = Polynomial and must be blank",
                            "heatCoefficient3"};
     if (card.heatCoefficient4 != 0.0)
         return CardProblem{"card.bad-value",
                            std::string(CardProblem::FIELD) + " is used only with " +
-                               CardProblem::fieldNamed("heatLaw") + " = POLY and must be blank",
+                               CardProblem::fieldNamed("heatLaw") + " = Polynomial and must be blank",
                            "heatCoefficient4"};
     return std::nullopt;
 }

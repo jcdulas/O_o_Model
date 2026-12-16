@@ -30,9 +30,10 @@ constexpr std::span<const std::int32_t> NO_VALUES;
 constexpr auto CATALOGUE = std::to_array<ConnectorSearchParamsInfo>({
     {"ProjectionToleranceSwitches", INT, 1111.0, ConnectorSearchParamsRule::ProjectionDigits, 0.0, 0.0, NO_VALUES,
      false,
-     "weld connectors: four digits, one for each connection method (PARTPAT, ELPAT, ELEMID, GRIDID), that turn the "
+     "weld connectors: four digits, one for each connection method (PartPatch, ElemPatch, ElemIdPatch, NodeIdPatch), "
+     "that turn the "
      "projection tolerance off (0), "
-     "on (1) or always on (2, ELPAT and PARTPAT only)"},
+     "on (1) or always on (2, ElemPatch and PartPatch only)"},
     {"StopAfterConnectivityCheck", INT, 0.0, ConnectorSearchParamsRule::OneOf, 0.0, 0.0, STOP_AFTER_CHECK_VALUES, true,
      "after the connectivity is generated: 0 stops at the first error, 1 stops once it is checked, 2 goes on when "
      "there is no error (global only)"},
@@ -44,9 +45,10 @@ constexpr auto CATALOGUE = std::to_array<ConnectorSearchParamsInfo>({
     {"DiagnosticTableUnit", INT, 0.0, ConnectorSearchParamsRule::NonNegativeInteger, 0.0, 0.0, NO_VALUES, false,
      "the unit number of a .csv file for the diagnostics (0: none)"},
     {"PatchDiameterFactor", REAL, 1.0, ConnectorSearchParamsRule::RealRange, 1.0, 10.0, NO_VALUES, false,
-     "fastener and weld connectors (PARTPAT and ELPAT): the factor on the diameter of the connector patch"},
+     "fastener and weld connectors (PartPatch and ElemPatch): the factor on the diameter of the connector patch"},
     {"GeometryCheckLevel", INT, 0.0, ConnectorSearchParamsRule::OneOf, 0.0, 0.0, GEOMETRY_CHECK_LEVEL_VALUES, false,
-     "seam, fastener and weld connectors (ELPAT, PARTPAT): geometry checks, 0 none, 1 check, 2 check and list the "
+     "seam, fastener and weld connectors (ElemPatch, PartPatch): geometry checks, 0 none, 1 check, 2 check and list "
+     "the "
      "candidate "
      "elements, 3 check backward projections"},
     {"MaxEndPointMoves", INT, 0.0, ConnectorSearchParamsRule::AnyInteger, 0.0, 0.0, NO_VALUES, false,
@@ -60,7 +62,7 @@ constexpr auto CATALOGUE = std::to_array<ConnectorSearchParamsInfo>({
     {"MaxProjectionDistance", REAL, 0.0, ConnectorSearchParamsRule::NonNegativeReal, 0.0, 0.0, NO_VALUES, false,
      "the largest distance from the start (or end) point to its projection (0.0: no limit)"},
     {"MaxDiameterHalvings", INT, 0.0, ConnectorSearchParamsRule::OneOf, 0.0, 0.0, DIAMETER_HALVING_VALUES, false,
-     "fastener and weld connectors (PARTPAT and ELPAT): how many times the diameter may be halved"},
+     "fastener and weld connectors (PartPatch and ElemPatch): how many times the diameter may be halved"},
     {"ProjectionTolerance", REAL, 0.02, ConnectorSearchParamsRule::AbsoluteRealRange, 0.0, 1.0, NO_VALUES, false,
      "the tolerance for a projection outside the shell element, as a fraction of its size (a negative value starts "
      "the auxiliary projections at its absolute value)"},
@@ -70,7 +72,8 @@ constexpr auto CATALOGUE = std::to_array<ConnectorSearchParamsInfo>({
      "print or punch the generated elements and grid points: 0 nothing, 1, 2, 11 and 12 diagnostics, 100, 101 and 111 "
      "the Bulk Data, 200, 201 and 211 the equivalent spring-damper and beam element data"},
     {"PatchStiffnessFactor", REAL, 0.0, ConnectorSearchParamsRule::NonNegativeReal, 0.0, 0.0, NO_VALUES, false,
-     "fastener and weld connectors (PARTPAT and ELPAT): the factor that stiffens the connector patch (0.1 is a first "
+     "fastener and weld connectors (PartPatch and ElemPatch): the factor that stiffens the connector patch (0.1 is a "
+     "first "
      "value to try)"},
 });
 

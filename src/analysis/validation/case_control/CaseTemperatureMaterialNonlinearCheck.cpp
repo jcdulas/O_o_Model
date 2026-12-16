@@ -14,12 +14,13 @@ namespace
 class CaseTemperatureMaterialNonlinearCheck final : public ValidationCheck
 {
 public:
-    static constexpr CheckInfo INFO{"case.temperature-material-nonlinear",
-                                    base::Severity::Error,
-                                    "case_control",
-                                    "A SOL 106 subcase has TEMPERATURE(MATERIAL) or TEMPERATURE(BOTH).",
-                                    false,
-                                    CheckScope::Deck};
+    static constexpr CheckInfo INFO{
+        "case.temperature-material-nonlinear",
+        base::Severity::Error,
+        "case_control",
+        "A SOL 106 subcase has a MaterialTemperature selection or one for both the materials and the load.",
+        false,
+        CheckScope::Deck};
 
     [[nodiscard]] const CheckInfo& info() const noexcept override { return INFO; }
 

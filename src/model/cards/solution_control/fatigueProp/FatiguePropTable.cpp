@@ -38,7 +38,7 @@ std::optional<CardProblem> FatiguePropFormat::check(const FatiguePropCard& card)
     if (roughnessFinish && !card.finishFactor)
         return CardProblem{"card.missing-field",
                            std::string(CardProblem::FIELD) + " is required when " +
-                               CardProblem::fieldNamed("surfaceFinish") + " is KROUGH or KSURFC",
+                               CardProblem::fieldNamed("surfaceFinish") + " is RoughnessFactor or SurfaceFinishFactor",
                            "finishFactor"};
     if (const auto problem = checkOptionalReal(card.finishFactor, "finishFactor", RealRule::Finite))
         return problem;
@@ -46,12 +46,12 @@ std::optional<CardProblem> FatiguePropFormat::check(const FatiguePropCard& card)
         !(*card.finishFactor > 0.0 && *card.finishFactor < 1.0))
         return CardProblem{"card.bad-value",
                            std::string(CardProblem::FIELD) + " must be greater than 0 and less than 1 when " +
-                               CardProblem::fieldNamed("surfaceFinish") + " is KROUGH",
+                               CardProblem::fieldNamed("surfaceFinish") + " is RoughnessFactor",
                            "finishFactor"};
     if (card.finishFactor && card.surfaceFinish == FatiguePropFinish::Ksurfc && *card.finishFactor < 0.0)
         return CardProblem{"card.bad-value",
                            std::string(CardProblem::FIELD) + " must not be negative when " +
-                               CardProblem::fieldNamed("surfaceFinish") + " is KSURFC",
+                               CardProblem::fieldNamed("surfaceFinish") + " is SurfaceFinishFactor",
                            "finishFactor"};
     if (const auto problem = checkReal(card.fatigueNotchFactor, "fatigueNotchFactor", RealRule::NonNegative))
         return problem;

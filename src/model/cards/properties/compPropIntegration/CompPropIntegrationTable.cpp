@@ -45,7 +45,7 @@ std::optional<CompPropIntegrationCard> CompPropIntegrationFormat::read(FieldRead
         if ((text == "All"))
         {
             if (!card.runs.empty() || next(field) != 0)
-                reader.error("card.bad-value", "ALL must be the only entry of the list", "propId");
+                reader.error("card.bad-value", "All must be the only entry of the list", "propId");
             card.all = true;
             break;
         }
@@ -54,12 +54,12 @@ std::optional<CompPropIntegrationCard> CompPropIntegrationFormat::read(FieldRead
             const int end = next(field);
             if (card.runs.empty() || card.runs.back().isRange())
             {
-                reader.error("card.bad-value", "THRU must follow a single " + std::string("propId"), "through");
+                reader.error("card.bad-value", "Through must follow a single " + std::string("propId"), "through");
                 break;
             }
             if (end == 0)
             {
-                reader.error("card.missing-field", "THRU needs a last " + std::string("propId"), "through");
+                reader.error("card.missing-field", "Through needs a last " + std::string("propId"), "through");
                 break;
             }
             CompPropIntegrationRun& run = card.runs.back();
@@ -73,7 +73,7 @@ std::optional<CompPropIntegrationCard> CompPropIntegrationFormat::read(FieldRead
         {
             if (card.runs.empty() || !card.runs.back().isRange() || byGiven)
             {
-                reader.error("card.bad-value", "BY must follow a THRU range", "increment");
+                reader.error("card.bad-value", "By must follow a Through range", "increment");
                 break;
             }
             byGiven = true;
@@ -100,13 +100,13 @@ std::optional<CardProblem> CompPropIntegrationFormat::check(const CompPropIntegr
     if (card.all)
     {
         if (!card.runs.empty())
-            return CardProblem{"card.bad-value", "ALL cannot be followed by " + std::string(CardProblem::FIELD) + "s",
+            return CardProblem{"card.bad-value", "All cannot be followed by " + std::string(CardProblem::FIELD) + "s",
                                "propId"};
         return std::nullopt;
     }
     if (card.runs.empty())
         return CardProblem{"card.missing-field",
-                           "the card needs at least one " + std::string(CardProblem::FIELD) + ", or ALL", "propId"};
+                           "the card needs at least one " + std::string(CardProblem::FIELD) + ", or All", "propId"};
     for (const CompPropIntegrationRun& run : card.runs)
     {
         if (run.first < 1 || run.first > MAX_PROP_ID || run.last < 1 || run.last > MAX_PROP_ID)
@@ -115,16 +115,16 @@ std::optional<CardProblem> CompPropIntegrationFormat::check(const CompPropIntegr
         if (!run.isRange())
         {
             if (run.increment != 1)
-                return CardProblem{"card.bad-value", "BY needs a THRU range", "increment"};
+                return CardProblem{"card.bad-value", "By needs a Through range", "increment"};
             continue;
         }
         if (run.increment == 0)
-            return CardProblem{"card.bad-value", "the BY increment must not be zero", "increment"};
+            return CardProblem{"card.bad-value", "the By increment must not be zero", "increment"};
         // A range goes the way its increment says (the default is 1 up and -1 down).
         if ((run.increment > 0) != (run.last > run.first))
             return CardProblem{
                 "card.bad-value",
-                "the BY increment must go from the first " + CardProblem::fieldNamed("propId") + " to the last one",
+                "the By increment must go from the first " + CardProblem::fieldNamed("propId") + " to the last one",
                 "increment"};
     }
     return std::nullopt;

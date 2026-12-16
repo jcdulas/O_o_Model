@@ -121,15 +121,16 @@ std::optional<CardProblem> SeamFormat::check(const SeamCard& card)
         // The patches are named by elements, so there are two of them: a blank or equal IDBS (the two-sided patch of
         // the property form) means nothing here.
         if (card.patchBStart == 0)
-            return CardProblem{"card.missing-field", "{field} is required when {field:patchKind} is ELEM",
+            return CardProblem{"card.missing-field", "{field} is required when {field:patchKind} is Elements",
                                "patchBStart"};
         if (card.patchBStart == card.patchAStart)
             return CardProblem{"card.bad-value",
-                               "{field:patchAStart} and {field} must differ when {field:patchKind} is ELEM",
+                               "{field:patchAStart} and {field} must differ when {field:patchKind} is Elements",
                                "patchBStart"};
         if (card.patchAEnd > 0 && card.patchAEnd == card.patchBEnd)
             return CardProblem{"card.bad-value",
-                               "{field:patchAEnd} and {field} must differ when {field:patchKind} is ELEM", "patchBEnd"};
+                               "{field:patchAEnd} and {field} must differ when {field:patchKind} is Elements",
+                               "patchBEnd"};
     }
     if (card.hasCoordinates())
     {

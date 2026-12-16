@@ -35,9 +35,9 @@ std::optional<CardProblem> ShellPressureLoadFormat::check(const ShellPressureLoa
     {
         if (run.first != run.last && card.elements.size() != 1)
             return CardProblem{"card.bad-value",
-                               "a THRU range is the whole list of an element list (" +
-                                   CardProblem::fieldNamed("elemId1") + " THRU " + CardProblem::fieldNamed("elemId2") +
-                                   ")",
+                               "a Through range is the whole list of an element list (" +
+                                   CardProblem::fieldNamed("elemId1") + " Through " +
+                                   CardProblem::fieldNamed("elemId2") + ")",
                                "elemId"};
     }
     return std::nullopt;

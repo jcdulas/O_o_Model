@@ -14,7 +14,7 @@ public:
     static constexpr CheckInfo INFO{"solution.missing-frequency",
                                     base::Severity::Error,
                                     "solution",
-                                    "SOL 108 or 111 and no FREQUENCY command in any subcase.",
+                                    "SOL 108 or 111 and no FreqSetSelection command in any subcase.",
                                     false,
                                     CheckScope::Deck};
 

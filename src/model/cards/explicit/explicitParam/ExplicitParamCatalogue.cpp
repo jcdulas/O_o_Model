@@ -209,16 +209,18 @@ std::optional<CardProblem> relationProblem(const ExplicitParamEntry& entry, cons
     {
         // Distributing the cubes by hand needs the number of cubes in x; the other two follow it when blank.
         if (isWord(values, 0, "User") && !(given(values, 1) && values[1].integerValue > 0))
-            return CardProblem{
-                "card.missing-field",
-                std::string(CardProblem::FIELD) + " must be given and greater than zero when PROCDIR is USER",
-                "cubeCountX"};
+            return CardProblem{"card.missing-field",
+                               std::string(CardProblem::FIELD) + " must be given and greater than zero when " +
+                                   CardProblem::fieldNamed("partitionDirection") + " is User",
+                               "cubeCountX"};
     }
     else if (entry.name == "EulerSubcyclesMax")
     {
         // The two subcycling processes are independent only when the uncovered fraction is watched here.
         if (isWord(values, 2, "None") && !given(values, 1))
-            return CardProblem{"card.missing-field", "DFVUMAX is required when LINKCS is NONE",
+            return CardProblem{"card.missing-field",
+                               std::string(CardProblem::FIELD) + " is required when " +
+                                   CardProblem::fieldNamed("subcycleLink") + " is None",
                                "maxUncoveredFractionChange"};
     }
     else if (entry.name == "LagrangePartitioning")
@@ -231,10 +233,10 @@ std::optional<CardProblem> relationProblem(const ExplicitParamEntry& entry, cons
         for (std::size_t index = 0; index < needed; ++index)
         {
             if (!given(values, index + 1))
-                return CardProblem{
-                    "card.missing-field",
-                    std::string(CardProblem::FIELD) + " is required when IOPT is " + std::to_string(option),
-                    NAMES[index]};
+                return CardProblem{"card.missing-field",
+                                   std::string(CardProblem::FIELD) + " is required when " +
+                                       CardProblem::fieldNamed("partitionMethod") + " is " + std::to_string(option),
+                                   NAMES[index]};
         }
     }
     else if (entry.name == "SharedMemoryParallel" && form.selector == "BatchSize")

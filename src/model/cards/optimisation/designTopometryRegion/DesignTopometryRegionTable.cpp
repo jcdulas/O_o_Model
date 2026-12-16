@@ -215,9 +215,10 @@ std::optional<CardProblem> DesignTopometryRegionFormat::check(const DesignTopome
         for (const std::string& plane : symmetry.mirrorPlanes)
         {
             if (!plane.empty() && !isOneOf(plane, MIRROR_PLANES))
-                return CardProblem{"card.bad-value",
-                                   std::string(CardProblem::FIELD) + " must be XY, YZ or ZX, not " + plane,
-                                   "mirrorPlanes"};
+                return CardProblem{
+                    "card.bad-value",
+                    std::string(CardProblem::FIELD) + " must be PlaneXy, PlaneYz or PlaneZx, not " + plane,
+                    "mirrorPlanes"};
         }
         if (!symmetry.cyclicAxis.empty() && !isOneOf(symmetry.cyclicAxis, AXES))
             return CardProblem{"card.bad-value",

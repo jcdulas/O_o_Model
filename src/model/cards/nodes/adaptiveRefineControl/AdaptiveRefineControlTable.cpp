@@ -46,9 +46,10 @@ std::optional<CardProblem> AdaptiveRefineControlFormat::check(const AdaptiveRefi
         return problem;
     // A property number is positive. A superelement may be 0, the residual structure, so SUPER accepts a zero.
     if (card.regionMethod == AdaptivityRegion::Prop && card.regionId == 0)
-        return CardProblem{"card.missing-field",
-                           "{field} must be the property when " + CardProblem::fieldNamed("regionMethod") + " is PROP",
-                           "regionId"};
+        return CardProblem{
+            "card.missing-field",
+            "{field} must be the property when " + CardProblem::fieldNamed("regionMethod") + " is Property",
+            "regionId"};
     if (card.snapMethod < DEFAULT_SNAP_METHOD || card.snapMethod > LAST_SNAP_METHOD)
         return CardProblem{"card.bad-value", "{field} must be 0 or 1", "snapMethod"};
     if (card.maximumLevel <= 0)

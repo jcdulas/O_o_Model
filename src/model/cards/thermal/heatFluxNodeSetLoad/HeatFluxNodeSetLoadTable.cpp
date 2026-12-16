@@ -79,7 +79,8 @@ std::optional<CardProblem> HeatFluxNodeSetLoadFormat::check(const HeatFluxNodeSe
         return CardProblem{"card.bad-id", "the load set ID must be a positive integer", "id"};
     if (!isFlag(card.faceKind))
         return CardProblem{"card.bad-value",
-                           std::string(CardProblem::FIELD) + " must be POINT, LINE, REV, AREA3, AREA4, AREA6 or AREA8",
+                           std::string(CardProblem::FIELD) +
+                               " must be Point, Line, ReversedNormal, AreaTria3, AreaQuad4, AreaTria6 or AreaQuad8",
                            "faceKind"};
     if (card.area && !(*card.area > 0.0))
         return CardProblem{"card.bad-value", std::string(CardProblem::FIELD) + " must be greater than 0.0 (or blank)",

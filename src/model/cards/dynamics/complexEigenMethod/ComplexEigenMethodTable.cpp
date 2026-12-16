@@ -104,7 +104,9 @@ std::optional<ComplexEigenMethodCard> ComplexEigenMethodFormat::read(FieldReader
         card.methodName = *method;
     else
         reader.error("card.bad-value",
-                     std::string("methodName") + " must be INV, HESS, CLAN, IRAM or DET, found \"" +
+                     std::string("methodName") +
+                         " must be InverseIteration, HessenbergMethod, ComplexLanczos, ImplicitRestartedArnoldi or "
+                         "DeterminantMethod, found \"" +
                          std::string(methodText) + "\"",
                      "methodName");
     const std::string_view normText = reader.text(3);
@@ -114,7 +116,8 @@ std::optional<ComplexEigenMethodCard> ComplexEigenMethodFormat::read(FieldReader
         card.norm = ComplexNorm::Point;
     else
         reader.error("card.bad-value",
-                     std::string("norm") + " must be MAX or POINT, found \"" + std::string(normText) + "\"", "norm");
+                     std::string("norm") + " must be Maximum or Point, found \"" + std::string(normText) + "\"",
+                     "norm");
     card.normNode = reader.integer(4, "normNode", 0);
     card.normComponent = reader.integer(5, "normComponent", 0);
     card.convergenceTolerance = reader.optionalReal(6, "convergenceTolerance");
@@ -136,12 +139,12 @@ std::optional<CardProblem> ComplexEigenMethodFormat::check(const ComplexEigenMet
     if (card.norm == ComplexNorm::Point && card.normNode <= 0)
         return CardProblem{
             "card.missing-field",
-            std::string(CardProblem::FIELD) + " is required when " + CardProblem::fieldNamed("norm") + " is POINT",
+            std::string(CardProblem::FIELD) + " is required when " + CardProblem::fieldNamed("norm") + " is Point",
             "normNode"};
     if (card.norm == ComplexNorm::Max && (card.normNode != 0 || card.normComponent != 0))
         return CardProblem{"card.bad-value",
                            std::string(CardProblem::FIELD) + " and " + CardProblem::fieldNamed("normComponent") +
-                               " are for " + CardProblem::fieldNamed("norm") + " = POINT only",
+                               " are for " + CardProblem::fieldNamed("norm") + " = Point only",
                            "normNode"};
     if (card.normNode < 0)
         return CardProblem{"card.bad-value", std::string(CardProblem::FIELD) + " must be a positive integer",
@@ -172,7 +175,7 @@ std::optional<CardProblem> ComplexEigenMethodFormat::check(const ComplexEigenMet
                 region.regionWidth != defaults.regionWidth || region.estimatedModeCount != defaults.estimatedModeCount)
                 return CardProblem{
                     "card.bad-value",
-                    "a block Lanczos (CLAN) line has no " + CardProblem::fieldNamed("alphaB") + ", " +
+                    "a block Lanczos (ComplexLanczos) line has no " + CardProblem::fieldNamed("alphaB") + ", " +
                         CardProblem::fieldNamed("omegaB") + ", " + CardProblem::fieldNamed("regionWidth") + " or " +
                         CardProblem::fieldNamed("estimatedModeCount") + ": it has " + std::string(CardProblem::FIELD) +
                         ", " + CardProblem::fieldNamed("initialBlockSize") + " and " +
@@ -196,7 +199,7 @@ std::optional<CardProblem> ComplexEigenMethodFormat::check(const ComplexEigenMet
                                    std::string(CardProblem::FIELD) + ", " +
                                        CardProblem::fieldNamed("initialBlockSize") + " and " +
                                        CardProblem::fieldNamed("solveInterval") + " are for " +
-                                       CardProblem::fieldNamed("methodName") + " = CLAN only",
+                                       CardProblem::fieldNamed("methodName") + " = ComplexLanczos only",
                                    "maximumBlockSize"};
             if (!(region.regionWidth > 0.0))
                 return CardProblem{"card.bad-value", std::string(CardProblem::FIELD) + " must be greater than zero",

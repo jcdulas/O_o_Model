@@ -36,16 +36,17 @@ std::optional<BoltPretensionCard> BoltPretensionFormat::read(FieldReader& reader
         if (section.keyword.empty())
         {
             if (section.last > CONTACT_LINE_FIELDS)
-                reader.error("card.bad-value",
-                             "a continuation line of a " + std::string(reader.cardName()) + " starts with ELEM or GRID",
-                             "elements");
+                reader.error(
+                    "card.bad-value",
+                    "a continuation line of a " + std::string(reader.cardName()) + " starts with Elems or Nodes",
+                    "elements");
             continue;
         }
         std::vector<base::EntityId> ids = readContactIds(reader, section.first + 1, section.last, "elements");
         (section.keyword == ELEM ? card.elements : card.nodes) = std::move(ids);
     }
     if (findContactSection(sections, ELEM) == nullptr)
-        reader.error("card.missing-field", "a " + std::string(reader.cardName()) + " has an ELEM list", "elements");
+        reader.error("card.missing-field", "a " + std::string(reader.cardName()) + " has an Elems list", "elements");
     if (!reader.failed())
         reader.report(check(card));
     return card;
@@ -79,7 +80,7 @@ std::optional<CardProblem> BoltPretensionFormat::check(const BoltPretensionCard&
         return CardProblem{"card.missing-field", "the bolt needs elements", "elements"};
     if (bySet && (card.elements.size() != 1 || card.nodes.size() > 1))
         return CardProblem{"card.bad-value",
-                           "with " + CardProblem::fieldNamed("idType") + " SET the ELEM and GRID lists are one " +
+                           "with " + CardProblem::fieldNamed("idType") + " Set the Elems and Nodes lists are one " +
                                std::string("TypedListSet3") + " ID each",
                            "elements"};
     if (card.form == 0)
@@ -101,7 +102,7 @@ std::optional<CardProblem> BoltPretensionFormat::check(const BoltPretensionCard&
     if (card.nodes.empty())
         return CardProblem{
             "card.missing-field",
-            "with " + CardProblem::fieldNamed("form") + " 1 the bolt needs the GRID list of the cross-section",
+            "with " + CardProblem::fieldNamed("form") + " 1 the bolt needs the Nodes list of the cross-section",
             "nodes"};
     return std::nullopt;
 }

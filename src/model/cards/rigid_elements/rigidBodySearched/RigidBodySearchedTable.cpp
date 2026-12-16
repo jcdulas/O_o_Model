@@ -42,7 +42,7 @@ void readExclusionLists(FieldReader& reader, RigidBodySearchedCard& card)
             {
                 reader.error("card.bad-value",
                              "the " + std::string("independentNodes") +
-                                 " list is closed by the first ENDL: a second one is not allowed",
+                                 " list is closed by the first EndList: a second one is not allowed",
                              "listEndMarker");
                 return;
             }
@@ -56,7 +56,7 @@ void readExclusionLists(FieldReader& reader, RigidBodySearchedCard& card)
         {
             if (current->empty() || afterRange)
             {
-                reader.error("card.bad-value", "THRU must follow a single ID of the list", "through");
+                reader.error("card.bad-value", "Through must follow a single ID of the list", "through");
                 return;
             }
             int next = field + 1;
@@ -64,7 +64,7 @@ void readExclusionLists(FieldReader& reader, RigidBodySearchedCard& card)
                 ++next;
             if (next > last)
             {
-                reader.error("card.missing-field", "THRU needs a last ID", "through");
+                reader.error("card.missing-field", "Through needs a last ID", "through");
                 return;
             }
             const base::EntityId end = reader.requiredInteger(next, name);
@@ -72,7 +72,7 @@ void readExclusionLists(FieldReader& reader, RigidBodySearchedCard& card)
                 return;
             if (end < current->back().first)
             {
-                reader.error("card.bad-value", "the end of a THRU range must not be below its start", name);
+                reader.error("card.bad-value", "the end of a Through range must not be below its start", name);
                 return;
             }
             current->back().last = end;
@@ -85,7 +85,7 @@ void readExclusionLists(FieldReader& reader, RigidBodySearchedCard& card)
         afterRange = false;
     }
     if (!reader.failed() && !endlSeen && !card.independentNodes.empty())
-        reader.error("card.missing-field", "a " + std::string("independentNodes") + " list must end with ENDL",
+        reader.error("card.missing-field", "a " + std::string("independentNodes") + " list must end with EndList",
                      "listEndMarker");
 }
 

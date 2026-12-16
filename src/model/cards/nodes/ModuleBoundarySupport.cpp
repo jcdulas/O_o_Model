@@ -21,7 +21,7 @@ ModuleOrAll readRequiredModuleOrAll(FieldReader& reader, int field, const char* 
 {
     if (reader.isBlank(field))
     {
-        reader.error("card.missing-field", std::string(name) + " is required: a module number or ALL", name);
+        reader.error("card.missing-field", std::string(name) + " is required: a module number or All", name);
         return ModuleOrAll::module(0);
     }
     return readModuleOrAll(reader, field, name, ModuleOrAll::module(0));
@@ -45,7 +45,7 @@ std::optional<CardProblem> checkModuleOrAll(const ModuleOrAll& value, const char
         return std::nullopt;
     return CardProblem{"card.bad-id",
                        std::string(CardProblem::FIELD) + " must be " +
-                           (zeroAllowed ? "zero or a positive" : "a positive") + " module number or ALL",
+                           (zeroAllowed ? "zero or a positive" : "a positive") + " module number or All",
                        field};
 }
 

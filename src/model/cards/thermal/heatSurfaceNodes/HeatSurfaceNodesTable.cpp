@@ -72,9 +72,11 @@ std::optional<CardProblem> HeatSurfaceNodesFormat::check(const HeatSurfaceNodesC
     if (card.id <= 0)
         return CardProblem{"card.bad-id", "the element ID must be a positive integer", "id"};
     if (!card.kind.empty() && !isSurfaceType(card.kind))
-        return CardProblem{"card.bad-value",
-                           std::string(CardProblem::FIELD) + " must be REV, REV1, AREA3, AREA4, AREA6, AREA8 or blank",
-                           "kind"};
+        return CardProblem{
+            "card.bad-value",
+            std::string(CardProblem::FIELD) +
+                " must be ReversedNormal, ReversedNormal1, AreaTria3, AreaQuad4, AreaTria6, AreaQuad8 or blank",
+            "kind"};
     if (card.frontViewId < 0 || card.backViewId < 0)
         return CardProblem{"card.bad-id", std::string(CardProblem::FIELD) + " cannot be negative", "frontViewId"};
     if (card.frontRadiationPropId < 0 || card.backRadiationPropId < 0)

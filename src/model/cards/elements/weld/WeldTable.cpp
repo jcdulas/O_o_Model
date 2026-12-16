@@ -140,19 +140,21 @@ std::optional<CardProblem> WeldFormat::check(const WeldCard& card)
                            "{field:nodeA1} to {field:nodeB8} and {field} belong to the NodeIdPatch format",
                            "patchShapes"};
     if ((isGrid || isAlign) && (card.patchIdA != 0 || card.patchIdB != 0))
-        return CardProblem{"card.exclusive-fields",
-                           "{field:patchIdA} and {field:patchIdB} belong to the PARTPAT, ELPAT and ELEMID formats",
-                           "patchIdA"};
+        return CardProblem{
+            "card.exclusive-fields",
+            "{field:patchIdA} and {field:patchIdB} belong to the PartPatch, ElemPatch and ElemIdPatch formats",
+            "patchIdA"};
     if (!hasLocationType(card.kind) && card.hasLocation())
-        return CardProblem{"card.exclusive-fields",
-                           "{field}, {field:locationY} and {field:locationZ} belong to the PARTPAT and ELPAT formats",
-                           "locationX"};
+        return CardProblem{
+            "card.exclusive-fields",
+            "{field}, {field:locationY} and {field:locationZ} belong to the PartPatch and ElemPatch formats",
+            "locationX"};
 
     if (isAlign)
     {
         if (card.nodeA <= 0 || card.nodeB <= 0)
-            return CardProblem{"card.missing-field", "{field} and {field:nodeB} are required by the ALIGN format",
-                               "nodeA"};
+            return CardProblem{"card.missing-field",
+                               "{field} and {field:nodeB} are required by the AlignedNodes format", "nodeA"};
         if (card.nodeA == card.nodeB)
             return CardProblem{"card.duplicate-node", "{field:nodeA} and {field} must be different", "nodeB"};
         return std::nullopt;
@@ -169,7 +171,7 @@ std::optional<CardProblem> WeldFormat::check(const WeldCard& card)
             return CardProblem{"card.bad-id", "the grid point IDs must not be negative", "nodeA1"};
         if (card.patchNodesA[0] <= 0 || card.patchNodesA[1] <= 0 || card.patchNodesA[2] <= 0)
             return CardProblem{"card.missing-field",
-                               "{field}, {field:nodeA2} and {field:nodeA3} are required by the GRIDID format",
+                               "{field}, {field:nodeA2} and {field:nodeA3} are required by the NodeIdPatch format",
                                "nodeA1"};
         // SPTYP Q or T: the patch B is not given, the point GS is connected to the patch A.
         const bool pointToPatch = card.patchShapes == "QuadPatch" || card.patchShapes == "TriaPatch";

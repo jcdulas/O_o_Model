@@ -65,9 +65,10 @@ std::optional<CardProblem> AeroFiniteSurfaceSpline6Format::check(const AeroFinit
     // The virtual surface is only implied by the CAERO when the surface is aerodynamic and there is a CAERO.
     if (card.surfaceElemListId == 0 &&
         (card.aeroPanelId == 0 || card.surfaceKind == AeroFiniteSurfaceSpline6SurfaceType::Struc))
-        return CardProblem{"card.missing-field",
-                           "{field} is required unless {field:aeroPanelId} is given and {field:surfaceKind} is AERO",
-                           "surfaceElemListId"};
+        return CardProblem{
+            "card.missing-field",
+            "{field} is required unless {field:aeroPanelId} is given and {field:surfaceKind} is AeroMesh",
+            "surfaceElemListId"};
     if (card.independentPointCount <= 0)
         return CardProblem{"card.bad-value", "{field} must be a positive integer", "independentPointCount"};
     if (card.dependentPointCount <= 0)

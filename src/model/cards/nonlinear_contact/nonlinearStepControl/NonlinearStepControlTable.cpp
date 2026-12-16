@@ -165,12 +165,16 @@ std::optional<CardProblem> NonlinearStepControlFormat::check(const NonlinearStep
             const bool arcLengthMethod =
                 word != nullptr && (*word == "Crisfield" || *word == "Riks" || *word == "ModifiedRiks");
             if (parameter.name == "SteppingMethod" && word != nullptr && !arcLengthMethod)
-                return CardProblem{"card.bad-value", std::string("SteppingMethod") + " must be CRIS, RIKS or MRIKS",
+                return CardProblem{"card.bad-value",
+                                   std::string("SteppingMethod") + " must be Crisfield, Riks or ModifiedRiks",
                                    "sections"};
         }
     }
     if (procedures > 1)
-        return CardProblem{"card.bad-value", "only one of LCNT, FIXED, ADAPT and ARCLN may be given", "sections"};
+        return CardProblem{
+            "card.bad-value",
+            "only one of LoadCaseContinue, FixedStepping, AdaptiveStepping and ArcLengthMethod may be given",
+            "sections"};
     return std::nullopt;
 }
 

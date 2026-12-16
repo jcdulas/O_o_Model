@@ -119,10 +119,10 @@ void readPatches(FieldReader& reader, const ContactSection& section, ContactBody
         patches.push_back(patch);
     }
     if (!reader.failed() && static_cast<std::int64_t>(patches.size()) != count)
-        reader.error(
-            "card.bad-value",
-            "PATCH3D says " + std::to_string(count) + " patches and the card has " + std::to_string(patches.size()),
-            "patchCount");
+        reader.error("card.bad-value",
+                     "PatchSurface says " + std::to_string(count) + " patches and the card has " +
+                         std::to_string(patches.size()),
+                     "patchCount");
     card.patches = std::move(patches);
 }
 
@@ -144,9 +144,10 @@ ContactBodyNurbs readNurbs(FieldReader& reader, const ContactSection& section)
     for (int line = start; line <= section.last; line += CONTACT_LINE_FIELDS)
     {
         if (line != start && !reader.isBlank(line))
-            reader.error("card.bad-value",
-                         "a data line of a NURBS entry of a " + std::string(reader.cardName()) + " starts in field 2",
-                         "nurbs");
+            reader.error(
+                "card.bad-value",
+                "a data line of a NurbsSurface entry of a " + std::string(reader.cardName()) + " starts in field 2",
+                "nurbs");
         std::array<ContactValue, 7> values;
         for (int offset = 0; offset < 7; ++offset)
             values[static_cast<std::size_t>(offset)] = readContactValue(reader, line + 1 + offset, "nurbs");
@@ -173,13 +174,13 @@ int writeNurbs(FieldWriter& writer, int lineStart, std::string_view keyword, con
 std::optional<CardProblem> checkNurbs(const ContactBodyNurbs& nurbs, const char* field)
 {
     if (nurbs.lines.empty())
-        return CardProblem{"card.missing-field", "a NURBS entry has at least its header line", field};
+        return CardProblem{"card.missing-field", "a NurbsSurface entry has at least its header line", field};
     for (const auto& line : nurbs.lines)
     {
         for (const ContactValue& value : line)
         {
             if (!isContactNumber(value))
-                return CardProblem{"card.bad-value", "the data of a NURBS entry are integers and reals", field};
+                return CardProblem{"card.bad-value", "the data of a NurbsSurface entry are integers and reals", field};
         }
     }
     return std::nullopt;
@@ -337,12 +338,13 @@ std::optional<CardProblem> ContactBodyFormat::check(const ContactBodyCard& card)
     const int geometries =
         (card.patches ? 1 : 0) + (card.bezier ? 1 : 0) + (card.nurbs2d ? 1 : 0) + (card.nurbs ? 1 : 0);
     if (geometries > 1)
-        return CardProblem{"card.bad-value", "only one of PATCH3D, BEZIER, NURBS2D and NURBS describes the surface",
+        return CardProblem{"card.bad-value",
+                           "only one of PatchSurface, BezierSurface, NurbsCurve and NurbsSurface describes the surface",
                            "patches"};
     if (card.patches)
     {
         if (card.patches->empty())
-            return CardProblem{"card.missing-field", "PATCH3D needs at least one patch", "patches"};
+            return CardProblem{"card.missing-field", "PatchSurface needs at least one patch", "patches"};
         for (const ContactPatch& patch : *card.patches)
         {
             if (patch.patchId <= 0)
@@ -369,7 +371,7 @@ std::optional<CardProblem> ContactBodyFormat::check(const ContactBodyCard& card)
         if (static_cast<std::int64_t>(bezier.grids.size()) !=
             static_cast<std::int64_t>(bezier.pointCount1) * bezier.pointCount2)
             return CardProblem{"card.bad-value",
-                               "BEZIER needs " + CardProblem::fieldNamed("pointCount1") + " x " +
+                               "BezierSurface needs " + CardProblem::fieldNamed("pointCount1") + " x " +
                                    CardProblem::fieldNamed("pointCount2") + " grid points",
                                "node"};
         for (const base::EntityId grid : bezier.grids)

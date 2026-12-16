@@ -84,10 +84,11 @@ std::optional<CardProblem> StochasticParamsFormat::check(const StochasticParamsC
     if (const auto problem = checkRequiredId(card.id, "id"))
         return problem;
     if (card.groups.empty())
-        return CardProblem{"card.missing-field",
-                           "at least one flag is required (PENTRY, MENTRY, CENTRY, LOADS or " +
-                               CardProblem::cardNamed("EnforcedMotionConstr") + ")",
-                           "flag"};
+        return CardProblem{
+            "card.missing-field",
+            "at least one flag is required (PropertyEntries, MaterialEntries, ConnectivityEntries, LoadEntries or " +
+                CardProblem::cardNamed("EnforcedMotionConstr") + ")",
+            "flag"};
     for (std::size_t index = 0; index < card.groups.size(); ++index)
     {
         const StochasticParamsGroup& group = card.groups[index];

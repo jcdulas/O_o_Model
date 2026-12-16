@@ -28,7 +28,7 @@ std::optional<CardProblem> InitialSurfaceVolumeFormat::check(const InitialSurfac
         return problem;
     // NONE is a word of the COVER keyword of an EulerLagrangeCoupling, not of an InitialSurfaceVolume.
     if (card.cover == CoverSide::None)
-        return CardProblem{"card.bad-value", std::string(CardProblem::FIELD) + " must be INSIDE or OUTSIDE", "cover"};
+        return CardProblem{"card.bad-value", std::string(CardProblem::FIELD) + " must be Inside or Outside", "cover"};
     return std::nullopt;
 }
 

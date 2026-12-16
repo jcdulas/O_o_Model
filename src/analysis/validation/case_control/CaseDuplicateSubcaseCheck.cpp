@@ -17,7 +17,7 @@ public:
     static constexpr CheckInfo INFO{"case.duplicate-subcase",
                                     base::Severity::Error,
                                     "case_control",
-                                    "Two SUBCASE sections have the same number.",
+                                    "Two SubcaseStart sections have the same number.",
                                     false,
                                     CheckScope::Deck};
 

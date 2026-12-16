@@ -122,11 +122,13 @@ std::optional<DesignTopologyRegionCard> DesignTopologyRegionFormat::read(FieldRe
         const auto found = std::find(KEYWORDS.begin(), KEYWORDS.end(), keyword);
         if (found == KEYWORDS.end())
         {
-            reader.error("card.bad-value",
-                         keyword.empty() ? "a line of a " + std::string(reader.cardName()) +
-                                               " starts with SYM, CAST, EXT, PRINT, TDMIN or STRESS"
-                                         : "\"" + keyword + "\" is not SYM, CAST, EXT, PRINT, TDMIN or STRESS",
-                         "lineKeyword");
+            reader.error(
+                "card.bad-value",
+                keyword.empty()
+                    ? "a line of a " + std::string(reader.cardName()) +
+                          " starts with Symmetry, Casting, Extrusion, Overhang, MemberSize or Stress"
+                    : "\"" + keyword + "\" is not Symmetry, Casting, Extrusion, Overhang, MemberSize or Stress",
+                "lineKeyword");
             break;
         }
         const std::size_t index = static_cast<std::size_t>(found - KEYWORDS.begin());
@@ -195,10 +197,10 @@ std::optional<CardProblem> DesignTopologyRegionFormat::check(const DesignTopolog
         for (const std::string& plane : symmetry.mirrorPlanes)
         {
             if (!plane.empty() && !isOneOf(plane, MIRROR_PLANES))
-                return badWord("mirrorPlanes", plane, "XY, YZ or ZX");
+                return badWord("mirrorPlanes", plane, "PlaneXy, PlaneYz or PlaneZx");
         }
         if (!symmetry.cyclicAxis.empty() && !isOneOf(symmetry.cyclicAxis, AXES))
-            return badWord("cyclicAxis", symmetry.cyclicAxis, "X, Y or Z");
+            return badWord("cyclicAxis", symmetry.cyclicAxis, "XDirection, YDirection or ZDirection");
         if (symmetry.cyclicSegments < 0)
             return CardProblem{"card.bad-value", std::string(CardProblem::FIELD) + " must be greater than zero",
                                "cyclicSegments"};
@@ -214,11 +216,13 @@ std::optional<CardProblem> DesignTopologyRegionFormat::check(const DesignTopolog
         if (casting.frameId < 0)
             return CardProblem{"card.bad-id", std::string(CardProblem::FIELD) + " must not be negative", "frameId"};
         if (!isOneOf(casting.direction, DIRECTIONS))
-            return badWord("castDirection", casting.direction, "X, Y, Z, X-, Y- or Z-");
+            return badWord(
+                "castDirection", casting.direction,
+                "XDirection, YDirection, ZDirection, NegativeXDirection, NegativeYDirection or NegativeZDirection");
         if (casting.dies != 1 && casting.dies != 2)
             return CardProblem{"card.bad-value", std::string(CardProblem::FIELD) + " must be 1 or 2", "dieCount"};
         if (!isOneOf(casting.alignment, ALIGNMENTS))
-            return badWord("alignment", casting.alignment, "YES or NO");
+            return badWord("alignment", casting.alignment, "Yes or No");
     }
     if (card.extrusion)
     {
@@ -226,16 +230,18 @@ std::optional<CardProblem> DesignTopologyRegionFormat::check(const DesignTopolog
         if (extrusion.frameId < 0)
             return CardProblem{"card.bad-id", std::string(CardProblem::FIELD) + " must not be negative", "frameId"};
         if (!isOneOf(extrusion.direction, AXES))
-            return badWord("extrusionDirection", extrusion.direction, "X, Y or Z");
+            return badWord("extrusionDirection", extrusion.direction, "XDirection, YDirection or ZDirection");
         if (!isOneOf(extrusion.alignment, ALIGNMENTS))
-            return badWord("alignment", extrusion.alignment, "YES or NO");
+            return badWord("alignment", extrusion.alignment, "Yes or No");
     }
     if (card.overhang)
     {
         if (card.overhang->frameId < 0)
             return CardProblem{"card.bad-id", std::string(CardProblem::FIELD) + " must not be negative", "frameId"};
         if (!isOneOf(card.overhang->direction, DIRECTIONS))
-            return badWord("overhangDirection", card.overhang->direction, "X, Y, Z, X-, Y- or Z-");
+            return badWord(
+                "overhangDirection", card.overhang->direction,
+                "XDirection, YDirection, ZDirection, NegativeXDirection, NegativeYDirection or NegativeZDirection");
     }
     if (card.memberSize)
     {

@@ -76,7 +76,7 @@ std::optional<BeamProp3Card> BeamProp3Format::read(FieldReader& reader)
             end.stressOutput = true;
         else if (!stressOutput.empty() && !(stressOutput == "YesSameAsEndA"))
             reader.error("card.bad-value",
-                         std::string("stressOutput") + " must be YES, YESA or blank, found \"" +
+                         std::string("stressOutput") + " must be Yes, YesSameAsEndA or blank, found \"" +
                              std::string(stressOutput) + "\"",
                          "stressOutput");
         requireBlank(reader, stressOutputField(station) + 1, stressOutputField(station) + 1, "stressOutput");
@@ -129,10 +129,10 @@ std::optional<BeamProp3Card> BeamProp3Format::read(FieldReader& reader)
     if (const std::string_view stress = reader.text(STRESS_FIELD); (stress == "GaussPoints"))
         card.gaussStress = true;
     else if (!stress.empty() && !(stress == "Nodes"))
-        reader.error(
-            "card.bad-value",
-            std::string("stressLocation") + " must be GRID, GAUSS or blank, found \"" + std::string(stress) + "\"",
-            "stressLocation");
+        reader.error("card.bad-value",
+                     std::string("stressLocation") + " must be Nodes, GaussPoints or blank, found \"" +
+                         std::string(stress) + "\"",
+                     "stressLocation");
     requireBlank(reader, STRESS_FIELD + 1, WARPING_FIELD - 1, "stressLocation");
     for (int field = WARPING_FIELD; field < WARPING_FIELD + 36; ++field)
         card.warpingGiven = card.warpingGiven || !reader.isBlank(field);

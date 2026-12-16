@@ -16,7 +16,7 @@ public:
     static constexpr CheckInfo INFO{"case.unresolved-set",
                                     base::Severity::Error,
                                     "case_control",
-                                    "An output request selects a SET that the Case Control does not define.",
+                                    "An output request selects a set that the Case Control does not define.",
                                     false,
                                     CheckScope::Deck};
 

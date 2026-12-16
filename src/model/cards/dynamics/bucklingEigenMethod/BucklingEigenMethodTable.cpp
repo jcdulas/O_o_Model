@@ -22,8 +22,10 @@ BucklingMethod readMethod(FieldReader& reader)
         return BucklingMethod::Inv;
     if ((text == "SturmInverse"))
         return BucklingMethod::Sinv;
-    reader.error("card.bad-value", std::string("method") + " must be INV or SINV, found \"" + std::string(text) + "\"",
-                 "method");
+    reader.error(
+        "card.bad-value",
+        std::string("method") + " must be InverseIteration or SturmInverse, found \"" + std::string(text) + "\"",
+        "method");
     return BucklingMethod::NotGiven;
 }
 
@@ -48,8 +50,8 @@ BucklingNorm readNorm(FieldReader& reader)
         return BucklingNorm::Max;
     if ((text == "Point"))
         return BucklingNorm::Point;
-    reader.error("card.bad-value", std::string("norm") + " must be MAX or POINT, found \"" + std::string(text) + "\"",
-                 "norm");
+    reader.error("card.bad-value",
+                 std::string("norm") + " must be Maximum or Point, found \"" + std::string(text) + "\"", "norm");
     return BucklingNorm::Max;
 }
 
@@ -103,7 +105,7 @@ std::optional<CardProblem> BucklingEigenMethodFormat::check(const BucklingEigenM
     if (card.norm == BucklingNorm::Point && card.normNode == 0)
         return CardProblem{
             "card.missing-field",
-            std::string(CardProblem::FIELD) + " is required when " + CardProblem::fieldNamed("norm") + " is POINT",
+            std::string(CardProblem::FIELD) + " is required when " + CardProblem::fieldNamed("norm") + " is Point",
             "normNode"};
     if (card.normComponent < 0 || card.normComponent > 6)
         return CardProblem{"card.bad-value",

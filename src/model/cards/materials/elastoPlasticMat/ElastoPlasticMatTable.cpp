@@ -238,9 +238,10 @@ std::optional<ElastoPlasticMatCard> ElastoPlasticMatFormat::read(FieldReader& re
         if (const auto form = parseForm(word))
             card.form = *form;
         else
-            reader.error("card.bad-value",
-                         std::string("form") + " must be SLOPE, TABLE or PERFECT, found \"" + std::string(word) + "\"",
-                         "form");
+            reader.error(
+                "card.bad-value",
+                std::string("form") + " must be Slope, Table or PerfectPlasticity, found \"" + std::string(word) + "\"",
+                "form");
     }
     card.yieldStress = reader.optionalReal(3, "yieldStress");
     card.stressStrainTableId = reader.integer(4, "stressStrainTableId", 0);
@@ -298,7 +299,7 @@ std::optional<ElastoPlasticMatCard> ElastoPlasticMatFormat::read(FieldReader& re
                 else
                     reader.error("card.bad-value",
                                  "the " + std::string("groupOption") + " of " + std::string("rateDependence") +
-                                     " must be TABLE or COWPER",
+                                     " must be Table or CowperSymonds",
                                  "groupOption");
             }
             group.strainRateTableId = reader.integer(position + 2, "strainRateTableId", 0);
@@ -331,7 +332,7 @@ std::optional<ElastoPlasticMatCard> ElastoPlasticMatFormat::read(FieldReader& re
                 else
                     reader.error("card.bad-value",
                                  "the " + std::string("groupOption") + " of " + std::string("pressureDependence") +
-                                     " must be LIN or PBL",
+                                     " must be Linear or Parabolic",
                                  "groupOption");
             }
             group.mohrCoulombAlpha = reader.optionalReal(position + 2, "mohrCoulombAlpha");
@@ -412,7 +413,7 @@ std::optional<CardProblem> ElastoPlasticMatFormat::check(const ElastoPlasticMatC
             return CardProblem{"card.missing-field",
                                std::string(CardProblem::FIELD) +
                                    ", the table of the stress-plastic strain function, is required for " +
-                                   CardProblem::fieldNamed("form") + " = TABLE",
+                                   CardProblem::fieldNamed("form") + " = Table",
                                "stressStrainTableId"};
     }
     else
@@ -420,7 +421,7 @@ std::optional<CardProblem> ElastoPlasticMatFormat::check(const ElastoPlasticMatC
         if (card.stressStrainTableId != 0)
             return CardProblem{
                 "card.bad-value",
-                std::string(CardProblem::FIELD) + " belongs to " + CardProblem::fieldNamed("form") + " = TABLE",
+                std::string(CardProblem::FIELD) + " belongs to " + CardProblem::fieldNamed("form") + " = Table",
                 "stressStrainTableId"};
         if (card.form == ElastoPlasticMatForm::Perfect && card.hardeningSlope != 0.0)
             return CardProblem{"card.bad-value",
@@ -432,28 +433,29 @@ std::optional<CardProblem> ElastoPlasticMatFormat::check(const ElastoPlasticMatC
         card.yieldCriterion != ElastoPlasticMatYield::Barlat)
         return CardProblem{"card.bad-value",
                            "the " + std::string(CardProblem::FIELD) + " group needs " +
-                               CardProblem::fieldNamed("yieldCriterion") + " = HILL or BARLAT",
+                               CardProblem::fieldNamed("yieldCriterion") + " = Hill or BarlatYield",
                            "anisotropy"};
     if (card.pressureDependence && card.yieldCriterion != ElastoPlasticMatYield::LinMohr &&
         card.yieldCriterion != ElastoPlasticMatYield::PblMohr)
         return CardProblem{"card.bad-value",
                            "the " + std::string(CardProblem::FIELD) + " group needs " +
-                               CardProblem::fieldNamed("yieldCriterion") + " = LINMOHR or PBLMOHR",
+                               CardProblem::fieldNamed("yieldCriterion") +
+                               " = LinearMohrCoulomb or ParabolicMohrCoulomb",
                            "pressureDependence"};
     if (card.chabocheHardening && card.workHardening != ElastoPlasticMatHardening::Chaboche)
         return CardProblem{"card.bad-value",
                            "the " + std::string(CardProblem::FIELD) + " group needs " +
-                               CardProblem::fieldNamed("workHardening") + " = CHABOCHE",
+                               CardProblem::fieldNamed("workHardening") + " = ChabocheHardening",
                            "chabocheHardening"};
     if (card.johnsonCookHardening && card.workHardening != ElastoPlasticMatHardening::JohnsonCook)
         return CardProblem{"card.bad-value",
                            "the " + std::string(CardProblem::FIELD) + " group needs " +
-                               CardProblem::fieldNamed("workHardening") + " = JHCOOK",
+                               CardProblem::fieldNamed("workHardening") + " = JohnsonCookHardening",
                            "johnsonCookHardening"};
     if (card.implicitCreep && card.yieldCriterion != ElastoPlasticMatYield::ImpCreep)
         return CardProblem{"card.bad-value",
                            "the " + std::string(CardProblem::FIELD) + " group needs " +
-                               CardProblem::fieldNamed("yieldCriterion") + " = IMPCREEP",
+                               CardProblem::fieldNamed("yieldCriterion") + " = ImplicitCreep",
                            "implicitCreep"};
     if (!card.implicitCreep && card.creepEquivalentStress)
         return CardProblem{
@@ -467,19 +469,20 @@ std::optional<CardProblem> ElastoPlasticMatFormat::check(const ElastoPlasticMatC
             return problem;
         if (group.option == ElastoPlasticMatRateOption::Table && group.strainRateTableId <= 0)
             return CardProblem{"card.missing-field",
-                               std::string(CardProblem::FIELD) + " is required for the TABLE option of " +
+                               std::string(CardProblem::FIELD) + " is required for the Table option of " +
                                    CardProblem::fieldNamed("rateDependence"),
                                "strainRateTableId"};
         if (group.option == ElastoPlasticMatRateOption::Cowper && group.strainRateTableId != 0)
             return CardProblem{"card.bad-value",
-                               std::string(CardProblem::FIELD) + " belongs to the TABLE option of " +
+                               std::string(CardProblem::FIELD) + " belongs to the Table option of " +
                                    CardProblem::fieldNamed("rateDependence"),
                                "strainRateTableId"};
         if (group.option == ElastoPlasticMatRateOption::Table &&
             (group.cowperCoefficient != 1.0 || group.cowperExponent != 1.0))
             return CardProblem{"card.bad-value",
                                std::string(CardProblem::FIELD) + " and " + CardProblem::fieldNamed("cowperExponent") +
-                                   " belong to the COWPER option of " + CardProblem::fieldNamed("rateDependence"),
+                                   " belong to the CowperSymonds option of " +
+                                   CardProblem::fieldNamed("rateDependence"),
                                "hardeningOrRateCoefficient"};
     }
     if (card.pressureDependence)

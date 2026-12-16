@@ -75,7 +75,7 @@ std::optional<EulerFlowBoundaryProperty> readFlowProperty(FieldReader& reader, i
         break;
     }
     if (property.type == FlowPropertyType::Flow && property.mode == FlowMode::Symmetry && !rules.allowSymmetry)
-        reader.error("card.bad-value", std::string(valueLabel) + " must be BOTH, IN or OUT", valueLabel);
+        reader.error("card.bad-value", std::string(valueLabel) + " must be Both, In or Out", valueLabel);
     return property;
 }
 
@@ -121,7 +121,7 @@ std::optional<CardProblem> checkFlowProperty(const EulerFlowBoundaryProperty& pr
         return checkReal(property.number, valueLabel, RealRule::Finite);
     case FlowPropertyType::Flow:
         if (property.mode == FlowMode::Symmetry && !rules.allowSymmetry)
-            return CardProblem{"card.bad-value", std::string(CardProblem::FIELD) + " must be BOTH, IN or OUT",
+            return CardProblem{"card.bad-value", std::string(CardProblem::FIELD) + " must be Both, In or Out",
                                valueLabel};
         break;
     }

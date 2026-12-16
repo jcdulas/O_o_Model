@@ -16,8 +16,8 @@ TableAxis readAxis(FieldReader& reader, int field, const char* name)
         return TableAxis::Linear;
     if (const auto axis = parseTableAxis(text))
         return *axis;
-    reader.error("card.bad-value", std::string(name) + " must be LINEAR or LOG, found \"" + std::string(text) + "\"",
-                 name);
+    reader.error("card.bad-value",
+                 std::string(name) + " must be Linear or Logarithmic, found \"" + std::string(text) + "\"", name);
     return TableAxis::Linear;
 }
 

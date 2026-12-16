@@ -462,7 +462,8 @@ Subcase& CaseControl::addSubcase(SubcaseKind kind, std::int64_t id)
 {
     if (kind == SubcaseKind::Global || kind == SubcaseKind::Step || kind == SubcaseKind::Substep ||
         kind == SubcaseKind::AuxiliaryCase)
-        throw base::UsageError("a subcase is a SUBCASE, SUBCOM, SYM, SYMCOM or REPCASE");
+        throw base::UsageError(
+            "a subcase is a SubcaseStart, SubcaseCombination, SymmetrySubcase, SymmetryCombination or RepeatSubcase");
     Subcase subcase;
     subcase.key = newKey();
     subcase.kind = kind;
@@ -517,7 +518,7 @@ Subcase& CaseControl::addAuxiliaryCase()
 Subcase& CaseControl::addChild(std::uint32_t parentKey, SubcaseKind kind, std::int64_t id)
 {
     if (kind != SubcaseKind::Step && kind != SubcaseKind::Substep)
-        throw base::UsageError("a step is a STEP or a SUBSTEP");
+        throw base::UsageError("a step is a StepStart or a SubstepStart");
     Subcase* parent = findSubcase(parentKey);
     if (parent == nullptr)
         throw base::UsageError("a step goes in a subcase or a step");

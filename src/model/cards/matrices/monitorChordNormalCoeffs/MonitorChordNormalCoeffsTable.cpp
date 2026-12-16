@@ -37,7 +37,7 @@ std::optional<MonitorChordNormalCoeffsCard> MonitorChordNormalCoeffsFormat::read
         if ((reader.text(field) == ALL_WORD))
         {
             if (!card.aeroPanelIds.empty() || card.allStrips)
-                reader.error("card.bad-value", "ALL can only be the first " + std::string("aeroPanelIds"),
+                reader.error("card.bad-value", "All can only be the first " + std::string("aeroPanelIds"),
                              "aeroPanelIds");
             card.allStrips = true;
             continue;
@@ -58,10 +58,10 @@ std::optional<CardProblem> MonitorChordNormalCoeffsFormat::check(const MonitorCh
     if (const auto problem = checkRealRange(card.momentChordFraction, "momentChordFraction", 0.0, 1.0))
         return problem;
     if (card.allStrips && !card.aeroPanelIds.empty())
-        return CardProblem{"card.bad-value", "no {field} may follow ALL", "aeroPanelIds"};
+        return CardProblem{"card.bad-value", "no {field} may follow All", "aeroPanelIds"};
     if (!card.allStrips && card.aeroPanelIds.empty())
         return CardProblem{"card.missing-field",
-                           std::string(CardProblem::FIELD) + " is required: the ID of a lifting surface panel, or ALL",
+                           std::string(CardProblem::FIELD) + " is required: the ID of a lifting surface panel, or All",
                            "aeroPanelIds"};
     for (const base::EntityId id : card.aeroPanelIds)
     {

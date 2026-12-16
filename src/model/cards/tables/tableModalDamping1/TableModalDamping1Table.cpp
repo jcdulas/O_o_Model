@@ -40,7 +40,9 @@ std::optional<TableModalDamping1Card> TableModalDamping1Format::read(FieldReader
         card.kind = DampingType::Q;
     else
         reader.error("card.bad-value",
-                     std::string("kind") + " must be G, CRIT or Q, found \"" + std::string(typeText) + "\"", "kind");
+                     std::string("kind") + " must be StructuralDamping, CriticalDamping or QualityFactor, found \"" +
+                         std::string(typeText) + "\"",
+                     "kind");
     for (int field = 3; field < FIRST_TABLE_DATA_FIELD; ++field)
     {
         if (!reader.isBlank(field))

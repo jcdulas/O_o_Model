@@ -13,12 +13,13 @@ namespace
 class CaseCombinationWithoutFactorsCheck final : public ValidationCheck
 {
 public:
-    static constexpr CheckInfo INFO{"case.subcase-combination-without-factors",
-                                    base::Severity::Error,
-                                    "case_control",
-                                    "A SUBCOM has no SUBSEQ or SUBSEQ1 command.",
-                                    false,
-                                    CheckScope::Deck};
+    static constexpr CheckInfo INFO{
+        "case.subcase-combination-without-factors",
+        base::Severity::Error,
+        "case_control",
+        "A SubcaseCombination has no SubcaseCombinationFactors or SubcaseCombinationFactors1 command.",
+        false,
+        CheckScope::Deck};
 
     [[nodiscard]] const CheckInfo& info() const noexcept override { return INFO; }
 

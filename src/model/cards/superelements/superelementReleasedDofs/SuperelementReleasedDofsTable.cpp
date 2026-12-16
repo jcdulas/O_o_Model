@@ -24,7 +24,7 @@ std::optional<SuperelementReleasedDofsCard> SuperelementReleasedDofsFormat::read
     {
         card.all = true;
         if (reader.lastUsedField() > FIRST_POINT_FIELD)
-            reader.error("card.bad-value", "ALL is alone on its card: no continuation is allowed", "node1");
+            reader.error("card.bad-value", "All is alone on its card: no continuation is allowed", "node1");
     }
     else
     {
@@ -46,7 +46,7 @@ std::optional<CardProblem> SuperelementReleasedDofsFormat::check(const Superelem
     if (card.all)
     {
         if (!card.points.empty())
-            return CardProblem{"card.bad-value", "the card with ALL lists no points", "node1"};
+            return CardProblem{"card.bad-value", "the card with All lists no points", "node1"};
         return std::nullopt;
     }
     return checkIdRuns(card.points, "node1");

@@ -74,7 +74,8 @@ std::optional<CompPropCard> CompPropFormat::read(FieldReader& reader)
         if (!found)
             reader.error("card.bad-value",
                          std::string("failureTheory") +
-                             " must be HILL, HOFF, TSAI, STRN, HFAIL, HTAPE, HFABR or blank, found \"" +
+                             " must be Hill, Hoffman, TsaiWu, StrainTheory, HashinCriterion, HashinTape, "
+                             "HashinFabricFailure or blank, found \"" +
                              std::string(theory) + "\"",
                          "failureTheory");
     }
@@ -92,10 +93,12 @@ std::optional<CompPropCard> CompPropFormat::read(FieldReader& reader)
             }
         }
         if (!found)
-            reader.error("card.bad-value",
-                         std::string("laminateOption") + " must be SYM, MEM, BEND, SMEAR, SMCORE or blank, found \"" +
-                             std::string(option) + "\"",
-                         "laminateOption");
+            reader.error(
+                "card.bad-value",
+                std::string("laminateOption") +
+                    " must be Symmetry, MembraneOnly, BendingOnly, SmearedLaminate, SandwichCore or blank, found \"" +
+                    std::string(option) + "\"",
+                "laminateOption");
     }
 
     // Plies: groups of four fields from field 9. A group with nothing in it is padding (one ply per line format).
@@ -117,7 +120,7 @@ std::optional<CompPropCard> CompPropFormat::read(FieldReader& reader)
         if (!stressOutput.empty() && !ply.stressOutput && !(stressOutput == "No"))
             reader.error(
                 "card.bad-value",
-                std::string("plyStressOutput") + " must be YES or NO, found \"" + std::string(stressOutput) + "\"",
+                std::string("plyStressOutput") + " must be Yes or No, found \"" + std::string(stressOutput) + "\"",
                 "plyStressOutput");
         if (!haveLast && (reader.isBlank(field) || reader.isBlank(field + 1)))
             reader.error("card.missing-field", "the first ply needs a material and a thickness", "plyMatId1");

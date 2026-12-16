@@ -133,7 +133,7 @@ std::optional<ContactTableCard> ContactTableFormat::read(FieldReader& reader)
             if (section.last > CONTACT_LINE_FIELDS)
                 reader.error(
                     "card.bad-value",
-                    "a continuation line of a " + std::string(reader.cardName()) + " starts with SECNDRY or PRIMARY",
+                    "a continuation line of a " + std::string(reader.cardName()) + " starts with Secondary or Primary",
                     "secondaryList");
             continue;
         }
@@ -150,7 +150,7 @@ std::optional<ContactTableCard> ContactTableFormat::read(FieldReader& reader)
         else if (card.groups.empty())
         {
             reader.error("card.bad-value",
-                         section.keyword + " comes before the first SECNDRY of the " + std::string(reader.cardName()),
+                         section.keyword + " comes before the first Secondary of the " + std::string(reader.cardName()),
                          "secondaryList");
             break;
         }

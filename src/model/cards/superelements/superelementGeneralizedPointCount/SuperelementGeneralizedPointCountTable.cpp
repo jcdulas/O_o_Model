@@ -9,7 +9,7 @@ std::optional<SuperelementGeneralizedPointCountCard> SuperelementGeneralizedPoin
 {
     SuperelementGeneralizedPointCountCard card;
     if (reader.isBlank(1))
-        reader.error("card.missing-field", std::string("superelementId") + " is required: a superelement or ALL",
+        reader.error("card.missing-field", std::string("superelementId") + " is required: a superelement or All",
                      "superelementId");
     else
         card.superelementId = readSuperelementOrAll(reader, 1, "superelementId", std::nullopt);

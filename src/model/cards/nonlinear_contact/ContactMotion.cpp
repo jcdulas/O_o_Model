@@ -110,7 +110,8 @@ std::optional<CardProblem> checkContactApproach(const ContactApproach& approach)
         finite = finite && std::isfinite(approach.axis[static_cast<std::size_t>(index)]) &&
                  std::isfinite(approach.velocity[static_cast<std::size_t>(index)]);
     if (!finite)
-        return CardProblem{"card.bad-value", "the values of APPROV must be finite numbers", "approachAngularVelocity"};
+        return CardProblem{"card.bad-value", "the values of ApproachVelocity must be finite numbers",
+                           "approachAngularVelocity"};
     return std::nullopt;
 }
 

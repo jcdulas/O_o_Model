@@ -35,7 +35,7 @@ std::optional<NonlinearHarmonicFreqContinuationCard> NonlinearHarmonicFreqContin
         card.outputRequest = (reader.text(OUTPUT_REQUEST_FIELD) == "DefaultOutput");
         if (!card.outputRequest)
             reader.error("card.bad-value",
-                         "the third line of an " + std::string(reader.cardName()) + " starts with DFOUT",
+                         "the third line of an " + std::string(reader.cardName()) + " starts with DefaultOutput",
                          "outputRequest");
         card.outputFreqStep = reader.requiredReal(OUTPUT_REQUEST_FIELD + 1, "outputFreqStep");
         card.outputFreqTolerance = reader.real(OUTPUT_REQUEST_FIELD + 2, "outputFreqTolerance", 5.0);
@@ -77,7 +77,7 @@ std::optional<CardProblem> NonlinearHarmonicFreqContinuationFormat::check(
         return CardProblem{"card.bad-value", std::string(CardProblem::FIELD) + " must be a finite number",
                            "derivativeStep"};
     if (card.printOnFailure != "No" && card.printOnFailure != "Yes")
-        return CardProblem{"card.bad-value", std::string(CardProblem::FIELD) + " must be NO or YES", "printOnFailure"};
+        return CardProblem{"card.bad-value", std::string(CardProblem::FIELD) + " must be No or Yes", "printOnFailure"};
     if (card.outputRequest)
     {
         if (!(card.outputFreqStep > 0.0) || !std::isfinite(card.outputFreqStep))

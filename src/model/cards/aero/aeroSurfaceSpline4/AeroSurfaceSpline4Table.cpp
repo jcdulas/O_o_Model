@@ -70,7 +70,8 @@ std::optional<CardProblem> AeroSurfaceSpline4Format::check(const AeroSurfaceSpli
         return problem;
     // The radius of support has no default: a radial interpolation spline cannot do without it.
     if (card.method == AeroSurfaceSpline4Method::RadialInterpolation && !card.coreRadius)
-        return CardProblem{"card.missing-field", "{field} is required when {field:method} is RIS", "coreRadius"};
+        return CardProblem{"card.missing-field", "{field} is required when {field:method} is RigidSurfaceSpline",
+                           "coreRadius"};
     return std::nullopt;
 }
 

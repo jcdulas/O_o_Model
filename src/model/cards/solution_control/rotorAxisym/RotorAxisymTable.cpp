@@ -44,7 +44,7 @@ std::optional<CardProblem> RotorAxisymFormat::check(const RotorAxisymCard& card)
     if (const auto problem = checkContactRuns(card.ids, "nodeIds", RULES))
         return problem;
     if (card.listType == RotorAxisymListType::Grid && countOf(card.ids) < 2)
-        return CardProblem{"card.bad-value", "a GRID list needs at least two grid points (the axis of the rotor)",
+        return CardProblem{"card.bad-value", "a Node list needs at least two grid points (the axis of the rotor)",
                            "nodeIds"};
     return std::nullopt;
 }

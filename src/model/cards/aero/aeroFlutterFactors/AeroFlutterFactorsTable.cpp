@@ -66,7 +66,7 @@ std::optional<AeroFlutterFactorsCard> AeroFlutterFactorsFormat::read(FieldReader
         card.factorCount = reader.requiredInteger(5, "factorCount");
         card.factorMid = reader.optionalReal(6, "factorMid");
         if (reader.lastUsedField() > LAST_THRU_FIELD)
-            reader.error("card.bad-value", "an " + std::string(reader.cardName()) + " with THRU has 6 fields", "");
+            reader.error("card.bad-value", "an " + std::string(reader.cardName()) + " with Through has 6 fields", "");
     }
     else
     {
@@ -85,16 +85,17 @@ std::optional<CardProblem> AeroFlutterFactorsFormat::check(const AeroFlutterFact
     {
         // The members of the THRU form are not written by this form: they would be lost.
         if (card.factor1 != 0.0 || card.factorLast != 0.0 || card.factorCount != 0 || card.factorMid)
-            return CardProblem{"card.bad-value",
-                               "{field:factor1}, {field:factorLast}, {field} and {field:factorMid} belong to the THRU "
-                               "form of the card",
-                               "factorCount"};
+            return CardProblem{
+                "card.bad-value",
+                "{field:factor1}, {field:factorLast}, {field} and {field:factorMid} belong to the Through "
+                "form of the card",
+                "factorCount"};
         if (card.factors.empty())
             return CardProblem{"card.missing-field", "the card needs at least one factor ({field})", "factor1"};
         return checkRealListFinite(card.factors, "factors");
     }
     if (!card.factors.empty())
-        return CardProblem{"card.bad-value", "a card in the THRU form lists no factors", "factor1"};
+        return CardProblem{"card.bad-value", "a card in the Through form lists no factors", "factor1"};
     if (const auto problem = checkReal(card.factor1, "factor1", RealRule::Finite))
         return problem;
     if (const auto problem = checkReal(card.factorLast, "factorLast", RealRule::Finite))

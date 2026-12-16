@@ -31,7 +31,8 @@ std::optional<CardProblem> ShearPanelPropNonlinearFormat::check(const ShearPanel
         return problem;
     // A shear panel has no heat behaviour: the format reference gives IS only.
     if (card.analysisType != PropertyAnalysis::Structural)
-        return CardProblem{"card.bad-value", std::string(CardProblem::FIELD) + " must be IS", "analysisType"};
+        return CardProblem{"card.bad-value", std::string(CardProblem::FIELD) + " must be ImplicitStructural",
+                           "analysisType"};
     return checkBehaviorLines(SHEAR_PANEL_PROP_NONLINEAR_GROUPS, card.groups);
 }
 

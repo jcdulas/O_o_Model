@@ -74,7 +74,7 @@ std::optional<FacePressureLoadCard> FacePressureLoadFormat::read(FieldReader& re
             card.kind = PressureKind::Line;
         else if (!(surfaceOrLine == "Surface"))
             reader.error("card.bad-value",
-                         std::string("surfaceOrLine") + " must be SURF, LINE or blank, found \"" +
+                         std::string("surfaceOrLine") + " must be Surface, Line or blank, found \"" +
                              std::string(surfaceOrLine) + "\"",
                          "surfaceOrLine");
     }
@@ -91,7 +91,8 @@ std::optional<FacePressureLoadCard> FacePressureLoadFormat::read(FieldReader& re
         }
         if (!found)
             reader.error("card.bad-value",
-                         std::string("lineLoadDirection") + " must be X, Y, Z, TANG, NORM or blank, found \"" +
+                         std::string("lineLoadDirection") +
+                             " must be XDirection, YDirection, ZDirection, Tangent, Norm or blank, found \"" +
                              std::string(lineLoadDirection) + "\"",
                          "lineLoadDirection");
     }
@@ -116,7 +117,7 @@ std::optional<CardProblem> FacePressureLoadFormat::check(const FacePressureLoadC
     if (card.elemId2 < 0 || (card.elemId2 != 0 && card.elemId2 <= card.elemId))
         return CardProblem{
             "card.bad-value",
-            std::string(CardProblem::FIELD) + " of a THRU range must be above " + CardProblem::fieldNamed("elemId"),
+            std::string(CardProblem::FIELD) + " of a Through range must be above " + CardProblem::fieldNamed("elemId"),
             "elemId2"};
     if (card.node1 < 0)
         return CardProblem{"card.bad-id", std::string(CardProblem::FIELD) + " cannot be negative", "node1"};
@@ -124,7 +125,7 @@ std::optional<CardProblem> FacePressureLoadFormat::check(const FacePressureLoadC
         return CardProblem{"card.bad-id", std::string(CardProblem::FIELD) + " cannot be negative", "node3/node4"};
     if (card.isRange() && (card.node1 != 0 || card.node3Or4 != 0))
         return CardProblem{"card.bad-value",
-                           "the THRU form has no " + CardProblem::fieldNamed("node1") + " and " +
+                           "the Through form has no " + CardProblem::fieldNamed("node1") + " and " +
                                CardProblem::fieldNamed("node3/node4"),
                            "elemId2"};
     if (card.frameId < 0)

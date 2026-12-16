@@ -23,7 +23,7 @@ std::optional<SuperelementFreeDofSet1Card> SuperelementFreeDofSet1Format::read(F
     {
         card.all = true;
         if (reader.lastUsedField() > 2)
-            reader.error("card.bad-value", "ALL is alone on its card after the " + std::string("superelementId"),
+            reader.error("card.bad-value", "All is alone on its card after the " + std::string("superelementId"),
                          "components");
     }
     else
@@ -43,7 +43,7 @@ std::optional<CardProblem> SuperelementFreeDofSet1Format::check(const Supereleme
     if (card.all)
     {
         if (card.components != 0 || !card.points.empty())
-            return CardProblem{"card.bad-value", "the card with ALL has no components and no points", "components"};
+            return CardProblem{"card.bad-value", "the card with All has no components and no points", "components"};
         return std::nullopt;
     }
     if (!base::isComponentSet(card.components))

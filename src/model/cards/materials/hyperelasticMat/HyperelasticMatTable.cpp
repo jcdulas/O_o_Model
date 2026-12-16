@@ -214,40 +214,42 @@ std::optional<CardProblem> HyperelasticMatFormat::check(const HyperelasticMatCar
     if (!isMooney(card.model))
     {
         if (!allZero(card.coefficientsC))
-            return CardProblem{"card.bad-value", "the constants Cij belong to the MOONEY model", "coefficientC10"};
+            return CardProblem{"card.bad-value", "the constants Cij belong to the MooneyRivlin model",
+                               "coefficientC10"};
         if (card.tensionTableId != 0 || card.equibiaxialTableId != 0 || card.simpleShearTableId != 0 ||
             card.pureShearTableId != 0 || card.volumetricTableId != 0)
-            return CardProblem{"card.bad-value", "the experiment tables belong to the MOONEY model", "tensionTableId"};
+            return CardProblem{"card.bad-value", "the experiment tables belong to the MooneyRivlin model",
+                               "tensionTableId"};
         if (card.distortionalOrder != HyperelasticMatCard::DEFAULT_DISTORTIONAL_ORDER)
-            return CardProblem{"card.bad-value", std::string(CardProblem::FIELD) + " belongs to the MOONEY model",
+            return CardProblem{"card.bad-value", std::string(CardProblem::FIELD) + " belongs to the MooneyRivlin model",
                                "distortionalOrder"};
         if (card.volumetricOrder != 1)
-            return CardProblem{"card.bad-value", std::string(CardProblem::FIELD) + " belongs to the MOONEY model",
+            return CardProblem{"card.bad-value", std::string(CardProblem::FIELD) + " belongs to the MooneyRivlin model",
                                "volumetricOrder"};
     }
     if (!isOgdenOrFoam(card.model))
     {
         if (card.termCount != 1)
             return CardProblem{"card.bad-value",
-                               std::string(CardProblem::FIELD) + " belongs to the OGDEN and FOAM models", "termCount"};
+                               std::string(CardProblem::FIELD) + " belongs to the Ogden and Foam models", "termCount"};
         if (!allZero(card.ogdenModuli) || !allZero(card.alpha))
             return CardProblem{"card.bad-value",
                                "the moduli and exponents of the Ogden terms (" + std::string(CardProblem::FIELD) +
                                    ", " + CardProblem::fieldNamed("alphaCoefficient1") +
-                                   ", ...) belong to the OGDEN and FOAM models",
+                                   ", ...) belong to the Ogden and Foam models",
                                "ogdenModulus1"};
     }
     if (card.model != HyperelasticMatModel::Foam && !allZero(card.beta))
         return CardProblem{"card.bad-value",
-                           "the exponents " + std::string(CardProblem::FIELD) + ", ... belong to the FOAM model",
+                           "the exponents " + std::string(CardProblem::FIELD) + ", ... belong to the Foam model",
                            "betaCoefficient1"};
     if (!isBoyceOrGent(card.model) && (card.rubberModulus != 1.0 || card.exponentOrModulus != 1.0))
         return CardProblem{"card.bad-value",
                            std::string(CardProblem::FIELD) + " and " + CardProblem::fieldNamed("exponentOrModulus") +
-                               " belong to the ABOYCE and GENT models",
+                               " belong to the ArrudaBoyce and Gent models",
                            "rubberModulus"};
     if (card.model != HyperelasticMatModel::Gent && card.invariantLimit != 0.0)
-        return CardProblem{"card.bad-value", std::string(CardProblem::FIELD) + " belongs to the GENT model",
+        return CardProblem{"card.bad-value", std::string(CardProblem::FIELD) + " belongs to the Gent model",
                            "invariantLimit"};
     if (!(isMooney(card.model) || card.model == HyperelasticMatModel::Ogden || isBoyceOrGent(card.model)) &&
         !allZero(card.coefficientsD))

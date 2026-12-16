@@ -77,12 +77,12 @@ std::optional<CardProblem> checkSizes(const EulerMeshGeneratorCard& card)
     if (card.type == EulerMeshGeneratorType::Box)
     {
         if (!countsGiven)
-            return missingField(firstMissing(counts), "a BOX mesh needs " + CardProblem::fieldNamed("elemCountX") +
+            return missingField(firstMissing(counts), "a Box mesh needs " + CardProblem::fieldNamed("elemCountX") +
                                                           ", " + CardProblem::fieldNamed("elemCountY") + " and " +
                                                           CardProblem::fieldNamed("elemCountZ"));
         if (!sizesGiven && !widthsGiven)
             return missingField(anyGiven(widths) ? firstMissing(widths) : firstMissing(sizes),
-                                "a BOX mesh needs (" + CardProblem::fieldNamed("elemSizeX") + ", " +
+                                "a Box mesh needs (" + CardProblem::fieldNamed("elemSizeX") + ", " +
                                     CardProblem::fieldNamed("elemSizeY") + ", " + CardProblem::fieldNamed("elemSizeZ") +
                                     ") or (" + CardProblem::fieldNamed("widthX") + ", " +
                                     CardProblem::fieldNamed("widthY") + ", " + CardProblem::fieldNamed("widthZ") + ")");
@@ -91,11 +91,11 @@ std::optional<CardProblem> checkSizes(const EulerMeshGeneratorCard& card)
     if (sizesGiven || (widthsGiven && countsGiven))
         return std::nullopt;
     const std::string message =
-        "an ADAPT mesh needs (" + CardProblem::fieldNamed("elemSizeX") + ", " + CardProblem::fieldNamed("elemSizeY") +
-        ", " + CardProblem::fieldNamed("elemSizeZ") + "), or (" + CardProblem::fieldNamed("widthX") + ", " +
-        CardProblem::fieldNamed("widthY") + ", " + CardProblem::fieldNamed("widthZ") + ") with (" +
-        CardProblem::fieldNamed("elemCountX") + ", " + CardProblem::fieldNamed("elemCountY") + ", " +
-        CardProblem::fieldNamed("elemCountZ") + ")";
+        "an Adaptive mesh needs (" + CardProblem::fieldNamed("elemSizeX") + ", " +
+        CardProblem::fieldNamed("elemSizeY") + ", " + CardProblem::fieldNamed("elemSizeZ") + "), or (" +
+        CardProblem::fieldNamed("widthX") + ", " + CardProblem::fieldNamed("widthY") + ", " +
+        CardProblem::fieldNamed("widthZ") + ") with (" + CardProblem::fieldNamed("elemCountX") + ", " +
+        CardProblem::fieldNamed("elemCountY") + ", " + CardProblem::fieldNamed("elemCountZ") + ")";
     if (anyGiven(widths) || anyGiven(counts))
         return missingField(!widthsGiven ? firstMissing(widths) : firstMissing(counts), message);
     return missingField(firstMissing(sizes), message);
@@ -200,15 +200,15 @@ std::optional<CardProblem> checkCombinations(const EulerMeshGeneratorCard& card)
         // The origin defaults to the reference point, which the card holds resolved.
         if (!card.originX)
             return missingField("originX", std::string(CardProblem::FIELD) +
-                                               " is required for a BOX mesh (it defaults to " +
+                                               " is required for a Box mesh (it defaults to " +
                                                CardProblem::fieldNamed("xReference") + " when the card is read)");
         if (!card.originY)
             return missingField("originY", std::string(CardProblem::FIELD) +
-                                               " is required for a BOX mesh (it defaults to " +
+                                               " is required for a Box mesh (it defaults to " +
                                                CardProblem::fieldNamed("yReference") + " when the card is read)");
         if (!card.originZ)
             return missingField("originZ", std::string(CardProblem::FIELD) +
-                                               " is required for a BOX mesh (it defaults to " +
+                                               " is required for a Box mesh (it defaults to " +
                                                CardProblem::fieldNamed("zReference") + " when the card is read)");
     }
     if (const auto problem = checkSizes(card))
@@ -216,11 +216,11 @@ std::optional<CardProblem> checkCombinations(const EulerMeshGeneratorCard& card)
     if (card.resize != EulerMeshGeneratorResize::None)
     {
         if (card.type != EulerMeshGeneratorType::Adapt)
-            return badValue("resize", std::string(CardProblem::FIELD) + " other than NONE is only valid for " +
+            return badValue("resize", std::string(CardProblem::FIELD) + " other than None is only valid for " +
                                           CardProblem::fieldNamed("meshType") + "=ADAPT");
         if (card.resizeTableIdX == 0)
             return missingField("resizeTableIdX", std::string(CardProblem::FIELD) + " is required when " +
-                                                      CardProblem::fieldNamed("resize") + " is SCALE or LENGTH");
+                                                      CardProblem::fieldNamed("resize") + " is Scale or Length");
     }
     if (card.resizeTableIdX != 0 && card.resizeTableIdY == 0)
         return missingField("resizeTableIdY", std::string(CardProblem::FIELD) + " takes the value of " +

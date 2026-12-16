@@ -16,13 +16,14 @@ namespace
 class CaseUnresolvedReferenceCheck final : public ValidationCheck
 {
 public:
-    static constexpr CheckInfo INFO{"case.unresolved-reference",
-                                    base::Severity::Warning,
-                                    "case_control",
-                                    "A Case Control command selects a set (SPC, LOAD, METHOD, ...) that no Bulk Data "
-                                    "card defines.",
-                                    false,
-                                    CheckScope::Deck};
+    static constexpr CheckInfo INFO{
+        "case.unresolved-reference",
+        base::Severity::Warning,
+        "case_control",
+        "A Case Control command selects a set (constraints, loads, an eigenvalue method, ...) that no Bulk Data "
+        "card defines.",
+        false,
+        CheckScope::Deck};
 
     [[nodiscard]] const CheckInfo& info() const noexcept override { return INFO; }
 

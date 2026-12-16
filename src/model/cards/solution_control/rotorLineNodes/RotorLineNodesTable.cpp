@@ -73,9 +73,9 @@ std::optional<CardProblem> RotorLineNodesFormat::check(const RotorLineNodesCard&
         if (run.first <= 0 || run.last <= 0)
             return CardProblem{"card.bad-value", "the grids must be positive integers", "nodeIds"};
         if (run.last < run.first)
-            return CardProblem{"card.bad-value", "the end of a THRU range must not be below its start", "nodeIds"};
+            return CardProblem{"card.bad-value", "the end of a Through range must not be below its start", "nodeIds"};
         if (run.increment < 1)
-            return CardProblem{"card.bad-value", "the increment of a THRU range must be a positive integer",
+            return CardProblem{"card.bad-value", "the increment of a Through range must be a positive integer",
                                "increment"};
         if (run.first == run.last && run.increment != 1)
             return CardProblem{"card.bad-value", "a single grid has no increment", "increment"};

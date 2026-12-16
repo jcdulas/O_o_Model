@@ -160,34 +160,35 @@ std::optional<CardProblem> ModuleWeldFormat::check(const ModuleWeldCard& card)
     const bool isGrid = card.type == ModuleWeldType::GridId;
     const bool isAlign = card.type == ModuleWeldType::Align;
     if (isGrid && !card.patchTypes)
-        return CardProblem{"card.missing-field", "{field} is required by the GRIDID format", "patchTypes"};
+        return CardProblem{"card.missing-field", "{field} is required by the NodeIdPatch format", "patchTypes"};
     if (!isGrid && card.patchTypes)
-        return CardProblem{"card.exclusive-fields", "{field} belongs to the GRIDID format", "patchTypes"};
+        return CardProblem{"card.exclusive-fields", "{field} belongs to the NodeIdPatch format", "patchTypes"};
     if (!isGrid && (anyUsed(card.nodesA) || anyUsed(card.nodesB)))
         return CardProblem{"card.exclusive-fields",
-                           "{field} to " + CardProblem::fieldNamed("nodeB8") + " belong to the GRIDID format",
+                           "{field} to " + CardProblem::fieldNamed("nodeB8") + " belong to the NodeIdPatch format",
                            "nodeA1"};
     if ((isGrid || isAlign) && (card.patchIdA != 0 || card.patchIdB != 0))
-        return CardProblem{
-            "card.exclusive-fields",
-            "{field} and " + CardProblem::fieldNamed("patchIdB") + " belong to the PARTPAT, ELPAT and ELEMID formats",
-            "patchIdA"};
+        return CardProblem{"card.exclusive-fields",
+                           "{field} and " + CardProblem::fieldNamed("patchIdB") +
+                               " belong to the PartPatch, ElemPatch and ElemIdPatch formats",
+                           "patchIdA"};
     if (!hasLocationType(card.type) && card.location)
         return CardProblem{"card.exclusive-fields",
                            "{field}, " + CardProblem::fieldNamed("yStation") + " and " +
-                               CardProblem::fieldNamed("zStation") + " belong to the PARTPAT and ELPAT formats",
+                               CardProblem::fieldNamed("zStation") + " belong to the PartPatch and ElemPatch formats",
                            "xStation"};
     if (card.type != ModuleWeldType::ElementId && card.spotModuleId != 0)
-        return CardProblem{"card.exclusive-fields", "{field} belongs to the ELEMID format", "spotModuleId"};
+        return CardProblem{"card.exclusive-fields", "{field} belongs to the ElemIdPatch format", "spotModuleId"};
     if (isAlign && card.spotNode != 0)
-        return CardProblem{"card.exclusive-fields", "the ALIGN format has no {field}", "spotNode"};
+        return CardProblem{"card.exclusive-fields", "the AlignedNodes format has no {field}", "spotNode"};
 
     if (isAlign)
     {
         if (card.nodeA <= 0 || card.nodeB <= 0)
-            return CardProblem{"card.missing-field",
-                               "{field} and " + CardProblem::fieldNamed("nodeB") + " are required by the ALIGN format",
-                               "nodeA"};
+            return CardProblem{
+                "card.missing-field",
+                "{field} and " + CardProblem::fieldNamed("nodeB") + " are required by the AlignedNodes format",
+                "nodeA"};
         // The two vertex points of one module are two points; two modules may number their points alike.
         if (card.moduleIdA == card.moduleIdB && card.nodeA == card.nodeB)
             return CardProblem{"card.duplicate-node",
@@ -201,7 +202,7 @@ std::optional<CardProblem> ModuleWeldFormat::check(const ModuleWeldCard& card)
         if (card.nodesA[0] <= 0 || card.nodesA[1] <= 0 || card.nodesA[2] <= 0)
             return CardProblem{"card.missing-field",
                                "{field}, " + CardProblem::fieldNamed("nodeA2") + " and " +
-                                   CardProblem::fieldNamed("nodeA3") + " are required by the GRIDID format",
+                                   CardProblem::fieldNamed("nodeA3") + " are required by the NodeIdPatch format",
                                "nodeA1"};
         // SPTYP Q or T: the patch B is not given, the point GS is connected to the patch A.
         const bool pointToPatch =

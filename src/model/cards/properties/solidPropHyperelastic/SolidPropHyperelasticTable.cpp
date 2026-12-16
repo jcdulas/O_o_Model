@@ -15,7 +15,7 @@ std::optional<SolidPropHyperelasticCard> SolidPropHyperelasticFormat::read(Field
     else if (!location.empty() && !(location == "Node"))
         reader.error(
             "card.bad-value",
-            std::string("stressLocation") + " must be GAUS, GRID or blank, found \"" + std::string(location) + "\"",
+            std::string("stressLocation") + " must be Gauss, Node or blank, found \"" + std::string(location) + "\"",
             "stressLocation");
     if (reader.lastUsedField() > 3)
         reader.error("card.bad-value", "a " + std::string(reader.cardName()) + " has three fields", "stressLocation");

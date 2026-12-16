@@ -38,7 +38,8 @@ std::optional<CardProblem> EulerDefaultFlowBoundaryFormat::check(const EulerDefa
         return problem;
     if (card.solverType == EulerSolverType::FirstOrder || card.solverType == EulerSolverType::SecondOrder)
         return CardProblem{"card.bad-value",
-                           std::string(CardProblem::FIELD) + " must be HYDRO, STRENGTH, MMHYDRO or MMSTREN",
+                           std::string(CardProblem::FIELD) +
+                               " must be Hydrodynamic, Strength, MultiMaterialHydrodynamic or MultiMaterialStrength",
                            "solverType"};
     for (std::size_t index = 0; index < card.properties.size(); ++index)
     {

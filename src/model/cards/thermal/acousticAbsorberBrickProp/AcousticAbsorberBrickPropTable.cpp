@@ -68,12 +68,12 @@ std::optional<CardProblem> AcousticAbsorberBrickPropFormat::check(const Acoustic
         if (card.resistanceTableId == 0 || card.reactanceTableId == 0)
             return CardProblem{"card.missing-field",
                                std::string(CardProblem::FIELD) + " and " + CardProblem::fieldNamed("reactanceTableId") +
-                                   " are required when " + CardProblem::fieldNamed("synthesize") + " is YES",
+                                   " are required when " + CardProblem::fieldNamed("synthesize") + " is Yes",
                                "resistanceTableId"};
         if (!card.cutoffFrequency)
             return CardProblem{"card.missing-field",
                                std::string(CardProblem::FIELD) + " is required when " +
-                                   CardProblem::fieldNamed("synthesize") + " is YES",
+                                   CardProblem::fieldNamed("synthesize") + " is Yes",
                                "cutoffFrequency"};
     }
     if (card.cutoffFrequency && !(*card.cutoffFrequency > 0.0))

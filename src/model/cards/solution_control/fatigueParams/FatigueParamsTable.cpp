@@ -43,7 +43,7 @@ bool readYesNo(FieldReader& reader, int field, const char* name)
         return false;
     if ((word == "Yes"))
         return true;
-    reader.error("card.bad-value", std::string(name) + " must be YES or NO, not \"" + std::string(word) + "\"", name);
+    reader.error("card.bad-value", std::string(name) + " must be Yes or No, not \"" + std::string(word) + "\"", name);
     return false;
 }
 
@@ -107,11 +107,11 @@ void readRainflow(FieldReader& reader, const LineSection& section, FatigueParams
     requireOneLine(reader, section);
     const int line = section.firstLine;
     if (reader.isBlank(fatigueField(line, 3)))
-        reader.error("card.missing-field", "RAINFLOW needs its " + std::string("responseKind") + ": LOAD",
+        reader.error("card.missing-field", "RAINFLOW needs its " + std::string("responseKind") + ": Load",
                      "responseKind");
     else if (!(reader.text(fatigueField(line, 3)) == FATIGUE_PARAMS_RAINFLOW_TYPE))
         reader.error("card.bad-value",
-                     std::string("responseKind") + " must be LOAD, not \"" +
+                     std::string("responseKind") + " must be Load, not \"" +
                          std::string(reader.text(fatigueField(line, 3))) + "\"",
                      "responseKind");
     requireBlankLineFields(reader, line, 4, 9, "RainflowCounting");
@@ -431,11 +431,11 @@ std::optional<CardProblem> checkResults(const FatigueParamsResults& results, Fat
                            "strainResults"};
     if (results.combination == FatigueParamsCombination::Standard)
         return CardProblem{"card.bad-value",
-                           std::string(CardProblem::FIELD) + " STNDRD is for the SPOTW line (spot welds only)",
+                           std::string(CardProblem::FIELD) + " Standard is for the SpotWeld line (spot welds only)",
                            "combination"};
     if (results.correction == FatigueParamsCorrection::Simple)
         return CardProblem{"card.bad-value",
-                           std::string(CardProblem::FIELD) + " SIMPLE is for the SPOTW line (spot welds only)",
+                           std::string(CardProblem::FIELD) + " Simple is for the SpotWeld line (spot welds only)",
                            "meanStressCorrection"};
     if (const auto problem = checkInteger(results.interpolation, "curveInterpolation", 0, 1))
         return problem;
@@ -457,9 +457,10 @@ std::optional<CardProblem> checkSpotWeld(const FatigueParamsSpotWeld& weld)
 {
     if (weld.correction != FatigueParamsCorrection::None && weld.correction != FatigueParamsCorrection::Fkm &&
         weld.correction != FatigueParamsCorrection::Simple)
-        return CardProblem{"card.bad-value",
-                           std::string(CardProblem::FIELD) + " of the SPOTW line must be NONE, FKM or SIMPLE",
-                           "meanStressCorrection"};
+        return CardProblem{
+            "card.bad-value",
+            std::string(CardProblem::FIELD) + " of the SpotWeld line must be None, FkmGuideline or Simple",
+            "meanStressCorrection"};
     if (const auto problem = checkInteger(weld.angles, "planeAngleCount", 10, 360))
         return problem;
     if (const auto problem = checkInteger(weld.location, "spotWeldLocation", 0, 3))
@@ -473,11 +474,13 @@ std::optional<CardProblem> checkSeamWeld(const FatigueParamsSeamWeld& weld)
 {
     if (weld.combination != FatigueParamsCombination::AbsMaxPr &&
         weld.combination != FatigueParamsCombination::Critical)
-        return CardProblem{"card.bad-value",
-                           std::string(CardProblem::FIELD) + " of the SEAMW line must be ABSMAXPR or CRITICAL",
-                           "combination"};
+        return CardProblem{
+            "card.bad-value",
+            std::string(CardProblem::FIELD) + " of the SeamWeld line must be AbsoluteMaxPrincipal or CriticalPlane",
+            "combination"};
     if (weld.correction != FatigueParamsCorrection::None && weld.correction != FatigueParamsCorrection::Fkm)
-        return CardProblem{"card.bad-value", std::string(CardProblem::FIELD) + " of the SEAMW line must be NONE or FKM",
+        return CardProblem{"card.bad-value",
+                           std::string(CardProblem::FIELD) + " of the SeamWeld line must be None or FkmGuideline",
                            "meanStressCorrection"};
     return checkInteger(weld.thickness, "thicknessCorrection", 0, 1);
 }

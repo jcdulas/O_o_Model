@@ -84,25 +84,25 @@ std::optional<DesignDiscreteValuesCard> DesignDiscreteValuesFormat::read(FieldRe
             const int end = next(through);
             if (end == 0)
             {
-                reader.error("card.missing-field", "THRU needs the last value of the range", "through");
+                reader.error("card.missing-field", "Through needs the last value of the range", "through");
                 break;
             }
             run.last = reader.requiredReal(end, "values");
             const int by = next(end);
             if (by == 0 || !(reader.text(by) == "By"))
             {
-                reader.error("card.missing-field", "a THRU range needs BY and its increment", "stepKeyword");
+                reader.error("card.missing-field", "a Through range needs By and its increment", "stepKeyword");
                 break;
             }
             const int step = next(by);
             if (step == 0)
             {
-                reader.error("card.missing-field", "BY needs an increment", "stepKeyword");
+                reader.error("card.missing-field", "By needs an increment", "stepKeyword");
                 break;
             }
             run.increment = reader.requiredReal(step, "increment");
             if (run.increment == 0.0)
-                reader.error("card.bad-value", "the increment of a THRU range must not be zero", "increment");
+                reader.error("card.bad-value", "the increment of a Through range must not be zero", "increment");
             field = step;
         }
         card.values.push_back(run);
@@ -130,7 +130,7 @@ std::optional<CardProblem> DesignDiscreteValuesFormat::check(const DesignDiscret
         {
             if (run.last != run.first)
                 return CardProblem{"card.bad-value",
-                                   "a range needs an increment: BY " + std::string(CardProblem::FIELD), "increment"};
+                                   "a range needs an increment: By " + std::string(CardProblem::FIELD), "increment"};
             continue;
         }
         // The increment goes the way the range does; a range of one value (first equal to last) takes

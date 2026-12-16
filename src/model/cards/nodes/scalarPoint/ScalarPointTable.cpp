@@ -19,7 +19,7 @@ std::vector<ScalarPointCard> ScalarPointFormat::readAll(FieldReader& reader)
         {
             if (!lastIsSingle)
             {
-                reader.error("card.bad-value", "THRU must follow a single point ID", "through");
+                reader.error("card.bad-value", "Through must follow a single point ID", "through");
                 break;
             }
             int next = field + 1;
@@ -27,7 +27,7 @@ std::vector<ScalarPointCard> ScalarPointFormat::readAll(FieldReader& reader)
                 ++next;
             if (next > last)
             {
-                reader.error("card.missing-field", "THRU needs a last point ID", "lastId");
+                reader.error("card.missing-field", "Through needs a last point ID", "lastId");
                 break;
             }
             const base::EntityId end = reader.requiredInteger(next, "lastId");
@@ -36,13 +36,13 @@ std::vector<ScalarPointCard> ScalarPointFormat::readAll(FieldReader& reader)
                 break;
             if (end <= first)
             {
-                reader.error("card.bad-value", "the end of a THRU range must be above its start", "lastId");
+                reader.error("card.bad-value", "the end of a Through range must be above its start", "lastId");
                 break;
             }
             // A hostile "1 THRU 2000000000" must not fill the memory (the bound of every THRU expansion).
             if (base::idRangeCount(first, end) > static_cast<std::uint64_t>(base::MAX_EXPANDED_IDS))
             {
-                reader.error("card.bad-value", "a THRU range may not define more than 10 million points", "lastId");
+                reader.error("card.bad-value", "a Through range may not define more than 10 million points", "lastId");
                 break;
             }
             // 64-bit: an end of 2147483647 must not wrap the counter

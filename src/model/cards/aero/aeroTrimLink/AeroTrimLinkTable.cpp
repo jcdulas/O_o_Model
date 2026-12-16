@@ -33,9 +33,9 @@ std::optional<AeroTrimLinkCard> AeroTrimLinkFormat::read(FieldReader& reader)
 std::optional<CardProblem> AeroTrimLinkFormat::check(const AeroTrimLinkCard& card)
 {
     if (card.id < 0)
-        return CardProblem{"card.bad-id", "{field} must be 0, ALWAYS or a positive integer", "id"};
+        return CardProblem{"card.bad-id", "{field} must be 0, Always or a positive integer", "id"};
     if (card.always && card.id != 0)
-        return CardProblem{"card.bad-value", "{field} is written as ALWAYS, so it must be 0", "id"};
+        return CardProblem{"card.bad-value", "{field} is written as Always, so it must be 0", "id"};
     if (const auto problem = checkTrimLabel(card.dependentLabel, "dependentLabel"))
         return problem;
     if (card.terms.empty())

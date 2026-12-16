@@ -75,12 +75,12 @@ std::optional<SolidPropCard> SolidPropFormat::read(FieldReader& reader)
                 std::string(name) + " must be " + accepted + ", found \"" + std::string(reader.text(field)) + "\"",
                 name);
     };
-    readOption(SolidPropOption::Integration, 4, "integration", "BUBBLE, TWO, THREE (or 0, 2, 3) or blank",
-               card.integration);
-    readOption(SolidPropOption::Stress, 5, "stressLocation", "GRID, GAUSS (or 0, 1) or blank", card.stressLocation);
-    readOption(SolidPropOption::Isop, 6, "integrationOrder", "REDUCED, FULL (or 0, 1) or blank", card.integrationOrder);
-    readOption(SolidPropOption::Function, 7, "elementFunction", "SMECH, PFLUID, FFLUID, PORO, PSLDSHL or blank",
-               card.elementFunction);
+    readOption(SolidPropOption::Integration, 4, "integration",
+               "BubbleFunctions, TwoPoints, ThreePoints (or 0, 2, 3) or blank", card.integration);
+    readOption(SolidPropOption::Stress, 5, "stressLocation", "Node, Gauss (or 0, 1) or blank", card.stressLocation);
+    readOption(SolidPropOption::Isop, 6, "integrationOrder", "Reduced, Full (or 0, 1) or blank", card.integrationOrder);
+    readOption(SolidPropOption::Function, 7, "elementFunction",
+               "SolidMechanics, PressureFluid, FreeFluid, Poroelastic, SolidShell or blank", card.elementFunction);
     if (reader.lastUsedField() > 7)
         reader.error("card.bad-value", "a " + std::string(reader.cardName()) + " has seven fields", "elementFunction");
     if (!reader.failed())
@@ -99,17 +99,20 @@ std::optional<CardProblem> SolidPropFormat::check(const SolidPropCard& card)
                            std::string(CardProblem::FIELD) + " must be a coordinate system ID, 0, -1 or -2",
                            "matFrameId"};
     if (canonicalOption(SolidPropOption::Integration, card.integration) != card.integration)
-        return CardProblem{"card.bad-value", std::string(CardProblem::FIELD) + " must be BUBBLE, TWO, THREE or blank",
-                           "integration"};
+        return CardProblem{
+            "card.bad-value",
+            std::string(CardProblem::FIELD) + " must be BubbleFunctions, TwoPoints, ThreePoints or blank",
+            "integration"};
     if (canonicalOption(SolidPropOption::Stress, card.stressLocation) != card.stressLocation)
-        return CardProblem{"card.bad-value", std::string(CardProblem::FIELD) + " must be GRID, GAUSS or blank",
+        return CardProblem{"card.bad-value", std::string(CardProblem::FIELD) + " must be Node, Gauss or blank",
                            "stressLocation"};
     if (canonicalOption(SolidPropOption::Isop, card.integrationOrder) != card.integrationOrder)
-        return CardProblem{"card.bad-value", std::string(CardProblem::FIELD) + " must be REDUCED, FULL or blank",
+        return CardProblem{"card.bad-value", std::string(CardProblem::FIELD) + " must be Reduced, Full or blank",
                            "integrationOrder"};
     if (canonicalOption(SolidPropOption::Function, card.elementFunction) != card.elementFunction)
         return CardProblem{"card.bad-value",
-                           std::string(CardProblem::FIELD) + " must be SMECH, PFLUID, FFLUID, PORO or PSLDSHL",
+                           std::string(CardProblem::FIELD) +
+                               " must be SolidMechanics, PressureFluid, FreeFluid, Poroelastic or SolidShell",
                            "elementFunction"};
     return std::nullopt;
 }

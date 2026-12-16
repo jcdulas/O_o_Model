@@ -53,12 +53,12 @@ std::optional<TableScattered3DCard> TableScattered3DFormat::read(FieldReader& re
     }
     if (endField == 0)
     {
-        reader.error("card.missing-field", "the end of the table, ENDT, is missing", "tableEnd");
+        reader.error("card.missing-field", "the end of the table, EndTable, is missing", "tableEnd");
         return card;
     }
     if (last > endField)
     {
-        reader.error("card.bad-value", "nothing may follow the end of the table, ENDT", "tableEnd");
+        reader.error("card.bad-value", "nothing may follow the end of the table, EndTable", "tableEnd");
         return card;
     }
     if ((endField - FIRST_POINT_FIELD) % FIELDS_PER_POINT != 0)

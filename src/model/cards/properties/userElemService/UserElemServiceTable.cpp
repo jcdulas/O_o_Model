@@ -68,9 +68,10 @@ std::optional<UserElemServiceCard> UserElemServiceFormat::read(FieldReader& read
     const std::vector<ContactSection> sections = splitContactSections(
         reader, {USER_ELEM_SERVICE_INTEGER_WORD, USER_ELEM_SERVICE_REAL_WORD, USER_ELEM_SERVICE_CHARACTER_WORD});
     if (sections.front().last > LAST_HEAD_LINE_FIELD)
-        reader.error(
-            "card.bad-value",
-            "a line of an " + std::string(reader.cardName()) + " after the first begins with INT, REAL or CHAR", "");
+        reader.error("card.bad-value",
+                     "a line of an " + std::string(reader.cardName()) +
+                         " after the first begins with IntegerBlock, RealBlock or TextBlock",
+                     "");
     bool sawIntegers = false;
     bool sawReals = false;
     bool sawCharacters = false;
@@ -122,9 +123,10 @@ std::optional<CardProblem> UserElemServiceFormat::check(const UserElemServiceCar
             return problem;
         // the three words would open a section when the card is read again.
         if (isSectionWord(word))
-            return CardProblem{"card.bad-value",
-                               "a " + std::string(CardProblem::FIELD) + " cannot be the word INT, REAL or CHAR",
-                               "textData"};
+            return CardProblem{
+                "card.bad-value",
+                "a " + std::string(CardProblem::FIELD) + " cannot be the word IntegerBlock, RealBlock or TextBlock",
+                "textData"};
     }
     return std::nullopt;
 }

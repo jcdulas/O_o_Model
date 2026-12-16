@@ -62,7 +62,7 @@ std::optional<HybridInflatorFractionsCard> HybridInflatorFractionsFormat::read(F
         else if (card.steps.empty())
         {
             reader.error("card.bad-value",
-                         "the data of an " + std::string(reader.cardName()) + " begin with the word TIME in field 9",
+                         "the data of an " + std::string(reader.cardName()) + " begin with the word Time in field 9",
                          "time");
         }
         else

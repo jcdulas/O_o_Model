@@ -29,7 +29,7 @@ std::optional<TableStressTemperatureCard> TableStressTemperatureFormat::read(Fie
         {
             ended = true;
             if (last > field + 1)
-                reader.error("card.bad-value", "nothing may follow the end of the table, ENDT", "tableEnd");
+                reader.error("card.bad-value", "nothing may follow the end of the table, EndTable", "tableEnd");
             break;
         }
         if (first.empty() && second.empty())
@@ -42,7 +42,7 @@ std::optional<TableStressTemperatureCard> TableStressTemperatureFormat::read(Fie
         card.tables.push_back(table);
     }
     if (!ended && !reader.failed())
-        reader.error("card.missing-field", "the end of the table, ENDT, is missing", "tableEnd");
+        reader.error("card.missing-field", "the end of the table, EndTable, is missing", "tableEnd");
     if (!reader.failed())
         reader.report(check(card));
     return card;

@@ -76,7 +76,7 @@ std::optional<DirectMatrixCard> DirectMatrixFormat::read(FieldReader& reader)
         }
         else
         {
-            reader.error("card.bad-value", "the field is neither a number nor THRU: \"" + std::string(text) + "\"",
+            reader.error("card.bad-value", "the field is neither a number nor Through: \"" + std::string(text) + "\"",
                          "value");
             break;
         }
@@ -143,7 +143,7 @@ std::optional<CardProblem> DirectMatrixFormat::check(const DirectMatrixCard& car
                 return CardProblem{"card.bad-value", std::string(CardProblem::FIELD) + " must follow an element value",
                                    "through"};
             if (token.row <= 0)
-                return CardProblem{"card.bad-value", "the row number after THRU must be a positive integer", "row"};
+                return CardProblem{"card.bad-value", "the row number after Through must be a positive integer", "row"};
             break;
         }
         before = token.kind;

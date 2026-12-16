@@ -21,7 +21,7 @@ std::optional<FreeBoundaryDofs1Card> FreeBoundaryDofs1Format::read(FieldReader& 
     {
         card.all = true;
         if (reader.lastUsedField() > 1)
-            reader.error("card.bad-value", "ALL is alone on its card", "components");
+            reader.error("card.bad-value", "All is alone on its card", "components");
     }
     else
     {
@@ -38,7 +38,7 @@ std::optional<CardProblem> FreeBoundaryDofs1Format::check(const FreeBoundaryDofs
     if (card.all)
     {
         if (card.components != 0 || !card.nodes.empty())
-            return CardProblem{"card.bad-value", "the card with ALL has no components and no points", "components"};
+            return CardProblem{"card.bad-value", "the card with All has no components and no points", "components"};
         return std::nullopt;
     }
     if (!base::isComponentSet(card.components))

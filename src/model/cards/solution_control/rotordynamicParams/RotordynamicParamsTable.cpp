@@ -21,21 +21,23 @@ std::optional<RotordynamicParamsCard> RotordynamicParamsFormat::read(FieldReader
     else if ((syncText == "AsynchronousWhirl"))
         card.synchronous = RotorSynchronisation::Async;
     else
-        reader.error(
-            "card.bad-value",
-            std::string("synchronous") + " must be SYNC, ASYNC or blank, found \"" + std::string(syncText) + "\"",
-            "synchronous");
+        reader.error("card.bad-value",
+                     std::string("synchronous") + " must be SynchronousWhirl, AsynchronousWhirl or blank, found \"" +
+                         std::string(syncText) + "\"",
+                     "synchronous");
     card.referenceRotorId = reader.requiredInteger(3, "referenceRotorId");
     const std::string_view unitText = reader.text(4);
     if (unitText.empty())
-        reader.error("card.missing-field", std::string("speedUnit") + " is required (RPM or FREQ)", "speedUnit");
+        reader.error("card.missing-field",
+                     std::string("speedUnit") + " is required (RevolutionsPerMinute or Frequency)", "speedUnit");
     else if ((unitText == "RevolutionsPerMinute"))
         card.speedUnit = RotorSpeedUnit::Rpm;
     else if ((unitText == "Frequency"))
         card.speedUnit = RotorSpeedUnit::Freq;
     else
         reader.error("card.bad-value",
-                     std::string("speedUnit") + " must be RPM or FREQ, found \"" + std::string(unitText) + "\"",
+                     std::string("speedUnit") + " must be RevolutionsPerMinute or Frequency, found \"" +
+                         std::string(unitText) + "\"",
                      "speedUnit");
     card.speedLow = reader.real(5, "speedLow", 0.0);
     card.speedHigh = reader.real(6, "speedHigh", 99999.0);

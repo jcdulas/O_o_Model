@@ -74,7 +74,7 @@ std::optional<TableDynamic5Card> TableDynamic5Format::read(FieldReader& reader)
         {
             ended = true;
             if (last > field + 1)
-                reader.error("card.bad-value", "nothing may follow the end of the table, ENDT", "tableEnd");
+                reader.error("card.bad-value", "nothing may follow the end of the table, EndTable", "tableEnd");
             break;
         }
         // A pair with both fields blank is padding: a line that stops short, before its continuation.
@@ -88,7 +88,7 @@ std::optional<TableDynamic5Card> TableDynamic5Format::read(FieldReader& reader)
         card.tables.push_back(table);
     }
     if (!ended && !reader.failed())
-        reader.error("card.missing-field", "the end of the table, ENDT, is missing", "tableEnd");
+        reader.error("card.missing-field", "the end of the table, EndTable, is missing", "tableEnd");
     if (!reader.failed())
         reader.report(check(card));
     return card;

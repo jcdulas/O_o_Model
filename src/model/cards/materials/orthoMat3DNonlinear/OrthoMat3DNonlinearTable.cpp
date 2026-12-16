@@ -136,12 +136,14 @@ std::optional<CardProblem> OrthoMat3DNonlinearFormat::check(const OrthoMat3DNonl
         return problem;
     const std::string axes = CardProblem::fieldNamed("materialAxes");
     if (!card.propertiesFile.empty() && card.materialAxes != "ElemMatOrientation")
-        return CardProblem{"card.bad-value", std::string(CardProblem::FIELD) + " is for " + axes + " ELMAT only",
+        return CardProblem{"card.bad-value",
+                           std::string(CardProblem::FIELD) + " is for " + axes + " ElemMatOrientation only",
                            "propertiesFile"};
     if (card.materialAxes == "ElemMatOrientation" && card.propertiesFile.empty())
-        return CardProblem{"card.missing-field",
-                           axes + " ELMAT needs the " + std::string(CardProblem::FIELD) + " of the material properties",
-                           "propertiesFile"};
+        return CardProblem{
+            "card.missing-field",
+            axes + " ElemMatOrientation needs the " + std::string(CardProblem::FIELD) + " of the material properties",
+            "propertiesFile"};
     const std::string vectors = CardProblem::fieldNamed("vector1X") + " to " + CardProblem::fieldNamed("vector2Z");
     for (const double value :
          {card.vector1[0], card.vector1[1], card.vector1[2], card.vector2[0], card.vector2[1], card.vector2[2]})
@@ -154,11 +156,12 @@ std::optional<CardProblem> OrthoMat3DNonlinearFormat::check(const OrthoMat3DNonl
     {
         if (!isNonZero(card.vector1) || !isNonZero(card.vector2) || areParallel(card.vector1, card.vector2))
             return CardProblem{"card.bad-value",
-                               axes + " VECT needs two vectors (" + vectors + ") that are not parallel", "vector1X"};
+                               axes + " Vector needs two vectors (" + vectors + ") that are not parallel", "vector1X"};
     }
     else if (isNonZero(card.vector1) || isNonZero(card.vector2))
     {
-        return CardProblem{"card.bad-value", "the vectors " + vectors + " are for " + axes + " VECT only", "vector1X"};
+        return CardProblem{"card.bad-value", "the vectors " + vectors + " are for " + axes + " Vector only",
+                           "vector1X"};
     }
     return std::nullopt;
 }

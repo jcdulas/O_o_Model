@@ -63,7 +63,8 @@ std::optional<CardProblem> AeroFlutterFormat::check(const AeroFlutterCard& card)
     // the termwise cubic interpolation is for the PK methods.
     const bool kMethod = card.method == AeroFlutterMethod::K || card.method == AeroFlutterMethod::Ke;
     if (kMethod && card.interpolationMethod == AeroFlutterInterpolation::TermwiseCubic)
-        return CardProblem{"card.bad-value", "{field} TCUB is for the PK methods, not for K and KE",
+        return CardProblem{"card.bad-value",
+                           "{field} TermwiseCubic is for the PkMethod family, not for KMethod and KMethodEfficient",
                            "interpolationMethod"};
     if (card.eigenvalueCount < 0)
         return CardProblem{"card.bad-value", "{field} must be a positive integer, or blank", "eigenvalueCount"};
@@ -72,12 +73,14 @@ std::optional<CardProblem> AeroFlutterFormat::check(const AeroFlutterCard& card)
     // Field 7 holds one number: the member of the other kind of method would be lost in the writing.
     if (isSweepMethod(card.method) && card.eigenvalueCount != 0)
         return CardProblem{"card.bad-value",
-                           "{field} is for the K, KE, PK and PKNL methods; PKS and PKNLS take {field:maxFrequency}",
+                           "{field} is for the KMethod, KMethodEfficient, PkMethod and PkMethodNoLoop methods; "
+                           "PkMethodSweep and PkMethodNoLoopSweep take {field:maxFrequency}",
                            "eigenvalueCount"};
     if (!isSweepMethod(card.method) && card.maxFrequency)
-        return CardProblem{"card.bad-value",
-                           "{field} is for the PKS and PKNLS methods; the others take {field:eigenvalueCount}",
-                           "maxFrequency"};
+        return CardProblem{
+            "card.bad-value",
+            "{field} is for the PkMethodSweep and PkMethodNoLoopSweep methods; the others take {field:eigenvalueCount}",
+            "maxFrequency"};
     return checkReal(card.epsilon, "epsilon", RealRule::Positive);
 }
 

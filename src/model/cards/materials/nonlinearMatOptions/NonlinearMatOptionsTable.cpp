@@ -241,9 +241,9 @@ std::optional<CardProblem> NonlinearMatOptionsFormat::check(const NonlinearMatOp
             return bad(" must be 0, 1 or 2", "implicitCreepTangent");
     }
     if (card.assumedStrain && !isOneOf(*card.assumedStrain, {"", "AssumedStrain", "Off"}))
-        return bad(" must be ASSUMED, OFF or blank", "assumedStrain");
+        return bad(" must be AssumedStrain, Off or blank", "assumedStrain");
     if (card.transverseShear && !isOneOf(*card.transverseShear, {"", "TransverseShear"}))
-        return bad(" must be TSHEAR or blank", "transverseShear");
+        return bad(" must be TransverseShear or blank", "transverseShear");
     if (card.largeStrain && (*card.largeStrain < -1 || *card.largeStrain > 2))
         return bad(" must be -1, 0, 1 or 2", "largeStrain");
     if (card.hemicube)
@@ -268,9 +268,9 @@ std::optional<CardProblem> NonlinearMatOptionsFormat::check(const NonlinearMatOp
     }
     if (card.temperatureDistribution &&
         !isOneOf(*card.temperatureDistribution, {"", "Constant", "Linear", "Quadratic"}))
-        return bad(" must be CONS, LINE, QUAD or blank", "temperatureDistribution");
+        return bad(" must be Constant, Linear, Quadratic or blank", "temperatureDistribution");
     if (card.gridMapping && !isOneOf(*card.gridMapping, {"", "No", "Yes"}))
-        return bad(" must be NO, YES or blank", "gridMapping");
+        return bad(" must be No, Yes or blank", "gridMapping");
     if (card.propertyMap)
     {
         const NonlinearMatOptionsPropertyMap& map = *card.propertyMap;
@@ -278,7 +278,8 @@ std::optional<CardProblem> NonlinearMatOptionsFormat::check(const NonlinearMatOp
             return bad(" must be from -1 to 3", "propertyMapping");
         if (!isOneOf(map.behaviour,
                      {"", "OneDimensional", "ThreeDimensional", "PlaneStrain", "PlaneStress", "Axisymmetric"}))
-            return bad(" must be 1D, 3D, PLST, PSTR, AXI or blank", "propertyBehaviour");
+            return bad(" must be OneDimensional, ThreeDimensional, PlaneStrain, PlaneStress, Axisymmetric or blank",
+                       "propertyBehaviour");
         if (map.layerDirection < 1 || map.layerDirection > 3)
             return bad(" must be 1, 2 or 3", "layerDirection");
         if (!(map.outOfPlaneThickness > 0.0) || !std::isfinite(map.outOfPlaneThickness))
@@ -307,9 +308,9 @@ std::optional<CardProblem> NonlinearMatOptionsFormat::check(const NonlinearMatOp
     if (card.interlaminar)
     {
         if (!isOneOf(card.interlaminar->frame, {"", "BottomSurface", "Top"}))
-            return bad(" must be BOTT, TOP or blank", "interlaminarFrame");
+            return bad(" must be BottomSurface, Top or blank", "interlaminarFrame");
         if (!isOneOf(card.interlaminar->axisProjection, {"Off", "On"}))
-            return bad(" must be OFF or ON", "axisProjection");
+            return bad(" must be Off or On", "axisProjection");
         if (card.interlaminar->strainOutput < 0 || card.interlaminar->strainOutput > 1)
             return bad(" must be 0 or 1", "strainOutput");
     }

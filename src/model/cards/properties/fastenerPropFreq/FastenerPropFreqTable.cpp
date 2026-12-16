@@ -121,8 +121,9 @@ std::optional<FastenerPropFreqCard> FastenerPropFreqFormat::read(FieldReader& re
                     if (!found)
                         reader.error("card.bad-value",
                                      std::string("forceDeflectionRule") +
-                                         " must be NR, TRXY, TRXZ, TRYZ, TS or blank, found \"" + std::string(rule) +
-                                         "\"",
+                                         " must be NonlinearResponse, TransverseXy, TransverseXz, TransverseYz, "
+                                         "TransverseShear or blank, found \"" +
+                                         std::string(rule) + "\"",
                                      "forceDeflectionRule");
                 }
                 card.fuseMode = reader.integer(start + 3, "fuseMode", 0);
@@ -140,7 +141,8 @@ std::optional<FastenerPropFreqCard> FastenerPropFreqFormat::read(FieldReader& re
                     }
                     if (!found)
                         reader.error("card.bad-value",
-                                     std::string("fuseOption") + " must be RELDIS, ULTLD or RULTLD, found \"" +
+                                     std::string("fuseOption") +
+                                         " must be RelativeDisplacement, UltimateLoad or ActualUltimateLoad, found \"" +
                                          std::string(option) + "\"",
                                      "fuseOption");
                 }
@@ -163,9 +165,10 @@ std::optional<FastenerPropFreqCard> FastenerPropFreqFormat::read(FieldReader& re
             continue;
         }
         if (optionLines > 0)
-            reader.error(
-                "card.bad-value",
-                "the K, GE and KN lines of a " + std::string(reader.cardName()) + " come before the fuse lines", "id");
+            reader.error("card.bad-value",
+                         "the Stiffness, StructuralDamping and NonlinearForce lines of a " +
+                             std::string(reader.cardName()) + " come before the fuse lines",
+                         "id");
         const auto is = [&](const char* name) { return (flag == name); };
         unsigned bit = 0;
         if (is("Stiffness"))
@@ -187,7 +190,8 @@ std::optional<FastenerPropFreqCard> FastenerPropFreqFormat::read(FieldReader& re
         else
         {
             reader.error("card.bad-value",
-                         "a line of a " + std::string(reader.cardName()) + " starts with K, GE or KN, found \"" +
+                         "a line of a " + std::string(reader.cardName()) +
+                             " starts with Stiffness, StructuralDamping or NonlinearForce, found \"" +
                              std::string(flag) + "\"",
                          "id");
             continue;

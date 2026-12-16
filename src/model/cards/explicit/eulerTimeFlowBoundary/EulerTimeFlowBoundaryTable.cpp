@@ -55,32 +55,32 @@ std::optional<CardProblem> EulerTimeFlowBoundaryFormat::check(const EulerTimeFlo
     if (const auto problem = checkSourcedValue(card.specificEnergy, EULER_TIME_FLOW_ENERGY_LAYOUT, RealRule::Finite))
         return problem;
     if (card.matId != 0 && card.type == FlowBoundaryType::Out)
-        return CardProblem{"card.bad-value", std::string(CardProblem::FIELD) + " is not allowed on an OUT boundary",
+        return CardProblem{"card.bad-value", std::string(CardProblem::FIELD) + " is not allowed on an Out boundary",
                            "matId"};
     if (card.type == FlowBoundaryType::Both)
     {
-        const char* message = "only the pressure can be given on a BOTH boundary";
+        const char* message = "only the pressure can be given on a Both boundary";
         if (card.velocity.source != ValueSource::Element)
-            return CardProblem{"card.bad-value", std::string(CardProblem::FIELD) + " must be ELEMENT: " + message,
+            return CardProblem{"card.bad-value", std::string(CardProblem::FIELD) + " must be Element: " + message,
                                "velocitySource"};
         if (card.matId != 0)
             return CardProblem{"card.bad-value", std::string(CardProblem::FIELD) + " must be blank: " + message,
                                "matId"};
         if (card.density.source != ValueSource::Element)
-            return CardProblem{"card.bad-value", std::string(CardProblem::FIELD) + " must be ELEMENT: " + message,
+            return CardProblem{"card.bad-value", std::string(CardProblem::FIELD) + " must be Element: " + message,
                                "densitySource"};
         if (card.specificEnergy.source != ValueSource::Element)
-            return CardProblem{"card.bad-value", std::string(CardProblem::FIELD) + " must be ELEMENT: " + message,
+            return CardProblem{"card.bad-value", std::string(CardProblem::FIELD) + " must be Element: " + message,
                                "energySource"};
     }
     if (card.matId != 0 && card.density.source == ValueSource::Element)
         return CardProblem{"card.bad-value",
-                           std::string(CardProblem::FIELD) + " must be CONSTANT or TABLE when " +
+                           std::string(CardProblem::FIELD) + " must be Constant or Table when " +
                                CardProblem::fieldNamed("matId") + " is given",
                            "densitySource"};
     if (card.matId != 0 && card.specificEnergy.source == ValueSource::Element)
         return CardProblem{"card.bad-value",
-                           std::string(CardProblem::FIELD) + " must be CONSTANT or TABLE when " +
+                           std::string(CardProblem::FIELD) + " must be Constant or Table when " +
                                CardProblem::fieldNamed("matId") + " is given",
                            "energySource"};
     return std::nullopt;

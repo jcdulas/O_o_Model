@@ -43,7 +43,7 @@ std::optional<SuperelementExternalBoundaryCard> SuperelementExternalBoundaryForm
             ++slot;
             if (gidField(slot) > last)
             {
-                reader.error("card.missing-field", "THRU needs a last point", "nodeId");
+                reader.error("card.missing-field", "Through needs a last point", "nodeId");
                 break;
             }
             item.points.last = reader.requiredInteger(gidField(slot), "nodeId");
@@ -67,7 +67,7 @@ std::optional<CardProblem> SuperelementExternalBoundaryFormat::check(const Super
         if (item.points.first <= 0 || item.points.last <= 0)
             return CardProblem{"card.bad-id", "a grid or scalar point ID must be a positive integer", "nodeId"};
         if (item.points.last < item.points.first)
-            return CardProblem{"card.bad-value", "the end of a THRU range must not be below its start", "nodeId"};
+            return CardProblem{"card.bad-value", "the end of a Through range must not be below its start", "nodeId"};
         if (!base::isComponentSet(item.components))
             return CardProblem{
                 "card.bad-value",

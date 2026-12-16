@@ -138,7 +138,7 @@ std::optional<CardProblem> StepControlCriteriaFormat::check(const StepControlCri
     for (const StepControlCriteriaCriterion& criterion : card.criteria)
     {
         if (criterion.setId < 0)
-            return CardProblem{"card.bad-id", std::string(CardProblem::FIELD) + " must be a positive integer, or ALL",
+            return CardProblem{"card.bad-id", std::string(CardProblem::FIELD) + " must be a positive integer, or All",
                                "setId"};
         if (criterion.ranges.empty())
             return CardProblem{"card.missing-field", "a criterion needs the limit " + std::string(CardProblem::FIELD),

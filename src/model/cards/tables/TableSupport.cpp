@@ -109,7 +109,7 @@ void readTablePoints(FieldReader& reader, int firstField, std::vector<double>& x
         {
             ended = true;
             if (last > field + 1)
-                reader.error("card.bad-value", "nothing may follow the end of the table, ENDT", "tableEnd");
+                reader.error("card.bad-value", "nothing may follow the end of the table, EndTable", "tableEnd");
             break;
         }
         if (isWord(first, "Skip") || isWord(second, "Skip"))
@@ -125,7 +125,7 @@ void readTablePoints(FieldReader& reader, int firstField, std::vector<double>& x
         y.push_back(yi);
     }
     if (!ended && !reader.failed())
-        reader.error("card.missing-field", "the end of the table, ENDT, is missing", "tableEnd");
+        reader.error("card.missing-field", "the end of the table, EndTable, is missing", "tableEnd");
 }
 
 void writeTablePoints(FieldWriter& writer, int firstField, std::span<const double> x, std::span<const double> y)
@@ -150,13 +150,13 @@ void readTableCoefficients(FieldReader& reader, int firstField, std::vector<doub
         {
             ended = true;
             if (last > field)
-                reader.error("card.bad-value", "nothing may follow the end of the table, ENDT", "tableEnd");
+                reader.error("card.bad-value", "nothing may follow the end of the table, EndTable", "tableEnd");
             break;
         }
         a.push_back(reader.real(field, "coefficients", 0.0));
     }
     if (!ended && !reader.failed())
-        reader.error("card.missing-field", "the end of the table, ENDT, is missing", "tableEnd");
+        reader.error("card.missing-field", "the end of the table, EndTable, is missing", "tableEnd");
 }
 
 void writeTableCoefficients(FieldWriter& writer, int firstField, std::span<const double> a)

@@ -48,7 +48,7 @@ bool readPunch(FieldReader& reader)
         return false;
     if (isWord(word, "Yes"))
         return true;
-    reader.error("card.bad-value", std::string("punch") + " must be YES or NO, not \"" + std::string(word) + "\"",
+    reader.error("card.bad-value", std::string("punch") + " must be Yes or No, not \"" + std::string(word) + "\"",
                  "punch");
     return false;
 }
@@ -65,14 +65,14 @@ void readWindows(FieldReader& reader, TableTimeHistoryFileCard& card)
         if (ended)
         {
             if (!start.empty() || !end.empty())
-                reader.error("card.bad-value", "nothing may follow the end of the table, ENDT", "tableEnd");
+                reader.error("card.bad-value", "nothing may follow the end of the table, EndTable", "tableEnd");
             continue;
         }
         if (isWord(start, "EndTable"))
         {
             ended = true;
             if (!end.empty())
-                reader.error("card.bad-value", "nothing may follow the end of the table, ENDT", "tableEnd");
+                reader.error("card.bad-value", "nothing may follow the end of the table, EndTable", "tableEnd");
             continue;
         }
         TableTimeHistoryFileWindow window;
@@ -90,7 +90,7 @@ void readWindows(FieldReader& reader, TableTimeHistoryFileCard& card)
         card.windows.push_back(window);
     }
     if (!ended && !card.windows.empty() && !reader.failed())
-        reader.error("card.missing-field", "the end of the table, ENDT, is missing", "tableEnd");
+        reader.error("card.missing-field", "the end of the table, EndTable, is missing", "tableEnd");
 }
 
 } // namespace
@@ -135,7 +135,7 @@ std::optional<CardProblem> TableTimeHistoryFileFormat::check(const TableTimeHist
         for (const TableTimeHistoryFileBound* bound : {&window.start, &window.end})
         {
             if (bound->skip && bound->time)
-                return CardProblem{"card.bad-value", "a field of a pair is a time or SKIP, not both", "windowStart"};
+                return CardProblem{"card.bad-value", "a field of a pair is a time or Skip, not both", "windowStart"};
             if (bound->time && !std::isfinite(*bound->time))
                 return CardProblem{"card.bad-value", "the times of the pairs must be finite numbers", "windowStart"};
         }

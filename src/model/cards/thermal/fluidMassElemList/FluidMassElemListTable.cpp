@@ -36,7 +36,7 @@ std::vector<IdRun> readElements(FieldReader& reader, int first)
         {
             if (runs.empty() || runs.back().first != runs.back().last)
             {
-                reader.error("card.bad-value", "THRU must follow a single element", "through");
+                reader.error("card.bad-value", "Through must follow a single element", "through");
                 break;
             }
             int next = field + 1;
@@ -44,7 +44,7 @@ std::vector<IdRun> readElements(FieldReader& reader, int first)
                 ++next;
             if (next > last)
             {
-                reader.error("card.missing-field", "THRU needs a last element", "through");
+                reader.error("card.missing-field", "Through needs a last element", "through");
                 break;
             }
             runs.back().last = reader.requiredInteger(next, "elemId");
@@ -133,10 +133,10 @@ std::optional<CardProblem> FluidMassElemListFormat::check(const FluidMassElemLis
             return CardProblem{"card.bad-id", "an element ID must not be zero (a minus sign gives the wetted side)",
                                "elemId1"};
         if ((run.first < 0) != (run.last < 0))
-            return CardProblem{"card.bad-value", "the elements on both sides of THRU must have the same sign",
+            return CardProblem{"card.bad-value", "the elements on both sides of Through must have the same sign",
                                "through"};
         if (std::abs(run.last) < std::abs(run.first))
-            return CardProblem{"card.bad-value", "the end of a THRU range must not be below its start", "through"};
+            return CardProblem{"card.bad-value", "the end of a Through range must not be below its start", "through"};
     }
     return std::nullopt;
 }

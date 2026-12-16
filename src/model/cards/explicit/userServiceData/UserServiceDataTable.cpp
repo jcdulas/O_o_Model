@@ -97,7 +97,7 @@ std::optional<UserServiceDataCard> UserServiceDataFormat::read(FieldReader& read
             {
                 reader.error("card.bad-value",
                              "\"" + std::string(keyword) + "\" does not start a block of a " +
-                                 std::string(reader.cardName()) + ": INT, REAL or CHAR",
+                                 std::string(reader.cardName()) + ": IntegerBlock, RealBlock or TextBlock",
                              "");
                 break;
             }
@@ -117,10 +117,10 @@ std::optional<UserServiceDataCard> UserServiceDataFormat::read(FieldReader& read
         }
         else if (current == Block::None)
         {
-            reader.error(
-                "card.bad-value",
-                "a line of a " + std::string(reader.cardName()) + " after the first one starts with INT, REAL or CHAR",
-                "");
+            reader.error("card.bad-value",
+                         "a line of a " + std::string(reader.cardName()) +
+                             " after the first one starts with IntegerBlock, RealBlock or TextBlock",
+                         "");
             break;
         }
         bool gap = false;
@@ -158,14 +158,15 @@ std::optional<UserServiceDataCard> UserServiceDataFormat::read(FieldReader& read
     if (!reader.failed())
     {
         if (seen[static_cast<std::size_t>(Block::Integers)] && card.integers.empty())
-            reader.error("card.missing-field", "the INT block of a " + std::string(reader.cardName()) + " has no data",
+            reader.error("card.missing-field",
+                         "the IntegerBlock block of a " + std::string(reader.cardName()) + " has no data",
                          "integerData");
         if (seen[static_cast<std::size_t>(Block::Reals)] && card.reals.empty())
-            reader.error("card.missing-field", "the REAL block of a " + std::string(reader.cardName()) + " has no data",
-                         "realData");
+            reader.error("card.missing-field",
+                         "the RealBlock block of a " + std::string(reader.cardName()) + " has no data", "realData");
         if (seen[static_cast<std::size_t>(Block::Words)] && card.words.empty())
-            reader.error("card.missing-field", "the CHAR block of a " + std::string(reader.cardName()) + " has no data",
-                         "textData");
+            reader.error("card.missing-field",
+                         "the TextBlock block of a " + std::string(reader.cardName()) + " has no data", "textData");
     }
     if (!reader.failed())
         reader.report(check(card));
@@ -187,8 +188,10 @@ std::optional<CardProblem> UserServiceDataFormat::check(const UserServiceDataCar
         if (const auto problem = checkNameWord(word, "textData"))
             return problem;
         if (blockOf(word) != Block::None)
-            return CardProblem{"card.bad-value",
-                               std::string(CardProblem::FIELD) + " cannot be the word INT, REAL or CHAR", "textData"};
+            return CardProblem{
+                "card.bad-value",
+                std::string(CardProblem::FIELD) + " cannot be the word IntegerBlock, RealBlock or TextBlock",
+                "textData"};
     }
     return std::nullopt;
 }

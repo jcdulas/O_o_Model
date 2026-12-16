@@ -119,20 +119,20 @@ std::optional<CardProblem> ModuleSeamFormat::check(const ModuleSeamCard& card)
         // the property form) means nothing here. Equal numbers are only the same element within one module.
         if (card.startPatchIdB == 0)
             return CardProblem{"card.missing-field",
-                               "{field} is required when " + CardProblem::fieldNamed("patchKind") + " is ELEM",
+                               "{field} is required when " + CardProblem::fieldNamed("patchKind") + " is Elements",
                                "startPatchIdB"};
         if (card.moduleIdA == card.moduleIdB && card.startPatchIdB == card.startPatchIdA)
             return CardProblem{"card.bad-value",
                                CardProblem::fieldNamed("startPatchIdA") + " and {field} must differ when " +
                                    CardProblem::fieldNamed("patchKind") +
-                                   " is ELEM and they are in the same "
+                                   " is Elements and they are in the same "
                                    "module",
                                "startPatchIdB"};
         if (card.moduleIdA == card.moduleIdB && card.endPatchIdA > 0 && card.endPatchIdA == card.endPatchIdB)
             return CardProblem{"card.bad-value",
                                CardProblem::fieldNamed("endPatchIdA") + " and {field} must differ when " +
                                    CardProblem::fieldNamed("patchKind") +
-                                   " is ELEM and they are in the same "
+                                   " is Elements and they are in the same "
                                    "module",
                                "endPatchIdB"};
     }

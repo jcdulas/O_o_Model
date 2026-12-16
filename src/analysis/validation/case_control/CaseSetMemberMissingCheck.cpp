@@ -18,7 +18,7 @@ public:
     static constexpr CheckInfo INFO{"case.set-member-missing",
                                     base::Severity::Warning,
                                     "case_control",
-                                    "A SET selected by an output request has a grid point or element that does not "
+                                    "A set selected by an output request has a grid point or element that does not "
                                     "exist.",
                                     false,
                                     CheckScope::Deck};

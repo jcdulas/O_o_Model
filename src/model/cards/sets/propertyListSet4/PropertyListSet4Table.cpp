@@ -25,12 +25,12 @@ std::optional<PropertyListSet4Card> PropertyListSet4Format::read(FieldReader& re
     PropertyListSet4Card card;
     card.id = reader.requiredInteger(1, "id");
     if (reader.isBlank(ENTITY_CLASS_FIELD))
-        reader.error("card.missing-field", std::string("entityClass") + " is required: PROP", "entityClass");
+        reader.error("card.missing-field", std::string("entityClass") + " is required: Property", "entityClass");
     else if (!(reader.text(ENTITY_CLASS_FIELD) == ENTITY_CLASS_WORD))
-        reader.error(
-            "card.bad-value",
-            std::string("entityClass") + " must be PROP, not \"" + std::string(reader.text(ENTITY_CLASS_FIELD)) + "\"",
-            "entityClass");
+        reader.error("card.bad-value",
+                     std::string("entityClass") + " must be Property, not \"" +
+                         std::string(reader.text(ENTITY_CLASS_FIELD)) + "\"",
+                     "entityClass");
     card.type = readRequiredKeyword<PropertyListSet4Type>(reader, TYPE_FIELD, "type", PROPERTY_LIST_SET_TYPE_WORDS);
     card.ids = readIdRuns(reader, FIRST_ID_FIELD, "ids");
     if (!reader.failed())

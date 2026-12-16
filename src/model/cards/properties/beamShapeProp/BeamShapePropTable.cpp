@@ -152,7 +152,7 @@ std::optional<BeamShapePropCard> BeamShapePropFormat::read(FieldReader& reader)
         else
             reader.error(
                 "card.bad-value",
-                std::string("stressOutput") + " must be YES or NO, found \"" + std::string(stressOutput) + "\"",
+                std::string("stressOutput") + " must be Yes or No, found \"" + std::string(stressOutput) + "\"",
                 "stressOutput");
         station.stationRatio = reader.real(field + 1, "stationRatio", 1.0);
         for (std::size_t index = 0; index < count; ++index)

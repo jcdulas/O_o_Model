@@ -28,7 +28,7 @@ std::optional<BoltConnectionCard> BoltConnectionFormat::read(FieldReader& reader
             if (section.last > CONTACT_LINE_FIELDS)
                 reader.error(
                     "card.bad-value",
-                    "a continuation line of a " + std::string(reader.cardName()) + " starts with TOP or BOTTOM",
+                    "a continuation line of a " + std::string(reader.cardName()) + " starts with Top or Bottom",
                     "topList");
             continue;
         }
@@ -42,7 +42,7 @@ std::optional<BoltConnectionCard> BoltConnectionFormat::read(FieldReader& reader
     }
     if (findContactSection(sections, TOP) == nullptr || findContactSection(sections, BOTTOM) == nullptr)
         reader.error("card.missing-field",
-                     "a " + std::string(reader.cardName()) + " has a TOP and a BOTTOM list of grid points", "topList");
+                     "a " + std::string(reader.cardName()) + " has a Top and a Bottom list of grid points", "topList");
     if (!reader.failed())
         reader.report(check(card));
     return card;
@@ -56,10 +56,10 @@ std::optional<CardProblem> BoltConnectionFormat::check(const BoltConnectionCard&
         return CardProblem{"card.bad-id", std::string(CardProblem::FIELD) + " must be a positive grid point ID",
                            "controlNode"};
     if (card.topNodes.empty() || card.bottomNodes.empty())
-        return CardProblem{"card.missing-field", "the bolt needs grid points in TOP and in BOTTOM", "topList"};
+        return CardProblem{"card.missing-field", "the bolt needs grid points in Top and in Bottom", "topList"};
     // the same number of grid points on both sides, taken as pairs.
     if (card.topNodes.size() != card.bottomNodes.size())
-        return CardProblem{"card.bad-value", "TOP and BOTTOM have the same number of grid points", "bottomList"};
+        return CardProblem{"card.bad-value", "Top and Bottom have the same number of grid points", "bottomList"};
     for (const base::EntityId grid : card.topNodes)
     {
         if (grid <= 0)
@@ -72,7 +72,7 @@ std::optional<CardProblem> BoltConnectionFormat::check(const BoltConnectionCard&
         if (grid == card.controlNode)
             return CardProblem{
                 "card.bad-value",
-                "the control grid point " + CardProblem::fieldNamed("controlNode") + " is not in the BOTTOM list",
+                "the control grid point " + CardProblem::fieldNamed("controlNode") + " is not in the Bottom list",
                 "bottomList"};
     }
     return std::nullopt;

@@ -52,9 +52,10 @@ std::optional<CardProblem> BrakeMotionFormat::check(const BrakeMotionCard& card)
             return problem;
         // The coordinates are the center of a rotation: a translation has none.
         if (card.form == BrakeMotionForm::Trans && value != 0.0)
-            return CardProblem{"card.bad-value",
-                               std::string(CardProblem::FIELD) + " is the center of a rotation and a TRANS has none",
-                               name};
+            return CardProblem{
+                "card.bad-value",
+                std::string(CardProblem::FIELD) + " is the center of a rotation and a TranslationMotion has none",
+                name};
     }
     return std::nullopt;
 }

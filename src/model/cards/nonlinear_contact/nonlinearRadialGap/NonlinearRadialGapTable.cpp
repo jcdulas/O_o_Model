@@ -40,12 +40,12 @@ std::optional<NonlinearRadialGapCard> NonlinearRadialGapFormat::read(FieldReader
         card.smoothing = (reader.text(SMOOTHING_FIELD) == "Gamma");
         if (!card.smoothing)
             reader.error("card.bad-value",
-                         "the second line of an " + std::string(reader.cardName()) + " starts with GAMMA", "smoothing");
+                         "the second line of an " + std::string(reader.cardName()) + " starts with Gamma", "smoothing");
         card.smoothingValue = reader.real(SMOOTHING_FIELD + 1, "smoothingValue", 1.0E6);
     }
     else if (!reader.isBlank(SMOOTHING_FIELD + 1))
     {
-        reader.error("card.bad-value", std::string("smoothingValue") + " needs the keyword GAMMA", "smoothingValue");
+        reader.error("card.bad-value", std::string("smoothingValue") + " needs the keyword Gamma", "smoothingValue");
     }
     requireUnusedBlank(reader, {11, 12, 13, 14, 15, 16}, 10);
     if (!reader.failed())

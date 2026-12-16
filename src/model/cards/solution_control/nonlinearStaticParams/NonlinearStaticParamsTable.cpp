@@ -74,7 +74,7 @@ std::optional<NonlinearStaticParamsCard> NonlinearStaticParamsFormat::read(Field
     else
         reader.error("card.bad-value",
                      std::string("stiffnessMethod") +
-                         " must be AUTO, IterativeSolverOptions, SEMI, FNT or PFNT, found \"" +
+                         " must be Automatic, Iterative, Semi, FullNewtonTangent or PseudoFullNewtonTangent, found \"" +
                          std::string(methodText) + "\"",
                      "stiffnessMethod");
     card.stiffnessUpdateStep = reader.optionalInteger(5, "stiffnessUpdateStep");
@@ -135,7 +135,7 @@ std::optional<CardProblem> NonlinearStaticParamsFormat::check(const NonlinearSta
                            "convergenceFlags"};
     if (!isIntermediateOutput(card.intermediateOutput))
         return CardProblem{"card.bad-value",
-                           std::string(CardProblem::FIELD) + " must be YES, NO, ALL or a positive integer",
+                           std::string(CardProblem::FIELD) + " must be Yes, No, All or a positive integer",
                            "intermediateOutput"};
     if (card.epsilonU && (!(*card.epsilonU != 0.0) || !std::isfinite(*card.epsilonU)))
         return CardProblem{"card.bad-value", std::string(CardProblem::FIELD) + " must not be zero", "epsilonU"};

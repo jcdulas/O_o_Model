@@ -20,7 +20,7 @@ std::optional<SlidelineOutputCard> SlidelineOutputFormat::read(FieldReader& read
     {
         card.all = true;
         if (reader.lastUsedField() > 2)
-            reader.error("card.bad-value", "no field may follow ALL on a " + std::string(reader.cardName()), "node");
+            reader.error("card.bad-value", "no field may follow All on a " + std::string(reader.cardName()), "node");
     }
     else
     {
@@ -38,11 +38,11 @@ std::optional<CardProblem> SlidelineOutputFormat::check(const SlidelineOutputCar
     if (card.all)
     {
         if (!card.nodes.empty())
-            return CardProblem{"card.bad-value", "with ALL the card has no grid points", "node"};
+            return CardProblem{"card.bad-value", "with All the card has no grid points", "node"};
         return std::nullopt;
     }
     if (card.nodes.empty())
-        return CardProblem{"card.missing-field", "the card needs grid points, or ALL", "node"};
+        return CardProblem{"card.missing-field", "the card needs grid points, or All", "node"};
     return checkContactRuns(card.nodes, "node", RULES);
 }
 

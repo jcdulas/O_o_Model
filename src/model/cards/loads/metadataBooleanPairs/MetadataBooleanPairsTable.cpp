@@ -53,7 +53,7 @@ std::optional<MetadataBooleanPairsCard> MetadataBooleanPairsFormat::read(FieldRe
         if (!value)
         {
             reader.error("card.bad-value",
-                         std::string("entryValue") + " must be TRUE or FALSE, not \"" +
+                         std::string("entryValue") + " must be True or False, not \"" +
                              std::string(reader.text(field + 1)) + "\"",
                          "entryValue");
             break;

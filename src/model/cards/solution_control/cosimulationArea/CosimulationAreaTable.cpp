@@ -68,9 +68,9 @@ std::optional<CardProblem> CosimulationAreaFormat::check(const CosimulationAreaC
     if (card.kind == CosimulationAreaType::Surface)
     {
         if (!card.runs.empty())
-            return CardProblem{"card.bad-value", "a SURFACE area lists elements and faces, not a run of IDs", "kind"};
+            return CardProblem{"card.bad-value", "a Surface area lists elements and faces, not a run of IDs", "kind"};
         if (card.faces.empty())
-            return CardProblem{"card.missing-field", "a SURFACE area needs at least one element and face", "elemIds"};
+            return CardProblem{"card.missing-field", "a Surface area needs at least one element and face", "elemIds"};
         for (const CosimulationFace& face : card.faces)
         {
             if (const auto problem = checkRequiredId(face.elemId, "elemIds"))
@@ -82,11 +82,11 @@ std::optional<CardProblem> CosimulationAreaFormat::check(const CosimulationAreaC
     }
     const bool isPoint = card.kind == CosimulationAreaType::Point;
     if (!card.faces.empty())
-        return CardProblem{"card.bad-value", "only a SURFACE area lists elements and faces", "kind"};
+        return CardProblem{"card.bad-value", "only a Surface area lists elements and faces", "kind"};
     if (card.runs.empty())
     {
         if (isPoint)
-            return CardProblem{"card.missing-field", "a POINT area needs at least one grid point", "nodeIds"};
+            return CardProblem{"card.missing-field", "a Point area needs at least one grid point", "nodeIds"};
         return CardProblem{"card.missing-field", "a VOLUME area needs at least one element", "elemIds"};
     }
     return checkContactRuns(card.runs, itemName(card.kind), RUN_RULES);

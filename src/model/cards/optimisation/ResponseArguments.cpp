@@ -26,7 +26,7 @@ std::optional<CardProblem> checkResponseArguments(const std::vector<DesignGroup>
         for (std::size_t index = 1; index < group.ids.size(); index += 2)
         {
             if (group.ids[index] < 1 || group.ids[index] > MAX_COMPONENT)
-                return CardProblem{"card.bad-value", "the component of a DNODE grid point must be 1, 2 or 3",
+                return CardProblem{"card.bad-value", "the component of a DesignNodes grid point must be 1, 2 or 3",
                                    "nodeComponents"};
         }
     }
@@ -34,7 +34,7 @@ std::optional<CardProblem> checkResponseArguments(const std::vector<DesignGroup>
         return CardProblem{"card.missing-field",
                            "at least one argument is required: a " + CardProblem::cardNamed("DesignVar") + ", " +
                                CardProblem::cardNamed("DesignConstants") + ", " +
-                               CardProblem::cardNamed("DesignResp1") + ", DNODE, relation or " +
+                               CardProblem::cardNamed("DesignResp1") + ", DesignNodes, relation or " +
                                CardProblem::cardNamed("DesignResp2") + " group",
                            "groupKeyword"};
     return std::nullopt;

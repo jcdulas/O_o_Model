@@ -48,13 +48,13 @@ std::optional<WeldPropCard> WeldPropFormat::read(FieldReader& reader)
     else if (!mset.empty() && !(mset == "Off"))
         reader.error(
             "card.bad-value",
-            std::string("eliminateConstraints") + " must be ON, OFF or blank, found \"" + std::string(mset) + "\"",
+            std::string("eliminateConstraints") + " must be On, Off or blank, found \"" + std::string(mset) + "\"",
             "eliminateConstraints");
     if (const std::string_view type = reader.text(8); (type == "SpotWeld"))
         card.spot = true;
     else if (!type.empty())
         reader.error("card.bad-value",
-                     std::string("kind") + " must be SPOT or blank, found \"" + std::string(type) + "\"", "kind");
+                     std::string("kind") + " must be SpotWeld or blank, found \"" + std::string(type) + "\"", "kind");
     card.minLengthRatio = reader.real(9, "minLengthRatio", WeldPropCard::DEFAULT_MIN_LENGTH_RATIO);
     card.maxLengthRatio = reader.real(10, "maxLengthRatio", WeldPropCard::DEFAULT_MAX_LENGTH_RATIO);
     if (reader.lastUsedField() > 10)

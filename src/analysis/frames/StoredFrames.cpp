@@ -187,19 +187,19 @@ StoredFrameInfo StoredFrames::describe(const model::Model& model, const results:
         switch (materialFrameOutput(model))
         {
         case MaterialFrameOutput::No:
-            return known(StoredFrame::Element, materialFrameParameter + " is NO or absent");
+            return known(StoredFrame::Element, materialFrameParameter + " is No or absent");
         case MaterialFrameOutput::Yes:
             if (materialFrameApplies(meta.elementName))
                 return known(StoredFrame::Material, materialFrameParameter + ",YES");
-            return unknown(materialFrameParameter + ",YES is defined for " + std::string("ShellTria3") + ", " +
+            return unknown(materialFrameParameter + ",Yes is defined for " + std::string("ShellTria3") + ", " +
                            std::string("ShellQuad4") + ", " + std::string("ShellQuad8") +
                            " and the six-node triangles only; nothing is known of " + meta.elementName);
         case MaterialFrameOutput::Both:
             return unknown(materialFrameParameter +
-                           ",BOTH writes the results in both forms to the file and nothing in the tables says "
+                           ",Both writes the results in both forms to the file and nothing in the tables says "
                            "which is the material form");
         case MaterialFrameOutput::Invalid:
-            return unknown(materialFrameParameter + " has a value other than YES, NO or BOTH");
+            return unknown(materialFrameParameter + " has a value other than Yes, No or Both");
         }
         break;
     }

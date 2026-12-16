@@ -63,10 +63,10 @@ std::optional<RotorModel3DCard> RotorModel3DFormat::read(FieldReader& reader)
 
     const std::vector<ContactSection> sections = splitContactSections(reader, {"Elements", "Property", "Axis"});
     if (sections.front().last > FIELDS_ON_FIRST_LINE)
-        reader.error(
-            "card.bad-value",
-            "the lines of a " + std::string(reader.cardName()) + " after the first start with ELEM, PROP or AXIS",
-            "listKind");
+        reader.error("card.bad-value",
+                     "the lines of a " + std::string(reader.cardName()) +
+                         " after the first start with Elements, Property or Axis",
+                     "listKind");
     bool propertiesSeen = false;
     for (const ContactSection& section : sections)
     {
@@ -77,13 +77,13 @@ std::optional<RotorModel3DCard> RotorModel3DFormat::read(FieldReader& reader)
         {
             const std::vector<base::EntityId> grids = readContactIds(reader, firstValue, section.last, "ids");
             if (grids.empty())
-                reader.error("card.missing-field", "AXIS needs grid points", "ids");
+                reader.error("card.missing-field", "Axis needs grid points", "ids");
             card.axis.insert(card.axis.end(), grids.begin(), grids.end());
             continue;
         }
         const bool isElements = section.keyword == "Elements";
         if (isElements && propertiesSeen)
-            reader.error("card.bad-value", "ELEM must come before PROP", "listKind");
+            reader.error("card.bad-value", "Elements must come before Property", "listKind");
         propertiesSeen = propertiesSeen || !isElements;
         const std::vector<ContactRun> runs = readContactRuns(reader, firstValue, section.last, "ids", RULES);
         if (runs.empty())
@@ -101,14 +101,14 @@ std::optional<CardProblem> RotorModel3DFormat::check(const RotorModel3DCard& car
     if (const auto problem = checkRequiredId(card.id, "id"))
         return problem;
     if (card.elements.empty() && card.properties.empty())
-        return CardProblem{"card.missing-field", "the card lists elements (ELEM), properties (PROP) or both",
+        return CardProblem{"card.missing-field", "the card lists elements (Elements), properties (Property) or both",
                            "listKind"};
     if (const auto problem = checkContactRuns(card.elements, "ids", RULES))
         return problem;
     if (const auto problem = checkContactRuns(card.properties, "ids", RULES))
         return problem;
     if (static_cast<int>(card.axis.size()) < MINIMUM_AXIS_GRIDS)
-        return CardProblem{"card.missing-field", "the AXIS of the card needs at least two grid points", "ids"};
+        return CardProblem{"card.missing-field", "the Axis of the card needs at least two grid points", "ids"};
     for (const base::EntityId grid : card.axis)
     {
         if (const auto problem = checkRequiredId(grid, "ids"))

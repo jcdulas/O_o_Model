@@ -76,7 +76,8 @@ std::optional<CompPropGlobalCard> CompPropGlobalFormat::read(FieldReader& reader
         if (!found)
             reader.error("card.bad-value",
                          std::string("failureTheory") +
-                             " must be HILL, HOFF, TSAI, STRN, HFAIL, HTAPE, HFABR or blank, found \"" +
+                             " must be Hill, Hoffman, TsaiWu, StrainTheory, HashinCriterion, HashinTape, "
+                             "HashinFabricFailure or blank, found \"" +
                              std::string(theory) + "\"",
                          "failureTheory");
     }
@@ -95,7 +96,8 @@ std::optional<CompPropGlobalCard> CompPropGlobalFormat::read(FieldReader& reader
         }
         if (!found)
             reader.error("card.bad-value",
-                         std::string("laminateOption") + " must be MEM, BEND, SMEAR, SMCORE or blank, found \"" +
+                         std::string("laminateOption") +
+                             " must be MembraneOnly, BendingOnly, SmearedLaminate, SandwichCore or blank, found \"" +
                              std::string(option) + "\"",
                          "laminateOption");
     }
@@ -121,7 +123,7 @@ std::optional<CompPropGlobalCard> CompPropGlobalFormat::read(FieldReader& reader
         if (!stressOutput.empty() && !ply.stressOutput && !(stressOutput == "No"))
             reader.error(
                 "card.bad-value",
-                std::string("plyStressOutput") + " must be YES or NO, found \"" + std::string(stressOutput) + "\"",
+                std::string("plyStressOutput") + " must be Yes or No, found \"" + std::string(stressOutput) + "\"",
                 "plyStressOutput");
         if (!haveLast && (reader.isBlank(field + 1) || reader.isBlank(field + 2)))
             reader.error("card.missing-field", "the first ply needs a material and a thickness", "plyMatId1");
@@ -155,7 +157,7 @@ std::optional<CardProblem> CompPropGlobalFormat::check(const CompPropGlobalCard&
         return CardProblem{"card.bad-id", "the property ID must be a positive integer", "id"};
     if (card.option == LaminateOption::Sym)
         return CardProblem{"card.bad-value",
-                           std::string(CardProblem::FIELD) + " cannot be SYM: the card lists all its plies",
+                           std::string(CardProblem::FIELD) + " cannot be Symmetry: the card lists all its plies",
                            "laminateOption"};
     if (card.structuralDampingFlag != 0 && card.structuralDampingFlag != -1 && card.structuralDampingFlag != -2)
         return CardProblem{"card.bad-value", std::string(CardProblem::FIELD) + " must be 0, -1 or -2",

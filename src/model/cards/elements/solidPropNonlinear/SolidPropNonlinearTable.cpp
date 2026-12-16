@@ -41,11 +41,15 @@ std::optional<CardProblem> SolidPropNonlinearFormat::check(const SolidPropNonlin
     const BehaviorGroup& hexahedron = card.groups[SOLID_PROP_NONLINEAR_C8];
     const bool layered = hexahedron.behavior == ElementBehavior::SolidComposite;
     if (layered && hexahedron.integration == IntegrationScheme::LinearReducedHourglass)
-        return CardProblem{"card.bad-value", "{field} of a layered solid (SLCOMP) must be L or ASTN", "integration8"};
+        return CardProblem{"card.bad-value",
+                           "{field} of a layered solid (SolidComposite) must be Linear or AssumedStrain",
+                           "integration8"};
     if (!layered && hexahedron.integration == IntegrationScheme::AssumedStrain)
-        return CardProblem{"card.bad-value", "{field} of ASTN needs {field:behavior8} of SLCOMP", "integration8"};
+        return CardProblem{"card.bad-value", "{field} of AssumedStrain needs {field:behavior8} of SolidComposite",
+                           "integration8"};
     if (hexahedron.integration == IntegrationScheme::AssumedStrain && card.direction != 1)
-        return CardProblem{"card.bad-value", "the solid shell (SLCOMP with ASTN) takes {field} 1 only", "direction"};
+        return CardProblem{"card.bad-value", "the solid shell (SolidComposite with AssumedStrain) takes {field} 1 only",
+                           "direction"};
     return std::nullopt;
 }
 

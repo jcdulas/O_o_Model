@@ -67,7 +67,7 @@ std::optional<SinglePointConstrListCard> SinglePointConstrListFormat::read(Field
         {
             if (card.nodes.empty() || card.nodes.back().first != card.nodes.back().last)
             {
-                reader.error("card.bad-value", "THRU must follow a single grid point", "through");
+                reader.error("card.bad-value", "Through must follow a single grid point", "through");
                 break;
             }
             int next = field + 1;
@@ -75,12 +75,12 @@ std::optional<SinglePointConstrListCard> SinglePointConstrListFormat::read(Field
                 ++next;
             if (next > last)
             {
-                reader.error("card.missing-field", "THRU needs a last grid point", "through");
+                reader.error("card.missing-field", "Through needs a last grid point", "through");
                 break;
             }
             const base::EntityId end = reader.requiredInteger(next, "node2");
             if (!reader.failed() && end < card.nodes.back().first)
-                reader.error("card.bad-value", "the end of a THRU range must not be below its start", "node2");
+                reader.error("card.bad-value", "the end of a Through range must not be below its start", "node2");
             card.nodes.back().last = end;
             field = next;
             continue;
@@ -102,7 +102,7 @@ std::optional<CardProblem> SinglePointConstrListFormat::check(const SinglePointC
     for (const NodeRun& run : card.nodes)
     {
         if (run.last < run.first)
-            return CardProblem{"card.bad-value", "the end of a THRU range must not be below its start", "node2"};
+            return CardProblem{"card.bad-value", "the end of a Through range must not be below its start", "node2"};
     }
     return std::nullopt;
 }

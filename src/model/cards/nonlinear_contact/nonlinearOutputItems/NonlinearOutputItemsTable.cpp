@@ -40,14 +40,15 @@ std::optional<NonlinearOutputItemsCard> NonlinearOutputItemsFormat::read(FieldRe
         if (word == STATE_VARIABLE_KEYWORD)
         {
             if (afterKeyword)
-                reader.error("card.bad-value", "ESV is given twice", "stateVariableList");
+                reader.error("card.bad-value", "ElemStateVariables is given twice", "stateVariableList");
             afterKeyword = true;
         }
         else
             (afterKeyword ? card.stateVariables : card.outputs).push_back(word);
     }
     if (afterKeyword && card.stateVariables.empty())
-        reader.error("card.missing-field", "ESV needs the name of at least one state variable", "stateVariables");
+        reader.error("card.missing-field", "ElemStateVariables needs the name of at least one state variable",
+                     "stateVariables");
     if (!reader.failed())
         reader.report(check(card));
     return card;
@@ -62,7 +63,8 @@ std::optional<CardProblem> NonlinearOutputItemsFormat::check(const NonlinearOutp
         if (!isName(word))
             return CardProblem{"card.bad-value", "\"" + word + "\" is not an output request word", "outputs"};
         if ((word == STATE_VARIABLE_KEYWORD))
-            return CardProblem{"card.bad-value", "ESV is the keyword of the state variables, not an output request",
+            return CardProblem{"card.bad-value",
+                               "ElemStateVariables is the keyword of the state variables, not an output request",
                                "outputs"};
     }
     for (const std::string& word : card.stateVariables)
@@ -70,7 +72,7 @@ std::optional<CardProblem> NonlinearOutputItemsFormat::check(const NonlinearOutp
         if (!isName(word))
             return CardProblem{"card.bad-value", "\"" + word + "\" is not a state variable name", "stateVariables"};
         if ((word == STATE_VARIABLE_KEYWORD))
-            return CardProblem{"card.bad-value", "ESV is the keyword of the state variables, not a name",
+            return CardProblem{"card.bad-value", "ElemStateVariables is the keyword of the state variables, not a name",
                                "stateVariables"};
     }
     return std::nullopt;

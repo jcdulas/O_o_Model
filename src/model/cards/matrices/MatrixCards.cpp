@@ -463,9 +463,9 @@ CooMatrix directMatrixOfCards(const DirectMatrixCard& header, const std::vector<
                 break;
             case DirectMatrixTokenKind::Thru:
                 if (!haveLast || !pending.empty())
-                    fail("THRU in " + column + " does not follow a complete element");
+                    fail("Through in " + column + " does not follow a complete element");
                 if (token.row < current - 1)
-                    fail("THRU in " + column + " ends at row " + std::to_string(token.row) +
+                    fail("Through in " + column + " ends at row " + std::to_string(token.row) +
                          ", above the row of its element " + std::to_string(current - 1));
                 while (current <= token.row)
                     emit(lastReal, lastImag);

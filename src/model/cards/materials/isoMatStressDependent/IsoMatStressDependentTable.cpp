@@ -56,7 +56,7 @@ std::optional<IsoMatStressDependentCard> IsoMatStressDependentFormat::read(Field
     const std::string_view word = reader.text(3);
     if (word.empty())
     {
-        reader.error("card.missing-field", std::string("kind") + " is required: NLELAST or PLASTIC", "kind");
+        reader.error("card.missing-field", std::string("kind") + " is required: NonlinearElastic or Plastic", "kind");
     }
     else if (const auto type = parseType(word))
     {
@@ -65,7 +65,8 @@ std::optional<IsoMatStressDependentCard> IsoMatStressDependentFormat::read(Field
     else
     {
         reader.error("card.bad-value",
-                     std::string("kind") + " must be NLELAST or PLASTIC, found \"" + std::string(word) + "\"", "kind");
+                     std::string("kind") + " must be NonlinearElastic or Plastic, found \"" + std::string(word) + "\"",
+                     "kind");
     }
     card.hardeningSlope = reader.optionalReal(4, "hardeningSlope");
     card.yieldFunction = reader.integer(5, "yieldFunction", 1);

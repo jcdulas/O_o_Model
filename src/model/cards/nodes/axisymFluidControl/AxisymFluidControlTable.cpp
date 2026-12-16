@@ -43,7 +43,7 @@ std::vector<AxisymFluidControlHarmonics> readHarmonics(FieldReader& reader)
             const int endField = nextUsedField(reader, after, last);
             if (endField == 0)
             {
-                reader.error("card.missing-field", "THRU needs a last harmonic", "lastHarmonic");
+                reader.error("card.missing-field", "Through needs a last harmonic", "lastHarmonic");
                 break;
             }
             item.last = reader.requiredInteger(endField, "lastHarmonic");
@@ -79,7 +79,7 @@ std::optional<CardProblem> harmonicsProblem(const std::vector<AxisymFluidControl
         if (item.first < 0 || item.first > AxisymFluidControlHarmonics::MAX_HARMONIC)
             return CardProblem{"card.bad-value", "a harmonic must be an integer from 0 to 99", "harmonic"};
         if (!item.range && (item.last != item.first || item.step != AxisymFluidControlHarmonics::NO_STEP))
-            return CardProblem{"card.bad-value", "an item without THRU is one harmonic and has no step", "harmonic"};
+            return CardProblem{"card.bad-value", "an item without Through is one harmonic and has no step", "harmonic"};
         if (item.range)
         {
             if (item.last <= item.first || item.last > AxisymFluidControlHarmonics::MAX_HARMONIC)
@@ -114,7 +114,7 @@ std::optional<AxisymFluidControlCard> AxisymFluidControlFormat::read(FieldReader
         else
             reader.error(
                 "card.bad-value",
-                std::string("noHarmonicsFlag") + " must be blank or NONE, not \"" + std::string(reader.text(6)) + "\"",
+                std::string("noHarmonicsFlag") + " must be blank or None, not \"" + std::string(reader.text(6)) + "\"",
                 "noHarmonicsFlag");
     }
     // The harmonics are on the continuation lines: the last two fields of the first line are not used.
@@ -124,12 +124,12 @@ std::optional<AxisymFluidControlCard> AxisymFluidControlFormat::read(FieldReader
     card.harmonics = readHarmonics(reader);
     // F = NONE means no harmonics and no continuation line, and a blank F says the harmonics are listed.
     if (!reader.failed() && noHarmonics && !card.harmonics.empty())
-        reader.error("card.bad-value", "no harmonic may be listed when " + std::string("noHarmonicsFlag") + " is NONE",
+        reader.error("card.bad-value", "no harmonic may be listed when " + std::string("noHarmonicsFlag") + " is None",
                      "noHarmonicsFlag");
     if (!reader.failed() && !noHarmonics && card.harmonics.empty())
         reader.error("card.missing-field",
                      "the harmonics must be listed when " + std::string("noHarmonicsFlag") + " is blank (or " +
-                         std::string("noHarmonicsFlag") + " must be NONE)",
+                         std::string("noHarmonicsFlag") + " must be None)",
                      "harmonic");
     if (!reader.failed())
         reader.report(check(card));

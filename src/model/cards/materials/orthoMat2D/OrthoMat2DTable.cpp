@@ -127,9 +127,10 @@ std::optional<OrthoMat2DCard> OrthoMat2DFormat::read(FieldReader& reader)
     for (int field = 20; field <= LAST_FIELD && !stray; ++field)
         stray = !used[static_cast<std::size_t>(field)] && !reader.isBlank(field);
     if (stray)
-        reader.error("card.bad-value", "fields after field 19 of a " + std::string(reader.cardName()) +
-                                           " are the groups HFAIL (field 25), HTAPE (field 33) and HFABR "
-                                           "(field 49) only");
+        reader.error("card.bad-value",
+                     "fields after field 19 of a " + std::string(reader.cardName()) +
+                         " are the groups HashinCriterion (field 25), HashinTape (field 33) and HashinFabricFailure "
+                         "(field 49) only");
     if (!reader.failed())
         reader.report(check(card));
     return card;

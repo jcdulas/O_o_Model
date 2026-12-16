@@ -15,7 +15,7 @@ public:
     static constexpr CheckInfo INFO{"solution.missing-method",
                                     base::Severity::Error,
                                     "solution",
-                                    "SOL 103, 105, 111 or 112 and no METHOD command in any subcase.",
+                                    "SOL 103, 105, 111 or 112 and no EigenMethodSelection command in any subcase.",
                                     false,
                                     CheckScope::Deck};
 

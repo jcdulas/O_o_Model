@@ -30,7 +30,7 @@ void readFrame(FieldReader& reader, Beam3DistributedLoadCard& card)
         else
             reader.error("card.bad-value",
                          std::string("frameId") +
-                             " must be BASIC, LOCAL, ELEMENT or the ID of a coordinate system, not \"" +
+                             " must be BasicFrame, LocalFrame, Element or the ID of a coordinate system, not \"" +
                              std::string(text) + "\"",
                          "frameId");
         return;
@@ -92,10 +92,10 @@ std::optional<CardProblem> Beam3DistributedLoadFormat::check(const Beam3Distribu
     if (card.frame == Beam3DistributedLoadFrame::Coordinate)
     {
         if (card.frameId <= 0)
-            return CardProblem{
-                "card.bad-id",
-                std::string(CardProblem::FIELD) + " must be BASIC, LOCAL, ELEMENT or a positive coordinate system ID",
-                "frameId"};
+            return CardProblem{"card.bad-id",
+                               std::string(CardProblem::FIELD) +
+                                   " must be BasicFrame, LocalFrame, Element or a positive coordinate system ID",
+                               "frameId"};
     }
     else if (card.frameId != 0)
     {
@@ -117,8 +117,8 @@ std::optional<CardProblem> Beam3DistributedLoadFormat::check(const Beam3Distribu
                                " must not be zero",
                            "directionX"};
     if (static_cast<std::size_t>(card.kind) >= BEAM3_LOAD_TYPE_WORDS.size())
-        return CardProblem{"card.bad-value", std::string(CardProblem::FIELD) + " must be FORCE, MOMENT or BIMOMENT",
-                           "kind"};
+        return CardProblem{"card.bad-value",
+                           std::string(CardProblem::FIELD) + " must be Force, Moment or WarpingBimoment", "kind"};
     if (const auto problem = checkReal(card.scaleFactor, "scaleFactor", RealRule::Finite))
         return problem;
     if (const auto problem = checkReal(card.p[0], "pressureA", RealRule::Finite))

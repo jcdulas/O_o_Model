@@ -199,7 +199,7 @@ std::optional<BushProp2DCard> BushProp2DFormat::read(FieldReader& reader)
     else
     {
         reader.error("card.bad-value",
-                     "field 9 of a " + std::string(reader.cardName()) + " must be SQUEEZE or CROSS, not \"" +
+                     "field 9 of a " + std::string(reader.cardName()) + " must be SqueezeFilm or Cross, not \"" +
                          std::string(option) + "\"",
                      "");
     }
@@ -226,7 +226,7 @@ std::optional<CardProblem> BushProp2DFormat::check(const BushProp2DCard& card)
         return problem;
     // either SQUEEZE or CROSS, not both.
     if (card.squeeze && card.crossCoupling)
-        return CardProblem{"card.bad-value", "the card has the SQUEEZE option or the CROSS option, not both",
+        return CardProblem{"card.bad-value", "the card has the SqueezeFilm option or the Cross option, not both",
                            "crossCoupling"};
     if (card.squeeze)
         return checkSqueeze(*card.squeeze);

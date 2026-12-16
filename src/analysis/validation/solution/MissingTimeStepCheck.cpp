@@ -11,12 +11,13 @@ namespace
 class MissingTimeStepCheck final : public ValidationCheck
 {
 public:
-    static constexpr CheckInfo INFO{"solution.missing-time-step",
-                                    base::Severity::Error,
-                                    "solution",
-                                    "SOL 109, 112 or 129 and no TSTEP (or TSTEPNL) command in any subcase.",
-                                    false,
-                                    CheckScope::Deck};
+    static constexpr CheckInfo INFO{
+        "solution.missing-time-step",
+        base::Severity::Error,
+        "solution",
+        "SOL 109, 112 or 129 and no TimeStepSelection (or NonlinearTimeStepSelection) command in any subcase.",
+        false,
+        CheckScope::Deck};
 
     [[nodiscard]] const CheckInfo& info() const noexcept override { return INFO; }
 

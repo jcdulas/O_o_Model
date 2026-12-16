@@ -74,7 +74,7 @@ void readSeams(FieldReader& reader, const LineSection& section, std::vector<Fati
         seams.push_back(seam);
     }
     if (seams.empty() && !reader.failed())
-        reader.error("card.missing-field", "a SEAMW line needs at least one group, ELSID1", "elemSetIds");
+        reader.error("card.missing-field", "a SeamWeld line needs at least one group, ELSID1", "elemSetIds");
 }
 
 // An XELSET section: the sets of elements that are left out, seven to a line.

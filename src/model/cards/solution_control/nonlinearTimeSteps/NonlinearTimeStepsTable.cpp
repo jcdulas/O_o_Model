@@ -70,7 +70,8 @@ std::optional<NonlinearTimeStepsCard> NonlinearTimeStepsFormat::read(FieldReader
     else
         reader.error("card.bad-value",
                      std::string("method") +
-                         " must be AUTO, IterativeSolverOptions, ADAPT, SEMI, FNT or PFNT, found \"" +
+                         " must be Automatic, Iterative, Adaptive, Semi, FullNewtonTangent or PseudoFullNewtonTangent, "
+                         "found \"" +
                          std::string(methodText) + "\"",
                      "method");
     card.stiffnessUpdateStep = reader.optionalInteger(6, "stiffnessUpdateStep");
@@ -132,7 +133,8 @@ std::optional<CardProblem> NonlinearTimeStepsFormat::check(const NonlinearTimeSt
                    : *card.stiffnessUpdateStep < 1)
             return CardProblem{
                 "card.bad-value",
-                newton ? std::string(CardProblem::FIELD) + " must be -1, 1 or blank for the FNT and PFNT methods"
+                newton ? std::string(CardProblem::FIELD) +
+                             " must be -1, 1 or blank for the FullNewtonTangent and PseudoFullNewtonTangent methods"
                        : std::string(CardProblem::FIELD) + " must be a positive integer",
                 "stiffnessUpdateStep"};
     }

@@ -13,12 +13,13 @@ namespace
 class CaseTemperatureMaterialInitialCheck final : public ValidationCheck
 {
 public:
-    static constexpr CheckInfo INFO{"case.temperature-material-initial",
-                                    base::Severity::Error,
-                                    "case_control",
-                                    "A subcase has both TEMPERATURE(MATERIAL) and TEMPERATURE(INITIAL).",
-                                    false,
-                                    CheckScope::Deck};
+    static constexpr CheckInfo INFO{
+        "case.temperature-material-initial",
+        base::Severity::Error,
+        "case_control",
+        "A subcase has both a MaterialTemperature selection and an InitialTemperature selection.",
+        false,
+        CheckScope::Deck};
 
     [[nodiscard]] const CheckInfo& info() const noexcept override { return INFO; }
 

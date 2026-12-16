@@ -93,7 +93,7 @@ std::optional<RotorUnbalanceLoadCard> RotorUnbalanceLoadFormat::read(FieldReader
         card.correctionFlag = UnbalanceCorrection::Both;
     else
         reader.error("card.bad-value",
-                     std::string("correctionFlag") + " must be NONE, MASS, SPEED or BOTH, found \"" +
+                     std::string("correctionFlag") + " must be None, Mass, Speed or Both, found \"" +
                          std::string(correction) + "\"",
                      "correctionFlag");
     for (const int field : {15, 16, 23, 24, 31, 32})

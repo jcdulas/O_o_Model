@@ -32,7 +32,7 @@ std::vector<IdRun> readIdRuns(FieldReader& reader, int first, const char* name)
         {
             if (runs.empty() || runs.back().first != runs.back().last)
             {
-                reader.error("card.bad-value", "THRU must follow a single ID", "Through");
+                reader.error("card.bad-value", "Through must follow a single ID", "Through");
                 break;
             }
             int next = field + 1;
@@ -40,12 +40,12 @@ std::vector<IdRun> readIdRuns(FieldReader& reader, int first, const char* name)
                 ++next;
             if (next > last)
             {
-                reader.error("card.missing-field", "THRU needs a last ID", "Through");
+                reader.error("card.missing-field", "Through needs a last ID", "Through");
                 break;
             }
             const base::EntityId end = reader.requiredInteger(next, name);
             if (!reader.failed() && end < runs.back().first)
-                reader.error("card.bad-value", "the end of a THRU range must not be below its start", name);
+                reader.error("card.bad-value", "the end of a Through range must not be below its start", name);
             runs.back().last = end;
             field = next;
             continue;
@@ -123,7 +123,7 @@ std::optional<CardProblem> checkIdRuns(const std::vector<IdRun>& runs, const cha
             return CardProblem{"card.bad-id", message, name};
         }
         if (run.last < run.first)
-            return CardProblem{"card.bad-value", "the end of a THRU range must not be below its start", name};
+            return CardProblem{"card.bad-value", "the end of a Through range must not be below its start", name};
     }
     return std::nullopt;
 }

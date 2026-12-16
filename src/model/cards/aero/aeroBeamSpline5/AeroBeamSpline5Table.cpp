@@ -78,7 +78,8 @@ std::optional<CardProblem> AeroBeamSpline5Format::check(const AeroBeamSpline5Car
         return problem;
     // The radius of support has no default: a radial interpolation spline cannot do without it.
     if (card.method == AeroBeamSpline5Method::RadialInterpolation && !card.coreRadius)
-        return CardProblem{"card.missing-field", "{field} is required when {field:method} is RIS", "coreRadius"};
+        return CardProblem{"card.missing-field", "{field} is required when {field:method} is RigidSurfaceSpline",
+                           "coreRadius"};
     return std::nullopt;
 }
 

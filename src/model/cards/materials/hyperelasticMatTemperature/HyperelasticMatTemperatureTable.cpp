@@ -108,7 +108,7 @@ std::optional<HyperelasticMatTemperatureCard> HyperelasticMatTemperatureFormat::
         else
         {
             reader.error("card.bad-value",
-                         std::string("modelName") + " must be MOONEY, OGDEN, FOAM, ABOYCE or GENT, not \"" +
+                         std::string("modelName") + " must be MooneyRivlin, Ogden, Foam, ArrudaBoyce or Gent, not \"" +
                              std::string(word) + "\"",
                          "modelName");
             return card;
@@ -212,18 +212,18 @@ std::optional<CardProblem> HyperelasticMatTemperatureFormat::check(const Hyperel
     if (card.modelName != HyperelasticMatTemperatureModel::Mooney && !allZero(card.coefficientCTableIds))
         return CardProblem{
             "card.bad-value",
-            "the tables of the Mooney-Rivlin constants Cij need " + std::string(CardProblem::FIELD) + " = MOONEY",
+            "the tables of the Mooney-Rivlin constants Cij need " + std::string(CardProblem::FIELD) + " = MooneyRivlin",
             "modelName"};
     if (!isBoyceOrGent(card.modelName) && (card.rubberModulusTableId != 0 || card.exponentOrModulusTableId != 0))
         return CardProblem{"card.bad-value",
                            CardProblem::fieldNamed("rubberModulusTableId") + " and " +
                                CardProblem::fieldNamed("exponentOrModulusTableId") + " need " +
-                               std::string(CardProblem::FIELD) + " = ABOYCE or GENT",
+                               std::string(CardProblem::FIELD) + " = ArrudaBoyce or Gent",
                            "modelName"};
     if (card.modelName != HyperelasticMatTemperatureModel::Gent && card.invariantLimitTableId != 0)
         return CardProblem{
             "card.bad-value",
-            CardProblem::fieldNamed("invariantLimitTableId") + " needs " + std::string(CardProblem::FIELD) + " = GENT",
+            CardProblem::fieldNamed("invariantLimitTableId") + " needs " + std::string(CardProblem::FIELD) + " = Gent",
             "modelName"};
     return std::nullopt;
 }

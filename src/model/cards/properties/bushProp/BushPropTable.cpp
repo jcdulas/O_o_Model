@@ -115,7 +115,8 @@ std::optional<BushPropCard> BushPropFormat::read(FieldReader& reader)
         {
             reader.error("card.bad-value",
                          "a group of a " + std::string(reader.cardName()) +
-                             " starts with K, B, GE, RCV, M or T, found \"" + std::string(flag) + "\"",
+                             " starts with Stiffness, Damping, StructuralDamping, Recovery, Mass or Thermal, found \"" +
+                             std::string(flag) + "\"",
                          "id");
             continue;
         }

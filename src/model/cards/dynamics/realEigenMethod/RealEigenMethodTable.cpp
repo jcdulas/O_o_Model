@@ -89,7 +89,8 @@ std::optional<RealEigenMethodCard> RealEigenMethodFormat::read(FieldReader& read
         if (!found)
             reader.error("card.bad-value",
                          std::string("method") +
-                             " must be LAN, AHOU, INV, SINV, GIV, MGIV, HOU, MHOU or AGIV, found \"" +
+                             " must be Lanczos, AutomaticHouseholder, InverseIteration, SturmInverse, Givens, "
+                             "ModifiedGivens, Householder, ModifiedHouseholder or AutomaticGivens, found \"" +
                              std::string(method) + "\"",
                          "method");
     }
@@ -114,7 +115,7 @@ std::optional<RealEigenMethodCard> RealEigenMethodFormat::read(FieldReader& read
         if (!found)
             reader.error(
                 "card.bad-value",
-                std::string("normalization") + " must be MASS, MAX or POINT, found \"" + std::string(norm) + "\"",
+                std::string("normalization") + " must be Mass, Maximum or Point, found \"" + std::string(norm) + "\"",
                 "normalization");
     }
     card.normNode = reader.integer(10, "normNode", 0);
@@ -143,7 +144,7 @@ std::optional<CardProblem> RealEigenMethodFormat::check(const RealEigenMethodCar
     if (card.normalization == RealEigenMethodNorm::Point && card.normNode <= 0)
         return CardProblem{
             "card.missing-field",
-            CardProblem::fieldNamed("normalization") + " = POINT needs the point " + std::string(CardProblem::FIELD),
+            CardProblem::fieldNamed("normalization") + " = Point needs the point " + std::string(CardProblem::FIELD),
             "normNode"};
     if (card.normNode < 0)
         return CardProblem{"card.bad-id",

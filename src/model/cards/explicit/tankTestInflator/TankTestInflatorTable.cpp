@@ -14,16 +14,16 @@ CardProblem unusedField(const char* name)
 {
     return CardProblem{"card.bad-value",
                        std::string(CardProblem::FIELD) + " is used only with " + CardProblem::fieldNamed("method") +
-                           " = INFPRES and must be blank",
+                           " = InfinitePressure and must be blank",
                        name};
 }
 
 CardProblem missingField(const char* name)
 {
-    return CardProblem{
-        "card.missing-field",
-        std::string(CardProblem::FIELD) + " is required with " + CardProblem::fieldNamed("method") + " = INFPRES",
-        name};
+    return CardProblem{"card.missing-field",
+                       std::string(CardProblem::FIELD) + " is required with " + CardProblem::fieldNamed("method") +
+                           " = InfinitePressure",
+                       name};
 }
 
 // With METHOD = AVTEMP the fields of the inflator pressure method stay blank (SFTP and SFIP at their default).

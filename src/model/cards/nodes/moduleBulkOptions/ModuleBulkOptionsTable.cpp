@@ -51,9 +51,9 @@ std::optional<CardProblem> ModuleBulkOptionsFormat::check(const ModuleBulkOption
     if (card.module.all)
     {
         if (card.kind != ModuleBulkOptionsType::Primary)
-            return CardProblem{"card.bad-value", "a card with ALL has no {field}", "kind"};
+            return CardProblem{"card.bad-value", "a card with All has no {field}", "kind"};
         if (card.sourceModuleId != 0)
-            return CardProblem{"card.bad-value", "a card with ALL has no {field}", "sourceModuleId"};
+            return CardProblem{"card.bad-value", "a card with All has no {field}", "sourceModuleId"};
     }
     return std::nullopt;
 }

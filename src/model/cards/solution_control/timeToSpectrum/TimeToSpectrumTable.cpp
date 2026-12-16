@@ -72,7 +72,7 @@ void readDeletions(FieldReader& reader, const LineSection& section, TimeToSpectr
             }
             if (ended)
             {
-                reader.error("card.bad-value", "the pairs of times of a DELETE record are filled in order",
+                reader.error("card.bad-value", "the pairs of times of a Delete record are filled in order",
                              "sliceTimes");
                 return;
             }
@@ -138,7 +138,7 @@ bool readMeanStress(FieldReader& reader)
         return false;
     if ((word == "Yes"))
         return true;
-    reader.error("card.bad-value", std::string("meanStress") + " must be YES or NO, not \"" + std::string(word) + "\"",
+    reader.error("card.bad-value", std::string("meanStress") + " must be Yes or No, not \"" + std::string(word) + "\"",
                  "meanStress");
     return false;
 }
@@ -171,7 +171,7 @@ std::optional<CardProblem> TimeToSpectrumFormat::check(const TimeToSpectrumCard&
     if (card.skipCount < 0)
         return CardProblem{"card.bad-value", std::string(CardProblem::FIELD) + " must not be negative", "skipCount"};
     if (card.events.empty())
-        return CardProblem{"card.missing-field", "the card needs an EVENT section with at least one event", "eventIds"};
+        return CardProblem{"card.missing-field", "the card needs an Event section with at least one event", "eventIds"};
     for (std::size_t index = 0; index < card.events.size(); ++index)
     {
         const TimeToSpectrumEvent& event = card.events[index];
@@ -197,18 +197,18 @@ std::optional<CardProblem> TimeToSpectrumFormat::check(const TimeToSpectrumCard&
         if (!known)
             return CardProblem{
                 "card.bad-value",
-                "the event " + std::to_string(deletion.eventId) + " of a DELETE record is not in the EVENT section",
+                "the event " + std::to_string(deletion.eventId) + " of a Delete record is not in the Event section",
                 "eventIds"};
         if (deletion.intervals.empty() || deletion.intervals.size() > static_cast<std::size_t>(MAX_DELETE_INTERVALS))
-            return CardProblem{"card.bad-value", "a DELETE record has one to three pairs of times", "sliceStart"};
+            return CardProblem{"card.bad-value", "a Delete record has one to three pairs of times", "sliceStart"};
         double previousEnd = 0.0;
         for (const auto& [start, end] : deletion.intervals)
         {
             if (!(start > 0.0) || !std::isfinite(start) || !(end > 0.0) || !std::isfinite(end))
-                return CardProblem{"card.bad-value", "the times of a DELETE record must be greater than zero",
+                return CardProblem{"card.bad-value", "the times of a Delete record must be greater than zero",
                                    "sliceStart"};
             if (end < start || start < previousEnd)
-                return CardProblem{"card.bad-value", "the times of a DELETE record must not decrease", "sliceStart"};
+                return CardProblem{"card.bad-value", "the times of a Delete record must not decrease", "sliceStart"};
             previousEnd = end;
         }
     }
@@ -224,11 +224,11 @@ std::optional<CardProblem> TimeToSpectrumFormat::check(const TimeToSpectrumCard&
                                "channels"};
         if (channel.loadCaseId <= previousLoadCase)
             return CardProblem{"card.bad-value",
-                               "the subcases " + std::string(CardProblem::FIELD) + " of a MAP must increase",
+                               "the subcases " + std::string(CardProblem::FIELD) + " of a Map must increase",
                                "loadCaseIds"};
         if (channel.channel <= previousChannel)
             return CardProblem{"card.bad-value",
-                               "the channels " + std::string(CardProblem::FIELD) + " of a MAP must increase",
+                               "the channels " + std::string(CardProblem::FIELD) + " of a Map must increase",
                                "channels"};
         previousLoadCase = channel.loadCaseId;
         previousChannel = channel.channel;

@@ -16,7 +16,7 @@ public:
     static constexpr CheckInfo INFO{"case.duplicate-set",
                                     base::Severity::Warning,
                                     "case_control",
-                                    "A SET number is defined twice in one section of the Case Control.",
+                                    "A set number is defined twice in one section of the Case Control.",
                                     false,
                                     CheckScope::Deck};
 

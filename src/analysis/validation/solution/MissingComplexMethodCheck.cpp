@@ -14,7 +14,7 @@ public:
     static constexpr CheckInfo INFO{"solution.missing-complex-method",
                                     base::Severity::Error,
                                     "solution",
-                                    "SOL 107 or 110 and no CMETHOD command in any subcase.",
+                                    "SOL 107 or 110 and no ComplexEigenMethodSelection command in any subcase.",
                                     false,
                                     CheckScope::Deck};
 

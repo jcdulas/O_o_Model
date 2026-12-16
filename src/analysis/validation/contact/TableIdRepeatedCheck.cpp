@@ -12,9 +12,9 @@ namespace
 class TableIdRepeatedCheck final : public ValidationCheck
 {
 public:
-    static constexpr CheckInfo INFO{
-        "contact.table-id-repeated", base::Severity::Error, "contact",
-        "Two contact tables of different kinds have the same ID, which the BCONTACT command cannot tell apart."};
+    static constexpr CheckInfo INFO{"contact.table-id-repeated", base::Severity::Error, "contact",
+                                    "Two contact tables of different kinds have the same ID, which the "
+                                    "ContactSelection command cannot tell apart."};
 
     [[nodiscard]] const CheckInfo& info() const noexcept override { return INFO; }
 

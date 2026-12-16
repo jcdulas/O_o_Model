@@ -17,13 +17,13 @@ namespace
 class MissingLoadCheck final : public ValidationCheck
 {
 public:
-    static constexpr CheckInfo INFO{
-        "solution.missing-load",
-        base::Severity::Warning,
-        "solution",
-        "A subcase of SOL 101 or 106 has no LOAD, TEMPERATURE(LOAD), DEFORM, P2G or enforced displacement.",
-        false,
-        CheckScope::Deck};
+    static constexpr CheckInfo INFO{"solution.missing-load",
+                                    base::Severity::Warning,
+                                    "solution",
+                                    "A subcase of SOL 101 or 106 has no static, temperature or deformation load, load "
+                                    "matrix or enforced displacement.",
+                                    false,
+                                    CheckScope::Deck};
 
     [[nodiscard]] const CheckInfo& info() const noexcept override { return INFO; }
 

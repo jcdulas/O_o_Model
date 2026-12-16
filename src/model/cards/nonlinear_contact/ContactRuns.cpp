@@ -41,12 +41,12 @@ std::vector<ContactRun> readContactRuns(FieldReader& reader, int first, int last
             const int end = next(field);
             if (runs.empty() || runs.back().isRange())
             {
-                reader.error("card.bad-value", "THRU must follow a single ID", "Through");
+                reader.error("card.bad-value", "Through must follow a single ID", "Through");
                 break;
             }
             if (end == 0)
             {
-                reader.error("card.missing-field", "THRU needs a last ID", "Through");
+                reader.error("card.missing-field", "Through needs a last ID", "Through");
                 break;
             }
             runs.back().last = reader.requiredInteger(end, name);
@@ -59,12 +59,12 @@ std::vector<ContactRun> readContactRuns(FieldReader& reader, int first, int last
             const int step = next(field);
             if (runs.empty() || !runs.back().isRange())
             {
-                reader.error("card.bad-value", "BY must follow a THRU range", "By");
+                reader.error("card.bad-value", "By must follow a Through range", "By");
                 break;
             }
             if (step == 0)
             {
-                reader.error("card.missing-field", "BY needs an increment", "By");
+                reader.error("card.missing-field", "By needs an increment", "By");
                 break;
             }
             runs.back().increment = reader.requiredInteger(step, "By");
@@ -114,17 +114,17 @@ std::optional<CardProblem> checkContactRuns(const std::vector<ContactRun>& runs,
         if (!run.isRange())
         {
             if (run.increment != 1)
-                return CardProblem{"card.bad-value", "BY needs a THRU range", "By"};
+                return CardProblem{"card.bad-value", "By needs a Through range", "By"};
             continue;
         }
         if (run.increment == 0)
-            return CardProblem{"card.bad-value", "the BY increment must not be zero", "By"};
+            return CardProblem{"card.bad-value", "the By increment must not be zero", "By"};
         if (run.last < run.first && !rules.allowDescending)
-            return CardProblem{"card.bad-value", "the end of a THRU range must not be below its start", name};
+            return CardProblem{"card.bad-value", "the end of a Through range must not be below its start", name};
         if ((run.increment > 0) != (run.last > run.first))
-            return CardProblem{"card.bad-value", "the BY increment must go from the first ID to the last one", "By"};
+            return CardProblem{"card.bad-value", "the By increment must go from the first ID to the last one", "By"};
         if (!rules.allowBy && run.increment != defaultIncrement(run.first, run.last))
-            return CardProblem{"card.bad-value", "this card has no BY increment", "By"};
+            return CardProblem{"card.bad-value", "this card has no By increment", "By"};
     }
     return std::nullopt;
 }

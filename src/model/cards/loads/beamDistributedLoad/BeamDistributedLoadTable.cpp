@@ -90,11 +90,17 @@ std::optional<BeamDistributedLoadCard> BeamDistributedLoadFormat::read(FieldRead
         card.kind = *type;
     else
         reader.error("card.bad-value",
-                     std::string("kind") + " must be FX, FY, FZ, FXE, FYE, FZE, MX, MY, MZ, MXE, MYE or MZE", "kind");
+                     std::string("kind") +
+                         " must be ForceX, ForceY, ForceZ, ForceXAlongLength, ForceYAlongLength, ForceZAlongLength, "
+                         "MomentX, MomentY, MomentZ, MomentXAlongLength, MomentYAlongLength or MomentZAlongLength",
+                     "kind");
     if (const auto scale = scaleFromName(reader.text(4)))
         card.scaleFactor = *scale;
     else
-        reader.error("card.bad-value", std::string("scaleFactor") + " must be LE, FR, LEPR or FRPR", "scaleFactor");
+        reader.error("card.bad-value",
+                     std::string("scaleFactor") +
+                         " must be ActualLength, FractionalLength, ProjectedLength or FractionalProjectedLength",
+                     "scaleFactor");
     card.xCoord1 = reader.requiredReal(5, "xCoord1");
     card.pressure1 = reader.requiredReal(6, "pressure1");
     // a blank X2 makes a concentrated load. A blank P2 stays blank (BeamDistributedLoadCard: it is taken as P1, a
@@ -120,10 +126,10 @@ std::optional<CardProblem> BeamDistributedLoadFormat::check(const BeamDistribute
                            "xCoord2"};
     // with SCALE = FR (and FRPR) the positions are fractions of the length.
     if (card.isFractional() && card.xCoord2 > 1.0)
-        return CardProblem{
-            "card.bad-value",
-            "a fractional position (" + CardProblem::fieldNamed("scaleFactor") + " FR or FRPR) cannot be above 1.0",
-            "xCoord2"};
+        return CardProblem{"card.bad-value",
+                           "a fractional position (" + CardProblem::fieldNamed("scaleFactor") +
+                               " FractionalLength or FractionalProjectedLength) cannot be above 1.0",
+                           "xCoord2"};
     return std::nullopt;
 }
 
