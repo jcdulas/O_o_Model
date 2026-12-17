@@ -6,14 +6,15 @@ namespace oor::model
 {
 
 // One OrthoMat3DTemperature card: the temperature dependent properties of an OrthoMat3D. Each field holds the ID of a
-// TABLEMi (0 when blank: the property does not depend on the temperature) that modifies the property of the same name
-// on the OrthoMat3D with the same MID. The format reference of this library does not describe it: the layout is the one
-// of the OrthoMat3D, field by field.
+// TableMaterial (0 when blank: the property does not depend on the temperature) that modifies the property of the same
+// name on the OrthoMat3D with the same id. The format of this library does not describe it: the layout is
+// the one of the OrthoMat3D, field by field.
 //
-// Layout (the fields are numbered across the lines, eight to a line):
-//   OrthoMat3DTemperature  MID    T(E1)   T(E2)   T(E3)   T(NU12)   T(NU13)   T(NU23)   T(G12)  fields 1 to 8
-//                          T(G13) T(G23)  T(RHO)  T(A1)   T(A2)     T(A3)     (blank)   T(GE)      9 to 16
-// The cell of field 15 is blank (the OrthoMat3D keeps TREF there).
+// Record: OrthoMat3DTemperature;id;youngsModulus1TableId;youngsModulus2TableId;youngsModulus3TableId;
+//     poissonRatio12TableId;poissonRatio13TableId;poissonRatio23TableId;shearModulus12TableId;shearModulus13TableId;
+//     shearModulus23TableId;densityTableId;thermalExpansion1TableId;thermalExpansion2TableId;
+//     thermalExpansion3TableId;structuralDampingTableId
+// The cell of field 15 is blank (the OrthoMat3D keeps referenceTemperature there).
 struct OrthoMat3DTemperatureCard
 {
     base::EntityId id = 0; // the OrthoMat3D that the card extends

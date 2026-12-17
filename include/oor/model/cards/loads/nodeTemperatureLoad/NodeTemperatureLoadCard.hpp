@@ -10,16 +10,16 @@ namespace oor::model
 // The temperature at one grid point.
 struct NodeTemperature
 {
-    base::EntityId node = 0;  // Gi
-    double temperature = 0.0; // Ti
+    base::EntityId node = 0;  // node<i>
+    double temperature = 0.0; // temperature<i>
 
     [[nodiscard]] bool operator==(const NodeTemperature&) const noexcept = default;
 };
 
 // One NodeTemperatureLoad card: the temperatures of some grid points.
 //
-// Card layout: NodeTemperatureLoad  SID  G1  T1  G2  T2  G3  T3
-// The format reference allows one to three points on a card (the SID is shared by as many NodeTemperatureLoad cards as
+// Record: NodeTemperatureLoad;id;<points: node;temperature>
+// The format allows one to three points on a card (the id is shared by as many NodeTemperatureLoad cards as
 // needed). This library reads and writes the pairs one after the other from field 2 on, as many as the card has, over
 // continuation lines if it has more than three.
 struct NodeTemperatureLoadCard

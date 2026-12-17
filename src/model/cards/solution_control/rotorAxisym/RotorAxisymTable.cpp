@@ -8,7 +8,7 @@ namespace oor::model
 namespace
 {
 
-// The ranges go up (the format asks INC > 0), and BY is allowed.
+// The ranges go up (the format asks increment > 0), and By is allowed.
 constexpr ContactRunRules RULES{.allowBy = true, .allowDescending = false};
 
 constexpr int FIRST_ID_FIELD = 3;

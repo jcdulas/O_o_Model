@@ -21,7 +21,7 @@ using namespace oor;
 using namespace oor::model;
 using namespace oor::testing;
 
-TEST_CASE("a GammaLawStateEquation has its fields in the order of the format reference and writes the ones it has",
+TEST_CASE("a GammaLawStateEquation has its fields in the order of the format and writes the ones it has",
           "[model][cards][explicit]")
 {
     const Model model = readBulk(
@@ -44,7 +44,7 @@ TEST_CASE("a GammaLawStateEquation has its fields in the order of the format ref
     expectInvalid("GammaLawStateEquation;1;GAS", "gammaCoefficient");
 }
 
-TEST_CASE("an EulerProp is a property: its ID is shared with the other properties and its MID is a material",
+TEST_CASE("an EulerProp is a property: its ID is shared with the other properties and its matId is a material",
           "[model][cards][explicit]")
 {
     Model model = readBulk(
@@ -82,7 +82,8 @@ TEST_CASE("an EulerProp is a property: its ID is shared with the other propertie
 }
 
 TEST_CASE(
-    "a CouplingOptions is filed under the set ID of its OPTID, and its quantities are a number or a table; PLCOVER is "
+    "a CouplingOptions is filed under the set ID of its setId, and its quantities are a number or a table; "
+    "coverPressureSource is "
     "on the continuation line",
     "[model][cards][explicit]")
 {
@@ -99,7 +100,7 @@ TEST_CASE(
         "ShellQuad4;1;1;1;2;3;4\n"
         "ShellProp;1;1;0.1\n"
         "IsoMat;1;2.1E+11;;0.3\n"
-        "TableDynamic1;30;;;0.;1.;1.;1.;EndTable");
+        "TableDynamic;30;;;0.;1.;1.;1.;EndTable");
     const CouplingOptionsCard whole = cardAt<CouplingOptionsTable>(model, 0);
     REQUIRE((whole.id == 1 && whole.setId == 10 && whole.subsurfaceId == 0));
     REQUIRE((whole.factor.source == ValueSource::Constant && whole.factor.constant == 1.0)); // the defaults
@@ -107,7 +108,8 @@ TEST_CASE(
     const CouplingOptionsCard part = cardAt<CouplingOptionsTable>(model, 1);
     REQUIRE((part.subsurfaceId == 20 && part.factor.constant == 0.5));
     REQUIRE((part.coverPressure.source == ValueSource::Table && part.coverPressure.table == 30));
-    REQUIRE(cardAt<CouplingOptionsTable>(model, 2).coverPressure.constant == 7.5); // a blank PLCOVER is CONSTANT
+    REQUIRE(cardAt<CouplingOptionsTable>(model, 2).coverPressure.constant ==
+            7.5); // a blank coverPressureSource is Constant
 
     // Two cards of one set share the ID.
     REQUIRE(rowCount<CouplingOptionsTable>(model) == 3);
@@ -155,8 +157,8 @@ TEST_CASE("the cards between ExplicitTextStart and ExplicitTextEnd are for an ex
         "[model]\n"
         "IsoMat;1;2.1E+11;;0.3\n"
         "ExplicitTextStart\n"
-        "MAT1;1;30.5E6;0.29;0.00072\n"
-        "PARAM;NOTEXT;YES\n"
+        "OTHERCARD;1;30.5E6;0.29;0.00072\n"
+        "OTHEROPTION;NOTEXT;YES\n"
         "ExplicitTextEnd\n"
         "IsoMat;2;3.E+7;;0.3\n";
     const Model model = readModelText(deck, true);

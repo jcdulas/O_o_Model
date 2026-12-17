@@ -11,10 +11,10 @@ namespace oor::model
 // One FluidStructurePanels card: panels of the structure for the panel participation of a coupled fluid-structure
 // analysis.
 //
-// Card layout: FluidStructurePanels  NAME1  SETID1  NAME2  SETID2  NAME3  SETID3  NAME4  SETID4
-// (more pairs may follow on continuation lines). NAMEi labels the panel in the output; SETIDi is the IdListSet1 or
-// TypedListSet3 that lists the grid points, elements or properties of the panel. `names` and `sets` have one entry for
-// each panel.
+// Record: FluidStructurePanels;<panels: panelName;panelSetId>
+// (more pairs may follow on continuation lines). panelName<i> labels the panel in the output; panelSetId<i> is the
+// IdList or TypedIdList that lists the grid points, elements or properties of the panel. `names` and `sets` have one
+// entry for each panel.
 struct FluidStructurePanelsCard
 {
     std::vector<std::string> names;

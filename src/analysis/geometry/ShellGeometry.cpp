@@ -10,12 +10,13 @@ namespace oor::analysis::detail
 namespace
 {
 
-// The material coordinate system of a shell, from its normal `z` and the direction of the line G1-G2.
+// The material coordinate system of a shell, from its normal `z` and the direction of the line node1-node2.
 //
-// THETA: the material x axis is the line G1-G2 (taken in the plane of the element) turned by THETA about the normal, as
-// the format reference draws it for the triangles and says for the quadrilaterals (the angle starts at the G1-G2 side).
-// MCID: the x axis of the coordinate system projected onto the element; for a cylindrical or spherical system, its R
-// axis at the centre of the element (format reference: the vector goes onto the shell surface through the centre).
+// materialAngle: the material x axis is the line node1-node2 (taken in the plane of the element) turned by
+// materialAngle about the normal, as the format draws it for the triangles and says for the quadrilaterals (the angle
+// starts at the node1-node2 side). matFrameId: the x axis of the coordinate system projected onto the element; for a
+// cylindrical or spherical system, its R axis at the centre of the element (format: the vector goes onto the shell
+// surface through the centre).
 base::Mat3 materialFrameOf(const Evaluation& evaluation, const ShellInput& input, const base::Vec3& center,
                            const base::Vec3& z, const base::Vec3& g12)
 {
@@ -162,14 +163,14 @@ void evaluateQuadrilateral(const Evaluation& evaluation, const ShellInput& input
         return;
     // The area vector is half of the cross product of the diagonals (the planar quadrilateral's area, and for a warped
     // one the area of its projection on the mean plane); the element x axis bisects the angle between the diagonals
-    // (format reference, the figure of the ShellQuad4 element coordinate system).
+    // (format, the figure of the ShellQuad4 element coordinate system).
     const base::Vec3 diagonal13 = third - first;
     const base::Vec3 diagonal24 = fourth - second;
     const base::Vec3 areaVector = cross(diagonal13, diagonal24);
     base::Vec3 elementX = unitOrNan(unitOrNan(diagonal13) - unitOrNan(diagonal24));
     if (input.shearPanel)
     {
-        // x from G1 to G2, in the plane normal to the cross product of the diagonals
+        // x from node1 to node2, in the plane normal to the cross product of the diagonals
         const base::Vec3 normal = unitOrNan(areaVector);
         const base::Vec3 side = second - first;
         elementX = unitOrNan(side - dot(side, normal) * normal);

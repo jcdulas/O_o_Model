@@ -10,7 +10,7 @@ namespace
 {
 
 constexpr int FIRST_GRID_FIELD = 17;
-constexpr ContactRunRules RULES{true, false}; // THRU and BY are allowed; a range goes upwards
+constexpr ContactRunRules RULES{true, false}; // Through and By are allowed; a range goes upwards
 
 } // namespace
 

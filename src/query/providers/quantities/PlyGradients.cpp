@@ -364,7 +364,7 @@ PlyGradient derivatives(const std::string& theory, double s1, double s2, double 
         const double f11 = 1.0 / (m.xt * xc);
         const double f22 = 1.0 / (m.yt * yc);
         const double f66 = 1.0 / (m.s * m.s);
-        const double f12 = m.f12; // as the card gives it: the term 2 F12 s1 s2 of plyFailureIndex
+        const double f12 = m.f12; // as the card gives it: the term 2 interactionTerm12 s1 s2 of plyFailureIndex
         gradQ = {2.0 * f11 * s1 + 2.0 * f12 * s2, 2.0 * f22 * s2 + 2.0 * f12 * s1, 2.0 * f66 * t12};
         gradL = {1.0 / m.xt - 1.0 / xc, 1.0 / m.yt - 1.0 / yc, 0.0};
         hessQ = {2.0 * f11, 2.0 * f12, 0.0, 2.0 * f12, 2.0 * f22, 0.0, 0.0, 0.0, 2.0 * f66};

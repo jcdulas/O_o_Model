@@ -3,8 +3,8 @@
 # O_o_Model validation deck: complex modes (SOL 107)
 #
 # Validates:
-#   - complex eigenvalues (CLAMA, SUMMARY/EIGENVALUE_CPLX) and complex
-#     eigenvectors, real/imaginary and magnitude/phase, SORT1 and SORT2, with
+#   - complex eigenvalues (CLAMA, ResultSummary/EIGENVALUE_CPLX) and complex
+#     eigenvectors, real/imaginary and magnitude/phase, SortByPoint and SortByTime, with
 #     the complex element tables of a damped structure
 # Run notes:
 #   - the eigenvalue problem is solved again in each subcase: the four

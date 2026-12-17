@@ -24,8 +24,8 @@ enum class NodePointForceKind : std::uint8_t
     Element,     // the force an element pushes on the grid point (the label is the result element type, shellQuad4)
     AppliedLoad, // appliedLoad
     Spc,         // singlePointConstrForce
-    Mpc,         // multiPointConstrForce: the rigid elements and MPC equations at the grid point, lumped, or one of
-                 // them
+    Mpc, // multiPointConstrForce: the rigid elements and multipoint constraint equations at the grid point, lumped, or
+         // one of them
     Total,       // total
     Other        // any other label
 };
@@ -38,8 +38,8 @@ struct NodePointForceLayout
     std::vector<std::int32_t> element; // the element of the model (0: not an element row, or not linked)
     std::vector<NodePointForceKind> kind;
     // The relation of a multiPointConstrForce row split by relation: the ID its elementIds gives, the element ID
-    // of a rigid element or minus the set ID of an MPC equation; 0 for the row of every relation at the grid point
-    // (the solver's). Empty when no row of the table is split.
+    // of a rigid element or minus the set ID of a multipoint constraint equation; 0 for the row of every relation at
+    // the grid point (the solver's). Empty when no row of the table is split.
     std::vector<std::int32_t> relation;
     std::unordered_map<std::int32_t, std::vector<std::uint32_t>> rowsOfNode;
     std::set<std::int32_t> elements; // the elements that have a row

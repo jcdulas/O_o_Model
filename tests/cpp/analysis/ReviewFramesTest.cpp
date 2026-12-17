@@ -38,7 +38,7 @@ const char* const DECK =
     "IsoMat;1;2.1E+5;;0.3\n"
     "SolidProp;4;1;5\n"
     "SolidProp;6;1;-1\n"
-    "RectFrame2;5;;0.;0.;0.;0.;0.;1.;0.;1.;0.\n"
+    "RectFrameByPoints;5;;0.;0.;0.;0.;0.;1.;0.;1.;0.\n"
     "Node;21;;0.;0.;0.\n"
     "Node;22;;1.;0.;0.\n"
     "Node;23;;1.;1.;0.\n"
@@ -55,14 +55,14 @@ constexpr std::int32_t TURNED_SYSTEM = 5;
 
 // The stress of every row of the tables, in the order of the components: xx, yy, zz, xy, yz, xz.
 constexpr std::array<double, COMPONENTS> STRESS = {10.0, 20.0, 30.0, 4.0, 5.0, 6.0};
-// The same tensor read in a frame turned 90 degrees about z from the frame of STRESS (x' = y, y' = -x, z' = z):
+// The same tensor read in a frame turned 90 degrees about z from the frame of StressOutput (x' = y, y' = -x, z' = z):
 //   x'x' = yy = 20, y'y' = xx = 10, z'z' = zz = 30, x'y' = -xy = -4, y'z' = -xz = -6, x'z' = yz = 5.
 constexpr std::array<double, COMPONENTS> TURNED_FORWARD = {20.0, 10.0, 30.0, -4.0, -6.0, 5.0};
-// And read in the frame STRESS is turned 90 degrees about z from (x = -y', y = x', z = z'):
+// And read in the frame StressOutput is turned 90 degrees about z from (x = -y', y = x', z = z'):
 //   xx = y'y' = 20, yy = x'x' = 10, zz = z'z' = 30, xy = -x'y' = -4, yz = x'z' = 6, xz = -y'z' = -5.
 constexpr std::array<double, COMPONENTS> TURNED_BACK = {20.0, 10.0, 30.0, -4.0, 6.0, -5.0};
 
-// A stress table of the hexahedra `elements`, every row with the values of STRESS.
+// A stress table of the hexahedra `elements`, every row with the values of StressOutput.
 std::shared_ptr<results::ResultTable> stressTable(const std::vector<std::int32_t>& elements, std::int32_t subcase)
 {
     TableSpec spec;

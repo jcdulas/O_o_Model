@@ -1,9 +1,9 @@
 #include "oor/model/design/DesignUpdate.hpp"
 
 #include "oor/model/cards/nodes/node/NodeTable.hpp"
-#include "oor/model/cards/optimisation/designElemRelation1/DesignElemRelation1Table.hpp"
-#include "oor/model/cards/optimisation/designMatRelation1/DesignMatRelation1Table.hpp"
-#include "oor/model/cards/optimisation/designPropRelation1/DesignPropRelation1Table.hpp"
+#include "oor/model/cards/optimisation/designElemRelationLinear/DesignElemRelationLinearTable.hpp"
+#include "oor/model/cards/optimisation/designMatRelationLinear/DesignMatRelationLinearTable.hpp"
+#include "oor/model/cards/optimisation/designPropRelationLinear/DesignPropRelationLinearTable.hpp"
 #include "oor/model/cards/optimisation/designVar/DesignVarTable.hpp"
 #include "oor/model/design/DesignErrors.hpp"
 
@@ -82,12 +82,12 @@ void freezeFirstCoefficient(Model& model, std::uint32_t row, double coefficient)
 // used, the value the field held before; a relation whose field stays as it is keeps its word.
 void freezePropertyValue(Model& model, const DesignRelation& relation, double coefficient)
 {
-    if (relation.cardType == typeIndexOf<DesignPropRelation1Table>())
-        freezeFirstCoefficient<DesignPropRelation1Table>(model, relation.row, coefficient);
-    else if (relation.cardType == typeIndexOf<DesignMatRelation1Table>())
-        freezeFirstCoefficient<DesignMatRelation1Table>(model, relation.row, coefficient);
-    else if (relation.cardType == typeIndexOf<DesignElemRelation1Table>())
-        freezeFirstCoefficient<DesignElemRelation1Table>(model, relation.row, coefficient);
+    if (relation.cardType == typeIndexOf<DesignPropRelationLinearTable>())
+        freezeFirstCoefficient<DesignPropRelationLinearTable>(model, relation.row, coefficient);
+    else if (relation.cardType == typeIndexOf<DesignMatRelationLinearTable>())
+        freezeFirstCoefficient<DesignMatRelationLinearTable>(model, relation.row, coefficient);
+    else if (relation.cardType == typeIndexOf<DesignElemRelationLinearTable>())
+        freezeFirstCoefficient<DesignElemRelationLinearTable>(model, relation.row, coefficient);
 }
 
 } // namespace
@@ -186,7 +186,7 @@ DesignUpdate applyDesign(Model& model, const DesignModel& design, const DesignPo
     update.grids = shape.moves;
     update.skippedShapes = shape.skipped;
     update.shapeProblems = shape.problems;
-    // The XINIT of every variable with `setInitialValues`, and of the variables that move grid points always.
+    // The initialValue of every variable with `setInitialValues`, and of the variables that move grid points always.
     std::vector<std::size_t> initialValues;
     for (std::size_t index = 0; index < design.variables().size(); ++index)
     {
@@ -226,12 +226,12 @@ DesignUpdate applyDesign(Model& model, const DesignModel& design, const DesignPo
         }
         if (!initialValues.empty())
         {
-            DesignVarTable& desvars = model.table<DesignVarTable>();
+            DesignVarTable& designVarCards = model.table<DesignVarTable>();
             for (const std::size_t index : initialValues)
             {
-                DesignVarCard card = desvars.card(design.variables()[index].row);
+                DesignVarCard card = designVarCards.card(design.variables()[index].row);
                 card.initialValue = update.variables[index];
-                desvars.store(design.variables()[index].row, card);
+                designVarCards.store(design.variables()[index].row, card);
             }
         }
         model.noteContentChange();

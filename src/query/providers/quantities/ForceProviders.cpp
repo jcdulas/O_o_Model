@@ -50,7 +50,7 @@ std::optional<ForceShape> shapeOf(const std::string& name, bool fastener)
         return ForceShape::Bush;
     if (name == "Weld")
         return ForceShape::Bar2;
-    if (name == "SpringDofProperty" || name == "SpringDofInline" || name == "SpringScalarProperty" || name == "SpringScalarInline")
+    if (name == "SpringDof" || name == "SpringDofInline" || name == "SpringScalar" || name == "SpringScalarInline")
         return ForceShape::Spring;
     return std::nullopt;
 }
@@ -496,7 +496,7 @@ public:
             return {0, "no model is attached to the results (the ends and the axis of the fastener are in the model)"};
         std::vector<TableRef> tables = context.resultantTables(results::ResultKind::NodePointForces);
         if (tables.empty())
-            return {0, "the result file has no grid point force table (output of GPFORCE was not requested)"};
+            return {0, "the result file has no grid point force table (output of NodeForceOutput was not requested)"};
         // the ends and the axis of every fastener asked for
         QueryArguments arguments;
         if (request.elementIds)

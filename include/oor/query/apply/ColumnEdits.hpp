@@ -91,7 +91,7 @@ private:
     ColumnType m_columnType = ColumnType::Float64; // the type of the column
     ColumnType m_valueType = ColumnType::Float64;  // of the values (the child of a list)
     std::int32_t m_width = 0;
-    std::vector<std::uint8_t> m_state; // UNCHANGED, SET or SET_NULL for each row
+    std::vector<std::uint8_t> m_state; // UNCHANGED, SetDefinition or SET_NULL for each row
     std::size_t m_changed = 0;
     std::size_t m_nulls = 0;
     std::vector<double> m_reals;

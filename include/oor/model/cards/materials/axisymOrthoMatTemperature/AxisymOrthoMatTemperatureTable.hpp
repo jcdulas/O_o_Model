@@ -20,7 +20,7 @@ struct AxisymOrthoMatTemperatureFormat
 
 // All the AxisymOrthoMatTemperature cards. The ID space is the card type's own: the ID is the one of the AxisymOrthoMat
 // that the card extends, so it is also a reference to a material (renumbering the materials follows into it), and the
-// tables are references to TABLEMi cards (ReferenceTarget::MaterialTable).
+// tables are references to TableMaterial cards (ReferenceTarget::MaterialTable).
 class AxisymOrthoMatTemperatureTable final
     : public TypedTable<AxisymOrthoMatTemperatureTable, AxisymOrthoMatTemperatureCard>
 {

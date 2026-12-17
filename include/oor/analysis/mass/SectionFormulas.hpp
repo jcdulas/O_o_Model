@@ -15,7 +15,7 @@ namespace oor::analysis
 {
 
 // The section properties of a bar or beam at one station, in the element coordinate system of the bar: y is the
-// vertical axis of the format reference figures of BarShapeProp (figure 9-106 and following), z the horizontal one, and
+// vertical axis of the format figures of BarShapeProp (figure 9-106 and following), z the horizontal one, and
 // the section lies in the plane perpendicular to the element x axis. NaN means "not defined" (a blank value on the
 // card, a section whose dimensions are impossible, a property that has no such value).
 //
@@ -26,18 +26,18 @@ namespace oor::analysis
 //   j        torsional constant
 //   k1, k2   shear area factors in planes 1 and 2 (the shear area divided by the area); NaN when the card leaves them
 //            blank (no shear flexibility) or when they were not asked for (ShearFactorRule::None).
-//            A Bar2 ignores them when I12 is not zero.
+//            A Bar2 ignores them when productInertia12 is not zero.
 //   nsm      non-structural mass per unit length at the station (0 for a section that has none)
 //   recovery the stress recovery points C, D, E, F as (y, z) pairs, measured from the neutral axis; NaN where not given
 //   xxb      the station along the element, 0.0 at end A and 1.0 at end B
 // and for a section of the library, in the coordinates of its drawing (SectionShapes.cpp: each type
-// drawn with y up and z to the right as the format reference figures draw it, about an origin of its own):
+// drawn with y up and z to the right as the format figures draw it, about an origin of its own):
 //   drawingCentroid     the centroid (y, z)
 //   drawingBounds       the bounding box of the section: y min, y max, z min, z max
 //   drawingShearCentre  the shear centre (y, z): the pole of the Saint-Venant warping function that has no product
-//                       with y nor z (SectionShearSolver), the centroid of the doubly symmetric sections (ROD, TUBE,
-//                       TUBE2, BAR, HEXA); NaN under ShearFactorRule::None
-//   cw                  the warping constant about the shear centre (0 for ROD, TUBE, TUBE2); NaN under None
+//                       with y nor z (SectionShearSolver), the centroid of the doubly symmetric sections (Rod, Tube,
+//                       Tube2, Bar, Hexagon); NaN under ShearFactorRule::None
+//   cw                  the warping constant about the shear centre (0 for Rod, Tube, Tube2); NaN under None
 struct SectionProperties
 {
     static constexpr double UNDEFINED = std::numeric_limits<double>::quiet_NaN();
@@ -67,18 +67,19 @@ struct SectionProperties
 struct BeamSection
 {
     std::string propertyType; // the card type: "BarProp", "BeamShapeProp", ...
-    std::string sectionType;  // "I", "TUBE", ... for BarShapeProp and BeamShapeProp; empty for the others
+    std::string sectionType;  // "I", "Tube", ... for BarShapeProp and BeamShapeProp; empty for the others
     base::EntityId materialId = 0;
     std::vector<SectionProperties> stations;
     // Where the centre of gravity of the non-structural mass is, as (y, z) in the element system, at the two ends: M1A,
-    // M2A and M1B, M2B of a BeamProp, M1 and M2 of a BeamLumpedAreaProp, MY and MZ of the ends of a BeamProp3 (zero for
-    // the others).
+    // M2A and M1B, M2B of a BeamProp, nsmCenterY and nsmCenterZ of a BeamLumpedAreaProp, nsmCenterY and nsmCenterZ of
+    // the ends of a Beam3Prop (zero for the others).
     std::array<double, 2> nsmCenterA = {0.0, 0.0};
     std::array<double, 2> nsmCenterB = {0.0, 0.0};
     // Where the neutral axis is, as (y, z) in the element system (whose x axis is the line of the shear centres), at
-    // the two ends: N1A, N2A and N1B, N2B of a BeamProp, N1 and N2 of a BeamLumpedAreaProp, NY and NZ of the ends of a
-    // BeamProp3 (zero for the others). The neutral axis goes through the centroid of the section: the structural mass
-    // of the beam is on it, as in the mass matrix of the solver.
+    // the two ends: node1A, node2A and node1B, node2B of a BeamProp, neutralAxisY and neutralAxisZ of a
+    // BeamLumpedAreaProp, neutralAxisY and neutralAxisZ of the ends of a Beam3Prop (zero for the others). The neutral
+    // axis goes through the centroid of the section: the structural mass of the beam is on it, as in the mass matrix of
+    // the solver.
     std::array<double, 2> neutralAxisA = {0.0, 0.0};
     std::array<double, 2> neutralAxisB = {0.0, 0.0};
 
@@ -92,12 +93,12 @@ struct BeamSection
 // How the shear factors (and, for the sections without a closed form, the torsional constant) of the BarShapeProp and
 // BeamShapeProp library are computed:
 //   Solver       the solver's finite element formulation of the cross-section, the default of the solver:
-//                ROD 6/7, TUBE 6 (1 + m^2)^2 / (7 (1 + m^2)^2 + 20 m^2) with m the ratio of the
-//                radii, BAR 5/6, the other sections by SectionShearSolver;
+//                Rod 6/7, Tube 6 (1 + m^2)^2 / (7 (1 + m^2)^2 + 20 m^2) with m the ratio of the
+//                radii, Bar 5/6, the other sections by SectionShearSolver;
 //   BeamLibrary  the beam library equations the solver uses under ModelParams,BeamLibraryShearFactor,1 (and other
 //                implementations and earlier versions before the
 //                finite element formulation): the net area of the walls along the shear over the area, the corner
-//                squares where two walls meet counting for neither direction; ROD 0.9, TUBE 0.5, BAR 5/6; the
+//                squares where two walls meet counting for neither direction; Rod 0.9, Tube 0.5, Bar 5/6; the
 //                torsional constant of the thin-walled formulas;
 //   None         not computed (NaN): the mass and the geometry need neither, and the finite element solve costs time.
 enum class ShearFactorRule : std::uint8_t
@@ -122,14 +123,13 @@ struct LinearIntegral
 
 class SectionCache;
 
-// The derivatives of the properties of a section of the library with respect to its dimensions DIM1 ... DIMn:
-// entry i of each array the derivative with respect to DIMi, `count` of them. The
-// properties of the finite element formulation (K1, K2, J under the solver's rule, the shear centre and the warping
-// constant) are derived on the meshes of the plan (SectionShearSolver), exactly; the closed forms by a five-point
-// central difference over a relative step of 1e-3 (they are rational in the dimensions: about 1e-12 of error). NaN
-// where the property is NaN; at a kink of the geometry (DBOX's central web as thick as the walls of both cells) the
-// finite element derivatives along the dimensions that move it are NaN and the closed forms give the mean of the two
-// sides.
+// The derivatives of the properties of a section of the library with respect to its dimensions dimension1 ...
+// dimension<n>: entry i of each array the derivative with respect to dimension<i>, `count` of them. The properties of
+// the finite element formulation (K1, K2, J under the solver's rule, the shear centre and the warping constant) are
+// derived on the meshes of the plan (SectionShearSolver), exactly; the closed forms by a five-point central difference
+// over a relative step of 1e-3 (they are rational in the dimensions: about 1e-12 of error). NaN where the property is
+// NaN; at a kink of the geometry (DoubleBoxSection's central web as thick as the walls of both cells) the finite
+// element derivatives along the dimensions that move it are NaN and the closed forms give the mean of the two sides.
 struct SectionPropertiesGradient
 {
     using Row = std::array<double, MAX_SECTION_DIRECTIONS>;
@@ -149,7 +149,7 @@ struct SectionPropertiesGradient
 };
 
 // The second derivatives of the properties of a section of the library with respect to two of its dimensions:
-// entry i * MAX_SECTION_DIRECTIONS + j of each matrix for DIMi and DIMj, symmetric, `count` of
+// entry i * MAX_SECTION_DIRECTIONS + j of each matrix for dimension<i> and dimension<j>, symmetric, `count` of
 // them. The closed forms (the area, the moments and the product of inertia, the centroid, the bounds and the recovery
 // points, and the torsional constant and the shear factors of the closed forms of the rule) through their formulas
 // (forward over forward: exact to rounding); the properties of the finite element formulation on the meshes of the
@@ -175,7 +175,7 @@ struct SectionPropertiesHessian
 
 // The outline of a section of the library: closed rings of (y, z) points in the coordinates of its
 // drawing (as SectionProperties::drawingCentroid), the outer outline counter-clockwise in the plane with z to the right
-// and y up, the holes (`holes` 1) clockwise. Polygons with the area of the section exactly, except ROD and TUBE, whose
+// and y up, the holes (`holes` 1) clockwise. Polygons with the area of the section exactly, except Rod and Tube, whose
 // circles are regular polygons of CIRCLE_POINTS corners (their area short by about 0.16 %).
 struct SectionOutline
 {
@@ -184,16 +184,16 @@ struct SectionOutline
     std::vector<std::uint8_t> holes;
 };
 
-// The section formulas of the library of cross-sections (BarShapeProp and BeamShapeProp, the standard GROUP), and the
-// sections of the bar and beam property cards as they are given.
+// The section formulas of the library of cross-sections (BarShapeProp and BeamShapeProp, the standard sectionGroup),
+// and the sections of the bar and beam property cards as they are given.
 class SectionFormulas
 {
 public:
-    // The property of one section of the library from its dimensions (DIM1 ... DIMn of a station). The formulas are
-    // exact for the area, the moments and the product of inertia of the figure the format reference draws (the figure
-    // is cut into rectangles, a circle or a polygon, and integrated); the torsional constant and the shear factors
-    // follow `rule`. A type that is not in the library, a wrong number of dimensions or an impossible section (a wall
-    // thicker than the section) gives all NaN.
+    // The property of one section of the library from its dimensions (dimension1 ... dimension<n> of a station). The
+    // formulas are exact for the area, the moments and the product of inertia of the figure the format draws (the
+    // figure is cut into rectangles, a circle or a polygon, and integrated); the torsional constant and the shear
+    // factors follow `rule`. A type that is not in the library, a wrong number of dimensions or an impossible section
+    // (a wall thicker than the section) gives all NaN.
     [[nodiscard]] static SectionProperties standard(std::string_view type, std::span<const double> dimensions,
                                                     ShearFactorRule rule = ShearFactorRule::Solver);
     // The same with the meshes of the finite element formulation planned for the dimensions `reference` (empty: the
@@ -214,12 +214,12 @@ public:
     // is not in the library.
     [[nodiscard]] static SectionOutline outline(std::string_view type, std::span<const double> dimensions);
 
-    // The rule of a model: BeamLibrary when it has ModelParams,BeamLibraryShearFactor,1 (format reference ModelParams:
+    // The rule of a model: BeamLibrary when it has ModelParams,BeamLibraryShearFactor,1 (ModelParams:
     // 0, the default, is the finite element formulation), else Solver.
     [[nodiscard]] static ShearFactorRule ruleOf(const model::Model& model);
 
     // True when the property card type is one whose section is known (BarProp, BarShapeProp, BeamProp, BeamShapeProp,
-    // BeamProp3, BeamLumpedAreaProp, RodProp, TubeProp, CurvedBeamProp).
+    // Beam3Prop, BeamLumpedAreaProp, RodProp, TubeProp, CurvedBeamProp).
     [[nodiscard]] static bool supports(std::uint16_t propertyType) noexcept;
 
     // The section of the property in `location` (a live row of a property table), or nullopt for a property that has

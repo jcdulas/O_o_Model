@@ -8,8 +8,8 @@
 namespace oor::deck
 {
 
-// The files that are open at this point of the reading, from the main file to the innermost INCLUDE. Detects an
-// INCLUDE that names a file already open (a cycle) and limits the nesting depth.
+// The files that are open at this point of the reading, from the main file to the innermost IncludeFile. Detects an
+// IncludeFile that names a file already open (a cycle) and limits the nesting depth.
 class IncludeTree
 {
 public:

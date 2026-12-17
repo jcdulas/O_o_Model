@@ -6,10 +6,10 @@ namespace oor::model
 {
 
 // One MaxPlasticStrainFailure card (SOL 700): the maximum plastic strain failure model. An element fails when its
-// equivalent plastic strain exceeds MPS. An EulerMat names the model in its FID field.
+// equivalent plastic strain exceeds maxPlasticStrain. An EulerMat names the model in its id field.
 //
-// Card layout: MaxPlasticStrainFailure  FID  MPS  fields 1 and 2
-// MPS is required. The description of the field gives no sign, so the card only asks for a finite number.
+// Record: MaxPlasticStrainFailure;id;maxPlasticStrain
+// maxPlasticStrain is required. The description of the field gives no sign, so the card only asks for a finite number.
 struct MaxPlasticStrainFailureCard
 {
     base::EntityId id = 0;         // unique among the failure models

@@ -9,14 +9,16 @@ namespace oor::analysis
 namespace
 {
 
-// A SOL 200 run that optimises has an objective, DESOBJ. The format reference lets a run do a sensitivity analysis
-// without one, so the rule is limited to the decks that say they optimise: SOL 200, design variables, and constraints
-// selected by a DESSUB or a DESGLB in some subcase, with no DESOBJ (DESOBJ(MIN) or DESOBJ(MAX) either) in any of them.
+// A SOL 200 run that optimises has an objective, DesignObjectiveSelection. The format lets a run do a sensitivity
+// analysis without one, so the rule is limited to the decks that say they optimise: SOL 200, design variables, and
+// constraints selected by a SubcaseDesignConstrSelection or a GlobalDesignConstrSelection in some subcase, with no
+// DesignObjectiveSelection (DesignObjectiveSelection(MIN) or DesignObjectiveSelection(MAX) either) in any of them.
 class NoObjectiveCheck final : public ValidationCheck
 {
 public:
-    static constexpr CheckInfo INFO{"design.no-objective", base::Severity::Warning, "design",
-                                    "A SOL 200 deck with design variables and design constraints has no DESOBJ."};
+    static constexpr CheckInfo INFO{
+        "design.no-objective", base::Severity::Warning, "design",
+        "A SOL 200 deck with design variables and design constraints has no DesignObjectiveSelection."};
 
     [[nodiscard]] const CheckInfo& info() const noexcept override { return INFO; }
 

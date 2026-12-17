@@ -25,7 +25,7 @@ std::optional<CardProblem> StaticLoadSequenceFormat::check(const StaticLoadSeque
         return CardProblem{"card.bad-id", "the load set ID cannot be negative", "loadId"};
     if (card.tableId < 0)
         return CardProblem{"card.bad-id", "the temperature set ID cannot be negative", "tableId"};
-    // LID and TID may both be blank in a superelement analysis, so a card with neither is accepted.
+    // loadId and tableId may both be blank in a superelement analysis, so a card with neither is accepted.
     return std::nullopt;
 }
 
@@ -74,7 +74,7 @@ void StaticLoadSequenceTable::visitReferences(std::uint32_t row, ReferenceVisito
     if (const base::EntityId loadId = m_loadId.get(row); loadId > 0)
         m_loadId.set(row, visitor.visit("loadId", ReferenceTarget::LoadCombinationSet, loadId));
     // A temperature set is a set of the Load category (NodeTemperatureLoad, DefaultTemperatureLoad, ...): Case Control
-    // selects it with TEMPERATURE.
+    // selects it with TemperatureSelection.
     if (const base::EntityId tableId = m_tableId.get(row); tableId > 0)
         m_tableId.set(row, visitor.visit("tableId", ReferenceTarget::LoadCombinationSet, tableId));
 }

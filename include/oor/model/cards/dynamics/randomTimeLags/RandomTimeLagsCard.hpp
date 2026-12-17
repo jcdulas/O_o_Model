@@ -7,11 +7,12 @@
 namespace oor::model
 {
 
-// One RandomTimeLags card: the time lags of the autocorrelation function of a random analysis (selected by RANDOM in
-// Case Control, with the RandomSpectralDensity cards of the same set ID).
+// One RandomTimeLags card: the time lags of the autocorrelation function of a random analysis (selected by
+// RandomAnalysisSelection in Case Control, with the RandomSpectralDensity cards of the same set ID).
 //
-// Card layout: RandomTimeLags  SID  N  T0  TMAX
-// There are N intervals between the lags T0 and TMAX: T(i) = T0 + (TMAX - T0) (i - 1) / N, for i = 1 to N + 2.
+// Record: RandomTimeLags;id;count;startTime;maximumTime
+// There are count intervals between the lags startTime and maximumTime: T(i) = startTime + (maximumTime - startTime) (i
+// - 1) / count, for i = 1 to count + 2.
 struct RandomTimeLagsCard
 {
     base::EntityId id = 0;

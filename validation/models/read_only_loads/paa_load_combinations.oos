@@ -1,10 +1,10 @@
 [executive]
 # ============================================================================
-# O_o_Model test model: load combinations of a PAA solve step, LOADCLID
-# LOADCNAM LOADCSUB (read only)
+# O_o_Model test model: load combinations of a PAA solve step, LoadCaseIdLabel
+# LoadCaseNameLabel LoadCaseSubcaseLabel (read only)
 #
 # Covers:
-#   - cards: LOADCLID LOADCNAM LOADCSUB (combinations of the loads of two
+#   - cards: LoadCaseIdLabel LoadCaseNameLabel LoadCaseSubcaseLabel (combinations of the loads of two
 #     parts named wing_part and tail_part, by load ID, by load name and by
 #     subcase number)
 #   - solution: SOL 101 (the solution of a PAA SOLVE step)
@@ -12,7 +12,7 @@
 # Run notes:
 #   - read and written by O_o_Model only: these entries act in the COMBINE
 #     and SOLVE steps of a Part Assembly Analysis, which read the part
-#     databases of earlier GENERATE runs; the format reference does not
+#     databases of earlier GENERATE runs; the format does not
 #     give the file management of those runs
 # Written for this project, to exercise the reader.
 # How to run it, what to bring back: validation/models/README.md.

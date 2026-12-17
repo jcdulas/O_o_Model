@@ -10,14 +10,15 @@ namespace oor::model
 
 // One GravityLoad card: an acceleration (gravity) load.
 //
-// Card layout: GravityLoad  SID  CID  A  N1  N2  N3  MB
-// The acceleration is A times the vector (N1, N2, N3), given in coordinate system CID (0 = basic). The vector must not
-// be zero. MB tells whether CID is defined in the main Bulk Data (-1) or in the partitioned superelement (0).
+// Record: GravityLoad;id;frameId;magnitude;directionX;directionY;directionZ;mainBulkFlag
+// The acceleration is magnitude times the vector (directionX, directionY, directionZ), given in coordinate system
+// frameId (0 = basic). The vector must not be zero. mainBulkFlag tells whether frameId is defined in the main Bulk Data
+// (-1) or in the partitioned superelement (0).
 struct GravityLoadCard
 {
     base::EntityId id = 0;
     base::EntityId frameId = 0;
-    double magnitude = 0.0; // A
+    double magnitude = 0.0; // magnitude
     std::array<double, 3> direction{0.0, 0.0, 0.0};
     std::int32_t mainBulkFlag = 0;
 };

@@ -39,7 +39,7 @@ struct Entry
 const std::array<Entry, 17>& entries()
 {
     static const std::array<Entry, 17> ENTRIES = {{
-        // properties (DesignPropRelation1 and DesignPropRelation2)
+        // properties (DesignPropRelationLinear and DesignPropRelationEquation)
         {"ShellProp", &shellPropDesignFields()},
         {"BarProp", &barPropDesignFields()},
         {"BarShapeProp", &barShapePropDesignFields()},
@@ -51,10 +51,10 @@ const std::array<Entry, 17>& entries()
         {"SpringProp", &springPropDesignFields()},
         {"ShearPanelProp", &shearPanelPropDesignFields()},
         {"TubeProp", &tubePropDesignFields()},
-        // materials (DesignMatRelation1 and DesignMatRelation2)
+        // materials (DesignMatRelationLinear and DesignMatRelationEquation)
         {"IsoMat", &isoMatDesignFields()},
         {"OrthoMat2D", &orthoMat2DDesignFields()},
-        // elements (DesignElemRelation1 and DesignElemRelation2)
+        // elements (DesignElemRelationLinear and DesignElemRelationEquation)
         {"PointMassInertia", &pointMassInertiaDesignFields()},
         {"SpringDofInline", &springDofInlineDesignFields()},
         {"ShellQuad4", &shellQuad4DesignFields()},
@@ -72,7 +72,7 @@ const DesignableCard* findDesignableCard(std::string_view cardName)
         if (entry.name == cardName)
             return entry.card;
     }
-    // The name may be the keyword a relation gives (TYPE = ShellQuad4).
+    // The name may be the keyword a relation gives (kind = ShellQuad4).
     const std::optional<std::uint16_t> type = typeOfDesignedCard(cardName);
     if (!type)
         return nullptr;

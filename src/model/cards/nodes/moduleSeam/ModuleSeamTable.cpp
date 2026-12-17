@@ -14,7 +14,7 @@ namespace
 {
 
 constexpr int LAST_FIELD = 16;
-constexpr base::EntityId ID_LIMIT = 100000000; // an element ID is below it (format reference, EID)
+constexpr base::EntityId ID_LIMIT = 100000000; // an element ID is below it (format, id)
 
 using IntegerOrReal = std::optional<std::variant<std::int32_t, double>>;
 
@@ -54,7 +54,7 @@ std::optional<ModuleSeamCard> ModuleSeamFormat::read(FieldReader& reader)
     ModuleSeamCard card;
     card.id = reader.requiredInteger(1, "id");
     card.propId = reader.requiredInteger(2, "propId");
-    // The alternate format of the format reference leaves this cell blank; a seam line name written there is kept.
+    // The alternate format of the format leaves this cell blank; a seam line name written there is kept.
     card.seamLineName = std::string(reader.word(3));
     card.patchKind = readKeyword<ModuleSeamPatchType>(reader, 4, "patchKind", MODULE_SEAM_PATCH_TYPE_WORDS,
                                                           ModuleSeamPatchType::Property);
@@ -63,8 +63,9 @@ std::optional<ModuleSeamCard> ModuleSeamFormat::read(FieldReader& reader)
     card.endPatchIdA = reader.integer(7, "endPatchIdA", 0);
     card.endPatchIdB = reader.integer(8, "endPatchIdB", 0);
 
-    // Fields 9 and 10 are GS and GE (integers) or XS and YS (reals), and fields 11 to 14 exist only in the alternate
-    // format: the card is the alternate one when one of them is used or when field 9 or 10 is a real.
+    // Fields 9 and 10 are startNode and endNode (integers) or xStation and yStation (reals), and fields 11 to 14 exist
+    // only in the alternate format: the card is the alternate one when one of them is used or when field 9 or 10 is a
+    // real.
     const IntegerOrReal first = reader.integerOrReal(9, "startNode");
     const IntegerOrReal second = reader.integerOrReal(10, "endNode");
     bool coordinates = isReal(first) || isReal(second);
@@ -115,8 +116,8 @@ std::optional<CardProblem> ModuleSeamFormat::check(const ModuleSeamCard& card)
         return problem;
     if (card.patchKind == ModuleSeamPatchType::Element)
     {
-        // The patches are named by elements, so there are two of them: a blank or equal IDBS (the two-sided patch of
-        // the property form) means nothing here. Equal numbers are only the same element within one module.
+        // The patches are named by elements, so there are two of them: a blank or equal startPatchIdB (the two-sided
+        // patch of the property form) means nothing here. Equal numbers are only the same element within one module.
         if (card.startPatchIdB == 0)
             return CardProblem{"card.missing-field",
                                "{field} is required when " + CardProblem::fieldNamed("patchKind") + " is Elements",
@@ -239,15 +240,16 @@ void ModuleSeamTable::visitReferences(std::uint32_t row, ReferenceVisitor& visit
 {
     ModuleSeamCard& card = m_cards.edit(row);
     visitId(visitor, "propId", ReferenceTarget::Property, card.propId); // a SeamProp of the main Bulk Data
-    // The four patch numbers are the properties of ShellProp cards or element IDs, as CTYPE says, in the module MODA
-    // (the patch A) or MODB (the patch B): looked up only in the main Bulk Data (ModuleConnectionSupport.hpp).
+    // The four patch numbers are the properties of ShellProp cards or element IDs, as patchKind says, in the module
+    // moduleIdA (the patch A) or moduleIdB (the patch B): looked up only in the main Bulk Data
+    // (ModuleConnectionSupport.hpp).
     const ReferenceTarget patches =
         card.patchKind == ModuleSeamPatchType::Element ? ReferenceTarget::Element : ReferenceTarget::Property;
     visitIdInModule(visitor, "startPatchIdA", patches, card.moduleIdA, card.startPatchIdA);
     visitIdInModule(visitor, "startPatchIdB", patches, card.moduleIdB, card.startPatchIdB);
     visitIdInModule(visitor, "endPatchIdA", patches, card.moduleIdA, card.endPatchIdA);
     visitIdInModule(visitor, "endPatchIdB", patches, card.moduleIdB, card.endPatchIdB);
-    // GS and GE are blank (0) in the form that gives the coordinates.
+    // startNode and endNode are blank (0) in the form that gives the coordinates.
     visitId(visitor, "startNode", ReferenceTarget::Node, card.startNode);
     visitId(visitor, "endNode", ReferenceTarget::Node, card.endNode);
 }

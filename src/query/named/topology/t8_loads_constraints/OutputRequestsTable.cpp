@@ -51,8 +51,8 @@ public:
                 for (std::string& describer : fullDescribers(entry))
                     describers.push_back(std::move(describer));
                 describerOffsets.push_back(static_cast<std::int64_t>(describers.size()));
-                // The selection: a word (ALL, NONE; YES or NO for a MEFFMASS) or the ID of a SET; none for a request
-                // written without "= ...".
+                // The selection: a word (All, None; Yes or No for a ModalEffectiveMassOutput) or the ID of a
+                // SetDefinition; none for a request written without "= ...".
                 const bool isWord =
                     entry.value.kind == model::CaseValueKind::Keyword || entry.value.kind == model::CaseValueKind::Text;
                 const bool isSet = entry.value.kind == model::CaseValueKind::Integer;

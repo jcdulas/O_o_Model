@@ -11,11 +11,12 @@ namespace
 
 constexpr int FIELDS_PER_LINE = 8;
 constexpr int FIELDS_PER_TERM = 3;
-// SID, GM, CM, AM and YM: the fields of the first line that hold a value.
+// id, dependentNode, dependentComponents, dependentCoefficient and rightHandSide: the fields of the first line that
+// hold a value.
 constexpr int LAST_DEPENDENT_FIELD = 5;
 
-// The field of the G of independent term `index` (C and A follow it): two terms on each continuation line of eight
-// fields, from the second field of the line on (the dependent term is alone on the first line).
+// The field of the nodes of independent term `index` (componentList and A follow it): two terms on each continuation
+// line of eight fields, from the second field of the line on (the dependent term is alone on the first line).
 int firstFieldOf(std::size_t index)
 {
     const int line = static_cast<int>(index / 2) + 1;
@@ -23,7 +24,7 @@ int firstFieldOf(std::size_t index)
     return line * FIELDS_PER_LINE + 2 + inLine * FIELDS_PER_TERM;
 }
 
-// True when the Card layout has a value in `field`: the five fields of the first line and the six fields of a
+// True when the layout has a value in `field`: the five fields of the first line and the six fields of a
 // continuation line that the two terms take (the first and the last field of a continuation line are blank).
 bool holdsValue(int field)
 {
@@ -123,7 +124,7 @@ void MultiPointConstrWithValueFormat::write(const MultiPointConstrWithValueCard&
         const int field = firstFieldOf(index++);
         writer.integer(field, term.node);
         writer.integerUnlessDefault(field + 1, term.component, 0);
-        // A coefficient of 0.0 is the format reference default, but a term that is all blank would read back as
+        // A coefficient of 0.0 is the format default, but a term that is all blank would read back as
         // padding.
         writer.real(field + 2, term.coefficient);
     }

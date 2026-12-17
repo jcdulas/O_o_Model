@@ -28,9 +28,9 @@ std::vector<StatementDefinition> makeStatements()
         .describers({"SolutionInput", "NoExecution", "ExecutablePath", "StopPoint", "ProcessorCount",
                      "ExplicitDistributedParallel", "FluidStructureParallel", "MessagePassingLibrary",
                      "VersionSelection"});
-    // TIME t1, t2: the CPU and I/O limits in minutes.
+    // TimeLimit t1, t2: the CPU and I/O limits in minutes.
     define(list, "TimeLimit", ControlKind::TimeLimit);
-    // DIAG k1, k2, ...: the diagnostics requested; several statements add up.
+    // DiagnosticSelection k1, k2, ...: the diagnostics requested; several statements add up.
     define(list, "DiagnosticSelection", ControlKind::DiagnosticSelection);
     define(list, "ApplicationKind", ControlKind::Keyword).describers({"HeatTransferApplication", "CoupledApplication"});
     define(list, "DomainDecomposition", ControlKind::Keyword)
@@ -61,7 +61,7 @@ std::vector<StatementDefinition> makeStatements()
                      "MinDofs",
                      "ExpansionFactor",
                      "ExpansionFactorX"});
-    // The format's ECHO statement has two formats, EchoOffMarker and EchoOnMarker.
+    // The format's BulkEcho statement has two formats, EchoOffMarker and EchoOnMarker.
     define(list, "ExecutiveEchoOff", ControlKind::Keyword);
     define(list, "ExecutiveEchoOn", ControlKind::Keyword);
     define(list, "GeometryCheck", ControlKind::Keyword)

@@ -10,12 +10,12 @@ namespace oor::model
 // One UserMatTable card: the table variation of the properties of a UserMat (a user defined generic material of SOL
 // 400).
 //
-// Card layout:
-//   UserMatTable  MID    (blank) (blank) T(RHO) T(A1)  T(A2)  T(A3)               fields 1 to 7
-//                 T(GE)  T(ST)   T(SC)   T(SS)                                          9 to 12
-// T(RHO) and T(A1) to T(A3) are the IDs of a TableMaterial1 or of a TABL3Di (a table of the temperature and other
-// variables), 0 when blank; T(GE), T(ST), T(SC) and T(SS) are TABLEMk IDs. When T(A1) is given and T(A2) and T(A3) are
-// blank, the three expansion tables are T(A1).
+// Record: UserMatTable;id;densityTableId;thermalExpansion1TableId;thermalExpansion2TableId;thermalExpansion3TableId;
+//     structuralDampingTableId;tensionAllowableTableId;compressionAllowableTableId;shearAllowableTableId
+// T(RHO) and T(A1) to T(A3) are the IDs of a TableMaterial or of a TableOneVariable, TableMultiVariableOrdered or
+// TableMultiVariableByPoint (a table of the temperature and other variables), 0 when blank; T(structuralDamping),
+// T(tensionAllowable), T(compressionAllowable) and T(shearAllowable) are material table IDs. When T(A1) is given and
+// T(A2) and T(A3) are blank, the three expansion tables are T(A1).
 struct UserMatTableCard
 {
     base::EntityId id = 0; // the UserMat that the card extends

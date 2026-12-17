@@ -7,7 +7,7 @@
 // included; for straight edges, the sixth of the determinant of the three edges at G1). The centre is the average of
 // the four corners.
 //
-// The element coordinate system is the one of the format reference: the vectors R, S and T join the
+// The element coordinate system is the one of the format: the vectors R, S and T join the
 // middles of opposite edges (R: G1-G2 to G3-G4, S: G1-G3 to G2-G4, T: G1-G4 to G2-G3), and the axes are the rotation
 // closest to them, the one for which R, S and T described in the element system form a symmetric positive definite
 // matrix (the polar decomposition). The corners alone give the vectors; the mid-side nodes do not change them.

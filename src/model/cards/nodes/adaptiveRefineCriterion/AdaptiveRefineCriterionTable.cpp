@@ -10,7 +10,7 @@ namespace oor::model
 namespace
 {
 
-// The parameters are fields 3 to 8, after the CRITID and the TYPE.
+// The parameters are fields 3 to 8, after the id and the kind.
 constexpr int FIRST_PARAMETER_FIELD = 3;
 constexpr int LAST_FIELD = 8;
 constexpr std::int32_t FIRST_TYPE = 1;
@@ -48,7 +48,7 @@ std::optional<CardProblem> AdaptiveRefineCriterionFormat::check(const AdaptiveRe
         if (const auto problem = checkOptionalReal(card.parameters[index], PARAMETER_NAMES[index], RealRule::Finite))
             return problem;
     }
-    // The weight of the error indicator criterion; for the other types F1 is a coordinate.
+    // The weight of the error indicator criterion; for the other types parameter1 is a coordinate.
     if (card.kind == ERROR_INDICATOR_TYPE && card.parameters[0])
     {
         if (const auto problem = checkRealRange(*card.parameters[0], "parameter1", 0.0, 1.0))

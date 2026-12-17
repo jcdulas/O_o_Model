@@ -244,7 +244,7 @@ private:
             "`frame`. "
             "The applied loads come from the applied-load table of the result file, else from the load cards of the "
             "model; the "
-            "reactions from the SPC force table, else from the grid point force balance (`appliedSource` and "
+            "reactions from the constraint force table, else from the grid point force balance (`appliedSource` and "
             "`reactionSource` say which). `relativeResidual` is the norm of the residual force over the norm of the "
             "applied "
             "force; `balanced` is true when it is within `tolerance` and so is the residual moment relative to the "

@@ -20,9 +20,9 @@ namespace
 
 constexpr double NOT_A_NUMBER = std::numeric_limits<double>::quiet_NaN();
 
-// The vector of a DesignNodeMove in the basic system: N of the card along the directions of its system CID at the grid
-// point (the axes of a rectangular system, R, theta, Z of a cylindrical one at the point). Null when the grid point or
-// the system cannot be found.
+// The vector of a DesignNodeMove in the basic system: N of the card along the directions of its system frameId at the
+// grid point (the axes of a rectangular system, R, theta, Z of a cylindrical one at the point). Null when the grid
+// point or the system cannot be found.
 std::optional<base::Vec3> basicDirection(const model::Model& model, analysis::CoordinateTransform& transform,
                                          const analysis::BasicPositionCache* positions,
                                          const model::DesignShapeTerm& term)
@@ -103,10 +103,12 @@ private:
         info.description =
             "The shape design variables (DesignNodeMove cards), one row per card: the design variable, the grid point "
             "it "
-            "moves, the system CID of the vector, COEFF, and the vector (N1, N2, N3) in the basic system, taken along "
-            "the directions of CID at the grid point and not made a unit vector (the "
+            "moves, the system frameId of the vector, coefficient, and the vector (directionX, directionY, directionZ) "
+            "in the basic system, taken along "
+            "the directions of frameId at the grid point and not made a unit vector (the "
             "grid point "
-            "moves by COEFF * (X - XINIT) * N; the cards on one grid point add). The vector is null when the grid "
+            "moves by coefficient * (X - initialValue) * N; the cards on one grid point add). The vector is null when "
+            "the grid "
             "point or the system does not exist. `model.design.apply` moves the grid points.";
         info.defaultSort = "designVariable, nodeId";
         ColumnListBuilder columns;

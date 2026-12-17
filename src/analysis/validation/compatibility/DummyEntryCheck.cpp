@@ -20,9 +20,10 @@ char dummyNumber(std::string_view name, std::string_view suffix = {}) noexcept
     return digit >= '1' && digit <= '9' ? digit : 0;
 }
 
-// The user dummy elements need the attributes entry of their number: the fields of a CDUMi and a PDUMi are defined by
-// the ADUMi of the same number, and the crack tip elements are dummy elements of the
-// numbers 8 and 9 (they need a UserDefined8Attributes and a UserDefined9Attributes).
+// The user dummy elements need the attributes entry of their number: the fields of a UserDefined1 to UserDefined9 and a
+// UserDefined1Prop to UserDefined9Prop are defined by the UserDefined1Attributes to UserDefined9Attributes of the same
+// number, and the crack tip elements are dummy elements of the numbers 8 and 9 (they need a UserDefined8Attributes and
+// a UserDefined9Attributes).
 class DummyEntryCheck final : public ValidationCheck
 {
 public:
@@ -37,7 +38,8 @@ public:
     {
         const model::Model& model = context.model();
         const model::CardRegistry& registry = model::CardRegistry::instance();
-        std::set<char> attributes; // the numbers of the ADUMi entries the model has
+        std::set<char>
+            attributes; // the numbers of the UserDefined1Attributes to UserDefined9Attributes entries the model has
         for (std::uint16_t type = 1; type < registry.size(); ++type)
         {
             const model::CardTable* table = model.findTable(type);

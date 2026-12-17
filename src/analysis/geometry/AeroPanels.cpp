@@ -3,10 +3,10 @@
 #include "oor/analysis/coordinates/CoordinateErrors.hpp"
 #include "oor/analysis/coordinates/CoordinateTransform.hpp"
 #include "oor/model/cards/aero/aeroFactorList/AeroFactorListTable.hpp"
-#include "oor/model/cards/aero/aeroLiftingPanel1/AeroLiftingPanel1Table.hpp"
-#include "oor/model/cards/aero/aeroPistonPanel5/AeroPistonPanel5Table.hpp"
+#include "oor/model/cards/aero/aeroLiftingPanel/AeroLiftingPanelTable.hpp"
+#include "oor/model/cards/aero/aeroPistonPanel/AeroPistonPanelTable.hpp"
 #include "oor/model/cards/aero/aeroStaticParams/AeroStaticParamsTable.hpp"
-#include "oor/model/cards/aero/aeroStripPanel4/AeroStripPanel4Table.hpp"
+#include "oor/model/cards/aero/aeroStripPanel/AeroStripPanelTable.hpp"
 #include "oor/model/cards/aero/aeroUnsteadyParams/AeroUnsteadyParamsTable.hpp"
 
 #include <algorithm>
@@ -28,12 +28,12 @@ constexpr std::int64_t MAX_PANEL_BOXES = 1'000'000;
 // What the boxes of a panel are made from, whichever card it comes from.
 struct PanelDefinition
 {
-    AeroPanelKind kind = AeroPanelKind::AeroLiftingPanel1;
+    AeroPanelKind kind = AeroPanelKind::AeroLiftingPanel;
     base::EntityId eid = 0;
     base::EntityId positionFrameId = 0;
-    std::int32_t spanCount = 0; // NSPAN, 0 when the AeroFactorList lists the divisions
+    std::int32_t spanCount = 0; // spanBoxCount, 0 when the AeroFactorList lists the divisions
     base::EntityId spanList = 0;
-    std::int32_t chordCount = 0; // NCHORD for an AeroLiftingPanel1; 1 for a strip (one box along the whole chord)
+    std::int32_t chordCount = 0; // chordBoxCount for an AeroLiftingPanel; 1 for a strip (one box along the whole chord)
     base::EntityId chordList = 0;
     std::array<double, 3> point1 = {};
     double rootChord = 0.0;
@@ -41,7 +41,7 @@ struct PanelDefinition
     double tipChord = 0.0;
 };
 
-// The panel as a message names it: the keyword of its card and its ID ("AeroLiftingPanel1 1000").
+// The panel as a message names it: the keyword of its card and its ID ("AeroLiftingPanel 1000").
 std::string describe(const model::Model&, const PanelDefinition& panel)
 {
     return std::string(aeroPanelKindName(panel.kind)) + " " + std::to_string(panel.eid);
@@ -59,12 +59,12 @@ base::EntityId aerodynamicSystemOf(const model::Model& model)
                 return aero->card(row).aeroFrameId;
         }
     }
-    if (const auto* aeros = model.findTable<model::AeroStaticParamsTable>())
+    if (const auto* aeroStaticParamsCard = model.findTable<model::AeroStaticParamsTable>())
     {
-        for (std::uint32_t row = 0; row < aeros->rows().rowCount(); ++row)
+        for (std::uint32_t row = 0; row < aeroStaticParamsCard->rows().rowCount(); ++row)
         {
-            if (aeros->rows().isAlive(row))
-                return aeros->card(row).aeroFrameId;
+            if (aeroStaticParamsCard->rows().isAlive(row))
+                return aeroStaticParamsCard->card(row).aeroFrameId;
         }
     }
     return 0;
@@ -127,7 +127,7 @@ AeroPanelBoxes makeBoxes(const model::Model& model, const PanelDefinition& panel
 {
     const std::vector<double> spanPoints = divisionPoints(model, panel, panel.spanCount, panel.spanList, "span");
     const std::vector<double> chordPoints =
-        panel.kind == AeroPanelKind::AeroLiftingPanel1
+        panel.kind == AeroPanelKind::AeroLiftingPanel
             ? divisionPoints(model, panel, panel.chordCount, panel.chordList, "chord")
             : std::vector<double>{0.0, 1.0};
     requireBoxRange(model, panel, static_cast<std::int64_t>(spanPoints.size()) - 1,
@@ -207,43 +207,43 @@ AeroPanelBoxes makeBoxes(const model::Model& model, const PanelDefinition& panel
     return boxes;
 }
 
-// The panels of the model as definitions, by EID.
+// The panels of the model as definitions, by id.
 std::vector<PanelDefinition> panelDefinitions(const model::Model& model)
 {
     std::vector<PanelDefinition> panels;
-    if (const auto* table = model.findTable<model::AeroLiftingPanel1Table>())
+    if (const auto* table = model.findTable<model::AeroLiftingPanelTable>())
     {
         for (std::uint32_t row = 0; row < table->rows().rowCount(); ++row)
         {
             if (!table->rows().isAlive(row))
                 continue;
-            const model::AeroLiftingPanel1Card card = table->card(row);
-            panels.push_back(PanelDefinition{AeroPanelKind::AeroLiftingPanel1, card.id, card.positionFrameId,
+            const model::AeroLiftingPanelCard card = table->card(row);
+            panels.push_back(PanelDefinition{AeroPanelKind::AeroLiftingPanel, card.id, card.positionFrameId,
                                              card.spanBoxCount, card.spanDivisionListId, card.chordBoxCount,
                                              card.chordDivisionListId, card.point1, card.rootChord, card.point4,
                                              card.tipChord});
         }
     }
-    if (const auto* table = model.findTable<model::AeroStripPanel4Table>())
+    if (const auto* table = model.findTable<model::AeroStripPanelTable>())
     {
         for (std::uint32_t row = 0; row < table->rows().rowCount(); ++row)
         {
             if (!table->rows().isAlive(row))
                 continue;
-            const model::AeroStripPanel4Card card = table->card(row);
-            panels.push_back(PanelDefinition{AeroPanelKind::AeroStripPanel4, card.id, card.positionFrameId,
+            const model::AeroStripPanelCard card = table->card(row);
+            panels.push_back(PanelDefinition{AeroPanelKind::AeroStripPanel, card.id, card.positionFrameId,
                                              card.spanBoxCount, card.spanDivisionListId, 1, 0, card.point1,
                                              card.rootChord, card.point4, card.tipChord});
         }
     }
-    if (const auto* table = model.findTable<model::AeroPistonPanel5Table>())
+    if (const auto* table = model.findTable<model::AeroPistonPanelTable>())
     {
         for (std::uint32_t row = 0; row < table->rows().rowCount(); ++row)
         {
             if (!table->rows().isAlive(row))
                 continue;
-            const model::AeroPistonPanel5Card card = table->card(row);
-            panels.push_back(PanelDefinition{AeroPanelKind::AeroPistonPanel5, card.id, card.positionFrameId,
+            const model::AeroPistonPanelCard card = table->card(row);
+            panels.push_back(PanelDefinition{AeroPanelKind::AeroPistonPanel, card.id, card.positionFrameId,
                                              card.spanBoxCount, card.spanDivisionListId, 1, 0, card.point1,
                                              card.rootChord, card.point4, card.tipChord});
         }
@@ -258,12 +258,12 @@ std::string_view aeroPanelKindName(AeroPanelKind kind) noexcept
 {
     switch (kind)
     {
-    case AeroPanelKind::AeroLiftingPanel1:
-        return "AeroLiftingPanel1";
-    case AeroPanelKind::AeroStripPanel4:
-        return "AeroStripPanel4";
-    case AeroPanelKind::AeroPistonPanel5:
-        return "AeroPistonPanel5";
+    case AeroPanelKind::AeroLiftingPanel:
+        return "AeroLiftingPanel";
+    case AeroPanelKind::AeroStripPanel:
+        return "AeroStripPanel";
+    case AeroPanelKind::AeroPistonPanel:
+        return "AeroPistonPanel";
     }
     return "AeroPanel";
 }
@@ -276,8 +276,8 @@ AeroPanelBoxes aeroPanelBoxes(const model::Model& model, base::EntityId eid)
         if (panel.eid == eid)
             return makeBoxes(model, panel, transform);
     }
-    throw GeometryError("no " + std::string("AeroLiftingPanel1") + ", " + std::string("AeroStripPanel4") + " or " +
-                        std::string("AeroPistonPanel5") + " has the ID " + std::to_string(eid));
+    throw GeometryError("no " + std::string("AeroLiftingPanel") + ", " + std::string("AeroStripPanel") + " or " +
+                        std::string("AeroPistonPanel") + " has the ID " + std::to_string(eid));
 }
 
 struct PanelFrame::Implementation

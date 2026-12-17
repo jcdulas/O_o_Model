@@ -13,7 +13,7 @@ namespace oor::model
 namespace
 {
 
-// The pairs (GID, C) fill the fields from the first one, four to a line of eight fields.
+// The pairs (nodeId, components) fill the fields from the first one, four to a line of eight fields.
 constexpr int PAIRS_PER_LINE = 4;
 
 int gidField(int slot) noexcept
@@ -83,7 +83,8 @@ void SuperelementExternalBoundaryFormat::write(const SuperelementExternalBoundar
     for (const SuperelementExternalBoundaryItem& item : card.items)
     {
         const bool range = item.points.last != item.points.first;
-        // A THRU is not accepted in the last pair of a line: that pair stays blank and the range starts the next line.
+        // A Through is not accepted in the last pair of a line: that pair stays blank and the range starts the next
+        // line.
         if (range && slot % PAIRS_PER_LINE == PAIRS_PER_LINE - 1)
             ++slot;
         writer.integer(gidField(slot), item.points.first);

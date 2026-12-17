@@ -13,7 +13,7 @@ namespace oor::model
 namespace
 {
 
-// A pair is two fields, from field 1: ID1 SEQID1 ID2 SEQID2 ...
+// A pair is two fields, from field 1: node1 sequenceId1 node2 sequenceId2 ...
 int firstFieldOf(std::size_t index)
 {
     return 1 + 2 * static_cast<int>(index);

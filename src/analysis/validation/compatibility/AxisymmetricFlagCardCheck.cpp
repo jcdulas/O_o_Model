@@ -12,7 +12,7 @@ namespace oor::analysis
 namespace
 {
 
-// The cards that the format reference allows only when a flag card is in the deck, and that flag card (an
+// The cards that the format allows only when a flag card is in the deck, and that flag card (an
 // AxisymConeControl, an AxisymFluidControl or an AcousticSlotControl).
 struct FlagRule
 {
@@ -34,7 +34,7 @@ constexpr std::array<FlagRule, 24> RULES{{
     {"AxisymConeTemperatureLoad", "AxisymConeControl"},
     {"AxisymConeSupport", "AxisymConeControl"},
     {"ShellConical2", "AxisymConeControl"},
-    {"ConicalShellProp", "AxisymConeControl"},
+    {"ShellConicalProp", "AxisymConeControl"},
     // The axisymmetric fluid: AxisymFluidControl.
     {"AxisymFluidRing", "AxisymFluidControl"},
     {"AxisymFluidFreePoint", "AxisymFluidControl"},
@@ -51,7 +51,7 @@ constexpr std::array<FlagRule, 24> RULES{{
 }};
 
 // A card of the axisymmetric problems with no AxisymConeControl, AxisymFluidControl or AcousticSlotControl card in the
-// deck: the format reference says each of them is allowed only when the flag card is present, so the model is not valid
+// deck: the format says each of them is allowed only when the flag card is present, so the model is not valid
 // without it.
 class AxisymmetricFlagCardCheck final : public ValidationCheck
 {

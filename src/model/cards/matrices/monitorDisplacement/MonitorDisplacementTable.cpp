@@ -27,7 +27,7 @@ std::optional<MonitorDisplacementCard> MonitorDisplacementFormat::read(FieldRead
     card.yCoord = reader.real(13, "yCoord", 0.0);
     card.zCoord = reader.real(14, "zCoord", 0.0);
     card.displacementFrameId =
-        reader.integer(15, "displacementFrameId", card.positionFrameId); // the format reference: the system of CP
+        reader.integer(15, "displacementFrameId", card.positionFrameId); // the format: the system of positionFrameId
     card.sampledComponents = sortedDigitSet(
         reader, reader.integer(16, "sampledComponents", MonitorDisplacementCard::DEFAULT_SAMPLED_COMPONENTS),
         "sampledComponents");
@@ -78,7 +78,7 @@ void MonitorDisplacementFormat::write(const MonitorDisplacementCard& card, Field
     writer.realUnlessDefault(12, card.xCoord, 0.0);
     writer.realUnlessDefault(13, card.yCoord, 0.0);
     writer.realUnlessDefault(14, card.zCoord, 0.0);
-    writer.integer(15, card.displacementFrameId); // resolved: its default is CP
+    writer.integer(15, card.displacementFrameId); // resolved: its default is positionFrameId
     writer.integerUnlessDefault(16, card.sampledComponents, MonitorDisplacementCard::DEFAULT_SAMPLED_COMPONENTS);
 }
 

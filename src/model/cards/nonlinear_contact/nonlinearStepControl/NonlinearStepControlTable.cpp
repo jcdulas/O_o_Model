@@ -23,7 +23,7 @@ constexpr std::string_view HEAT = "HeatAnalysis";
 constexpr std::string_view MECH = "MechanicalAnalysis";
 constexpr std::string_view COUP = "CoupledAnalysis";
 
-// The layout of the format reference: the keyword of a section, the field, the line of the section and the place in it.
+// The layout of the format: the keyword of a section, the field, the line of the section and the place in it.
 constexpr ContactFieldPosition POSITIONS[] = {
     {GENERAL, {"MaxIterations", ContactParameterKind::Integer}, 0, 2},
     {GENERAL, {"MinIterations", ContactParameterKind::Integer}, 0, 3},
@@ -90,7 +90,8 @@ constexpr ContactFieldPosition POSITIONS[] = {
 
 constexpr std::string_view KEYWORDS[] = {GENERAL, LCNT, FIXED, ADAPT, ARCLN, HEAT, MECH, COUP};
 
-// The integer value of the CRITTID of the ADAPT line, or null when the card has none (the sections may be const).
+// The integer value of the criterionTableId of the AdaptiveStepping line, or null when the card has none (the sections
+// may be const).
 template <typename Sections>
 auto* findCriteriaTable(Sections& sections)
 {
@@ -156,7 +157,7 @@ std::optional<CardProblem> NonlinearStepControlFormat::check(const NonlinearStep
     int procedures = 0;
     for (const ContactNamedSection& section : card.sections)
     {
-        // one of LCNT, FIXED, ADAPT and ARCLN.
+        // one of LoadCaseContinue, FixedStepping, AdaptiveStepping and ArcLengthMethod.
         if (section.keyword == LCNT || section.keyword == FIXED || section.keyword == ADAPT || section.keyword == ARCLN)
             ++procedures;
         for (const ContactParameter& parameter : section.params)
@@ -218,7 +219,8 @@ void NonlinearStepControlTable::setIdAtRow(std::uint32_t row, base::EntityId id)
 
 void NonlinearStepControlTable::visitReferences(std::uint32_t row, ReferenceVisitor& visitor)
 {
-    // The CRITTID of the ADAPT line names a StepControlCriteria: the user criteria that control the load step.
+    // The criterionTableId of the AdaptiveStepping line names a StepControlCriteria: the user criteria that control the
+    // load step.
     std::int64_t* table = findCriteriaTable(m_cards.edit(row).sections);
     if (table != nullptr && *table > 0 && *table <= std::numeric_limits<base::EntityId>::max())
         *table =

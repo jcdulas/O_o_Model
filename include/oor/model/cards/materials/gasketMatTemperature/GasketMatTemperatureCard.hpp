@@ -8,16 +8,18 @@ namespace oor::model
 {
 
 // One GasketMatTemperature card: the temperature dependence of the properties of a GasketMat (a gasket of SOL 400).
-// Each field holds the ID of a TABLEMi (0 when blank: the property does not depend on the temperature) that gives the
-// variation of the property of the GasketMat with the same MID.
+// Each field holds the ID of a TableMaterial (0 when blank: the property does not depend on the temperature) that gives
+// the variation of the property of the GasketMat with the same id.
 //
-// Card layout:
-//   GasketMatTemperature  MID  IDYM    IDVM    IDDM    IDLD    IDU1    IDU2    IDU3
-//                         IDU4    IDU5    IDU6    IDU7    IDU8    IDU9  IDU10   IDYPR
-//                         IDEPL   IDGPL  IDGAP
-// IDYM, IDVM and IDDM are the Young's modulus, Poisson's ratio and mass density of the membrane, IDLD the loading curve
-// and IDU1 to IDU10 the unloading curves, IDYPR, IDEPL, IDGPL and IDGAP the yield pressure, tensile modulus, transverse
-// shear modulus and initial gap of the out-of-plane behaviour.
+// Record: GasketMatTemperature;id;membraneYoungsModulusTableId;membranePoissonRatioTableId;membraneDensityTableId;
+//     loadingTableId;unloadingTableId1;unloadingTableId2;unloadingTableId3;unloadingTableId4;unloadingTableId5;
+//     unloadingTableId6;unloadingTableId7;unloadingTableId8;unloadingTableId9;unloadingTableId10;
+//     yieldPressureTableId;tensileModulusTableId;transverseShearModulusTableId;initialGapTableId
+// membraneYoungsModulusTableId, membranePoissonRatioTableId and membraneDensityTableId are the Young's modulus,
+// Poisson's ratio and mass density of the membrane, loadingTableId the loading curve and unloadingTableId1 to
+// unloadingTableId10 the unloading curves, yieldPressureTableId, tensileModulusTableId, transverseShearModulusTableId
+// and initialGapTableId the yield pressure, tensile modulus, transverse shear modulus and initial gap of the
+// out-of-plane behaviour.
 struct GasketMatTemperatureCard
 {
     static constexpr std::size_t UNLOADING_TABLES = 10;

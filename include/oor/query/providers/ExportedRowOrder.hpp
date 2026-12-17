@@ -9,7 +9,7 @@ namespace oor::query
 {
 
 // The order of the rows of the exported table of one card type (`model.grid.table()`, `model.nodes.table()`,
-// `model.pshell.table()`): its live cards sorted by ID, cards that share an ID in the order of their keys, as
+// `model.shellProp.table()`): its live cards sorted by ID, cards that share an ID in the order of their keys, as
 // ModelSource orders them. The row-index columns (`nodesRows`, `nodeARow`, `propIdRow`, ...) and the node arrays
 // (`xyzGlobal()`, `cd_rotations()`) index these rows, whatever the order of the cards in the
 // deck: the storage row of a card is its reading order and is never exported.

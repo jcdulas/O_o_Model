@@ -26,7 +26,8 @@ CardProblem missingField(const char* name)
                        name};
 }
 
-// With METHOD = AVTEMP the fields of the inflator pressure method stay blank (SFTP and SFIP at their default).
+// With method = AverageTemperatureMethod the fields of the inflator pressure method stay blank (tankPressureScale and
+// inflatorPressureScale at their default).
 std::optional<CardProblem> checkAverageTemperature(const TankTestInflatorCard& card)
 {
     if (card.endPressure)
@@ -50,7 +51,8 @@ std::optional<CardProblem> checkAverageTemperature(const TankTestInflatorCard& c
     return std::nullopt;
 }
 
-// With METHOD = INFPRES the format reference marks ENDPRES, INITTEMP, ENDTEMP, IPTABLE, INFLPRES and INFLAREA required.
+// With method = InfinitePressure the format marks endPressure, initialTemperature, endTemperature,
+// inflatorPressureTableId, inflatorPressure and inflatorArea required.
 std::optional<CardProblem> checkInflatorPressure(const TankTestInflatorCard& card)
 {
     if (!card.endPressure)
@@ -166,7 +168,7 @@ void TankTestInflatorFormat::write(const TankTestInflatorCard& card, FieldWriter
     if (card.inflatorPressure)
         writer.real(15, *card.inflatorPressure);
     if (card.inflatorTemperature)
-        writer.real(16, *card.inflatorTemperature); // a blank is ATM
+        writer.real(16, *card.inflatorTemperature); // a blank is AtmosphereUnit
     if (card.inflatorArea)
         writer.real(17, *card.inflatorArea);
     writer.realUnlessDefault(18, card.tankPressureScale, 1.0);

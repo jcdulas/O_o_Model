@@ -19,7 +19,7 @@ struct AxisymConeSectorFormat
 };
 
 // All the AxisymConeSector cards, one column for each field. The ID is unique per card type (IdSpace::PerCardType); the
-// format reference family of the card is the superelements, but it is a card of the conical shell analysis, so its
+// format family of the card is the superelements, but it is a card of the conical shell analysis, so its
 // category is Other.
 class AxisymConeSectorTable final : public TypedTable<AxisymConeSectorTable, AxisymConeSectorCard>
 {

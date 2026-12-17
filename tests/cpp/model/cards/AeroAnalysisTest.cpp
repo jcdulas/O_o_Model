@@ -1,16 +1,16 @@
 // Checks of the aeroelastic analysis cards: AeroUnsteadyParams and AeroStaticParams (one of each per model, coordinate
-// systems, symmetry keys), FLUTTER (a field that is an integer or a real by its method, the words, the
-// AeroFlutterFactors cards it names), AeroFlutterFactors (a list, or the THRU form that keeps its form and expands by
-// the formula of the format reference), AeroMachFreqTable1 and AeroMachFreqPairs2 (the tables of Mach numbers and
-// reduced frequencies), AeroGust and AeroDivergence (the sets the Case Control selects) and SuperelementLoadCombination
-// (a combination of superelement load vectors, filed with the loads).
+// systems, symmetry keys), AeroFlutter (a field that is an integer or a real by its method, the words, the
+// AeroFlutterFactors cards it names), AeroFlutterFactors (a list, or the Through form that keeps its form and expands
+// by the formula of the format), AeroMachFreqTable and AeroMachFreqPairs (the tables of Mach numbers and reduced
+// frequencies), AeroGust and AeroDivergence (the sets the Case Control selects) and SuperelementLoadCombination (a
+// combination of superelement load vectors, filed with the loads).
 
 #include "oor/model/cards/aero/aeroDivergence/AeroDivergenceTable.hpp"
 #include "oor/model/cards/aero/aeroFlutter/AeroFlutterTable.hpp"
 #include "oor/model/cards/aero/aeroFlutterFactors/AeroFlutterFactorsTable.hpp"
 #include "oor/model/cards/aero/aeroGust/AeroGustTable.hpp"
-#include "oor/model/cards/aero/aeroMachFreqPairs2/AeroMachFreqPairs2Table.hpp"
-#include "oor/model/cards/aero/aeroMachFreqTable1/AeroMachFreqTable1Table.hpp"
+#include "oor/model/cards/aero/aeroMachFreqPairs/AeroMachFreqPairsTable.hpp"
+#include "oor/model/cards/aero/aeroMachFreqTable/AeroMachFreqTableTable.hpp"
 #include "oor/model/cards/aero/aeroStaticParams/AeroStaticParamsTable.hpp"
 #include "oor/model/cards/aero/aeroUnsteadyParams/AeroUnsteadyParamsTable.hpp"
 #include "oor/model/cards/loads/superelementLoadCombination/SuperelementLoadCombinationTable.hpp"
@@ -41,13 +41,13 @@ std::int64_t globalCommand(const Model& model, const char* name)
 
 // Three coordinate systems for the cards that name one.
 const char* const COORDINATE_SYSTEMS =
-    "RectFrame2;4;;0.;0.;0.;0.;0.;1.;1.;0.;0.\n"
-    "RectFrame2;12;;0.;0.;0.;0.;0.;1.;1.;0.;0.\n"
-    "RectFrame2;24;;0.;0.;0.;0.;0.;1.;1.;0.;0.";
+    "RectFrameByPoints;4;;0.;0.;0.;0.;0.;1.;1.;0.;0.\n"
+    "RectFrameByPoints;12;;0.;0.;0.;0.;0.;1.;1.;0.;0.\n"
+    "RectFrameByPoints;24;;0.;0.;0.;0.;0.;1.;1.;0.;0.";
 
 } // namespace
 
-TEST_CASE("an AERO has its fields in the places of the format reference and a deck has one", "[model][cards][aero]")
+TEST_CASE("an AeroUnsteadyParams has its fields in the places of the format and a deck has one", "[model][cards][aero]")
 {
     Model model = readBulk(std::string("AeroUnsteadyParams;4;2.4E+4;80.;2.E-5;1;-1\n") + COORDINATE_SYSTEMS);
     const AeroUnsteadyParamsCard card = cardAt<AeroUnsteadyParamsTable>(model);
@@ -55,7 +55,7 @@ TEST_CASE("an AERO has its fields in the places of the format reference and a de
     REQUIRE((card.referenceDensity == Approx(2.0E-5) && card.symmetricXz == 1 && card.symmetricXy == -1));
     requireRoundTrip(model);
 
-    // ACSID is 0 (the basic system) when blank and VELOCITY stays blank.
+    // aeroFrameId is 0 (the basic system) when blank and VelocityOutput stays blank.
     const AeroUnsteadyParamsCard minimal = cardAt<AeroUnsteadyParamsTable>(readBulk("AeroUnsteadyParams;;;1.;1."));
     REQUIRE((minimal.aeroFrameId == 0 && !minimal.velocity.has_value() && minimal.symmetricXz == 0 &&
              minimal.symmetricXy == 0));
@@ -64,7 +64,7 @@ TEST_CASE("an AERO has its fields in the places of the format reference and a de
     REQUIRE((sample.aeroFrameId == 0 && !sample.velocity.has_value() && sample.referenceChord == 3.1752));
     REQUIRE((sample.referenceDensity == Approx(2.418E-7) && sample.symmetricXz == 1 && sample.symmetricXy == 0));
 
-    // The fields are in the places of the format reference: a blank ACSID and SYMXZ are blank in the text.
+    // The fields are in the places of the format: a blank aeroFrameId and symmetricXz are blank in the text.
     const Model plain = readBulk("AeroUnsteadyParams;;25.;4.;1.225;;1");
 
     // Its coordinate system is the only reference, and the basic system is not one.
@@ -98,8 +98,7 @@ TEST_CASE("an AERO has its fields in the places of the format reference and a de
     requireModelFileRoundTrip(plain);
 }
 
-TEST_CASE("an AeroStaticParams has its fields in the places of the format reference and a deck has one",
-          "[model][cards][aero]")
+TEST_CASE("an AeroStaticParams has its fields in the places of the format and a deck has one", "[model][cards][aero]")
 {
     Model model = readBulk(std::string("AeroStaticParams;12;24;8.;60.;480.;1\n") + COORDINATE_SYSTEMS);
     const AeroStaticParamsCard card = cardAt<AeroStaticParamsTable>(model);
@@ -144,7 +143,7 @@ TEST_CASE("an AeroStaticParams has its fields in the places of the format refere
     requireModelFileRoundTrip(plain);
 }
 
-TEST_CASE("a FLUTTER has an integer or a real in field 7 by its method and names three AeroFlutterFactors cards",
+TEST_CASE("an AeroFlutter has an integer or a real in field 7 by its method and names three AeroFlutterFactors cards",
           "[model][cards][aero]")
 {
     Model model = readBulk(
@@ -170,12 +169,12 @@ TEST_CASE("a FLUTTER has an integer or a real in field 7 by its method and names
     REQUIRE((first.reducedFreqFactorsId == 323 && first.interpolationMethod == AeroFlutterInterpolation::Surface &&
              first.eigenvalueCount == 4));
     REQUIRE((!first.maxFrequency.has_value() && first.epsilon == Approx(2.0E-4)));
-    // The defaults: IMETH is L, NVALUE and OMAX are blank, EPS is 1.0E-3.
+    // The defaults: interpolationMethod is L, eigenvalueCount and maxFrequency are blank, EPS is 1.0E-3.
     const AeroFlutterCard pk = cardAt<AeroFlutterTable>(model, 1);
     REQUIRE((pk.method == AeroFlutterMethod::Pk && pk.interpolationMethod == AeroFlutterInterpolation::Linear &&
              pk.eigenvalueCount == 0));
     REQUIRE((!pk.maxFrequency.has_value() && pk.epsilon == 1.0E-3));
-    // PKS and PKNLS read field 7 as OMAX, a real.
+    // PKS and PkMethodNoLoopSweep read field 7 as maxFrequency, a real.
     const AeroFlutterCard sweep = cardAt<AeroFlutterTable>(model, 2);
     REQUIRE((sweep.method == AeroFlutterMethod::Pks &&
              sweep.interpolationMethod == AeroFlutterInterpolation::TermwiseCubic));
@@ -183,7 +182,7 @@ TEST_CASE("a FLUTTER has an integer or a real in field 7 by its method and names
     REQUIRE((cardAt<AeroFlutterTable>(model, 3).maxFrequency == 12.0));
     requireRoundTrip(model);
 
-    // Words are read in any case; an integer is a real where OMAX is read.
+    // Words are read in any case; an integer is a real where maxFrequency is read.
     const AeroFlutterCard lower =
         cardAt<AeroFlutterTable>(readBulk("AeroFlutter;5;PkMethodNoLoop;1;2;3;TermwiseCubic;3"));
     REQUIRE((lower.method == AeroFlutterMethod::Pknl &&
@@ -191,7 +190,7 @@ TEST_CASE("a FLUTTER has an integer or a real in field 7 by its method and names
     REQUIRE(lower.eigenvalueCount == 3);
     REQUIRE((cardAt<AeroFlutterTable>(readBulk("AeroFlutter;5;PkMethodNoLoopSweep;1;2;3;;7")).maxFrequency == 7.0));
 
-    // Field 7 holds NVALUE or OMAX, whichever the method has, and the words of the format reference are written.
+    // Field 7 holds eigenvalueCount or maxFrequency, whichever the method has, and the words of the format are written.
 
     const Model counted = readBulk("AeroFlutter;31;KMethodEfficient;1;2;3;;3");
 
@@ -232,7 +231,7 @@ TEST_CASE("a FLUTTER has an integer or a real in field 7 by its method and names
     requireModelFileRoundTrip(counted);
 }
 
-TEST_CASE("the Case Control FMETHOD selects a FLUTTER by its SID", "[model][cards][aero]")
+TEST_CASE("the Case Control FlutterMethodSelection selects an AeroFlutter by its id", "[model][cards][aero]")
 {
     Model model = readModelText(
         "[case]\nFlutterMethodSelection;23\n[model]\nAeroFlutter;23;PkMethod;1;2;3\nAeroFlutterFactors;1;1."
@@ -249,7 +248,7 @@ TEST_CASE("the Case Control FMETHOD selects a FLUTTER by its SID", "[model][card
     REQUIRE(unresolvedIn(dangling) == 1);
 }
 
-TEST_CASE("an AeroFlutterFactors lists its factors or gives the THRU form, and keeps the form it was read in",
+TEST_CASE("an AeroFlutterFactors lists its factors or gives the Through form, and keeps the form it was read in",
           "[model][cards][aero]")
 {
     Model model = readBulk(
@@ -274,7 +273,7 @@ TEST_CASE("an AeroFlutterFactors lists its factors or gives the THRU form, and k
     REQUIRE(model.findTable<AeroFlutterFactorsTable>()->factorsAt(1).size() == 10);
     requireRoundTrip(model);
 
-    // A card read as THRU is written as THRU, with a blank FMID left blank.
+    // A card read as Through is written as Through, with a blank factorMid left blank.
 
     // An AeroFlutterFactors names no other card; its numbers are those of the AeroFlutterFactors space.
     RecordingVisitor visitor;
@@ -297,73 +296,75 @@ TEST_CASE("an AeroFlutterFactors lists its factors or gives the THRU form, and k
     expectInvalid("AeroFlutterFactors;5;0.3;Through;0.1;5.", "factorCount"); // an integer
     expectInvalid("AeroFlutterFactors;5;0.3;Through;0.1;2000000", "factorCount");
     expectInvalid("AeroFlutterFactors;5;0.3;Through;xx;5", "factorLast");
-    expectInvalid("AeroFlutterFactors;5;0.3;Through;0.1;5;0.2;9", ""); // the THRU form has six fields
+    expectInvalid("AeroFlutterFactors;5;0.3;Through;0.1;5;0.2;9", ""); // the Through form has six fields
 }
 
-TEST_CASE("an AeroMachFreqTable1 has its Mach numbers in the first line and its frequencies on the continuation line",
+TEST_CASE("an AeroMachFreqTable has its Mach numbers in the first line and its frequencies on the continuation line",
           "[model][cards][aero]")
 {
     Model model = readBulk(
-        "AeroMachFreqTable1;0.2;0.8;;;;;;;0.4;0.9;1.5\n"
-        "AeroMachFreqTable1;0.1;0.2;0.3;0.4;0.5;0.6;0.7;0.8;0.01;0.02;0.05;0.1;0.2;0.5;1.;2.\n"
-        "AeroMachFreqTable1;0.;0.2;;;;;;;0.001;0.05");
-    const AeroMachFreqTable1Card first = cardAt<AeroMachFreqTable1Table>(model, 0);
+        "AeroMachFreqTable;0.2;0.8;;;;;;;0.4;0.9;1.5\n"
+        "AeroMachFreqTable;0.1;0.2;0.3;0.4;0.5;0.6;0.7;0.8;0.01;0.02;0.05;0.1;0.2;0.5;1.;2.\n"
+        "AeroMachFreqTable;0.;0.2;;;;;;;0.001;0.05");
+    const AeroMachFreqTableCard first = cardAt<AeroMachFreqTableTable>(model, 0);
     REQUIRE((first.machs == std::vector<double>{0.2, 0.8} && first.frequencies == std::vector<double>{0.4, 0.9, 1.5}));
-    const AeroMachFreqTable1Card full = cardAt<AeroMachFreqTable1Table>(model, 1);
+    const AeroMachFreqTableCard full = cardAt<AeroMachFreqTableTable>(model, 1);
     REQUIRE((full.machs.size() == 8 && full.machs[7] == 0.8 && full.frequencies.size() == 8));
     REQUIRE((full.frequencies[0] == 0.01 && full.frequencies[7] == 2.0));
     // A Mach number of 0.0 is a number: the blank fields end the list.
-    const AeroMachFreqTable1Card zero = cardAt<AeroMachFreqTable1Table>(model, 2);
+    const AeroMachFreqTableCard zero = cardAt<AeroMachFreqTableTable>(model, 2);
     REQUIRE((zero.machs == std::vector<double>{0.0, 0.2} && zero.frequencies == std::vector<double>{0.001, 0.05}));
-    REQUIRE(model.findTable<AeroMachFreqTable1Table>()->machsAt(1).size() == 8);
+    REQUIRE(model.findTable<AeroMachFreqTableTable>()->machsAt(1).size() == 8);
     requireRoundTrip(model);
 
     // The Mach numbers are in fields 1 to 8 and the frequencies on the line below.
 
     // A table names no other card, and a model may have any number of them.
     RecordingVisitor visitor;
-    model.table<AeroMachFreqTable1Table>().visitReferences(0, visitor);
+    model.table<AeroMachFreqTableTable>().visitReferences(0, visitor);
     REQUIRE(visitor.fields.empty());
-    REQUIRE(rowCount<AeroMachFreqTable1Table>(model) == 3);
+    REQUIRE(rowCount<AeroMachFreqTableTable>(model) == 3);
 
-    expectInvalid("AeroMachFreqTable1", "machNumber1");
-    expectInvalid("AeroMachFreqTable1;0.1", "reducedFreq1");              // the continuation line is required
-    expectInvalid("AeroMachFreqTable1;0.1;;0.5;;;;;;0.3", "machNumbers"); // a blank field ends the list
-    expectInvalid("AeroMachFreqTable1;0.1;x;;;;;;;0.3", "machNumbers");
-    expectInvalid("AeroMachFreqTable1;-0.1;;;;;;;;0.3", "machNumbers");
-    expectInvalid("AeroMachFreqTable1;0.1;;;;;;;;0.", "reducedFreqs");
-    expectInvalid("AeroMachFreqTable1;0.1;;;;;;;;0.3;;0.6", "reducedFreqs");
+    expectInvalid("AeroMachFreqTable", "machNumber1");
+    expectInvalid("AeroMachFreqTable;0.1", "reducedFreq1");              // the continuation line is required
+    expectInvalid("AeroMachFreqTable;0.1;;0.5;;;;;;0.3", "machNumbers"); // a blank field ends the list
+    expectInvalid("AeroMachFreqTable;0.1;x;;;;;;;0.3", "machNumbers");
+    expectInvalid("AeroMachFreqTable;-0.1;;;;;;;;0.3", "machNumbers");
+    expectInvalid("AeroMachFreqTable;0.1;;;;;;;;0.", "reducedFreqs");
+    expectInvalid("AeroMachFreqTable;0.1;;;;;;;;0.3;;0.6", "reducedFreqs");
 }
 
-TEST_CASE("an AeroMachFreqPairs2 has its pairs of a Mach number and a frequency in one line", "[model][cards][aero]")
+TEST_CASE("an AeroMachFreqPairs has its pairs of a Mach number and a frequency in one line", "[model][cards][aero]")
 {
     Model model = readBulk(
-        "AeroMachFreqPairs2;0.2;0.4;0.2;0.8;0.6;0.4;0.6;1.5\nAeroMachFreqPairs2;0.5;0.02\nAeroMachFreqPairs2;0.5;0.02;;"
+        "AeroMachFreqPairs;0.2;0.4;0.2;0.8;0.6;0.4;0.6;1.5\nAeroMachFreqPairs;0.5;0.02\nAeroMachFreqPairs;0.5;0.02;;"
         ";0.9;0.4");
-    const AeroMachFreqPairs2Card full = cardAt<AeroMachFreqPairs2Table>(model, 0);
+    const AeroMachFreqPairsCard full = cardAt<AeroMachFreqPairsTable>(model, 0);
     REQUIRE(full.pairs.size() == 4);
-    REQUIRE((full.pairs[0] == AeroMachFreqPairs2Pair{0.2, 0.4} && full.pairs[1] == AeroMachFreqPairs2Pair{0.2, 0.8}));
-    REQUIRE((full.pairs[2] == AeroMachFreqPairs2Pair{0.6, 0.4} && full.pairs[3] == AeroMachFreqPairs2Pair{0.6, 1.5}));
-    REQUIRE((cardAt<AeroMachFreqPairs2Table>(model, 1).pairs == std::vector<AeroMachFreqPairs2Pair>{{0.5, 0.02}}));
+    REQUIRE((full.pairs[0] == AeroMachFreqPairsPair{0.2, 0.4} && full.pairs[1] == AeroMachFreqPairsPair{0.2, 0.8}));
+    REQUIRE((full.pairs[2] == AeroMachFreqPairsPair{0.6, 0.4} && full.pairs[3] == AeroMachFreqPairsPair{0.6, 1.5}));
+    REQUIRE((cardAt<AeroMachFreqPairsTable>(model, 1).pairs == std::vector<AeroMachFreqPairsPair>{{0.5, 0.02}}));
     // A pair with both fields blank is skipped: the card is written with the pairs packed.
-    REQUIRE((cardAt<AeroMachFreqPairs2Table>(model, 2).pairs ==
-             std::vector<AeroMachFreqPairs2Pair>{{0.5, 0.02}, {0.9, 0.4}}));
-    REQUIRE(model.findTable<AeroMachFreqPairs2Table>()->pairsAt(0).size() == 4);
+    REQUIRE((cardAt<AeroMachFreqPairsTable>(model, 2).pairs ==
+             std::vector<AeroMachFreqPairsPair>{{0.5, 0.02}, {0.9, 0.4}}));
+    REQUIRE(model.findTable<AeroMachFreqPairsTable>()->pairsAt(0).size() == 4);
     requireRoundTrip(model);
 
     RecordingVisitor visitor;
-    model.table<AeroMachFreqPairs2Table>().visitReferences(0, visitor);
+    model.table<AeroMachFreqPairsTable>().visitReferences(0, visitor);
     REQUIRE(visitor.fields.empty());
 
-    expectInvalid("AeroMachFreqPairs2", "machNumber1");
-    expectInvalid("AeroMachFreqPairs2;0.5", "reducedFreq"); // half a pair
-    expectInvalid("AeroMachFreqPairs2;;0.5", "machNumber");
-    expectInvalid("AeroMachFreqPairs2;-0.5;0.3", "machNumber");
-    expectInvalid("AeroMachFreqPairs2;0.5;0.", "reducedFreq");
+    expectInvalid("AeroMachFreqPairs", "machNumber1");
+    expectInvalid("AeroMachFreqPairs;0.5", "reducedFreq"); // half a pair
+    expectInvalid("AeroMachFreqPairs;;0.5", "machNumber");
+    expectInvalid("AeroMachFreqPairs;-0.5;0.3", "machNumber");
+    expectInvalid("AeroMachFreqPairs;0.5;0.", "reducedFreq");
 }
 
-TEST_CASE("an AeroGust has its fields in the places of the format reference and is selected by the Case Control GUST",
-          "[model][cards][aero]")
+TEST_CASE(
+    "an AeroGust has its fields in the places of the format and is selected by the Case Control "
+    "GustSelection",
+    "[model][cards][aero]")
 {
     Model model = readModelText(
         "[case]\nGustSelection;137\n[model]\nAeroGust;137;64;1.;0.;2.E+4\nAeroGust;3004;3004;2.4817E-4;-2.5;200.\n",
@@ -377,14 +378,14 @@ TEST_CASE("an AeroGust has its fields in the places of the format reference and 
     requireRoundTrip(model);
     const Model plain = readBulk("AeroGust;5;6;1.5;2.5;100.");
 
-    // DynamicLoadCombination names a TLOADi or an RLOADi: a set of the dynamic loads. The AeroGust SID is what the
-    // command names.
+    // DynamicLoadCombination names a TransientTableLoad or TransientFormulaLoad or a FreqResponseLoadRealImag or
+    // FreqResponseLoadAmplitudePhase: a set of the dynamic loads. The AeroGust id is what the command names.
     RecordingVisitor visitor;
     model.table<AeroGustTable>().visitReferences(0, visitor);
     REQUIRE(visitor.fields == std::vector<std::string>{"dynamicLoadId"});
     REQUIRE(visitor.targets == std::vector<ReferenceTarget>{ReferenceTarget::DynamicLoadSet});
-    Model matching = readBulk("AeroGust;137;64;1.;0.;2.E+4\nTransientTableLoad1;64;630;;;;700");
-    Model other = readBulk("AeroGust;137;64;1.;0.;2.E+4\nTransientTableLoad1;99;630;;;;700");
+    Model matching = readBulk("AeroGust;137;64;1.;0.;2.E+4\nTransientTableLoad;64;630;;;;700");
+    Model other = readBulk("AeroGust;137;64;1.;0.;2.E+4\nTransientTableLoad;99;630;;;;700");
     REQUIRE(unresolvedIn(other) == unresolvedIn(matching) + 1);
     Renumbering::apply(matching, RenumberSpace::DynamicLoadSet, Renumbering::offset(5));
     REQUIRE(cardAt<AeroGustTable>(matching).dynamicLoadId == 69);
@@ -406,7 +407,7 @@ TEST_CASE("an AeroGust has its fields in the places of the format reference and 
     requireModelFileRoundTrip(plain);
 }
 
-TEST_CASE("an AeroDivergence lists its distinct Mach numbers and is selected by the Case Control DIVERG",
+TEST_CASE("an AeroDivergence lists its distinct Mach numbers and is selected by the Case Control DivergenceSelection",
           "[model][cards][aero]")
 {
     Model model = readModelText(
@@ -420,14 +421,14 @@ TEST_CASE("an AeroDivergence lists its distinct Mach numbers and is selected by 
         true);
     const AeroDivergenceCard first = cardAt<AeroDivergenceTable>(model, 0);
     REQUIRE((first.id == 74 && first.rootCount == 2 && first.machs == std::vector<double>{0.4, 0.7, 0.9}));
-    // NROOT is 1 when blank; the Mach numbers go on over the continuation lines; 0.0 is a Mach number.
+    // rootCount is 1 when blank; the Mach numbers go on over the continuation lines; 0.0 is a Mach number.
     REQUIRE((cardAt<AeroDivergenceTable>(model, 1).rootCount == 1 &&
              cardAt<AeroDivergenceTable>(model, 1).machs == std::vector<double>{0.7}));
     REQUIRE(cardAt<AeroDivergenceTable>(model, 2).machs == std::vector<double>{0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8});
     REQUIRE((cardAt<AeroDivergenceTable>(model, 3).machs == std::vector<double>{0.0, 0.5}));
     requireRoundTrip(model);
 
-    // The Mach numbers start at field 3, after NROOT, which is left blank when it is 1.
+    // The Mach numbers start at field 3, after rootCount, which is left blank when it is 1.
 
     RecordingVisitor visitor;
     model.table<AeroDivergenceTable>().visitReferences(0, visitor);
@@ -475,7 +476,7 @@ TEST_CASE("a SuperelementLoadCombination combines the load vectors of a superele
 
     // The pairs are in fields 3 and 4, 5 and 6, then from field 9 on the continuation line.
 
-    // Each IDV is an excitation set: a load set or the EXCITEID of a StaticLoadSequence card.
+    // Each loadIds is an excitation set: a load set or the excitationId of a StaticLoadSequence card.
     RecordingVisitor visitor;
     model.table<SuperelementLoadCombinationTable>().visitReferences(0, visitor);
     REQUIRE(visitor.fields == std::vector<std::string>{"loadIds", "loadIds", "loadIds", "loadIds"});
@@ -484,7 +485,7 @@ TEST_CASE("a SuperelementLoadCombination combines the load vectors of a superele
     Model lacking = readBulk("SuperelementLoadCombination;35;1.;1.;10;2.;11");
     REQUIRE(unresolvedIn(lacking) == 2);
 
-    // The CID is a load set: a SuperelementLoadCombination and a PointForceLoad may share a number, and the renumbering
+    // The id is a load set: a SuperelementLoadCombination and a PointForceLoad may share a number, and the renumbering
     // of the loads follows the vectors.
     REQUIRE_NOTHROW(readBulk("SuperelementLoadCombination;10;1.;1.;5\nPointForceLoad;10;1;;1.;1.;0.;0.\nNode;1"));
     Renumbering::apply(model, RenumberSpace::LoadCombinationSet, Renumbering::offset(100));
@@ -500,10 +501,11 @@ TEST_CASE("a SuperelementLoadCombination combines the load vectors of a superele
     expectInvalid("SuperelementLoadCombination;25;1.;1.", "loadIds");
     expectInvalid("SuperelementLoadCombination;25;1.;1.;0", "loadIds");
     expectInvalid("SuperelementLoadCombination;25;1.;1.;-3", "loadIds");
-    expectInvalid("SuperelementLoadCombination;25;1.;1.;5;2.", "loadIds"); // S2 with no IDV2
+    expectInvalid("SuperelementLoadCombination;25;1.;1.;5;2.", "loadIds"); // S2 with no loadIds2
 }
 
-TEST_CASE("the Case Control CLOAD selects a SuperelementLoadCombination by its CID", "[model][cards][aero]")
+TEST_CASE("the Case Control SuperelementLoadCombinationSelection selects a SuperelementLoadCombination by its id",
+          "[model][cards][aero]")
 {
     Model model = readModelText(
         "[case]\nSuperelementLoadCombinationSelection;35\n[model]\nSuperelementLoadCombination;35;1.;1.;10\n", true);

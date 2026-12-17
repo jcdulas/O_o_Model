@@ -1,7 +1,7 @@
 {
  "description": "Reviewed card layouts of the aero family (src/model/cards/aero).",
  "cards": {
-  "AeroBeamSpline2": {"fields": [
+  "AeroBeamSpline": {"fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "aeroPanelId", "slot": 2, "kind": "integer"},
     {"name": "firstBox", "slot": 3, "kind": "integer"},
@@ -14,7 +14,7 @@
     {"name": "rotationFlexibilityY", "slot": 10, "kind": "real", "default": "0.0"},
     {"name": "usage", "slot": 12, "kind": "text"}
   ]},
-  "AeroBeamSpline5": {"fields": [
+  "AeroBeamSplineBoxList": {"fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "aeroPanelId", "slot": 2, "kind": "integer"},
     {"name": "aeroBoxListId", "slot": 3, "kind": "integer"},
@@ -29,7 +29,7 @@
     {"name": "functionKind", "slot": 15, "kind": "text"},
     {"name": "coreRadius", "slot": 16, "kind": "real"}
   ]},
-  "AeroBody2": {"fields": [
+  "AeroBody": {"fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "propId", "slot": 2, "kind": "integer"},
     {"name": "positionFrameId", "slot": 3, "kind": "integer", "default": "0"},
@@ -43,7 +43,7 @@
     {"name": "zCoord1", "slot": 11, "kind": "real", "default": "0.0"},
     {"name": "length", "slot": 12, "kind": "real"}
   ]},
-  "AeroBodyProp2": {"fields": [
+  "AeroBodyProp": {"fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "orientation", "slot": 2, "kind": "text"},
     {"name": "width", "slot": 3, "kind": "real"},
@@ -134,7 +134,7 @@
   ], "group": {"name": "factors", "firstSlot": 2, "period": 1, "fields": [
     {"name": "factor", "offset": 0, "kind": "real"}
   ]}},
-  "AeroFiniteBeamSpline7": {"fields": [
+  "AeroFiniteBeamSpline": {"fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "aeroPanelId", "slot": 2, "kind": "integer", "default": "0"},
     {"name": "aeroBoxListId", "slot": 3, "kind": "integer"},
@@ -148,7 +148,7 @@
     {"name": "bendingExtensionRatio", "slot": 15, "kind": "real", "default": "1.0"},
     {"name": "minBeamLengthRatio", "slot": 16, "kind": "real", "default": "0.01"}
   ]},
-  "AeroFiniteSurfaceSpline6": {"fields": [
+  "AeroFiniteSurfaceSpline": {"fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "aeroPanelId", "slot": 2, "kind": "integer", "default": "0"},
     {"name": "aeroBoxListId", "slot": 3, "kind": "integer"},
@@ -206,7 +206,7 @@
   ], "group": {"name": "names", "firstSlot": 2, "period": 1, "fields": [
     {"name": "label", "offset": 0, "kind": "text"}
   ]}},
-  "AeroLiftingPanel1": {"fields": [
+  "AeroLiftingPanel": {"fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "propId", "slot": 2, "kind": "integer"},
     {"name": "positionFrameId", "slot": 3, "kind": "integer", "default": "0"},
@@ -224,7 +224,7 @@
     {"name": "zCoord4", "slot": 15, "kind": "real", "default": "0.0"},
     {"name": "tipChord", "slot": 16, "kind": "real", "default": "0.0"}
   ]},
-  "AeroLiftingPanelProp1": {"fields": [
+  "AeroLiftingPanelProp": {"fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "body1", "slot": 2, "kind": "integer", "default": "0"},
     {"name": "body2", "slot": 3, "kind": "integer", "default": "0"},
@@ -233,7 +233,7 @@
     {"name": "body5", "slot": 6, "kind": "integer", "default": "0"},
     {"name": "body6", "slot": 7, "kind": "integer", "default": "0"}
   ]},
-  "AeroMachBoxPanel3": {"fields": [
+  "AeroMachBoxPanel": {"fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "propId", "slot": 2, "kind": "integer"},
     {"name": "positionFrameId", "slot": 3, "kind": "integer", "default": "0"},
@@ -249,7 +249,7 @@
     {"name": "zCoord4", "slot": 15, "kind": "real", "default": "0.0"},
     {"name": "tipChord", "slot": 16, "kind": "real", "default": "0.0"}
   ]},
-  "AeroMachBoxProp3": {"fields": [
+  "AeroMachBoxProp": {"fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "boxCount", "slot": 2, "kind": "integer"},
     {"name": "controlSurfaceCount", "slot": 3, "kind": "integer"},
@@ -270,7 +270,7 @@
     {"name": "pointX12", "slot": 19, "kind": "real"},
     {"name": "pointY12", "slot": 20, "kind": "real"}
   ]},
-  "AeroMachFreqPairs2": {"fields": [
+  "AeroMachFreqPairs": {"fields": [
     {"name": "machNumber1", "slot": 1, "kind": "real"},
     {"name": "reducedFreq1", "slot": 2, "kind": "real"},
     {"name": "machNumber2", "slot": 3, "kind": "real"},
@@ -280,7 +280,7 @@
     {"name": "machNumber4", "slot": 7, "kind": "real"},
     {"name": "reducedFreq4", "slot": 8, "kind": "real"}
   ]},
-  "AeroMachFreqTable1": {"fields": [
+  "AeroMachFreqTable": {"fields": [
     {"name": "machNumber1", "slot": 1, "kind": "real"},
     {"name": "machNumber2", "slot": 2, "kind": "real"},
     {"name": "machNumber3", "slot": 3, "kind": "real"},
@@ -313,7 +313,7 @@
     {"name": "referenceLength2", "slot": 3, "kind": "real", "default": "1.0"},
     {"name": "referenceLength3", "slot": 4, "kind": "real", "default": "1.0"}
   ]},
-  "AeroPistonPanel5": {"fields": [
+  "AeroPistonPanel": {"fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "propId", "slot": 2, "kind": "integer"},
     {"name": "positionFrameId", "slot": 3, "kind": "integer", "default": "0"},
@@ -330,7 +330,7 @@
     {"name": "zCoord4", "slot": 15, "kind": "real", "default": "0.0"},
     {"name": "tipChord", "slot": 16, "kind": "real", "default": "0.0"}
   ]},
-  "AeroPistonProp5": {"fields": [
+  "AeroPistonProp": {"fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "angleOfAttackCount", "slot": 2, "kind": "integer"},
     {"name": "angleOfAttackListId", "slot": 3, "kind": "integer"},
@@ -388,7 +388,7 @@
     {"name": "depth1", "slot": 6, "kind": "real"},
     {"name": "depth2", "slot": 7, "kind": "real"}
   ]},
-  "AeroSplineEquation3": {"fields": [
+  "AeroSplineEquation": {"fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "aeroPanelId", "slot": 2, "kind": "integer"},
     {"name": "boxId", "slot": 3, "kind": "integer"},
@@ -432,7 +432,7 @@
     {"name": "symmetricXz", "slot": 6, "kind": "integer", "default": "0"},
     {"name": "symmetricXy", "slot": 7, "kind": "integer", "default": "0"}
   ]},
-  "AeroStripPanel4": {"fields": [
+  "AeroStripPanel": {"fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "propId", "slot": 2, "kind": "integer"},
     {"name": "positionFrameId", "slot": 3, "kind": "integer", "default": "0"},
@@ -447,7 +447,7 @@
     {"name": "zCoord4", "slot": 15, "kind": "real", "default": "0.0"},
     {"name": "tipChord", "slot": 16, "kind": "real", "default": "0.0"}
   ]},
-  "AeroStripProp4": {"fields": [
+  "AeroStripProp": {"fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "liftSlopeOption", "slot": 2, "kind": "integer", "default": "0"},
     {"name": "liftSlopeListId", "slot": 3, "kind": "integer", "default": "0"},
@@ -458,7 +458,7 @@
     {"name": "controlChordRatio", "offset": 1, "kind": "real"},
     {"name": "gapRatio", "offset": 2, "kind": "real"}
   ]}},
-  "AeroSurfaceSpline1": {"fields": [
+  "AeroSurfaceSpline": {"fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "aeroPanelId", "slot": 2, "kind": "integer"},
     {"name": "firstBox", "slot": 3, "kind": "integer"},
@@ -470,7 +470,7 @@
     {"name": "elemCountX", "slot": 9, "kind": "integer"},
     {"name": "elemCountY", "slot": 10, "kind": "integer"}
   ]},
-  "AeroSurfaceSpline4": {"fields": [
+  "AeroSurfaceSplineBoxList": {"fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "aeroPanelId", "slot": 2, "kind": "integer"},
     {"name": "aeroBoxListId", "slot": 3, "kind": "integer"},

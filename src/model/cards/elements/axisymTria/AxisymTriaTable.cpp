@@ -19,7 +19,7 @@ std::optional<AxisymTriaCard> AxisymTriaFormat::read(FieldReader& reader)
         card.nodes[index] = index < AxisymTriaCard::CORNER_COUNT ? reader.requiredInteger(field, NAMES[index])
                                                                      : reader.integer(field, NAMES[index], 0);
     }
-    // Field 9 is THETA (a real) or MCID (an integer).
+    // Field 9 is materialAngle (a real) or matFrameId (an integer).
     if (const auto angleOrSystem = reader.integerOrReal(9, "materialAngle/matFrameId"))
     {
         if (std::holds_alternative<std::int32_t>(*angleOrSystem))

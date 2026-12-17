@@ -8,9 +8,9 @@
 #include "oor/model/cards/elements/shellTria3/ShellTria3Table.hpp"
 #include "oor/model/cards/materials/isoMat/IsoMatTable.hpp"
 #include "oor/model/cards/materials/orthoMat2D/OrthoMat2DTable.hpp"
-#include "oor/model/cards/optimisation/designElemRelation1/DesignElemRelation1Table.hpp"
-#include "oor/model/cards/optimisation/designMatRelation1/DesignMatRelation1Table.hpp"
-#include "oor/model/cards/optimisation/designPropRelation1/DesignPropRelation1Table.hpp"
+#include "oor/model/cards/optimisation/designElemRelationLinear/DesignElemRelationLinearTable.hpp"
+#include "oor/model/cards/optimisation/designMatRelationLinear/DesignMatRelationLinearTable.hpp"
+#include "oor/model/cards/optimisation/designPropRelationLinear/DesignPropRelationLinearTable.hpp"
 #include "oor/model/cards/optimisation/designVar/DesignVarTable.hpp"
 #include "oor/model/cards/properties/beamProp/BeamPropTable.hpp"
 #include "oor/model/cards/properties/rodProp/RodPropTable.hpp"
@@ -41,10 +41,10 @@ namespace
 
 const std::string GRIDS = "Node;1;;0.;0.;0.\nNode;2;;1.;0.;0.\nNode;3;;1.;1.;0.\nNode;4;;0.;1.;0.\n";
 
-// A rod, a material and a point mass, each with one field that a relation scales from the value it holds:
-//   A of the RodProp 30            = A0 x1,                A0 = 5.0E-4     (DesignPropRelation1 11)
-//   RHO of the IsoMat 3            = 10 + RHO0 x1 + 100 x2, RHO0 = 7850    (DesignMatRelation1 21, two terms)
-//   M of the PointMassInertia 40   = M0 x1,                M0 = 2          (DesignElemRelation1 31)
+// A rod, a material and a point mass, each with one field that a relation scales from the value it holds: A of the
+//   RodProp 30            = area0 x1,                area0 = 5.0E-4     (DesignPropRelationLinear 11) density of the
+//   IsoMat 3            = 10 + density0 x1 + 100 x2, density0 = 7850    (DesignMatRelationLinear 21, two terms) M of
+//   the PointMassInertia 40   = mass0 x1,                mass0 = 2          (DesignElemRelationLinear 31)
 const std::string PROPERTY_VALUE_DECK =
     "Node;1;;0.;0.;0.\n"
     "IsoMat;3;2.1E+11;;0.3;7850.\n"
@@ -52,9 +52,9 @@ const std::string PROPERTY_VALUE_DECK =
     "PointMassInertia;40;1;;2.\n"
     "DesignVar;1;S;1.\n"
     "DesignVar;2;P;1.\n"
-    "DesignPropRelation1;11;RodProp;30;area;;;;1;PropertyValue\n"
-    "DesignMatRelation1;21;IsoMat;3;density;;;10.;1;PropertyValue;2;100.\n"
-    "DesignElemRelation1;31;PointMassInertia;40;mass;;;;1;PropertyValue\n";
+    "DesignPropRelationLinear;11;RodProp;30;area;;;;1;PropertyValue\n"
+    "DesignMatRelationLinear;21;IsoMat;3;density;;;10.;1;PropertyValue;2;100.\n"
+    "DesignElemRelationLinear;31;PointMassInertia;40;mass;;;;1;PropertyValue\n";
 
 std::size_t relationIndex(const DesignModel& design, const std::string& card, base::EntityId id)
 {
@@ -96,7 +96,7 @@ TEST_CASE("a PropertyValue relation that is applied keeps the coefficient it use
 
     // The report: what the field held, what it holds, and that the card of the relation changed too.
     REQUIRE(update.changedFields == 3);
-    const DesignFieldChange& rod = update.fields[relationIndex(design, "DesignPropRelation1", 11)];
+    const DesignFieldChange& rod = update.fields[relationIndex(design, "DesignPropRelationLinear", 11)];
     REQUIRE(rod.before == 5.0e-4);
     REQUIRE(rod.after == Approx(6.0e-4));
     REQUIRE(rod.changed);
@@ -104,17 +104,17 @@ TEST_CASE("a PropertyValue relation that is applied keeps the coefficient it use
 
     // The cards of the relations: the word is gone and the first coefficient is the value the field held; the other
     // terms and the constant are as they were.
-    const DesignPropRelation1Card property = cardAt<DesignPropRelation1Table>(model);
+    const DesignPropRelationLinearCard property = cardAt<DesignPropRelationLinearTable>(model);
     REQUIRE_FALSE(property.fromProperty);
     REQUIRE(property.terms.size() == 1);
     REQUIRE(property.terms[0].coefficient == 5.0e-4);
-    const DesignMatRelation1Card material = cardAt<DesignMatRelation1Table>(model);
+    const DesignMatRelationLinearCard material = cardAt<DesignMatRelationLinearTable>(model);
     REQUIRE_FALSE(material.fromProperty);
     REQUIRE(material.constant0 == 10.0);
     REQUIRE(material.terms.size() == 2);
     REQUIRE(material.terms[0].coefficient == 7850.0);
     REQUIRE(material.terms[1].coefficient == 100.0);
-    const DesignElemRelation1Card element = cardAt<DesignElemRelation1Table>(model);
+    const DesignElemRelationLinearCard element = cardAt<DesignElemRelationLinearTable>(model);
     REQUIRE_FALSE(element.fromProperty);
     REQUIRE(element.terms[0].coefficient == 2.0);
 
@@ -126,9 +126,9 @@ TEST_CASE("a PropertyValue relation that is applied keeps the coefficient it use
         REQUIRE(value.problem.empty());
         REQUIRE(value.requested == Approx(value.current));
     }
-    REQUIRE(evaluation.relations[relationIndex(again, "DesignPropRelation1", 11)].requested == Approx(6.0e-4));
-    REQUIRE(evaluation.relations[relationIndex(again, "DesignMatRelation1", 21)].requested == Approx(9480.0));
-    REQUIRE(evaluation.relations[relationIndex(again, "DesignElemRelation1", 31)].requested == Approx(2.4));
+    REQUIRE(evaluation.relations[relationIndex(again, "DesignPropRelationLinear", 11)].requested == Approx(6.0e-4));
+    REQUIRE(evaluation.relations[relationIndex(again, "DesignMatRelationLinear", 21)].requested == Approx(9480.0));
+    REQUIRE(evaluation.relations[relationIndex(again, "DesignElemRelationLinear", 31)].requested == Approx(2.4));
 
     // The same point applied again changes nothing, not even the content version.
     const std::uint64_t version = model.contentVersion();
@@ -154,7 +154,7 @@ TEST_CASE("the model file written after a PropertyValue relation was applied car
     INFO(text);
     REQUIRE(text.find("PropertyValue") == std::string::npos);
     // The coefficient the relation used (the area 5.E-4 before the update), in the number form of the writer.
-    REQUIRE(text.find("DesignPropRelation1;11;RodProp;30;area;;;;1;0.0005\n") != std::string::npos);
+    REQUIRE(text.find("DesignPropRelationLinear;11;RodProp;30;area;;;;1;0.0005\n") != std::string::npos);
 
     // The file read as a new model: at its initial values the relations give the fields it holds.
     const Model reread = readBulk(text);
@@ -166,9 +166,9 @@ TEST_CASE("the model file written after a PropertyValue relation was applied car
         REQUIRE(value.problem.empty());
         REQUIRE(value.requested == Approx(value.current));
     }
-    REQUIRE(evaluation.relations[relationIndex(design2, "DesignPropRelation1", 11)].current == Approx(6.0e-4));
-    REQUIRE(evaluation.relations[relationIndex(design2, "DesignMatRelation1", 21)].current == Approx(9480.0));
-    REQUIRE(evaluation.relations[relationIndex(design2, "DesignElemRelation1", 31)].current == Approx(2.4));
+    REQUIRE(evaluation.relations[relationIndex(design2, "DesignPropRelationLinear", 11)].current == Approx(6.0e-4));
+    REQUIRE(evaluation.relations[relationIndex(design2, "DesignMatRelationLinear", 21)].current == Approx(9480.0));
+    REQUIRE(evaluation.relations[relationIndex(design2, "DesignElemRelationLinear", 31)].current == Approx(2.4));
 }
 
 TEST_CASE("a PropertyValue relation does not compound when a point is applied twice without saving the initial values",
@@ -178,7 +178,7 @@ TEST_CASE("a PropertyValue relation does not compound when a point is applied tw
         "IsoMat;3;2.1E+11;;0.3\n"
         "RodProp;30;3;5.E-4\n"
         "DesignVar;1;S;1.\n"
-        "DesignPropRelation1;11;RodProp;30;area;;;;1;PropertyValue\n");
+        "DesignPropRelationLinear;11;RodProp;30;area;;;;1;PropertyValue\n");
     // A = 5.0E-4 * 1.5, once: the second time the relation is 5.0E-4 x and the field already holds that.
     for (int pass = 0; pass < 3; ++pass)
     {
@@ -188,20 +188,20 @@ TEST_CASE("a PropertyValue relation does not compound when a point is applied tw
         REQUIRE(cardAt<RodPropTable>(model).area == Approx(7.5e-4));
         REQUIRE(cardAt<DesignVarTable>(model).initialValue == 1.0); // not asked for: the initial value stays
     }
-    REQUIRE_FALSE(cardAt<DesignPropRelation1Table>(model).fromProperty);
-    REQUIRE(cardAt<DesignPropRelation1Table>(model).terms[0].coefficient == 5.0e-4);
+    REQUIRE_FALSE(cardAt<DesignPropRelationLinearTable>(model).fromProperty);
+    REQUIRE(cardAt<DesignPropRelationLinearTable>(model).terms[0].coefficient == 5.0e-4);
 }
 
 TEST_CASE("a PropertyValue relation whose value is clipped is clipped to the same value when the point is applied "
           "again",
           "[model][design][review]")
 {
-    // PMAX 6.0E-4 on the area: 5.0E-4 * 1.5 = 7.5E-4 is brought to 6.0E-4, both times.
+    // maxValue 6.0E-4 on the area: 5.0E-4 * 1.5 = 7.5E-4 is brought to 6.0E-4, both times.
     Model model = readBulk(
         "IsoMat;3;2.1E+11;;0.3\n"
         "RodProp;30;3;5.E-4\n"
         "DesignVar;1;S;1.\n"
-        "DesignPropRelation1;11;RodProp;30;area;;6.E-4;;1;PropertyValue\n");
+        "DesignPropRelationLinear;11;RodProp;30;area;;6.E-4;;1;PropertyValue\n");
     DesignApplyOptions options;
     options.setInitialValues = true;
     const DesignModel design = DesignModel::read(model);
@@ -226,8 +226,8 @@ TEST_CASE("a PropertyValue relation whose field is not written keeps its word", 
         "RodProp;30;3;5.E-4\n"
         "DesignVar;1;S;1.\n"
         "DesignVar;2;T;0.2\n"
-        "DesignPropRelation1;11;RodProp;30;area;;;;1;PropertyValue\n"
-        "DesignPropRelation1;12;ShellProp;10;thickness;;;;2;1.\n");
+        "DesignPropRelationLinear;11;RodProp;30;area;;;;1;PropertyValue\n"
+        "DesignPropRelationLinear;12;ShellProp;10;thickness;;;;2;1.\n");
     const DesignModel design = DesignModel::read(model);
     DesignApplyOptions options;
     options.setInitialValues = true;
@@ -235,21 +235,21 @@ TEST_CASE("a PropertyValue relation whose field is not written keeps its word", 
     REQUIRE(update.changedFields == 1);
     REQUIRE(cardAt<ShellPropTable>(model).thickness == Approx(0.3));
     REQUIRE(cardAt<RodPropTable>(model).area == 5.0e-4);
-    const std::size_t rod = relationIndex(design, "DesignPropRelation1", 11);
+    const std::size_t rod = relationIndex(design, "DesignPropRelationLinear", 11);
     REQUIRE_FALSE(update.fields[rod].changed);
     REQUIRE_FALSE(update.fields[rod].coefficientFrozen);
-    REQUIRE(cardAt<DesignPropRelation1Table>(model, 0).fromProperty);
-    REQUIRE(writeModelText(model).find("DesignPropRelation1;11;RodProp;30;area;;;;1;PropertyValue\n") !=
+    REQUIRE(cardAt<DesignPropRelationLinearTable>(model, 0).fromProperty);
+    REQUIRE(writeModelText(model).find("DesignPropRelationLinear;11;RodProp;30;area;;;;1;PropertyValue\n") !=
             std::string::npos);
 }
 
 TEST_CASE("a relation writes a transverse shear modulus that was blank", "[model][design][review]")
 {
-    // G1Z and G2Z are blank, which the card reads as infinite. G1Z = 5.0E+9 x, x = 1.
+    // shearModulus1Z and shearModulus2Z are blank, which the card reads as infinite. shearModulus1Z = 5.0E+9 x, x = 1.
     Model model = readBulk(
         "OrthoMat2D;2;2.4E+7;2.E+6;0.2;3.E+6\n"
         "DesignVar;1;G;1.\n"
-        "DesignMatRelation1;1;OrthoMat2D;2;shearModulus1Z;;;;1;5.E+9\n");
+        "DesignMatRelationLinear;1;OrthoMat2D;2;shearModulus1Z;;;;1;5.E+9\n");
     REQUIRE_FALSE(cardAt<OrthoMat2DTable>(model).shearModulus1Z.has_value());
     const DesignModel design = DesignModel::read(model);
     REQUIRE(design.relations()[0].applicable);
@@ -270,14 +270,14 @@ TEST_CASE("a relation writes a transverse shear modulus that was blank", "[model
 
 TEST_CASE("PropertyValue on a field that holds no finite value is refused with a message", "[model][design][review]")
 {
-    // A blank G1Z is infinite: there is no number for the relation to scale.
+    // A blank shearModulus1Z is infinite: there is no number for the relation to scale.
     Model model = readBulk(
         "OrthoMat2D;2;2.4E+7;2.E+6;0.2;3.E+6\n"
         "DesignVar;1;G;1.2\n"
-        "DesignMatRelation1;1;OrthoMat2D;2;shearModulus1Z;;;;1;PropertyValue\n");
+        "DesignMatRelationLinear;1;OrthoMat2D;2;shearModulus1Z;;;;1;PropertyValue\n");
     const DesignModel design = DesignModel::read(model);
     const DesignEvaluation evaluation = design.evaluate(model, design.initialPoint(), true);
-    REQUIRE_THAT(evaluation.relations[0].problem, ContainsSubstring("DesignMatRelation1 1"));
+    REQUIRE_THAT(evaluation.relations[0].problem, ContainsSubstring("DesignMatRelationLinear 1"));
     REQUIRE_THAT(evaluation.relations[0].problem, ContainsSubstring("PropertyValue"));
     REQUIRE_THAT(evaluation.relations[0].problem, ContainsSubstring("OrthoMat2D 2 shearModulus1Z"));
     REQUIRE(std::isnan(evaluation.relations[0].value));
@@ -299,13 +299,13 @@ TEST_CASE("a linear relation that gives no finite number has a problem and is ne
         "IsoMat;3;2.1E+11;;0.3\n"
         "ShellProp;10;3;0.01\n"
         "DesignVar;1;T;0.01\n"
-        "DesignPropRelation1;1;ShellProp;10;thickness;;;;1;1.\n");
+        "DesignPropRelationLinear;1;ShellProp;10;thickness;;;;1;1.\n");
     const DesignModel design = DesignModel::read(model);
     for (const double value : {std::numeric_limits<double>::quiet_NaN(), std::numeric_limits<double>::infinity()})
     {
         const DesignPoint point = pointOf(design, {{1, value}});
         const DesignEvaluation evaluation = design.evaluate(model, point, false);
-        REQUIRE_THAT(evaluation.relations[0].problem, ContainsSubstring("DesignPropRelation1 1"));
+        REQUIRE_THAT(evaluation.relations[0].problem, ContainsSubstring("DesignPropRelationLinear 1"));
         REQUIRE_THAT(evaluation.relations[0].problem, ContainsSubstring("no finite number"));
         REQUIRE(std::isnan(evaluation.relations[0].requested));
         for (const DesignLimitMode limits : {DesignLimitMode::Clip, DesignLimitMode::Error, DesignLimitMode::Ignore})
@@ -325,18 +325,18 @@ TEST_CASE("a blank corner thickness is not a value: PropertyValue cannot start f
           "[model][design][review]")
 {
     // The corners of both elements are blank (they take the thickness of the ShellProp). x = 1.2.
-    //   T1 of the quadrilateral, T1 of the triangle: PropertyValue, which has no number to take
-    //   T2 of the quadrilateral = 0.01 x = 0.012; T3 of the triangle = 0.02 x = 0.024
+    //   thickness1 of the quadrilateral, thickness1 of the triangle: PropertyValue, which has no number to take
+    //   thickness2 of the quadrilateral = 0.01 x = 0.012; thickness3 of the triangle = 0.02 x = 0.024
     Model model = readBulk(GRIDS +
                            "IsoMat;3;2.1E+11;;0.3\n"
                            "ShellProp;10;3;0.01\n"
                            "ShellQuad4;42;10;1;2;3;4\n"
                            "ShellTria3;43;10;1;2;3\n"
                            "DesignVar;1;X;1.2\n"
-                           "DesignElemRelation1;1;ShellQuad4;42;cornerThickness1;;;;1;PropertyValue\n"
-                           "DesignElemRelation1;2;ShellQuad4;42;cornerThickness2;;;;1;0.01\n"
-                           "DesignElemRelation1;3;ShellTria3;43;cornerThickness1;;;;1;PropertyValue\n"
-                           "DesignElemRelation1;4;ShellTria3;43;cornerThickness3;;;;1;0.02\n");
+                           "DesignElemRelationLinear;1;ShellQuad4;42;cornerThickness1;;;;1;PropertyValue\n"
+                           "DesignElemRelationLinear;2;ShellQuad4;42;cornerThickness2;;;;1;0.01\n"
+                           "DesignElemRelationLinear;3;ShellTria3;43;cornerThickness1;;;;1;PropertyValue\n"
+                           "DesignElemRelationLinear;4;ShellTria3;43;cornerThickness3;;;;1;0.02\n");
     const DesignModel design = DesignModel::read(model);
     const DesignEvaluation evaluation = design.evaluate(model, design.initialPoint(), true);
     for (const std::size_t index : {std::size_t{0}, std::size_t{2}})
@@ -375,7 +375,7 @@ TEST_CASE("PropertyValue scales a corner thickness that the element gives", "[mo
                            "ShellProp;10;3;0.01\n"
                            "ShellQuad4;42;10;1;2;3;4;;;;;0.02\n"
                            "DesignVar;1;X;1.\n"
-                           "DesignElemRelation1;1;ShellQuad4;42;cornerThickness1;;;;1;PropertyValue\n");
+                           "DesignElemRelationLinear;1;ShellQuad4;42;cornerThickness1;;;;1;PropertyValue\n");
     REQUIRE(cardAt<ShellQuad4Table>(model).cornerThickness[0] == 0.02);
     const DesignModel design = DesignModel::read(model);
     (void)applyDesign(model, design, pointOf(design, {{1, 1.5}}));
@@ -384,14 +384,15 @@ TEST_CASE("PropertyValue scales a corner thickness that the element gives", "[mo
 
 TEST_CASE("a DesignFieldConstants constant that reads a blank corner thickness has no value", "[model][design][review]")
 {
-    Model model = readBulk(GRIDS +
-                           "IsoMat;3;2.1E+11;;0.3\n"
-                           "ShellProp;10;3;0.01\n"
-                           "ShellQuad4;42;10;1;2;3;4\n"
-                           "DesignVar;1;X;1.\n"
-                           "DesignPropRelation2;5;ShellProp;10;thickness;;;1;DesignVar;1;1;DesignConstants;1;T1\n"
-                           "DesignEquation;1;F(X,B)=B*X\n"
-                           "DesignFieldConstants;T1;ShellQuad4;42;cornerThickness1\n");
+    Model model =
+        readBulk(GRIDS +
+                 "IsoMat;3;2.1E+11;;0.3\n"
+                 "ShellProp;10;3;0.01\n"
+                 "ShellQuad4;42;10;1;2;3;4\n"
+                 "DesignVar;1;X;1.\n"
+                 "DesignPropRelationEquation;5;ShellProp;10;thickness;;;1;DesignVar;1;1;DesignConstants;1;T1\n"
+                 "DesignEquation;1;F(X,B)=B*X\n"
+                 "DesignFieldConstants;T1;ShellQuad4;42;cornerThickness1\n");
     const DesignModel design = DesignModel::read(model);
     std::string reason;
     REQUIRE_FALSE(design.constant(model, "T1", &reason).has_value());
@@ -414,13 +415,13 @@ TEST_CASE("the stress points of a beam station are designed only where the stati
         "BeamProp;22;3;1.;2.;3.;0.;4.;0.1;;;;;;;;;YesSameAsEndA;1.;5.;6.;7.;0.;8.;0.2\n"
         "BeamProp;24;3;1.;2.;3.;0.;4.;0.1;;;;;;;;;No;1.;5.;6.;7.;0.;8.;0.2\n"
         "DesignVar;1;X;2.\n"
-        "DesignPropRelation1;1;BeamProp;22;stressPointCy(EndB);;;;1;0.1\n"
-        "DesignPropRelation1;2;BeamProp;22;stressPointCy(EndA);;;;1;0.1\n"
-        "DesignPropRelation1;3;BeamProp;22;area(EndB);;;;1;2.\n"
-        "DesignPropRelation1;4;BeamProp;24;stressPointFz(2);;;;1;0.1\n");
+        "DesignPropRelationLinear;1;BeamProp;22;stressPointCy(EndB);;;;1;0.1\n"
+        "DesignPropRelationLinear;2;BeamProp;22;stressPointCy(EndA);;;;1;0.1\n"
+        "DesignPropRelationLinear;3;BeamProp;22;area(EndB);;;;1;2.\n"
+        "DesignPropRelationLinear;4;BeamProp;24;stressPointFz(2);;;;1;0.1\n");
     const DesignModel design = DesignModel::read(model);
     const auto relation = [&](base::EntityId id) -> const DesignRelation&
-    { return design.relations()[relationIndex(design, "DesignPropRelation1", id)]; };
+    { return design.relations()[relationIndex(design, "DesignPropRelationLinear", id)]; };
     REQUIRE_FALSE(relation(1).applicable);
     REQUIRE(relation(1).badField);
     REQUIRE_THAT(relation(1).problem, ContainsSubstring("stressPointCy(EndB)"));

@@ -12,7 +12,7 @@ namespace oor::model
 {
 
 // One column of a displacement matrix (DesignShapeBasis) or of the load sequences of an auxiliary model
-// (DesignBoundaryShape) and the factor it is scaled by: COLi and SFi.
+// (DesignBoundaryShape) and the factor it is scaled by: columns<i> and scaleFactors<i>.
 struct ShapeTerm
 {
     std::int32_t column = 0; // >= 1
@@ -21,7 +21,7 @@ struct ShapeTerm
     [[nodiscard]] bool operator==(const ShapeTerm&) const noexcept = default;
 };
 
-// Both shape cards carry at most this many pairs (format reference: COL1 to COL3).
+// Both shape cards carry at most this many pairs (format: column1 to column3).
 inline constexpr std::size_t MAX_SHAPE_TERMS = 3;
 
 // The pairs in the `MAX_SHAPE_TERMS` pairs of fields from `firstField`. A pair with both fields blank is skipped; a

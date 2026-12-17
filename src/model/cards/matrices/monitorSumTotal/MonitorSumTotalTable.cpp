@@ -14,7 +14,8 @@ namespace oor::model
 namespace
 {
 
-// The line after the head holds AXES, CP, X, Y, Z and CD; the lines after that hold a type and up to seven names.
+// The line after the head holds outputAxes, positionFrameId, xCoord, yCoord, zCoord and displacementFrameId; the lines
+// after that hold a type and up to seven names.
 constexpr int FIELDS_PER_LINE = 8;
 constexpr int NAMES_PER_LINE = 7;
 constexpr int AXES_FIELD = 9;
@@ -39,7 +40,7 @@ std::optional<MonitorSumTotalCard> MonitorSumTotalFormat::read(FieldReader& read
     card.yCoord = reader.real(Y_FIELD, "yCoord", 0.0);
     card.zCoord = reader.real(Z_FIELD, "zCoord", 0.0);
     card.displacementFrameId = reader.integer(DISPLACEMENT_FRAME_FIELD, "displacementFrameId",
-                                              card.positionFrameId); // the format reference: the system of CP
+                                              card.positionFrameId); // the format: the system of positionFrameId
     for (int field = DISPLACEMENT_FRAME_FIELD + 1; field <= LAST_LOCATION_FIELD; ++field)
     {
         if (!reader.isBlank(field))
@@ -124,9 +125,9 @@ void MonitorSumTotalFormat::write(const MonitorSumTotalCard& card, FieldWriter& 
     writer.realUnlessDefault(X_FIELD, card.xCoord, 0.0);
     writer.realUnlessDefault(Y_FIELD, card.yCoord, 0.0);
     writer.realUnlessDefault(Z_FIELD, card.zCoord, 0.0);
-    writer.integer(DISPLACEMENT_FRAME_FIELD, card.displacementFrameId); // resolved: its default is CP
-    // The members of one type in a row share its MTYP: it is written on their first line, and a line that goes on has
-    // a blank one.
+    writer.integer(DISPLACEMENT_FRAME_FIELD, card.displacementFrameId); // resolved: its default is positionFrameId
+    // The members of one type in a row share its memberType: it is written on their first line, and a line that goes on
+    // has a blank one.
     int line = FIRST_MEMBER_LINE;
     std::size_t index = 0;
     while (index < card.members.size())

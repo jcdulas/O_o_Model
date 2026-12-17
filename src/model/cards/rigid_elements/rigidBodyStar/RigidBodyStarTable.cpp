@@ -29,8 +29,8 @@ std::optional<RigidBodyStarCard> RigidBodyStarFormat::read(FieldReader& reader)
     card.independent = reader.requiredInteger(2, "independentNode");
     card.components = sortedDigitSet(reader, reader.requiredInteger(3, "dependentComponents"), "dependentComponents");
 
-    // After the last grid point there may be ALPHA, or ALPHA and TREF: the reals at the end of the card. A blank
-    // before a final real is a blank ALPHA.
+    // After the last grid point there may be alphaCoefficient, or alphaCoefficient and referenceTemperature: the reals
+    // at the end of the card. A blank before a final real is a blank alphaCoefficient.
     int lastDependentField = reader.lastUsedField();
     if (lastDependentField >= FIRST_DEPENDENT_FIELD && isReal(reader, lastDependentField))
     {
@@ -90,8 +90,8 @@ void RigidBodyStarFormat::write(const RigidBodyStarCard& card, FieldWriter& writ
     int field = FIRST_DEPENDENT_FIELD;
     for (const base::EntityId dependent : card.dependents)
         writer.integer(field++, dependent);
-    // ALPHA and TREF in the next two fields. When only TREF is not zero, ALPHA is written as 0.0 so that the reals at
-    // the end of the card read back as the same two values.
+    // alphaCoefficient and referenceTemperature in the next two fields. When only referenceTemperature is not zero,
+    // alphaCoefficient is written as 0.0 so that the reals at the end of the card read back as the same two values.
     if (card.alphaCoefficient != 0.0 || card.referenceTemperature != 0.0)
     {
         writer.real(field++, card.alphaCoefficient);

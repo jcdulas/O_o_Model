@@ -10,7 +10,7 @@ namespace oor::analysis
 namespace
 {
 
-// A THRU range of a SinglePointConstrList in which no grid point exists: the constraint fixes nothing.
+// A Through range of a SinglePointConstrList in which no grid point exists: the constraint fixes nothing.
 class SinglePointConstrListEmptyRangeCheck final : public ValidationCheck
 {
 public:
@@ -33,7 +33,7 @@ public:
                     const auto found = std::ranges::lower_bound(nodes, run.first);
                     if (found == nodes.end() || *found > run.last)
                         sink.reportCard(where, "node1",
-                                        "no grid point exists from " + std::to_string(run.first) + " THRU " +
+                                        "no grid point exists from " + std::to_string(run.first) + " Through " +
                                             std::to_string(run.last),
                                         "check the range");
                 }

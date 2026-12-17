@@ -20,12 +20,12 @@ namespace oor::query
 struct HeatLoad
 {
     base::EntityId sid = 0;
-    std::string card;       // the card type: HeatFluxSurfaceLoad1, HeatFluxNodalLoad2, ..., HeatFluxVectorLoad
+    std::string card;       // the card type: HeatFluxUniformLoad, HeatFluxNodalLoad, ..., HeatFluxVectorLoad
     std::string targetType; // surfaceElement, element, node
     base::EntityId target = 0;
     bool targetValid = true;
     double flux = std::numeric_limits<double>::quiet_NaN(); // the magnitude on the card (the mean of the corner fluxes
-                                                            // of a HeatFluxNodalLoad2)
+                                                            // of a HeatFluxNodalLoad)
     double extent =
         std::numeric_limits<double>::quiet_NaN(); // the area of the surface element, or the volume of the element
     double power = std::numeric_limits<double>::quiet_NaN(); // the heat per unit time the load puts into the target

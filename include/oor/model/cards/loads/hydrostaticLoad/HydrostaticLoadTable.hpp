@@ -19,9 +19,10 @@ struct HydrostaticLoadFormat
     static void write(const HydrostaticLoadCard& card, FieldWriter& writer);
 };
 
-// All the HydrostaticLoad cards. The ID is a load set ID shared by many cards (IdSpace::Group, category Load). SETE,
-// SETG and CNTL are Set references (a blank one is not visited); CID/GRD is a Coordinate reference when it is above
-// zero and a Node reference (of its absolute value, the sign staying on the card) when it is below zero.
+// All the HydrostaticLoad cards. The ID is a load set ID shared by many cards (IdSpace::Group, category Load).
+// elementSetId, nodeSetId and controlNodeSetId are Set references (a blank one is not visited); frameId/GRD is a
+// Coordinate reference when it is above zero and a Node reference (of its absolute value, the sign staying on the card)
+// when it is below zero.
 class HydrostaticLoadTable final : public TypedTable<HydrostaticLoadTable, HydrostaticLoadCard>
 {
 public:
@@ -56,7 +57,7 @@ private:
     Column<base::EntityId> m_id;
     Column<double> m_nominalPressure;
     Column<double> m_density;
-    Column<double> m_gravity{1.0}; // the default of G
+    Column<double> m_gravity{1.0}; // the default of gravity
     Column<base::EntityId> m_elementSetId;
     Column<base::EntityId> m_nodeSetId;
     Column<std::int32_t> m_punchPressureLoads;

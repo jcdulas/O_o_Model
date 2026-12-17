@@ -23,13 +23,13 @@ std::optional<ModuleConnectionCard> ModuleConnectionFormat::read(FieldReader& re
     card.id = reader.requiredInteger(1, "id");
     card.type = readKeyword(reader, 2, "kind", MODULE_CONNECTION_TYPE_WORDS, ModuleConnectionType::Mrbe2);
     card.tolerance = reader.real(3, "tolerance", 0.0);
-    // Field 4 tells the two layouts: an integer above zero is the GRID of the alternate layout, any other number (or
-    // nothing) is the X of the first one.
+    // Field 4 tells the two layouts: an integer above zero is the locationNode of the alternate layout, any other
+    // number (or nothing) is the xCoord of the first one.
     const auto first = reader.integerOrReal(4, "xCoord");
     if (first && std::holds_alternative<std::int32_t>(*first) && std::get<std::int32_t>(*first) > 0)
     {
         card.locationNode = std::get<std::int32_t>(*first);
-        // In this layout fields 5, 6 and 8 are blank; field 7 is the MODID.
+        // In this layout fields 5, 6 and 8 are blank; field 7 is the moduleId.
         for (const int field : {5, 6, 8})
         {
             if (!reader.isBlank(field))
@@ -88,7 +88,8 @@ std::optional<CardProblem> ModuleConnectionFormat::check(const ModuleConnectionC
         return CardProblem{"card.bad-id", "{field} must be a positive grid point ID", "locationNode"};
     if (const auto problem = checkBoundaryModule(card.moduleId, "moduleId"))
         return problem;
-    // The two layouts do not mix: a GRID has no X, Y, Z or CID, and a MODID needs the GRID it belongs to.
+    // The two layouts do not mix: a Node has no xCoord, yCoord, zCoord or frameId, and a moduleId needs the
+    // locationNode it belongs to.
     if (card.usesGrid() && (card.xCoord != 0.0 || card.yCoord != 0.0 || card.zCoord != 0.0 || card.frameId != 0))
         return CardProblem{"card.exclusive-fields",
                            "the location is a {field} or a point " + CardProblem::fieldNamed("xCoord") + ", " +

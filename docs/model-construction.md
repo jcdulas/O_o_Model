@@ -311,7 +311,7 @@ cards between include sources are not exposed by this construction interface.
 
 ## Edit node positions in one batch
 
-In a source build containing the batch API, use the same ID order for the positions. Each triple replaces a node's coordinates in its input frame (CP). For nodes in the basic frame (CP = 0), supply Cartesian XYZ directly. Duplicate IDs, missing nodes, incompatible dimensions and non-finite coordinates reject the whole batch. An empty batch leaves the model unchanged. A successful nonempty edit updates the content revision and preserves node IDs, connectivity, and existing table views.
+In a source build containing the batch API, use the same ID order for the positions. Each triple replaces a node's coordinates in its input frame (positionFrameId). For nodes in the basic frame (CP = 0), supply Cartesian XYZ directly. Duplicate IDs, missing nodes, incompatible dimensions and non-finite coordinates reject the whole batch. An empty batch leaves the model unchanged. A successful nonempty edit updates the content revision and preserves node IDs, connectivity, and existing table views.
 
 **JavaScript / WebAssembly**
 
@@ -347,7 +347,7 @@ std::cout << nodes->column("x").as<double>()[1]; // 1.1 for node 2 in the four-n
 
 Python accepts C-contiguous NumPy arrays of shape `(N,)` and `(N, 3)`, with native `int32` IDs and `float64` coordinates. JavaScript copies the two typed buffers into WASM once per call. The C++ entry point in `<oor/api/CardEdits.hpp>` accepts spans over caller-owned arrays.
 
-After an accepted geometry edit, build a new Solver snapshot or optimization problem from the edited deck. A retained point still represents its original geometry. The [RBE3 client regression and mesh benchmark](model-clients.md) exercise this contract.
+After an accepted geometry edit, build a new Solver snapshot or optimization problem from the edited deck. A retained point still represents its original geometry. The [RigidInterpolation client regression and mesh benchmark](model-clients.md) exercise this contract.
 
 ## Performance, validation and lifetime
 
@@ -386,7 +386,7 @@ node wasm/bench/model-construction.mjs
 It constructs 200,000 nodes from typed columns, edits 1,000 scattered nodes, checks identifiers and coordinates, then
 compacts the model. It reports one warm sample for each operation; compare runs on the same runtime and machine.
 
-These interfaces leave data contract 80, archive format 4 and native model schema 1 unchanged.
+These interfaces leave the data contract, archive format 4 and native model schema 1 unchanged.
 
 
 Applications can also attach named text documents with `deck.setDocument(name, text)`. Use `documentNames()` to list them, `document(name)` to read them and `removeDocument(name)` to remove them. A copied deck owns its edits. The OOH5 adapter persists these per model part. The OOS adapter reports documents that its text format cannot represent.

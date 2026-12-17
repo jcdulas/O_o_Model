@@ -63,7 +63,7 @@ std::vector<std::string> CaseValue::items() const
         break;
     case CaseValueKind::Integer:
         result.push_back(std::to_string(integer));
-        for (const std::int64_t value : integers) // the load sequence of SUPER = i, l
+        for (const std::int64_t value : integers) // the load sequence of SuperelementSelection = i, l
             result.push_back(std::to_string(value));
         break;
     case CaseValueKind::Real:

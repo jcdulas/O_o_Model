@@ -61,7 +61,7 @@ private:
     Column<double> m_shearThicknessRatio;
     Column<double> m_nonStructMass;
     Column<double> m_fiberDistance1{
-        std::numeric_limits<double>::quiet_NaN()}; // NaN where the card leaves Z1 or Z2 blank
+        std::numeric_limits<double>::quiet_NaN()}; // NaN where the card leaves fiberDistance1 or fiberDistance2 blank
     Column<double> m_fiberDistance2{std::numeric_limits<double>::quiet_NaN()};
     Column<base::EntityId> m_couplingMatId;
 };

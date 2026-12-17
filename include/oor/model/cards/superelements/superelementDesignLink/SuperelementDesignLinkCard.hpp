@@ -19,17 +19,16 @@ struct SuperelementDesignLinkTerm
 };
 
 // One SuperelementDesignLink card: a design variable of one part superelement that depends linearly on design variables
-// of other part superelements: DDVID = C0 + CMULT * (C1 * IDV1 + C2 * IDV2 + ...), the DesignVarLink across the
-// boundaries of the parts.
+// of other part superelements: dependentVarId = constant0 + multiplier * (coefficient1 * independentVarId1 +
+// coefficient2 * independentVarId2 + ...), the DesignVarLink across the boundaries of the parts.
 //
-// Card layout: SuperelementDesignLink  ID  DSEID  DDVID  C0  CMULT
-//                                     ISEID1  IDV1  C1  ISEID2  IDV2  C2
-//                                     ISEID3  IDV3  C3  ISEID4  IDV4  C4  -etc.-
-// ID is the number of the card, unique among the SuperelementDesignLink cards (IdSpace::PerCardType); DSEID and DDVID
-// are the part and the DesignVar it holds that depends on the others; C0 defaults to 0.0 and CMULT to 1.0. The terms
-// are three fields each and two to a continuation line (fields 9 to 14, 17 to 22, ...). Every design variable is a
-// DesignVar of its own part, which has its own ID space. The card belongs in the main Bulk Data and is ignored after a
-// BEGIN SUPER=n with n above 0.
+// Record: SuperelementDesignLink;id;dependentSuperelementId;dependentVarId;constant0;multiplier;
+//     <terms: independentSuperelementId;independentVarId;coefficient>
+// ID is the number of the card, unique among the SuperelementDesignLink cards (IdSpace::PerCardType);
+// dependentSuperelementId and dependentVarId are the part and the DesignVar it holds that depends on the others;
+// constant0 defaults to 0.0 and multiplier to 1.0. The terms are three fields each and two to a continuation line
+// (fields 9 to 14, 17 to 22, ...). Every design variable is a DesignVar of its own part, which has its own ID space.
+// The card belongs in the main Bulk Data and is ignored after a [model;SuperelementPart;n] with n above 0.
 struct SuperelementDesignLinkCard
 {
     base::EntityId id = 0;

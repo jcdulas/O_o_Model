@@ -14,7 +14,8 @@ std::optional<ScalarPointLoadCard> ScalarPointLoadFormat::read(FieldReader& read
 {
     ScalarPointLoadCard card;
     card.id = reader.requiredInteger(1, "id");
-    // The pairs (Si, Fi) follow each other from field 2. A pair with both fields blank is padding.
+    // The pairs (scalarPoint<i>, magnitude<i>) follow each other from field 2. A pair with both fields blank is
+    // padding.
     const int last = reader.lastUsedField();
     for (int field = FIRST_LOAD_FIELD; field <= last && !reader.failed(); field += 2)
     {

@@ -3,11 +3,12 @@
 # O_o_Model test model: modules joined by the connectors across modules
 #
 # Covers:
-#   - cards: MDRBE2, MDRBE3, MDRROD, MDRJNT, MDMPC, MDBUSH, MDFAST, MDSEAM,
-#     MDWELD, MDBOLT, MDBULK, MDEXCLD (with BEGIN MODULE, PFAST, PWELD,
-#     PSEAM, PBUSH)
+#   - cards: ModuleRigidBodyStar, ModuleRigidInterpolation, ModuleRigidRod, ModuleRigidJoint,
+#     ModuleMultiPointConstr, ModuleBushing, ModuleFastener, ModuleSeam, ModuleWeld, ModuleBolt,
+#     ModuleBulkOptions, ModuleExcludedNodes (with [model;ModuleSection], FastenerProp, WeldProp, SeamProp,
+#     BushingProp)
 #   - solution: SOL 101 (statics of three modules)
-#   - outputs: displacements, MPC forces
+#   - outputs: displacements, multipoint constraint forces
 # Run notes:
 #   - module 0 is a clamped plate; module 1 (a plate at z = 0) is found on
 #     its edge x = 10; module 2 (a plate at z = 3) hangs on module 1 by the
@@ -25,12 +26,12 @@ StaticLoadSelection;1
 DisplacementOutput;All;PlotOnly
 MultiPointConstrForceOutput;All;PlotOnly
 SubcaseStart;1
-LabelText;load on the reference point of the MDRBE3
+LabelText;load on the reference point of the ModuleRigidInterpolation
 [model]
 Parameter;PostprocessingFile;-1
 Parameter;AutoDependentSet;Yes
-# Module 0: a plate of 1 x 2 CQUAD4 at x 0 to 10, y 0 to 20, clamped at x = 0,
-# with a stub (CBAR) from point 2 up to point 60 at z = 3. Units: mm, N,
+# Module 0: a plate of 1 x 2 ShellQuad4 at x 0 to 10, y 0 to 20, clamped at x = 0,
+# with a stub (Bar2) from point 2 up to point 60 at z = 3. Units: mm, N,
 # tonne, s.
 IsoMat;1;2.1E+5;;0.3;7.85E-9
 ShellProp;1;1;2.;1;;1
@@ -60,7 +61,7 @@ ModuleMultiPointConstr;10;2;208;3;1.;1;108;3;-1.
 Node;50;;20.;10.;1.5
 ModuleRigidInterpolation;304;;50;123;6;1.;123;1;106;2;206
 # A bushing, a fastener, a spot weld and a seam between the two plates.
-BushProp;34;Stiffness;100.;100.;100.;100.;100.;100.
+BushingProp;34;Stiffness;100.;100.;100.;100.;100.;100.
 ModuleBushing;305;34;111;211;;;;;0;;;;;;1;2
 FastenerProp;31;2.;;;1.E+5;1.E+5;1.E+5;;1.E+3;1.E+3;1.E+3
 ModuleFastener;306;31;Property;11;12;;;;15.;5.;1.5;1;2
@@ -75,7 +76,7 @@ ModuleBolt;309;70;0;1;2;Top;2;103;107;Bottom;2;203;207
 SinglePointConstrList;1;123456;70
 PointForceLoad;1;50;;100.;0.;0.;1.
 [model;ModuleSection;1]
-# Module 1: a plate of 3 x 2 CQUAD4 at x 10 to 40, y 0 to 20, z = 0.
+# Module 1: a plate of 3 x 2 ShellQuad4 at x 10 to 40, y 0 to 20, z = 0.
 IsoMat;1;2.1E+5;;0.3;7.85E-9
 ShellProp;11;1;2.;1;;1
 Node;101;;10.;0.;0.
@@ -97,7 +98,7 @@ ShellQuad4;104;11;105;106;110;109
 ShellQuad4;105;11;106;107;111;110
 ShellQuad4;106;11;107;108;112;111
 [model;ModuleSection;2]
-# Module 2: a plate of 3 x 2 CQUAD4 at x 10 to 40, y 0 to 20, z = 3.
+# Module 2: a plate of 3 x 2 ShellQuad4 at x 10 to 40, y 0 to 20, z = 3.
 IsoMat;1;2.1E+5;;0.3;7.85E-9
 ShellProp;12;1;2.;1;;1
 Node;201;;10.;0.;3.

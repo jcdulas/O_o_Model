@@ -4,7 +4,7 @@
 // clang-format off
 // The hexahedron: eight corners and up to twelve mid-side nodes.
 //
-//   aspect ratio   longest edge over shortest edge (format reference GEOMCHECK HEX_AR)
+//   aspect ratio   longest edge over shortest edge (GeometryCheck HEX_AR)
 //   interior angles  the angles of the six quadrilateral faces
 //   face warp      the smallest cosine between the normals at diagonally opposite corners of a face (HEX_WARP)
 //   Jacobian       the determinant of the mapping of the cube [-1, 1]^3 (trilinear, or the twenty-node

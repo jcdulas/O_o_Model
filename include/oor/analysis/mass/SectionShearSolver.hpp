@@ -11,7 +11,7 @@ namespace oor::analysis
 {
 
 // A rectangle of a cross-section: y0 <= y <= y1 (vertical) and z0 <= z <= z1 (horizontal), in the coordinates of the
-// format reference figures of the beam library.
+// format figures of the beam library.
 struct SectionRectangle
 {
     double y0 = 0.0;
@@ -100,8 +100,8 @@ struct SectionStiffnessHessian
 // whole boundary are solved on it:
 //   - shear in plane 1: -lap g = y - yc; K1 = I1^2 / (A integral of (y - yc) g dA), I1 the integral of (y - yc)^2;
 //   - shear in plane 2: the same with z - zc and I2, which gives K2;
-//   - torsion: lap w = 0 with dw/dn = (z - zc) ny - (y - yc) nz, the Saint-Venant warping function;
-//     J = Ip - integral of ((z - zc) dw/dy - (y - yc) dw/dz) dA, Ip = I1 + I2;
+//   - torsion: lap w = 0 with dw/dn = (z - zc) ny - (y - yc) nz, the Saint-Venant warping function; J = Ip - integral
+//     of ((z - zc) dw/dy - (y - yc) dw/dz) dA, Ip = I1 + I2;
 //   - the shear centre (Trefftz): the pole (a, b) about which the warping function w + a (z - zc) - b (y - yc) has no
 //     product with y - yc nor z - zc (the pole of the thin-walled theory; no Poisson effect), and Cw the integral of
 //     the square of that warping function, its mean removed.
@@ -111,18 +111,18 @@ struct SectionStiffnessHessian
 // the problem is solved on that mesh and on the mesh twice as fine, and the two results are extrapolated (Richardson,
 // the error of the energies falling as h^(4/3) where the section has a re-entrant corner, at which the solutions are
 // singular, as h^2 elsewhere). The error left is below 6e-4 against values converged on meshes refined at the corners
-// (2026-10-22: at most 3.1e-4 of J, 1.4e-4 of K1 and K2, 2.2e-4 of Cw over I, T, T2, Z, L, CHAN, CHAN1, BOX, BOX1, HAT
-// and CROSS, 4.4e-4 of the Cw of a rectangle; the extrapolation as h^2 everywhere of before left up to 2.5e-3 of J,
-// 1.5e-3 of K, 1.9e-3 of Cw on the sections with re-entrant corners, at the same cost). A section whose
-// coarse mesh would have more than 2 500 cells (walls of very different thicknesses: a thin web cut every wall to its
-// own cells; walls many times longer than thick) is meshed with graded cells instead (a companion package D-577):
-// across a wall the cells of the uniform mesh of that wall alone, along it cells as short only at the corners of the
-// section and growing away from them by a quarter of the distance, a thick wall not cut below an eighth of its own
-// cells; the cost then follows the number of walls, not how thin they are (an I whose web is 19 to 1 000 times thinner
-// than its flanges: 800 to 1 000 cells, against 15 000), within the same error (1.1e-4 of J, 2e-4 of K on such an
-// I, 4.4e-4 of K on one whose flanges are 100 times thinner than its web; 4.6e-4 of K2 on one whose flanges are 20
-// times thinner), the two graded meshes extrapolated as h^2 (their cells are short at the corners). The sections of the
-// validation decks and the reference models keep their uniform meshes.
+// (2026-10-22: at most 3.1e-4 of J, 1.4e-4 of K1 and K2, 2.2e-4 of Cw over I, T, T2, Z, L, Channel, Channel1, Box,
+// Box1, Hat and Cross, 4.4e-4 of the Cw of a rectangle; the extrapolation as h^2 everywhere of before left up to 2.5e-3
+// of J, 1.5e-3 of K, 1.9e-3 of Cw on the sections with re-entrant corners, at the same cost). A section whose coarse
+// mesh would have more than 2 500 cells (walls of very different thicknesses: a thin web cut every wall to its own
+// cells; walls many times longer than thick) is meshed with graded cells instead (a companion package D-577): across a
+// wall the cells of the uniform mesh of that wall alone, along it cells as short only at the corners of the section and
+// growing away from them by a quarter of the distance, a thick wall not cut below an eighth of its own cells; the cost
+// then follows the number of walls, not how thin they are (an I whose web is 19 to 1 000 times thinner than its
+// flanges: 800 to 1 000 cells, against 15 000), within the same error (1.1e-4 of J, 2e-4 of K on such an I, 4.4e-4 of K
+// on one whose flanges are 100 times thinner than its web; 4.6e-4 of K2 on one whose flanges are 20 times thinner), the
+// two graded meshes extrapolated as h^2 (their cells are short at the corners). The sections of the validation decks
+// and the reference models keep their uniform meshes.
 class SectionShearSolver
 {
 public:
@@ -143,8 +143,8 @@ public:
                                                        std::span<const std::vector<SectionRectangle>> directions,
                                                        SectionStiffnessGradient* gradient,
                                                        SectionStiffnessHessian* hessian);
-    // The HEXA section: a hexagon `width` wide and `height` high whose flat top and bottom are inset by `inset` at each
-    // end, centred on the origin. Its mesh does not depend on the dimensions.
+    // The Hexagon section: a hexagon `width` wide and `height` high whose flat top and bottom are inset by `inset` at
+    // each end, centred on the origin. Its mesh does not depend on the dimensions.
     [[nodiscard]] static SectionStiffness ofHexagon(double inset, double width, double height);
     // The same with the derivatives along `directions` (each the derivatives of inset, width and height).
     [[nodiscard]] static SectionStiffness ofHexagon(double inset, double width, double height,

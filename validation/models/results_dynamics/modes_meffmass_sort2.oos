@@ -1,10 +1,10 @@
 [executive]
 # ============================================================================
-# O_o_Model validation deck: normal modes, effective mass, SORT2 eigenvectors (SOL 103)
+# O_o_Model validation deck: normal modes, effective mass, SortByTime eigenvectors (SOL 103)
 #
 # Validates:
-#   - the real eigenvectors in SORT2 (subcase 2) and SORT1 (subcase 1)
-#   - the modal effective mass and participation factors (MEFFMASS with a
+#   - the real eigenvectors in SortByTime (subcase 2) and SortByPoint (subcase 1)
+#   - the modal effective mass and participation factors (ModalEffectiveMassOutput with a
 #     reference grid point)
 #   - the grid point weight (OGPWG), the kinetic and strain energies of the
 #     modes

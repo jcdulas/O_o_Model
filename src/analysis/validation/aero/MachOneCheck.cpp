@@ -1,9 +1,9 @@
 #include "oor/analysis/validation/aero/AeroChecks.hpp"
 #include "oor/analysis/validation/engine/ValidationContext.hpp"
 #include "oor/analysis/validation/engine/ValidationSupport.hpp"
-#include "oor/model/cards/aero/aeroMachFreqPairs2/AeroMachFreqPairs2Table.hpp"
-#include "oor/model/cards/aero/aeroMachFreqTable1/AeroMachFreqTable1Table.hpp"
-#include "oor/model/cards/aero/aeroStripPanel4/AeroStripPanel4Table.hpp"
+#include "oor/model/cards/aero/aeroMachFreqPairs/AeroMachFreqPairsTable.hpp"
+#include "oor/model/cards/aero/aeroMachFreqTable/AeroMachFreqTableTable.hpp"
+#include "oor/model/cards/aero/aeroStripPanel/AeroStripPanelTable.hpp"
 
 #include <string>
 
@@ -13,8 +13,8 @@ namespace oor::analysis
 namespace
 {
 
-// A Mach number of exactly 1.0 on an AeroMachFreqTable1 or AeroMachFreqPairs2 is not supported, except together with an
-// AeroStripPanel4 (strip theory): the Doublet-Lattice theory is for Mach numbers below 1.0 and the supersonic
+// A Mach number of exactly 1.0 on an AeroMachFreqTable or AeroMachFreqPairs is not supported, except together with an
+// AeroStripPanel (strip theory): the Doublet-Lattice theory is for Mach numbers below 1.0 and the supersonic
 // lifting-surface theory above it.
 class MachOneCheck final : public ValidationCheck
 {
@@ -29,20 +29,20 @@ public:
     {
         const model::Model& model = context.model();
         bool hasStrips = false;
-        forEachCard<model::AeroStripPanel4Table>(
-            model, [&](const model::AeroStripPanel4Card&, model::CardLocation) { hasStrips = true; });
+        forEachCard<model::AeroStripPanelTable>(
+            model, [&](const model::AeroStripPanelCard&, model::CardLocation) { hasStrips = true; });
         if (hasStrips)
             return;
-        forEachCard<model::AeroMachFreqTable1Table>(
+        forEachCard<model::AeroMachFreqTableTable>(
             model,
-            [&](const model::AeroMachFreqTable1Card& card, model::CardLocation where)
+            [&](const model::AeroMachFreqTableCard& card, model::CardLocation where)
             {
                 for (std::size_t position = 0; position < card.machs.size(); ++position)
                     look(model, sink, where, "machNumber" + std::to_string(position + 1), card.machs[position]);
             });
-        forEachCard<model::AeroMachFreqPairs2Table>(
+        forEachCard<model::AeroMachFreqPairsTable>(
             model,
-            [&](const model::AeroMachFreqPairs2Card& card, model::CardLocation where)
+            [&](const model::AeroMachFreqPairsCard& card, model::CardLocation where)
             {
                 for (std::size_t position = 0; position < card.pairs.size(); ++position)
                     look(model, sink, where, "machNumber" + std::to_string(position + 1), card.pairs[position].mach);
@@ -56,7 +56,7 @@ private:
         {
             sink.reportCard(
                 where, std::move(field),
-                "the Mach number 1.0 is not supported without a " + std::string("AeroStripPanel4") + " panel",
+                "the Mach number 1.0 is not supported without a " + std::string("AeroStripPanel") + " panel",
                 "use a Mach number below or above 1.0");
         }
     }

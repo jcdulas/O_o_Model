@@ -10,8 +10,9 @@
 namespace oor::analysis
 {
 
-// The analysis subcases of the Case Control that select an analysis: SUBCASE sections, or the global section alone when
-// the deck has no SUBCASE (the combinations SUBCOM and SYMCOM, SYM and REPCASE select nothing of their own).
+// The analysis subcases of the Case Control that select an analysis: SubcaseStart sections, or the global section alone
+// when the deck has no SubcaseStart (the combinations SubcaseCombination and SymmetryCombination, SYM and RepeatSubcase
+// select nothing of their own).
 [[nodiscard]] std::vector<const model::Subcase*> solvingSubcases(const model::CaseControl& caseControl);
 
 // Reports, at the SOL statement, that the solution is one of `solutions` and that no analysis subcase selects any of

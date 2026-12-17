@@ -14,7 +14,7 @@ namespace
 constexpr int FIELDS_PER_LINE = 8;
 constexpr int DISK_FIELDS = 6;
 
-// The binary flags of the first line (IVEC, ISLIDEBS): 0 or 1.
+// The binary flags of the first line (frictionVectorMode, slidingContactOption): 0 or 1.
 std::optional<CardProblem> checkFlag(std::int32_t value, const char* field)
 {
     if (value == 0 || value == 1)
@@ -77,7 +77,7 @@ std::optional<BrakeSystemCard> BrakeSystemFormat::read(FieldReader& reader)
         disk.firstBodyId = reader.requiredInteger(start + 1, "firstBodyId");
         disk.secondBodyId = reader.requiredInteger(start + 2, "secondBodyId");
         disk.firstMotionId = reader.requiredInteger(start + 3, "firstMotionId");
-        // MT2_ID: a blank field is the motion of the first body (format reference).
+        // secondMotionId: a blank field is the motion of the first body (format).
         disk.secondMotionId = reader.integer(start + 4, "secondMotionId", disk.firstMotionId);
         disk.brakePropId = reader.requiredInteger(start + 5, "brakePropId");
         card.disks.push_back(std::move(disk));
@@ -119,7 +119,7 @@ void BrakeSystemFormat::write(const BrakeSystemCard& card, FieldWriter& writer)
         writer.integer(start + 1, disk.firstBodyId);
         writer.integer(start + 2, disk.secondBodyId);
         writer.integer(start + 3, disk.firstMotionId);
-        writer.integer(start + 4, disk.secondMotionId); // resolved from MT1_ID, so always written
+        writer.integer(start + 4, disk.secondMotionId); // resolved from firstMotionId, so always written
         writer.integer(start + 5, disk.brakePropId);
         start += FIELDS_PER_LINE;
     }

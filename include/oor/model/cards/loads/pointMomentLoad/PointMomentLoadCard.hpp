@@ -9,8 +9,9 @@ namespace oor::model
 
 // One PointMomentLoad card: a concentrated moment at a grid point.
 //
-// Card layout: PointMomentLoad  SID  G  CID  M  N1  N2  N3
-// The moment is M times the vector (N1, N2, N3), given in coordinate system CID (0 = basic).
+// Record: PointMomentLoad;id;node;frameId;magnitude;directionX;directionY;directionZ
+// The moment is magnitude times the vector (directionX, directionY, directionZ), given in coordinate system frameId (0
+// = basic).
 struct PointMomentLoadCard
 {
     base::EntityId id = 0;

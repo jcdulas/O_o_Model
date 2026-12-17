@@ -19,7 +19,7 @@ struct RadiationPropFormat
     static void write(const RadiationPropCard& card, FieldWriter& writer);
 };
 
-// All the RadiationProp cards. The ID is the RADMID the surface elements name, in a space of its own (category
+// All the RadiationProp cards. The ID is the id the surface elements name, in a space of its own (category
 // RadiationMaterial, IdSpace::PerCardType). The emissivities are one list in CSR form; an absent absorptivity is NaN.
 class RadiationPropTable final : public TypedTable<RadiationPropTable, RadiationPropCard>
 {

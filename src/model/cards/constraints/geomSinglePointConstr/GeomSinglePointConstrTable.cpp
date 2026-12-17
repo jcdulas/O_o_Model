@@ -84,7 +84,7 @@ void GeomSinglePointConstrTable::keepRows(const std::vector<std::uint32_t>& rows
 
 void GeomSinglePointConstrTable::visitReferences(std::uint32_t row, ReferenceVisitor& visitor)
 {
-    // A geometric entity (FEFACE, GMCURV, ...): not a card of the model.
+    // A geometric entity (ElementFace, GeomCurve, ...): not a card of the model.
     m_entityId.set(row, visitor.visit("entityId", ReferenceTarget::Other, m_entityId.get(row)));
 }
 

@@ -57,8 +57,8 @@ public:
     // A finding about a card of the model being validated: its name, ID and key come from its table. `field` is the
     // field at fault (empty for the card as a whole).
     void reportCard(model::CardLocation where, std::string field, std::string message, std::string suggestion = {});
-    // A finding about a statement of a control section or about the deck: `statement` names it (SUBCASE, SOL, PARAM),
-    // `number` is its number when it has one.
+    // A finding about a statement of a control section or about the deck: `statement` names it (SubcaseStart, SOL,
+    // Parameter), `number` is its number when it has one.
     void reportStatement(std::string statement, std::int64_t number, std::string message, std::string suggestion = {});
 
     [[nodiscard]] std::size_t count() const noexcept { return m_count; }

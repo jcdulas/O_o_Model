@@ -18,19 +18,19 @@
 
 // The design model of a deck (SOL 200): the design variables, the DesignVarLink cards that make some of them depend on
 // others, the constants of the DesignConstants and DesignFieldConstants cards, the equations, and the relations
-// (DesignPropRelation1/2, DesignMatRelation1/2, DesignElemRelation1/2) that turn the values of the variables into
-// fields of properties, materials and elements. `DesignModel::read` takes all of that from a model; `evaluate` computes
-// the fields a design point gives; `applyDesign` (DesignUpdate.hpp) writes them in one atomic operation. The
-// DesignNodeMove cards (`shapeTerms`) move grid points: their moves need the coordinate systems, so
+// (DesignPropRelationLinear/2, DesignMatRelationLinear/2, DesignElemRelationLinear/2) that turn the values of the
+// variables into fields of properties, materials and elements. `DesignModel::read` takes all of that from a model;
+// `evaluate` computes the fields a design point gives; `applyDesign` (DesignUpdate.hpp) writes them in one atomic
+// operation. The DesignNodeMove cards (`shapeTerms`) move grid points: their moves need the coordinate systems, so
 // `analysis::DesignApplication` computes them and hands them to `applyDesign`.
 //
 // What is not applied: DesignShapeBasis and DesignBoundaryShape (they move grid points along basis vectors that are not
 // in the deck), DesignTopologyRegion, DesignTopometryRegion and DesignBeadRegion (the regions of a topology, topometry
-// and topography optimisation: the solver makes their variables), DesignLoadRelation1 (a designed load) and
-// DesignControlSurface (a designed control surface setting of a trim), and a DesignPropRelation1 on a ply of the
-// laminates by its global ply ID (TYPE GPLY). They are listed in `notApplied()` and left alone. A DesignLoadRelation1
-// and a DesignControlSurface name design variables, which count as used (`isUsed`); a DesignTopometryRegion and a
-// DesignBeadRegion name none.
+// and topography optimisation: the solver makes their variables), DesignLoadRelationLinear (a designed load) and
+// DesignControlSurface (a designed control surface setting of a trim), and a DesignPropRelationLinear on a ply of the
+// laminates by its global ply ID (kind GPLY). They are listed in `notApplied()` and left alone. A
+// DesignLoadRelationLinear and a DesignControlSurface name design variables, which count as used (`isUsed`); a
+// DesignTopometryRegion and a DesignBeadRegion name none.
 
 namespace oor::model
 {
@@ -40,11 +40,11 @@ struct DesignVariable
 {
     base::EntityId id = 0;
     std::string label;
-    double initial = 0.0; // XINIT
-    double lower = 0.0;   // XLB
-    double upper = 0.0;   // XUB
-    // The fraction the variable may change in one cycle: DELXV of the card, else DELX of the DesignOptimParams (0.5
-    // without one).
+    double initial = 0.0; // initialValue
+    double lower = 0.0;   // lowerBound
+    double upper = 0.0;   // upperBound
+    // The fraction the variable may change in one cycle: designVarMoveLimit of the card, else DELX of the
+    // DesignOptimParams (0.5 without one).
     double moveLimit = 0.5;
     base::EntityId link = 0;
     // DesignDiscreteValues: the DesignDiscreteValues card of the values the variable may take (0: continuous)
@@ -82,7 +82,8 @@ enum class DesignRelationShape : std::uint8_t
 // applied.
 struct DesignRelation
 {
-    // the card as the messages name it, the keyword of its type: "DesignPropRelation1", "DesignMatRelation2", ...
+    // the card as the messages name it, the keyword of its type: "DesignPropRelationLinear",
+    // "DesignMatRelationEquation", ...
     std::string card;
     std::uint16_t cardType = 0;
     base::CardKey key;
@@ -90,12 +91,12 @@ struct DesignRelation
     base::EntityId id = 0;
     DesignTargetKind targetKind = DesignTargetKind::Property;
     DesignRelationShape shape = DesignRelationShape::Linear;
-    std::string targetCard;  // TYPE: the neutral card name ("ShellProp", "IsoMat", "PointMassInertia")
+    std::string targetCard;  // kind: the neutral card name ("ShellProp", "IsoMat", "PointMassInertia")
     std::string targetLabel; // the keyword of targetCard that the messages show ("ShellProp")
     base::EntityId targetId = 0;
     DesignField field;                // as the deck wrote it
-    std::optional<double> lowerLimit; // PMIN, MPMIN, CPMIN as written
-    double upperLimit = 1.0e20;       // PMAX, MPMAX, CPMAX
+    std::optional<double> lowerLimit; // minValue as written
+    double upperLimit = 1.0e20;       // maxValue
     // Linear: the constant, the terms and PropertyValue (the first coefficient is the value the field has in the
     // model).
     double constant = 0.0;
@@ -108,16 +109,15 @@ struct DesignRelation
 
     bool applicable = false;
     std::string problem; // why the relation cannot be applied (empty when it can)
-    // True when the card the relation names is there and has the type TYPE says, and the card has no such field (or not
+    // True when the card the relation names is there and has the type kind says, and the card has no such field (or not
     // one a relation can drive): the case of the check `design.relation-target`.
     bool badField = false;
     std::optional<CardLocation> target;
     const DesignableCard* fields = nullptr; // the functions of the card type, when it has some
     DesignFieldFacts facts;                 // the field, when it was resolved
-    double lowest = -1.0e35;                // the limits in force: PMIN of the card or its default, and PMAX
+    double lowest = -1.0e35;                // the limits in force: minValue of the card or its default, and maxValue
     double highest = 1.0e20;
-    bool defaultsApplied =
-        true; // false when the format reference does not apply the default limits (one variable and C0 = 0)
+    bool defaultsApplied = true; // false when the format does not apply the default limits (one variable and C0 = 0)
 
     // True when the relation is a function of the variable, whatever the coefficient.
     [[nodiscard]] bool usesVariable(base::EntityId variable) const;
@@ -138,7 +138,7 @@ struct DesignShapeTerm
 // A card of the design model that `apply` does not carry out, with the reason.
 struct DesignNotApplied
 {
-    std::string card; // the card type: "DesignBeadRegion", "DesignLoadRelation1", ...
+    std::string card; // the card type: "DesignBeadRegion", "DesignLoadRelationLinear", ...
     base::EntityId id = 0;
     std::string reason;
 };
@@ -191,8 +191,9 @@ public:
     [[nodiscard]] const std::vector<std::string>& problems() const noexcept { return m_problems; }
 
     // True when some card uses the design variable: a relation, a DesignNodeMove, DesignShapeBasis or
-    // DesignBoundaryShape, a DesignLoadRelation1 or a DesignControlSurface, the DesignVar group of a DesignResp2 or
-    // DesignResp3, or a DesignVarLink whose dependent variable is used (its independent variables are then).
+    // DesignBoundaryShape, a DesignLoadRelationLinear or a DesignControlSurface, the DesignVar group of a
+    // DesignRespCombined or DesignRespUserRoutine, or a DesignVarLink whose dependent variable is used (its independent
+    // variables are then).
     [[nodiscard]] bool isUsed(base::EntityId variable) const { return m_used.contains(variable); }
 
     // The design variable that drives a property, a material or an element: the first variable of the first relation
@@ -206,7 +207,7 @@ public:
     [[nodiscard]] std::optional<std::size_t> findVariable(base::EntityId id) const;
     [[nodiscard]] std::optional<std::size_t> findVariable(const std::string& label) const;
 
-    // The initial values: the XINIT of every variable.
+    // The initial values: the initialValue of every variable.
     [[nodiscard]] DesignPoint initialPoint() const;
 
     // The constant a label names (a DesignConstants value, or the field of the card a DesignFieldConstants entry names

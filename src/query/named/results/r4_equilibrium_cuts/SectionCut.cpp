@@ -58,7 +58,8 @@ protected:
         }
         if (!hasLoadPath(context, *cut) && context.selection().onMissing == OnMissing::Raise)
             throw QueryError(
-                "the cut passes through no grid point shared by the two sides and no rigid element or MPC equation "
+                "the cut passes through no grid point shared by the two sides and no rigid element or multipoint "
+                "constraint equation "
                 "links them: the plane meets no node, or the elements given have none in common with the rest");
         const bool inCutAxes = context.selection().frameName == "cut";
         if (inCutAxes && !cut->isPlane)
@@ -120,13 +121,16 @@ private:
             "others; `elements` restricts the cut to a group) or a line of grid points `nodes` with the elements of "
             "one side `sideElements`, the section of a member: the rows of the side elements at those grid points (a "
             "rigid element among the side elements is part of the side: the multiPointConstrForce rows of its grid "
-            "points on the side are counted, as for a plane; a rigid element that is not a side element, or an MPC "
+            "points on the side are counted, as for a plane; a rigid element that is not a side element, or an "
+            "MultiPointConstr "
             "equation, at the other grid points of the side elements is not counted). `method=\"nodePointForces\"` "
             "sums the grid point forces of the side at the cut grid points (exact), and counts a rigid element or an "
-            "MPC equation that links the two sides from the multiPointConstrForce rows of its grid points on the side "
+            "multipoint constraint equation that links the two sides from the multiPointConstrForce rows of its grid "
+            "points on the side "
             "when no other one acts there, or from its own rows wherever others act when the multiPointConstrForce "
             "rows are split by relation (a row per relation and grid point, `elementIds` the element ID of a rigid "
-            "element or minus the set ID of an MPC equation); what links the two sides and is not counted (a row that "
+            "element or minus the set ID of a multipoint constraint equation); what links the two sides and is not "
+            "counted (a row that "
             "cannot be split, an element with no grid point force) is named in `uncountedCards` and `uncountedIds`, "
             "and `isComplete` says whether the resultant is whole. `\"integration\"` integrates the forces of the "
             "shells over the cut (the force of each element taken as constant over it: an estimate, marked "

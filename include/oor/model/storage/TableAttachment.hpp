@@ -7,7 +7,7 @@ namespace oor::model
 {
 
 // Something a higher layer keeps next to a table and that must follow the table when the model is copied: the cache of
-// node positions in the basic system lives with the GRID table, for example. The model layer knows nothing about what
+// node positions in the basic system lives with the Node table, for example. The model layer knows nothing about what
 // it is; it only copies it with the table (clone) so that the copy of a model has its own cache, in the state of the
 // original at the time of the copy.
 class TableAttachment

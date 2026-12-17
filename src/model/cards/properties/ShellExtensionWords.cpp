@@ -76,7 +76,7 @@ ShellWords resolveWords(std::span<const ShellWords> table, const std::optional<S
     return words;
 }
 
-// The word in `field`, if the field is not blank: a word of the format reference that the table of the line lists.
+// The word in `field`, if the field is not blank: a word of the format that the table of the line lists.
 template <typename Word, std::size_t COUNT>
 std::optional<Word> readWord(FieldReader& reader, int field, const char* name, std::span<const ShellWords> table,
                              Word ShellWords::* member, const std::array<std::string_view, COUNT>& words)

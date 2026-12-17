@@ -14,7 +14,7 @@ namespace
 constexpr int MODULE_SET_FIELD = 2;
 constexpr int FIRST_PAIR_FIELD = 9; // the first pair of the second line; a line holds two pairs, four fields apart
 
-// The field of the first module of the pair number `index`: the format reference draws two pairs on a line, in cells 1
+// The field of the first module of the pair number `index`: the format draws two pairs on a line, in cells 1
 // and 2 and 5 and 6 of the line.
 int pairField(std::size_t index)
 {
@@ -34,7 +34,8 @@ std::optional<ModuleContactCandidatesCard> ModuleContactCandidatesFormat::read(F
                          " is in field 2",
                      "moduleSetId");
     card.moduleSetId = reader.integer(MODULE_SET_FIELD, "moduleSetId", -1);
-    // The modules of the pairs, whichever fields they are in: every field after SET3ID that is not blank holds one.
+    // The modules of the pairs, whichever fields they are in: every field after moduleSetId that is not blank holds
+    // one.
     std::vector<base::EntityId> modules;
     for (int field = MODULE_SET_FIELD + 1; field <= reader.lastUsedField(); ++field)
     {
@@ -54,7 +55,7 @@ std::optional<CardProblem> ModuleContactCandidatesFormat::check(const ModuleCont
 {
     if (card.moduleSetId < -1)
         return CardProblem{"card.bad-id",
-                           "{field} must be -1, 0 or the ID of a " + CardProblem::cardNamed("TypedListSet3"),
+                           "{field} must be -1, 0 or the ID of a " + CardProblem::cardNamed("TypedIdList"),
                            "moduleSetId"};
     for (const auto& [first, second] : card.pairs)
     {
@@ -83,7 +84,7 @@ std::uint32_t ModuleContactCandidatesTable::append(const ModuleContactCandidates
 
 void ModuleContactCandidatesTable::visitReferences(std::uint32_t row, ReferenceVisitor& visitor)
 {
-    // A SET3ID of -1 (every module) or 0 (none) names no set: visitId leaves it alone.
+    // A moduleSetId of -1 (every module) or 0 (none) names no set: visitId leaves it alone.
     visitId(visitor, "moduleSetId", ReferenceTarget::Set, m_cards.edit(row).moduleSetId);
 }
 

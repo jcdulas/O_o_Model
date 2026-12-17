@@ -78,8 +78,8 @@ void GasBagHeatTransferTable::visitReferences(std::uint32_t row, ReferenceVisito
 {
     GasBagHeatTransferCard& card = m_cards.edit(row);
     visitId(visitor, "subsurfaceId", ReferenceTarget::ContactSurface, card.subsurfaceId);
-    // The HTRTYPE word is not matched against the kind of card that holds the number: any heat transfer card satisfies
-    // it.
+    // The modelKind word is not matched against the kind of card that holds the number: any heat transfer card
+    // satisfies it.
     visitId(visitor, "modelId", ReferenceTarget::HeatTransferModel, card.modelId);
     visitSourcedTable(visitor, "coefficient", card.coefficient);
 }

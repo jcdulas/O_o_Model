@@ -9,21 +9,23 @@
 namespace oor::model
 {
 
-// One ContactNodeRegion card: a contact region made of a list of grid points. The format reference has two entries with
+// One ContactNodeRegion card: a contact region made of a list of grid points. The format has two entries with
 // this name:
 //
 //  - SOLs 101, 103 to 112, 200 and 400: a contact region of the node-to-segment method, secondary only. Layout
-//    ContactNodeRegion  BID  BPID  DIM  GID1  GID2  GID3  THRU  GID4  BY  GID5 ...  A ContactPair names it by its BID.
+//    ContactNodeRegion  id  bodyParamsId  dimension  nodeId1  nodeId2  nodeId3  Through  nodeId4  By  nodeId5 ...  A
+//    ContactPair names it by its id.
 //  - SOL 700: a "cloud" of grid points for the secondary body of a ContactTable, or for RigidMeshConnection,
-//    SpotweldJoinPairs or RigidWall. Layout ContactNodeRegion  CID GID1 GID2 ... (THRU and BY as above), and the grid
+//    SpotweldJoinPairs or RigidWall. Layout ContactNodeRegion  id nodeId1 nodeId2 ... (Through and By as above), and
+//    the grid
 //                                                              points start in field 2.
 //
-// The two layouts have no keyword to tell them apart: field 3 is DIM (blank, 2D or 3D) in the first and a grid point in
-// the second, so the card is read as the SOL 700 form when field 3 is a number. A SOL 700 card of a single grid point
-// has a blank field 3 and reads as the first form.
+// The two layouts have no keyword to tell them apart: field 3 is dimension (blank, 2D or 3D) in the first and a grid
+// point in the second, so the card is read as the SOL 700 form when field 3 is a number. A SOL 700 card of a single
+// grid point has a blank field 3 and reads as the first form.
 struct ContactNodeRegionCard
 {
-    base::EntityId id = 0;           // BID (SOLs 101 and 400) or CID (SOL 700)
+    base::EntityId id = 0; // id (SOLs 101 and 400) or frameId (SOL 700)
     // the ContactBodyParams of the body parameters; 0 when blank; 0 in the SOL 700 form
     base::EntityId bodyParamsId = 0;
     std::string dimension = "ThreeDimensional"; // 2D or 3D; "3D" in the SOL 700 form

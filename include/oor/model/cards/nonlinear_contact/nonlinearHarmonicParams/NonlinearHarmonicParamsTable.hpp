@@ -19,8 +19,8 @@ struct NonlinearHarmonicParamsFormat
 };
 
 // All the NonlinearHarmonicParams cards. The ID is unique among them (IdSpace::PerCardType, category
-// NonlinearHarmonic): the NonlinearHarmonicParams command of Case Control selects it. NLFREQ is a reference to the
-// forcing frequencies (category NonlinearFrequency).
+// NonlinearHarmonic): the NonlinearHarmonicParams command of Case Control selects it. freqListId is a
+// reference to the forcing frequencies (category NonlinearFrequency).
 class NonlinearHarmonicParamsTable final : public TypedTable<NonlinearHarmonicParamsTable, NonlinearHarmonicParamsCard>
 {
 public:

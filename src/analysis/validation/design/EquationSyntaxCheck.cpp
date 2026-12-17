@@ -20,9 +20,9 @@ constexpr std::string_view EQUATION_TYPE = "DesignEquation";
 
 // A DesignEquation whose equations do not parse is not a card of the model: in tolerant mode the reader reports it,
 // keeps the lines as text and writes them back as they were. What the reader said is not part of the model, so this
-// check says it again, with the place the parser stopped; and it says why the DesignPropRelation2 or DesignResp2 that
-// names the equation has none (`ref.unresolved`). An equation whose text is good but whose ID is not (the card is kept
-// as text for that) is the reader's business.
+// check says it again, with the place the parser stopped; and it says why the DesignPropRelationEquation or
+// DesignRespCombined that names the equation has none (`ref.unresolved`). An equation whose text is good but whose ID
+// is not (the card is kept as text for that) is the reader's business.
 class EquationSyntaxCheck final : public ValidationCheck
 {
 public:

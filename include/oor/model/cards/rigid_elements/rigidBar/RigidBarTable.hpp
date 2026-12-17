@@ -18,8 +18,9 @@ struct RigidBarFormat
     [[nodiscard]] static std::optional<RigidBarCard> read(FieldReader& reader);
     static void write(const RigidBarCard& card, FieldWriter& writer);
 
-    // Gives the defaults that depend on other fields their value (CNA, CMA and CMB when they are blank): the reader and
-    // the Python constructors both call it, so that a card built in memory is the card read from the same text.
+    // Gives the defaults that depend on other fields their value (independentComponentsA, componentsAtA and
+    // componentsAtB when they are blank): the reader and the Python constructors both call it, so that a card built in
+    // memory is the card read from the same text.
     static void resolveDefaults(RigidBarCard& card) noexcept;
 };
 

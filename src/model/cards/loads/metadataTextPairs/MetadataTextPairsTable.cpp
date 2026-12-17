@@ -30,8 +30,8 @@ std::optional<MetadataTextPairsCard> MetadataTextPairsFormat::read(FieldReader& 
             break;
         }
     }
-    // Each pair is a line: the NAME in its first field and the value over the next seven. A line of blank fields is
-    // padding.
+    // Each pair is a line: the entryName in its first field and the value over the next seven. A line of blank fields
+    // is padding.
     const int last = reader.lastUsedField();
     for (int line = FIRST_PAIR_LINE; line * FIELDS_PER_LINE < last && !reader.failed(); ++line)
     {

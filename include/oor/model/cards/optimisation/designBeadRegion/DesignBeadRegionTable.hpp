@@ -20,9 +20,9 @@ struct DesignBeadRegionFormat
 };
 
 // All the DesignBeadRegion cards. The ID is unique among them (IdSpace::PerCardType, no category of its own: nothing
-// names a topography region, as for the DesignTopologyRegion). The PID is a property (Property), the CID of the
-// DesignVar line a coordinate system (Coordinate) and NGSET and DGSET sets of grid points (Set: an IdListSet1). The
-// cards are kept whole next to the columns the query engine reads: the ID and the property.
+// names a topography region, as for the DesignTopologyRegion). The propId is a property (Property), the frameId of the
+// DesignVar line a coordinate system (Coordinate) and excludedNodeSetId and addedNodeSetId sets of grid points (Set: an
+// IdList). The cards are kept whole next to the columns the query engine reads: the ID and the property.
 class DesignBeadRegionTable final : public TypedTable<DesignBeadRegionTable, DesignBeadRegionCard>
 {
 public:

@@ -38,9 +38,9 @@ bool isBoundaryCardName(std::string_view name) noexcept
 
 // True when the model holds something that fixes a temperature or ties the model to an ambient one: a
 // SinglePointConstr, SinglePointConstrList, SinglePointConstrUnion or EnforcedMotionConstr (a temperature constraint on
-// a grid point), a PS field on a grid point, a TemperatureBoundary, a convection (FreeConvection, ForcedConvection) or
-// a radiation to space (RadiationToSpace), a GeomSinglePointConstr, or one of those cards kept as text: the check
-// cannot tell what it fixes.
+// a grid point), a permanentConstraints field on a grid point, a TemperatureBoundary, a convection (FreeConvection,
+// ForcedConvection) or a radiation to space (RadiationToSpace), a GeomSinglePointConstr, or one of those cards kept as
+// text: the check cannot tell what it fixes.
 bool hasTemperatureBoundary(const model::Model& model)
 {
     if (hasCards<model::SinglePointConstrTable>(model) || hasCards<model::SinglePointConstrListTable>(model) ||
@@ -62,9 +62,9 @@ bool hasTemperatureBoundary(const model::Model& model)
     return false;
 }
 
-// A steady-state heat transfer analysis (APP HEAT with SOL 101 or SOL 153) that has nothing which holds a temperature:
-// the conduction matrix is singular, because only the temperature differences are determined. A transient analysis (SOL
-// 159) has the heat capacity to hold the temperatures and is not judged.
+// A steady-state heat transfer analysis (ApplicationKind HEAT with SOL 101 or SOL 153) that has nothing which holds a
+// temperature: the conduction matrix is singular, because only the temperature differences are determined. A transient
+// analysis (SOL 159) has the heat capacity to hold the temperatures and is not judged.
 class HeatNoBoundaryCheck final : public ValidationCheck
 {
 public:

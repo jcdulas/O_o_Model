@@ -3,10 +3,10 @@
 namespace oor::model
 {
 
-// format reference "Superelement Control": which superelements a subcase processes, generates, reduces or recovers
-// (ALL, NONE or a superelement ID). The number is the one of a superelement, or the one of a Case Control SET of
-// superelement numbers (the reference is skipped when the number names a SET: CaseControl.cpp), and 0 is the residual
-// structure. SUPER may add a load sequence number: SUPER = 17, 3.
+// format "Superelement Control": which superelements a subcase processes, generates, reduces or recovers (All,
+// None or a superelement ID). The number is the one of a superelement, or the one of a Case Control SetDefinition
+// of superelement numbers (the reference is skipped when the number names a SetDefinition: CaseControl.cpp), and 0 is
+// the residual structure. SuperelementSelection may add a load sequence number: SuperelementSelection = 17, 3.
 void defineSuperelementCommands(CommandCatalogue& commands)
 {
     commands.integerOrKeyword("SuperelementSelection").refersTo(ReferenceTarget::Superelement).withLoadSequence();

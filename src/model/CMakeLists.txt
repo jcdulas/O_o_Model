@@ -24,6 +24,7 @@ add_library(oor_model STATIC
     storage/IdIndex.cpp
     format/FieldReader.cpp
     format/FieldWriter.cpp
+    format/FormerNames.cpp
     format/SignificantDigits.cpp
     format/SlotTrace.cpp
     format/CardLayouts.cpp
@@ -82,12 +83,12 @@ add_library(oor_model STATIC
     cards/constraints/singlePointConstrList/SinglePointConstrListTable.cpp
     cards/loads/pointForceLoad/PointForceLoadTable.cpp
     cards/parameters/parameter/ParameterTable.cpp
-    cards/coordinate_systems/rectFrame1/RectFrame1Table.cpp
-    cards/coordinate_systems/rectFrame2/RectFrame2Table.cpp
-    cards/coordinate_systems/cylindricalFrame1/CylindricalFrame1Table.cpp
-    cards/coordinate_systems/cylindricalFrame2/CylindricalFrame2Table.cpp
-    cards/coordinate_systems/sphericalFrame1/SphericalFrame1Table.cpp
-    cards/coordinate_systems/sphericalFrame2/SphericalFrame2Table.cpp
+    cards/coordinate_systems/rectFrameByNodes/RectFrameByNodesTable.cpp
+    cards/coordinate_systems/rectFrameByPoints/RectFrameByPointsTable.cpp
+    cards/coordinate_systems/cylindricalFrameByNodes/CylindricalFrameByNodesTable.cpp
+    cards/coordinate_systems/cylindricalFrameByPoints/CylindricalFrameByPointsTable.cpp
+    cards/coordinate_systems/sphericalFrameByNodes/SphericalFrameByNodesTable.cpp
+    cards/coordinate_systems/sphericalFrameByPoints/SphericalFrameByPointsTable.cpp
     cards/elements/shellTria3/ShellTria3Table.cpp
     cards/elements/bar2/Bar2Table.cpp
     cards/elements/beam2/Beam2Table.cpp
@@ -95,24 +96,24 @@ add_library(oor_model STATIC
     cards/elements/solidPenta/SolidPentaTable.cpp
     cards/elements/solidHexa/SolidHexaTable.cpp
     cards/elements/pointMassInertia/PointMassInertiaTable.cpp
-    cards/elements/springDofProperty/SpringDofPropertyTable.cpp
+    cards/elements/springDof/SpringDofTable.cpp
     cards/elements/springDofInline/SpringDofInlineTable.cpp
-    cards/elements/springScalarProperty/SpringScalarPropertyTable.cpp
+    cards/elements/springScalar/SpringScalarTable.cpp
     cards/elements/springScalarInline/SpringScalarInlineTable.cpp
     cards/elements/bushing/BushingTable.cpp
     cards/materials/anisoMat2D/AnisoMat2DTable.cpp
     cards/materials/orthoMat2D/OrthoMat2DTable.cpp
     cards/properties/NonStructMassFields.cpp
     cards/properties/nonStructMass/NonStructMassTable.cpp
-    cards/properties/nonStructMass1/NonStructMass1Table.cpp
+    cards/properties/nonStructMassList/NonStructMassListTable.cpp
     cards/properties/nonStructMassLumped/NonStructMassLumpedTable.cpp
-    cards/properties/nonStructMassLumped1/NonStructMassLumped1Table.cpp
+    cards/properties/nonStructMassLumpedList/NonStructMassLumpedListTable.cpp
     cards/properties/nonStructMassUnion/NonStructMassUnionTable.cpp
     cards/properties/barProp/BarPropTable.cpp
     cards/properties/barShapeProp/BarShapePropTable.cpp
     cards/properties/beamProp/BeamPropTable.cpp
     cards/properties/solidProp/SolidPropTable.cpp
-    cards/properties/bushProp/BushPropTable.cpp
+    cards/properties/bushingProp/BushingPropTable.cpp
     cards/properties/springProp/SpringPropTable.cpp
     cards/loads/pointMomentLoad/PointMomentLoadTable.cpp
     cards/loads/facePressureLoad/FacePressureLoadTable.cpp
@@ -129,28 +130,28 @@ add_library(oor_model STATIC
     cards/dynamics/lanczosEigenMethod/LanczosEigenMethodTable.cpp
     cards/dynamics/realEigenMethod/RealEigenMethodTable.cpp
     cards/dynamics/freqList/FreqListTable.cpp
-    cards/dynamics/freqLinearSteps1/FreqLinearSteps1Table.cpp
-    cards/dynamics/freqLogSteps2/FreqLogSteps2Table.cpp
-    cards/dynamics/transientTableLoad1/TransientTableLoad1Table.cpp
-    cards/dynamics/transientFormulaLoad2/TransientFormulaLoad2Table.cpp
-    cards/dynamics/freqResponseLoad1/FreqResponseLoad1Table.cpp
-    cards/dynamics/freqResponseLoad2/FreqResponseLoad2Table.cpp
+    cards/dynamics/freqLinearSteps/FreqLinearStepsTable.cpp
+    cards/dynamics/freqLogSteps/FreqLogStepsTable.cpp
+    cards/dynamics/transientTableLoad/TransientTableLoadTable.cpp
+    cards/dynamics/transientFormulaLoad/TransientFormulaLoadTable.cpp
+    cards/dynamics/freqResponseLoadRealImag/FreqResponseLoadRealImagTable.cpp
+    cards/dynamics/freqResponseLoadAmplitudePhase/FreqResponseLoadAmplitudePhaseTable.cpp
     cards/dynamics/dynamicLoadScale/DynamicLoadScaleTable.cpp
     cards/dynamics/dynamicLoadCombination/DynamicLoadCombinationTable.cpp
-    cards/tables/tableDynamic1/TableDynamic1Table.cpp
-    cards/tables/tableDynamic2/TableDynamic2Table.cpp
-    cards/tables/tableDynamic3/TableDynamic3Table.cpp
-    cards/tables/tableDynamic4/TableDynamic4Table.cpp
-    cards/tables/tableMaterial1/TableMaterial1Table.cpp
-    cards/tables/tableMaterial2/TableMaterial2Table.cpp
-    cards/tables/tableMaterial3/TableMaterial3Table.cpp
-    cards/tables/tableMaterial4/TableMaterial4Table.cpp
+    cards/tables/tableDynamic/TableDynamicTable.cpp
+    cards/tables/tableDynamicShifted/TableDynamicShiftedTable.cpp
+    cards/tables/tableDynamicScaled/TableDynamicScaledTable.cpp
+    cards/tables/tableDynamicPolynomial/TableDynamicPolynomialTable.cpp
+    cards/tables/tableMaterial/TableMaterialTable.cpp
+    cards/tables/tableMaterialShifted/TableMaterialShiftedTable.cpp
+    cards/tables/tableMaterialScaled/TableMaterialScaledTable.cpp
+    cards/tables/tableMaterialPolynomial/TableMaterialPolynomialTable.cpp
     cards/nodes/nodeDefaults/NodeDefaultsTable.cpp
     cards/nodes/scalarPoint/ScalarPointTable.cpp
     cards/nodes/extraPoint/ExtraPointTable.cpp
     cards/nodes/geomPoint/GeomPointTable.cpp
     cards/nodes/axisymFluidRingNode/AxisymFluidRingNodeTable.cpp
-    cards/coordinate_systems/generalFrame3/GeneralFrame3Table.cpp
+    cards/coordinate_systems/generalFrame/GeneralFrameTable.cpp
     cards/elements/bar2Defaults/Bar2DefaultsTable.cpp
     cards/elements/beam2Defaults/Beam2DefaultsTable.cpp
     cards/elements/shellTria6/ShellTria6Table.cpp
@@ -160,8 +161,8 @@ add_library(oor_model STATIC
     cards/elements/shearPanel4/ShearPanel4Table.cpp
     cards/elements/rod2InlineSection/Rod2InlineSectionTable.cpp
     cards/elements/tube2/Tube2Table.cpp
-    cards/elements/axisymTria6/AxisymTria6Table.cpp
-    cards/elements/axisymQuad/AxisymQuadTable.cpp
+    cards/elements/axisymTria6InlineMat/AxisymTria6InlineMatTable.cpp
+    cards/elements/axisymQuad9/AxisymQuad9Table.cpp
     cards/elements/axisymTria/AxisymTriaTable.cpp
     cards/elements/axisymQuad4/AxisymQuad4Table.cpp
     cards/elements/axisymQuad8/AxisymQuad8Table.cpp
@@ -174,15 +175,15 @@ add_library(oor_model STATIC
     cards/elements/planeStressTria6/PlaneStressTria6Table.cpp
     cards/elements/planeStressQuad8/PlaneStressQuad8Table.cpp
     cards/elements/solidPyramid/SolidPyramidTable.cpp
-    cards/elements/damperDofProperty/DamperDofPropertyTable.cpp
+    cards/elements/damperDof/DamperDofTable.cpp
     cards/elements/damperDofInline/DamperDofInlineTable.cpp
-    cards/elements/damperScalarProperty/DamperScalarPropertyTable.cpp
+    cards/elements/damperScalar/DamperScalarTable.cpp
     cards/elements/damperScalarInline/DamperScalarInlineTable.cpp
     cards/elements/heatCapacity2/HeatCapacity2Table.cpp
     cards/elements/viscousDamper2/ViscousDamper2Table.cpp
-    cards/elements/massDofProperty/MassDofPropertyTable.cpp
+    cards/elements/massDof/MassDofTable.cpp
     cards/elements/massDofInline/MassDofInlineTable.cpp
-    cards/elements/massScalarProperty/MassScalarPropertyTable.cpp
+    cards/elements/massScalar/MassScalarTable.cpp
     cards/elements/massScalarInline/MassScalarInlineTable.cpp
     cards/elements/pointMassMatrix/PointMassMatrixTable.cpp
     cards/elements/gap2/Gap2Table.cpp
@@ -193,35 +194,35 @@ add_library(oor_model STATIC
     cards/elements/curvedBeam2/CurvedBeam2Table.cpp
     cards/elements/plotLine2/PlotLine2Table.cpp
     cards/elements/bar2Stations/Bar2StationsTable.cpp
-    cards/elements/planeStrainQuad/PlaneStrainQuadTable.cpp
+    cards/elements/planeStrainQuad9/PlaneStrainQuad9Table.cpp
     cards/elements/generalMatrix/GeneralMatrixTable.cpp
     cards/elements/shellConical2/ShellConical2Table.cpp
-    cards/elements/conicalShellProp/ConicalShellPropTable.cpp
+    cards/elements/shellConicalProp/ShellConicalPropTable.cpp
     cards/properties/beamShapeProp/BeamShapePropTable.cpp
     cards/properties/shearPanelProp/ShearPanelPropTable.cpp
     cards/properties/tubeProp/TubePropTable.cpp
     cards/properties/damperProp/DamperPropTable.cpp
     cards/properties/viscousDamperProp/ViscousDamperPropTable.cpp
     cards/properties/massProp/MassPropTable.cpp
-    cards/properties/heatCapacityProp5/HeatCapacityProp5Table.cpp
+    cards/properties/heatCapacityProp/HeatCapacityPropTable.cpp
     cards/properties/planePropNonlinear/PlanePropNonlinearTable.cpp
     cards/properties/solidPropHyperelastic/SolidPropHyperelasticTable.cpp
     cards/properties/gapProp/GapPropTable.cpp
     cards/properties/fastenerProp/FastenerPropTable.cpp
     cards/properties/compPropGlobal/CompPropGlobalTable.cpp
     cards/properties/curvedBeamProp/CurvedBeamPropTable.cpp
-    cards/properties/bushProp1D/BushProp1DTable.cpp
-    cards/properties/bushPropFreq/BushPropFreqTable.cpp
+    cards/properties/bushing1DProp/Bushing1DPropTable.cpp
+    cards/properties/bushingPropFreq/BushingPropFreqTable.cpp
     cards/properties/springPropFreq/SpringPropFreqTable.cpp
     cards/properties/damperPropFreq/DamperPropFreqTable.cpp
     cards/properties/fastenerPropFreq/FastenerPropFreqTable.cpp
     cards/properties/weldProp/WeldPropTable.cpp
-    cards/properties/beamProp3/BeamProp3Table.cpp
+    cards/properties/beam3Prop/Beam3PropTable.cpp
     cards/properties/beamLumpedAreaProp/BeamLumpedAreaPropTable.cpp
     cards/materials/MaterialSupport.cpp
-    cards/tables/tableStress1/TableStress1Table.cpp
+    cards/tables/tableStress/TableStressTable.cpp
     cards/tables/tableStressTemperature/TableStressTemperatureTable.cpp
-    cards/tables/tableHeat1/TableHeat1Table.cpp
+    cards/tables/tableHeat/TableHeatTable.cpp
     cards/tables/tableHeatTwoVariables/TableHeatTwoVariablesTable.cpp
     cards/materials/axisymOrthoMat/AxisymOrthoMatTable.cpp
     cards/materials/anisoMat3D/AnisoMat3DTable.cpp
@@ -242,10 +243,10 @@ add_library(oor_model STATIC
     cards/materials/elastoPlasticMat/ElastoPlasticMatTable.cpp
     cards/materials/viscoElasticMat/ViscoElasticMatTable.cpp
     cards/loads/ElementRuns.cpp
-    cards/loads/pointForceLoad1/PointForceLoad1Table.cpp
-    cards/loads/pointForceLoad2/PointForceLoad2Table.cpp
-    cards/loads/pointMomentLoad1/PointMomentLoad1Table.cpp
-    cards/loads/pointMomentLoad2/PointMomentLoad2Table.cpp
+    cards/loads/pointForceLoadAlongLine/PointForceLoadAlongLineTable.cpp
+    cards/loads/pointForceLoadNormal/PointForceLoadNormalTable.cpp
+    cards/loads/pointMomentLoadAlongLine/PointMomentLoadAlongLineTable.cpp
+    cards/loads/pointMomentLoadNormal/PointMomentLoadNormalTable.cpp
     cards/loads/pointsPressureLoad/PointsPressureLoadTable.cpp
     cards/loads/beamDistributedLoad/BeamDistributedLoadTable.cpp
     cards/loads/shellPressureLoad/ShellPressureLoadTable.cpp
@@ -263,10 +264,10 @@ add_library(oor_model STATIC
     cards/loads/axialDeformationLoad/AxialDeformationLoadTable.cpp
     cards/loads/axisymRingForceLoad/AxisymRingForceLoadTable.cpp
     cards/dynamics/acousticSourceLoad/AcousticSourceLoadTable.cpp
-    cards/dynamics/nonlinearTableLoad1/NonlinearTableLoad1Table.cpp
-    cards/dynamics/nonlinearProductLoad2/NonlinearProductLoad2Table.cpp
-    cards/dynamics/nonlinearPositivePowerLoad3/NonlinearPositivePowerLoad3Table.cpp
-    cards/dynamics/nonlinearNegativePowerLoad4/NonlinearNegativePowerLoad4Table.cpp
+    cards/dynamics/nonlinearTableLoad/NonlinearTableLoadTable.cpp
+    cards/dynamics/nonlinearProductLoad/NonlinearProductLoadTable.cpp
+    cards/dynamics/nonlinearPositivePowerLoad/NonlinearPositivePowerLoadTable.cpp
+    cards/dynamics/nonlinearNegativePowerLoad/NonlinearNegativePowerLoadTable.cpp
     cards/loads/metadataGroup/MetadataGroupTable.cpp
     cards/constraints/enforcedMotionConstr/EnforcedMotionConstrTable.cpp
     cards/constraints/autoConstrExclusion/AutoConstrExclusionTable.cpp
@@ -278,33 +279,33 @@ add_library(oor_model STATIC
     cards/constraints/freeBodySupportSet/FreeBodySupportSetTable.cpp
     cards/constraints/geomSinglePointConstr/GeomSinglePointConstrTable.cpp
     cards/rigid_elements/rigidBar/RigidBarTable.cpp
-    cards/rigid_elements/rigidBar1/RigidBar1Table.cpp
+    cards/rigid_elements/rigidBarFromA/RigidBarFromATable.cpp
     cards/rigid_elements/rigidBodyMulti/RigidBodyMultiTable.cpp
     cards/rigid_elements/rigidJoint/RigidJointTable.cpp
     cards/rigid_elements/rigidRod/RigidRodTable.cpp
     cards/rigid_elements/rigidSpline/RigidSplineTable.cpp
     cards/rigid_elements/rigidShellSolidConnection/RigidShellSolidConnectionTable.cpp
     cards/rigid_elements/rigidTriaPlate/RigidTriaPlateTable.cpp
-    cards/rigid_elements/rigidTriaPlate1/RigidTriaPlate1Table.cpp
+    cards/rigid_elements/rigidTriaPlateFromA/RigidTriaPlateFromATable.cpp
     cards/nodes/nodeSequence/NodeSequenceTable.cpp
     cards/sets/analysisDofSet/AnalysisDofSetTable.cpp
-    cards/sets/analysisDofSet1/AnalysisDofSet1Table.cpp
+    cards/sets/analysisDofSetList/AnalysisDofSetListTable.cpp
     cards/sets/fixedBoundaryDofSet/FixedBoundaryDofSetTable.cpp
-    cards/sets/fixedBoundaryDofSet1/FixedBoundaryDofSet1Table.cpp
+    cards/sets/fixedBoundaryDofSetList/FixedBoundaryDofSetListTable.cpp
     cards/sets/freeBoundaryDofSet/FreeBoundaryDofSetTable.cpp
-    cards/sets/freeBoundaryDofSet1/FreeBoundaryDofSet1Table.cpp
+    cards/sets/freeBoundaryDofSetList/FreeBoundaryDofSetListTable.cpp
     cards/sets/omittedDofSet/OmittedDofSetTable.cpp
-    cards/sets/omittedDofSet1/OmittedDofSet1Table.cpp
+    cards/sets/omittedDofSetList/OmittedDofSetListTable.cpp
     cards/sets/generalizedDofSet/GeneralizedDofSetTable.cpp
-    cards/sets/generalizedDofSet1/GeneralizedDofSet1Table.cpp
+    cards/sets/generalizedDofSetList/GeneralizedDofSetListTable.cpp
     cards/sets/userDofSet/UserDofSetTable.cpp
-    cards/sets/userDofSet1/UserDofSet1Table.cpp
+    cards/sets/userDofSetList/UserDofSetListTable.cpp
     cards/sets/shapeBoundaryNodeSet/ShapeBoundaryNodeSetTable.cpp
-    cards/sets/idListSet1/IdListSet1Table.cpp
-    cards/sets/typedListSet3/TypedListSet3Table.cpp
-    cards/dynamics/freqBetweenModes3/FreqBetweenModes3Table.cpp
-    cards/dynamics/freqSpreadAroundModes4/FreqSpreadAroundModes4Table.cpp
-    cards/dynamics/freqModeFractions5/FreqModeFractions5Table.cpp
+    cards/sets/idList/IdListTable.cpp
+    cards/sets/typedIdList/TypedIdListTable.cpp
+    cards/dynamics/freqBetweenModes/FreqBetweenModesTable.cpp
+    cards/dynamics/freqSpreadAroundModes/FreqSpreadAroundModesTable.cpp
+    cards/dynamics/freqModeFractions/FreqModeFractionsTable.cpp
     cards/dynamics/bucklingEigenMethod/BucklingEigenMethodTable.cpp
     cards/dynamics/complexEigenMethod/ComplexEigenMethodTable.cpp
     cards/dynamics/complexEigenPoles/ComplexEigenPolesTable.cpp
@@ -316,10 +317,10 @@ add_library(oor_model STATIC
     cards/dynamics/transferFunction/TransferFunctionTable.cpp
     cards/dynamics/dynamicLoadDelay/DynamicLoadDelayTable.cpp
     cards/dynamics/dynamicLoadPhase/DynamicLoadPhaseTable.cpp
-    cards/tables/tableModalDamping1/TableModalDamping1Table.cpp
-    cards/tables/tableRandomSpectrum1/TableRandomSpectrum1Table.cpp
+    cards/tables/tableModalDamping/TableModalDampingTable.cpp
+    cards/tables/tableRandomSpectrum/TableRandomSpectrumTable.cpp
     cards/tables/tableGustSpectrum/TableGustSpectrumTable.cpp
-    cards/tables/tableDynamic5/TableDynamic5Table.cpp
+    cards/tables/tableDynamicTwoVariables/TableDynamicTwoVariablesTable.cpp
     cards/dynamics/randomSpectralDensity/RandomSpectralDensityTable.cpp
     cards/dynamics/randomTimeLags/RandomTimeLagsTable.cpp
     cards/solution_control/modeTracking/ModeTrackingTable.cpp
@@ -328,7 +329,7 @@ add_library(oor_model STATIC
     cards/solution_control/rotorLineNodes/RotorLineNodesTable.cpp
     cards/solution_control/crossSpectrumPair/CrossSpectrumPairTable.cpp
     cards/solution_control/residualVectorDofs/ResidualVectorDofsTable.cpp
-    cards/solution_control/residualVectorDofs1/ResidualVectorDofs1Table.cpp
+    cards/solution_control/residualVectorDofList/ResidualVectorDofListTable.cpp
     cards/dynamics/rotorUnbalanceLoad/RotorUnbalanceLoadTable.cpp
     cards/matrices/MatrixCards.cpp
     cards/matrices/directMatrix/DirectMatrixTable.cpp
@@ -337,9 +338,9 @@ add_library(oor_model STATIC
     cards/matrices/directMatrixAeroJ/DirectMatrixAeroJTable.cpp
     cards/matrices/directMatrixAeroJInterference/DirectMatrixAeroJInterferenceTable.cpp
     cards/matrices/directMatrixAeroK/DirectMatrixAeroKTable.cpp
-    cards/matrices/monitorIntegratedLoad1/MonitorIntegratedLoad1Table.cpp
-    cards/matrices/monitorElemLoad2/MonitorElemLoad2Table.cpp
-    cards/matrices/monitorNodeForceSum3/MonitorNodeForceSum3Table.cpp
+    cards/matrices/monitorIntegratedLoad/MonitorIntegratedLoadTable.cpp
+    cards/matrices/monitorElemLoad/MonitorElemLoadTable.cpp
+    cards/matrices/monitorNodeForceSum/MonitorNodeForceSumTable.cpp
     cards/matrices/monitorDisplacement/MonitorDisplacementTable.cpp
     cards/matrices/directTable/DirectTableTable.cpp
     cards/thermal/ThermalRuns.cpp
@@ -353,23 +354,23 @@ add_library(oor_model STATIC
     cards/thermal/viewFactorFace/ViewFactorFaceTable.cpp
     cards/thermal/viewFactorIntegration/ViewFactorIntegrationTable.cpp
     cards/thermal/radiationCavity/RadiationCavityTable.cpp
-    cards/thermal/radiationCavityList/RadiationCavityListTable.cpp
+    cards/thermal/radiationCavityElems/RadiationCavityElemsTable.cpp
     cards/thermal/radiationExchangeMatrix/RadiationExchangeMatrixTable.cpp
-    cards/thermal/radiationCavitySet/RadiationCavitySetTable.cpp
+    cards/thermal/radiationCavitySelection/RadiationCavitySelectionTable.cpp
     cards/thermal/heatSurfaceNodes/HeatSurfaceNodesTable.cpp
     cards/thermal/heatSurfaceSide/HeatSurfaceSideTable.cpp
-    cards/thermal/heatSurfaceProperty/HeatSurfacePropertyTable.cpp
+    cards/thermal/heatSurfacePointOrLine/HeatSurfacePointOrLineTable.cpp
     cards/thermal/freeConvection/FreeConvectionTable.cpp
     cards/thermal/forcedConvection/ForcedConvectionTable.cpp
     cards/thermal/heatVolumeSourceLoad/HeatVolumeSourceLoadTable.cpp
-    cards/thermal/heatFluxSurfaceLoad1/HeatFluxSurfaceLoad1Table.cpp
-    cards/thermal/heatFluxNodalLoad2/HeatFluxNodalLoad2Table.cpp
-    cards/thermal/heatFluxBoundaryLoad3/HeatFluxBoundaryLoad3Table.cpp
+    cards/thermal/heatFluxUniformLoad/HeatFluxUniformLoadTable.cpp
+    cards/thermal/heatFluxNodalLoad/HeatFluxNodalLoadTable.cpp
+    cards/thermal/heatFluxControlledLoad/HeatFluxControlledLoadTable.cpp
     cards/thermal/heatFluxNodeSetLoad/HeatFluxNodeSetLoadTable.cpp
     cards/thermal/heatFluxVectorLoad/HeatFluxVectorLoadTable.cpp
     cards/thermal/radiationToSpace/RadiationToSpaceTable.cpp
     cards/thermal/temperatureBoundary/TemperatureBoundaryTable.cpp
-    cards/thermal/acousticAbsorberBrickProp/AcousticAbsorberBrickPropTable.cpp
+    cards/thermal/acousticAbsorberHexaProp/AcousticAbsorberHexaPropTable.cpp
     cards/thermal/acousticBarrierProp/AcousticBarrierPropTable.cpp
     cards/thermal/acousticAbsorber/AcousticAbsorberTable.cpp
     cards/thermal/acousticAbsorberHexa/AcousticAbsorberHexaTable.cpp
@@ -453,9 +454,9 @@ add_library(oor_model STATIC
     cards/nonlinear_contact/contactBeamCap/ContactBeamCapTable.cpp
     cards/nonlinear_contact/contactBodyChange/ContactBodyChangeTable.cpp
     cards/nonlinear_contact/contactBodyMove/ContactBodyMoveTable.cpp
-    cards/nonlinear_contact/contactTable1/ContactTable1Table.cpp
+    cards/nonlinear_contact/contactPairList/ContactPairListTable.cpp
     cards/nonlinear_contact/contactPair/ContactPairTable.cpp
-    cards/nonlinear_contact/contactBody1/ContactBody1Table.cpp
+    cards/nonlinear_contact/contactBodyWithParams/ContactBodyWithParamsTable.cpp
     cards/nonlinear_contact/contactSegment/ContactSegmentTable.cpp
     cards/nonlinear_contact/contactEllipsoidList/ContactEllipsoidListTable.cpp
     cards/nonlinear_contact/contactRigidSurfaceList/ContactRigidSurfaceListTable.cpp
@@ -598,7 +599,7 @@ add_library(oor_model STATIC
     cards/optimisation/ResponseArguments.cpp
     cards/optimisation/designOptimParams/DesignOptimParamsCatalogue.cpp
     cards/optimisation/designOptimParams/DesignOptimParamsValues.cpp
-    cards/optimisation/designResp1/DesignResp1References.cpp
+    cards/optimisation/designRespStructural/DesignRespStructuralReferences.cpp
     cards/optimisation/designEquation/DesignEquationTable.cpp
     cards/optimisation/designVar/DesignVarTable.cpp
     cards/optimisation/designVarLink/DesignVarLinkTable.cpp
@@ -611,15 +612,15 @@ add_library(oor_model STATIC
     cards/optimisation/designNodeMove/DesignNodeMoveTable.cpp
     cards/optimisation/designShapeBasis/DesignShapeBasisTable.cpp
     cards/optimisation/designBoundaryShape/DesignBoundaryShapeTable.cpp
-    cards/optimisation/designPropRelation1/DesignPropRelation1Table.cpp
-    cards/optimisation/designPropRelation2/DesignPropRelation2Table.cpp
-    cards/optimisation/designMatRelation1/DesignMatRelation1Table.cpp
-    cards/optimisation/designMatRelation2/DesignMatRelation2Table.cpp
-    cards/optimisation/designElemRelation1/DesignElemRelation1Table.cpp
-    cards/optimisation/designElemRelation2/DesignElemRelation2Table.cpp
-    cards/optimisation/designResp1/DesignResp1Table.cpp
-    cards/optimisation/designResp2/DesignResp2Table.cpp
-    cards/optimisation/designResp3/DesignResp3Table.cpp
+    cards/optimisation/designPropRelationLinear/DesignPropRelationLinearTable.cpp
+    cards/optimisation/designPropRelationEquation/DesignPropRelationEquationTable.cpp
+    cards/optimisation/designMatRelationLinear/DesignMatRelationLinearTable.cpp
+    cards/optimisation/designMatRelationEquation/DesignMatRelationEquationTable.cpp
+    cards/optimisation/designElemRelationLinear/DesignElemRelationLinearTable.cpp
+    cards/optimisation/designElemRelationEquation/DesignElemRelationEquationTable.cpp
+    cards/optimisation/designRespStructural/DesignRespStructuralTable.cpp
+    cards/optimisation/designRespCombined/DesignRespCombinedTable.cpp
+    cards/optimisation/designRespUserRoutine/DesignRespUserRoutineTable.cpp
     cards/optimisation/designTopologyRegion/DesignTopologyRegionTable.cpp
     cards/aero/AeroSupport.cpp
     cards/aero/AeroBoxRanges.cpp
@@ -628,7 +629,7 @@ add_library(oor_model STATIC
     cards/aero/SymmetryKey.cpp
     cards/aero/aeroFactorList/AeroFactorListTable.cpp
     cards/aero/aeroBoxList/AeroBoxListTable.cpp
-    cards/aero/aeroLiftingPanel1/AeroLiftingPanel1Table.cpp
+    cards/aero/aeroLiftingPanel/AeroLiftingPanelTable.cpp
     cards/aero/aeroTrim/AeroTrimTable.cpp
     cards/aero/aeroRigidTrimVariable/AeroRigidTrimVariableTable.cpp
     cards/aero/aeroController/AeroControllerTable.cpp
@@ -641,29 +642,29 @@ add_library(oor_model STATIC
     cards/aero/aeroControlVector/AeroControlVectorTable.cpp
     cards/aero/aeroControlSchedule/AeroControlScheduleTable.cpp
     cards/aero/aeroLabelList/AeroLabelListTable.cpp
-    cards/aero/aeroBody2/AeroBody2Table.cpp
-    cards/aero/aeroMachBoxPanel3/AeroMachBoxPanel3Table.cpp
-    cards/aero/aeroStripPanel4/AeroStripPanel4Table.cpp
-    cards/aero/aeroPistonPanel5/AeroPistonPanel5Table.cpp
-    cards/aero/aeroLiftingPanelProp1/AeroLiftingPanelProp1Table.cpp
-    cards/aero/aeroBodyProp2/AeroBodyProp2Table.cpp
-    cards/aero/aeroMachBoxProp3/AeroMachBoxProp3Table.cpp
-    cards/aero/aeroStripProp4/AeroStripProp4Table.cpp
-    cards/aero/aeroPistonProp5/AeroPistonProp5Table.cpp
-    cards/aero/aeroSurfaceSpline1/AeroSurfaceSpline1Table.cpp
-    cards/aero/aeroBeamSpline2/AeroBeamSpline2Table.cpp
-    cards/aero/aeroSplineEquation3/AeroSplineEquation3Table.cpp
-    cards/aero/aeroSurfaceSpline4/AeroSurfaceSpline4Table.cpp
-    cards/aero/aeroBeamSpline5/AeroBeamSpline5Table.cpp
-    cards/aero/aeroFiniteSurfaceSpline6/AeroFiniteSurfaceSpline6Table.cpp
-    cards/aero/aeroFiniteBeamSpline7/AeroFiniteBeamSpline7Table.cpp
+    cards/aero/aeroBody/AeroBodyTable.cpp
+    cards/aero/aeroMachBoxPanel/AeroMachBoxPanelTable.cpp
+    cards/aero/aeroStripPanel/AeroStripPanelTable.cpp
+    cards/aero/aeroPistonPanel/AeroPistonPanelTable.cpp
+    cards/aero/aeroLiftingPanelProp/AeroLiftingPanelPropTable.cpp
+    cards/aero/aeroBodyProp/AeroBodyPropTable.cpp
+    cards/aero/aeroMachBoxProp/AeroMachBoxPropTable.cpp
+    cards/aero/aeroStripProp/AeroStripPropTable.cpp
+    cards/aero/aeroPistonProp/AeroPistonPropTable.cpp
+    cards/aero/aeroSurfaceSpline/AeroSurfaceSplineTable.cpp
+    cards/aero/aeroBeamSpline/AeroBeamSplineTable.cpp
+    cards/aero/aeroSplineEquation/AeroSplineEquationTable.cpp
+    cards/aero/aeroSurfaceSplineBoxList/AeroSurfaceSplineBoxListTable.cpp
+    cards/aero/aeroBeamSplineBoxList/AeroBeamSplineBoxListTable.cpp
+    cards/aero/aeroFiniteSurfaceSpline/AeroFiniteSurfaceSplineTable.cpp
+    cards/aero/aeroFiniteBeamSpline/AeroFiniteBeamSplineTable.cpp
     cards/aero/aeroUserSpline/AeroUserSplineTable.cpp
     cards/aero/aeroUnsteadyParams/AeroUnsteadyParamsTable.cpp
     cards/aero/aeroStaticParams/AeroStaticParamsTable.cpp
     cards/aero/aeroFlutter/AeroFlutterTable.cpp
     cards/aero/aeroFlutterFactors/AeroFlutterFactorsTable.cpp
-    cards/aero/aeroMachFreqTable1/AeroMachFreqTable1Table.cpp
-    cards/aero/aeroMachFreqPairs2/AeroMachFreqPairs2Table.cpp
+    cards/aero/aeroMachFreqTable/AeroMachFreqTableTable.cpp
+    cards/aero/aeroMachFreqPairs/AeroMachFreqPairsTable.cpp
     cards/aero/aeroGust/AeroGustTable.cpp
     cards/aero/aeroDivergence/AeroDivergenceTable.cpp
     cards/loads/superelementLoadCombination/SuperelementLoadCombinationTable.cpp
@@ -721,25 +722,25 @@ add_library(oor_model STATIC
     cards/superelements/superelementReleasedDofs/SuperelementReleasedDofsTable.cpp
     cards/superelements/superelementExternalBoundary/SuperelementExternalBoundaryTable.cpp
     cards/superelements/superelementFixedDofSet/SuperelementFixedDofSetTable.cpp
-    cards/superelements/superelementFixedDofSet1/SuperelementFixedDofSet1Table.cpp
+    cards/superelements/superelementFixedDofSetList/SuperelementFixedDofSetListTable.cpp
     cards/superelements/superelementFreeDofSet/SuperelementFreeDofSetTable.cpp
-    cards/superelements/superelementFreeDofSet1/SuperelementFreeDofSet1Table.cpp
+    cards/superelements/superelementFreeDofSetList/SuperelementFreeDofSetListTable.cpp
     cards/superelements/superelementGeneralizedDofSet/SuperelementGeneralizedDofSetTable.cpp
-    cards/superelements/superelementGeneralizedDofSet1/SuperelementGeneralizedDofSet1Table.cpp
+    cards/superelements/superelementGeneralizedDofSetList/SuperelementGeneralizedDofSetListTable.cpp
     cards/superelements/superelementUserDofSet/SuperelementUserDofSetTable.cpp
-    cards/superelements/superelementUserDofSet1/SuperelementUserDofSet1Table.cpp
+    cards/superelements/superelementUserDofSetList/SuperelementUserDofSetListTable.cpp
     cards/superelements/superelementSupport/SuperelementSupportTable.cpp
-    cards/superelements/fixedBoundaryDofs/FixedBoundaryDofsTable.cpp
-    cards/superelements/fixedBoundaryDofs1/FixedBoundaryDofs1Table.cpp
-    cards/superelements/freeBoundaryDofs/FreeBoundaryDofsTable.cpp
-    cards/superelements/freeBoundaryDofs1/FreeBoundaryDofs1Table.cpp
+    cards/superelements/reductionFixedDofs/ReductionFixedDofsTable.cpp
+    cards/superelements/reductionFixedDofList/ReductionFixedDofListTable.cpp
+    cards/superelements/reductionFreeDofs/ReductionFreeDofsTable.cpp
+    cards/superelements/reductionFreeDofList/ReductionFreeDofListTable.cpp
     cards/superelements/massCaseCombination/MassCaseCombinationTable.cpp
     cards/superelements/superelementLoadScale/SuperelementLoadScaleTable.cpp
     cards/superelements/axisymConeSector/AxisymConeSectorTable.cpp
     cards/superelements/axisymConeSupport/AxisymConeSupportTable.cpp
     cards/superelements/superelementDesignLink/SuperelementDesignLinkTable.cpp
-    cards/superelements/superelementDesignResp2/SuperelementDesignResp2Table.cpp
-    cards/superelements/superelementDesignResp3/SuperelementDesignResp3Table.cpp
+    cards/superelements/superelementDesignRespCombined/SuperelementDesignRespCombinedTable.cpp
+    cards/superelements/superelementDesignRespUserRoutine/SuperelementDesignRespUserRoutineTable.cpp
     cards/elements/connectorSearchParams/ConnectorSearchParamsCatalogue.cpp
     cards/properties/PropertyExtensionWords.cpp
     cards/properties/ArbitrarySection.cpp
@@ -748,7 +749,7 @@ add_library(oor_model STATIC
     cards/elements/acousticInfiniteProp/AcousticInfinitePropTable.cpp
     cards/elements/shellAxisym/ShellAxisymTable.cpp
     cards/elements/bushing2D/Bushing2DTable.cpp
-    cards/properties/bushProp2D/BushProp2DTable.cpp
+    cards/properties/bushing2DProp/Bushing2DPropTable.cpp
     cards/elements/cohesiveHexa/CohesiveHexaTable.cpp
     cards/elements/cohesivePenta/CohesivePentaTable.cpp
     cards/elements/cohesiveAxisymQuad/CohesiveAxisymQuadTable.cpp
@@ -757,24 +758,24 @@ add_library(oor_model STATIC
     cards/elements/lineInterface/LineInterfaceTable.cpp
     cards/elements/crackTip2D/CrackTip2DTable.cpp
     cards/elements/crackTip3D/CrackTip3DTable.cpp
-    cards/elements/crackTipProp2D/CrackTipProp2DTable.cpp
-    cards/elements/crackTipProp3D/CrackTipProp3DTable.cpp
+    cards/elements/crackTip2DProp/CrackTip2DPropTable.cpp
+    cards/elements/crackTip3DProp/CrackTip3DPropTable.cpp
     cards/elements/seam/SeamTable.cpp
     cards/elements/seamProp/SeamPropTable.cpp
     cards/elements/acousticSlot3/AcousticSlot3Table.cpp
     cards/elements/acousticSlot4/AcousticSlot4Table.cpp
     cards/elements/springOffsetExplicit/SpringOffsetExplicitTable.cpp
     cards/elements/connectorSearchParams/ConnectorSearchParamsTable.cpp
-    cards/elements/springDofPropertyExplicit/SpringDofPropertyExplicitTable.cpp
+    cards/elements/springDofExplicit/SpringDofExplicitTable.cpp
     cards/elements/springDofInlineExplicit/SpringDofInlineExplicitTable.cpp
-    cards/elements/damperDofPropertyExplicit/DamperDofPropertyExplicitTable.cpp
+    cards/elements/damperDofExplicit/DamperDofExplicitTable.cpp
     cards/elements/damperDofInlineExplicit/DamperDofInlineExplicitTable.cpp
     cards/properties/springPropTable/SpringPropTableTable.cpp
     cards/properties/viscousDamperPropNonlinear/ViscousDamperPropNonlinearTable.cpp
     cards/properties/shellPropNodal/ShellPropNodalTable.cpp
     cards/properties/compPropExplicit/CompPropExplicitTable.cpp
     cards/materials/userCompositeFailureMat/UserCompositeFailureMatTable.cpp
-    cards/coordinate_systems/rectFrame3/RectFrame3Table.cpp
+    cards/coordinate_systems/rectFrameMoving/RectFrameMovingTable.cpp
     cards/properties/barPropNonlinear/BarPropNonlinearTable.cpp
     cards/elements/beamPropNonlinear/BeamPropNonlinearTable.cpp
     cards/properties/rodPropNonlinear/RodPropNonlinearTable.cpp
@@ -871,10 +872,10 @@ add_library(oor_model STATIC
     cards/nodes/moduleSeam/ModuleSeamTable.cpp
     cards/nodes/moduleWeld/ModuleWeldTable.cpp
     cards/nodes/moduleTranslation/ModuleTranslationTable.cpp
-    cards/nodes/moduleRotation1/ModuleRotation1Table.cpp
-    cards/nodes/moduleRotation2/ModuleRotation2Table.cpp
-    cards/nodes/moduleMirror1/ModuleMirror1Table.cpp
-    cards/nodes/moduleMirror2/ModuleMirror2Table.cpp
+    cards/nodes/moduleRotationByPoints/ModuleRotationByPointsTable.cpp
+    cards/nodes/moduleRotationByFrame/ModuleRotationByFrameTable.cpp
+    cards/nodes/moduleMirrorByPoints/ModuleMirrorByPointsTable.cpp
+    cards/nodes/moduleMirrorByFrame/ModuleMirrorByFrameTable.cpp
     cards/nodes/moduleMoveSequence/ModuleMoveSequenceTable.cpp
     cards/nodes/moduleMirrorPlane/ModuleMirrorPlaneTable.cpp
     cards/nodes/moduleLocation/ModuleLocationTable.cpp
@@ -893,20 +894,20 @@ add_library(oor_model STATIC
     cards/dynamics/heatShellNodalLoad/HeatShellNodalLoadTable.cpp
     cards/thermal/radiationBands/RadiationBandsTable.cpp
     cards/thermal/radiationPropTemperature/RadiationPropTemperatureTable.cpp
-    cards/tables/tableMultiVariable0/TableMultiVariable0Table.cpp
-    cards/tables/tableMultiVariable1/TableMultiVariable1Table.cpp
-    cards/tables/tableMultiVariable2/TableMultiVariable2Table.cpp
+    cards/tables/tableOneVariable/TableOneVariableTable.cpp
+    cards/tables/tableMultiVariableOrdered/TableMultiVariableOrderedTable.cpp
+    cards/tables/tableMultiVariableByPoint/TableMultiVariableByPointTable.cpp
     cards/tables/tableScattered3D/TableScattered3DTable.cpp
     cards/tables/tableFatigueHistory/TableFatigueHistoryTable.cpp
     cards/tables/tableUserRoutine/TableUserRoutineTable.cpp
     cards/constraints/cyclicSupport/CyclicSupportTable.cpp
     cards/constraints/geomBoundaryCurve/GeomBoundaryCurveTable.cpp
-    cards/constraints/multiPointConstrValue/MultiPointConstrValueTable.cpp
+    cards/constraints/multiPointConstrValueByLoad/MultiPointConstrValueByLoadTable.cpp
     cards/constraints/multiPointConstrWithValue/MultiPointConstrWithValueTable.cpp
     cards/constraints/relativeEnforcedMotionConstr/RelativeEnforcedMotionConstrTable.cpp
     cards/sets/dofSetRenames/DofSetRenamesTable.cpp
-    cards/sets/aeroPrismNodeSet2/AeroPrismNodeSet2Table.cpp
-    cards/sets/propertyListSet4/PropertyListSet4Table.cpp
+    cards/sets/aeroPrismNodeSet/AeroPrismNodeSetTable.cpp
+    cards/sets/propertyIdList/PropertyIdListTable.cpp
     cards/matrices/monitorChordNormalCoeffs/MonitorChordNormalCoeffsTable.cpp
     cards/properties/shellPropNonlinear/ShellPropNonlinearTable.cpp
     cards/properties/planePropNonlinearExt/PlanePropNonlinearExtTable.cpp
@@ -927,7 +928,7 @@ add_library(oor_model STATIC
     cards/optimisation/designDiscreteValues/DesignDiscreteValuesTable.cpp
     cards/optimisation/designBeadRegion/DesignBeadRegionTable.cpp
     cards/optimisation/designTopometryRegion/DesignTopometryRegionTable.cpp
-    cards/optimisation/designLoadRelation1/DesignLoadRelation1Table.cpp
+    cards/optimisation/designLoadRelationLinear/DesignLoadRelationLinearTable.cpp
     cards/optimisation/designControlSurface/DesignControlSurfaceTable.cpp
     cards/solution_control/userFileName/UserFileNameTable.cpp
     cards/solution_control/fatigueProp/FatiguePropTable.cpp
@@ -999,13 +1000,13 @@ add_library(oor_model STATIC
     cards/solution_control/tireSelection/TireSelectionTable.cpp
     cards/elements/connectorSearchControl/ConnectorSearchControlTable.cpp
     cards/rigid_elements/rigidInterpolationOverride/RigidInterpolationOverrideTable.cpp
-    cards/properties/axisymShellProp/AxisymShellPropTable.cpp
+    cards/properties/shellAxisymProp/ShellAxisymPropTable.cpp
     cards/properties/axisymHarmonicProp/AxisymHarmonicPropTable.cpp
-    cards/properties/bushProp2DFreq/BushProp2DFreqTable.cpp
+    cards/properties/bushing2DPropFreq/Bushing2DPropFreqTable.cpp
     cards/properties/springOffsetProp/SpringOffsetPropTable.cpp
     cards/rigid_elements/rigidAxisymConnection/RigidAxisymConnectionTable.cpp
-    cards/nonlinear_contact/nonlinearBushForceTables/NonlinearBushForceTablesTable.cpp
-    cards/nonlinear_contact/nonlinearBushLoad3D/NonlinearBushLoad3DTable.cpp
+    cards/nonlinear_contact/nonlinearBushingForceTables/NonlinearBushingForceTablesTable.cpp
+    cards/nonlinear_contact/nonlinearBushingLoad3D/NonlinearBushingLoad3DTable.cpp
     cards/elements/plotSurface/PlotSurfaceTable.cpp
     cards/properties/perforatedShellProp/PerforatedShellPropTable.cpp
     cards/properties/propDistribution/PropDistributionTable.cpp

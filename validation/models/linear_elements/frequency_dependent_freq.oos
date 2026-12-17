@@ -3,14 +3,14 @@
 # O_o_Model test model: frequency-dependent damper and fastener
 #
 # Covers:
-#   - cards: PDAMPT, PFASTT (with CDAMP1, PDAMP, CFAST, PFAST, CELAS2, CONM2,
-#     CQUAD4, TABLED1, RLOAD1, DAREA, FREQ1)
+#   - cards: DamperPropFreq, FastenerPropFreq (with DamperDof, DamperProp, Fastener, FastenerProp, SpringDofInline, PointMassInertia,
+#     ShellQuad4, TableDynamic, FreqResponseLoadRealImag, DynamicLoadScale, FreqLinearSteps)
 #   - solution: SOL 108 (direct frequency response)
-#   - outputs: complex displacements, SPC forces and element forces,
+#   - outputs: complex displacements, constraint forces and element forces,
 #     real/imaginary
 # Run notes:
-#   - PDAMPT and PFASTT only act in frequency response: the damper coefficient
-#     and the fastener stiffnesses and damping follow their TABLED1 at each
+#   - DamperPropFreq and FastenerPropFreq only act in frequency response: the damper coefficient
+#     and the fastener stiffnesses and damping follow their TableDynamic at each
 #     excitation frequency
 # Written for this project, to exercise the reader.
 # How to run it, what to bring back: validation/models/README.md.
@@ -29,24 +29,24 @@ SubcaseStart;1
 LabelText;unit harmonic loads, 10 to 500 Hz
 [model]
 Parameter;PostprocessingFile;-1
-# Units: mm, N, tonne, s. Steel (MAT1 1).
+# Units: mm, N, tonne, s. Steel (IsoMat 1).
 IsoMat;1;2.1E+5;;0.3;7.85E-9
-FreqLinearSteps1;31;10.;10.;49
-# Region 1: a mass on grid 102 held by a spring (CELAS2) and a damper (CDAMP1)
-# to the clamped grid 101; PDAMPT 12 makes the damper coefficient of PDAMP 12
-# follow TABLED1 13.
+FreqLinearSteps;31;10.;10.;49
+# Region 1: a mass on grid 102 held by a spring (SpringDofInline) and a damper (DamperDof)
+# to the clamped grid 101; DamperPropFreq 12 makes the damper coefficient of DamperProp 12
+# follow TableDynamic 13.
 Node;101;;0.;0.;0.
 Node;102;;10.;0.;0.;;23456
 SpringDofInline;101;1.E+3;102;1;101;1
 DamperProp;12;0.5
 DamperPropFreq;12;13
-DamperDofProperty;102;12;102;1;101;1
+DamperDof;102;12;102;1;101;1
 PointMassInertia;103;102;;0.001
-TableDynamic1;13;;;0.;0.5;100.;1.;1.E+3;2.;EndTable
-# Region 2: two 20 x 20 plates 2 mm apart (PSHELL 21 at z = 0, PSHELL 22 at z
-# = 2) joined by a CFAST (PROP form, piercing point grid 230); PFASTT 23 makes
-# the three translational stiffnesses and the damping of PFAST 23 follow
-# TABLED1 24, 25 and 26. The lower plate is clamped along x = 0.
+TableDynamic;13;;;0.;0.5;100.;1.;1.E+3;2.;EndTable
+# Region 2: two 20 x 20 plates 2 mm apart (ShellProp 21 at z = 0, ShellProp 22 at z
+# = 2) joined by a Fastener (PROP form, piercing point grid 230); FastenerPropFreq 23 makes
+# the three translational stiffnesses and the damping of FastenerProp 23 follow
+# TableDynamic 24, 25 and 26. The lower plate is clamped along x = 0.
 ShellProp;21;1;1.5;1
 ShellProp;22;1;1.5;1
 Node;201;;0.;200.;0.
@@ -79,14 +79,14 @@ Node;230;;12.;205.;1.
 FastenerProp;23;3.;-1;;2.E+4;1.E+4;1.E+4;100.;100.;100.
 FastenerPropFreq;23;Stiffness;24;25;25;;;;StructuralDamping;26
 Fastener;231;23;Property;21;22;230
-TableDynamic1;24;;;0.;2.E+4;1.E+3;2.5E+4;EndTable
-TableDynamic1;25;;;0.;1.E+4;1.E+3;1.2E+4;EndTable
-TableDynamic1;26;;;0.;0.01;1.E+3;0.03;EndTable
-# Constraints and loads: SPC set 1 clamps grid 101 and the lower plate edge;
-# RLOAD1 40 applies the DAREA 41 unit forces (axial on grid 102, out of plane
-# on the upper plate tip) with the constant TABLED1 42.
+TableDynamic;24;;;0.;2.E+4;1.E+3;2.5E+4;EndTable
+TableDynamic;25;;;0.;1.E+4;1.E+3;1.2E+4;EndTable
+TableDynamic;26;;;0.;0.01;1.E+3;0.03;EndTable
+# Constraints and loads: SinglePointConstr set 1 clamps grid 101 and the lower plate edge;
+# FreqResponseLoadRealImag 40 applies the DynamicLoadScale 41 unit forces (axial on grid 102, out of plane
+# on the upper plate tip) with the constant TableDynamic 42.
 SinglePointConstrList;1;123456;101;201;204;207
 DynamicLoadScale;41;102;1;1.;213;3;1.
 DynamicLoadScale;41;219;3;1.
-FreqResponseLoad1;40;41;;;;;42
-TableDynamic1;42;;;0.;1.;1.E+3;1.;EndTable
+FreqResponseLoadRealImag;40;41;;;;;42
+TableDynamic;42;;;0.;1.;1.E+3;1.;EndTable

@@ -11,7 +11,8 @@ std::optional<GapPropCard> GapPropFormat::read(FieldReader& reader)
     card.preload = reader.real(3, "preload", 0.0);
     card.closedStiffness = reader.real(4, "closedStiffness", GapPropCard::DEFAULT_CLOSED_STIFFNESS);
     card.frictionCoeff1 = reader.real(7, "frictionCoeff1", 0.0);
-    // The defaults that depend on other fields, stored resolved: KB is 1.0E-14 KA, KT is MU1 KA, MU2 is MU1.
+    // The defaults that depend on other fields, stored resolved: openStiffness is 1.0E-14 closedStiffness,
+    // transverseStiffness is frictionCoeff1 closedStiffness, frictionCoeff2 is frictionCoeff1.
     card.openStiffness = reader.real(5, "openStiffness", 1.0e-14 * card.closedStiffness);
     card.transverseStiffness = reader.real(6, "transverseStiffness", card.frictionCoeff1 * card.closedStiffness);
     card.frictionCoeff2 = reader.real(8, "frictionCoeff2", card.frictionCoeff1);
@@ -62,7 +63,8 @@ void GapPropFormat::write(const GapPropCard& card, FieldWriter& writer)
     writer.realUnlessDefault(2, card.initialOpening, 0.0);
     writer.realUnlessDefault(3, card.preload, 0.0);
     writer.realUnlessDefault(4, card.closedStiffness, GapPropCard::DEFAULT_CLOSED_STIFFNESS);
-    writer.real(5, card.openStiffness); // the defaults of KB, KT and MU2 depend on other fields: always written
+    writer.real(5, card.openStiffness); // the defaults of openStiffness, transverseStiffness and frictionCoeff2 depend
+                                        // on other fields: always written
     writer.real(6, card.transverseStiffness);
     writer.realUnlessDefault(7, card.frictionCoeff1, 0.0);
     writer.real(8, card.frictionCoeff2);

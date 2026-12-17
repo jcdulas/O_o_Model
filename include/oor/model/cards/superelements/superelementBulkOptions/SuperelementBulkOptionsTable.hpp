@@ -18,8 +18,9 @@ struct SuperelementBulkOptionsFormat
     static void write(const SuperelementBulkOptionsCard& card, FieldWriter& writer);
 };
 
-// All the SuperelementBulkOptions cards, one column for each field. The card is filed under its SEID (IdSpace::Group,
-// category Superelement): a superelement has one, which a check (`superelement.sebulk-repeated`) looks for.
+// All the SuperelementBulkOptions cards, one column for each field. The card is filed under its superelementId
+// (IdSpace::Group, category Superelement): a superelement has one, which a check
+// (`superelement.superelementBulkOptionsCard-repeated`) looks for.
 class SuperelementBulkOptionsTable final : public TypedTable<SuperelementBulkOptionsTable, SuperelementBulkOptionsCard>
 {
 public:
@@ -38,7 +39,7 @@ public:
 
     [[nodiscard]] base::EntityId idAtRow(std::uint32_t row) const { return m_superelementId.get(row); }
     void setIdAtRow(std::uint32_t row, base::EntityId id) { m_superelementId.set(row, id); }
-    // RSEID is the number of a superelement.
+    // referenceSuperelementId is the number of a superelement.
     void visitReferences(std::uint32_t row, ReferenceVisitor& visitor) override;
 
     [[nodiscard]] Column<base::EntityId>& superelementIdColumn() noexcept { return m_superelementId; }

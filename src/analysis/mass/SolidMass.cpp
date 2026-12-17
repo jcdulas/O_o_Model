@@ -7,8 +7,8 @@
 
 // The mass of the solid elements: the density of the material of SolidProp (or SolidPropHyperelastic) times the volume
 // of the element, the isoparametric volume of the geometry with the mid-side nodes. A solid of a fluid property
-// (SolidProp with FCTN PFLUID or FFLUID) is not structural mass and counts for nothing, as the format reference says
-// the fluid masses are ignored.
+// (SolidProp with elementFunction PressureFluid or FreeFluid) is not structural mass and counts for nothing, as the
+// format says the fluid masses are ignored.
 
 namespace oor::analysis::detail
 {

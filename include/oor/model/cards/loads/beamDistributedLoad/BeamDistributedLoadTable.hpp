@@ -18,7 +18,7 @@ struct BeamDistributedLoadFormat
     [[nodiscard]] static std::optional<BeamDistributedLoadCard> read(FieldReader& reader);
     static void write(const BeamDistributedLoadCard& card, FieldWriter& writer);
 
-    // The words of the TYPE and SCALE fields.
+    // The words of the kind and scaleFactor fields.
     [[nodiscard]] static std::string_view typeName(BarLoadType type) noexcept;
     [[nodiscard]] static std::optional<BarLoadType> typeFromName(std::string_view name) noexcept;
     [[nodiscard]] static std::string_view scaleName(BarLoadScale scale) noexcept;
@@ -50,7 +50,7 @@ public:
     [[nodiscard]] Column<double>& xCoord1Column() noexcept { return m_xCoord1; }
     [[nodiscard]] Column<double>& pressure1Column() noexcept { return m_pressure1; }
     [[nodiscard]] Column<double>& xCoord2Column() noexcept { return m_xCoord2; }
-    // NaN for a blank P2 (BlankReal.hpp).
+    // NaN for a blank pressure2 (BlankReal.hpp).
     [[nodiscard]] Column<double>& pressure2Column() noexcept { return m_pressure2; }
 
 private:

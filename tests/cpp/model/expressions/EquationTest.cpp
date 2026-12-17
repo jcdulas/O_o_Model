@@ -91,7 +91,7 @@ TEST_CASE("the canonical text reads back to the same text for any placing of bla
     }
 }
 
-TEST_CASE("the operators follow the precedence of the format reference", "[model][expressions]")
+TEST_CASE("the operators follow the precedence of the format", "[model][expressions]")
 {
     REQUIRE(valueAt("F(X)=-X**2", {3.0}) == Approx(-9.0));
     REQUIRE(valueAt("F(X)=(-X)**2", {3.0}) == Approx(9.0));
@@ -120,7 +120,7 @@ TEST_CASE("a quantity written without a point is an integer and two integers giv
     REQUIRE(valueAt("F(A)=A/0.", {1.0}) == std::numeric_limits<double>::infinity());
 }
 
-TEST_CASE("every function of the format reference gives its value", "[model][expressions]")
+TEST_CASE("every function of the format gives its value", "[model][expressions]")
 {
     const double pi = std::numbers::pi;
     REQUIRE(valueAt("F(X)=ABS(X)", {-2.5}) == Approx(2.5));
@@ -161,12 +161,12 @@ TEST_CASE("every function of the format reference gives its value", "[model][exp
     REQUIRE(valueAt("F(PI)=PI*2", {5.0}) == Approx(10.0));
 }
 
-TEST_CASE("DBA and INVDBA use the weighting curve of the format reference", "[model][expressions]")
+TEST_CASE("DBA and INVDBA use the weighting curve of the format", "[model][expressions]")
 {
     // At 1000 Hz the A weighting is close to 0 dB.
     const double dba = valueAt("F(P,PREF,FQ)=DBA(P,PREF,FQ)", {2.0, 1.0, 1000.0});
     REQUIRE(dba == Approx(20.0 * std::log10(2.0)).margin(0.2));
-    // INVDBA undoes the weighting and the logarithm of the format reference, which has no PREF in it.
+    // INVDBA undoes the weighting and the logarithm of the format, which has no PREF in it.
     const double back = valueAt("F(D,PREF,FQ)=INVDBA(D,PREF,FQ)", {dba, 1.0, 1000.0});
     REQUIRE(back == Approx(2.0));
 }

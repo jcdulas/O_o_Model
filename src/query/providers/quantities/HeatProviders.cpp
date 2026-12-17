@@ -90,8 +90,9 @@ public:
             }
         }
         if (outcome.rows == 0)
-            outcome.reason = anyTable ? "the table has no row of the elements, subcases and steps asked for"
-                                      : "the result file has no heat flux table (output of FLUX was not requested)";
+            outcome.reason =
+                anyTable ? "the table has no row of the elements, subcases and steps asked for"
+                         : "the result file has no heat flux table (output of HeatFluxOutput was not requested)";
         return outcome;
     }
 };

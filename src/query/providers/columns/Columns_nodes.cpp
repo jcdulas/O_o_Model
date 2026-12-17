@@ -33,8 +33,8 @@
 #include "oor/model/cards/nodes/moduleFluidSet/ModuleFluidSetTable.hpp"
 #include "oor/model/cards/nodes/moduleLabel/ModuleLabelTable.hpp"
 #include "oor/model/cards/nodes/moduleLocation/ModuleLocationTable.hpp"
-#include "oor/model/cards/nodes/moduleMirror1/ModuleMirror1Table.hpp"
-#include "oor/model/cards/nodes/moduleMirror2/ModuleMirror2Table.hpp"
+#include "oor/model/cards/nodes/moduleMirrorByFrame/ModuleMirrorByFrameTable.hpp"
+#include "oor/model/cards/nodes/moduleMirrorByPoints/ModuleMirrorByPointsTable.hpp"
 #include "oor/model/cards/nodes/moduleMirrorPlane/ModuleMirrorPlaneTable.hpp"
 #include "oor/model/cards/nodes/moduleMoveSequence/ModuleMoveSequenceTable.hpp"
 #include "oor/model/cards/nodes/moduleMultiPointConstr/ModuleMultiPointConstrTable.hpp"
@@ -42,8 +42,8 @@
 #include "oor/model/cards/nodes/moduleRigidInterpolation/ModuleRigidInterpolationTable.hpp"
 #include "oor/model/cards/nodes/moduleRigidJoint/ModuleRigidJointTable.hpp"
 #include "oor/model/cards/nodes/moduleRigidRod/ModuleRigidRodTable.hpp"
-#include "oor/model/cards/nodes/moduleRotation1/ModuleRotation1Table.hpp"
-#include "oor/model/cards/nodes/moduleRotation2/ModuleRotation2Table.hpp"
+#include "oor/model/cards/nodes/moduleRotationByFrame/ModuleRotationByFrameTable.hpp"
+#include "oor/model/cards/nodes/moduleRotationByPoints/ModuleRotationByPointsTable.hpp"
 #include "oor/model/cards/nodes/moduleSeam/ModuleSeamTable.hpp"
 #include "oor/model/cards/nodes/moduleStructureSet/ModuleStructureSetTable.hpp"
 #include "oor/model/cards/nodes/moduleTranslation/ModuleTranslationTable.hpp"
@@ -297,16 +297,16 @@ void registerNodesColumns(StoredColumnCatalogue& catalogue)
                        { return exportColumn(model->template table<ModuleLocationTable>().idColumn()); });
     }
     {
-        using model::ModuleMirror1Table;
-        const std::uint16_t type = model::typeIndexOf<ModuleMirror1Table>();
+        using model::ModuleMirrorByPointsTable;
+        const std::uint16_t type = model::typeIndexOf<ModuleMirrorByPointsTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<ModuleMirror1Table>().idColumn()); });
+                       { return exportColumn(model->template table<ModuleMirrorByPointsTable>().idColumn()); });
     }
     {
-        using model::ModuleMirror2Table;
-        const std::uint16_t type = model::typeIndexOf<ModuleMirror2Table>();
+        using model::ModuleMirrorByFrameTable;
+        const std::uint16_t type = model::typeIndexOf<ModuleMirrorByFrameTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<ModuleMirror2Table>().idColumn()); });
+                       { return exportColumn(model->template table<ModuleMirrorByFrameTable>().idColumn()); });
     }
     {
         using model::ModuleMoveSequenceTable;
@@ -345,16 +345,16 @@ void registerNodesColumns(StoredColumnCatalogue& catalogue)
                        { return exportColumn(model->template table<ModuleRigidJointTable>().idColumn()); });
     }
     {
-        using model::ModuleRotation1Table;
-        const std::uint16_t type = model::typeIndexOf<ModuleRotation1Table>();
+        using model::ModuleRotationByPointsTable;
+        const std::uint16_t type = model::typeIndexOf<ModuleRotationByPointsTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<ModuleRotation1Table>().idColumn()); });
+                       { return exportColumn(model->template table<ModuleRotationByPointsTable>().idColumn()); });
     }
     {
-        using model::ModuleRotation2Table;
-        const std::uint16_t type = model::typeIndexOf<ModuleRotation2Table>();
+        using model::ModuleRotationByFrameTable;
+        const std::uint16_t type = model::typeIndexOf<ModuleRotationByFrameTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<ModuleRotation2Table>().idColumn()); });
+                       { return exportColumn(model->template table<ModuleRotationByFrameTable>().idColumn()); });
     }
     {
         using model::ModuleRigidRodTable;

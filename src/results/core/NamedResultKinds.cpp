@@ -43,7 +43,7 @@ constexpr auto MATRIX = std::to_array<NamedArrayInfo>({
 
 constexpr auto DESIGN_VARIABLES = std::to_array<NamedArrayInfo>({
     {"internalId", "int32", "(n)", "the internal number of the variable"},
-    {"id", "int32", "(n)", "the DESVAR identification number"},
+    {"id", "int32", "(n)", "the DesignVar identification number"},
     {"lower", "float", "(n)", "the lower bound"},
     {"upper", "float", "(n)", "the upper bound"},
     {"moveLimit", "float", "(n)", "the move limit of one cycle (negative: the default fraction)"},
@@ -69,13 +69,13 @@ constexpr auto DESIGN_VARIABLE_HISTORY = std::to_array<NamedArrayInfo>({
     {"objective", "float", "(n)", "the objective of each design cycle"},
     {"approximateObjective", "float", "(n)", "the objective of the approximate model (0 where there is none)"},
     {"maxConstraint", "float", "(n)", "the largest constraint value of each cycle"},
-    {"designVariableIds", "int32", "(variables)", "the DESVAR IDs, the columns of the values"},
+    {"designVariableIds", "int32", "(variables)", "the DesignVar IDs, the columns of the values"},
     {"designVariableValues", "float", "(n, variables)", "the value of each design variable at each cycle"},
 });
 
 constexpr auto RESPONSES = std::to_array<NamedArrayInfo>({
     {"internalId", "int32", "(n)", "the internal number of the response"},
-    {"id", "int32", "(n)", "the DesignResp1 identification number"},
+    {"id", "int32", "(n)", "the DesignRespStructural identification number"},
     {"responseType", "int32", "(n)", "the response type code (1 weight, 5 displacement, 6 stress, ...)"},
     {"region", "int32", "(n)", "the region of the response"},
     {"subcase", "int32", "(n)", "the subcase"},
@@ -90,14 +90,15 @@ constexpr auto RESPONSES = std::to_array<NamedArrayInfo>({
 
 constexpr auto RESPONSE_COLUMNS = std::to_array<NamedArrayInfo>({
     {"internalId", "int32", "(n)", "the internal number of the response"},
-    {"id", "int32", "(n)", "the DesignResp1 or DesignResp2 identification number"},
-    {"source", "int32", "(n)", "1 a DesignResp1 response, 2 a DesignResp2 response"},
-    {"responseType", "int32", "(n)", "the DesignResp1 type code; 0 for a DesignResp2"},
-    {"itemId", "int32", "(n)", "the element, grid point or mode of a DesignResp1"},
-    {"component", "int32", "(n)", "the component of a DesignResp1"},
+    {"id", "int32", "(n)", "the DesignRespStructural or DesignRespCombined identification number"},
+    {"source", "int32", "(n)", "1 a DesignRespStructural response, 2 a DesignRespCombined response"},
+    {"responseType", "int32", "(n)", "the DesignRespStructural type code; 0 for a DesignRespCombined"},
+    {"itemId", "int32", "(n)", "the element, grid point or mode of a DesignRespStructural"},
+    {"component", "int32", "(n)", "the component of a DesignRespStructural"},
     {"subcase", "int32", "(n)", "the subcase"},
     {"extra", "int32", "(n)",
-     "a ply, a view element or a RandomSpectralDensity ID of a DRESP1; the dynamic flag of a DesignResp2"},
+     "a ply, a view element or a RandomSpectralDensity ID of a DesignRespStructural; the dynamic flag of a "
+     "DesignRespCombined"},
     {"superelementId", "int32", "(n)", "the superelement"},
     {"frequency", "float", "(n)", "the frequency or time of a dynamic response (NaN: none)"},
 });
@@ -107,7 +108,8 @@ constexpr auto RESPONSE_COLUMNS = std::to_array<NamedArrayInfo>({
 
 constexpr auto RESPONSE_VALUES = std::to_array<NamedArrayInfo>({
     {"designCycle", "int32", "(n)", "the design cycle the value belongs to"},
-    {"id", "int32", "(n)", "the identification number of the response (DesignResp1, DesignResp2, DesignResp3)"},
+    {"id", "int32", "(n)",
+     "the identification number of the response (DesignRespStructural, DesignRespCombined, DesignRespUserRoutine)"},
     {"subcase", "int32", "(n)", "the subcase (0: none)"},
     {"value", "float", "(n)", "the value of the response at the design cycle"},
     {"lower", "float", "(n)", "the lower bound of the constraint on the response (NaN: none)"},
@@ -127,7 +129,7 @@ constexpr auto SENSITIVITIES = std::to_array<NamedArrayInfo>({
     {"designCycle", "int32", "(n)", "the design cycle the sensitivity belongs to"},
     {"responseId", "int32", "(n)", "the identification number of the response"},
     {"subcase", "int32", "(n)", "the subcase of the response (0: none)"},
-    {"designVariable", "int32", "(n)", "the identification number of the design variable (DESVAR)"},
+    {"designVariable", "int32", "(n)", "the identification number of the design variable (DesignVar)"},
     {"sensitivity", "float", "(n)", "the derivative of the response with respect to the variable, in their units"},
     {"itemId", "int32", "(n)", "the grid point, element or mode of the response item (0: none)", false, true},
     {"component", "int32", "(n)", "the component or item code of the response item (0: none)", false, true},
@@ -242,7 +244,7 @@ constexpr auto ENVELOPE = std::to_array<NamedArrayInfo>({
      true},
 });
 
-// The modal effective mass of the MEFFMASS output, a row a mode.
+// The modal effective mass of the ModalEffectiveMassOutput output, a row a mode.
 constexpr auto MODAL_EFFECTIVE_MASS = std::to_array<NamedArrayInfo>({
     {"mode", "int32", "(n)", "the mode number"},
     {"frequency", "float", "(n)", "the frequency of the mode, in cycles per unit time"},
@@ -254,38 +256,41 @@ constexpr auto MODAL_EFFECTIVE_MASS = std::to_array<NamedArrayInfo>({
     {"participation", "float", "(n, 6)", "the modal participation factors in the six directions"},
     {"rigidBodyMass", "float", "(6, 6)", "the rigid body mass matrix about the reference point"},
     {"referencePoint", "int64", "",
-     "the grid point the rigid body motions are about (GRID= of MEFFMASS; 0: the origin of the basic system)", false,
-     true},
+     "the grid point the rigid body motions are about (Node= of ModalEffectiveMassOutput; 0: the origin of the basic "
+     "system)",
+     false, true},
 });
 
-// The integrated loads of the monitor points (MonitorIntegratedLoad1, MonitorElemLoad2, MonitorNodeForceSum3, ...): a
+// The integrated loads of the monitor points (MonitorIntegratedLoad, MonitorElemLoad, MonitorNodeForceSum, ...): a
 // row a point, component, step and contribution.
 constexpr auto MONITOR_POINT_LOADS = std::to_array<NamedArrayInfo>({
     {"subcase", "int32", "(n)", "the subcase"},
     {"step", "float", "(n)", "the frequency or the time of the value; NaN for a static or a trim subcase"},
-    {"component", "int32", "(n)", "the degree of freedom of the value, 1 to 6: fx fy fz mx my mz along the axes of CD"},
+    {"component", "int32", "(n)",
+     "the degree of freedom of the value, 1 to 6: fx fy fz mx my mz along the axes of displacementFrameId"},
     {"positionFrameId", "int32", "(n)", "the coordinate system of the point"},
-    {"point", "float", "(n, 3)", "the point the moments are about, in CP"},
+    {"point", "float", "(n, 3)", "the point the moments are about, in positionFrameId"},
     {"displacementFrameId", "int32", "(n)", "the coordinate system of the components of the load"},
     {"value", "float or complex", "(n)", "the load (complex in a frequency response)"},
     {"name", "text", "(n)", "the name of the monitor point", true},
     {"label", "text", "(n)", "its label", true},
     {"card", "text", "(n)",
-     "the card that defines it: MonitorIntegratedLoad1, MonitorElemLoad2, MonitorNodeForceSum3, ...", true},
+     "the card that defines it: MonitorIntegratedLoad, MonitorElemLoad, MonitorNodeForceSum, ...", true},
     {"pointClass", "text", "(n)",
      "the class of the point (COEF the whole vehicle, GNRL general, HM a hinge moment); empty for none", true},
     {"aeroComponent", "text", "(n)",
-     "the AeroComponent or AeroComponentUnion a MonitorIntegratedLoad1 integrates, the surface of a hinge moment; "
-     "empty for none", true},
+     "the AeroComponent or AeroComponentUnion a MonitorIntegratedLoad integrates, the surface of a hinge moment; "
+     "empty for none",
+     true},
     {"side", "text", "(n)", "structural or aerodynamic: the loads on the structure or on the aerodynamic model", true},
     {"contribution", "text", "(n)",
      "what the value is: inertial, external, flexible (the flexible increment), gust, rigidAir, elasticRestrained, "
-     "rigidApplied, restrainedApplied, resultant (a MonitorNodeForceSum3), total, ...",
+     "rigidApplied, restrainedApplied, resultant (a MonitorNodeForceSum), total, ...",
      true},
     {"matrixRow", "int32", "(n)",
-     "the row of the value in its load matrix, from 0 (the rows of a MonitorNodeForceSum3 matrix without a directory "
+     "the row of the value in its load matrix, from 0 (the rows of a MonitorNodeForceSum matrix without a directory "
      "are named "
-     "from the MonitorNodeForceSum3 cards of the deck by it)",
+     "from the MonitorNodeForceSum cards of the deck by it)",
      false, true},
 });
 
@@ -358,8 +363,10 @@ constexpr auto KINDS = std::to_array<NamedKindInfo>({
      "the design variable history table: the objective, the approximate objective and the largest constraint of each "
      "cycle and the value of each variable",
      DESIGN_VARIABLE_HISTORY},
-    {"responses", "the design responses (DesignResp1) a SOL 200 run defines: type, label, subcase, item", RESPONSES},
-    {"responseColumns", "the responses that are the columns of the sensitivity matrix (DesignResp1 then DesignResp2)",
+    {"responses", "the design responses (DesignRespStructural) a SOL 200 run defines: type, label, subcase, item",
+     RESPONSES},
+    {"responseColumns",
+     "the responses that are the columns of the sensitivity matrix (DesignRespStructural then DesignRespCombined)",
      RESPONSE_COLUMNS},
     {"responseValues", "the value and the constraint bounds of each response at each design cycle", RESPONSE_VALUES},
     {"sensitivities", "the derivative of each response with respect to each design variable at each design cycle",

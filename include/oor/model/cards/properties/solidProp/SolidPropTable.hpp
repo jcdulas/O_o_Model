@@ -15,10 +15,10 @@ namespace oor::model
 // The fields of a SolidProp that take a word (or an integer that stands for one).
 enum class SolidPropOption
 {
-    Integration, // IN
-    Stress,      // STRESS
-    Isop,        // ISOP
-    Function     // FCTN
+    Integration, // integration
+    Stress,      // stressLocation
+    Isop,        // integrationOrder
+    Function     // elementFunction
 };
 
 struct SolidPropFormat
@@ -28,13 +28,14 @@ struct SolidPropFormat
     [[nodiscard]] static std::optional<SolidPropCard> read(FieldReader& reader);
     static void write(const SolidPropCard& card, FieldWriter& writer);
 
-    // The word a field holds for what is written in it: an integer (0, 2, ...) or a short spelling (SMEC) becomes the
-    // full word, upper case. A blank is an empty text for IN, STRESS and ISOP and SMECH for FCTN. nullopt when the
-    // field does not take it.
+    // The word a field holds for what is written in it: an integer (0, 2, ...) or a short spelling (SolidMechanics)
+    // becomes the full word, upper case. A blank is an empty text for integration, stressLocation and integrationOrder
+    // and SolidMechanics for elementFunction. nullopt when the field does not take it.
     [[nodiscard]] static std::optional<std::string> canonicalOption(SolidPropOption which, std::string_view text);
 };
 
-// All the SolidProp cards. IN, STRESS, ISOP and FCTN are lists of texts in Python.
+// All the SolidProp cards. integration, stressLocation, integrationOrder and elementFunction are lists of texts in
+// Python.
 class SolidPropTable final : public TypedTable<SolidPropTable, SolidPropCard>
 {
 public:

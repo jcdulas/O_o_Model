@@ -19,10 +19,10 @@ enum class CosimulationAreaType : std::uint8_t
     Volume,
 };
 
-// The words of TYPE, in the order of the enumeration.
+// The words of kind, in the order of the enumeration.
 inline constexpr std::array<std::string_view, 3> COSIMULATION_AREA_WORDS{"Surface", "Point", "Volume"};
 
-// One face of the SURFACE form: an element and the number of its face, the numbering of the sides of a HeatSurfaceSide.
+// One face of the Surface form: an element and the number of its face, the numbering of the sides of a HeatSurfaceSide.
 struct CosimulationFace
 {
     base::EntityId elemId = 0;
@@ -35,28 +35,28 @@ struct CosimulationFace
 // partner. A CosimulationService names it twice, as the area that receives the partner's input and the one that gives
 // the output.
 //
-// Card layout: CosimulationArea  GRPID  TYPE                                 fields 1 and 2, fields 3 to 8 blank
-//             +        EID  FaceID  EID  FaceID  EID  FaceID  EID  FaceID   TYPE=SURFACE, fields 9 on
-//             +        GridID1  GridID2  ...                                TYPE=POINT, fields 9 on
-//             +        EID1  EID2  EID3  ...                                TYPE=VOLUME, fields 9 on
-// TYPE is SURFACE when blank. Each form lists its items over as many continuation lines as it needs, with no end
-// marker; a blank field is the padding of a line. The first line holds nothing but GRPID and TYPE, as the layout has
+// Record:
+//   CosimulationArea;id;kind;<nodes: nodeIds>
+//   CosimulationArea;id;kind;<elements: elemIds>
+//   CosimulationArea;id;kind;<faces: elemIds;faceIds>
+// kind is Surface when blank. Each form lists its items over as many continuation lines as it needs, with no end
+// marker; a blank field is the padding of a line. The first line holds nothing but id and kind, as the layout has
 // it, so a value in fields 3 to 8 is refused.
 //
-// The format does not draw THRU. The step brief asked for it, and a list of grid points or elements is the usual place
-// for it, so the POINT and VOLUME lists accept "a THRU b" (upwards, no BY), kept as written like every list of IDs of
-// the library; the SURFACE pairs have none. A line holds eight values: a ninth one would sit in the field that a fixed
-// deck keeps for the continuation marker, so the card reads eight to a line, as the layout has it.
+// The format does not draw Through. The step brief asked for it, and a list of grid points or elements is the usual
+// place for it, so the GeomPoint and Volume lists accept "a Through b" (upwards, no By), kept as written like every
+// list of IDs of the library; the Surface pairs have none. A line holds eight values: a ninth one would sit in the
+// field that a fixed deck keeps for the continuation marker, so the card reads eight to a line, as the layout has it.
 //
-// The card is one of the three forms: `faces` for SURFACE, `runs` for POINT (grid points) and VOLUME (elements), and
-// the other list is empty. The GRPID is unique among the CosimulationArea cards (IdSpace::PerCardType, category
+// The card is one of the three forms: `faces` for Surface, `runs` for GeomPoint (grid points) and Volume (elements),
+// and the other list is empty. The id is unique among the CosimulationArea cards (IdSpace::PerCardType, category
 // CosimulationGroup).
 struct CosimulationAreaCard
 {
     base::EntityId id = 0;
     CosimulationAreaType kind = CosimulationAreaType::Surface;
-    std::vector<CosimulationFace> faces; // SURFACE
-    std::vector<ContactRun> runs;        // POINT and VOLUME
+    std::vector<CosimulationFace> faces; // Surface
+    std::vector<ContactRun> runs;        // GeomPoint and Volume
 };
 
 } // namespace oor::model

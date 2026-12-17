@@ -35,7 +35,8 @@ std::string beamAlongX(double length)
 }
 
 // A BeamProp of two stations (the areas and the non-structural masses of ends A and B) with the centre of the
-// non-structural mass (M1, M2) and the neutral axis (N1, N2) of the two ends, each written "y(A);z(A);y(B);z(B)".
+// non-structural mass (nsmCenterY, nsmCenterZ) and the neutral axis (neutralAxisY, neutralAxisZ) of the two ends, each
+// written "y(A);z(A);y(B);z(B)".
 std::string beamProp(const std::string& areaA, const std::string& nsmA, const std::string& areaB,
                      const std::string& nsmB, const std::string& nsmCentre, const std::string& neutralAxis)
 {

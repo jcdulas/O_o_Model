@@ -9,7 +9,7 @@
 namespace oor::model
 {
 
-// A run of grid points of a SinglePointConstrList card: a single point (first == last) or "first THRU last".
+// A run of grid points of a SinglePointConstrList card: a single point (first == last) or "first through last".
 struct NodeRun
 {
     base::EntityId first = 0;
@@ -20,10 +20,9 @@ struct NodeRun
 
 // One SinglePointConstrList card: single point constraints on a list of grid points.
 //
-// Card layout: SinglePointConstrList  SID  C  G1  G2  G3  G4  G5  G6
-//                                    G7  G8  G9  -etc.-
-// or:         SinglePointConstrList  SID  C  G1  "THRU"  G2
-// The list is kept as written: single points and THRU ranges, in order.
+// Record: SinglePointConstrList;id;components;<nodes: node>
+// or: SinglePointConstrList;id;components;node1;Through;node2
+// The list is kept as written: single points and Through ranges, in order.
 struct SinglePointConstrListCard
 {
     base::EntityId id = 0;

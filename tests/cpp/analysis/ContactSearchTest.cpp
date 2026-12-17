@@ -25,11 +25,11 @@ namespace
 
 // Two unit cubes, one SolidHexa each: element 1 on nodes 1 to 8 (z from 0 to 1), element 2 on nodes 11 to 18 (z from
 // `bottom` to `bottom` + 1), bodies 1 and 2 over ContactElemSurface 1 and 2, and a ContactPair 5 pairing body 2
-// (secondary) with body 1. `pair` and `body2` are the records of the ContactPair and of the second ContactBody1, for
-// the tests that change them.
+// (secondary) with body 1. `pair` and `body2` are the records of the ContactPair and of the second
+// ContactBodyWithParams, for the tests that change them.
 std::string stackedCubes(double bottom, const std::string& extra = "",
                          const std::string& pair = "ContactPair;5;;;2;1\n",
-                         const std::string& body2 = "ContactBody1;2;;ThreeDimensional;Deformable;2\n")
+                         const std::string& body2 = "ContactBodyWithParams;2;;ThreeDimensional;Deformable;2\n")
 {
     std::string text = "IsoMat;1;2.E+5;7.5E+4;0.3\nSolidProp;1;1\n";
     const double corners[4][2] = {{0.0, 0.0}, {1.0, 0.0}, {1.0, 1.0}, {0.0, 1.0}};
@@ -44,7 +44,8 @@ std::string stackedCubes(double bottom, const std::string& extra = "",
         text += testing::modelRecord("SolidHexa", first == 1 ? 1 : 2, 1, first, first + 1, first + 2, first + 3,
                                      first + 4, first + 5, first + 6, first + 7);
     }
-    return text + "ContactElemSurface;1;1\nContactElemSurface;2;2\nContactBody1;1;;ThreeDimensional;Deformable;1\n" +
+    return text +
+           "ContactElemSurface;1;1\nContactElemSurface;2;2\nContactBodyWithParams;1;;ThreeDimensional;Deformable;1\n" +
            body2 + pair + extra;
 }
 
@@ -113,7 +114,7 @@ TEST_CASE("a pair whose surfaces do not meet is kept apart, and a larger ERROR j
     CHECK_FALSE(search->results().front().meets);
     CHECK(analysis::ComponentModel::of(apart)->componentCount() == 2);
 
-    // format reference ContactPairGeomParams: ERROR is the distance below which a node touches a body
+    // the format of ContactPairGeomParams: ERROR is the distance below which a node touches a body
     const model::Model reached = readModelText(stackedCubes(
         1.2, "ContactPairGeomParams;7;ContactDistanceTolerance;0.25;GlueOption;1\n", "ContactPair;5;7;;2;1\n"));
     const auto joined = analysis::ContactSearch::compute(reached, std::nullopt);
@@ -123,17 +124,17 @@ TEST_CASE("a pair whose surfaces do not meet is kept apart, and a larger ERROR j
     CHECK(analysis::ComponentModel::of(reached)->componentCount() == 1);
 }
 
-TEST_CASE("the the solver rule ties each grid point once, from the lower body first", "[analysis][contact]")
+TEST_CASE("the solver rule ties each grid point once, from the lower body first", "[analysis][contact]")
 {
-    // the cubes touch; ERROR blank is the smallest edge over 20 (1 / 20), the EulerMeshBias of a pair without glue
-    // 0.9 (format reference ContactParams): the zone is -1.9 x 0.05 to 0.1 x 0.05
+    // the cubes touch; ERROR blank is the smallest edge over 20 (1 / 20), the contactToleranceBias of a pair without
+    // glue 0.9 (ContactParams): the zone is -1.9 x 0.05 to 0.1 x 0.05
     const model::Model model = readModelText(stackedCubes(1.0));
     const auto search = analysis::ContactSearch::compute(model, std::nullopt, analysis::ContactRule::Solver);
     REQUIRE(search->results().size() == 1);
     const analysis::ContactPairResult& result = search->results().front();
     CHECK(result.tolerance == Catch::Approx(0.05));
-    // ISEARCH 0: body 1 (the primary body, the lower ID) first: the top corners of cube 1 on the bottom face of cube 2;
-    // then body 2, whose bottom corners would be tied to the face whose corners are already tied: left out
+    // contactSearchOrder 0: body 1 (the primary body, the lower ID) first: the top corners of cube 1 on the bottom face
+    // of cube 2; then body 2, whose bottom corners would be tied to the face whose corners are already tied: left out
     REQUIRE(result.meetings.size() == 4);
     for (const analysis::ContactMeeting& meeting : result.meetings)
     {
@@ -148,7 +149,8 @@ TEST_CASE("the the solver rule ties each grid point once, from the lower body fi
     CHECK(std::abs(result.meetings.front().coordinates.eta) == Catch::Approx(1.0));
 }
 
-TEST_CASE("the digit B of COPTS and COPTM says which skins of a shell take part", "[analysis][contact]")
+TEST_CASE("the digit B of secondaryContactOption and primaryContactOption says which skins of a shell take part",
+          "[analysis][contact]")
 {
     using Side = analysis::ShellSkins::Side;
     const auto skins = [](std::int32_t code)
@@ -175,8 +177,9 @@ TEST_CASE("the contact cards are in the stamp of the component they merge", "[an
     // the ContactPairGeomParams is not named by the pair: it is no contact card of the component
     CHECK(*analysis::RevisionStamp::of(first) == *analysis::RevisionStamp::of(second));
     const model::Model named = readModelText(stackedCubes(1.0, "ContactBodyParams;3\n"));
-    const model::Model renamed = readModelText(stackedCubes(1.0, "ContactBodyParams;3\n", "ContactPair;5;;;2;1\n",
-                                                            "ContactBody1;2;3;ThreeDimensional;Deformable;2\n"));
+    const model::Model renamed =
+        readModelText(stackedCubes(1.0, "ContactBodyParams;3\n", "ContactPair;5;;;2;1\n",
+                                   "ContactBodyWithParams;2;3;ThreeDimensional;Deformable;2\n"));
     CHECK(*analysis::RevisionStamp::of(named) != *analysis::RevisionStamp::of(renamed));
     const analysis::ContactOptions ignore{analysis::ContactMode::Ignore, std::nullopt};
     CHECK(*analysis::RevisionStamp::of(named, ignore) == *analysis::RevisionStamp::of(renamed, ignore));

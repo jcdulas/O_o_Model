@@ -1,22 +1,22 @@
 #include "ShellGeometry.hpp"
-#include "oor/model/cards/elements/axisymQuad/AxisymQuadTable.hpp"
 #include "oor/model/cards/elements/axisymQuad4/AxisymQuad4Table.hpp"
 #include "oor/model/cards/elements/axisymQuad8/AxisymQuad8Table.hpp"
+#include "oor/model/cards/elements/axisymQuad9/AxisymQuad9Table.hpp"
 #include "oor/model/cards/elements/planeStrainQuad4/PlaneStrainQuad4Table.hpp"
 #include "oor/model/cards/elements/planeStrainQuad8/PlaneStrainQuad8Table.hpp"
+#include "oor/model/cards/elements/planeStrainQuad9/PlaneStrainQuad9Table.hpp"
 #include "oor/model/cards/elements/planeStressQuad4/PlaneStressQuad4Table.hpp"
 #include "oor/model/cards/elements/planeStressQuad8/PlaneStressQuad8Table.hpp"
-#include "oor/model/cards/elements/shellQuad4/ShellQuad4Table.hpp"
-#include "oor/model/cards/elements/shellQuad8/ShellQuad8Table.hpp"
-#include "oor/model/cards/elements/shellQuad4Drilling/ShellQuad4DrillingTable.hpp"
-#include "oor/model/cards/elements/planeStrainQuad/PlaneStrainQuadTable.hpp"
 #include "oor/model/cards/elements/shearPanel4/ShearPanel4Table.hpp"
+#include "oor/model/cards/elements/shellQuad4/ShellQuad4Table.hpp"
+#include "oor/model/cards/elements/shellQuad4Drilling/ShellQuad4DrillingTable.hpp"
+#include "oor/model/cards/elements/shellQuad8/ShellQuad8Table.hpp"
 
 // The quadrilateral elements: the four-node and eight-node shells, the shear panel, the plane stress, plane strain and
 // axisymmetric quadrilaterals, and the nine-node nonlinear plane strain element. As for the triangles, the geometry is
 // the one of the four corner nodes: the area is half the cross product of the diagonals (a warped quadrilateral gives
 // the area of its projection on the mean plane), the normal is the direction of that cross product, and the element x
-// axis bisects the angle between the diagonals (format reference, ShellQuad4 element coordinate system). The mid-side
+// axis bisects the angle between the diagonals (format, ShellQuad4 element coordinate system). The mid-side
 // and centre nodes are read only so that a missing one is reported.
 
 namespace oor::analysis::detail
@@ -91,16 +91,16 @@ struct ShellQuad8Shape
     }
 };
 
-// PlaneStrainQuad: the nonlinear plane strain element with nine nodes (a PlanePropNonlinear property: no thickness).
-struct PlaneStrainQuadShape
+// PlaneStrainQuad9: the nonlinear plane strain element with nine nodes (a PlanePropNonlinear property: no thickness).
+struct PlaneStrainQuad9Shape
 {
-    static void nodes(const model::PlaneStrainQuadTable& table, std::uint32_t row, std::vector<base::EntityId>& ids)
+    static void nodes(const model::PlaneStrainQuad9Table& table, std::uint32_t row, std::vector<base::EntityId>& ids)
     {
         appendNodes(table.card(row).nodes, ids);
     }
-    static void evaluate(const model::PlaneStrainQuadTable& table, const Evaluation& evaluation, ElementValues& values)
+    static void evaluate(const model::PlaneStrainQuad9Table& table, const Evaluation& evaluation, ElementValues& values)
     {
-        const model::PlaneStrainQuadCard card = table.card(evaluation.row);
+        const model::PlaneStrainQuad9Card card = table.card(evaluation.row);
         ShellInput input;
         input.corners = evaluation.points.first(4);
         input.pid = card.propId;
@@ -111,7 +111,7 @@ struct PlaneStrainQuadShape
     }
 };
 
-// ShearPanel4: the element coordinate system of a shear panel has its x axis from G1 to G2 (format reference Figure
+// ShearPanel4: the element coordinate system of a shear panel has its x axis from node1 to node2 (Figure
 // 9-65), the z axis the normal of the diagonals; it has no material direction. Its thickness is the one of the
 // ShearPanelProp.
 struct ShearPanel4Shape
@@ -132,15 +132,15 @@ struct ShearPanel4Shape
 };
 
 // The axisymmetric quadrilaterals: rings, with the volume the cross-section sweeps.
-struct AxisymQuadShape
+struct AxisymQuad9Shape
 {
-    static void nodes(const model::AxisymQuadTable& table, std::uint32_t row, std::vector<base::EntityId>& ids)
+    static void nodes(const model::AxisymQuad9Table& table, std::uint32_t row, std::vector<base::EntityId>& ids)
     {
         appendNodes(table.card(row).nodes, ids);
     }
-    static void evaluate(const model::AxisymQuadTable& table, const Evaluation& evaluation, ElementValues& values)
+    static void evaluate(const model::AxisymQuad9Table& table, const Evaluation& evaluation, ElementValues& values)
     {
-        const model::AxisymQuadCard card = table.card(evaluation.row);
+        const model::AxisymQuad9Card card = table.card(evaluation.row);
         ShellInput input;
         input.corners = evaluation.points.first(4);
         input.pid = card.propId;
@@ -190,7 +190,7 @@ struct AxisymQuad8Shape
     }
 };
 
-// The plane strain (CPLSTN) and plane stress (CPLSTS) quadrilaterals.
+// The plane strain and plane stress quadrilaterals.
 struct PlaneStrainQuad4Shape
 {
     static void nodes(const model::PlaneStrainQuad4Table& table, std::uint32_t row, std::vector<base::EntityId>& ids)
@@ -270,9 +270,9 @@ void registerQuadProviders(ProviderRegistry& registry)
     registry.add<model::ShellQuad4Table, ShellQuad4Shape>();
     registry.add<model::ShellQuad4DrillingTable, ShellQuad4DrillingShape>();
     registry.add<model::ShellQuad8Table, ShellQuad8Shape>();
-    registry.add<model::PlaneStrainQuadTable, PlaneStrainQuadShape>();
+    registry.add<model::PlaneStrainQuad9Table, PlaneStrainQuad9Shape>();
     registry.add<model::ShearPanel4Table, ShearPanel4Shape>();
-    registry.add<model::AxisymQuadTable, AxisymQuadShape>();
+    registry.add<model::AxisymQuad9Table, AxisymQuad9Shape>();
     registry.add<model::AxisymQuad4Table, AxisymQuad4Shape>();
     registry.add<model::AxisymQuad8Table, AxisymQuad8Shape>();
     registry.add<model::PlaneStrainQuad4Table, PlaneStrainQuad4Shape>();

@@ -15,7 +15,7 @@ constexpr int LINE = 8; // fields to a line
 constexpr int FIELD_YIELD_STRESS_TABLE = 3;
 constexpr int FIELD_STRESS_STRAIN_CURVES_TABLE = 4;
 constexpr int FIELD_HARDENING_SLOPE_TABLE = 8;
-// The CHABOCHE keyword is on the line the format reference draws it on, the third; the second is a line of unused
+// The chabocheHardening keyword is on the line the format draws it on, the third; the second is a line of unused
 // cells.
 constexpr int FIELD_CHABOCHE = 17;
 
@@ -36,8 +36,8 @@ bool lineHasValues(const FieldReader& reader, int first)
     return false;
 }
 
-// The field that holds the table `index` of the CHABOCHE group when the keyword is at `keyword`: the first seven follow
-// it, the other three are on the next line after one blank field.
+// The field that holds the table `index` of the chabocheHardening group when the keyword is at `keyword`: the first
+// seven follow it, the other three are on the next line after one blank field.
 int chabocheField(int keyword, std::size_t index)
 {
     if (index < 7)
@@ -66,8 +66,8 @@ std::optional<ElastoPlasticMatTemperatureCard> ElastoPlasticMatTemperatureFormat
         }
     }
 
-    // The CHABOCHE group: its keyword starts the line, on the second line or the third (a line of unused cells before
-    // it).
+    // The chabocheHardening group: its keyword starts the line, on the second line or the third (a line of unused cells
+    // before it).
     const int last = reader.lastUsedField();
     int keyword = 0;
     for (int line = 9; line <= last && keyword == 0; line += LINE)
@@ -96,7 +96,7 @@ std::optional<ElastoPlasticMatTemperatureCard> ElastoPlasticMatTemperatureFormat
         std::array<base::EntityId, ElastoPlasticMatTemperatureCard::CHABOCHE_TABLES> tables{};
         for (std::size_t index = 0; index < tables.size(); ++index)
             tables[index] = reader.integer(chabocheField(keyword, index), CHABOCHE_NAMES[index], 0);
-        // The cells the format reference leaves empty: the first field of the second line, the end of that line, and
+        // The cells the format leaves empty: the first field of the second line, the end of that line, and
         // what follows.
         for (const int field :
              {keyword + LINE, keyword + LINE + 4, keyword + LINE + 5, keyword + LINE + 6, keyword + LINE + 7})
@@ -195,7 +195,7 @@ void ElastoPlasticMatTemperatureTable::setIdAtRow(std::uint32_t row, base::Entit
 void ElastoPlasticMatTemperatureTable::visitReferences(std::uint32_t row, ReferenceVisitor& visitor)
 {
     ElastoPlasticMatTemperatureCard& card = m_cards.edit(row);
-    // The ID is the one of the ElastoPlasticMat that the card extends; the tables are TABLEMi and
+    // The ID is the one of the ElastoPlasticMat that the card extends; the tables are TableMaterial and
     // TableStressTemperature cards.
     card.id = visitor.visit("id", ReferenceTarget::Material, card.id);
     m_id.set(row, card.id);

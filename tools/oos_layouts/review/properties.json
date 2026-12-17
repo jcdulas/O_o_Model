@@ -32,7 +32,7 @@
         }
       ]
     },
-    "AxisymShellProp": {
+    "ShellAxisymProp": {
       "fields": [
         {
           "name": "id",
@@ -1084,7 +1084,7 @@
         }
       ]
     },
-    "BeamProp3": {
+    "Beam3Prop": {
       "fields": [
         {
           "name": "id",
@@ -2386,7 +2386,7 @@
         }
       ]
     },
-    "BushProp": {
+    "BushingProp": {
       "fields": [
         {
           "name": "id",
@@ -2568,7 +2568,7 @@
         ]
       }
     },
-    "BushProp1D": {
+    "Bushing1DProp": {
       "fields": [
         {
           "name": "id",
@@ -2773,7 +2773,7 @@
         ]
       }
     },
-    "BushProp2D": {
+    "Bushing2DProp": {
       "fields": [],
       "forms": [
         {
@@ -3036,7 +3036,7 @@
         }
       ]
     },
-    "BushProp2DFreq": {
+    "Bushing2DPropFreq": {
       "fields": [
         {
           "name": "id",
@@ -3130,7 +3130,7 @@
         ]
       }
     },
-    "BushPropFreq": {
+    "BushingPropFreq": {
       "fields": [
         {
           "name": "id",
@@ -4349,7 +4349,7 @@
         }
       ]
     },
-    "HeatCapacityProp5": {
+    "HeatCapacityProp": {
       "fields": [
         {
           "name": "id",
@@ -4443,7 +4443,7 @@
         ]
       }
     },
-    "NonStructMass1": {
+    "NonStructMassList": {
       "fields": [
         {
           "name": "id",
@@ -4505,7 +4505,7 @@
         ]
       }
     },
-    "NonStructMassLumped1": {
+    "NonStructMassLumpedList": {
       "fields": [
         {
           "name": "id",

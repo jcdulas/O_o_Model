@@ -19,7 +19,7 @@ struct AcousticAbsorberPropFormat
 };
 
 // All the AcousticAbsorberProp cards. The ID is a property ID, in the space every property shares (IdSpace::Property).
-// TZREID and TZIMID are references to dynamic tables.
+// resistanceTableId and reactanceTableId are references to dynamic tables.
 class AcousticAbsorberPropTable final : public TypedTable<AcousticAbsorberPropTable, AcousticAbsorberPropCard>
 {
 public:

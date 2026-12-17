@@ -21,7 +21,7 @@ std::vector<double> readRealList(FieldReader& reader, int first, int last, const
     std::vector<double> values;
     const int end = std::min(last, reader.slotCount());
     // The list runs to the last used field of the range; a blank field before it is the embedded blank the format
-    // reference forbids (and a value that follows a blank that closes the list would be lost by a program that stops
+    //  forbids (and a value that follows a blank that closes the list would be lost by a program that stops
     // there).
     int lastUsed = 0;
     for (int field = first; field <= end; ++field)

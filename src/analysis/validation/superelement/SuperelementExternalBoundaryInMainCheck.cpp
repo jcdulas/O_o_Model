@@ -31,7 +31,7 @@ public:
                 sink.reportCard(
                     where, "",
                     std::string("SuperelementExternalBoundary") + " is in the main Bulk Data, which ignores it",
-                    "put the card in the BEGIN SUPER section of the external "
+                    "put the card in the [model;SuperelementPart] section of the external "
                     "superelement");
             });
     }

@@ -20,7 +20,7 @@ struct FluidStructurePanelsFormat
 };
 
 // All the FluidStructurePanels cards. A card has no ID (IdSpace::None, category Other); the set of each panel is a
-// reference to an IdListSet1 or TypedListSet3 card. The names of the panels have no column for the query engine (text
+// reference to an IdList or TypedIdList card. The names of the panels have no column for the query engine (text
 // lists); the sets do.
 class FluidStructurePanelsTable final : public TypedTable<FluidStructurePanelsTable, FluidStructurePanelsCard>
 {

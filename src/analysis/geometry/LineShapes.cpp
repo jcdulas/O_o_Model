@@ -7,16 +7,16 @@
 #include "oor/model/cards/elements/bushing/BushingTable.hpp"
 #include "oor/model/cards/elements/bushing1D/Bushing1DTable.hpp"
 #include "oor/model/cards/elements/curvedBeam2/CurvedBeam2Table.hpp"
-#include "oor/model/cards/elements/damperDofProperty/DamperDofPropertyTable.hpp"
+#include "oor/model/cards/elements/damperDof/DamperDofTable.hpp"
 #include "oor/model/cards/elements/damperDofInline/DamperDofInlineTable.hpp"
 #include "oor/model/cards/elements/fastener/FastenerTable.hpp"
 #include "oor/model/cards/elements/gap2/Gap2Table.hpp"
-#include "oor/model/cards/elements/massDofProperty/MassDofPropertyTable.hpp"
+#include "oor/model/cards/elements/massDof/MassDofTable.hpp"
 #include "oor/model/cards/elements/massDofInline/MassDofInlineTable.hpp"
 #include "oor/model/cards/elements/plotLine2/PlotLine2Table.hpp"
 #include "oor/model/cards/elements/rod2/Rod2Table.hpp"
 #include "oor/model/cards/elements/rod2InlineSection/Rod2InlineSectionTable.hpp"
-#include "oor/model/cards/elements/springDofProperty/SpringDofPropertyTable.hpp"
+#include "oor/model/cards/elements/springDof/SpringDofTable.hpp"
 #include "oor/model/cards/elements/springDofInline/SpringDofInlineTable.hpp"
 #include "oor/model/cards/elements/tube2/Tube2Table.hpp"
 #include "oor/model/cards/elements/viscousDamper2/ViscousDamper2Table.hpp"
@@ -31,7 +31,7 @@
 // For every one the centre is the middle of the segment between its two end points (the point itself when only one end
 // is a grid point) and the length is the distance between the ends; an end that is a scalar point or is blank gives
 // nothing, so a spring between scalar points has no geometry at all (NaN). Bars and beams have end points shifted by
-// their offset vectors (the format reference draws the element between the offset ends), an element coordinate system,
+// their offset vectors (the format draws the element between the offset ends), an element coordinate system,
 // and the area of their property.
 
 namespace oor::analysis::detail
@@ -77,11 +77,11 @@ void evaluateRod(const Evaluation& evaluation, const Vec3& first, const Vec3& se
         values.volume = area * length;
 }
 
-// The interpretation of the OFFT string of a bar or a beam: the first character says
-// how the orientation vector is read (G: components in the displacement system of GA, B: in the basic system), the
+// The interpretation of the offsetKind string of a bar or a beam: the first character says
+// how the orientation vector is read (G: components in the displacement system of nodeA, B: in the basic system), the
 // second and third how the offsets at ends A and B are read (G: in the displacement system of the grid point, B: basic,
-// O or E: in the offset system, whose x axis goes from GA to GB and whose z axis is perpendicular to it and to the
-// orientation vector).
+// O or E: in the offset system, whose x axis goes from nodeA to nodeB and whose z axis is perpendicular to it and to
+// the orientation vector).
 struct OffsetFlags
 {
     char vector = 'G';
@@ -105,8 +105,9 @@ OffsetFlags parseOffsetFlags(const std::string& kind)
 struct BarInput
 {
     OffsetFlags flags;
-    bool hasOrientationNode = false; // the orientation vector goes from GA to the grid point G0 (the third node)
-    Vec3 orientation;                // X1 X2 X3 when there is no G0
+    bool hasOrientationNode =
+        false;        // the orientation vector goes from nodeA to the grid point orientationNode (the third node)
+    Vec3 orientation; // X1 X2 X3 when there is no orientationNode
     bool hasOrientationVector = false;
     Vec3 offsetA;
     Vec3 offsetB;
@@ -119,8 +120,8 @@ struct BarGeometry
     base::Mat3 frame = nanFrame();
 };
 
-// The end points (offsets included) and the element coordinate system of a bar or a beam; nodes are GA, GB and G0 in
-// that order.
+// The end points (offsets included) and the element coordinate system of a bar or a beam; nodes are nodeA, nodeB and
+// orientationNode in that order.
 BarGeometry computeBar(const Evaluation& evaluation, const BarInput& input)
 {
     BarGeometry result;
@@ -292,9 +293,9 @@ struct Beam2Shape
     }
 };
 
-// Beam3: GA, GB and the middle node GC; the orientation is GO or the vector X in the displacement system of GA, and
-// the offsets are in the displacement systems of GA and GB (the OFFT flag does not exist). The length is the one of the
-// chord.
+// Beam3: nodeA, nodeB and the middle node nodeC; the orientation is orientationNode or the vector X in the displacement
+// system of nodeA, and the offsets are in the displacement systems of nodeA and nodeB (the offsetKind flag does not
+// exist). The length is the one of the chord.
 struct Beam3Shape
 {
     static void nodes(const model::Beam3Table& table, std::uint32_t row, std::vector<base::EntityId>& ids)
@@ -318,8 +319,8 @@ struct Beam3Shape
                                 ? evaluation.context.sectionArea(table.info().propertyClass, card.propId)
                                 : NOT_DEFINED;
         evaluateBar(evaluation, input, area, values);
-        // With the middle node GC the axis is the quadratic curve through the three offset points, taken at t = 0, 1/2,
-        // 1: the centre is its middle point and the length is its arc length.
+        // With the middle node nodeC the axis is the quadratic curve through the three offset points, taken at t = 0,
+        // 1/2, 1: the centre is its middle point and the length is its arc length.
         const base::Vec3& middle = evaluation.points[3];
         if (card.nodeC == 0 || !isFinite(middle))
             return;
@@ -381,9 +382,9 @@ struct CurvedBeam2Shape
 // --- bushes, gaps
 // ----------------------------------------------------------------------------------------------------------
 
-// The element coordinate system of a bush or a gap: the system CID itself when there is one (at GA, which locates a
-// cylindrical or spherical one), else the line GA-GB as x axis with the orientation vector (GO, or X in the
-// displacement system of GA) in the x-y plane. Nothing when neither is given.
+// The element coordinate system of a bush or a gap: the system frameId itself when there is one (at nodeA, which
+// locates a cylindrical or spherical one), else the line GA-GB as x axis with the orientation vector (orientationNode,
+// or X in the displacement system of nodeA) in the x-y plane. Nothing when neither is given.
 base::Mat3 bushFrame(const Evaluation& evaluation, base::EntityId cid, bool hasOrientationNode, const Vec3& orientation,
                      bool hasOrientationVector)
 {
@@ -430,7 +431,8 @@ struct BushingShape
         const Vec3& pb = evaluation.points[1];
         if (evaluation.wants(Quantity::Center) && isFinite(pa))
         {
-            // The place of the spring-damper: the point (S1, S2, S3) of the system OCID, or S of the way from GA to GB.
+            // The place of the spring-damper: the point (S1, S2, S3) of the system offsetFrameId, or S of the way from
+            // nodeA to nodeB.
             if (card.offsetFrameId != model::BushingCard::NO_OFFSET_FRAME_ID)
                 values.center = evaluation.context.pointInSystem(card.offsetFrameId,
                                                                  Vec3{card.offset[0], card.offset[1], card.offset[2]});
@@ -468,8 +470,8 @@ struct Gap2Shape
     }
 };
 
-// Bushing1D: a one-dimensional bush along GA-GB (or along the x axis of CID); only its x axis is defined, so the frame
-// is given when CID names a system.
+// Bushing1D: a one-dimensional bush along nodeA-nodeB (or along the x axis of frameId); only its x axis is defined, so
+// the frame is given when frameId names a system.
 struct Bushing1DShape
 {
     static void nodes(const model::Bushing1DTable& table, std::uint32_t row, std::vector<base::EntityId>& ids)
@@ -493,15 +495,15 @@ struct Bushing1DShape
 // --- springs, dampers and the scalar-and-grid mass elements
 // ---------------------------------------------------------------
 
-struct SpringDofPropertyShape
+struct SpringDofShape
 {
-    static void nodes(const model::SpringDofPropertyTable& table, std::uint32_t row, std::vector<base::EntityId>& ids)
+    static void nodes(const model::SpringDofTable& table, std::uint32_t row, std::vector<base::EntityId>& ids)
     {
-        const model::SpringDofPropertyCard card = table.card(row);
+        const model::SpringDofCard card = table.card(row);
         ids.push_back(card.node1);
         ids.push_back(card.node2);
     }
-    static void evaluate(const model::SpringDofPropertyTable&, const Evaluation& evaluation, ElementValues& values)
+    static void evaluate(const model::SpringDofTable&, const Evaluation& evaluation, ElementValues& values)
     {
         evaluateSegment(evaluation, evaluation.points[0], evaluation.points[1], values);
     }
@@ -521,15 +523,15 @@ struct SpringDofInlineShape
     }
 };
 
-struct DamperDofPropertyShape
+struct DamperDofShape
 {
-    static void nodes(const model::DamperDofPropertyTable& table, std::uint32_t row, std::vector<base::EntityId>& ids)
+    static void nodes(const model::DamperDofTable& table, std::uint32_t row, std::vector<base::EntityId>& ids)
     {
-        const model::DamperDofPropertyCard card = table.card(row);
+        const model::DamperDofCard card = table.card(row);
         ids.push_back(card.node1);
         ids.push_back(card.node2);
     }
-    static void evaluate(const model::DamperDofPropertyTable&, const Evaluation& evaluation, ElementValues& values)
+    static void evaluate(const model::DamperDofTable&, const Evaluation& evaluation, ElementValues& values)
     {
         evaluateSegment(evaluation, evaluation.points[0], evaluation.points[1], values);
     }
@@ -563,15 +565,15 @@ struct ViscousDamper2Shape
     }
 };
 
-struct MassDofPropertyShape
+struct MassDofShape
 {
-    static void nodes(const model::MassDofPropertyTable& table, std::uint32_t row, std::vector<base::EntityId>& ids)
+    static void nodes(const model::MassDofTable& table, std::uint32_t row, std::vector<base::EntityId>& ids)
     {
-        const model::MassDofPropertyCard card = table.card(row);
+        const model::MassDofCard card = table.card(row);
         ids.push_back(card.node1);
         ids.push_back(card.node2);
     }
-    static void evaluate(const model::MassDofPropertyTable&, const Evaluation& evaluation, ElementValues& values)
+    static void evaluate(const model::MassDofTable&, const Evaluation& evaluation, ElementValues& values)
     {
         evaluateSegment(evaluation, evaluation.points[0], evaluation.points[1], values);
     }
@@ -606,7 +608,7 @@ struct PlotLine2Shape
 };
 
 // The two-noded marker element of the Euler domain: a segment between its grid points, with no property geometry (its
-// PID names a MarkerProp, which has no section).
+// propId names a MarkerProp, which has no section).
 struct MarkerBodyShape
 {
     static void nodes(const model::MarkerBodyTable& table, std::uint32_t row, std::vector<base::EntityId>& ids)
@@ -623,7 +625,7 @@ struct MarkerBodyShape
 // --- fasteners and welds
 // -------------------------------------------------------------------------------------------------
 
-// A fastener or a weld sits at the point GS when it has one, else between its two grid points GA and GB.
+// A fastener or a weld sits at the point spotNode when it has one, else between its two grid points nodeA and nodeB.
 void evaluateConnector(const Evaluation& evaluation, ElementValues& values)
 {
     const Vec3& at = evaluation.points[0];
@@ -680,12 +682,12 @@ void registerLineProviders(ProviderRegistry& registry)
     registry.add<model::BushingTable, BushingShape>();
     registry.add<model::Gap2Table, Gap2Shape>();
     registry.add<model::Bushing1DTable, Bushing1DShape>();
-    registry.add<model::SpringDofPropertyTable, SpringDofPropertyShape>();
+    registry.add<model::SpringDofTable, SpringDofShape>();
     registry.add<model::SpringDofInlineTable, SpringDofInlineShape>();
-    registry.add<model::DamperDofPropertyTable, DamperDofPropertyShape>();
+    registry.add<model::DamperDofTable, DamperDofShape>();
     registry.add<model::DamperDofInlineTable, DamperDofInlineShape>();
     registry.add<model::ViscousDamper2Table, ViscousDamper2Shape>();
-    registry.add<model::MassDofPropertyTable, MassDofPropertyShape>();
+    registry.add<model::MassDofTable, MassDofShape>();
     registry.add<model::MassDofInlineTable, MassDofInlineShape>();
     registry.add<model::PlotLine2Table, PlotLine2Shape>();
     registry.add<model::MarkerBodyTable, MarkerBodyShape>();

@@ -27,15 +27,14 @@ struct DirectTableValue
     [[nodiscard]] bool operator==(const DirectTableValue&) const noexcept = default;
 };
 
-// One DirectTable card: a record of a table data block that a DMAP reads (direct table input).
+// One DirectTable card: a record of a table data block that a SequenceLanguage reads (direct table input).
 //
-// Card layout:  DirectTable  NAME  IREC  V1  V2  V3  V4  V5  V6
-//                                        V7  V8  V9  V10  -etc.-  "ENDREC"
-// NAME is the name of the data block (a word that starts with a letter), IREC the number of the record (0 is the
-// optional header record, whose first six values T1 to T6 are the trailer). The values are the fields of the card from
-// field 3 on, over as many continuation lines as needed: integers, reals, words or blanks, kept as written (the word
-// ENDREC, sometimes used after blank values, is ordinary text too). The card does not know the layout
-// of any data block; the library keeps the record and writes it back.
+// Record: DirectTable;entryName;recordNumber;<recordValues: recordValue>
+// entryName is the name of the data block (a word that starts with a letter), recordNumber the number of the record (0
+// is the optional header record, whose first six values T1 to T6 are the trailer). The values are the fields of the
+// card from field 3 on, over as many continuation lines as needed: integers, reals, words or blanks, kept as written
+// (the word ENDREC, sometimes used after blank values, is ordinary text too). The card does not know the layout of any
+// data block; the library keeps the record and writes it back.
 struct DirectTableCard
 {
     std::string entryName; // upper case

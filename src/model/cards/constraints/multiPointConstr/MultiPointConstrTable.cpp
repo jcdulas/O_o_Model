@@ -11,8 +11,8 @@ namespace
 constexpr int FIELDS_PER_LINE = 8;
 constexpr int FIELDS_PER_TERM = 3;
 
-// The field of the G of term `index` (C and A follow it): two terms on each line of eight fields, from the second
-// field of the line on.
+// The field of the node of term `index` (components and A follow it): two terms on each line of eight fields, from the
+// second field of the line on.
 int firstFieldOf(std::size_t index)
 {
     const int line = static_cast<int>(index / 2);
@@ -35,7 +35,7 @@ std::optional<MultiPointConstrCard> MultiPointConstrFormat::read(FieldReader& re
         MultiPointConstrTerm term;
         term.node = reader.requiredInteger(field, "node");
         term.component = reader.integer(field + 1, "components", 0);
-        // format reference: Aj defaults to 0.0, except A1, which must be given and not be zero.
+        // format: coefficient<j> defaults to 0.0, except coefficient1, which must be given and not be zero.
         term.coefficient = card.terms.empty() ? reader.requiredReal(field + 2, "coefficient")
                                               : reader.real(field + 2, "coefficient", 0.0);
         card.terms.push_back(term);
@@ -56,8 +56,8 @@ std::optional<CardProblem> MultiPointConstrFormat::check(const MultiPointConstrC
         if (term.node <= 0)
             return CardProblem{"card.bad-id", "a grid or scalar point ID must be a positive integer", "node1"};
         if (term.component < 0 || term.component > 6)
-            return CardProblem{"card.bad-value", "C must be one of the integers 1 to 6, or 0 for a scalar point",
-                               "components1"};
+            return CardProblem{"card.bad-value",
+                               "components must be one of the integers 1 to 6, or 0 for a scalar point", "components1"};
     }
     if (card.terms.front().coefficient == 0.0)
         return CardProblem{

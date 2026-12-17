@@ -10,9 +10,9 @@ namespace oor::model
 namespace
 {
 
-constexpr int FIRST_NODE_FIELD = 3; // G1 is field 3: the fields of the format reference are EID, PID, then G1 to G64
+constexpr int FIRST_NODE_FIELD = 3; // node1 is field 3: the fields of the format are id, propId, then node1 to node64
 constexpr int LAST_FIELD = 66;
-constexpr base::EntityId ID_LIMIT = 100000000; // an element ID is below it (format reference, EID)
+constexpr base::EntityId ID_LIMIT = 100000000; // an element ID is below it (format, id)
 
 constexpr const char* NODE_NAMES[CrackTip3DCard::NODE_COUNT] = {
     "node1",  "node2",  "node3",  "node4",  "node5",  "node6",  "node7",  "node8",  "node9",  "node10", "node11",
@@ -25,13 +25,13 @@ constexpr const char* NODE_NAMES[CrackTip3DCard::NODE_COUNT] = {
 // A run of slots of `nodes` as zero-based positions: from `first` up to, and not including, `end`.
 using SlotRun = std::pair<std::size_t, std::size_t>;
 
-// The full crack: the points that are required (G1 to G10 and G19 to G28).
+// The full crack: the points that are required (node1 to node10 and node19 to node28).
 constexpr SlotRun FULL_REQUIRED[] = {{0, 10}, {18, 28}};
-// The symmetric half crack: the points that are required (G1 to G7 and G19 to G25).
+// The symmetric half crack: the points that are required (node1 to node7 and node19 to node25).
 constexpr SlotRun HALF_REQUIRED[] = {{0, 7}, {18, 25}};
-// The points that must not be given in the half crack, besides G8 to G10 which are what makes it one.
+// The points that must not be given in the half crack, besides node8 to node10 which are what makes it one.
 constexpr SlotRun HALF_ABSENT[] = {{14, 18}, {25, 28}, {32, 36}, {42, 46}, {50, 55}, {59, 64}};
-// G37 to G46 are all given or all blank in the full crack.
+// node37 to node46 are all given or all blank in the full crack.
 constexpr SlotRun MIDPLANE = {36, 46};
 
 // The first blank slot of the run, or `end` when none is.
@@ -114,7 +114,7 @@ std::optional<CardProblem> CrackTip3DFormat::check(const CrackTip3DCard& card)
                                "and {field:node19} to {field:node25})",
                                NODE_NAMES[index]};
     }
-    // All or none of G37 to G46, else the connectivity is partial and the solver stops.
+    // All or none of node37 to node46, else the connectivity is partial and the solver stops.
     if (firstUsed(card, MIDPLANE) < MIDPLANE.second)
     {
         if (const std::size_t index = firstBlank(card, MIDPLANE); index < MIDPLANE.second)
@@ -172,7 +172,7 @@ void CrackTip3DTable::keepRows(const std::vector<std::uint32_t>& rows)
 void CrackTip3DTable::visitReferences(std::uint32_t row, ReferenceVisitor& visitor)
 {
     if (const base::EntityId propId = m_propId.get(row); propId > 0)
-        m_propId.set(row, visitor.visit("propId", ReferenceTarget::Property, propId)); // a CrackTipProp3D
+        m_propId.set(row, visitor.visit("propId", ReferenceTarget::Property, propId)); // a CrackTip3DProp
     std::array<base::EntityId, CrackTip3DCard::NODE_COUNT> nodes = m_nodes.get(row);
     bool changed = false;
     for (base::EntityId& node : nodes)

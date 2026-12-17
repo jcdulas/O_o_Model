@@ -1,15 +1,15 @@
 [executive]
 # ============================================================================
-# O_o_Model validation deck: main Bulk Data superelements (SESET, CSUPER, CSUPEXT, RELEASE, SETREE) (SOL 101)
+# O_o_Model validation deck: main Bulk Data superelements (SuperelementInteriorNodes, SuperelementCopyPoints, SuperelementExteriorPoints, SuperelementReleasedDofs, SuperelementTree) (SOL 101)
 #
 # Validates:
 #   - the exterior and interior points of list superelements, an identical
-#     image (CSUPER), an exterior point added by CSUPEXT for an MPC-only
-#     point, a released component (RELEASE), scalar points of a list
+#     image (SuperelementCopyPoints), an exterior point added by SuperelementExteriorPoints for a MultiPointConstr-only
+#     point, a released component (SuperelementReleasedDofs), scalar points of a list
 #     superelement, a two-level tree whose upstream exterior point is interior
 #     to its downstream superelement
 # Run notes:
-#   - PARAM,POST,-2 writes the GPLS tables; the listing prints the exterior points
+#   - Parameter PostprocessingFile,-2 writes the GPLS tables; the listing prints the exterior points
 #     of each superelement
 # Written for this project, to exercise the reader.
 # How to run it, what to bring back: validation/models/README.md.
@@ -24,20 +24,20 @@ StaticLoadSelection;1
 SuperelementAllSteps;All
 DisplacementOutput;All;PlotOnly
 SubcaseStart;1
-LabelText;loads on superelements 1, 5 and the MPC point
+LabelText;loads on superelements 1, 5 and the MultiPointConstr point
 [model]
 Parameter;PostprocessingFile;-2
 ResultFileParams;Precision;64;CompressionMethod;GzipCompression
-# Main Bulk Data superelements. The residual is a plate of 4 x 2 CQUAD4 (grid
-# points 1 to 15) clamped at x = 0. Superelement 1 is a CHEXA block standing
-# on the residual square 2-3-8-7 (its upper face interior, SESET 1);
+# Main Bulk Data superelements. The residual is a plate of 4 x 2 ShellQuad4 (grid
+# points 1 to 15) clamped at x = 0. Superelement 1 is a SolidHexa block standing
+# on the residual square 2-3-8-7 (its upper face interior, SuperelementInteriorNodes 1);
 # superelement 3 is an identical image of 1 standing on the square 4-5-10-9
-# (CSUPER); superelement 2 is a plate of 2 CQUAD4 hanging below y = 0 whose
-# exterior points are 2, 3, 4 with component 4 of point 3 released (RELEASE);
-# superelement 5 is a CQUAD4 hanging on superelement 2 (two levels, SETREE 2
+# (SuperelementCopyPoints); superelement 2 is a plate of 2 ShellQuad4 hanging below y = 0 whose
+# exterior points are 2, 3, 4 with component 4 of point 3 released (SuperelementReleasedDofs);
+# superelement 5 is a ShellQuad4 hanging on superelement 2 (two levels, SuperelementTree 2
 # 5) whose exterior point 205 is interior to 2; a scalar point 300 of
-# superelement 2 carries a CELAS3; grid point 500, joined to superelement 1 by
-# an MPC only, is made exterior by CSUPEXT. Units: mm, N, tonne.
+# superelement 2 carries a SpringScalar; grid point 500, joined to superelement 1 by
+# a MultiPointConstr only, is made exterior by SuperelementExteriorPoints. Units: mm, N, tonne.
 IsoMat;1;7.E+4;;0.33;2.7E-9
 ShellProp;1;1;2.;1;;1
 SolidProp;2;1
@@ -78,7 +78,7 @@ Node;203;;30.;-10.;0.
 ShellQuad4;201;1;201;202;3;2
 ShellQuad4;202;1;202;203;4;3
 ScalarPoint;300
-SpringScalarProperty;203;203;300
+SpringScalar;203;203;300
 SpringProp;203;100.
 SpringDofInline;204;1.E+3;202;3;300
 SuperelementInteriorNodes;2;201;202;203;300

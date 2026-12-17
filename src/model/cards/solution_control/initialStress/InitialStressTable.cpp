@@ -11,8 +11,8 @@ namespace oor::model
 namespace
 {
 
-// STRESS1 and STRESS2 end the first line (fields 7 and 8); STRESS3 to STRESS7 start the second (fields 9 to 13). The
-// COORD word and its CID are the first two fields of the third line.
+// stress1 and stress2 end the first line (fields 7 and 8); stress3 to stress7 start the second (fields 9 to 13). The
+// coordinate word and its frameId are the first two fields of the third line.
 constexpr int FIRST_STRESS_FIELD = 7;
 constexpr int SECOND_LINE_FIRST_STRESS_FIELD = 9;
 constexpr int COORDINATE_FIELD = 17;

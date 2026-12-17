@@ -26,7 +26,7 @@ struct CreepMatFormat
 
 // All the CreepMat cards. The ID space is the card type's own: the ID is the one of the IsoMat, AnisoMat2D or
 // AnisoMat3D that the card extends, so it is also a reference to a material (renumbering the materials follows into
-// it), and the three tables are references to TableStress1 cards (ReferenceTarget::StressTable). The coefficients are
+// it), and the three tables are references to TableStress cards (ReferenceTarget::StressTable). The coefficients are
 // an (N, 7) NumPy view, NaN where blank.
 class CreepMatTable final : public TypedTable<CreepMatTable, CreepMatCard>
 {

@@ -33,7 +33,8 @@ std::string textOf(const Model& model)
     return testing::executiveText(model.control().executive);
 }
 
-// The statements of a section as names: DMAP text, Include markers and raw text as <dmap>, <include>, <raw NAME>.
+// The statements of a section as names: SequenceLanguage text, Include markers and raw text as <dmap>, <include>, <raw
+// NAME>.
 std::vector<std::string> namesOf(const ControlStatementList& list)
 {
     std::vector<std::string> names;
@@ -92,7 +93,7 @@ TEST_CASE("an executive section goes through a model file unchanged", "[control]
     REQUIRE(namesOf(again.control().executive) == namesOf(model.control().executive));
 }
 
-TEST_CASE("DIAG statements are replaced by one", "[control][executive]")
+TEST_CASE("DiagnosticSelection statements are replaced by one", "[control][executive]")
 {
     Model model = readExecutive("SolutionSequence;101\nDiagnosticSelection;8\nDiagnosticSelection;12;13\n");
     ExecutiveControl& control = model.control().executive;

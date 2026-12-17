@@ -3,11 +3,11 @@
 # O_o_Model test model: pseudo-static stress-life fatigue with a duty cycle (SOL 101)
 #
 # Covers:
-#   - cards: FTGDEF FTGPARM FTGLOAD FTGEVNT FTGSEQ MATFTG PFTG TABLFTG
+#   - cards: FatigueDefinition FatigueParams FatigueLoad FatigueEvent FatigueSequence FatigueMat FatigueProp TableFatigueHistory
 #   - solution: SOL 101 (two unit static subcases, then the embedded fatigue
-#     analysis of the FATIGUE request: rainflow counting of the superposed
+#     analysis of the FatigueOutput request: rainflow counting of the superposed
 #     stress histories, S-N damage)
-#   - outputs: displacements, CQUAD4 stresses, the fatigue results (life,
+#   - outputs: displacements, ShellQuad4 stresses, the fatigue results (life,
 #     damage) in the listing and the result data
 # Run notes:
 #   - the fatigue tables (OEFTG) have no decoder in the library yet: compare
@@ -31,7 +31,7 @@ LabelText;unit case 2: axial tension, 6000 N
 StaticLoadSelection;2
 [model]
 Parameter;PostprocessingFile;-1
-# A cantilever steel strip 100 x 40 mm, 3 mm thick, 5 x 2 CQUAD4, clamped
+# A cantilever steel strip 100 x 40 mm, 3 mm thick, 5 x 2 ShellQuad4, clamped
 # at x = 0. Units: mm, N, t, s; stresses in MPa.
 IsoMat;1;2.1E+5;;0.3;7.85E-9
 ShellProp;1;1;3.;1;;1
@@ -70,15 +70,15 @@ PointForceLoad;1;18;0;25.;0.;0.;1.
 PointForceLoad;2;6;0;1500.;1.;0.;0.
 PointForceLoad;2;12;0;3.E+3;1.;0.;0.
 PointForceLoad;2;18;0;1500.;1.;0.;0.
-# Fatigue material of MAT1 1: a hot rolled 0.2-0.4 % carbon steel (code
+# Fatigue material of IsoMat 1: a hot rolled 0.2-0.4 % carbon steel (code
 # 14), yield 355 MPa, ultimate 510 MPa, with its own one-segment S-N curve
 # (stress range 2400 MPa at one cycle, slope -0.12, endurance 1.E8).
 FatigueMat;1;;;Static;355.;510.;14;;;;;;StressLifeMethod;2400.;-0.12;1.E+8;0.;1.E+30
 # Fatigue properties of the strip: machined surface, a notch factor 1.1.
 FatigueProp;51;MachinedSurface;;1.1
 # Elements of the analysis: all, less the root column (clamp singularity).
-TypedListSet3;501;Elements;1;Through;10
-TypedListSet3;502;Elements;1;6
+TypedIdList;501;Elements;1;Through;10
+TypedIdList;502;Elements;1;6
 FatigueDefinition;10;;;;;;;;ElemSet;1;501;51;ExcludedElemSet;1;502
 # Parameters: S-N, absolute maximum principal stress, Goodman mean stress
 # correction, element centre stresses, 90 % certainty of survival.
@@ -88,7 +88,7 @@ FatigueParams;10;StressLifeMethod;;;;;Stress;AbsoluteMaxPrincipal;GoodmanCorrect
 TableFatigueHistory;101;0.;100.;-60.;80.;-100.;40.;-20.;0.;EndTable
 TableFatigueHistory;102;0.;6.E+3;1500.;6.E+3;1500.;6.E+3;3.E+3;0.;EndTable
 # Each history scales one unit subcase: stress(t) = stress(case) * P(t) /
-# LDM.
+# referenceLoadMagnitude.
 FatigueLoad;201;101;1;100.;1.;0.
 FatigueLoad;202;102;2;6.E+3;1.;0.
 FatigueLoad;203;101;1;100.;0.5;0.
@@ -96,5 +96,5 @@ FatigueLoad;203;101;1;100.;0.5;0.
 FatigueEvent;21;2;201;202;Name;combined
 FatigueEvent;22;1;203;Name;bending
 # Duty cycle: 1000 combined events and 5000 bending events, reported per
-# event (EVNTOUT 1), life in blocks.
+# event (eventOutput 1), life in blocks.
 FatigueSequence;10;1;0;;;2;21;1.E+3;22;5.E+3;Units;1.;blocks

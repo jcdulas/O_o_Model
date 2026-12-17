@@ -7,11 +7,10 @@ namespace oor::model
 
 // One viscous damper property of a ViscousDamperProp card.
 //
-// Card layout (a card defines one or two properties, each of three fields, the second one after a blank field):
-//   ViscousDamperProp  PID1  CE1  CR1  (blank)  PID2  CE2  CR2
+// Record: ViscousDamperProp;id1;extensionalDamping1;rotationalDamping1;id2;extensionalDamping2;rotationalDamping2
 //
-// A card with two properties gives two ViscousDamperPropCard values, each written as a card of its own. A blank CR is
-// 0.0 (it is a real, and decks often leave it out).
+// A card with two properties gives two ViscousDamperPropCard values, each written as a card of its own. A blank
+// rotationalDamping is 0.0 (it is a real, and decks often leave it out).
 struct ViscousDamperPropCard
 {
     base::EntityId id = 0;

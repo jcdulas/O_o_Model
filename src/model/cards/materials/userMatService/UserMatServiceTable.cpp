@@ -166,7 +166,8 @@ std::optional<CardProblem> UserMatServiceFormat::check(const UserMatServiceCard&
     if (card.groupName.empty())
         return CardProblem{
             "card.bad-value",
-            std::string(CardProblem::FIELD) + " must be the group name of the CONNECT SERVICE statement ", "groupName"};
+            std::string(CardProblem::FIELD) + " must be the group name of the ServiceConnection statement ",
+            "groupName"};
     if (card.userRoutineName.empty())
         return CardProblem{"card.bad-value", std::string(CardProblem::FIELD) + " must be a subroutine name",
                            "userRoutineName"};

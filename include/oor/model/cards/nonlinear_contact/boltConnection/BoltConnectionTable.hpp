@@ -19,7 +19,7 @@ struct BoltConnectionFormat
     static void write(const BoltConnectionCard& card, FieldWriter& writer);
 };
 
-// All the BoltConnection cards. The format reference calls the ID an element ID, but a bolt makes no element of the
+// All the BoltConnection cards. The format calls the ID an element ID, but a bolt makes no element of the
 // model: the ID is unique among the BoltConnection cards (IdSpace::PerCardType, category Other). The grid points are
 // references.
 class BoltConnectionTable final : public TypedTable<BoltConnectionTable, BoltConnectionCard>

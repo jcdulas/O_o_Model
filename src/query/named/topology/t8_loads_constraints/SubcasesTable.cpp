@@ -59,9 +59,10 @@ std::optional<std::string> textOf(const model::CaseLineages& lineages, const mod
     return entry->value.text;
 }
 
-// format reference TEMPERATURE: TEMPERATURE(LOAD) and TEMPERATURE(MATERIAL) select a set for one use each;
-// TEMPERATURE(BOTH) and a bare TEMPERATURE, which the format reference reads as BOTH, select it for both. The nearest
-// section that selects a set for the use gives it.
+// the format of TemperatureSelection: TemperatureSelection(TemperatureLoadPart) and
+// TemperatureSelection(MaterialTemperature) select a set for one use each; TemperatureSelection(BothLoadAndInitial) and
+// a bare TemperatureSelection, which the format reads as Both, select it for both. The nearest section that selects a
+// set for the use gives it.
 std::optional<std::int64_t> temperatureFor(const model::CaseLineages& lineages, const model::Subcase& subcase,
                                            std::string_view use)
 {
@@ -107,9 +108,10 @@ constexpr std::array<SelectionColumn, 22> SELECTIONS{{
     {"preloadSubcaseSelection", "StaticSubcaseSelection", "Preload"},
 }};
 
-// format reference SUPER: the superelements a subcase is assigned to. `kind` is "superelement" (SUPER = i), "set"
-// (SUPER = n, a Case Control SET of superelement numbers: its members) or "all" (SUPER = ALL); the load sequence number
-// is 1 when SUPER = i or n does not give one, and none for ALL (every loading condition).
+// the format of SuperelementSelection: the superelements a subcase is assigned to. `kind` is "superelement"
+// (SuperelementSelection = i), "set" (SuperelementSelection = n, a Case Control SetDefinition of superelement numbers:
+// its members) or "all" (SuperelementSelection = All); the load sequence number is 1 when SuperelementSelection = i or
+// n does not give one, and none for All (every loading condition).
 struct SuperAssignment
 {
     std::string kind;
@@ -133,7 +135,7 @@ std::optional<SuperAssignment> superAssignmentOf(const model::CaseLineages& line
     if (value.kind != model::CaseValueKind::Integer)
         return std::nullopt;
     assignment.loadSequence = static_cast<std::int32_t>(value.integers.empty() ? 1 : value.integers.front());
-    // the number of a SET differs from every superelement number
+    // the number of a SetDefinition differs from every superelement number
     if (const model::CaseEntry* set = lineages.set(subcase.key, value.integer); set != nullptr)
     {
         assignment.kind = "set";
@@ -161,7 +163,7 @@ public:
     {
         const model::CaseControl& caseControl = run.model->control().caseControl;
         const model::CaseLineages lineages(caseControl); // once: every subcase asks for some 25 effective commands
-        // The analysis subcases, then those of the auxiliary models (format reference AUXCASE), each AUXCASE section a
+        // The analysis subcases, then those of the auxiliary models (AuxiliaryCase), each AuxiliaryCase section a
         // list of its own for the combinations of its subcases.
         std::vector<std::vector<const model::Subcase*>> sections{analysis::analysisSubcases(caseControl)};
         const model::Subcase* currentAuxcase = nullptr;
@@ -174,7 +176,7 @@ public:
             sections.back().push_back(subcase);
         }
         std::vector<const model::Subcase*> subcases;
-        std::vector<std::int32_t> auxcaseNumber; // 0 for the primary Case Control, n for the n-th AUXCASE section
+        std::vector<std::int32_t> auxcaseNumber; // 0 for the primary Case Control, n for the n-th AuxiliaryCase section
         std::vector<std::pair<std::size_t, std::size_t>> placeInSection;
         for (std::size_t section = 0; section < sections.size(); ++section)
         {
@@ -185,7 +187,7 @@ public:
                 placeInSection.emplace_back(section, index);
             }
         }
-        // The ordinal of every AUXCASE section in the deck (a section with no subcase still counts).
+        // The ordinal of every AuxiliaryCase section in the deck (a section with no subcase still counts).
         std::map<const model::Subcase*, std::int32_t> auxcaseOrdinal;
         for (const model::Subcase& segment : caseControl.segments())
         {
@@ -274,14 +276,15 @@ public:
                 {
                     // StaticSubcaseSelection without a variant is that of the variant Buckling: the nearest of the two.
                     if (const model::CaseEntry* entry =
-                            nearestCommand(lineages, subcase, STATIC_SUBCASE, [](std::string_view given)
-                                           { return given.empty() || given == "Buckling"; });
+                            nearestCommand(lineages, subcase, STATIC_SUBCASE,
+                                           [](std::string_view given) { return given.empty() || given == "Buckling"; });
                         entry != nullptr && entry->value.kind == model::CaseValueKind::Integer)
                         value = entry->value.integer;
                 }
                 else if (command == OBJECTIVE)
                 {
-                    // DESOBJ(MAX) = n maximises, DESOBJ = n and DESOBJ(MIN) = n minimise (format reference DESOBJ).
+                    // DesignObjectiveSelection(MAX) = n maximises, DesignObjectiveSelection = n and
+                    // DesignObjectiveSelection(MIN) = n minimise (DesignObjectiveSelection).
                     if (const model::CaseEntry* entry =
                             nearestCommand(lineages, subcase, OBJECTIVE, [](std::string_view) { return true; });
                         entry != nullptr && entry->value.kind == model::CaseValueKind::Integer)
@@ -299,15 +302,15 @@ public:
                     selectedValid[item][index] = 1;
                 }
             }
-            // format reference BCONTACT: the contact table of the subcase; NONE (no contact) and ALLBODY name no table
+            // the format of ContactSelection: the contact table of the subcase; None (no contact) and AllContactBodies
+            // name no table
             if (const auto table = integerOf(lineages, subcase, "ContactSelection"))
             {
                 bcontact[index] = static_cast<std::int32_t>(*table);
                 bcontactValid[index] = 1;
             }
-            // format reference DEFORM (Case): the element deformation set; a SUBCOM gives its own or inherits the
-            // global one (the deformations of the subcases it combines are not taken
-            // from them)
+            // format, AxialDeformationLoad (Case): the element deformation set; a SubcaseCombination gives its own or
+            // inherits the global one (the deformations of the subcases it combines are not taken from them)
             if (const auto set = integerOf(lineages, subcase, "DeformationLoadSelection"))
             {
                 deform[index] = static_cast<std::int32_t>(*set);
@@ -396,40 +399,62 @@ private:
         info.name = "subcasesTable";
         info.family = "T8";
         info.description =
-            "The analysis subcases of the Case Control (SUBCASE, SUBCOM, SYM, SYMCOM, REPCASE; the global section when "
+            "The analysis subcases of the Case Control (SubcaseStart, SubcaseCombination, SymmetrySubcase, "
+            "SymmetryCombination, RepeatSubcase; the global section when "
             "there is no subcase) with the effective value of their commands, inherited from the global section: the "
-            "title, subtitle and label, the sets selected (SPC, MPC, LOAD, DLOAD, METHOD, TEMPERATURE(LOAD), "
-            "TEMPERATURE(INITIAL), TEMPERATURE(MATERIAL), NLPARM, FREQUENCY, TSTEP, NSM, STATSUB, SUPORT1, DIVERG, "
-            "CSSCHD; "
-            "MODES as modeRepetition, the number of modes a subcase of normal modes takes; CMETHOD as complexMethod, "
+            "title, subtitle and label, the sets selected (SinglePointConstr, MultiPointConstr, LoadCombination, "
+            "DynamicLoadCombination, EigenMethodSelection, TemperatureSelection(TemperatureLoadPart), "
+            "TemperatureSelection(InitialTemperature), TemperatureSelection(MaterialTemperature), "
+            "NonlinearStaticParams, FreqSetSelection, TransientTimeSteps, "
+            "NonStructMass, "
+            "StaticSubcaseSelection, FreeBodySupportSet, AeroDivergence, "
+            "AeroControlSchedule; "
+            "ModeRepetition as modeRepetition, the number of modes a subcase of normal modes takes; "
+            "ComplexEigenMethodSelection as complexMethod, "
             "the "
             "method of complex eigenvalues (the divergence of a static aeroelastic analysis reads it); "
-            "TEMPERATURE(BOTH) and a bare TEMPERATURE, which the format reference reads as both, fill temperatureLoad "
+            "TemperatureSelection(BothLoadAndInitial) and a bare TemperatureSelection, which the format reads as both, "
+            "fill temperatureLoad "
             "and "
-            "temperatureMaterial), the design commands (DESOBJ with objectiveSense min or max, DESSUB, DESGLB, "
-            "ANALYSIS, DSAPRT as the request text, DESMOD), the output requests as text (DISPLACEMENT(SORT1,REAL) = "
-            "ALL), and for a SUBCOM or SYMCOM the subcases it combines and their factors as the solver reads them: "
+            "temperatureMaterial), the design commands (DesignObjectiveSelection with objectiveSense min or max, "
+            "SubcaseDesignConstrSelection, GlobalDesignConstrSelection, "
+            "AnalysisKind, DesignSensitivityOutput as the request text, DesignModelName), the output requests as text "
+            "(DisplacementOutput(SortByPoint,RealPart) = "
+            "All), and for a SubcaseCombination or SymmetryCombination the subcases it combines and their factors as "
+            "the solver reads them: "
             "SUBSEQ "
-            "aligned on the last subcases before the SUBCOM (a SUBCOM between them "
+            "aligned on the last subcases before the SubcaseCombination (a SubcaseCombination between them "
             "is not "
-            "counted, a short list gives the earlier ones 0), SUBSEQ1 its named subcases times S0, SYMSEQ the SYM "
-            "subcases (1.0 each without SYMSEQ). The subcases of the auxiliary models follow (format reference "
+            "counted, a short list gives the earlier ones 0), SUBSEQ1 its named subcases times scaleFactor0, "
+            "SymmetryCombinationFactors the SymmetrySubcase "
+            "subcases (1.0 each without SymmetryCombinationFactors). The subcases of the auxiliary models follow "
+            "(format "
             "AUXCASE, SOL 200): "
             "kind is the kind of the section (global, subcase, subcaseCombination, symmetrySubcase, "
-            "symmetryCombination, repeatSubcase), `auxiliary` for those, auxcase the ordinal of their AUXCASE "
-            "section (0 for the primary Case Control; an AUXCASE "
-            "section with no SUBCASE is one subcase 0), auxmodel the AUXMODEL that applies (the subcase's, else its "
-            "AUXCASE section's); their values are inherited from their AUXCASE section, never from the primary "
-            "sections. bcontact is the contact table the subcase selects (BCONTACT = n, effective; null for NONE, "
-            "ALLBODY or no BCONTACT), for information: the components use every contact table of the Bulk Data "
-            "(contactTablesTable lists the tables and the subcases that select them). The SUPER command (format "
-            "reference SUPER, "
-            "effective): superKind superelement (SUPER = i), set (SUPER = n, a Case Control SET of superelement "
-            "numbers) or all (SUPER = ALL), null without SUPER (which the solver reads as ALL when no subcase has "
+            "symmetryCombination, repeatSubcase), `auxiliary` for those, auxcase the ordinal of their AuxiliaryCase "
+            "section (0 for the primary Case Control; an AuxiliaryCase "
+            "section with no SubcaseStart is one subcase 0), auxmodel the AuxiliaryModelSelection that applies (the "
+            "subcase's, else its "
+            "AuxiliaryCase section's); their values are inherited from their AuxiliaryCase section, never from the "
+            "primary "
+            "sections. bcontact is the contact table the subcase selects (ContactSelection = n, effective; null for "
+            "None, "
+            "AllContactBodies or no ContactSelection), for information: the components use every contact table of the "
+            "Bulk Data "
+            "(contactTablesTable lists the tables and the subcases that select them). The SuperelementSelection "
+            "command (format "
+            "reference SuperelementSelection, "
+            "effective): superKind superelement (SuperelementSelection = i), set (SuperelementSelection = n, a Case "
+            "Control SetDefinition of superelement "
+            "numbers) or all (SuperelementSelection = All), null without SuperelementSelection (which the solver reads "
+            "as All when no subcase has "
             "one); "
-            "superIds the superelements (i, or the members of the SET; empty for ALL); superSet the SET number; "
-            "loadSequence the load sequence number l of SUPER = i, l (1 when not given, null for ALL). deform is the "
-            "element deformation set (format reference DEFORM, effective; null for none); a SUBCOM or SYMCOM has its "
+            "superIds the superelements (i, or the members of the SetDefinition; empty for All); superSet the "
+            "SetDefinition number; "
+            "loadSequence the load sequence number l of SuperelementSelection = i, l (1 when not given, null for All). "
+            "deform is the "
+            "element deformation set (format, AxialDeformationLoad, effective; null for none); a SubcaseCombination or "
+            "SymmetryCombination has its "
             "own or the "
             "global section's, never that of the subcases it combines. staticSubcaseSelection is the static subcase "
             "whose load a buckling analysis multiplies (StaticSubcaseSelection alone or with the variant Buckling), "

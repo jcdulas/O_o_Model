@@ -33,7 +33,7 @@ std::optional<CardProblem> checkHeader(const SinglePointConstrListCard& card)
     if (card.id <= 0)
         return CardProblem{"card.bad-id", "the constraint set ID must be a positive integer", "id"};
     if (!validComponents(card.components))
-        return CardProblem{"card.bad-value", "C must be 0 or a list of the digits 1 to 6, each at most once",
+        return CardProblem{"card.bad-value", "components must be 0 or a list of the digits 1 to 6, each at most once",
                            "components"};
     return std::nullopt;
 }
@@ -111,8 +111,8 @@ void SinglePointConstrListFormat::write(const SinglePointConstrListCard& card, F
 {
     writer.integer(1, card.id);
     writer.integer(2, card.components);
-    // With compression, grid points that follow each other are one run: 1, 2, 3, 4 is "1 THRU 4". Two points stay two
-    // points (a THRU would not be shorter).
+    // With compression, grid points that follow each other are one run: 1, 2, 3, 4 is "1 through 4". Two points stay
+    // two points (a through would not be shorter).
     std::vector<NodeRun> runs;
     for (const NodeRun& run : card.nodes)
     {
@@ -175,8 +175,8 @@ void SinglePointConstrListTable::keepRows(const std::vector<std::uint32_t>& rows
 
 void SinglePointConstrListTable::visitReferences(std::uint32_t row, ReferenceVisitor& visitor)
 {
-    // The two ends of a THRU range are visited; the points between them keep their IDs (a renumbering of a model that
-    // has THRU ranges must renumber the points in order).
+    // The two ends of a Through range are visited; the points between them keep their IDs (a renumbering of a model
+    // that has Through ranges must renumber the points in order).
     std::vector<std::array<base::EntityId, 2>> pairs(m_runs.get(row).begin(), m_runs.get(row).end());
     bool changed = false;
     for (auto& pair : pairs)

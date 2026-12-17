@@ -20,15 +20,17 @@ constexpr int FIRST_GROUP_FIELD = 5;
 constexpr int FIELDS_PER_LINE = 8;
 constexpr int FIELDS_PER_TRIPLE = 3;
 constexpr int TRIPLES_PER_LINE = 2;
-constexpr int LAST_FIELD_OF_LINE = FIELDS_PER_LINE - 1; // the offset of the blank cell that ends a line of the UM part
-constexpr base::EntityId ID_LIMIT = 100000000;          // an element ID is below it (format reference, EID)
+constexpr int LAST_FIELD_OF_LINE =
+    FIELDS_PER_LINE - 1; // the offset of the blank cell that ends a line of the dependentList part
+constexpr base::EntityId ID_LIMIT = 100000000; // an element ID is below it (format, id)
 
 bool isNonEmptyComponentSet(std::int32_t components)
 {
     return components > 0 && base::isComponentSet(components);
 }
 
-// The first field of the line a part that must begin a line (UM, ALPHA) goes to, when `next` is the next free field.
+// The first field of the line a part that must begin a line (dependentList, alphaCoefficient) goes to, when `next` is
+// the next free field.
 int lineStartAtOrAfter(int next)
 {
     const int used = next - 1;
@@ -54,9 +56,9 @@ bool holdsInteger(FieldReader& reader, int field)
     return value && std::holds_alternative<std::int32_t>(*value);
 }
 
-// The first field of the dependent point number `index` of the UM part, when "UM" is in the field `umField`: the
-// keyword (or a blank, on the lines that go on) takes the first field of a line, two triples of a module, a grid point
-// and components follow it and the last field of the line is blank.
+// The first field of the dependent point number `index` of the dependentList part, when "dependentList" is in the field
+// `umField`: the keyword (or a blank, on the lines that go on) takes the first field of a line, two triples of a
+// module, a grid point and components follow it and the last field of the line is blank.
 int tripleField(int umField, std::size_t index)
 {
     const int line = static_cast<int>(index) / TRIPLES_PER_LINE;
@@ -64,9 +66,9 @@ int tripleField(int umField, std::size_t index)
     return umField + FIELDS_PER_LINE * line + 1 + FIELDS_PER_TRIPLE * place;
 }
 
-// Reads the weighted groups in fields [from, end): WT, C, then the pairs of a module and a grid point up to the next
-// real. Blank fields are skipped (the padding before a keyword, the end of a line); a blank module before a grid point
-// is the main Bulk Data.
+// Reads the weighted groups in fields [from, end): weight, components, then the pairs of a module and a grid point up
+// to the next real. Blank fields are skipped (the padding before a keyword, the end of a line); a blank module before a
+// grid point is the main Bulk Data.
 void readGroups(FieldReader& reader, int from, int end, ModuleRigidInterpolationCard& card)
 {
     int field = from;
@@ -115,8 +117,8 @@ void readGroups(FieldReader& reader, int from, int end, ModuleRigidInterpolation
     }
 }
 
-// Reads the UM part, which starts with the keyword in the first field of a line and ends at `end` (the field of ALPHA,
-// or the field after the last one of the card).
+// Reads the dependentList part, which starts with the keyword in the first field of a line and ends at `end` (the field
+// of alphaCoefficient, or the field after the last one of the card).
 void readDependents(FieldReader& reader, int umField, int end, ModuleRigidInterpolationCard& card)
 {
     // The cells the format leaves blank: the last field of every line, and the first field of the lines after the

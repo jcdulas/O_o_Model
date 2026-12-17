@@ -3,9 +3,9 @@
 # O_o_Model test model: air bag of three chambers (SOL 700)
 #
 # Covers:
-#   - cards: GBAG GBAGCOU ABINFL INFLTR INFLHB INFLCG INFLTNK INFLGAS INFLFRC
-#     INITGAS LEAKAGE PORHOLE PERMEAB PORFCPL PORFGBG PERMGBG HEATLOS HTRCONV
-#     HTRRAD FFCONTR COUPLE MESH PEULER1 MATDEUL EOSGAM TICEUL1 TICREG SPHERE
+#   - cards: GasBag GasBagSwitch InflatorInlet StandardInflator HybridInflator ColdGasInflator TankTestInflator InflatorGas HybridInflatorFractions
+#     InitialGasComposition GasBagLeakage GasBagVentHole SurfacePermeability CouplingHoleToCoupling CouplingHoleToGasBag GasBagPermeableLink GasBagHeatTransfer GasBagConvection
+#     GasBagRadiation FluidFilledContainer EulerLagrangeCoupling EulerMeshGenerator EulerRegionProp EulerMat GammaLawStateEquation EulerInitialRegions InitialConditionRegion SphereShape
 #   - solution: SOL 700 (explicit transient: two Eulerian air bag chambers,
 #     each with its own Euler mesh, and a uniform pressure chamber; a
 #     fluid-filled bottle beside them)
@@ -15,7 +15,7 @@
 #   - needs the explicit solver of SOL 700 in the installation (SOL 700 spawns
 #     it; a sol700.pth file or the default path must locate it)
 #   - units mm, t, s, MPa, K; the gases use R and cp in mm2/(s2 K)
-#   - chamber 2 switches from Euler gas dynamics to uniform pressure (GBAGCOU)
+#   - chamber 2 switches from Euler gas dynamics to uniform pressure (GasBagSwitch)
 #     once its pressure is uniform
 # Written for this project, to exercise the reader.
 # How to run it, what to bring back: validation/models/README.md.
@@ -34,9 +34,9 @@ NonlinearTimeSteps;1;500;1.E-5;50
 ExplicitParam;FlowMethod;PolynomialPacking
 # ---------------------------------------------------------------- structure
 # Three 100 mm chambers in a row along X, 1 mm aluminium, 4 x 4 shells per
-# face: chamber 1 (PSHELL 1), the bulkhead between 1 and 2 (PSHELL 3),
-# chamber 2 (PSHELL 2), the wall between 2 and 3 (PSHELL 4), chamber 3
-# (PSHELL 5). The bottle (PSHELL 6) stands apart. All held at Z = -50.
+# face: chamber 1 (ShellProp 1), the bulkhead between 1 and 2 (ShellProp 3),
+# chamber 2 (ShellProp 2), the wall between 2 and 3 (ShellProp 4), chamber 3
+# (ShellProp 5). The bottle (ShellProp 6) stands apart. All held at Z = -50.
 IsoMat;1;7.E+4;;0.33;2.7E-9
 ShellProp;1;1;1.;1;;1
 ShellProp;2;1;1.;1;;1
@@ -645,15 +645,15 @@ InflatorInlet;1;21;201;StandardInflator;1
 InflatorInlet;2;21;202;HybridInflator;2;Constant;1.
 InflatorInlet;3;22;206;ColdGasInflator;3
 InflatorInlet;4;22;207;TankTestInflator;4
-# A pyrotechnic inflator: mass flow (TABLED1 72), 600 K, gamma 1.4 and R
+# A pyrotechnic inflator: mass flow (TableDynamic 72), 600 K, gamma 1.4 and R
 StandardInflator;1;72;;600.;;1.4;;2.87E+8
-# A hybrid inflator: mass flow (TABLED1 71), 500 K, nitrogen and argon in
-# the fractions of INFLFRC 61
+# A hybrid inflator: mass flow (TableDynamic 71), 500 K, nitrogen and argon in
+# the fractions of HybridInflatorFractions 61
 HybridInflator;2;71;;500.;61;51;52
 HybridInflatorFractions;61;;TimeStep;0.;2;0.8;0.2;TimeStep;0.005;2;0.5;0.5
 # A cold gas inflator: a 10 cm3 tank of air at 10 MPa and 293 K
 ColdGasInflator;3;1.E+4;10.;293.;;;1.4;;2.87E+8
-# A tank-test inflator (average temperature method): tank pressure TABLED1 73
+# A tank-test inflator (average temperature method): tank pressure TableDynamic 73
 TankTestInflator;4;AverageTemperatureMethod;73;2.E+6;1.7E-6;0.1;;;;1.4;;2.87E+8
 # The gases: nitrogen, argon, air (specific gas constant, constant cp)
 InflatorGas;51;ResponseSpectrum;2.968E+8;Constant;1.04E+9
@@ -662,9 +662,9 @@ InflatorGas;53;ResponseSpectrum;2.87E+8;Constant;1.005E+9
 # Chambers 1 and 3 start filled with air
 InitialGasComposition;41;53;1.
 # Mass flow rates (t/s) and the tank pressure (MPa) over time
-TableDynamic1;71;;;0.;0.;5.E-4;2.E-4;0.004;2.E-4;0.005;0.;EndTable
-TableDynamic1;72;;;0.;0.;5.E-4;2.E-4;0.004;2.E-4;0.005;0.;EndTable
-TableDynamic1;73;;;0.;0.1;0.005;0.25;EndTable
+TableDynamic;71;;;0.;0.;5.E-4;2.E-4;0.004;2.E-4;0.005;0.;EndTable
+TableDynamic;72;;;0.;0.;5.E-4;2.E-4;0.004;2.E-4;0.005;0.;EndTable
+TableDynamic;73;;;0.;0.1;0.005;0.25;EndTable
 # ---------------------------------------------------------------- leakage
 # Chamber 1 (set 11): vent, permeable side, hole to chamber 2
 GasBagLeakage;1;11;203;GasBagVentHole;1

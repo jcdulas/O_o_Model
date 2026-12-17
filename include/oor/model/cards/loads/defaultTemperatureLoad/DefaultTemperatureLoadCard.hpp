@@ -5,10 +5,10 @@
 namespace oor::model
 {
 
-// One default temperature of a DefaultTemperatureLoad card: the temperature of every grid point of temperature set SID
+// One default temperature of a DefaultTemperatureLoad card: the temperature of every grid point of temperature set id
 // that no NodeTemperatureLoad card gives a temperature.
 //
-// Card layout: DefaultTemperatureLoad  SID1  T1  SID2  T2  SID3  T3  SID4  T4
+// Record: DefaultTemperatureLoad;id1;temperature1;id2;temperature2;id3;temperature3;id4;temperature4
 // A card holds one to four such pairs, each for a set of its own: the pairs are separate objects here, one row each,
 // and are written as cards of their own.
 struct DefaultTemperatureLoadCard

@@ -12,11 +12,10 @@ namespace oor::model
 
 // One HeatFluxNodeSetLoad card: a uniform heat flux into a set of grid points.
 //
-// Card layout: HeatFluxNodeSetLoad  SID  FLAG  Q0  AF  G1  G2  G3  G4
-//                                  G5   G6  G7  G8
-// FLAG is the type of face: POINT (1 grid point), LINE or REV (2), AREA3 (3), AREA4 (4), AREA6 (4 to 6) or AREA8 (5 to
-// 8). AF, the area factor, may be blank. The grid points need not
-// belong to a surface element; `nodes` has them, 0 where a point is absent.
+// Record: HeatFluxNodeSetLoad;id;faceKind;heatFlux;area;node1;node2;node3;node4;node5;node6;node7;node8
+// faceKind is the type of face: Point (1 grid point), Line or ReversedNormal (2), AreaTria3 (3), AreaQuad4 (4),
+// AreaTria6 (4 to 6) or AreaQuad8 (5 to 8). area, the area factor, may be blank. The grid points need not belong to a
+// surface element; `nodes` has them, 0 where a point is absent.
 struct HeatFluxNodeSetLoadCard
 {
     static constexpr std::size_t NODE_COUNT = 8;

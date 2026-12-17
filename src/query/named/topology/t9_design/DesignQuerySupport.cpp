@@ -20,8 +20,8 @@ namespace oor::query
 namespace
 {
 
-// The DesignConstr sets a DESSUB or DESGLB value names: the set itself, and the sets a DesignConstrUnion of that number
-// adds.
+// The DesignConstr sets a SubcaseDesignConstrSelection or GlobalDesignConstrSelection value names: the set itself, and
+// the sets a DesignConstrUnion of that number adds.
 std::vector<base::EntityId> constraintSetsOf(const model::Model& model, base::EntityId selected)
 {
     std::vector<base::EntityId> sets{selected};

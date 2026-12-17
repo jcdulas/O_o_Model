@@ -19,8 +19,8 @@ struct PorousFlowBoundaryFormat
     static void write(const PorousFlowBoundaryCard& card, FieldWriter& writer);
 };
 
-// All the PorousFlowBoundary cards: the FID is unique among them (IdSpace::PerCardType, category Porosity). A
-// GasBagLeakage names it; the value of a MATERIAL pair is an EulerMat.
+// All the PorousFlowBoundary cards: the id is unique among them (IdSpace::PerCardType, category Porosity). A
+// GasBagLeakage names it; the value of a Material pair is an EulerMat.
 class PorousFlowBoundaryTable final : public TypedTable<PorousFlowBoundaryTable, PorousFlowBoundaryCard>
 {
 public:

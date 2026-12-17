@@ -16,7 +16,7 @@ constexpr std::size_t CORNER_COUNT = 8;
 
 int AcousticBarrierHexaFormat::fieldOfNode(std::size_t index) noexcept
 {
-    // G1 to G12 are fields 3 to 14; G13 to G16 do not exist, and G17 to G20 are fields 19 to 22.
+    // node1 to node12 are fields 3 to 14; node13 to node16 do not exist, and node17 to node20 are fields 19 to 22.
     return index < 12 ? 3 + static_cast<int>(index) : 19 + static_cast<int>(index - 12);
 }
 

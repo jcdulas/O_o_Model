@@ -88,7 +88,7 @@ std::optional<CardProblem> BrakePropFormat::check(const BrakePropCard& card)
 void BrakePropFormat::write(const BrakePropCard& card, FieldWriter& writer)
 {
     writer.integer(1, card.id);
-    // The pairs are written one after the other in a fixed order (AVSTIF, TAVSTIF, FRICT); a
+    // The pairs are written one after the other in a fixed order (areaStiffness, areaStiffnessTableId, friction); a
     // parameter that is blank or is its default is left out.
     int field = FIRST_PAIR_FIELD;
     if (card.areaStiffness)

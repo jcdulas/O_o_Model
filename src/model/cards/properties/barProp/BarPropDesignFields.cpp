@@ -19,7 +19,8 @@ enum BarPropKind : std::int32_t
     MomentOfInertia2,
     Torsion,
     NonstructuralMass,
-    StressCoefficient, // C1, C2, D1, D2, E1, E2, F1, F2: `index` 0 to 7
+    StressCoefficient, // stressPointCy, stressPointCz, stressPointDy, stressPointDz, stressPointEy, stressPointEz,
+                       // stressPointFy, stressPointFz: `index` 0 to 7
     ShearFactor1,
     ShearFactor2,
     ProductOfInertia,
@@ -61,11 +62,13 @@ DesignFieldLookup foundKind(std::int32_t kind, std::int32_t index = 0)
     }
 }
 
-// The field of a position on the card: the name of the card is field 1, so PID is 2, MID 3, A 4, I1 5, I2 6, J 7, NSM
-// 8; the second line holds C1 to F2 in 12 to 19, the third K1, K2 and I12 in 22, 23 and 24.
+// The field of a position on the card: the name of the card is field 1, so id is 2, matId 3, A 4, bendingInertia1 5,
+// bendingInertia2 6, torsionConstant 7, NonStructMass 8; the second line holds stressPointCy to stressPointFz in 12 to
+// 19, the third shearFactor1, shearFactor2 and productInertia12 in 22, 23 and 24.
 
-// A negative FID is the word of the element property table of the solver: PID 1, MID 2, A 3, I1 4, I2 5, J 6, NSM 7, a
-// word of its own for the stress recovery flag 8, C1 to F2 in 9 to 16, K1 17, K2 18, I12 19 (the format reference: the
+// A negative FID is the word of the element property table of the solver: id 1, matId 2, A 3, bendingInertia1 4,
+// bendingInertia2 5, torsionConstant 6, NonStructMass 7, a word of its own for the stress recovery flag 8,
+// stressPointCy to stressPointFz in 9 to 16, shearFactor1 17, shearFactor2 18, productInertia12 19 (the format: the
 // area of a BarProp is FID -3).
 
 DesignFieldLookup findField(const BarPropCard&, const DesignField& field)
@@ -170,7 +173,8 @@ void writeFields(BarPropCard& card, std::span<const DesignFieldValue> values)
     }
 }
 
-// The contract columns: a, i1, i2, j, nsm, i12, the pairs c, d, e, f (C1 C2, D1 D2, ...) and the pair k (K1 K2).
+// The contract columns: a, i1, i2, j, nsm, i12, the pairs c, d, e, f (stressPointCy stressPointCz, stressPointDy
+// stressPointDz, ...) and the pair k (shearFactor1 shearFactor2).
 DesignColumn columnOf(const BarPropCard&, const DesignFieldFacts& facts)
 {
     static constexpr const char* PAIRS[4] = {"stressPointC", "stressPointD", "stressPointE", "stressPointF"};

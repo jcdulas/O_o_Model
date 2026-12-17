@@ -61,7 +61,7 @@ struct EntityFrames
     bool targetIsPly = false;
     // When a target was asked for and neither frame is the ply system: 1 for an entity whose target is its stored
     // frame within the rounding of their axes, each entry within 1e-14 (a material frame that is the element frame: no
-    // MCID, THETA 0, a rectangle), whose change is then the identity; empty otherwise.
+    // matFrameId, materialAngle 0, a rectangle), whose change is then the identity; empty otherwise.
     // `targetIsStored`: every entity so, and linked.
     std::span<const std::uint8_t> sameFrame;
     bool targetIsStored = false;

@@ -132,8 +132,8 @@ std::vector<DofLink> rigidDofLinks(const model::Model& model)
             }
             else
             {
-                // With UM the dependent degrees of freedom are chosen among the ones of the groups: they depend on the
-                // others and on the reference grid point.
+                // With dependentMarker the dependent degrees of freedom are chosen among the ones of the groups: they
+                // depend on the others and on the reference grid point.
                 for (const model::RigidInterpolationDependent& each : card.dependents)
                     appendDofs(each.node, each.components, where, dependent);
                 for (const DofUse& use : groupDofs)

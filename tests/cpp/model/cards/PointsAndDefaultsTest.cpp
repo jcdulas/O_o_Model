@@ -2,13 +2,13 @@
 // ScalarOrGridPoint reference, and the defaults of NodeDefaults, Bar2Defaults and Beam2Defaults applied when a deck is
 // read.
 
-#include "oor/model/cards/coordinate_systems/generalFrame3/GeneralFrame3Table.hpp"
+#include "oor/model/cards/coordinate_systems/generalFrame/GeneralFrameTable.hpp"
 #include "oor/model/cards/elements/bar2/Bar2Table.hpp"
 #include "oor/model/cards/elements/bar2Defaults/Bar2DefaultsTable.hpp"
 #include "oor/model/cards/elements/beam2/Beam2Table.hpp"
 #include "oor/model/cards/elements/beam2Defaults/Beam2DefaultsTable.hpp"
-#include "oor/model/cards/elements/springDofProperty/SpringDofPropertyTable.hpp"
-#include "oor/model/cards/elements/springScalarProperty/SpringScalarPropertyTable.hpp"
+#include "oor/model/cards/elements/springDof/SpringDofTable.hpp"
+#include "oor/model/cards/elements/springScalar/SpringScalarTable.hpp"
 #include "oor/model/cards/elements/springScalarInline/SpringScalarInlineTable.hpp"
 #include "oor/model/cards/nodes/axisymFluidRingNode/AxisymFluidRingNodeTable.hpp"
 #include "oor/model/cards/nodes/extraPoint/ExtraPointTable.hpp"
@@ -68,7 +68,8 @@ std::vector<base::EntityId> idsOf(const Model& model)
 
 } // namespace
 
-TEST_CASE("a ScalarPoint card gives one scalar point per ID, a THRU range giving all of its points", "[model][cards]")
+TEST_CASE("a ScalarPoint card gives one scalar point per ID, a Through range giving all of its points",
+          "[model][cards]")
 {
     const Model model = readBulk("ScalarPoint;1;3;Through;6;10;20");
     REQUIRE(idsOf<ScalarPointTable>(model) == std::vector<base::EntityId>{1, 3, 4, 5, 6, 10, 20});
@@ -105,7 +106,7 @@ TEST_CASE("a scalar point and a grid point cannot have the same ID, but a scalar
     REQUIRE_THROWS_AS(readBulk("ScalarPoint;5\nExtraPoint;5"), base::DeckError);
     REQUIRE_THROWS_AS(readBulk("ScalarPoint;5\nNode;5;;0.;0.;0."), base::DeckError);
     REQUIRE_THROWS_AS(readBulk("GeomPoint;5;;1.;2.;3.\nScalarPoint;5"), base::DeckError);
-    // The format reference allows repeated scalar point IDs: the repeat is the same point.
+    // The format allows repeated scalar point IDs: the repeat is the same point.
     const Model model = readBulk("ScalarPoint;5;6\nScalarPoint;6;7;5");
     REQUIRE(idsOf<ScalarPointTable>(model).size() == 3);
     REQUIRE(model.diagnostics().diagnostics().empty());
@@ -117,7 +118,8 @@ TEST_CASE("a scalar point and a grid point cannot have the same ID, but a scalar
     REQUIRE_FALSE(tolerant.diagnostics().diagnostics().empty());
 }
 
-TEST_CASE("a ScalarPoint THRU range must go up and stay small, and THRU needs a single ID before it", "[model][cards]")
+TEST_CASE("a ScalarPoint Through range must go up and stay small, and through needs a single ID before it",
+          "[model][cards]")
 {
     REQUIRE_THROWS_AS(readBulk("ScalarPoint;1;Through"), base::DeckError);
     REQUIRE_THROWS_AS(readBulk("ScalarPoint;3;Through;3"), base::DeckError);
@@ -159,16 +161,17 @@ TEST_CASE("every scalar point is written as a card of its own and reads back the
 TEST_CASE("a field that takes a grid point or a scalar point may name a scalar point no card defines", "[model][cards]")
 {
     Model model = readBulk(
-        "Node;2;;0.;0.;0.\nScalarPoint;14\nSpringDofProperty;1;9;14;;2;1\nSpringScalarProperty;2;9;30;31\nSpringDofInline;3;5.;14;;15");
-    // Only the properties are missing (PID 9 of SpringDofProperty and SpringScalarProperty): the scalar points 14
+        "Node;2;;0.;0.;0.\nScalarPoint;14\nSpringDof;1;9;14;;2;1\nSpringScalar;2;9;30;31\nSpringDofInline;3;5.;14;;15");
+    // Only the properties are missing (propId 9 of SpringDof and SpringScalar): the scalar points 14
     // (defined), 30, 31 and 15 (not) are not reported, and neither is the grid point 2.
     REQUIRE(unresolvedIn(model) == 2);
     REQUIRE(mayPointAtNothing(ReferenceTarget::ScalarOrGridPoint));
     REQUIRE(mayPointAtNothing(ReferenceTarget::NodeInRange));
     REQUIRE_FALSE(mayPointAtNothing(ReferenceTarget::Node));
     // A grid point field is still reported when it is missing.
-    Model cbar = readBulk("Bar2;3;5;1;2;0.;;0.;1.\nScalarPoint;1");
-    REQUIRE(unresolvedIn(cbar) == 1 + 1); // PID 5 and GB 2; GA 1 is found (a scalar point is in the node space)
+    Model bar2 = readBulk("Bar2;3;5;1;2;0.;;0.;1.\nScalarPoint;1");
+    REQUIRE(unresolvedIn(bar2) ==
+            1 + 1); // propId 5 and nodeB 2; nodeA 1 is found (a scalar point is in the node space)
 }
 
 TEST_CASE("renumbering the nodes renumbers the scalar points, the other points and every reference to them",
@@ -181,9 +184,9 @@ TEST_CASE("renumbering the nodes renumbers the scalar points, the other points a
         "ExtraPoint;20\n"
         "GeomPoint;50;;1.;2.;3.\n"
         "AxisymFluidRingNode;60;0.;;;20\n"
-        "SpringDofProperty;1;9;14;;2;1\n"
+        "SpringDof;1;9;14;;2;1\n"
         "SpringScalarInline;2;5.;15;16\n"
-        "SpringScalarProperty;3;9;30;31\n"
+        "SpringScalar;3;9;30;31\n"
         "Bar2;4;5;1;2;0.;;0.;1.\n"
         "Beam2;5;5;1;2;0.;;0.;1.;OffsetsGlobalGlobalGlobal;;;;;;;;;15;16");
     // Two grid points, three scalar points, an extra point, a GeomPoint and an AxisymFluidRingNode.
@@ -195,15 +198,15 @@ TEST_CASE("renumbering the nodes renumbers the scalar points, the other points a
     REQUIRE(idsOf<AxisymFluidRingNodeTable>(model) == std::vector<base::EntityId>{160});
     REQUIRE(model.locate(base::IdSpace::Node, 115)->table == typeIndexOf<ScalarPointTable>());
     REQUIRE_FALSE(model.locate(base::IdSpace::Node, 15).has_value());
-    const SpringDofPropertyCard spring = cardAt<SpringDofPropertyTable>(model);
+    const SpringDofCard spring = cardAt<SpringDofTable>(model);
     REQUIRE(spring.node1 == 114);
     REQUIRE(spring.node2 == 102);
     const SpringScalarInlineCard scalar = cardAt<SpringScalarInlineTable>(model);
     REQUIRE(scalar.scalarPoint1 == 115);
     REQUIRE(scalar.scalarPoint2 == 116);
     // A scalar point no card defines follows the mapping too, like any other reference to the node space.
-    REQUIRE(cardAt<SpringScalarPropertyTable>(model).scalarPoint1 == 130);
-    REQUIRE(cardAt<SpringScalarPropertyTable>(model).scalarPoint2 == 131);
+    REQUIRE(cardAt<SpringScalarTable>(model).scalarPoint1 == 130);
+    REQUIRE(cardAt<SpringScalarTable>(model).scalarPoint2 == 131);
     REQUIRE(cardAt<Bar2Table>(model).nodeA == 101);
     const Beam2Card beam = cardAt<Beam2Table>(model);
     REQUIRE(beam.warpingPointA == 115);
@@ -212,18 +215,18 @@ TEST_CASE("renumbering the nodes renumbers the scalar points, the other points a
 
 TEST_CASE("renumbering the nodes in file order treats scalar points and grid points as one space", "[model][cards]")
 {
-    Model model = readBulk("Node;1;;0.;0.;0.\nScalarPoint;14;Through;15\nNode;2;;1.;0.;0.\nSpringDofProperty;1;9;14;;2;1");
+    Model model = readBulk("Node;1;;0.;0.;0.\nScalarPoint;14;Through;15\nNode;2;;1.;0.;0.\nSpringDof;1;9;14;;2;1");
     REQUIRE(Renumbering::apply(model, RenumberSpace::Node, Renumbering::consecutive(RenumberSpace::Node, 1000, 10)) ==
             4);
     REQUIRE(idsOf<NodeTable>(model) == std::vector<base::EntityId>{1000, 1030});
     REQUIRE(idsOf<ScalarPointTable>(model) == std::vector<base::EntityId>{1010, 1020});
-    REQUIRE(cardAt<SpringDofPropertyTable>(model).node1 == 1010);
-    REQUIRE(cardAt<SpringDofPropertyTable>(model).node2 == 1030);
+    REQUIRE(cardAt<SpringDofTable>(model).node1 == 1010);
+    REQUIRE(cardAt<SpringDofTable>(model).node2 == 1030);
 }
 
 TEST_CASE("a renumbering that gives a scalar point the ID of a grid point changes nothing", "[model][cards]")
 {
-    Model model = readBulk("Node;1;;0.;0.;0.\nScalarPoint;14\nSpringDofProperty;1;9;14;;1;1");
+    Model model = readBulk("Node;1;;0.;0.;0.\nScalarPoint;14\nSpringDof;1;9;14;;1;1");
 
     const IdMapping toOne = [](base::EntityId id) -> std::optional<base::EntityId>
     { return id == 14 ? std::optional<base::EntityId>(1) : std::nullopt; };
@@ -232,8 +235,10 @@ TEST_CASE("a renumbering that gives a scalar point the ID of a grid point change
     oor::testing::requireModelFileRoundTrip(model);
 }
 
-TEST_CASE("NodeDefaults gives CP, CD, PS and SEID to the grid points that leave them blank, wherever it is in the deck",
-          "[model][cards]")
+TEST_CASE(
+    "NodeDefaults gives positionFrameId, displacementFrameId, permanentConstraints and superelementId to the grid "
+    "points that leave them blank, wherever it is in the deck",
+    "[model][cards]")
 {
     const std::string grids =
         "Node;1;;0.;0.;0.\nNode;2;5;1.;0.;0.;6;123;9\nNode;3;0;0.;1.;0.;0;0;0\nNode;4;;0.;0.;1.\n";
@@ -250,7 +255,7 @@ TEST_CASE("NodeDefaults gives CP, CD, PS and SEID to the grid points that leave 
             REQUIRE(grid.permanentConstraints == 2456);
             REQUIRE(grid.superelementId == 6);
         }
-        // Fields that are given stay, and so does a field that is zero (the format reference: zero overrides the
+        // Fields that are given stay, and so does a field that is zero (the format: zero overrides the
         // default).
         const NodeCard given = table.card(1);
         REQUIRE(given.positionFrameId == 5);
@@ -280,8 +285,7 @@ TEST_CASE("NodeDefaults applies to each field on its own", "[model][cards]")
     REQUIRE(table.card(2).positionFrameId == 0);
 }
 
-TEST_CASE("without a NodeDefaults the blank fields of a grid point are the zeros of the format reference",
-          "[model][cards]")
+TEST_CASE("without a NodeDefaults the blank fields of a grid point are the zeros of the format", "[model][cards]")
 {
     const Model model = readBulk("Node;1;;0.;0.;0.");
     const NodeCard grid = cardAt<NodeTable>(model);
@@ -318,9 +322,10 @@ TEST_CASE("with a NodeDefaults in the model the grids write their zeros, so the 
     oor::testing::requireModelFileRoundTrip(alone);
 }
 
-TEST_CASE("with a Bar2Defaults in the model the bars write their zeros and their OFFT, so the defaults do not apply "
-          "again",
-          "[model][cards]")
+TEST_CASE(
+    "with a Bar2Defaults in the model the bars write their zeros and their offsetKind, so the defaults do not apply "
+    "again",
+    "[model][cards]")
 {
     const Model model = readBulk(
         "Bar2;2;5;1;2;0.;;0.;1.;OffsetsGlobalGlobalGlobal\nBar2Defaults;47;0.4;;3.1;-4.65;"
@@ -350,7 +355,7 @@ TEST_CASE("NodeDefaults is one card, all of whose fields are blank or in the for
     REQUIRE_THROWS_AS(readBulk("NodeDefaults;-1"), base::DeckError);
     REQUIRE_THROWS_AS(readBulk("NodeDefaults;;-2"), base::DeckError);
     REQUIRE_THROWS_AS(readBulk("NodeDefaults;;;17"), base::DeckError);
-    REQUIRE_NOTHROW(readBulk("NodeDefaults;;-1")); // CD may be -1
+    REQUIRE_NOTHROW(readBulk("NodeDefaults;;-1")); // displacementFrameId may be -1
     // A second NodeDefaults is an error; in tolerant mode the first one is used.
     REQUIRE_THROWS_AS(readBulk("NodeDefaults;16\nNodeDefaults;17"), base::DeckError);
     const Model tolerant = readBulk("Node;1;;0.;0.;0.\nNodeDefaults;16\nNodeDefaults;17", false);
@@ -373,8 +378,8 @@ TEST_CASE("the coordinate systems of a NodeDefaults and of the grids that took t
           "[model][cards]")
 {
     Model model = readBulk(
-        "RectFrame2;14;;0.;0.;0.;0.;0.;1.;1.;0.;0.\n"
-        "RectFrame2;28;;0.;0.;0.;0.;0.;1.;1.;0.;0.\n"
+        "RectFrameByPoints;14;;0.;0.;0.;0.;0.;1.;1.;0.;0.\n"
+        "RectFrameByPoints;28;;0.;0.;0.;0.;0.;1.;1.;0.;0.\n"
         "Node;1;;0.;0.;0.\n"
         "NodeDefaults;14;28");
     REQUIRE(unresolvedIn(model) == 0);
@@ -386,8 +391,10 @@ TEST_CASE("the coordinate systems of a NodeDefaults and of the grids that took t
     REQUIRE(unresolvedIn(model) == 0);
 }
 
-TEST_CASE("Bar2Defaults gives the PID, the orientation and OFFT to the CBARs that leave them blank, wherever it is",
-          "[model][cards]")
+TEST_CASE(
+    "Bar2Defaults gives the propId, the orientation and offsetKind to the Bar2 cards that leave them blank, wherever "
+    "it is",
+    "[model][cards]")
 {
     const std::string bars =
         "Bar2;1;;1;2\nBar2;2;5;1;2;0.;;0.;1.;OffsetsBasicGlobalGlobal\nBar2;3;;1;2;;7\nBar2;4;;1;2;9.\n";
@@ -430,27 +437,28 @@ TEST_CASE("Bar2Defaults can give a grid point as the default orientation", "[mod
     REQUIRE(table.card(0).offsetKind == "OffsetsGlobalOrientGlobal");
     REQUIRE(table.card(1).orientationNode == 0);
     REQUIRE(table.card(1).orientation == std::array<double, 3>{0.0, 0.0, 1.0});
-    REQUIRE(table.card(1).offsetKind == "OffsetsGlobalOrientGlobal"); // OFFT was blank too
+    REQUIRE(table.card(1).offsetKind == "OffsetsGlobalOrientGlobal"); // offsetKind was blank too
     REQUIRE(table.card(2).orientationNode == 0);
     REQUIRE(table.card(2).orientation == std::array<double, 3>{4.0, 0.0, 0.0});
     REQUIRE(cardAt<Bar2DefaultsTable>(model).orientationNode == 105);
 }
 
-TEST_CASE("without a Bar2Defaults a blank PID is the EID and a blank orientation is the zero vector", "[model][cards]")
+TEST_CASE("without a Bar2Defaults a blank propId is the id and a blank orientation is the zero vector",
+          "[model][cards]")
 {
     const Model model = readBulk("Bar2;8;;1;2");
     const Bar2Card bar = cardAt<Bar2Table>(model);
     REQUIRE(bar.propId == 8);
     REQUIRE(bar.orientation == std::array<double, 3>{});
     REQUIRE(bar.offsetKind == "OffsetsGlobalGlobalGlobal");
-    // A Bar2Defaults with no PID leaves a blank PID the EID.
+    // A Bar2Defaults with no propId leaves a blank propId the id.
     const Model noPid = readBulk("Bar2;8;;1;2\nBar2Defaults;;0.;;0.;1.;OffsetsBasicOrientOrient");
     REQUIRE(cardAt<Bar2Table>(noPid).propId == 8);
     REQUIRE(cardAt<Bar2Table>(noPid).orientation == std::array<double, 3>{0.0, 0.0, 1.0});
     REQUIRE(cardAt<Bar2Table>(noPid).offsetKind == "OffsetsBasicOrientOrient");
 }
 
-TEST_CASE("Bar2Defaults is one card with a valid PID, orientation and OFFT", "[model][cards]")
+TEST_CASE("Bar2Defaults is one card with a valid propId, orientation and offsetKind", "[model][cards]")
 {
     REQUIRE_THROWS_AS(readBulk("Bar2Defaults;-3"), base::DeckError);
     REQUIRE_THROWS_AS(readBulk("Bar2Defaults;;;1;;;XXX"), base::DeckError);
@@ -491,47 +499,47 @@ TEST_CASE("the cards read with Bar2Defaults defaults are written with them resol
     const Model again = readBulk(writeModelText(model));
 }
 
-TEST_CASE("GeneralFrame3 is a coordinate system of the coordinate ID space and refers to its reference system",
+TEST_CASE("GeneralFrame is a coordinate system of the coordinate ID space and refers to its reference system",
           "[model][cards]")
 {
     // The angles are equations (DesignEquation): the six numbers name the equation cards that follow.
     Model model = readBulk(
-        "RectFrame2;10;;0.;0.;0.;0.;0.;1.;1.;0.;0.\n"
-        "GeneralFrame3;20;EulerAngles313;EquationForm;120;121;122;10\n"
-        "GeneralFrame3;21;;;1;2;3\n"
+        "RectFrameByPoints;10;;0.;0.;0.;0.;0.;1.;1.;0.;0.\n"
+        "GeneralFrame;20;EulerAngles313;EquationForm;120;121;122;10\n"
+        "GeneralFrame;21;;;1;2;3\n"
         "DesignEquation;120;F(X)=X\n"
         "DesignEquation;121;F(X)=2.*X\n"
         "DesignEquation;122;F(X)=3.*X\n"
         "DesignEquation;1;F(X)=X\n"
         "DesignEquation;2;F(X)=2.*X\n"
         "DesignEquation;3;F(X)=3.*X");
-    const GeneralFrame3Card first = cardAt<GeneralFrame3Table>(model, 0);
+    const GeneralFrameCard first = cardAt<GeneralFrameTable>(model, 0);
     REQUIRE(first.methodName == "EulerAngles313");
     REQUIRE(first.matrixForm == "EquationForm");
     REQUIRE(first.angleFunctionIds == std::array<base::EntityId, 3>{120, 121, 122});
     REQUIRE(first.referenceFrameId == 10);
-    const GeneralFrame3Card defaults = cardAt<GeneralFrame3Table>(model, 1);
+    const GeneralFrameCard defaults = cardAt<GeneralFrameTable>(model, 1);
     REQUIRE(defaults.methodName == "EulerAngles313");
     REQUIRE(defaults.matrixForm == "EquationForm");
     REQUIRE(defaults.referenceFrameId == 0);
-    REQUIRE(model.locate(base::IdSpace::Coordinate, 20)->table == typeIndexOf<GeneralFrame3Table>());
-    REQUIRE_THROWS_AS(readBulk("RectFrame2;20\nGeneralFrame3;20;;;1;2;3"), base::DeckError);
-    REQUIRE_THROWS_AS(readBulk("GeneralFrame3;20;EulerAngles313;FILE;1;2;3"), base::DeckError);
-    REQUIRE_THROWS_AS(readBulk("GeneralFrame3;20;;;1;2;3;20"), base::DeckError); // not with respect to itself
+    REQUIRE(model.locate(base::IdSpace::Coordinate, 20)->table == typeIndexOf<GeneralFrameTable>());
+    REQUIRE_THROWS_AS(readBulk("RectFrameByPoints;20\nGeneralFrame;20;;;1;2;3"), base::DeckError);
+    REQUIRE_THROWS_AS(readBulk("GeneralFrame;20;EulerAngles313;FILE;1;2;3"), base::DeckError);
+    REQUIRE_THROWS_AS(readBulk("GeneralFrame;20;;;1;2;3;20"), base::DeckError); // not with respect to itself
     REQUIRE(unresolvedIn(model) == 0);
     Renumbering::apply(model, RenumberSpace::Coordinate, Renumbering::offset(100));
-    REQUIRE(cardAt<GeneralFrame3Table>(model, 0).id == 120);
-    REQUIRE(cardAt<GeneralFrame3Table>(model, 0).referenceFrameId == 110);
-    REQUIRE(cardAt<GeneralFrame3Table>(model, 0).angleFunctionIds ==
+    REQUIRE(cardAt<GeneralFrameTable>(model, 0).id == 120);
+    REQUIRE(cardAt<GeneralFrameTable>(model, 0).referenceFrameId == 110);
+    REQUIRE(cardAt<GeneralFrameTable>(model, 0).angleFunctionIds ==
             std::array<base::EntityId, 3>{120, 121, 122}); // not coordinates
     // They are renumbered with the equations.
     Renumbering::apply(model, RenumberSpace::DesignEquation, Renumbering::offset(1000));
-    REQUIRE(cardAt<GeneralFrame3Table>(model, 0).angleFunctionIds == std::array<base::EntityId, 3>{1120, 1121, 1122});
-    REQUIRE(cardAt<GeneralFrame3Table>(model, 1).angleFunctionIds == std::array<base::EntityId, 3>{1001, 1002, 1003});
+    REQUIRE(cardAt<GeneralFrameTable>(model, 0).angleFunctionIds == std::array<base::EntityId, 3>{1120, 1121, 1122});
+    REQUIRE(cardAt<GeneralFrameTable>(model, 1).angleFunctionIds == std::array<base::EntityId, 3>{1001, 1002, 1003});
     REQUIRE(unresolvedIn(model) == 0);
 }
 
-TEST_CASE("POINT and GRIDB read their own fields", "[model][cards]")
+TEST_CASE("GeomPoint and AxisymFluidRingNode read their own fields", "[model][cards]")
 {
     const Model model = readBulk("GeomPoint;12;3;1.;2.;5.\nAxisymFluidRingNode;30;40.;4;246;25");
     const GeomPointCard point = cardAt<GeomPointTable>(model);

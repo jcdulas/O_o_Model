@@ -13,15 +13,14 @@ namespace oor::results
 // What a decoded result table holds. Each nodal kind is one container of the result object (`results.displacements`,
 // `results.singlePointConstrForces`, ...); the three element kinds are families of containers, one per element type
 // (`results.stress.ShellQuad4`), and so are the failure indices of the plies of laminates and the strain energy of the
-// elements. The other kinds are the eigenvalues (a row a mode), the grid point forces (a row a grid point and
-// element), the grid point stresses and strains (a container per variant: surface, volume direct, ...), the heat
-// transfer results of the elements (the gradients and fluxes, the heat flows of the surface elements), the non-linear
-// loads, and the contact, glue and bolt tables (forces, separation distances, tractions, slide distances, bolt
-// forces), which are tables of points like the nodal ones. The kinds that are not blocks of rows (the grid point
-// weight, the matrices, the optimisation tables, the aeroelastic tables) are `NamedResult`s. The mechanism shapes
-// are made only by a program (no file holds them): the shapes of the motions a singular model allows without strain,
-// a table like the eigenvectors with a step a shape. The kinetic energy of the elements (EKE) is a family like the
-// strain energy.
+// elements. The other kinds are the eigenvalues (a row a mode), the grid point forces (a row a grid point and element),
+// the grid point stresses and strains (a container per variant: surface, volume direct, ...), the heat transfer results
+// of the elements (the gradients and fluxes, the heat flows of the surface elements), the non-linear loads, and the
+// contact, glue and bolt tables (forces, separation distances, tractions, slide distances, bolt forces), which are
+// tables of points like the nodal ones. The kinds that are not blocks of rows (the grid point weight, the matrices, the
+// optimisation tables, the aeroelastic tables) are `NamedResult`s. The mechanism shapes are made only by a program (no
+// file holds them): the shapes of the motions a singular model allows without strain, a table like the eigenvectors
+// with a step a shape. The kinetic energy of the elements (ElemKineticEnergyOutput) is a family like the strain energy.
 enum class ResultKind : std::uint8_t
 {
     Displacements,

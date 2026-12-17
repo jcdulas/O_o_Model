@@ -20,9 +20,10 @@ struct ViscoPlasticMatFormat
 };
 
 // All the ViscoPlasticMat cards. The ID space is the card type's own: the ID is the one of the material that the card
-// extends, so it is also a reference to a material (renumbering the materials follows into it). IT3D names a
-// TableMultiVariable0, TableMultiVariable1 or TableMultiVariable2 (ReferenceTarget::MultiDimensionalTable), so a
-// renumbering of those tables follows into it. The cards are kept whole (CardRows); the query engine reads the ID only.
+// extends, so it is also a reference to a material (renumbering the materials follows into it). rateTableId names a
+// TableOneVariable, TableMultiVariableOrdered or TableMultiVariableByPoint (ReferenceTarget::MultiDimensionalTable), so
+// a renumbering of those tables follows into it. The cards are kept whole (CardRows); the query engine reads the ID
+// only.
 class ViscoPlasticMatTable final : public TypedTable<ViscoPlasticMatTable, ViscoPlasticMatCard>
 {
 public:

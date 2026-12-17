@@ -7,7 +7,7 @@ namespace oor::analysis
 namespace
 {
 
-// A SET with no member (every ID of it was excluded): a request that selects it outputs nothing.
+// A SetDefinition with no member (every ID of it was excluded): a request that selects it outputs nothing.
 class CaseEmptySetCheck final : public ValidationCheck
 {
 public:

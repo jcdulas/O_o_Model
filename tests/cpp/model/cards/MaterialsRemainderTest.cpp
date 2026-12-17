@@ -1,7 +1,7 @@
 // Checks of the remaining materials: AxisymOrthoMat, AnisoMat3D, FluidMat, OrthoMat3D, HyperelasticPolynomialMat,
 // HyperelasticMat, the companions of a material (IsoMatTemperature to OrthoMat3DTemperature, IsoMatStressDependent,
 // CreepMat, ElastoPlasticMat, ViscoElasticMat) and the tables of stress dependent and heat transfer properties
-// (TableStress1, TableStressTemperature, TableHeat1, TableHeatTwoVariables): field positions, defaults, variants,
+// (TableStress, TableStressTemperature, TableHeat, TableHeatTwoVariables): field positions, defaults, variants,
 // references, renumbering and rules.
 
 #include "oor/model/cards/materials/anisoMat2DTemperature/AnisoMat2DTemperatureTable.hpp"
@@ -23,11 +23,11 @@
 #include "oor/model/cards/materials/orthoMat3D/OrthoMat3DTable.hpp"
 #include "oor/model/cards/materials/orthoMat3DTemperature/OrthoMat3DTemperatureTable.hpp"
 #include "oor/model/cards/materials/viscoElasticMat/ViscoElasticMatTable.hpp"
-#include "oor/model/cards/tables/tableDynamic1/TableDynamic1Table.hpp"
-#include "oor/model/cards/tables/tableHeat1/TableHeat1Table.hpp"
+#include "oor/model/cards/tables/tableDynamic/TableDynamicTable.hpp"
+#include "oor/model/cards/tables/tableHeat/TableHeatTable.hpp"
 #include "oor/model/cards/tables/tableHeatTwoVariables/TableHeatTwoVariablesTable.hpp"
-#include "oor/model/cards/tables/tableMaterial1/TableMaterial1Table.hpp"
-#include "oor/model/cards/tables/tableStress1/TableStress1Table.hpp"
+#include "oor/model/cards/tables/tableMaterial/TableMaterialTable.hpp"
+#include "oor/model/cards/tables/tableStress/TableStressTable.hpp"
 #include "oor/model/cards/tables/tableStressTemperature/TableStressTemperatureTable.hpp"
 #include "oor/model/references/ReferenceChecker.hpp"
 #include "oor/model/references/Renumbering.hpp"
@@ -105,55 +105,55 @@ void requireRoundTrip(const Model& model)
 
 // ------------------------------------------------------------------------------------------------ the tables
 
-TEST_CASE("TableStress1 evaluates like the other material tables and has a TYPE", "[model][cards]")
+TEST_CASE("TableStress evaluates like the other material tables and has a kind", "[model][cards]")
 {
     Model model = readBulk(
-        "TableStress1;1;;0.;0.;0.01;1.2E+4;0.02;1.7E+4;EndTable\nTableStress1;2;2;0.;0.;Skip;Skip;1.;2.;EndTable");
-    const TableStress1Card first = cardAt<TableStress1Table>(model, 0);
+        "TableStress;1;;0.;0.;0.01;1.2E+4;0.02;1.7E+4;EndTable\nTableStress;2;2;0.;0.;Skip;Skip;1.;2.;EndTable");
+    const TableStressCard first = cardAt<TableStressTable>(model, 0);
     REQUIRE(first.kind == 1);
     REQUIRE(first.x == std::vector<double>{0.0, 0.01, 0.02});
-    REQUIRE(TableStress1Table::evaluate(first, 0.005) == Approx(6000.0));
-    REQUIRE(TableStress1Table::evaluate(first, 0.03) == Approx(22000.0)); // the last segment goes on
-    REQUIRE(TableStress1Table::evaluate(first, -0.01) == Approx(-12000.0));
-    REQUIRE(std::isnan(TableStress1Table::evaluate(first, std::nan(""))));
-    REQUIRE(model.table<TableStress1Table>().evaluateRow(0, 0.015) == Approx(14500.0));
+    REQUIRE(TableStressTable::evaluate(first, 0.005) == Approx(6000.0));
+    REQUIRE(TableStressTable::evaluate(first, 0.03) == Approx(22000.0)); // the last segment goes on
+    REQUIRE(TableStressTable::evaluate(first, -0.01) == Approx(-12000.0));
+    REQUIRE(std::isnan(TableStressTable::evaluate(first, std::nan(""))));
+    REQUIRE(model.table<TableStressTable>().evaluateRow(0, 0.015) == Approx(14500.0));
     const std::vector<double> at = {0.0, 0.01};
     std::vector<double> out(2);
-    model.table<TableStress1Table>().evaluateRow(0, at, out);
+    model.table<TableStressTable>().evaluateRow(0, at, out);
     REQUIRE(out[1] == Approx(12000.0));
-    const TableStress1Card second = cardAt<TableStress1Table>(model, 1);
+    const TableStressCard second = cardAt<TableStressTable>(model, 1);
     REQUIRE(second.kind == 2);
-    REQUIRE(second.x.size() == 2); // the SKIP pair is not kept
+    REQUIRE(second.x.size() == 2); // the skippedNodes pair is not kept
     requireRoundTrip(model);
-    expectInvalid("TableStress1;0;;0.;0.;1.;1.;EndTable", "id");
-    expectInvalid("TableStress1;1;3;0.;0.;1.;1.;EndTable", "kind");
-    expectInvalid("TableStress1;1;;0.;0.;1.;1.", "tableEnd");
-    expectInvalid("TableStress1;1;;0.;0.;1.;1.;0.;2.;EndTable", "x");
+    expectInvalid("TableStress;0;;0.;0.;1.;1.;EndTable", "id");
+    expectInvalid("TableStress;1;3;0.;0.;1.;1.;EndTable", "kind");
+    expectInvalid("TableStress;1;;0.;0.;1.;1.", "tableEnd");
+    expectInvalid("TableStress;1;;0.;0.;1.;1.;0.;2.;EndTable", "x");
 }
 
-TEST_CASE("TableHeat1 is constant outside its points and must ascend", "[model][cards]")
+TEST_CASE("TableHeat is constant outside its points and must ascend", "[model][cards]")
 {
-    Model model = readBulk("TableHeat1;117;40.;6.12;80.;4.08;120.;1.24;EndTable");
-    const TableHeat1Card card = cardAt<TableHeat1Table>(model);
-    REQUIRE(TableHeat1Table::evaluate(card, 60.0) == Approx(5.1));
-    REQUIRE(TableHeat1Table::evaluate(card, 10.0) == Approx(6.12)); // before the first point: its value
-    REQUIRE(TableHeat1Table::evaluate(card, 500.0) == Approx(1.24));
-    REQUIRE(model.table<TableHeat1Table>().evaluateRow(0, 80.0) == Approx(4.08));
+    Model model = readBulk("TableHeat;117;40.;6.12;80.;4.08;120.;1.24;EndTable");
+    const TableHeatCard card = cardAt<TableHeatTable>(model);
+    REQUIRE(TableHeatTable::evaluate(card, 60.0) == Approx(5.1));
+    REQUIRE(TableHeatTable::evaluate(card, 10.0) == Approx(6.12)); // before the first point: its value
+    REQUIRE(TableHeatTable::evaluate(card, 500.0) == Approx(1.24));
+    REQUIRE(model.table<TableHeatTable>().evaluateRow(0, 80.0) == Approx(4.08));
     requireRoundTrip(model);
-    expectInvalid("TableHeat1;1;3.;1.;2.;2.;1.;4.;EndTable", "");
-    expectInvalid("TableHeat1;0;1.;1.;EndTable", "id");
-    expectInvalid("TableHeat1;1;1.;1.", "tableEnd");
+    expectInvalid("TableHeat;1;3.;1.;2.;2.;1.;4.;EndTable", "");
+    expectInvalid("TableHeat;0;1.;1.;EndTable", "id");
+    expectInvalid("TableHeat;1;1.;1.", "tableEnd");
 }
 
 TEST_CASE("TableStressTemperature and TableHeatTwoVariables list the tables they select and refer to them",
           "[model][cards]")
 {
     Model model = readBulk(
-        "TableStress1;10;;0.;0.;1.;1.;EndTable\n"
-        "TableStress1;20;;0.;0.;1.;2.;EndTable\n"
+        "TableStress;10;;0.;0.;1.;1.;EndTable\n"
+        "TableStress;20;;0.;0.;1.;2.;EndTable\n"
         "TableStressTemperature;101;120.;10;160.;20;EndTable\n"
-        "TableHeat1;30;0.;1.;1.;2.;EndTable\n"
-        "TableHeat1;40;0.;3.;1.;4.;EndTable\n"
+        "TableHeat;30;0.;1.;1.;2.;EndTable\n"
+        "TableHeat;40;0.;3.;1.;4.;EndTable\n"
         "TableHeatTwoVariables;64;12.;30;28.;40;EndTable");
     const TableStressTemperatureCard stress = cardAt<TableStressTemperatureTable>(model);
     REQUIRE(stress.temperatures == std::vector<double>{120.0, 160.0});
@@ -193,24 +193,23 @@ TEST_CASE("TableStressTemperature and TableHeatTwoVariables list the tables they
 TEST_CASE("the table spaces are separate: the same ID in each of them is not a clash", "[model][cards]")
 {
     Model model = readBulk(
-        "TableDynamic1;5;;;0.;0.;1.;1.;EndTable\n"
-        "TableMaterial1;5;;;0.;0.;1.;1.;EndTable\n"
-        "TableStress1;5;;0.;0.;1.;1.;EndTable\n"
-        "TableHeat1;5;0.;0.;1.;1.;EndTable");
+        "TableDynamic;5;;;0.;0.;1.;1.;EndTable\n"
+        "TableMaterial;5;;;0.;0.;1.;1.;EndTable\n"
+        "TableStress;5;;0.;0.;1.;1.;EndTable\n"
+        "TableHeat;5;0.;0.;1.;1.;EndTable");
     REQUIRE(model.locate(base::IdSpace::DynamicTable, 5).has_value());
     REQUIRE(model.locate(base::IdSpace::MaterialTable, 5).has_value());
     REQUIRE(model.locate(base::IdSpace::StressTable, 5).has_value());
     REQUIRE(model.locate(base::IdSpace::HeatTable, 5).has_value());
-    // TableStress1 and TableStressTemperature share a space, and so do TableHeat1 and TableHeatTwoVariables.
-    REQUIRE_THROWS_AS(readBulk("TableStress1;5;;0.;0.;EndTable\nTableStressTemperature;5;150.;5;EndTable"),
+    // TableStress and TableStressTemperature share a space, and so do TableHeat and TableHeatTwoVariables.
+    REQUIRE_THROWS_AS(readBulk("TableStress;5;;0.;0.;EndTable\nTableStressTemperature;5;150.;5;EndTable"),
                       base::DeckError);
-    REQUIRE_THROWS_AS(readBulk("TableHeat1;5;0.;0.;EndTable\nTableHeatTwoVariables;5;150.;5;EndTable"),
-                      base::DeckError);
+    REQUIRE_THROWS_AS(readBulk("TableHeat;5;0.;0.;EndTable\nTableHeatTwoVariables;5;150.;5;EndTable"), base::DeckError);
 }
 
 // ------------------------------------------------------------------------------------------------ the materials
 
-TEST_CASE("an AxisymOrthoMat has GZX in field 11 and blank cells in fields 9 and 10", "[model][cards]")
+TEST_CASE("an AxisymOrthoMat has shearModulusZx in field 11 and blank cells in fields 9 and 10", "[model][cards]")
 {
     Model model = readBulk(
         "AxisymOrthoMat;1;1.4E+7;1.3E+7;1.5E+7;0.28;0.22;0.31;2.E-5;2.1E+6;1.2E-4;1.2E-4;1.4E-4;72.5;0."
@@ -265,7 +264,7 @@ TEST_CASE("an AnisoMat3D has the 21 terms of the matrix, the expansions and the 
     REQUIRE(damped.structuralDampingTerms.has_value());
     REQUIRE((*damped.structuralDampingTerms)[0] == 0.01);
     REQUIRE((*damped.structuralDampingTerms)[1] == 0.02);
-    REQUIRE((*damped.structuralDampingTerms)[7] == 0.03); // GE23 in field 40
+    REQUIRE((*damped.structuralDampingTerms)[7] == 0.03); // structuralDamping23 in field 40
     requireRoundTrip(model);
     // A matrix present with zeros stays there when written.
     Model zero = readBulk("AnisoMat3D;1;1.;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;0.");
@@ -277,7 +276,7 @@ TEST_CASE("an AnisoMat3D has the 21 terms of the matrix, the expansions and the 
     oor::testing::requireModelFileRoundTrip(zero);
 }
 
-TEST_CASE("a FluidMat keeps two of BULK, RHO and C and computes the third", "[model][cards]")
+TEST_CASE("a FluidMat keeps two of bulkModulus, density and C and computes the third", "[model][cards]")
 {
     Model model = readBulk(
         "FluidMat;1;;1.18E-7;12500.\nFluidMat;2;1.;0.1\nFluidMat;3;0.712;0.012;;0.02;0.4\nFluidMat;4;1.;0.1;5.");
@@ -290,7 +289,7 @@ TEST_CASE("a FluidMat keeps two of BULK, RHO and C and computes the third", "[mo
     REQUIRE(full.structuralDamping == 0.02);
     REQUIRE(full.normalizedAdmittance.has_value());
     REQUIRE(*full.normalizedAdmittance == 0.4);
-    // All three given and inconsistent: BULK and RHO count, C stays as written.
+    // All three given and inconsistent: bulkModulus and RHO count, C stays as written.
     const FluidMatCard inconsistent = cardAt<FluidMatTable>(model, 3);
     REQUIRE(inconsistent.bulkModulus == 1.0);
     REQUIRE(inconsistent.soundSpeed == 5.0);
@@ -303,7 +302,7 @@ TEST_CASE("a FluidMat keeps two of BULK, RHO and C and computes the third", "[mo
     expectInvalid("FluidMat;1;1.;-0.1", "soundSpeed");
     expectInvalid("FluidMat;1;-1.;-0.1", "bulkModulus");
     expectInvalid("FluidMat;1;0.;1.", "soundSpeed");
-    // With an ALPHA the bulk modulus and the density may be negative.
+    // With a normalizedAdmittance the bulk modulus and the density may be negative.
     Model porous = readBulk("FluidMat;1;-1.;-0.1;;;2.");
     REQUIRE(cardAt<FluidMatTable>(porous).soundSpeed == std::sqrt(10.0));
 }
@@ -328,9 +327,10 @@ TEST_CASE("an OrthoMat3D has its constants in the order of the card", "[model][c
     expectInvalid("OrthoMat3D;1;1.;1.;0.;0.3;0.3;0.3;1.;1.;1.", "youngsModulus3");
 }
 
-TEST_CASE("a HyperelasticPolynomialMat has its constants on the lines of the format reference and a D1 that depends on "
-          "A10 and A01",
-          "[model][cards]")
+TEST_CASE(
+    "a HyperelasticPolynomialMat has its constants on the lines of the format and a coefficientD1 that depends on "
+    "coefficientA10 and coefficientA01",
+    "[model][cards]")
 {
     Model model = readBulk(
         "HyperelasticPolynomialMat;1;70.;30.\n"
@@ -338,27 +338,28 @@ TEST_CASE("a HyperelasticPolynomialMat has its constants on the lines of the for
         "HyperelasticPolynomialMat;3\n"
         "HyperelasticPolynomialMat;4;70.;30.;0.005;1.E-6;1.E-5;30.;0.01;3;2;0.5;0.1;0.05;0.002;0.3;0.2;0.1;0.05;0.001;"
         "0.1;0.2;0.3;0.4;0.5;0.003;0.6;0.7;0.8;0.9;1.;1.1;0.004;101;102;103;104;105");
-    REQUIRE(cardAt<HyperelasticPolynomialMatTable>(model, 0).coefficientD1 == Approx(1.0e5)); // 10^3 (A10 + A01)
+    REQUIRE(cardAt<HyperelasticPolynomialMatTable>(model, 0).coefficientD1 ==
+            Approx(1.0e5)); // 10^3 (coefficientA10 + coefficientA01)
     REQUIRE(cardAt<HyperelasticPolynomialMatTable>(model, 1).coefficientD1 == 0.326);
     REQUIRE(cardAt<HyperelasticPolynomialMatTable>(model, 2).coefficientD1 == 0.0);
     REQUIRE(cardAt<HyperelasticPolynomialMatTable>(model, 2).distortionalOrder == 1);
     const HyperelasticPolynomialMatCard full = cardAt<HyperelasticPolynomialMatTable>(model, 3);
     REQUIRE(full.distortionalOrder == 3);
     REQUIRE(full.volumetricOrder == 2);
-    REQUIRE(full.coefficientsA[0] == 0.5);  // A20
-    REQUIRE(full.coefficientsA[2] == 0.05); // A02
-    REQUIRE(full.coefficientsA[3] == 0.3);  // A30
-    REQUIRE(full.coefficientsA[5] == 0.1);  // A12
-    REQUIRE(full.coefficientsA[6] == 0.05); // A03
-    REQUIRE(full.coefficientsA[7] == 0.1);  // A40
-    REQUIRE(full.coefficientsA[11] == 0.5); // A04
-    REQUIRE(full.coefficientsA[12] == 0.6); // A50
-    REQUIRE(full.coefficientsA[17] == 1.1); // A05
+    REQUIRE(full.coefficientsA[0] == 0.5);  // coefficientA20
+    REQUIRE(full.coefficientsA[2] == 0.05); // coefficientA02
+    REQUIRE(full.coefficientsA[3] == 0.3);  // coefficientA30
+    REQUIRE(full.coefficientsA[5] == 0.1);  // coefficientA12
+    REQUIRE(full.coefficientsA[6] == 0.05); // coefficientA03
+    REQUIRE(full.coefficientsA[7] == 0.1);  // coefficientA40
+    REQUIRE(full.coefficientsA[11] == 0.5); // coefficientA04
+    REQUIRE(full.coefficientsA[12] == 0.6); // coefficientA50
+    REQUIRE(full.coefficientsA[17] == 1.1); // coefficientA05
     REQUIRE(full.coefficientsD == std::array<double, 4>{0.002, 0.001, 0.003, 0.004});
     REQUIRE(full.tensionTableId == 101);
     REQUIRE(full.pureShearTableId == 104);
     REQUIRE(full.volumetricTableId == 105);
-    // D1 is written whatever it is (it depends on A10 and A01).
+    // D1 is written whatever it is (it depends on coefficientA10 and coefficientA01).
 
     requireRoundTrip(model);
     RecordingVisitor visitor;
@@ -373,7 +374,7 @@ TEST_CASE("a HyperelasticPolynomialMat has its constants on the lines of the for
     expectInvalid("HyperelasticPolynomialMat;1;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;-1", "tensionTableId");
 }
 
-TEST_CASE("a HyperelasticMat has the four formats of the format reference", "[model][cards]")
+TEST_CASE("a HyperelasticMat has the four formats of the format", "[model][cards]")
 {
     Model model = readBulk(
         "HyperelasticMat;1;MooneyRivlin;2.8E+7;4.2E-4;5.E-6;80;0.02;1.6E+4;1.5;1.25;101;102;103;104;105;0.3;0.2;0.1;0."
@@ -393,13 +394,13 @@ TEST_CASE("a HyperelasticMat has the four formats of the format reference", "[mo
     REQUIRE(mooney.thermalExpansion == 5.0e-6);
     REQUIRE(mooney.referenceTemperature == 80.0);
     REQUIRE(mooney.structuralDamping == 0.02);
-    REQUIRE(mooney.coefficientsC[0] == 1.6e4); // C10 in field 9
-    REQUIRE(mooney.coefficientsC[1] == 1.5);   // C01
-    REQUIRE(mooney.coefficientsC[2] == 0.3);   // C20 in field 17
-    REQUIRE(mooney.coefficientsC[5] == 0.1);   // C30 in field 25
-    REQUIRE(mooney.coefficientsC[9] == 0.1);   // C40 in field 33
-    REQUIRE(mooney.coefficientsC[14] == 0.1);  // C50 in field 41
-    REQUIRE(mooney.coefficientsC[19] == 0.6);  // C05
+    REQUIRE(mooney.coefficientsC[0] == 1.6e4); // coefficientC10 in field 9
+    REQUIRE(mooney.coefficientsC[1] == 1.5);   // coefficientC01
+    REQUIRE(mooney.coefficientsC[2] == 0.3);   // coefficientC20 in field 17
+    REQUIRE(mooney.coefficientsC[5] == 0.1);   // coefficientC30 in field 25
+    REQUIRE(mooney.coefficientsC[9] == 0.1);   // coefficientC40 in field 33
+    REQUIRE(mooney.coefficientsC[14] == 0.1);  // coefficientC50 in field 41
+    REQUIRE(mooney.coefficientsC[19] == 0.6);  // coefficientC05
     REQUIRE(mooney.coefficientsD == std::array<double, 5>{1.25, 0.05, 0.5, 0.6, 0.7});
     REQUIRE(mooney.distortionalOrder == 4);
     REQUIRE(mooney.volumetricOrder == 3);
@@ -414,7 +415,7 @@ TEST_CASE("a HyperelasticMat has the four formats of the format reference", "[mo
     REQUIRE(ogden.coefficientsD[0] == 1.25);
     REQUIRE(ogden.coefficientsD[1] == 0.1);
     const HyperelasticMatCard foam = cardAt<HyperelasticMatTable>(model, 2);
-    REQUIRE(foam.ogdenModuli[2] == 3.0e4); // MU3 in field 20
+    REQUIRE(foam.ogdenModuli[2] == 3.0e4); // ogdenModulus3 in field 20
     REQUIRE(foam.alpha[2] == 1.1);
     REQUIRE(foam.beta[2] == 0.2);
     REQUIRE(foam.beta[1] == 0.5);
@@ -460,49 +461,50 @@ TEST_CASE("the temperature tables of an IsoMatTemperature to an OrthoMat3DTemper
         "HeatAnisoMatTemperature;5;2;3;4;5;6;7;8;10\n"
         "OrthoMat2DTemperature;8;2;3;4;5;6;7;8;-9;10;12;13;14;15;16;17;18\n"
         "OrthoMat3DTemperature;11;2;3;4;5;6;7;8;9;10;11;12;13;14;16");
-    const IsoMatTemperatureCard matt1 = cardAt<IsoMatTemperatureTable>(model);
-    REQUIRE(matt1.id == 1);
-    REQUIRE(matt1.youngsModulusTableId == 2);
-    REQUIRE(matt1.thermalExpansionTableId == -6); // a table of thermal strains
-    REQUIRE(matt1.structuralDampingTableId == 8); // field 7 is blank
-    REQUIRE(matt1.tensionAllowableTableId == 9);
-    REQUIRE(matt1.shearAllowableTableId == 11);
-    const AnisoMat2DTemperatureCard matt2 = cardAt<AnisoMat2DTemperatureTable>(model);
-    REQUIRE(matt2.stiffnessTableIds == std::array<base::EntityId, 6>{2, 3, 4, 5, 6, 7});
-    REQUIRE(matt2.densityTableId == 8);
-    REQUIRE(matt2.thermalExpansionTableIds == std::array<base::EntityId, 3>{-9, 10, 11});
-    REQUIRE(matt2.structuralDampingTableId == 13);
-    REQUIRE(matt2.shearAllowableTableId == 16);
-    REQUIRE(matt2.structuralDampingTermTableIds == std::array<base::EntityId, 6>{19, 20, 21, 22, 23, 24});
-    const AxisymOrthoMatTemperatureCard matt3 = cardAt<AxisymOrthoMatTemperatureTable>(model);
-    REQUIRE(matt3.youngsModulusZTableId == 4); // T(EZ) is field 4
-    REQUIRE(matt3.poissonRatioXthTableId == 5);
-    REQUIRE(matt3.densityTableId == 8);
-    REQUIRE(matt3.shearModulusZxTableId == 11);
-    REQUIRE(matt3.thermalExpansionZTableId == 14);
-    REQUIRE(matt3.structuralDampingTableId == 16);
-    const HeatIsoMatTemperatureCard matt4 = cardAt<HeatIsoMatTemperatureTable>(model);
-    REQUIRE(matt4.conductivityTableId == 2);
-    REQUIRE(matt4.specificHeatTableId == 3);
-    REQUIRE(matt4.convectionCoefficientTableId == 5);
-    REQUIRE(matt4.viscosityTableId == 6);
-    REQUIRE(matt4.heatGenerationFactorTableId == 7);
-    const HeatAnisoMatTemperatureCard matt5 = cardAt<HeatAnisoMatTemperatureTable>(model);
-    REQUIRE(matt5.conductivityXzTableId == 4);
-    REQUIRE(matt5.specificHeatTableId == 8);
-    REQUIRE(matt5.heatGenerationFactorTableId == 10);
-    const OrthoMat2DTemperatureCard matt8 = cardAt<OrthoMat2DTemperatureTable>(model);
-    REQUIRE(matt8.densityTableId == 8);
-    REQUIRE(matt8.thermalExpansion1TableId == -9);
-    REQUIRE(matt8.tensionStrength1TableId == 12);
-    REQUIRE(matt8.shearStrengthTableId == 16);
-    REQUIRE(matt8.structuralDampingTableId == 17);
-    REQUIRE(matt8.interactionTerm12TableId == 18);
-    const OrthoMat3DTemperatureCard matt11 = cardAt<OrthoMat3DTemperatureTable>(model);
-    REQUIRE(matt11.youngsModulus1TableId == 2);
-    REQUIRE(matt11.shearModulus23TableId == 10);
-    REQUIRE(matt11.thermalExpansion3TableId == 14);
-    REQUIRE(matt11.structuralDampingTableId == 16);
+    const IsoMatTemperatureCard isoMatTemperature = cardAt<IsoMatTemperatureTable>(model);
+    REQUIRE(isoMatTemperature.id == 1);
+    REQUIRE(isoMatTemperature.youngsModulusTableId == 2);
+    REQUIRE(isoMatTemperature.thermalExpansionTableId == -6); // a table of thermal strains
+    REQUIRE(isoMatTemperature.structuralDampingTableId == 8); // field 7 is blank
+    REQUIRE(isoMatTemperature.tensionAllowableTableId == 9);
+    REQUIRE(isoMatTemperature.shearAllowableTableId == 11);
+    const AnisoMat2DTemperatureCard anisoMat2DTemperature = cardAt<AnisoMat2DTemperatureTable>(model);
+    REQUIRE(anisoMat2DTemperature.stiffnessTableIds == std::array<base::EntityId, 6>{2, 3, 4, 5, 6, 7});
+    REQUIRE(anisoMat2DTemperature.densityTableId == 8);
+    REQUIRE(anisoMat2DTemperature.thermalExpansionTableIds == std::array<base::EntityId, 3>{-9, 10, 11});
+    REQUIRE(anisoMat2DTemperature.structuralDampingTableId == 13);
+    REQUIRE(anisoMat2DTemperature.shearAllowableTableId == 16);
+    REQUIRE(anisoMat2DTemperature.structuralDampingTermTableIds ==
+            std::array<base::EntityId, 6>{19, 20, 21, 22, 23, 24});
+    const AxisymOrthoMatTemperatureCard axisymOrthoMatTemperature = cardAt<AxisymOrthoMatTemperatureTable>(model);
+    REQUIRE(axisymOrthoMatTemperature.youngsModulusZTableId == 4); // T(EZ) is field 4
+    REQUIRE(axisymOrthoMatTemperature.poissonRatioXthTableId == 5);
+    REQUIRE(axisymOrthoMatTemperature.densityTableId == 8);
+    REQUIRE(axisymOrthoMatTemperature.shearModulusZxTableId == 11);
+    REQUIRE(axisymOrthoMatTemperature.thermalExpansionZTableId == 14);
+    REQUIRE(axisymOrthoMatTemperature.structuralDampingTableId == 16);
+    const HeatIsoMatTemperatureCard heatIsoMatTemperature = cardAt<HeatIsoMatTemperatureTable>(model);
+    REQUIRE(heatIsoMatTemperature.conductivityTableId == 2);
+    REQUIRE(heatIsoMatTemperature.specificHeatTableId == 3);
+    REQUIRE(heatIsoMatTemperature.convectionCoefficientTableId == 5);
+    REQUIRE(heatIsoMatTemperature.viscosityTableId == 6);
+    REQUIRE(heatIsoMatTemperature.heatGenerationFactorTableId == 7);
+    const HeatAnisoMatTemperatureCard heatAnisoMatTemperature = cardAt<HeatAnisoMatTemperatureTable>(model);
+    REQUIRE(heatAnisoMatTemperature.conductivityXzTableId == 4);
+    REQUIRE(heatAnisoMatTemperature.specificHeatTableId == 8);
+    REQUIRE(heatAnisoMatTemperature.heatGenerationFactorTableId == 10);
+    const OrthoMat2DTemperatureCard orthoMat2DTemperature = cardAt<OrthoMat2DTemperatureTable>(model);
+    REQUIRE(orthoMat2DTemperature.densityTableId == 8);
+    REQUIRE(orthoMat2DTemperature.thermalExpansion1TableId == -9);
+    REQUIRE(orthoMat2DTemperature.tensionStrength1TableId == 12);
+    REQUIRE(orthoMat2DTemperature.shearStrengthTableId == 16);
+    REQUIRE(orthoMat2DTemperature.structuralDampingTableId == 17);
+    REQUIRE(orthoMat2DTemperature.interactionTerm12TableId == 18);
+    const OrthoMat3DTemperatureCard orthoMat3DTemperature = cardAt<OrthoMat3DTemperatureTable>(model);
+    REQUIRE(orthoMat3DTemperature.youngsModulus1TableId == 2);
+    REQUIRE(orthoMat3DTemperature.shearModulus23TableId == 10);
+    REQUIRE(orthoMat3DTemperature.thermalExpansion3TableId == 14);
+    REQUIRE(orthoMat3DTemperature.structuralDampingTableId == 16);
     requireRoundTrip(model);
 }
 
@@ -526,9 +528,8 @@ TEST_CASE("an AnisoMat3DTemperature has the 21 + 21 tables of an AnisoMat3D in i
     expectInvalid("AnisoMat3DTemperature;9;-1", "stiffness11TableId");
 }
 
-TEST_CASE(
-    "the blank cells of a companion must stay blank, a negative table is allowed only where the format reference says",
-    "[model][cards]")
+TEST_CASE("the blank cells of a companion must stay blank, a negative table is allowed only where the format says",
+          "[model][cards]")
 {
     expectInvalid("IsoMatTemperature;1;-2", "youngsModulusTableId");
     expectInvalid("IsoMatTemperature;0;2", "id");
@@ -557,14 +558,14 @@ TEST_CASE("a companion has an ID space of its own and refers to its material and
         "AnisoMat3DTemperature;40;201\n"
         "AxisymOrthoMat;50;1.;1.;1.;;;;;1.\n"
         "AxisymOrthoMatTemperature;50;201\n"
-        "TableMaterial1;201;;;0.;1.;1.;2.;EndTable\n"
-        "TableMaterial1;202;;;0.;1.;1.;2.;EndTable\n"
-        "TableMaterial1;-203;;;0.;1.;1.;2.;EndTable\n"
-        "TableStress1;301;;0.;0.;1.;1.;EndTable\n"
-        "TableStress1;401;;0.;0.;1.;1.;EndTable\n"
-        "TableStress1;402;;0.;0.;1.;1.;EndTable\n"
-        "TableStress1;403;;0.;0.;1.;1.;EndTable");
-    // The same MID in the material space and in the space of each companion: no clash.
+        "TableMaterial;201;;;0.;1.;1.;2.;EndTable\n"
+        "TableMaterial;202;;;0.;1.;1.;2.;EndTable\n"
+        "TableMaterial;-203;;;0.;1.;1.;2.;EndTable\n"
+        "TableStress;301;;0.;0.;1.;1.;EndTable\n"
+        "TableStress;401;;0.;0.;1.;1.;EndTable\n"
+        "TableStress;402;;0.;0.;1.;1.;EndTable\n"
+        "TableStress;403;;0.;0.;1.;1.;EndTable");
+    // The same matId in the material space and in the space of each companion: no clash.
     REQUIRE(model.locate(base::IdSpace::Material, 10).has_value());
     REQUIRE(model.locateInType(typeIndexOf<IsoMatTemperatureTable>(), 10).has_value());
     REQUIRE(model.locateInType(typeIndexOf<IsoMatStressDependentTable>(), 10).has_value());
@@ -617,10 +618,10 @@ TEST_CASE("a negative T(A) names the table of thermal strains of that number and
         "IsoMatTemperature;1;10;;;;-20\n"
         "OrthoMat2DTemperature;1;;;;;;;;-20;30\n"
         "OrthoMat2D;2;1.;1.;0.3\n"
-        "TableMaterial1;10;;;0.;1.;1.;2.;EndTable\n"
-        "TableMaterial1;-20;;;0.;1.;1.;2.;EndTable\n"
-        "TableMaterial1;30;;;0.;1.;1.;2.;EndTable\n"
-        "TableMaterial1;20;;;0.;1.;1.;2.;EndTable");
+        "TableMaterial;10;;;0.;1.;1.;2.;EndTable\n"
+        "TableMaterial;-20;;;0.;1.;1.;2.;EndTable\n"
+        "TableMaterial;30;;;0.;1.;1.;2.;EndTable\n"
+        "TableMaterial;20;;;0.;1.;1.;2.;EndTable");
     REQUIRE(unresolvedIn(model) == 0);
     // The table -20 is the thermal strain table of 20: renumbering by an offset keeps the sign of both the table and
     // the fields that name it, and does not mix it up with the table 20.
@@ -642,8 +643,7 @@ TEST_CASE("a negative T(A) names the table of thermal strains of that number and
     requireRoundTrip(model);
 }
 
-TEST_CASE("an IsoMatStressDependent is nonlinear elastic or plastic and has the rules of the format reference",
-          "[model][cards]")
+TEST_CASE("an IsoMatStressDependent is nonlinear elastic or plastic and has the rules of the format", "[model][cards]")
 {
     Model model = readBulk(
         "IsoMatStressDependent;1;60;NonlinearElastic\n"
@@ -728,7 +728,7 @@ TEST_CASE("a CreepMat is a creep law or three tables", "[model][cards]")
     REQUIRE(visitor.targets[1] == ReferenceTarget::StressTable);
 }
 
-TEST_CASE("an ElastoPlasticMat has the groups of the format reference, each starting a line", "[model][cards]")
+TEST_CASE("an ElastoPlasticMat has the groups of the format, each starting a line", "[model][cards]")
 {
     Model model = readBulk(
         "ElastoPlasticMat;1;Table;;50;Hill;;;RateEffect;CowperSymonds;;40.;5.;AnisotropicYield;1.1;0.9;1.02\n"
@@ -777,16 +777,19 @@ TEST_CASE("an ElastoPlasticMat has the groups of the format reference, each star
     expectInvalid("ElastoPlasticMat;1;PerfectPlasticity;;;;;5.", "hardeningSlope");
     expectInvalid("ElastoPlasticMat;1;;-1.", "yieldStress");
     expectInvalid("ElastoPlasticMat;1;;;;Hill;;;AnisotropicYield;;;;;;;AnisotropicYield", "anisotropy");
-    expectInvalid("ElastoPlasticMat;1;;;;;;;AnisotropicYield;1.", "anisotropy");            // needs HILL or BARLAT
-    expectInvalid("ElastoPlasticMat;1;;;;;;;PressureDependence", "pressureDependence");     // needs LINMOHR or PBLMOHR
-    expectInvalid("ElastoPlasticMat;1;;;;;;;ChabocheHardening", "chabocheHardening");       // needs WKHARD = CHABOCHE
-    expectInvalid("ElastoPlasticMat;1;;;;;;;JohnsonCookHardening", "johnsonCookHardening"); // needs WKHARD = JHCOOK
-    expectInvalid("ElastoPlasticMat;1;;;;;;;ImplicitCreep", "implicitCreep");               // needs RYIELD = IMPCREEP
-    expectInvalid("ElastoPlasticMat;1;;;;;;;RateEffect;Table", "strainRateTableId"); // the TABLE option needs a table
+    expectInvalid("ElastoPlasticMat;1;;;;;;;AnisotropicYield;1.", "anisotropy"); // needs Hill or BarlatYield
+    expectInvalid("ElastoPlasticMat;1;;;;;;;PressureDependence",
+                  "pressureDependence"); // needs LinearMohrCoulomb or ParabolicMohrCoulomb
+    expectInvalid("ElastoPlasticMat;1;;;;;;;ChabocheHardening",
+                  "chabocheHardening"); // needs workHardening = chabocheHardening
+    expectInvalid("ElastoPlasticMat;1;;;;;;;JohnsonCookHardening",
+                  "johnsonCookHardening"); // needs workHardening = johnsonCookHardening
+    expectInvalid("ElastoPlasticMat;1;;;;;;;ImplicitCreep", "implicitCreep"); // needs yieldCriterion = implicitCreep
+    expectInvalid("ElastoPlasticMat;1;;;;;;;RateEffect;Table", "strainRateTableId"); // the Table option needs a table
     expectInvalid("ElastoPlasticMat;1;;;;;;;RateEffect;CowperSymonds;5",
-                  "strainRateTableId"); // RTID belongs to the TABLE option
+                  "strainRateTableId"); // strainRateTableId belongs to the Table option
     expectInvalid("ElastoPlasticMat;1;;;;;;;RateEffect;Table;5;3.",
-                  "hardeningOrRateCoefficient"); // C belongs to COWPER
+                  "hardeningOrRateCoefficient"); // C belongs to CowperSymonds
     expectInvalid("ElastoPlasticMat;1;;;;;;;RateEffect;SOMETHING", "groupOption");
     expectInvalid("ElastoPlasticMat;1;;;;LinearMohrCoulomb;;;PressureDependence;Linear;-1.", "mohrCoulombAlpha");
     // The groups refer to their tables.
@@ -824,7 +827,7 @@ TEST_CASE("a ViscoElasticMat has the fixed layout, the term lines and the orthot
     REQUIRE(lines.terms[1] == std::array<double, 4>{500.0, 100.0, 0.0, 0.0});
     REQUIRE(cardAt<ViscoElasticMatTable>(model, 2).model == ViscoElasticMatModel::Mooney);
     REQUIRE(cardAt<ViscoElasticMatTable>(model, 3).model ==
-            ViscoElasticMatModel::Iso1); // LINEAR is another name of ISO1
+            ViscoElasticMatModel::Iso1); // Linear is another name of IsotropicForm1
     const ViscoElasticMatCard ortho = cardAt<ViscoElasticMatTable>(model, 4);
     REQUIRE(ortho.model == ViscoElasticMatModel::Ortho);
     REQUIRE(ortho.terms.empty());
@@ -838,7 +841,7 @@ TEST_CASE("a ViscoElasticMat has the fixed layout, the term lines and the orthot
     expectInvalid("ViscoElasticMat;1;BAD", "model");
     expectInvalid("ViscoElasticMat;1;IsotropicForm1;;;-1.;2.", "shearModulus");
     expectInvalid("ViscoElasticMat;1;OrthotropicForm;-1.", "deviatoricRelaxationTime");
-    // The fixed layouts hold five terms: more need ISO1 and the others.
+    // The fixed layouts hold five terms: more need IsotropicForm1 and the others.
     ViscoElasticMatCard six;
     six.id = 1;
     six.model = ViscoElasticMatModel::Iso;
@@ -857,18 +860,22 @@ TEST_CASE("every companion holds the fields it should in the table and lists the
     REQUIRE(model.table<AnisoMat2DTemperatureTable>().structuralDampingTermTableIdsColumn().size() == 1);
 }
 
-TEST_CASE("the FID of an ElastoPlasticMat names a TableStress1 or a TABL3D, and follows the renumbering of the one it "
-          "names",
-          "[model][cards]")
+TEST_CASE(
+    "the stressStrainTableId of an ElastoPlasticMat names a TableStress or a table of several variables, and follows "
+    "the renumbering "
+    "of the one it "
+    "names",
+    "[model][cards]")
 {
-    // format reference ElastoPlasticMat (SOL 400): FID is the ID of a TableStress1 or a TABL3D entry.
+    // the format of ElastoPlasticMat (SOL 400): stressStrainTableId is the ID of a TableStress or a table of several
+    // variables entry.
     Model model = readBulk(
         "IsoMat;1;2.1E+5;;0.3\n"
         "IsoMat;2;2.1E+5;;0.3\n"
         "ElastoPlasticMat;1;Table;;5\n"
         "ElastoPlasticMat;2;Table;;6\n"
-        "TableStress1;5;2;0.;250.;0.5;500.;EndTable\n"
-        "TableMultiVariable0;6;73;;;;;0.;250.;0.5;500.");
+        "TableStress;5;2;0.;250.;0.5;500.;EndTable\n"
+        "TableOneVariable;6;73;;;;;0.;250.;0.5;500.");
     base::DiagnosticSink sink(base::ReadMode::Tolerant);
     REQUIRE(ReferenceChecker::check(model, sink) == 0);
     Renumbering::apply(model, RenumberSpace::MultiDimensionalTable, Renumbering::offset(100));

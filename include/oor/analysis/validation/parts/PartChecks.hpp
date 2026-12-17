@@ -2,8 +2,8 @@
 
 #include "oor/analysis/validation/engine/CheckRegistry.hpp"
 
-// Family 10: parts. Each part (BEGIN SUPER=n) has its own ID spaces, so the same IDs in two parts are fine; what is not
-// fine is a card that names an ID that exists only in another part.
+// Family 10: parts. Each part ([model;SuperelementPart;n]) has its own ID spaces, so the same IDs in two parts are
+// fine; what is not fine is a card that names an ID that exists only in another part.
 
 namespace oor::analysis
 {

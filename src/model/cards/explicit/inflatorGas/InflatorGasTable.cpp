@@ -8,8 +8,9 @@ namespace oor::model
 namespace
 {
 
-// V2, V3 and V4 belong to the polynomial: with another law they have no value. (A card read from a deck keeps the
-// numbers it finds, so a value in these fields of a CONSTANT or TABLE card is reported by name.)
+// heatCoefficient2, heatCoefficient3 and heatCoefficient4 belong to the polynomial: with another law they have no
+// value. (A card read from a deck keeps the numbers it finds, so a value in these fields of a Constant or Table card is
+// reported by name.)
 std::optional<CardProblem> checkUnusedCoefficients(const InflatorGasCard& card)
 {
     if (card.heatCoefficient2 != 0.0)

@@ -3,13 +3,13 @@
 # O_o_Model test model: explicit spring-mass oscillators
 #
 # Covers:
-#   - cards: PELAS1, CSPR (with CELAS1D and PSPRMAT)
+#   - cards: SpringPropTable, SpringOffsetExplicit (with SpringDofExplicit and SpringOffsetProp)
 #   - solution: SOL 700 (explicit nonlinear transient)
 #   - outputs: displacements (written by the explicit solver)
 # Run notes:
-#   - two one-degree-of-freedom oscillators of 1 kg: a CELAS1D whose force
-#     follows a TABLED1 curve (PELAS1) and a CSPR of linear stiffness
-#     (PSPRMAT), both under a step force of 100 N for 10 ms
+#   - two one-degree-of-freedom oscillators of 1 kg: a SpringDofExplicit whose force
+#     follows a TableDynamic curve (SpringPropTable) and a SpringOffsetExplicit of linear stiffness
+#     (SpringOffsetProp), both under a step force of 100 N for 10 ms
 #   - SOL 700 needs the explicit solver installed (sol700.pth); no results are
 #     asked, the explicit solver writes its own result files
 # Written for this project, to exercise the reader.
@@ -29,18 +29,18 @@ LabelText;step force, 10 ms
 # 100 steps of 0.1 ms. Units: mm, N, t, s.
 NonlinearTimeSteps;1;100;1.E-4
 # A step force of 100 N along x on both masses, from time 0 on
-TransientTableLoad1;2;3;;;;4
+TransientTableLoad;2;3;;;;4
 PointForceLoad;3;2;;100.;1.;0.;0.
 PointForceLoad;3;4;;100.;1.;0.;0.
-TableDynamic1;4;;;0.;1.;1.;1.;EndTable
+TableDynamic;4;;;0.;1.;1.;1.;EndTable
 # Oscillator 1: a scalar spring between a fixed grid point and a mass along
 # x, its force a piecewise linear curve of the deflection (1000 N/mm)
 Node;1;;0.;0.;0.
 Node;2;;0.;0.;0.
 PointMassInertia;1;2;;0.001
-SpringDofPropertyExplicit;11;10;2;1;1;1
+SpringDofExplicit;11;10;2;1;1;1
 SpringPropTable;10;12
-TableDynamic1;12;;;-10.;-1.E+4;0.;0.;10.;1.E+4;EndTable
+TableDynamic;12;;;-10.;-1.E+4;0.;0.;10.;1.E+4;EndTable
 SinglePointConstrList;1;123456;1
 SinglePointConstrList;1;23456;2
 # Oscillator 2: a spring with offsets along the line from grid point 3 to

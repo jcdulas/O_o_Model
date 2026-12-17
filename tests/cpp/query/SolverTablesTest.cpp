@@ -228,14 +228,14 @@ TEST_CASE("subcasesTable gives the number of modes a subcase of normal modes tak
 
 TEST_CASE("controlSurfacesTable gives the tables of the deflection limits of a control surface", "[queries][named]")
 {
-    // TQLLIM and TQULIM name the TableDynamic1 of the limits against the dynamic pressure: their limit values are
-    // null then; a surface with constant limits has no table.
+    // lowerLimitTableId and upperLimitTableId name the TableDynamic of the limits against the dynamic pressure: their
+    // limit values are null then; a surface with constant limits has no table.
     const auto table = runNamed("controlSurfacesTable",
                                 "[executive]\nSolutionSequence;144\n[case]\nSubcaseStart;1\n"
-                                "[model]\nRectFrame2;7;;0.75;0.;0.;0.75;0.;1.;1.75;0.;0.\n"
+                                "[model]\nRectFrameByPoints;7;;0.75;0.;0.;0.75;0.;1.;1.75;0.;0.\n"
                                 "AeroBoxList;26;103;107\nAeroBoxList;27;100;101\n"
-                                "TableDynamic1;61;;;0.;-0.3;0.01;-0.01;EndTable\n"
-                                "TableDynamic1;62;;;0.;0.3;0.01;0.01;EndTable\n"
+                                "TableDynamic;61;;;0.;-0.3;0.01;-0.01;EndTable\n"
+                                "TableDynamic;62;;;0.;0.3;0.01;0.01;EndTable\n"
                                 "AeroControlSurface;1;FLAP;7;26;;;;;;;;;;;61;62\n"
                                 "AeroControlSurface;2;TAB;7;27;;;;;;;-0.25;0.25\n");
     REQUIRE(table->rowCount() == 2);
@@ -252,13 +252,13 @@ TEST_CASE("controlSurfacesTable gives the tables of the deflection limits of a c
 
 TEST_CASE("controlSurfacesTable gives the lists of the structural grid points of each component", "[queries][named]")
 {
-    // An AeroControlSurfaceNodes gives the IdListSet1 of each component: its IDs beside the grid points they hold; a
+    // An AeroControlSurfaceNodes gives the IdList of each component: its IDs beside the grid points they hold; a
     // surface without the card has none.
     const auto table = runNamed("controlSurfacesTable",
                                 "[executive]\nSolutionSequence;144\n[case]\nSubcaseStart;1\n"
-                                "[model]\nRectFrame2;7;;0.75;0.;0.;0.75;0.;1.;1.75;0.;0.\n"
+                                "[model]\nRectFrameByPoints;7;;0.75;0.;0.;0.75;0.;1.;1.75;0.;0.\n"
                                 "AeroBoxList;26;103;107\nAeroBoxList;27;100;101\nAeroBoxList;28;104;108\n"
-                                "IdListSet1;41;3;6\nIdListSet1;42;9\n"
+                                "IdList;41;3;6\nIdList;42;9\n"
                                 "AeroControlSurface;1;FLAP;7;26;7;28\n"
                                 "AeroControlSurface;2;TAB;7;27\n"
                                 "AeroControlSurfaceNodes;5;FLAP;41;42\n");

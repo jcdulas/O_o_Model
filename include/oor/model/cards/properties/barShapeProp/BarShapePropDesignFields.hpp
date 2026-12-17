@@ -5,10 +5,11 @@
 namespace oor::model
 {
 
-// The fields of a BarShapeProp that a DesignPropRelation1 drives (the format reference does not let a
-// DesignPropRelation2 name a BarShapeProp): DIM1, DIM2, ... as many as the section has, and NSM. By position DIM1 is
-// field 12, DIM8 field 19, DIM9 field 22 (the continuation lines have eight data fields from the second column), and
-// NSM follows the last dimension, so its field depends on the section.
+// The fields of a BarShapeProp that a DesignPropRelationLinear drives (the format does not let a
+// DesignPropRelationEquation name a BarShapeProp): dimension1, dimension2, ... as many as the section has, and
+// NonStructMass. By position dimension1 is field 12, dimension8 field 19, dimension9 field 22 (the continuation lines
+// have eight data fields from the second column), and NonStructMass follows the last dimension, so its field depends on
+// the section.
 [[nodiscard]] const DesignableCard& barShapePropDesignFields();
 
 } // namespace oor::model

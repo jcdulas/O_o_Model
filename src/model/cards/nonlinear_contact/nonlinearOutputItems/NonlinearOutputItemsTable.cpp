@@ -11,7 +11,7 @@ namespace
 
 constexpr std::string_view STATE_VARIABLE_KEYWORD = "ElemStateVariables";
 
-// A name of the card: letters, digits and the underscore, as the format reference names are, not the keyword of the
+// A name of the card: letters, digits and the underscore, as the format names are, not the keyword of the
 // state variables.
 bool isName(std::string_view word)
 {
@@ -33,7 +33,8 @@ std::optional<NonlinearOutputItemsCard> NonlinearOutputItemsFormat::read(FieldRe
 {
     NonlinearOutputItemsCard card;
     card.id = reader.requiredInteger(1, "id");
-    // The words follow from field 2; the fields between them may be blank. The ones after ESV are state variables.
+    // The words follow from field 2; the fields between them may be blank. The ones after stateVariableList are state
+    // variables.
     bool afterKeyword = false;
     for (const std::string& word : readContactWords(reader, 2, reader.lastUsedField()))
     {

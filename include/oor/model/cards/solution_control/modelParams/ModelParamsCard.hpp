@@ -12,7 +12,7 @@ enum class ModelParameterKind : std::uint8_t
 {
     Integer, // ModelParams  HDF5  1
     Real,    // ModelParams  PRCNT  0.5
-    Text     // ModelParams  OFFDEF  LROFF
+    Text     // ModelParams  OFFDEF  LoadRecoveryOffsets
 };
 
 // One name and value of a ModelParams card.
@@ -30,9 +30,9 @@ struct ModelParameter
 
 // One ModelParams card: parameters that affect the solution of the structural model.
 //
-// Card layout: ModelParams  PARAM1  VAL1  PARAM2  VAL2  PARAM3  VAL3  -etc.-
+// Record: ModelParams;<parameters: parameterName;parameterValue>
 // The pairs follow each other from field 1 over as many continuation lines as needed (four to a line). The format
-// reference lists the allowed names with their types; this card does not check the names (a name it
+//  lists the allowed names with their types; this card does not check the names (a name it
 // does not know is kept) and keeps each value as the kind it was written in. A name appears once on a card.
 struct ModelParamsCard
 {

@@ -20,9 +20,10 @@ std::optional<CyclicSegmentLoadCard> CyclicSegmentLoadFormat::read(FieldReader& 
         else if ((type == "Left"))
             card.segmentType = SegmentType::Left;
         else
-            reader.error("card.bad-value",
-                         std::string("segmentType") + " must be R, L or blank, found \"" + std::string(type) + "\"",
-                         "segmentType");
+            reader.error(
+                "card.bad-value",
+                std::string("segmentType") + " must be Right, Left or blank, found \"" + std::string(type) + "\"",
+                "segmentType");
     }
     card.scaleFactor1 = reader.requiredReal(5, "scaleFactor1");
     card.loadSetId1 = reader.requiredInteger(6, "loadSetId1");
@@ -53,7 +54,7 @@ std::optional<CardProblem> CyclicSegmentLoadFormat::check(const CyclicSegmentLoa
             "card.missing-field",
             CardProblem::fieldNamed("scaleFactor2") + " needs the load set " + std::string(CardProblem::FIELD),
             "loadSetId2"};
-    // S is not zero, and S1 and S2 are not both zero.
+    // scaleFactor is not zero, and scaleFactor1 and scaleFactor2 are not both zero.
     if (card.scaleFactor == 0.0)
         return CardProblem{"card.bad-value", std::string(CardProblem::FIELD) + " must not be zero", "scaleFactor"};
     if (card.scaleFactor1 == 0.0 && card.scaleFactor2 == 0.0)
@@ -134,7 +135,7 @@ void CyclicSegmentLoadTable::keepRows(const std::vector<std::uint32_t>& rows)
 
 void CyclicSegmentLoadTable::visitReferences(std::uint32_t row, ReferenceVisitor& visitor)
 {
-    // L1 and L2 name any static or dynamic loading entry (a set of the Load or DynamicLoad category).
+    // loadSetId1 and loadSetId2 name any static or dynamic loading entry (a set of the Load or DynamicLoad category).
     m_loadSetId1.set(row, visitor.visit("loadSetId1", ReferenceTarget::ExcitationSet, m_loadSetId1.get(row)));
     if (const base::EntityId loadSetId2 = m_loadSetId2.get(row); loadSetId2 > 0)
         m_loadSetId2.set(row, visitor.visit("loadSetId2", ReferenceTarget::ExcitationSet, loadSetId2));

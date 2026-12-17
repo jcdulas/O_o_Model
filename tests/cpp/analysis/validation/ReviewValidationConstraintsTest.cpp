@@ -37,7 +37,8 @@ std::vector<ValidationFinding> findingsOf(const std::string& text, const std::st
     return ValidationEngine::run(model, options).findings;
 }
 
-// A static deck of two subcases: the first selects SPC 10 and MPC 100, the second SPC 20 and no MPC.
+// A static deck of two subcases: the first selects SinglePointConstr 10 and MultiPointConstr 100, the second
+// SinglePointConstr 20 and no MultiPointConstr.
 const char* const TWO_SUBCASES =
     "[executive]\n"
     "SolutionSequence;101\n"
@@ -48,7 +49,7 @@ const char* const TWO_SUBCASES =
     "SubcaseStart;2\n"
     "SinglePointConstrSelection;20\n";
 
-// MPC 100: the translation 1 of grid point 2 (the dependent term) follows the one of grid point 3.
+// MultiPointConstr 100: the translation 1 of grid point 2 (the dependent term) follows the one of grid point 3.
 const char* const MPC_100 = "MultiPointConstr;100;2;1;1.;3;1;-1.\n";
 
 } // namespace
@@ -57,10 +58,11 @@ TEST_CASE("a single point constraint meets the multipoint constraints of its own
           "[validation][constraints][review]")
 {
     const std::string deck = std::string(TWO_SUBCASES) + "[model]\n" + nodesOnLine(4) + MPC_100;
-    // SPC 20 fixes the dependent term of MPC 100, but the subcase that selects SPC 20 selects no MPC: a valid deck.
+    // SinglePointConstr 20 fixes the dependent term of MultiPointConstr 100, but the subcase that selects
+    // SinglePointConstr 20 selects no MultiPointConstr: a valid deck.
     REQUIRE(findingsOf(deck + "SinglePointConstrList;10;123456;1\nSinglePointConstrList;20;123456;2\n", SPC_ON_MPC)
                 .empty());
-    // SPC 10 and MPC 100 are of the same subcase: a clash, reported on the constraint card.
+    // SinglePointConstr 10 and MultiPointConstr 100 are of the same subcase: a clash, reported on the constraint card.
     const std::vector<ValidationFinding> clash =
         findingsOf(deck + "SinglePointConstrList;10;123456;2\nSinglePointConstrList;20;123456;1\n", SPC_ON_MPC);
     REQUIRE(clash.size() == 1);
@@ -71,8 +73,9 @@ TEST_CASE("a single point constraint meets the multipoint constraints of its own
 
 TEST_CASE("the constraint sets of two subcases are not crossed", "[validation][constraints][review]")
 {
-    // Subcase 1 has SPC 10 with MPC 100, subcase 2 has SPC 20 with MPC 200. Each SPC set fixes the dependent term of
-    // the MPC set of the other subcase, never of its own.
+    // Subcase 1 has SinglePointConstr 10 with MultiPointConstr 100, subcase 2 has SinglePointConstr 20 with
+    // MultiPointConstr 200. Each SinglePointConstr set fixes the dependent term of the MultiPointConstr set of the
+    // other subcase, never of its own.
     const std::string deck =
         "[executive]\n"
         "SolutionSequence;101\n"
@@ -94,7 +97,7 @@ TEST_CASE("the constraint sets of two subcases are not crossed", "[validation][c
 TEST_CASE("a permanent constraint meets the multipoint constraints of every subcase that selects some",
           "[validation][constraints][review]")
 {
-    // Grid point 2 has its translation 1 fixed by its own card, and MPC 100 makes it dependent.
+    // Grid point 2 has its translation 1 fixed by its own card, and MultiPointConstr 100 makes it dependent.
     const std::string bulk =
         std::string("[model]\nNode;1;;1.;0.;0.\nNode;2;;2.;0.;0.;;1\nNode;3;;3.;0.;0.\n") + MPC_100;
     const std::string selected =
@@ -104,7 +107,7 @@ TEST_CASE("a permanent constraint meets the multipoint constraints of every subc
     REQUIRE(clash.size() == 1);
     REQUIRE(clash.front().cardName == "Node");
     REQUIRE(clash.front().cardId == 2);
-    // The Case Control names single point constraints and no multipoint constraint: MPC 100 is not used.
+    // The Case Control names single point constraints and no multipoint constraint: MultiPointConstr 100 is not used.
     const std::string unused =
         "[executive]\nSolutionSequence;101\n[case]\nSubcaseStart;1\n"
         "SinglePointConstrSelection;10\n";
@@ -129,7 +132,8 @@ TEST_CASE("two multipoint constraint sets that nothing puts together are alterna
     const std::string bulk = nodesOnLine(4) +
                              "MultiPointConstr;1;2;1;1.;3;1;-1.\n"
                              "MultiPointConstr;2;2;1;1.;4;1;-1.\n";
-    // No MPC command at all, with no Case Control and with one that names single point constraints only.
+    // No MultiPointConstrSelection command at all, with no Case Control and with one that names single point
+    // constraints only.
     REQUIRE(findingsOf(bulk, MPC_TWICE).empty());
     const std::string spcOnly =
         "[executive]\nSolutionSequence;101\n[case]\nSubcaseStart;1\n"
@@ -148,7 +152,7 @@ TEST_CASE("two multipoint constraints of one set with the same dependent term ar
     const std::string twice = nodesOnLine(4) +
                               "MultiPointConstr;1;2;1;1.;3;1;-1.\n"
                               "MultiPointConstr;1;2;1;1.;4;1;-1.\n";
-    // With no MPC command, and with the command that selects the set.
+    // With no MultiPointConstrSelection command, and with the command that selects the set.
     for (const std::string& control :
          {std::string(), std::string("[executive]\nSolutionSequence;101\n[case]\nSubcaseStart;1\n"
                                      "MultiPointConstrSelection;1\n[model]\n")})
@@ -173,8 +177,8 @@ TEST_CASE("two multipoint constraints of one set with the same dependent term ar
 
 TEST_CASE("the constraints of a part are judged on the Case Control of the deck", "[validation][constraints][review]")
 {
-    // The part holds MPC 100 and the two SPC sets; the Case Control, which the residual structure holds, selects SPC 20
-    // without MPC 100.
+    // The part holds MultiPointConstr 100 and the two SinglePointConstr sets; the Case Control, which the residual
+    // structure holds, selects SinglePointConstr 20 without MultiPointConstr 100.
     const std::string deck = std::string(TWO_SUBCASES) + "[model]\nNode;1;;0.;0.;0.\n[model;SuperelementPart;3]\n" +
                              nodesOnLine(4) + MPC_100;
     REQUIRE(findingsOf(deck + "SinglePointConstrList;10;123456;1\nSinglePointConstrList;20;123456;2\n", SPC_ON_MPC)
@@ -189,7 +193,8 @@ TEST_CASE("the constraints of a part are judged on the Case Control of the deck"
 TEST_CASE("a single point constraint set that no command names is judged alone against the rigid elements",
           "[validation][constraints][review]")
 {
-    // No Case Control: the RigidBodyStar makes grid point 2 dependent, SPC 20 fixes it and SPC 10 does not.
+    // No Case Control: the RigidBodyStar makes grid point 2 dependent, SinglePointConstr 20 fixes it and
+    // SinglePointConstr 10 does not.
     const std::vector<ValidationFinding> found =
         findingsOf(nodesOnLine(4) +
                        "RigidBodyStar;60;1;123456;2\n"

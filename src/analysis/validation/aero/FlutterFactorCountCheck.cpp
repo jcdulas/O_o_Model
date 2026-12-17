@@ -19,9 +19,10 @@ namespace
 class FlutterFactorCountCheck final : public ValidationCheck
 {
 public:
-    static constexpr CheckInfo INFO{"aero.flutter-factor-count", base::Severity::Error, "aero",
-                                    "A flutter card of the PKNL or PKNLS method has factor lists of different "
-                                    "lengths."};
+    static constexpr CheckInfo INFO{
+        "aero.flutter-factor-count", base::Severity::Error, "aero",
+        "A flutter card of the PkMethodNoLoop or PkMethodNoLoopSweep method has factor lists of different "
+        "lengths."};
 
     [[nodiscard]] const CheckInfo& info() const noexcept override { return INFO; }
 

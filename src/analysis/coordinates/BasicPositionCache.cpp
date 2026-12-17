@@ -2,13 +2,13 @@
 
 #include "oor/analysis/coordinates/CoordinateErrors.hpp"
 #include "oor/base/threading/ParallelFor.hpp"
-#include "oor/model/cards/coordinate_systems/cylindricalFrame1/CylindricalFrame1Table.hpp"
-#include "oor/model/cards/coordinate_systems/cylindricalFrame2/CylindricalFrame2Table.hpp"
-#include "oor/model/cards/coordinate_systems/rectFrame1/RectFrame1Table.hpp"
-#include "oor/model/cards/coordinate_systems/rectFrame2/RectFrame2Table.hpp"
-#include "oor/model/cards/coordinate_systems/rectFrame3/RectFrame3Table.hpp"
-#include "oor/model/cards/coordinate_systems/sphericalFrame1/SphericalFrame1Table.hpp"
-#include "oor/model/cards/coordinate_systems/sphericalFrame2/SphericalFrame2Table.hpp"
+#include "oor/model/cards/coordinate_systems/cylindricalFrameByNodes/CylindricalFrameByNodesTable.hpp"
+#include "oor/model/cards/coordinate_systems/cylindricalFrameByPoints/CylindricalFrameByPointsTable.hpp"
+#include "oor/model/cards/coordinate_systems/rectFrameByNodes/RectFrameByNodesTable.hpp"
+#include "oor/model/cards/coordinate_systems/rectFrameByPoints/RectFrameByPointsTable.hpp"
+#include "oor/model/cards/coordinate_systems/rectFrameMoving/RectFrameMovingTable.hpp"
+#include "oor/model/cards/coordinate_systems/sphericalFrameByNodes/SphericalFrameByNodesTable.hpp"
+#include "oor/model/cards/coordinate_systems/sphericalFrameByPoints/SphericalFrameByPointsTable.hpp"
 #include "oor/model/cards/nodes/node/NodeTable.hpp"
 #include "oor/model/core/Model.hpp"
 
@@ -61,13 +61,13 @@ std::uint64_t systemStamp(const model::Model& model)
         else
             stamp = stamp * 1000003ULL;
     };
-    add(model.findTable<model::RectFrame1Table>());
-    add(model.findTable<model::CylindricalFrame1Table>());
-    add(model.findTable<model::SphericalFrame1Table>());
-    add(model.findTable<model::RectFrame3Table>());
-    add(model.findTable<model::RectFrame2Table>());
-    add(model.findTable<model::CylindricalFrame2Table>());
-    add(model.findTable<model::SphericalFrame2Table>());
+    add(model.findTable<model::RectFrameByNodesTable>());
+    add(model.findTable<model::CylindricalFrameByNodesTable>());
+    add(model.findTable<model::SphericalFrameByNodesTable>());
+    add(model.findTable<model::RectFrameMovingTable>());
+    add(model.findTable<model::RectFrameByPointsTable>());
+    add(model.findTable<model::CylindricalFrameByPointsTable>());
+    add(model.findTable<model::SphericalFrameByPointsTable>());
     return stamp;
 }
 

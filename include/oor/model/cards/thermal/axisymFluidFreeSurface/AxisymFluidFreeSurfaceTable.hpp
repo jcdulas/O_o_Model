@@ -20,7 +20,7 @@ struct AxisymFluidFreeSurfaceFormat
 };
 
 // All the AxisymFluidFreeSurface cards. A card has no ID (IdSpace::None, category Other): several of them follow the
-// free surface, one for each interval of density. A blank RHO is NaN.
+// free surface, one for each interval of density. A blank density is NaN.
 class AxisymFluidFreeSurfaceTable final : public TypedTable<AxisymFluidFreeSurfaceTable, AxisymFluidFreeSurfaceCard>
 {
 public:

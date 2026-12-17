@@ -9,7 +9,7 @@ namespace
 {
 
 // A grid point that no card names: no element, no load, no constraint, no coordinate system. (A grid point that sits
-// strictly inside a THRU range of a card is not seen as named: the card only names the two ends.)
+// strictly inside a Through range of a card is not seen as named: the card only names the two ends.)
 class OrphanNodeCheck final : public ValidationCheck
 {
 public:

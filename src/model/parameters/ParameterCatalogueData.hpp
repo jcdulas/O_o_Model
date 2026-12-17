@@ -7,7 +7,7 @@
 namespace oor::model
 {
 
-// The typed table of the format reference parameters (ParameterCatalogueData.cpp). Read it through ParameterCatalogue.
+// The typed table of the format parameters (ParameterCatalogueData.cpp). Read it through ParameterCatalogue.
 [[nodiscard]] const std::vector<ParamInfo>& parameterCatalogueEntries();
 
 } // namespace oor::model

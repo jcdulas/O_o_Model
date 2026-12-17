@@ -1,6 +1,6 @@
-#include "oor/model/cards/optimisation/designResp1/DesignResp1Table.hpp"
-#include "oor/model/cards/optimisation/designResp2/DesignResp2Table.hpp"
-#include "oor/model/cards/optimisation/designResp3/DesignResp3Table.hpp"
+#include "oor/model/cards/optimisation/designRespCombined/DesignRespCombinedTable.hpp"
+#include "oor/model/cards/optimisation/designRespStructural/DesignRespStructuralTable.hpp"
+#include "oor/model/cards/optimisation/designRespUserRoutine/DesignRespUserRoutineTable.hpp"
 #include "oor/query/named/TableBuilder.hpp"
 #include "oor/query/named/common/CardList.hpp"
 #include "oor/query/named/topology/t9_design/DesignQueries.hpp"
@@ -41,9 +41,9 @@ void forEachCard(const model::Model& model, Body&& body)
     }
 }
 
-// The ATTi of a DesignResp1, as the deck writes them: an integer is an `id`, a real a `value`, a word (THRU, ALL, a
-// function name) a `label`; a blank inside the list is a row with nothing.
-void addAttributes(std::vector<ArgumentRow>& rows, const model::DesignResp1Card& card)
+// The attributes<i> of a DesignRespStructural, as the deck writes them: an integer is an `id`, a real a `value`, a word
+// (Through, All, a function name) a `label`; a blank inside the list is a row with nothing.
+void addAttributes(std::vector<ArgumentRow>& rows, const model::DesignRespStructuralCard& card)
 {
     for (std::size_t index = 0; index < card.attributes.size(); ++index)
     {
@@ -65,9 +65,9 @@ void addAttributes(std::vector<ArgumentRow>& rows, const model::DesignResp1Card&
     }
 }
 
-// The arguments of a DesignResp2 or a DesignResp3 in the order of the groups, which is the order of the argument list
-// of the equation: one row per design variable, constant, response, relation, and (grid
-// point, component) pair of DNODE. The text of USRDATA is no argument.
+// The arguments of a DesignRespCombined or a DesignRespUserRoutine in the order of the groups, which is the order of
+// the argument list of the equation: one row per design variable, constant, response, relation, and (grid point,
+// component) pair of DesignNodes. The text of UserData is no argument.
 void addGroups(std::vector<ArgumentRow>& rows, std::int32_t response, const std::vector<model::DesignGroup>& groups)
 {
     std::int32_t position = 0;
@@ -75,7 +75,7 @@ void addGroups(std::vector<ArgumentRow>& rows, std::int32_t response, const std:
     {
         if (group.keyword == "UserData")
             continue;
-        // The kind is the neutral word of the group: a card name (DesignVar, DesignResp1, ...) or DesignNodes.
+        // The kind is the neutral word of the group: a card name (DesignVar, DesignRespStructural, ...) or DesignNodes.
         const std::string& kind = group.keyword;
         if (group.keyword == "DesignConstants")
         {
@@ -106,7 +106,8 @@ void addGroups(std::vector<ArgumentRow>& rows, std::int32_t response, const std:
     }
 }
 
-// designResponseArgumentsTable: the ATTi of each DesignResp1 and the arguments of each DesignResp2 and DesignResp3.
+// designResponseArgumentsTable: the attributes<i> of each DesignRespStructural and the arguments of each
+// DesignRespCombined and DesignRespUserRoutine.
 class DesignResponseArgumentsTableQuery final : public QueryBase
 {
 public:
@@ -119,24 +120,24 @@ public:
         const auto keep = [&](std::int32_t id)
         { return !wanted || std::binary_search(wanted->begin(), wanted->end(), static_cast<std::int64_t>(id)); };
         std::vector<ArgumentRow> rows;
-        forEachCard<model::DesignResp1Table>(model,
-                                             [&](const model::DesignResp1Card& card)
-                                             {
-                                                 if (keep(card.id))
-                                                     addAttributes(rows, card);
-                                             });
-        forEachCard<model::DesignResp2Table>(model,
-                                             [&](const model::DesignResp2Card& card)
-                                             {
-                                                 if (keep(card.id))
-                                                     addGroups(rows, card.id, card.groups);
-                                             });
-        forEachCard<model::DesignResp3Table>(model,
-                                             [&](const model::DesignResp3Card& card)
-                                             {
-                                                 if (keep(card.id))
-                                                     addGroups(rows, card.id, card.groups);
-                                             });
+        forEachCard<model::DesignRespStructuralTable>(model,
+                                                      [&](const model::DesignRespStructuralCard& card)
+                                                      {
+                                                          if (keep(card.id))
+                                                              addAttributes(rows, card);
+                                                      });
+        forEachCard<model::DesignRespCombinedTable>(model,
+                                                    [&](const model::DesignRespCombinedCard& card)
+                                                    {
+                                                        if (keep(card.id))
+                                                            addGroups(rows, card.id, card.groups);
+                                                    });
+        forEachCard<model::DesignRespUserRoutineTable>(model,
+                                                       [&](const model::DesignRespUserRoutineCard& card)
+                                                       {
+                                                           if (keep(card.id))
+                                                               addGroups(rows, card.id, card.groups);
+                                                       });
         if (rows.empty())
             return emptyTable(info().defaultColumns());
         std::stable_sort(rows.begin(), rows.end(), [](const ArgumentRow& left, const ArgumentRow& right)
@@ -178,19 +179,24 @@ private:
         info.name = "designResponseArgumentsTable";
         info.family = "T9";
         info.description =
-            "What each design response takes, one row per item. A DesignResp1 has its ATTi (`kind` attribute, "
+            "What each design response takes, one row per item. A DesignRespStructural has its attributes<i> (`kind` "
+            "attribute, "
             "`position` "
             "from 0 in the order of the card), as the deck writes them: an integer in `id`, a real in `value`, a word "
-            "(Through, All) in `label`, nothing for a blank. A DesignResp2 or a DesignResp3 has the arguments of its "
+            "(Through, All) in `label`, nothing for a blank. A DesignRespCombined or a DesignRespUserRoutine has the "
+            "arguments of its "
             "equation or "
             "routine in the order of its argument list (`position` from 0): `kind` "
-            "is the neutral word of the group (`DesignVar`, `DesignConstants`, `DesignResp1`, `DesignNodes`, "
-            "`DesignPropRelation1`, `DesignElemRelation1`, `DesignMatRelation1`, `DesignPropRelation2`, "
-            "`DesignElemRelation2`, `DesignMatRelation2`, `DesignResp2`, `DesignLoadRelation1`), `id` the design "
+            "is the neutral word of the group (`DesignVar`, `DesignConstants`, `DesignRespStructural`, `DesignNodes`, "
+            "`DesignPropRelationLinear`, `DesignElemRelationLinear`, `DesignMatRelationLinear`, "
+            "`DesignPropRelationEquation`, "
+            "`DesignElemRelationEquation`, `DesignMatRelationEquation`, `DesignRespCombined`, "
+            "`DesignLoadRelationLinear`), `id` the design "
             "variable, response, relation or "
-            "grid point, `component` the component of a DNODE, `label` the DesignConstants constant. The USRDATA text "
+            "grid point, `component` the component of a DesignNodes, `label` the DesignConstants constant. The "
+            "UserData text "
             "of a "
-            "DesignResp3 is not an argument.";
+            "DesignRespUserRoutine is not an argument.";
         info.parameters = {parameter("responseIds", ParameterKind::IdList, "None", "keep these responses")};
         info.defaultSort = "responseId, position";
         ColumnListBuilder columns;

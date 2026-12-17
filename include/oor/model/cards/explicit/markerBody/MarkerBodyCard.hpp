@@ -10,10 +10,10 @@ namespace oor::model
 // One MarkerBody card (SOL 700): a marker element with two grid points, a line along which the Euler domain records its
 // variables (time histories). Not a structural element: it has no stiffness and no mass.
 //
-// Card layout: MarkerBody  ID  PID  G1  G2         fields 1 to 4
-// PID names a MarkerProp. The grid points are either structural ones (the marker then follows the structure and the
+// Record: MarkerBody;id;propId;node1;node2
+// propId names a MarkerProp. The grid points are either structural ones (the marker then follows the structure and the
 // MarkerProp is ignored) or free points in space that carry no mass and move as the MarkerProp says. The format
-// reference says the ID must be unique in the model and must not be the ID of a structural element, so the card lives
+//  says the ID must be unique in the model and must not be the ID of a structural element, so the card lives
 // in the element ID space (IdSpace::Element) and the duplicate check of that space enforces it.
 struct MarkerBodyCard
 {

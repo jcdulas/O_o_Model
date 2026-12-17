@@ -1,13 +1,13 @@
 #include "oor/analysis/coordinates/CoordinateTransform.hpp"
 
 #include "oor/analysis/coordinates/CoordinateErrors.hpp"
-#include "oor/model/cards/coordinate_systems/cylindricalFrame1/CylindricalFrame1Table.hpp"
-#include "oor/model/cards/coordinate_systems/cylindricalFrame2/CylindricalFrame2Table.hpp"
-#include "oor/model/cards/coordinate_systems/rectFrame1/RectFrame1Table.hpp"
-#include "oor/model/cards/coordinate_systems/rectFrame2/RectFrame2Table.hpp"
-#include "oor/model/cards/coordinate_systems/rectFrame3/RectFrame3Table.hpp"
-#include "oor/model/cards/coordinate_systems/sphericalFrame1/SphericalFrame1Table.hpp"
-#include "oor/model/cards/coordinate_systems/sphericalFrame2/SphericalFrame2Table.hpp"
+#include "oor/model/cards/coordinate_systems/cylindricalFrameByNodes/CylindricalFrameByNodesTable.hpp"
+#include "oor/model/cards/coordinate_systems/cylindricalFrameByPoints/CylindricalFrameByPointsTable.hpp"
+#include "oor/model/cards/coordinate_systems/rectFrameByNodes/RectFrameByNodesTable.hpp"
+#include "oor/model/cards/coordinate_systems/rectFrameByPoints/RectFrameByPointsTable.hpp"
+#include "oor/model/cards/coordinate_systems/rectFrameMoving/RectFrameMovingTable.hpp"
+#include "oor/model/cards/coordinate_systems/sphericalFrameByNodes/SphericalFrameByNodesTable.hpp"
+#include "oor/model/cards/coordinate_systems/sphericalFrameByPoints/SphericalFrameByPointsTable.hpp"
 #include "oor/model/cards/nodes/node/NodeTable.hpp"
 #include "oor/model/core/Model.hpp"
 
@@ -21,7 +21,7 @@ namespace
 
 const CoordinateFrame BASIC_FRAME{};
 
-// Adds the systems of one CORD1x table.
+// Adds the systems of a table of systems by nodes.
 template <typename TableT>
 void addThreeGridSystems(const model::Model& model, CoordinateKind kind, SystemDefinitions& definitions)
 {
@@ -43,7 +43,7 @@ void addThreeGridSystems(const model::Model& model, CoordinateKind kind, SystemD
     }
 }
 
-// Adds the systems of one CORD2x table.
+// Adds the systems of a table of systems by points.
 template <typename TableT>
 void addThreePointSystems(const model::Model& model, CoordinateKind kind, SystemDefinitions& definitions)
 {
@@ -71,7 +71,8 @@ base::Vec3 asVec3(const std::array<double, 3>& values) noexcept
     return base::Vec3{values[0], values[1], values[2]};
 }
 
-// The card of a system as a message names it: its deck keyword ("RectFrame2 5"), from the dictionary of the model.
+// The card of a system as a message names it: its deck keyword ("RectFrameByPoints 5"), from the dictionary of the
+// model.
 std::string cardText(const model::Model*, const SystemDefinition& definition)
 {
     return std::string(definition.cardName) + " " + std::to_string(definition.id);
@@ -82,15 +83,15 @@ std::string cardText(const model::Model*, const SystemDefinition& definition)
 SystemDefinitions readSystemDefinitions(const model::Model& model)
 {
     SystemDefinitions definitions;
-    addThreePointSystems<model::RectFrame2Table>(model, CoordinateKind::Rectangular, definitions);
-    addThreePointSystems<model::CylindricalFrame2Table>(model, CoordinateKind::Cylindrical, definitions);
-    addThreePointSystems<model::SphericalFrame2Table>(model, CoordinateKind::Spherical, definitions);
-    addThreeGridSystems<model::RectFrame1Table>(model, CoordinateKind::Rectangular, definitions);
-    addThreeGridSystems<model::CylindricalFrame1Table>(model, CoordinateKind::Cylindrical, definitions);
-    addThreeGridSystems<model::SphericalFrame1Table>(model, CoordinateKind::Spherical, definitions);
-    // A RectFrame3 is a RectFrame1 whose points move with the grid points in SOL 700: the system of the model as it is
-    // read is the one the three grid points give where they are.
-    addThreeGridSystems<model::RectFrame3Table>(model, CoordinateKind::Rectangular, definitions);
+    addThreePointSystems<model::RectFrameByPointsTable>(model, CoordinateKind::Rectangular, definitions);
+    addThreePointSystems<model::CylindricalFrameByPointsTable>(model, CoordinateKind::Cylindrical, definitions);
+    addThreePointSystems<model::SphericalFrameByPointsTable>(model, CoordinateKind::Spherical, definitions);
+    addThreeGridSystems<model::RectFrameByNodesTable>(model, CoordinateKind::Rectangular, definitions);
+    addThreeGridSystems<model::CylindricalFrameByNodesTable>(model, CoordinateKind::Cylindrical, definitions);
+    addThreeGridSystems<model::SphericalFrameByNodesTable>(model, CoordinateKind::Spherical, definitions);
+    // A RectFrameMoving is a RectFrameByNodes whose points move with the grid points in SOL 700: the system of the
+    // model as it is read is the one the three grid points give where they are.
+    addThreeGridSystems<model::RectFrameMovingTable>(model, CoordinateKind::Rectangular, definitions);
     return definitions;
 }
 
@@ -140,7 +141,7 @@ CoordinateFrame CoordinateTransform::resolve(const SystemDefinition& definition)
     }
     else
     {
-        // The points are coordinates in the system RID, in the kind of that system.
+        // The points are coordinates in the system referenceFrameId, in the kind of that system.
         if (definition.referenceFrameId != 0 && !m_definitions.contains(definition.referenceFrameId))
             throw CoordinateSystemError(cardText(m_model, definition) + " refers to coordinate system " +
                                         std::to_string(definition.referenceFrameId) + ", which does not exist");

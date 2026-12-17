@@ -33,15 +33,16 @@ struct Row
     double temperature = NOT_A_NUMBER;
 };
 
-// True when the components of an SPC (a number of digits, 123456) include the temperature of a heat transfer analysis
-// (1).
+// True when the components of a SinglePointConstr (a number of digits, 123456) include the temperature of a heat
+// transfer analysis (1).
 bool constrainsTemperature(std::int32_t components)
 {
     return std::to_string(components).find('1') != std::string::npos;
 }
 
 // The sets the call asks for: the `setIds`, and the sets the commands of the `subcases` select (SinglePointConstr,
-// LoadCombination, DynamicLoadCombination, and the four forms of TEMPERATURE). Nothing when the caller gave neither.
+// LoadCombination, DynamicLoadCombination, and the four forms of TemperatureSelection). Nothing when the caller gave
+// neither.
 std::optional<std::set<base::EntityId>> askedSets(const model::Model& model, const QueryArguments& arguments)
 {
     if (!arguments.has("setIds") && !arguments.has("subcases"))
@@ -81,8 +82,8 @@ std::optional<std::set<base::EntityId>> askedSets(const model::Model& model, con
     return sets;
 }
 
-// The sets some subcase (or the global section) selects with TEMPERATURE(INITIAL): their NodeTemperatureLoad cards are
-// the starting temperatures.
+// The sets some subcase (or the global section) selects with TemperatureSelection(InitialTemperature): their
+// NodeTemperatureLoad cards are the starting temperatures.
 std::set<base::EntityId> initialTemperatureSets(const model::Model& model)
 {
     std::set<base::EntityId> sets;
@@ -113,7 +114,7 @@ public:
         const auto selected = [&](base::EntityId sid) { return !sets || sets->contains(sid); };
         std::vector<Row> rows;
 
-        // The grid points that exist, for the THRU lists of a TemperatureBoundary.
+        // The grid points that exist, for the Through lists of a TemperatureBoundary.
         std::vector<base::EntityId> gridIds;
         if (const model::NodeTable* grids = model.findTable<model::NodeTable>())
         {
@@ -268,16 +269,19 @@ private:
             "The temperatures the analysis imposes, a row for each grid point, card the card type: "
             "TemperatureBoundary (a TemperatureBoundary, a fixed temperature, kind fixed; a transient "
             "TemperatureBoundary names a function of "
-            "time, so its temperature is null), SinglePointConstr and SinglePointConstrList (an SPC and a "
+            "time, so its temperature is null), SinglePointConstr and SinglePointConstrList (a SinglePointConstr and "
+            "a "
             "SinglePointConstrList) on "
-            "the component 1 (fixed temperatures, listed when the deck is a heat transfer analysis, APP HEAT; a "
+            "the component 1 (fixed temperatures, listed when the deck is a heat transfer analysis; a "
             "SinglePointConstrList "
-            "holds the temperature at zero), NodeTemperatureLoad (kind initial when a TEMPERATURE(INITIAL) "
+            "holds the temperature at zero), NodeTemperatureLoad (kind initial when a "
+            "TemperatureSelection(InitialTemperature) "
             "command selects its set, else fixed: a temperature the load sets) and DefaultTemperatureLoad (a "
             "DefaultTemperatureLoad, "
             "kind default, no grid point: the temperature of every point the set does not give). setIds "
             "and "
-            "subcases name the sets (a subcase selects the sets its SPC, LOAD, DLOAD and TEMPERATURE commands name); "
+            "subcases name the sets (a subcase selects the sets its SinglePointConstr, LoadCombination, "
+            "DynamicLoadCombination and TemperatureSelection commands name); "
             "with "
             "neither, every set.";
         info.parameters = {parameter("setIds", ParameterKind::IdList, "None", "the sets to list"),

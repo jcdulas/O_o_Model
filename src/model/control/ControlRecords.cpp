@@ -38,7 +38,7 @@ void writeComments(const std::string& leading, const std::string& trailing, Reco
         out.comments(lines);
 }
 
-// The INCLUDE line a deck writes for an Include record of a model file.
+// The IncludeFile line a deck writes for an Include record of a model file.
 std::string includeLine(const deck::ModelItem& item)
 {
     return item.values.empty() ? std::string{} : item.values.front();

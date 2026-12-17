@@ -20,7 +20,7 @@ struct AxisymFluidBoundaryListFormat
 };
 
 // All the AxisymFluidBoundaryList cards. A card has no ID (IdSpace::None, category Other): several of them follow the
-// boundary, one for each interval of density. A blank RHO is NaN.
+// boundary, one for each interval of density. A blank density is NaN.
 class AxisymFluidBoundaryListTable final : public TypedTable<AxisymFluidBoundaryListTable, AxisymFluidBoundaryListCard>
 {
 public:

@@ -9,8 +9,7 @@ namespace oor::model
 
 // One Tube2 card: a tension-compression-torsion tube element between two grid points.
 //
-// Card layout:
-//   Tube2  EID  PID  G1  G2
+// Record: Tube2;id;propId;node1;node2
 struct Tube2Card
 {
     base::EntityId id = 0;

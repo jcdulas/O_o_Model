@@ -7,6 +7,6 @@ namespace oor::base
 
 // The version of the library, written in the files it makes ("producer") and given to the JavaScript side.
 inline constexpr std::string_view LIBRARY_NAME = "oor_reader";
-inline constexpr std::string_view LIBRARY_VERSION = "0.6.1";
+inline constexpr std::string_view LIBRARY_VERSION = "0.7.0";
 
 } // namespace oor::base

@@ -7,7 +7,8 @@ namespace
 {
 
 // The parameters of the card. A coefficient or an exponent is a real or the ID of a table of values (a Number);
-// TBODY and TSINK are a temperature, the ID of a table of temperatures against time, or minus a scalar point.
+// bodyTemperature and sinkTemperature are a temperature, the ID of a table of temperatures against time, or minus a
+// scalar point.
 constexpr ContactParameterRule RULES[] = {
     {"NearContactNaturalConvectionExponent", ContactParameterKind::Number},
     {"EnvironmentNaturalConvectionExponent", ContactParameterKind::Number},
@@ -35,7 +36,7 @@ constexpr ContactParameterRule RULES[] = {
     {"SinkTemperature", ContactParameterKind::Number},
 };
 
-// The ID (PID) is field 1 and field 2 is blank: the first pair is at field 3.
+// The ID (id) is field 1 and field 2 is blank: the first pair is at field 3.
 constexpr int FIRST_PAIR_FIELD = 3;
 
 } // namespace

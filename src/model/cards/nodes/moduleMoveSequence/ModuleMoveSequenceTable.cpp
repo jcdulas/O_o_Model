@@ -8,7 +8,7 @@ namespace oor::model
 namespace
 {
 
-// The first move of the list is in field 2, after the MODID.
+// The first move of the list is in field 2, after the id.
 constexpr int FIRST_MOVE_FIELD = 2;
 
 } // namespace
@@ -79,7 +79,7 @@ void ModuleMoveSequenceTable::setIdAtRow(std::uint32_t row, base::EntityId id)
 
 void ModuleMoveSequenceTable::visitReferences(std::uint32_t row, ReferenceVisitor& visitor)
 {
-    // The MODID is a module number, a plain integer: only the moves are references.
+    // The id is a module number, a plain integer: only the moves are references.
     for (base::EntityId& moveId : m_cards.edit(row).moveIds)
         visitId(visitor, "moveId", ReferenceTarget::ModuleMove, moveId);
 }

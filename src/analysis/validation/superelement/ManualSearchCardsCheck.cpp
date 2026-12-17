@@ -13,7 +13,7 @@ namespace
 {
 
 // A SuperelementBoundarySearch or a SuperelementExcludedNodes for a superelement that is searched manually: both cards
-// steer the automatic search of the boundary, and with METHOD = MANUAL on its SuperelementBulkOptions they are a fatal
+// steer the automatic search of the boundary, and with method = Manual on its SuperelementBulkOptions they are a fatal
 // error.
 class ManualSearchCardsCheck final : public ValidationCheck
 {
@@ -56,7 +56,7 @@ private:
                             std::string(cardNameAt(model, where)) + " is for the automatic search and superelement " +
                                 std::to_string(seid) + " is searched manually",
                             "connect the superelement with " + std::string("SuperelementConnection") + ", or leave " +
-                                std::string("method") + " to AUTO");
+                                std::string("method") + " to Automatic");
     }
 };
 

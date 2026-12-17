@@ -77,7 +77,7 @@
     {"name": "bulkModulus", "slot": 7, "kind": "real"},
     {"name": "slotCount", "slot": 8, "kind": "integer"}
   ]},
-  "AxisymQuad": {"fields": [
+  "AxisymQuad9": {"fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "propId", "slot": 2, "kind": "integer"},
     {"name": "node1", "slot": 3, "kind": "integer"},
@@ -134,7 +134,7 @@
     {"name": "materialAngle", "slot": 9, "kind": "real"},
     {"name": "matFrameId", "slot": 9, "kind": "integer"}
   ]},
-  "AxisymTria6": {"fields": [
+  "AxisymTria6InlineMat": {"fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "matId", "slot": 2, "kind": "integer"},
     {"name": "node1", "slot": 3, "kind": "integer"},
@@ -376,7 +376,7 @@
     {"name": "ringIdA", "slot": 3, "kind": "integer"},
     {"name": "ringIdB", "slot": 4, "kind": "integer"}
   ]},
-  "ConicalShellProp": {"fields": [
+  "ShellConicalProp": {"fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "matId1", "slot": 2, "kind": "integer", "default": "0"},
     {"name": "thickness1", "slot": 3, "kind": "real", "default": "0.0"},
@@ -503,7 +503,7 @@
     {"name": "node63", "slot": 65, "kind": "integer"},
     {"name": "node64", "slot": 66, "kind": "integer"}
   ]},
-  "CrackTipProp2D": {"fields": [
+  "CrackTip2DProp": {"fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "matId", "slot": 2, "kind": "integer"},
     {"name": "thickness", "slot": 3, "kind": "real"},
@@ -512,7 +512,7 @@
     {"name": "gammaCoefficient", "slot": 6, "kind": "real"},
     {"name": "phiAngle", "slot": 7, "kind": "real"}
   ]},
-  "CrackTipProp3D": {"fields": [
+  "CrackTip3DProp": {"fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "matId", "slot": 2, "kind": "integer"},
     {"name": "gammaCoefficient", "slot": 3, "kind": "real"},
@@ -529,7 +529,7 @@
     {"name": "orientation3", "slot": 7, "kind": "real", "default": "0.0"},
     {"name": "geometryOption", "slot": 8, "kind": "integer"}
   ]},
-  "DamperDofProperty": {"fields": [
+  "DamperDof": {"fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "propId", "slot": 2, "kind": "integer", "default": "same as id"},
     {"name": "node1", "slot": 3, "kind": "integer", "default": "0"},
@@ -537,7 +537,7 @@
     {"name": "node2", "slot": 5, "kind": "integer", "default": "0"},
     {"name": "components2", "slot": 6, "kind": "integer", "default": "0"}
   ]},
-  "DamperDofPropertyExplicit": {"fields": [
+  "DamperDofExplicit": {"fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "propId", "slot": 2, "kind": "integer", "default": "same as id"},
     {"name": "node1", "slot": 3, "kind": "integer", "default": "0"},
@@ -565,7 +565,7 @@
     {"name": "frameId", "slot": 9, "kind": "integer", "default": "0"},
     {"name": "follow", "slot": 10, "kind": "text"}
   ]},
-  "DamperScalarProperty": {"fields": [
+  "DamperScalar": {"fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "propId", "slot": 2, "kind": "integer", "default": "same as id"},
     {"name": "scalarPoint1", "slot": 3, "kind": "integer", "default": "0"},
@@ -674,7 +674,7 @@
     {"name": "kind", "slot": 2, "kind": "text"},
     {"name": "boundaryList", "slot": 9, "kind": "text", "span": 0}
   ]},
-  "MassDofProperty": {"fields": [
+  "MassDof": {"fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "propId", "slot": 2, "kind": "integer", "default": "same as id"},
     {"name": "node1", "slot": 3, "kind": "integer", "default": "0"},
@@ -690,7 +690,7 @@
     {"name": "node2", "slot": 5, "kind": "integer", "default": "0"},
     {"name": "components2", "slot": 6, "kind": "integer", "default": "0"}
   ]},
-  "MassScalarProperty": {"fields": [
+  "MassScalar": {"fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "propId", "slot": 2, "kind": "integer", "default": "same as id"},
     {"name": "scalarPoint1", "slot": 3, "kind": "integer", "default": "0"},
@@ -958,7 +958,7 @@
     {"name": "cornerThickness3", "slot": 13, "kind": "real"},
     {"name": "cornerThickness4", "slot": 14, "kind": "real"}
   ]},
-  "PlaneStrainQuad": {"fields": [
+  "PlaneStrainQuad9": {"fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "propId", "slot": 2, "kind": "integer"},
     {"name": "node1", "slot": 3, "kind": "integer"},
@@ -1078,7 +1078,7 @@
       {"name": "heatIntegration20", "offset": 4, "kind": "text"}
     ]}
   ]}},
-  "SpringDofProperty": {"fields": [
+  "SpringDof": {"fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "propId", "slot": 2, "kind": "integer", "default": "same as id"},
     {"name": "node1", "slot": 3, "kind": "integer", "default": "0"},
@@ -1086,7 +1086,7 @@
     {"name": "node2", "slot": 5, "kind": "integer", "default": "0"},
     {"name": "components2", "slot": 6, "kind": "integer", "default": "0"}
   ]},
-  "SpringDofPropertyExplicit": {"fields": [
+  "SpringDofExplicit": {"fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "propId", "slot": 2, "kind": "integer", "default": "same as id"},
     {"name": "node1", "slot": 3, "kind": "integer", "default": "0"},
@@ -1116,7 +1116,7 @@
     {"name": "frameId", "slot": 9, "kind": "integer", "default": "0"},
     {"name": "follow", "slot": 10, "kind": "text"}
   ]},
-  "SpringScalarProperty": {"fields": [
+  "SpringScalar": {"fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "propId", "slot": 2, "kind": "integer", "default": "same as id"},
     {"name": "scalarPoint1", "slot": 3, "kind": "integer", "default": "0"},

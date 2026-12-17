@@ -11,39 +11,39 @@
 namespace oor::model
 {
 
-// TRIGGER (field 3): the offset of the time dependent parameters is a time, and TIME is the only word. A blank TRIGGER
-// is TIME.
+// trigger (field 3): the offset of the time dependent parameters is a time, and Time is the only word. A blank trigger
+// is Time.
 enum class GasBagTrigger : std::uint8_t
 {
     Time
 };
 inline constexpr std::array<std::string_view, 1> GAS_BAG_TRIGGER_WORDS{"Time"};
 
-// CPGAS and CPGASV (fields 25 and 26): the specific heat at constant pressure of the gas is a constant, the only
-// variation the format reference lists. A blank CPGAS is CONSTANT; CPGASV has no default (the layout's 0.0 is a value
-// the card refuses, so a blank CPGASV is reported by the card).
+// specificHeatSource and specificHeatPressure (fields 25 and 26): the specific heat at constant pressure of the gas is
+// a constant, the only variation the format lists. A blank specificHeatSource is Constant; specificHeatPressure has no
+// default (the layout's 0.0 is a value the card refuses, so a blank specificHeatPressure is reported by the card).
 inline constexpr SourcedValueLayout GAS_BAG_SPECIFIC_HEAT_LAYOUT{
     25, 26, "specificHeatSource", "specificHeatPressure", sourceBit(ValueSource::Constant), ValueSource::Constant, 0.0};
 
-// One GasBag card (SOL 700): a gas bag, the uniform pressure within a closed volume that the surface BSID encloses. The
-// pressure follows from the gas inside (its initial state, the inflators that fill it and the holes and porous parts
-// that let it out) and from the environment around the bag. EulerLagrangeCoupling has the same fields for a bag that is
-// meshed with Euler elements.
+// One GasBag card (SOL 700): a gas bag, the uniform pressure within a closed volume that the surface surfaceId
+// encloses. The pressure follows from the gas inside (its initial state, the inflators that fill it and the holes and
+// porous parts that let it out) and from the environment around the bag. EulerLagrangeCoupling has the same fields for
+// a bag that is meshed with Euler elements.
 //
-// Card layout, five lines of the small format (fields 9 to 24 are blank):
-//   GasBag  GID  BSID  TRIGGER  TRIGGERV  PORID  INFID  HTRID  INTID                fields 1 to 8
-//   CPGAS  CPGASV  RGAS  PENV  (blank)  REVERSE  CHECK  PINIT                        fields 25 to 32
-//   TINIT  TENV                                                                     fields 33 and 34
-// (the layout also spells CPGASV as GPGASV, a misprint; the card reads CPGASV).
-// TRIGGERV is marked required, but a gas bag with no trigger has no use for it: a blank TRIGGERV is no offset. PINIT
-// defaults to PENV and TENV to TINIT, so the card keeps both resolved and always writes them. The format reference says
-// that REVERSE = ON switches CHECK on whatever its value; the card keeps the CHECK it is given.
+// Record: GasBag;id;surfaceId;trigger;triggerOffset;porosityId;inflatorId;heatTransferId;initialGasId;
+//     specificHeatSource;specificHeatPressure;gasConstant;environmentPressure;reverseNormals;checkNormals;
+//     initialPressure;initialTemperature;environmentTemperature
+// (the layout also spells specificHeatPressure as GPGASV, a misprint; the card reads specificHeatPressure).
+// triggerOffset is marked required, but a gas bag with no trigger has no use for it: a blank triggerOffset is no
+// offset. initialPressure defaults to environmentPressure and environmentTemperature to initialTemperature, so the card
+// keeps both resolved and always writes them. The format says that reverseNormals = On switches checkNormals on
+// whatever its value; the card keeps the checkNormals it is given.
 //
-// The IDs: GID numbers the bag (unique among the GasBag cards). BSID names the ContactElemSurface, ContactBoxRegion,
-// ContactPropertyRegion, ContactMaterialRegion or ContactSegment of the surface. PORID is the number of a set of
-// GasBagLeakage cards (a set ID), INFID the number of a set of InflatorInlet cards (a set ID) and INTID the number of
-// an InitialGasComposition. HTRID is the number of a set of GasBagHeatTransfer cards (a set ID too: the target is
-// ReferenceTarget::HeatLossSet). A blank ID (0) is a bag without that part.
+// The IDs: id numbers the bag (unique among the GasBag cards). surfaceId names the ContactElemSurface,
+// ContactBoxRegion, ContactPropertyRegion, ContactMaterialRegion or ContactSegment of the surface. porosityId is the
+// number of a set of GasBagLeakage cards (a set ID), inflatorId the number of a set of InflatorInlet cards (a set ID)
+// and initialGasId the number of an InitialGasComposition. heatTransferId is the number of a set of GasBagHeatTransfer
+// cards (a set ID too: the target is ReferenceTarget::HeatLossSet). A blank ID (0) is a bag without that part.
 struct GasBagCard
 {
     base::EntityId id = 0;
@@ -59,9 +59,10 @@ struct GasBagCard
     double environmentPressure = 0.0; // the pressure of the environment
     Switch reverse = Switch::On;
     Switch check = Switch::On;
-    double initialPressure = 0.0;        // the initial pressure, PENV when the field is blank
+    double initialPressure = 0.0;        // the initial pressure, environmentPressure when the field is blank
     double initialTemperature = 0.0;     // the initial temperature, greater than zero
-    double environmentTemperature = 0.0; // the temperature of the environment, TINIT when the field is blank
+    double environmentTemperature =
+        0.0; // the temperature of the environment, initialTemperature when the field is blank
 };
 
 } // namespace oor::model

@@ -34,8 +34,8 @@ std::optional<TransientTimeStepsCard> TransientTimeStepsFormat::read(FieldReader
         {
             if (!reader.isBlank(field))
                 reader.error("card.bad-value",
-                             "a line of a " + std::string(reader.cardName()) + " has Ni, " + std::string("timeSteps") +
-                                 " and " + std::string("outputIntervals") + " only",
+                             "a line of a " + std::string(reader.cardName()) + " has stepCounts<i>, " +
+                                 std::string("timeSteps") + " and " + std::string("outputIntervals") + " only",
                              "outputIntervals");
         }
         card.intervals.push_back(interval);
@@ -50,13 +50,14 @@ std::optional<CardProblem> TransientTimeStepsFormat::check(const TransientTimeSt
     if (card.id <= 0)
         return CardProblem{"card.bad-id", "the ID must be a positive integer", "id"};
     if (card.intervals.empty())
-        return CardProblem{"card.missing-field",
-                           "the card needs at least one interval (N1, " + CardProblem::fieldNamed("timeStep1") + ")",
-                           "stepCounts"};
+        return CardProblem{
+            "card.missing-field",
+            "the card needs at least one interval (stepCounts1, " + CardProblem::fieldNamed("timeStep1") + ")",
+            "stepCounts"};
     for (const TransientTimeStepsInterval& interval : card.intervals)
     {
         if (interval.stepCount < 1)
-            return CardProblem{"card.bad-value", "Ni must be a positive integer", "stepCounts"};
+            return CardProblem{"card.bad-value", "stepCounts<i> must be a positive integer", "stepCounts"};
         if (!(interval.timeStep > 0.0) || !std::isfinite(interval.timeStep))
             return CardProblem{"card.bad-value", std::string(CardProblem::FIELD) + " must be greater than zero",
                                "timeSteps"};

@@ -15,7 +15,8 @@ std::optional<FreeBodyLoadCard> FreeBodyLoadFormat::read(FieldReader& reader)
     FreeBodyLoadCard card;
     card.name = std::string(reader.text(1));
     card.subsystemName = std::string(reader.text(2));
-    // The cells of the first line after FBODYSB are blank in the layout of the format; the label is the second line.
+    // The cells of the first line after subsystemName are blank in the layout of the format; the label is the
+    // second line.
     requireBlankFields(reader, {3, 4, 5, 6, 7, 8}, FREE_BODY_LABEL_LAST_FIELD);
     card.label = readFreeBodyLabel(reader);
     if (!reader.failed())

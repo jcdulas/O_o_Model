@@ -10,9 +10,9 @@ namespace oor::model
 // One CyclicAzimuthTableLoad card: loads of an axisymmetric cyclic model as a function of the azimuth angle, from a
 // table of scale factors and a load set (two pairs at most).
 //
-// Card layout: CyclicAzimuthTableLoad  SID  TABLEID1  LOADSET1  METHOD1  TABLEID2  LOADSET2  METHOD2
-// METHOD (0 or 1) selects how the load is interpolated around the model (0 when blank). The second group is optional:
-// it is there when TABLEID2 and LOADSET2 are (both are 0 when it is not).
+// Record: CyclicAzimuthTableLoad;id;tableId1;loadSetId1;methodName1;tableId2;loadSetId2;methodName2
+// methodName (0 or 1) selects how the load is interpolated around the model (0 when blank). The second group is
+// optional: it is there when tableId2 and loadSetId2 are (both are 0 when it is not).
 struct CyclicAzimuthTableLoadCard
 {
     base::EntityId id = 0;

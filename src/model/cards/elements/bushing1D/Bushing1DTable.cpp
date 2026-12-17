@@ -7,7 +7,7 @@ std::optional<Bushing1DCard> Bushing1DFormat::read(FieldReader& reader)
 {
     Bushing1DCard card;
     card.id = reader.requiredInteger(1, "id");
-    card.propId = reader.integer(2, "propId", card.id); // PID defaults to EID (the table is unclear)
+    card.propId = reader.integer(2, "propId", card.id); // propId defaults to id (the table is unclear)
     card.nodeA = reader.requiredInteger(3, "nodeA");
     card.nodeB = reader.integer(4, "nodeB", 0); // blank: grounded
     card.frameId = reader.integer(5, "frameId", Bushing1DCard::NO_FRAME_ID);
@@ -84,7 +84,7 @@ void Bushing1DTable::visitReferences(std::uint32_t row, ReferenceVisitor& visito
     m_nodeA.set(row, visitor.visit("nodeA", ReferenceTarget::Node, m_nodeA.get(row)));
     if (const base::EntityId nodeB = m_nodeB.get(row); nodeB > 0)
         m_nodeB.set(row, visitor.visit("nodeB", ReferenceTarget::Node, nodeB));
-    // CID 0 is the basic system and NO_FRAME_ID is blank: neither refers to a card.
+    // frameId 0 is the basic system and NO_FRAME_ID is blank: neither refers to a card.
     if (const base::EntityId frameId = m_frameId.get(row); frameId > 0)
         m_frameId.set(row, visitor.visit("frameId", ReferenceTarget::Coordinate, frameId));
 }

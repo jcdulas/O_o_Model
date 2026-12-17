@@ -9,7 +9,7 @@
 namespace oor::model
 {
 
-// A field that holds a list of values per card (node lists, plies, THRU lists) for all the cards of a type, in CSR
+// A field that holds a list of values per card (node lists, plies, Through lists) for all the cards of a type, in CSR
 // form: one array of values and, per row, where its values begin and how many there are. Exposed to Python as
 // (offsets, values) after canonicalise().
 //

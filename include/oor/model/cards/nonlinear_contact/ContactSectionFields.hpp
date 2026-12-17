@@ -13,7 +13,7 @@
 // The cards whose continuation lines start with a keyword and then have named fields in fixed places (ContactTable,
 // NonlinearStepControl, NonlinearAdaptiveStepping, NonlinearHarmonicParams...): one kind of value used inside one
 // family. Each card has its own table of the places of its fields, written from its description in the format
-// reference; nothing here knows a field.
+// ; nothing here knows a field.
 namespace oor::model
 {
 
@@ -29,7 +29,8 @@ struct ContactFieldPosition
 };
 
 // A keyword section of a card as the card keeps it: the keyword and the named fields that it has, in the order they
-// were given. A keyword with no field is a section too (NonlinearStepControl ... ADAPT with nothing after it).
+// were given. A keyword with no field is a section too (NonlinearStepControl ... AdaptiveStepping with nothing after
+// it).
 struct ContactNamedSection
 {
     std::string keyword; // upper case
@@ -40,7 +41,7 @@ struct ContactNamedSection
 
 // Reads the named fields of `section` that the table puts there, into `params` (a blank field gives none). A field of
 // the section that the table does not place, is not one of the `ownOffsets` (the fields of the section that the card
-// reads itself, such as the ID after a SECNDRY) and is not blank, is an error. `owner` is the card type, whose
+// reads itself, such as the ID after a secondaryList) and is not blank, is an error. `owner` is the card type, whose
 // keywords the messages show.
 void readContactSectionFields(FieldReader& reader, const ContactSection& section,
                               std::span<const ContactFieldPosition> positions, std::initializer_list<int> ownOffsets,

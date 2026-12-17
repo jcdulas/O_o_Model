@@ -42,11 +42,11 @@
 #include "oor/model/cards/loads/nodeTemperatureLoad/NodeTemperatureLoadTable.hpp"
 #include "oor/model/cards/loads/plateTemperatureLoad/PlateTemperatureLoadTable.hpp"
 #include "oor/model/cards/loads/pointForceLoad/PointForceLoadTable.hpp"
-#include "oor/model/cards/loads/pointForceLoad1/PointForceLoad1Table.hpp"
-#include "oor/model/cards/loads/pointForceLoad2/PointForceLoad2Table.hpp"
+#include "oor/model/cards/loads/pointForceLoadAlongLine/PointForceLoadAlongLineTable.hpp"
+#include "oor/model/cards/loads/pointForceLoadNormal/PointForceLoadNormalTable.hpp"
 #include "oor/model/cards/loads/pointMomentLoad/PointMomentLoadTable.hpp"
-#include "oor/model/cards/loads/pointMomentLoad1/PointMomentLoad1Table.hpp"
-#include "oor/model/cards/loads/pointMomentLoad2/PointMomentLoad2Table.hpp"
+#include "oor/model/cards/loads/pointMomentLoadAlongLine/PointMomentLoadAlongLineTable.hpp"
+#include "oor/model/cards/loads/pointMomentLoadNormal/PointMomentLoadNormalTable.hpp"
 #include "oor/model/cards/loads/pointsPressureLoad/PointsPressureLoadTable.hpp"
 #include "oor/model/cards/loads/rotationalForceLoad/RotationalForceLoadTable.hpp"
 #include "oor/model/cards/loads/scalarPointLoad/ScalarPointLoadTable.hpp"
@@ -234,36 +234,37 @@ void registerLoadsColumns(StoredColumnCatalogue& catalogue)
                        { return exportColumn(model->template table<PointForceLoadTable>().directionColumn()); });
     }
     {
-        using model::PointForceLoad1Table;
-        const std::uint16_t type = model::typeIndexOf<PointForceLoad1Table>();
+        using model::PointForceLoadAlongLineTable;
+        const std::uint16_t type = model::typeIndexOf<PointForceLoadAlongLineTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<PointForceLoad1Table>().idColumn()); });
+                       { return exportColumn(model->template table<PointForceLoadAlongLineTable>().idColumn()); });
         registerColumn(catalogue, type, "node", [](const auto& model)
-                       { return exportColumn(model->template table<PointForceLoad1Table>().nodeColumn()); });
-        registerColumn(catalogue, type, "magnitude", [](const auto& model)
-                       { return exportColumn(model->template table<PointForceLoad1Table>().magnitudeColumn()); });
+                       { return exportColumn(model->template table<PointForceLoadAlongLineTable>().nodeColumn()); });
+        registerColumn(
+            catalogue, type, "magnitude", [](const auto& model)
+            { return exportColumn(model->template table<PointForceLoadAlongLineTable>().magnitudeColumn()); });
         registerColumn(catalogue, type, "node1", [](const auto& model)
-                       { return exportColumn(model->template table<PointForceLoad1Table>().node1Column()); });
+                       { return exportColumn(model->template table<PointForceLoadAlongLineTable>().node1Column()); });
         registerColumn(catalogue, type, "node2", [](const auto& model)
-                       { return exportColumn(model->template table<PointForceLoad1Table>().node2Column()); });
+                       { return exportColumn(model->template table<PointForceLoadAlongLineTable>().node2Column()); });
     }
     {
-        using model::PointForceLoad2Table;
-        const std::uint16_t type = model::typeIndexOf<PointForceLoad2Table>();
+        using model::PointForceLoadNormalTable;
+        const std::uint16_t type = model::typeIndexOf<PointForceLoadNormalTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<PointForceLoad2Table>().idColumn()); });
+                       { return exportColumn(model->template table<PointForceLoadNormalTable>().idColumn()); });
         registerColumn(catalogue, type, "node", [](const auto& model)
-                       { return exportColumn(model->template table<PointForceLoad2Table>().nodeColumn()); });
+                       { return exportColumn(model->template table<PointForceLoadNormalTable>().nodeColumn()); });
         registerColumn(catalogue, type, "magnitude", [](const auto& model)
-                       { return exportColumn(model->template table<PointForceLoad2Table>().magnitudeColumn()); });
+                       { return exportColumn(model->template table<PointForceLoadNormalTable>().magnitudeColumn()); });
         registerColumn(catalogue, type, "node1", [](const auto& model)
-                       { return exportColumn(model->template table<PointForceLoad2Table>().node1Column()); });
+                       { return exportColumn(model->template table<PointForceLoadNormalTable>().node1Column()); });
         registerColumn(catalogue, type, "node2", [](const auto& model)
-                       { return exportColumn(model->template table<PointForceLoad2Table>().node2Column()); });
+                       { return exportColumn(model->template table<PointForceLoadNormalTable>().node2Column()); });
         registerColumn(catalogue, type, "node3", [](const auto& model)
-                       { return exportColumn(model->template table<PointForceLoad2Table>().node3Column()); });
+                       { return exportColumn(model->template table<PointForceLoadNormalTable>().node3Column()); });
         registerColumn(catalogue, type, "node4", [](const auto& model)
-                       { return exportColumn(model->template table<PointForceLoad2Table>().node4Column()); });
+                       { return exportColumn(model->template table<PointForceLoadNormalTable>().node4Column()); });
     }
     {
         using model::AxisymRingForceLoadTable;
@@ -521,36 +522,37 @@ void registerLoadsColumns(StoredColumnCatalogue& catalogue)
                        { return exportColumn(model->template table<PointMomentLoadTable>().directionColumn()); });
     }
     {
-        using model::PointMomentLoad1Table;
-        const std::uint16_t type = model::typeIndexOf<PointMomentLoad1Table>();
+        using model::PointMomentLoadAlongLineTable;
+        const std::uint16_t type = model::typeIndexOf<PointMomentLoadAlongLineTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<PointMomentLoad1Table>().idColumn()); });
+                       { return exportColumn(model->template table<PointMomentLoadAlongLineTable>().idColumn()); });
         registerColumn(catalogue, type, "node", [](const auto& model)
-                       { return exportColumn(model->template table<PointMomentLoad1Table>().nodeColumn()); });
-        registerColumn(catalogue, type, "magnitude", [](const auto& model)
-                       { return exportColumn(model->template table<PointMomentLoad1Table>().magnitudeColumn()); });
+                       { return exportColumn(model->template table<PointMomentLoadAlongLineTable>().nodeColumn()); });
+        registerColumn(
+            catalogue, type, "magnitude", [](const auto& model)
+            { return exportColumn(model->template table<PointMomentLoadAlongLineTable>().magnitudeColumn()); });
         registerColumn(catalogue, type, "node1", [](const auto& model)
-                       { return exportColumn(model->template table<PointMomentLoad1Table>().node1Column()); });
+                       { return exportColumn(model->template table<PointMomentLoadAlongLineTable>().node1Column()); });
         registerColumn(catalogue, type, "node2", [](const auto& model)
-                       { return exportColumn(model->template table<PointMomentLoad1Table>().node2Column()); });
+                       { return exportColumn(model->template table<PointMomentLoadAlongLineTable>().node2Column()); });
     }
     {
-        using model::PointMomentLoad2Table;
-        const std::uint16_t type = model::typeIndexOf<PointMomentLoad2Table>();
+        using model::PointMomentLoadNormalTable;
+        const std::uint16_t type = model::typeIndexOf<PointMomentLoadNormalTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<PointMomentLoad2Table>().idColumn()); });
+                       { return exportColumn(model->template table<PointMomentLoadNormalTable>().idColumn()); });
         registerColumn(catalogue, type, "node", [](const auto& model)
-                       { return exportColumn(model->template table<PointMomentLoad2Table>().nodeColumn()); });
+                       { return exportColumn(model->template table<PointMomentLoadNormalTable>().nodeColumn()); });
         registerColumn(catalogue, type, "magnitude", [](const auto& model)
-                       { return exportColumn(model->template table<PointMomentLoad2Table>().magnitudeColumn()); });
+                       { return exportColumn(model->template table<PointMomentLoadNormalTable>().magnitudeColumn()); });
         registerColumn(catalogue, type, "node1", [](const auto& model)
-                       { return exportColumn(model->template table<PointMomentLoad2Table>().node1Column()); });
+                       { return exportColumn(model->template table<PointMomentLoadNormalTable>().node1Column()); });
         registerColumn(catalogue, type, "node2", [](const auto& model)
-                       { return exportColumn(model->template table<PointMomentLoad2Table>().node2Column()); });
+                       { return exportColumn(model->template table<PointMomentLoadNormalTable>().node2Column()); });
         registerColumn(catalogue, type, "node3", [](const auto& model)
-                       { return exportColumn(model->template table<PointMomentLoad2Table>().node3Column()); });
+                       { return exportColumn(model->template table<PointMomentLoadNormalTable>().node3Column()); });
         registerColumn(catalogue, type, "node4", [](const auto& model)
-                       { return exportColumn(model->template table<PointMomentLoad2Table>().node4Column()); });
+                       { return exportColumn(model->template table<PointMomentLoadNormalTable>().node4Column()); });
     }
     {
         using model::PointsPressureLoadTable;

@@ -20,11 +20,10 @@ struct DesignOptimParamsEntry
 // One DesignOptimParams card: values for the parameters of the design optimisation that override their defaults
 // (`DesignOptimParamsCatalogue.hpp`: the kind and the default of each).
 //
-// Card layout: DesignOptimParams  PARAM1  VAL1  PARAM2  VAL2  PARAM3  VAL3  PARAM4  VAL4  fields 1 to 8
-//                                PARAM5  VAL5  -etc.-                                fields 9 to 16, and so on
-// Only one DesignOptimParams card is allowed (the check `design.doptprm-repeated`). A name the table does not list is
-// kept, as a PARAM of an unknown name is; a value of another kind than the table says is kept too and reported by the
-// check `design.doptprm-kind`. A pair with both fields blank is skipped.
+// Record: DesignOptimParams;<parameters: parameterName;parameterValue>
+// Only one DesignOptimParams card is allowed (the check `design.designOptimParams-repeated`). A name the table does not
+// list is kept, as a Parameter of an unknown name is; a value of another kind than the table says is kept too and
+// reported by the check `design.designOptimParams-kind`. A pair with both fields blank is skipped.
 struct DesignOptimParamsCard
 {
     std::vector<DesignOptimParamsEntry> entries; // at least one

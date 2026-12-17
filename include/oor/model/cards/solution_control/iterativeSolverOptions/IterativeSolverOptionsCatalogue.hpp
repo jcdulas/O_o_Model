@@ -63,18 +63,20 @@ inline constexpr std::array<std::string_view, 2> ITERATION_MESSAGES_WORDS{"Yes",
 // PREFONLY is 0 or -1.
 inline constexpr std::array<IterativeSolverOptionsInfo, 8> ITERATIVE_SOLVER_OPTIONS_CATALOGUE{{
     {"PreconditionerKind", IterativeSolverOptionsKind::Word, IterativeSolverOptionsRule::OneOfWords, 0, 0,
-     PRECONDITIONER_WORDS, "BIC for a real analysis, BICCMPLX for a complex one", "the preconditioner"},
+     PRECONDITIONER_WORDS,
+     "BlockIncompleteCholesky for a real analysis, BlockIncompleteCholeskyComplex for a complex one",
+     "the preconditioner"},
     {"ConvergenceCriteria", IterativeSolverOptionsKind::Word, IterativeSolverOptionsRule::OneOfWords, 0, 0,
      CONVERGENCE_CRITERIA_WORDS, "ResidualRatioCriterionExtended", "the convergence criterion"},
     {"IterationMessages", IterativeSolverOptionsKind::Word, IterativeSolverOptionsRule::OneOfWords, 0, 0,
-     ITERATION_MESSAGES_WORDS, "No", "YES reports the progress of every iteration"},
+     ITERATION_MESSAGES_WORDS, "No", "Yes reports the progress of every iteration"},
     {"IterationTolerance",
      IterativeSolverOptionsKind::Real,
      IterativeSolverOptionsRule::PositiveReal,
      0,
      0,
      {},
-     "1.E-6; 1.E-4 for PRECOND = CASI and 1.E-8 for CASI with contact in the model",
+     "1.E-6; 1.E-4 for PRECOND = CacheAwareIncomplete and 1.E-8 for CacheAwareIncomplete with contact in the model",
      "the convergence tolerance"},
     {"MaxIterationSteps",
      IterativeSolverOptionsKind::Integer,
@@ -90,8 +92,10 @@ inline constexpr std::array<IterativeSolverOptionsInfo, 8> ITERATIVE_SOLVER_OPTI
      0,
      ITERATIVE_SOLVER_MOST_INTEGER,
      {},
-     "0 for RIC and RICS, 2 (3 for two-dimensional and mixed models) for BIC, 5 for BICCMPLX",
-     "the fill-in padding of the RIC, RICS, BIC and BICCMPLX preconditioners"},
+     "0 for RowIncompleteCholesky and RowIncompleteCholeskySymmetric, 2 (3 for two-dimensional and mixed models) for "
+     "BlockIncompleteCholesky, 5 for BlockIncompleteCholeskyComplex",
+     "the fill-in padding of the RowIncompleteCholesky, RowIncompleteCholeskySymmetric, BlockIncompleteCholesky and "
+     "BlockIncompleteCholeskyComplex preconditioners"},
     {"PreconditionerExtractionLevel",
      IterativeSolverOptionsKind::Integer,
      IterativeSolverOptionsRule::IntegerRange,
@@ -99,7 +103,8 @@ inline constexpr std::array<IterativeSolverOptionsInfo, 8> ITERATIVE_SOLVER_OPTI
      7,
      {},
      "0",
-     "the extraction level of the RIC and RICS preconditioners (0: from the degree-of-freedom sets)"},
+     "the extraction level of the RowIncompleteCholesky and RowIncompleteCholeskySymmetric preconditioners (0: from "
+     "the degree-of-freedom sets)"},
     {"EstimateResourcesOnly",
      IterativeSolverOptionsKind::Integer,
      IterativeSolverOptionsRule::IntegerRange,
@@ -136,8 +141,8 @@ inline constexpr std::array<IterativeSolverOptionsInfo, 8> ITERATIVE_SOLVER_OPTI
     return "word";
 }
 
-// What the value of an option may be, as a phrase: "one of J, JS or C", "a real greater than 0", "an integer from 0 to
-// 7".
+// What the value of an option may be, as a phrase: "one of Jacobi, JacobiScaled or C", "a real greater than 0", "an
+// integer from 0 to 7".
 [[nodiscard]] inline std::string iterativeSolverOptionsRuleText(const IterativeSolverOptionsInfo& info)
 {
     switch (info.rule)

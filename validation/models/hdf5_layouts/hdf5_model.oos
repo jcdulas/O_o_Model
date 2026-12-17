@@ -1,5 +1,5 @@
-# Shared model of hdf5_layouts/ (INCLUDEd): a plate of 4 x 2 CQUAD4 clamped at
-# x = 0 with an RBE2 tip and an MPC equation, concentrated masses, a tip load.
+# Shared model of hdf5_layouts/ (INCLUDEd): a plate of 4 x 2 ShellQuad4 clamped at
+# x = 0 with a RigidBodyStar tip and a multipoint constraint equation, concentrated masses, a tip load.
 # Units: mm, N, tonne.
 IsoMat;1;7.E+4;;0.33;2.7E-9
 ShellProp;1;1;2.;1;;1

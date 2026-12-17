@@ -126,8 +126,10 @@ private:
         info.family = "T6";
         info.description =
             "The pairs of components joined by at least one connection (component1 < component2): the number of "
-            "connections, of fasteners (springs, dampers, bushes, gaps, welds, general elements), rigid elements, MPC "
-            "equations and 1D elements that bridge the two, and the element IDs of the connections (an MPC equation "
+            "connections, of fasteners (springs, dampers, bushes, gaps, welds, general elements), rigid elements, "
+            "MultiPointConstr "
+            "equations and 1D elements that bridge the two, and the element IDs of the connections (a multipoint "
+            "constraint equation "
             "has none). "
             "A connection that touches three components is in the three pairs. A connection that only touches one "
             "component "

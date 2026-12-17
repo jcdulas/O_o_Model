@@ -14,7 +14,7 @@ namespace oor::analysis
 // compared).
 using SkipCard = std::function<bool(const model::Model&, model::CardLocation)>;
 
-// The cards of a category whose ID a card of another type has too, where the format reference wants the IDs of the category
+// The cards of a category whose ID a card of another type has too, where the format wants the IDs of the category
 // different (a BSID names a ContactElemSurface or a ContactPropertyRegion, and so on). Two cards of one type are the
 // reader's business (`ref.duplicate-id`). The card of the type that comes later in the registry is reported; `what`
 // names the IDs in the message ("contact body").

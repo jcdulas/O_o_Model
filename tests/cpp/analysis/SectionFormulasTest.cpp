@@ -19,7 +19,7 @@ namespace
 
 constexpr double PI = std::numbers::pi;
 
-// A rectangle of a section in the drawing coordinates of the format reference figures: y vertical, z horizontal.
+// A rectangle of a section in the drawing coordinates of the format figures: y vertical, z horizontal.
 struct Rect
 {
     double y0;
@@ -73,8 +73,8 @@ void requirePoint(const SectionProperties& section, std::size_t index, const Com
     REQUIRE(section.recovery[index][1] == Approx(z - about.zc).margin(1e-12));
 }
 
-// The section from `rects` and the format reference figure: area, I1, I2, I12, and the four recovery points C, D, E, F
-// given in the drawing coordinates (the library measures them from the neutral axis).
+// The section from `rects` and the format figure: area, I1, I2, productInertia12, and the four recovery points C, D, E,
+// F given in the drawing coordinates (the library measures them from the neutral axis).
 void requireSection(const char* type, const std::vector<double>& dimensions, const std::vector<Rect>& rects,
                     double handArea, const std::array<std::array<double, 2>, 4>& points)
 {
@@ -126,14 +126,14 @@ TEST_CASE("a rod, a tube and a bar have the closed-form properties", "[analysis]
     REQUIRE(b.k1 == Approx(6.0 * (1.0 + m2) * (1.0 + m2) / (7.0 * (1.0 + m2) * (1.0 + m2) + 20.0 * m2)));
     REQUIRE(SectionFormulas::standard("Tube", tube, ShearFactorRule::BeamLibrary).k2 == Approx(0.5));
 
-    // TUBE2 gives the thickness instead of the inner radius: the same tube.
+    // Tube2 gives the thickness instead of the inner radius: the same tube.
     const double tube2[2] = {3.0, 1.0};
     const SectionProperties c = SectionFormulas::standard("Tube2", tube2);
     REQUIRE(c.area == Approx(b.area));
     REQUIRE(c.i1 == Approx(b.i1));
     REQUIRE(c.j == Approx(b.j));
 
-    // BAR: DIM1 the width (z), DIM2 the height (y).
+    // Bar: dimension1 the width (z), dimension2 the height (y).
     const double bar[2] = {4.0, 6.0};
     const SectionProperties d = SectionFormulas::standard("Bar", bar);
     REQUIRE(d.area == Approx(24.0));
@@ -166,7 +166,7 @@ TEST_CASE("a box has its closed-form properties and, under the beam library equa
     REQUIRE(box.k1 == Approx(24.0 / 44.0));
     REQUIRE(box.k2 == Approx(12.0 / 44.0));
 
-    // The same box with the walls of BOX1: the top 1, the bottom 1, the right 2, the left 2.
+    // The same box with the walls of Box1: the top 1, the bottom 1, the right 2, the left 2.
     const double box1[6] = {10.0, 8.0, 1.0, 1.0, 2.0, 2.0};
     const SectionProperties general = SectionFormulas::standard("Box1", box1, ShearFactorRule::BeamLibrary);
     REQUIRE(general.area == Approx(box.area));
@@ -197,44 +197,45 @@ TEST_CASE("a symmetric I section has the textbook moments", "[analysis][section]
 
 TEST_CASE("every section of the library has the area, moments and recovery points of its figure", "[analysis][section]")
 {
-    // L: DIM1 the horizontal leg 6, DIM2 the vertical leg 8, DIM3 and DIM4 their thicknesses 1 and 0.5.
+    // LSection: dimension1 the horizontal leg 6, dimension2 the vertical leg 8, dimension3 and dimension4 their
+    // thicknesses 1 and 0.5.
     requireSection("LSection", {6.0, 8.0, 1.0, 0.5}, {{0, 1, 0, 6}, {1, 8, 0, 0.5}}, 6.0 * 1.0 + 7.0 * 0.5,
                    {{{8, 0.5}, {0, 6}, {0, 0}, {8, 0}}});
-    // I: the bottom flange 5 wide and 0.6 thick, the top 4 and 0.7, the web 0.5, 10 high.
+    // ISection: the bottom flange 5 wide and 0.6 thick, the top 4 and 0.7, the web 0.5, 10 high.
     requireSection("ISection", {10.0, 5.0, 4.0, 0.5, 0.6, 0.7},
                    {{0, 0.6, -2.5, 2.5}, {0.6, 9.3, -0.25, 0.25}, {9.3, 10, -2, 2}}, 10.15,
                    {{{10, 2}, {0, 2.5}, {0, -2.5}, {10, -2}}});
-    // CHAN: 4 across, 10 high, web 0.5, flanges 1.
+    // Channel: 4 across, 10 high, web 0.5, flanges 1.
     requireSection("Channel", {4.0, 10.0, 0.5, 1.0}, {{0, 10, 0, 0.5}, {9, 10, 0.5, 4}, {0, 1, 0.5, 4}},
                    10.0 * 0.5 + 2.0 * 3.5 * 1.0, {{{10, 4}, {0, 4}, {0, 0}, {10, 0}}});
-    // T: the flange 6 wide and 1 thick on top, the web 0.5 wide, 9 high in all.
+    // TSection: the flange 6 wide and 1 thick on top, the web 0.5 wide, 9 high in all.
     requireSection("TSection", {6.0, 9.0, 1.0, 0.5}, {{8, 9, -3, 3}, {0, 8, -0.25, 0.25}}, 6.0 * 1.0 + 8.0 * 0.5,
                    {{{9, 0}, {9, 3}, {0, 0}, {9, -3}}});
-    // CROSS: arms 6 in all and 1 thick, the stem 2 wide and 10 high.
+    // Cross: arms 6 in all and 1 thick, the stem 2 wide and 10 high.
     requireSection("Cross", {6.0, 2.0, 10.0, 1.0}, {{-5, 5, -1, 1}, {-0.5, 0.5, 1, 4}, {-0.5, 0.5, -4, -1}},
                    2.0 * 10.0 + 6.0 * 1.0, {{{5, 0}, {0, 4}, {-5, 0}, {0, -4}}});
-    // H: a gap of 4, the flanges 1 thick each (2 in all) and 10 high, the crossbar 1 thick.
+    // HSection: a gap of 4, the flanges 1 thick each (2 in all) and 10 high, the crossbar 1 thick.
     requireSection("HSection", {4.0, 2.0, 10.0, 1.0}, {{-5, 5, -3, -2}, {-5, 5, 2, 3}, {-0.5, 0.5, -2, 2}},
                    2.0 * 10.0 + 4.0 * 1.0, {{{5, 3}, {-5, 3}, {-5, -3}, {5, -3}}});
-    // T1: the flange 10 high and 1 thick, the stem 6 long and 2 thick.
+    // TSection1: the flange 10 high and 1 thick, the stem 6 long and 2 thick.
     requireSection("TSection1", {10.0, 6.0, 1.0, 2.0}, {{-5, 5, 0, 1}, {-1, 1, -6, 0}}, 10.0 * 1.0 + 6.0 * 2.0,
                    {{{0, 1}, {-5, 1}, {0, -6}, {5, 1}}});
-    // I1: flanges 5 wide and 2 thick (4 + 1 wide, 10 - 6 over two), the web 1 thick and 6 high.
+    // ISection1: flanges 5 wide and 2 thick (4 + 1 wide, 10 - 6 over two), the web 1 thick and 6 high.
     requireSection("ISection1", {4.0, 1.0, 6.0, 10.0}, {{0, 2, -2.5, 2.5}, {2, 8, -0.5, 0.5}, {8, 10, -2.5, 2.5}},
                    2.0 * 2.0 * 5.0 + 6.0 * 1.0, {{{10, 2.5}, {0, 2.5}, {0, -2.5}, {10, -2.5}}});
-    // CHAN1: the web 1 thick and 10 high, the flanges 3 long beyond it and 2 thick.
+    // Channel1: the web 1 thick and 10 high, the flanges 3 long beyond it and 2 thick.
     requireSection("Channel1", {3.0, 1.0, 6.0, 10.0}, {{0, 10, 0, 1}, {8, 10, 1, 4}, {0, 2, 1, 4}},
                    10.0 * 1.0 + 2.0 * 2.0 * 3.0, {{{10, 4}, {0, 4}, {0, 0}, {10, 0}}});
-    // Z: the web 1 thick and 10 high, the flanges 3 long (left on top, right at the bottom) and 2 thick.
+    // ZSection: the web 1 thick and 10 high, the flanges 3 long (left on top, right at the bottom) and 2 thick.
     requireSection("ZSection", {3.0, 1.0, 6.0, 10.0}, {{0, 10, 0, 1}, {8, 10, -3, 0}, {0, 2, 1, 4}},
                    10.0 * 1.0 + 2.0 * 2.0 * 3.0, {{{10, 1}, {0, 4}, {0, 0}, {10, -3}}});
-    // CHAN2: the legs 1 thick, the base 2 thick, 8 high, 10 wide.
+    // Channel2: the legs 1 thick, the base 2 thick, 8 high, 10 wide.
     requireSection("Channel2", {1.0, 2.0, 8.0, 10.0}, {{0, 2, 0, 10}, {2, 8, 0, 1}, {2, 8, 9, 10}},
                    2.0 * 1.0 * 8.0 + 8.0 * 2.0, {{{8, 10}, {0, 10}, {0, 0}, {8, 0}}});
-    // T2: the flange 8 wide and 2 thick at the bottom, the web 1 wide, 10 high in all.
+    // TSection2: the flange 8 wide and 2 thick at the bottom, the web 1 wide, 10 high in all.
     requireSection("TSection2", {8.0, 10.0, 2.0, 1.0}, {{0, 2, -4, 4}, {2, 10, -0.5, 0.5}}, 1.0 * 10.0 + 2.0 * 7.0,
                    {{{10, 0.5}, {0, 4}, {0, -4}, {10, -0.5}}});
-    // BOX1: 10 by 8, walls 1 (top), 2 (bottom), 3 (right), 0.5 (left).
+    // Box1: 10 by 8, walls 1 (top), 2 (bottom), 3 (right), 0.5 (left).
     requireSection("Box1", {10.0, 8.0, 1.0, 2.0, 3.0, 0.5},
                    {{7, 8, 0, 10}, {0, 2, 0, 10}, {2, 7, 7, 10}, {2, 7, 0, 0.5}}, 3.0 * 10.0 + 5.0 * 3.5,
                    {{{8, 10}, {0, 10}, {0, 0}, {8, 0}}});
@@ -242,16 +243,16 @@ TEST_CASE("every section of the library has the area, moments and recovery point
 
 TEST_CASE("the hat sections and the double box have the area of their figure", "[analysis][section]")
 {
-    // HAT: 4 high, 0.5 thick, the crown 6 wide over the legs, brims 2 long outside them.
+    // Hat: 4 high, 0.5 thick, the crown 6 wide over the legs, brims 2 long outside them.
     requireSection("Hat", {4.0, 0.5, 6.0, 2.0},
                    {{3.5, 4, -3, 3}, {0.5, 3.5, -3, -2.5}, {0.5, 3.5, 2.5, 3}, {0, 0.5, -5, -2.5}, {0, 0.5, 2.5, 5}},
                    6.0 * 0.5 + 2.0 * 2.5 * 0.5 + 2.0 * 3.0 * 0.5, {{{4, 3}, {0, 5}, {0, -5}, {4, -3}}});
-    // HAT1: a base plate 8 wide and 1 thick, a hat 5 high (all in), 4 wide over the legs, 0.5 thick.
+    // Hat1: a base plate 8 wide and 1 thick, a hat 5 high (all in), 4 wide over the legs, 0.5 thick.
     requireSection(
         "Hat1", {8.0, 5.0, 4.0, 0.5, 1.0},
         {{0, 1, -4, 4}, {1, 1.5, -4, -2}, {1, 1.5, 2, 4}, {1, 4.5, -2, -1.5}, {1, 4.5, 1.5, 2}, {4.5, 5, -2, 2}},
         8.0 * 1.0 + 0.5 * 4.0 + 2.0 * 0.5 * 4.0 + 0.5 * (4.0 - 1.0), {{{0, -4}, {0, 4}, {5, -2}, {5, 2}}});
-    // DBOX: 10 wide, 6 high, the web at 4 from the left, all the walls 0.5 thick.
+    // DoubleBoxSection: 10 wide, 6 high, the web at 4 from the left, all the walls 0.5 thick.
     requireSection("DoubleBoxSection", {10.0, 6.0, 4.0, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5},
                    {{0, 6, 0, 0.5},
                     {0, 6, 3.75, 4.25},
@@ -335,11 +336,11 @@ TEST_CASE("the section of a property card is the one the card gives, or the form
         "BeamShapeProp;4;1;;Rod;1.;0.1;Yes;1.;2.;0.3\n"
         "RodProp;5;1;3.;4.;5.;0.5\n"
         "TubeProp;6;1;4.;0.5;0.25\n");
-    const auto pbar = SectionFormulas::of(model, 1);
-    REQUIRE(pbar);
-    REQUIRE(pbar->propertyType == "BarProp");
-    REQUIRE(pbar->materialId == 1);
-    const SectionProperties& card = pbar->stations.front();
+    const auto barProp = SectionFormulas::of(model, 1);
+    REQUIRE(barProp);
+    REQUIRE(barProp->propertyType == "BarProp");
+    REQUIRE(barProp->materialId == 1);
+    const SectionProperties& card = barProp->stations.front();
     REQUIRE(card.area == 4.0);
     REQUIRE(card.i1 == 5.0);
     REQUIRE(card.i2 == 6.0);
@@ -350,45 +351,45 @@ TEST_CASE("the section of a property card is the one the card gives, or the form
     REQUIRE(card.recovery[0][0] == 1.0); // C1 C2 D1 D2 E1 E2 F1 F2
     REQUIRE(card.recovery[3][1] == -4.0);
 
-    const auto pbarl = SectionFormulas::of(model, 2);
-    REQUIRE(pbarl);
-    REQUIRE(pbarl->sectionType == "Tube");
-    REQUIRE(pbarl->stations.front().area == Approx(PI * 5.0));
-    REQUIRE(pbarl->stations.front().nsm == 0.5);
+    const auto barShapeProp = SectionFormulas::of(model, 2);
+    REQUIRE(barShapeProp);
+    REQUIRE(barShapeProp->sectionType == "Tube");
+    REQUIRE(barShapeProp->stations.front().area == Approx(PI * 5.0));
+    REQUIRE(barShapeProp->stations.front().nsm == 0.5);
 
     // A BeamProp keeps one set of properties per station, in order of X/XB, and the mean area is the trapezoid.
-    const auto pbeam = SectionFormulas::of(model, 3);
-    REQUIRE(pbeam);
-    REQUIRE(pbeam->stations.size() == 3);
-    REQUIRE(pbeam->stations[0].xxb == 0.0);
-    REQUIRE(pbeam->stations[1].xxb == 0.5);
-    REQUIRE(pbeam->stations[2].area == 14.0);
-    REQUIRE(pbeam->meanArea() == Approx(0.5 * (10.0 + 12.0) / 2.0 + 0.5 * (12.0 + 14.0) / 2.0));
+    const auto beamProp = SectionFormulas::of(model, 3);
+    REQUIRE(beamProp);
+    REQUIRE(beamProp->stations.size() == 3);
+    REQUIRE(beamProp->stations[0].xxb == 0.0);
+    REQUIRE(beamProp->stations[1].xxb == 0.5);
+    REQUIRE(beamProp->stations[2].area == 14.0);
+    REQUIRE(beamProp->meanArea() == Approx(0.5 * (10.0 + 12.0) / 2.0 + 0.5 * (12.0 + 14.0) / 2.0));
 
-    const auto pbeaml = SectionFormulas::of(model, 4);
-    REQUIRE(pbeaml);
-    REQUIRE(pbeaml->stations.size() == 2);
-    REQUIRE(pbeaml->stations[0].area == Approx(PI * 1.0 * 1.0 - 0.0).epsilon(1e-12));
-    REQUIRE(pbeaml->stations[1].area == Approx(PI * 4.0));
-    REQUIRE(pbeaml->stations[1].nsm == 0.3);
-    REQUIRE(pbeaml->meanArea() == Approx(PI * 2.5));
+    const auto beamShapeProp = SectionFormulas::of(model, 4);
+    REQUIRE(beamShapeProp);
+    REQUIRE(beamShapeProp->stations.size() == 2);
+    REQUIRE(beamShapeProp->stations[0].area == Approx(PI * 1.0 * 1.0 - 0.0).epsilon(1e-12));
+    REQUIRE(beamShapeProp->stations[1].area == Approx(PI * 4.0));
+    REQUIRE(beamShapeProp->stations[1].nsm == 0.3);
+    REQUIRE(beamShapeProp->meanArea() == Approx(PI * 2.5));
 
     REQUIRE(SectionFormulas::of(model, 5)->stations.front().area == 3.0);
     REQUIRE(SectionFormulas::of(model, 5)->stations.front().j == 4.0);
-    // The tube of a TubeProp: OD 4, wall 0.5.
+    // The tube of a TubeProp: outerDiameter 4, wall 0.5.
     const SectionProperties ring = SectionFormulas::of(model, 6)->stations.front();
     REQUIRE(ring.area == Approx(PI / 4.0 * (16.0 - 9.0)));
     REQUIRE(ring.i1 == Approx(PI / 64.0 * (256.0 - 81.0)));
     REQUIRE_FALSE(SectionFormulas::of(model, 99).has_value());
 }
 
-TEST_CASE("the sections of BeamLumpedAreaProp, BeamProp3 and CurvedBeamProp are the values of their cards",
+TEST_CASE("the sections of BeamLumpedAreaProp, Beam3Prop and CurvedBeamProp are the values of their cards",
           "[analysis][section]")
 {
     const model::Model model = readModelText(
         "IsoMat;1;2.1E+5;;0.3;7.8E-9\n"
         "BeamLumpedAreaProp;5;1;2.;3.;4.;0.5;6.;0.1\n"
-        "BeamProp3;6;1;0.1;0.01;0.02;0.;0.03;0.05;0.5;0.;0.;0.5;-0.5;0.;0.;-0.5\n"
+        "Beam3Prop;6;1;0.1;0.01;0.02;0.;0.03;0.05;0.5;0.;0.;0.5;-0.5;0.;0.;-0.5\n"
         "CurvedBeamProp;7;1;1;5.;0.5\n");
     const SectionProperties bcomp = SectionFormulas::of(model, 5)->stations.front();
     REQUIRE(bcomp.area == 2.0);
@@ -398,8 +399,9 @@ TEST_CASE("the sections of BeamLumpedAreaProp, BeamProp3 and CurvedBeamProp are 
     REQUIRE(bcomp.j == 6.0);
     REQUIRE(bcomp.nsm == 0.1);
 
-    // BeamProp3: IZ is the moment of plane 1, IY of plane 2, three stations (A, the middle node C, B) at X/XB 0, 1/2
-    // and 1 which take the values of end A where they are blank, and the stress points are (y, z) pairs.
+    // Beam3Prop: bendingInertiaZ is the moment of plane 1, bendingInertiaY of plane 2, three stations (A, the middle
+    // node C, B) at X/XB 0, 1/2 and 1 which take the values of end A where they are blank, and the stress points are
+    // (y, z) pairs.
     const auto beam3 = SectionFormulas::of(model, 6);
     REQUIRE(beam3);
     REQUIRE(beam3->stations.size() == 3);

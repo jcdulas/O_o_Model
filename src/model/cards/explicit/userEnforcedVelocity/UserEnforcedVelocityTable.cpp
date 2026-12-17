@@ -11,7 +11,7 @@ namespace
 {
 
 constexpr int FIRST_NODE_FIELD = 9;
-constexpr ContactRunRules RULES{true, false}; // THRU and BY are allowed; a range goes upwards
+constexpr ContactRunRules RULES{true, false}; // Through and By are allowed; a range goes upwards
 
 } // namespace
 

@@ -17,20 +17,21 @@ namespace
 constexpr std::array<std::string_view, 3> SECTION_KEYWORDS{"Event", "Delete", "Map"};
 
 constexpr int MAX_DELETE_INTERVALS = 3; // three pairs of times to a record: fields 4 to 9
-constexpr int CHANNELS_PER_LINE = 3;    // LCIDi and CHANi side by side from field 3
+constexpr int CHANNELS_PER_LINE = 3;    // loadCaseIds<i> and channels<i> side by side from field 3
 
 constexpr int EVENT_ID_FIELD = 3;
 constexpr int EVENT_LENGTH_FIELD = 8;
 constexpr int EVENT_OVERLAP_FIELD = 9;
 
-// The format reference field of the start of the interval `index` (0 to 2) of a DELETE record; its end is the next
+// The format field of the start of the interval `index` (0 to 2) of a Delete record; its end is the next
 // field.
 constexpr int intervalFormatField(int index) noexcept
 {
     return 4 + 2 * index;
 }
 
-// The format reference field of the LCIDi of the pair `position` (0 to 2) of a MAP line; its CHANi is the next field.
+// The format field of the loadCaseIds<i> of the pair `position` (0 to 2) of a Map line; its channels<i> is the next
+// field.
 constexpr int channelFormatField(int position) noexcept
 {
     return 3 + 2 * position;
@@ -130,7 +131,7 @@ void readSections(FieldReader& reader, TimeToSpectrumCard& card)
     }
 }
 
-// MEANS is YES or NO; blank is NO.
+// meanStress is Yes or No; blank is No.
 bool readMeanStress(FieldReader& reader)
 {
     const std::string_view word = reader.text(5);

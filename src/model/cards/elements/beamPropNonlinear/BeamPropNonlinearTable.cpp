@@ -6,7 +6,7 @@ namespace oor::model
 namespace
 {
 
-constexpr int FIRST_KEYWORD_FIELD = 9; // the C2 line is a continuation line
+constexpr int FIRST_KEYWORD_FIELD = 9; // the TwoNodeElems line is a continuation line
 
 } // namespace
 

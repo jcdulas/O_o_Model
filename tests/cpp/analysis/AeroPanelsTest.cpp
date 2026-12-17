@@ -39,16 +39,15 @@ void requirePoint(const base::Vec3& actual, double x, double y, double z)
 // A swept wing: the leading edge goes from (0, 0, 0) to (1, 4, 0) and both chords are 2, cut in 2 boxes along the span
 // and 4 along the chord. Every box is 0.5 long at mid span and 2 wide, so its area is 1 and the eight boxes make the 8
 // of the panel.
-const char* const SWEPT_WING = "AeroLiftingPanel1;1000;1;;2;4;;;1;0.;0.;0.;2.;1.;4.;0.;2.";
+const char* const SWEPT_WING = "AeroLiftingPanel;1000;1;;2;4;;;1;0.;0.;0.;2.;1.;4.;0.;2.";
 
 } // namespace
 
-TEST_CASE("an AeroLiftingPanel1 is cut into boxes numbered along the chord first, then span by span",
-          "[analysis][aero]")
+TEST_CASE("an AeroLiftingPanel is cut into boxes numbered along the chord first, then span by span", "[analysis][aero]")
 {
     const Model model = readBulk(SWEPT_WING);
     const AeroPanelBoxes boxes = aeroPanelBoxes(model, 1000);
-    REQUIRE((boxes.eid == 1000 && boxes.kind == AeroPanelKind::AeroLiftingPanel1));
+    REQUIRE((boxes.eid == 1000 && boxes.kind == AeroPanelKind::AeroLiftingPanel));
     REQUIRE((boxes.chordBoxes == 4 && boxes.spanBoxes == 2 && boxes.boxCount() == 8));
     REQUIRE(boxes.boxId == std::vector<base::EntityId>{1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007});
     REQUIRE(boxes.chordIndex == std::vector<std::int32_t>{0, 1, 2, 3, 0, 1, 2, 3});
@@ -89,13 +88,13 @@ TEST_CASE("the corners, the centre, the control point and the load point of a bo
     REQUIRE(boxes.controlPoint[2].x - boxes.loadPoint[2].x == Approx(0.25).margin(TOLERANCE));
 }
 
-TEST_CASE("the divisions of an AeroLiftingPanel1 can be the points of an AeroFactorList, used as given",
+TEST_CASE("the divisions of an AeroLiftingPanel can be the points of an AeroFactorList, used as given",
           "[analysis][aero]")
 {
     // The span is cut at 0, a quarter and the whole of it; the chord has one box. The panel is a rectangle 2 deep from
     // y 2 to 6.
     const Model model =
-        readBulk("AeroLiftingPanel1;2000;2;;;1;10;;2;1.;2.;3.;2.;1.;6.;3.;2.\nAeroFactorList;10;0.;0.25;1.");
+        readBulk("AeroLiftingPanel;2000;2;;;1;10;;2;1.;2.;3.;2.;1.;6.;3.;2.\nAeroFactorList;10;0.;0.25;1.");
     const AeroPanelBoxes boxes = aeroPanelBoxes(model, 2000);
     REQUIRE((boxes.chordBoxes == 1 && boxes.spanBoxes == 2));
     REQUIRE(boxes.boxId == std::vector<base::EntityId>{2000, 2001});
@@ -106,7 +105,7 @@ TEST_CASE("the divisions of an AeroLiftingPanel1 can be the points of an AeroFac
     REQUIRE(boxes.area[1] == Approx(6.0).margin(TOLERANCE));
     // Division points that do not start at 0 and end at 1 leave the corners of the panel outside the boxes.
     const Model inner =
-        readBulk("AeroLiftingPanel1;2100;2;;;1;10;;2;0.;0.;0.;2.;0.;4.;0.;2.\nAeroFactorList;10;0.25;0.5");
+        readBulk("AeroLiftingPanel;2100;2;;;1;10;;2;0.;0.;0.;2.;0.;4.;0.;2.\nAeroFactorList;10;0.25;0.5");
     const AeroPanelBoxes part = aeroPanelBoxes(inner, 2100);
     requirePoint(part.corner1[0], 0.0, 1.0, 0.0);
     requirePoint(part.corner4[0], 0.0, 2.0, 0.0);
@@ -115,14 +114,14 @@ TEST_CASE("the divisions of an AeroLiftingPanel1 can be the points of an AeroFac
 TEST_CASE("the leading edge points go through their system and the chords along the aerodynamic x axis",
           "[analysis][aero]")
 {
-    // CP 3 is the basic system moved to (10, 20, 30); the aerodynamic system 5 has its x axis along the basic y axis.
-    // The leading edge runs up from (10, 20, 30) to (10, 20, 34) and the chords are 2 along +y: a rectangle in the
-    // plane x = 10.
+    // positionFrameId 3 is the basic system moved to (10, 20, 30); the aerodynamic system 5 has its x axis along the
+    // basic y axis. The leading edge runs up from (10, 20, 30) to (10, 20, 34) and the chords are 2 along +y: a
+    // rectangle in the plane x = 10.
     const Model model = readBulk(
-        "RectFrame2;3;;10.;20.;30.;10.;20.;31.;11.;20.;30.\n"
-        "RectFrame2;5;;0.;0.;0.;0.;0.;1.;0.;1.;0.\n"
+        "RectFrameByPoints;3;;10.;20.;30.;10.;20.;31.;11.;20.;30.\n"
+        "RectFrameByPoints;5;;0.;0.;0.;0.;0.;1.;0.;1.;0.\n"
         "AeroUnsteadyParams;5;100.;1.;1.2\n"
-        "AeroLiftingPanel1;3000;1;3;1;1;;;1;0.;0.;0.;2.;0.;0.;4.;2.");
+        "AeroLiftingPanel;3000;1;3;1;1;;;1;0.;0.;0.;2.;0.;0.;4.;2.");
     const AeroPanelBoxes boxes = aeroPanelBoxes(model, 3000);
     REQUIRE(boxes.boxCount() == 1);
     requirePoint(boxes.corner1[0], 10.0, 20.0, 30.0);
@@ -135,7 +134,8 @@ TEST_CASE("the leading edge points go through their system and the chords along 
 
     // Without the AeroUnsteadyParams card the chords run along the basic x axis.
     const Model plain = readBulk(
-        "RectFrame2;3;;10.;20.;30.;10.;20.;31.;11.;20.;30.\nAeroLiftingPanel1;3000;1;3;1;1;;;1;0.;0.;0.;2.;0.;0.;4.;"
+        "RectFrameByPoints;3;;10.;20.;30.;10.;20.;31.;11.;20.;30.\nAeroLiftingPanel;3000;1;3;1;1;;;1;0.;0.;0.;2.;0.;0.;"
+        "4.;"
         "2.");
     requirePoint(aeroPanelBoxes(plain, 3000).corner2[0], 12.0, 20.0, 30.0);
 }
@@ -144,8 +144,8 @@ TEST_CASE("a panel that cannot be cut is reported, the others are still made", "
 {
     const Model model = readBulk(std::string(SWEPT_WING) +
                                  "\n"
-                                 "AeroLiftingPanel1;2000;1;;;1;99;;1;0.;0.;0.;1.;0.;1.;0.;1.\n"
-                                 "AeroLiftingPanel1;2500;1;;1;1;;;1;0.;0.;0.;1.;0.;1.;0.;1.");
+                                 "AeroLiftingPanel;2000;1;;;1;99;;1;0.;0.;0.;1.;0.;1.;0.;1.\n"
+                                 "AeroLiftingPanel;2500;1;;1;1;;;1;0.;0.;0.;1.;0.;1.;0.;1.");
     REQUIRE_THROWS_AS(aeroPanelBoxes(model, 2000), GeometryError); // the AeroFactorList 99 does not exist
     REQUIRE_THROWS_AS(aeroPanelBoxes(model, 77), GeometryError);   // no such panel
     std::vector<base::EntityId> skipped;
@@ -161,12 +161,12 @@ TEST_CASE("the span between the chords is the part of the leading edge that is n
     // The aerodynamic system 5 has its x axis along the basic y axis: the flow goes along +y, so the chords run along y
     // and the distance between two chords is measured across y. A leading edge from (0, 0, 0) to (3, 4, 0) is 3 apart
     // (the 4 along y is a sweep), whereas with the flow along x it is 4 apart.
-    const Model along = readBulk("RectFrame2;5;;0.;0.;0.;0.;0.;1.;0.;1.;0.\nAeroUnsteadyParams;5;100.;1.;1.2");
+    const Model along = readBulk("RectFrameByPoints;5;;0.;0.;0.;0.;0.;1.;0.;1.;0.\nAeroUnsteadyParams;5;100.;1.;1.2");
     PanelFrame frame(along);
     requirePoint(frame.flowDirection(), 0.0, 1.0, 0.0);
     REQUIRE(frame.spanBetween(base::Vec3{0.0, 0.0, 0.0}, base::Vec3{3.0, 4.0, 0.0}) == Approx(3.0).margin(TOLERANCE));
 
-    const Model plain = readBulk("RectFrame2;3;;10.;20.;30.;10.;20.;31.;11.;20.;30.");
+    const Model plain = readBulk("RectFrameByPoints;3;;10.;20.;30.;10.;20.;31.;11.;20.;30.");
     PanelFrame basic(plain);
     requirePoint(basic.flowDirection(), 1.0, 0.0, 0.0);
     REQUIRE(basic.spanBetween(base::Vec3{0.0, 0.0, 0.0}, base::Vec3{3.0, 4.0, 0.0}) == Approx(4.0).margin(TOLERANCE));

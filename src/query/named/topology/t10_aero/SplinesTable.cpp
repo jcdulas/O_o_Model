@@ -32,14 +32,15 @@ SplineBoxes boxesOf(const model::Model& model, const aero::SplineEntry& spline)
     {
         boxes.first = spline.boxRange->first;
         boxes.last = spline.boxRange->second;
-        // BOX2 is not below BOX1 (a check says otherwise); a card that breaks it has no count.
+        // lastBox is not below firstBox (a check says otherwise); a card that breaks it has no count.
         if (spline.boxRange->second >= spline.boxRange->first)
             boxes.count = static_cast<std::int64_t>(spline.boxRange->second) - spline.boxRange->first + 1;
         return boxes;
     }
-    if (spline.aelist == 0)
+    if (spline.aeroBoxList == 0)
         return boxes;
-    if (const std::optional<aero::IdRuns> items = aero::aelistItems(model, spline.aelist); items && !items->empty())
+    if (const std::optional<aero::IdRuns> items = aero::aeroBoxListItems(model, spline.aeroBoxList);
+        items && !items->empty())
     {
         boxes.first = items->first();
         boxes.last = items->last();
@@ -67,7 +68,8 @@ void put(const std::optional<T>& value, std::vector<T>& values, std::vector<std:
     valid.push_back(value ? 1 : 0);
 }
 
-// splinesTable: AeroSurfaceSpline1 to AeroFiniteBeamSpline7 and AeroUserSpline, one row for each.
+// splinesTable: AeroSurfaceSpline, AeroBeamSpline, their BoxList forms, AeroSplineEquation, AeroFiniteSurfaceSpline,
+// AeroFiniteBeamSpline and AeroUserSpline, one row for each.
 class SplinesTableQuery final : public QueryBase
 {
 public:
@@ -80,8 +82,8 @@ public:
         if (splines.empty())
             return emptyTable(info().defaultColumns());
 
-        std::vector<std::int32_t> eid, caero, first, last, aelist, setg;
-        std::vector<std::uint8_t> caeroValid, firstValid, lastValid, aelistValid, setgValid;
+        std::vector<std::int32_t> eid, aeroPanel, first, last, aeroBoxList, setg;
+        std::vector<std::uint8_t> aeroPanelValid, firstValid, lastValid, aeroBoxListValid, setgValid;
         std::vector<std::int64_t> nodeCount, boxCount;
         std::vector<std::uint8_t> nodeCountValid, boxCountValid;
         std::vector<double> dz;
@@ -94,10 +96,10 @@ public:
             const SplineBoxes boxes = boxesOf(model, spline);
             eid.push_back(spline.eid);
             type.emplace_back(spline.type);
-            put(nonZero(spline.caero), caero, caeroValid);
+            put(nonZero(spline.aeroPanel), aeroPanel, aeroPanelValid);
             put(boxes.first, first, firstValid);
             put(boxes.last, last, lastValid);
-            put(nonZero(spline.aelist), aelist, aelistValid);
+            put(nonZero(spline.aeroBoxList), aeroBoxList, aeroBoxListValid);
             put(nonZero(spline.setg), setg, setgValid);
             put(structuralPointCount(model, spline), nodeCount, nodeCountValid);
             put(boxes.count, boxCount, boxCountValid);
@@ -109,10 +111,10 @@ public:
         TableBuilder builder;
         builder.int32("elementId", std::move(eid));
         builder.dictionary("type", type);
-        builder.int32("aeroPanelId", std::move(caero), std::move(caeroValid));
+        builder.int32("aeroPanelId", std::move(aeroPanel), std::move(aeroPanelValid));
         builder.int32("firstBox", std::move(first), std::move(firstValid));
         builder.int32("lastBox", std::move(last), std::move(lastValid));
-        builder.int32("aeroBoxListId", std::move(aelist), std::move(aelistValid));
+        builder.int32("aeroBoxListId", std::move(aeroBoxList), std::move(aeroBoxListValid));
         builder.int32("nodeSetId", std::move(setg), std::move(setgValid));
         builder.int64("structuralNodeCount", std::move(nodeCount), std::move(nodeCountValid));
         builder.int64("boxCount", std::move(boxCount), std::move(boxCountValid));
@@ -129,21 +131,27 @@ private:
         info.name = "splinesTable";
         info.family = "T10";
         info.description =
-            "The splines (AeroSurfaceSpline1 to AeroFiniteBeamSpline7 and AeroUserSpline), one row for each. "
-            "`firstBox` and `lastBox` are BOX1 and "
-            "BOX2 of an AeroSurfaceSpline1, ID1 and ID2 of an AeroBeamSpline2, the BOXID of an AeroSplineEquation3 "
+            "The splines (AeroSurfaceSpline, AeroBeamSpline, their BoxList forms, AeroSplineEquation, "
+            "AeroFiniteSurfaceSpline, AeroFiniteBeamSpline and AeroUserSpline), one row for each. "
+            "`firstBox` and `lastBox` are the fields of these names of an AeroSurfaceSpline "
+            "or AeroBeamSpline, the boxId of an AeroSplineEquation "
             "(both), and the lowest and highest "
-            "item of the AELIST of the other kinds; `boxCount` is the number of boxes the spline moves (null when its "
-            "AELIST is missing). `structuralNodeCount` is the number of distinct IDs of its SETG (the points G of a "
-            "AeroSplineEquation3); null when the card names no set or the set does not exist. `aeroPanelId` is null "
+            "item of the AeroBoxList of the other kinds; `boxCount` is the number of boxes the spline moves (null when "
+            "its "
+            "AeroBoxList is missing). `structuralNodeCount` is the number of distinct IDs of its nodeSetId (the nodes "
+            "of an "
+            "AeroSplineEquation); null when the card names no set or the set does not exist. `aeroPanelId` is null "
             "for an AeroUserSpline "
             "and "
-            "for an AeroFiniteSurfaceSpline6 or AeroFiniteBeamSpline7 that names none; `dz` is null for an "
-            "AeroSplineEquation3 and a SPLINEX; `method` is the METH "
-            "(IPS, TPS, FPS, RIS, BEAM) of an AeroSurfaceSpline1, AeroSurfaceSpline4 and AeroBeamSpline5, the METHOD "
-            "(FPS3, FPS6, FBS3, FBS6) of a "
-            "AeroFiniteSurfaceSpline6 and AeroFiniteBeamSpline7, and null for the others; `usage` is FORCE, DISP or "
-            "BOTH.";
+            "for an AeroFiniteSurfaceSpline or AeroFiniteBeamSpline that names none; `dz` is null for an "
+            "AeroSplineEquation and an AeroUserSpline; `method` is the method "
+            "(InfinitePlateSpline, ThinPlateSpline, FiniteSurfaceSpline, RigidSurfaceSpline, Beam) of an "
+            "AeroSurfaceSpline, AeroSurfaceSplineBoxList and AeroBeamSplineBoxList, "
+            "the method "
+            "(FiniteSurfaceSpline3, FiniteSurfaceSpline6, FiniteBeamSpline3, FiniteBeamSpline6) of a "
+            "AeroFiniteSurfaceSpline and AeroFiniteBeamSpline, and null for the others; `usage` is Force, "
+            "Displacement or "
+            "Both.";
         info.defaultSort = "elementId";
         ColumnListBuilder columns;
         columns.int32("elementId")

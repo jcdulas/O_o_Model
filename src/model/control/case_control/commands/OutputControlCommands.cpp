@@ -3,7 +3,7 @@
 namespace oor::model
 {
 
-// format reference "Output Control" and "Set Definition" (the titles, the echo, the format layout, the output filters).
+// format "Output Control" and "Set Definition" (the titles, the echo, the format layout, the output filters).
 void defineOutputControlCommands(CommandCatalogue& commands)
 {
     // Titles: the text runs to the end of the line, whatever it ends with.
@@ -21,7 +21,7 @@ void defineOutputControlCommands(CommandCatalogue& commands)
     commands.text("SkipLines");
     commands.text("MaxMinSummary");
 
-    // Output filters and the sets of the result vectors they keep: ALL, NONE or a SET.
+    // Output filters and the sets of the result vectors they keep: All, None or a SetDefinition.
     commands.integerOrKeyword("OutputFreqSelection");
     commands.integerOrKeyword("OutputModeSelection");
     commands.integerOrKeyword("OutputTimeSelection");

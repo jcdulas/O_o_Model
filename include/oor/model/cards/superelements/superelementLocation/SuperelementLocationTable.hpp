@@ -36,7 +36,8 @@ public:
 
     [[nodiscard]] base::EntityId idAtRow(std::uint32_t) const { return 0; }
     void setIdAtRow(std::uint32_t, base::EntityId) {}
-    // SEID is a superelement, PA1 to PA3 are points of that superelement, PB1 to PB3 points of the main Bulk Data.
+    // superelementId is a superelement, pointA1 to pointA3 are points of that superelement, pointB1 to pointB3 points
+    // of the main Bulk Data.
     void visitReferences(std::uint32_t row, ReferenceVisitor& visitor) override;
 
     [[nodiscard]] Column<base::EntityId>& superelementIdColumn() noexcept { return m_superelementId; }

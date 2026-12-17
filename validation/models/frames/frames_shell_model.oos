@@ -1,11 +1,11 @@
-# Shared model of the OMID decks (INCLUDEd): plates of 2 x 2 elements turned
+# Shared model of the OutputMaterialFrame decks (INCLUDEd): plates of 2 x 2 elements turned
 # 20 degrees about z, clamped on one edge, under in-plane and bending tip
-# loads: CQUAD4 with THETA 30, CTRIA3 with THETA 30, CQUAD4 with MCID 7 (a
-# system turned 45 degrees about z), CQUAD8 and CTRIAR with THETA 30. Units:
+# loads: ShellQuad4 with materialAngle 30, ShellTria3 with materialAngle 30, ShellQuad4 with matFrameId 7 (a
+# system turned 45 degrees about z), ShellQuad8 and ShellTria3Drilling with materialAngle 30. Units:
 # mm, N, tonne.
 IsoMat;1;7.E+4;;0.33;2.7E-9
 ShellProp;1;1;2.;1;;1
-RectFrame2;7;;0.;0.;0.;0.;0.;1.;1.;1.;0.
+RectFrameByPoints;7;;0.;0.;0.;0.;0.;1.;1.;1.;0.
 Node;101;;0.;0.;0.
 Node;102;;9.396926;3.420201;0.
 Node;103;;18.79385;6.840403;0.
@@ -82,7 +82,7 @@ SinglePointConstrList;1;123456;401;404;407
 PointForceLoad;1;403;;10.;0.9396926;0.3420201;0.5
 PointForceLoad;1;406;;10.;0.9396926;0.3420201;0.5
 PointForceLoad;1;409;;10.;0.9396926;0.3420201;0.5
-# A CQUAD8 plate (2 elements) with THETA 30.
+# A ShellQuad8 plate (2 elements) with materialAngle 30.
 Node;501;;0.;400.;0.
 Node;502;;10.;400.;0.
 Node;503;;20.;400.;0.

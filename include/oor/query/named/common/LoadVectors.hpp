@@ -23,11 +23,12 @@ struct NodalLoad
     base::Vec3 moment;
 };
 
-// What a load card puts on the structure as vectors, in the basic system. FORCE and MOMENT give their direction in the
-// coordinate system CID (the components along the axes at the node: the R, theta and Z directions of a cylindrical
-// system at the position of the node); PointForceLoad1/PointForceLoad2 and PointMomentLoad1/PointMomentLoad2 are along
-// the line between two grid points or the cross product of two lines; a ScalarPointLoad is a scalar: its value is put
-// in the first component of the force. The objects must not outlive the model's cards or an edit of them.
+// What a load card puts on the structure as vectors, in the basic system. PointForceLoad and PointMomentLoad give their
+// direction in the coordinate system frameId (the components along the axes at the node: the R, theta and Z directions
+// of a cylindrical system at the position of the node); PointForceLoadAlongLine/PointForceLoadNormal and
+// PointMomentLoadAlongLine/PointMomentLoadNormal are along the line between two grid points or the cross product of two
+// lines; a ScalarPointLoad is a scalar: its value is put in the first component of the force. The objects must not
+// outlive the model's cards or an edit of them.
 class LoadVectors
 {
 public:

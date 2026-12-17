@@ -8,8 +8,8 @@ namespace oor::analysis
 namespace
 {
 
-// An output request that selects a SET (DISPLACEMENT = 10) that the Case Control does not define where the request is
-// seen: not in the subcase, not in the section it inherits from, not in the global section.
+// An output request that selects a SetDefinition (DisplacementOutput = 10) that the Case Control does not define where
+// the request is seen: not in the subcase, not in the section it inherits from, not in the global section.
 class CaseUnresolvedSetCheck final : public ValidationCheck
 {
 public:
@@ -41,7 +41,7 @@ public:
                                                     commandLabel(entry->name) + " selects " + set + " " +
                                                         std::to_string(entry->value.integer) + ", which is not defined",
                                                     "define " + set + " " + std::to_string(entry->value.integer) +
-                                                        " = ... above the request, or use ALL");
+                                                        " = ... above the request, or use All");
                            }
                        });
     }

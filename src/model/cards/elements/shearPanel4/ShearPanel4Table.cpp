@@ -7,7 +7,7 @@ std::optional<ShearPanel4Card> ShearPanel4Format::read(FieldReader& reader)
 {
     ShearPanel4Card card;
     card.id = reader.requiredInteger(1, "id");
-    card.propId = reader.integer(2, "propId", card.id); // format reference: PID defaults to EID
+    card.propId = reader.integer(2, "propId", card.id); // format: propId defaults to id
     for (int index = 0; index < 4; ++index)
     {
         static constexpr const char* NAMES[4] = {"node1", "node2", "node3", "node4"};

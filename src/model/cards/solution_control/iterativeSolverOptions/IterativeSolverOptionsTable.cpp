@@ -20,7 +20,7 @@ namespace
 constexpr int FIRST_OPTION_FIELD = 2;
 
 // A real as the option writes it: the shortest text that reads back as the same number, in the E notation ("1.0E-7",
-// "2.5E10") so that the value looks the way the format reference writes it. The compact exponent of the free format
+// "2.5E10") so that the value looks the way the format writes it. The compact exponent of the free format
 // ("1.-7") is not used: the text of an option is not a field of the card.
 std::string realText(double value)
 {
@@ -51,9 +51,9 @@ std::string valueText(const IterativeSolverOptionsValue& value)
     return std::get<std::string>(value);
 }
 
-// The value of an item "OPTION=VALUE" as the option takes it: a listed option has the kind of its entry (a real option
-// takes an integer as a real that is whole); an option the format does not list is an integer, a real or else a word. A
-// value that is not of the kind is reported.
+// The value of an item "options=optionValues" as the option takes it: a listed option has the kind of its entry (a real
+// option takes an integer as a real that is whole); an option the format does not list is an integer, a real or else a
+// word. A value that is not of the kind is reported.
 std::optional<IterativeSolverOptionsValue> parseValue(FieldReader& reader, const IterativeSolverOptionsInfo* info,
                                                       std::string_view text)
 {
@@ -111,7 +111,7 @@ std::optional<IterativeSolverOptionsCard> IterativeSolverOptionsFormat::read(Fie
     IterativeSolverOptionsCard card;
     card.id = reader.requiredInteger(1, "id");
     const int last = reader.lastUsedField();
-    // Each field after the SID that is not blank is one item, OPTION=VALUE.
+    // Each field after the id that is not blank is one item, options=optionValues.
     for (int field = FIRST_OPTION_FIELD; field <= last && !reader.failed(); ++field)
     {
         if (reader.isBlank(field))
@@ -126,7 +126,7 @@ std::optional<IterativeSolverOptionsCard> IterativeSolverOptionsFormat::read(Fie
         {
             reader.error(
                 "card.bad-value",
-                "field " + std::to_string(field + 1) + ": expected OPTION=VALUE, found \"" + std::string(text) + "\"",
+                "field " + std::to_string(field + 1) + ": expected option=value, found \"" + std::string(text) + "\"",
                 "options");
             break;
         }

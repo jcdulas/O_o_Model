@@ -88,8 +88,8 @@ public:
     // module above this one), kept under `key` while the content is the one it was made for: a call again with the same
     // key returns it as it is. `make` runs when there is none, without the lock of the cache (the threads of a query
     // may use the cache meanwhile). The last MEMO_ENTRIES results are kept. A result that depends on the control
-    // sections too (`dependsOnControl`: the NSM set the Case Control selects) is kept while the control version of the
-    // model is the one it was made for as well (Model::controlVersion).
+    // sections too (`dependsOnControl`: the NonStructMass set the Case Control selects) is kept while the control
+    // version of the model is the one it was made for as well (Model::controlVersion).
     [[nodiscard]] std::shared_ptr<const void> memo(const model::Model& model, const std::string& key,
                                                    const std::function<std::shared_ptr<const void>()>& make,
                                                    bool dependsOnControl = false);

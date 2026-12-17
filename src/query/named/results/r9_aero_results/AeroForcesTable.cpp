@@ -15,9 +15,10 @@ namespace
 {
 
 // What the provenance says of the `elementId` of the rows. A row whose tables cannot be paired has no box to look up.
-const LookupWords WORDS{"elementId", "CAERO of the model that owns the box of the same row of the pressure table",
-                        "no CAERO of the model owns the box of the same row of the pressure table: elementId is null",
-                        "the result set has no model: elementId is null", ""};
+const LookupWords WORDS{
+    "elementId", "aerodynamic panel or body of the model that owns the box of the same row of the pressure table",
+    "no aerodynamic panel or body of the model owns the box of the same row of the pressure table: elementId is null",
+    "the result set has no model: elementId is null", ""};
 constexpr const char* NOT_PAIRED =
     "the forces cannot be paired with a pressure table of the subcase (same rows, same element kinds): elementId is "
     "null";
@@ -91,9 +92,9 @@ protected:
     }
 
 private:
-    // The CAERO of each kept row. The forces are on an internal number, so the row is paired with the same row of the
-    // pressure table of its subcase (and design cycle), which names the box; the pairing is refused unless the two
-    // tables list the same number of elements of the same kinds in the same order.
+    // The aerodynamic panel or body of each kept row. The forces are on an internal number, so the row is paired with
+    // the same row of the pressure table of its subcase (and design cycle), which names the box; the pairing is refused
+    // unless the two tables list the same number of elements of the same kinds in the same order.
     static IdLookup panelsOf(const ResultQueryContext& context, AeroModelLinks& links, RowAccumulator& accumulator,
                              const ResultQueryContext::NamedRef& forces, const results::NamedResultData& forceData,
                              const std::vector<ResultQueryContext::NamedRef>& pressures,
@@ -147,7 +148,8 @@ private:
         info.description =
             "The force and the moment on each aerodynamic grid point, for each subcase. `boxId` is the number the "
             "table gives the point (an internal number that follows the order of the pressure table); `elementId`, the "
-            "panel (AeroLiftingPanel1 to AeroPistonPanel5), is the one that owns the box of the same row of the "
+            "panel (AeroLiftingPanel, AeroBody, AeroMachBoxPanel, AeroStripPanel, AeroPistonPanel), is the one that "
+            "owns the box of the same row of the "
             "pressure table of the "
             "subcase, when the two tables list the same elements of the same kinds in the same order. It is null when "
             "the result set has no model, when the tables cannot be paired and for a box no panel of the model owns; "

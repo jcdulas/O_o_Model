@@ -18,7 +18,7 @@ struct TrimCouplingTolerancesFormat
     static void write(const TrimCouplingTolerancesCard& card, FieldWriter& writer);
 };
 
-// All the TrimCouplingTolerances cards, in the category Other. The TID is the trim component, which no card defines and
+// All the TrimCouplingTolerances cards, in the category Other. The id is the trim component, which no card defines and
 // which the cards of the component share (IdSpace::Group: one card for each interface coupling type). The card names no
 // other card, so its fields are columns.
 class TrimCouplingTolerancesTable final : public TypedTable<TrimCouplingTolerancesTable, TrimCouplingTolerancesCard>

@@ -38,10 +38,10 @@ private:
             "functions are real); `argument` pushes the argument of slot `operand`, `variable` the value of the "
             "earlier statement `operand`; `negate` pops one value; `add`, `subtract`, `multiply`, `divide` and `power` "
             "pop b, then a, and push a + b, a - b, a * b, a / b, a ** b; `call` pops `operand` values (the last "
-            "argument was pushed last) and pushes the value of `function` (its format reference name: SIN, AVG, ...). "
+            "argument was pushed last) and pushes the value of `function` (its format name: SIN, AVG, ...). "
             "`position` is "
             "the character of the text of the equation (the lines of the card joined) the instruction comes from, "
-            "from 1. The precedence of the format reference, the names (PI alone is the number) and the arities (AVG, "
+            "from 1. The precedence of the format, the names (PI alone is the number) and the arities (AVG, "
             "MAX, MIN, "
             "RSS, SSQ and SUM take 1 to 96 arguments) are resolved; the design equation evaluator gives the same "
             "value.";

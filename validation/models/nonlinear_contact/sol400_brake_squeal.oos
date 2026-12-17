@@ -3,15 +3,15 @@
 # O_o_Model test model: brake squeal of a disk sector and two pads (SOL 400)
 #
 # Covers:
-#   - cards: BSQUEAL, BRKSYS, BRKPROP, MOTION (ROTAT and TRANS)
+#   - cards: BrakeSqueal, BrakeSystem, BrakeProp, BrakeMotion (RotationMotion and TranslationMotion)
 #   - solution: SOL 400 (nonlinear static with friction contact, complex
 #     modes of the frictional stiffness at half the load)
-#   - outputs: displacements, SPC forces, contact forces and tractions
+#   - outputs: displacements, constraint forces, contact forces and tractions
 # Run notes:
-#   - subcase 1 uses the one-wheel data of BSQUEAL 100, subcase 2 the brake
-#     system BRKSYS 900 (inner pad on a rotating disk, outer pad with a
+#   - subcase 1 uses the one-wheel data of BrakeSqueal 100, subcase 2 the brake
+#     system BrakeSystem 900 (inner pad on a rotating disk, outer pad with a
 #     straight sliding direction); both continue the static analysis after
-#     the complex modes (BSONLY NO)
+#     the complex modes (squealOnly No)
 # Written for this project, to exercise the reader.
 # How to run it, what to bring back: validation/models/README.md.
 # ============================================================================
@@ -25,7 +25,7 @@ SinglePointConstrForceOutput;All;PlotOnly
 SlidelineContactOutput;All;PlotOnly
 SubcaseStart;1
 StepStart;1
-LabelText;pads pressed on the disk, squeal data of BSQUEAL 100
+LabelText;pads pressed on the disk, squeal data of BrakeSqueal 100
 AnalysisKind;NonlinearStatics
 NonlinearStepSelection;1
 StaticLoadSelection;1
@@ -35,7 +35,7 @@ EigenMethodSelection;20
 ComplexEigenMethodSelection;30
 SubcaseStart;2
 StepStart;1
-LabelText;pads pressed on the disk, brake system BRKSYS 900
+LabelText;pads pressed on the disk, brake system BrakeSystem 900
 AnalysisKind;NonlinearStatics
 NonlinearStepSelection;1
 StaticLoadSelection;1
@@ -45,11 +45,11 @@ EigenMethodSelection;20
 ComplexEigenMethodSelection;30
 [model]
 Parameter;PostprocessingFile;-1
-# A sector of a steel disk (20 x 20 x 6 mm, 2 x 2 x 1 CHEXA, its two radial
+# A sector of a steel disk (20 x 20 x 6 mm, 2 x 2 x 1 SolidHexa, its two radial
 # faces fixed) about the z axis at radius 100, squeezed by two pads (10 x 10
-# x 3 mm of a soft friction material, 2 x 2 x 1 CHEXA each) under 1 MPa; the
+# x 3 mm of a soft friction material, 2 x 2 x 1 SolidHexa each) under 1 MPa; the
 # outer faces of the pads are held in x and y; no rotations on the grid
-# points of the solids (PS 456). Units: mm, N, t.
+# points of the solids (permanentConstraints 456). Units: mm, N, t.
 IsoMat;1;2.1E+5;;0.3;7.85E-9
 IsoMat;2;5.E+3;;0.25;2.5E-9
 SolidProp;1;1
@@ -140,19 +140,19 @@ FacePressureLoad;1;24;1.;;;;205;209
 ContactPropertyRegion;1;1
 ContactPropertyRegion;2;2
 ContactPropertyRegion;3;3
-ContactBody1;1;;ThreeDimensional;Deformable;1
-ContactBody1;2;;ThreeDimensional;Deformable;2
-ContactBody1;3;;ThreeDimensional;Deformable;3
+ContactBodyWithParams;1;;ThreeDimensional;Deformable;1
+ContactBodyWithParams;2;;ThreeDimensional;Deformable;2
+ContactBodyWithParams;3;;ThreeDimensional;Deformable;3
 ContactPairPhysicalParams;30;FrictionCoefficient;0.3
 ContactPair;10;;30;2;1
 ContactPair;11;;30;3;1
-ContactTable1;1;10;11
+ContactPairList;1;10;11
 # One wheel: rotation about the z axis through the origin, contact
 # stiffness 1.E5 per unit area, squeal at load factor 0.5
 BrakeSqueal;100;0.5;1.E+5;No;0.;0.;1.;0.;0.;0.
-# Brake system: the inner pair moves with the disk rotation (MOTION 41,
+# Brake system: the inner pair moves with the disk rotation (BrakeMotion 41,
 # used for both bodies), the outer pair along +y, the local direction of
-# that rotation at the pads (MOTION 42); the inner pair has its own
+# that rotation at the pads (BrakeMotion 42); the inner pair has its own
 # friction, the outer pair takes the friction of the contact table
 BrakeSystem;900;0.5;0;No;0;INNER;1;2;41;;51;OUTER;1;3;42;42;52
 BrakeProp;51;AverageStiffnessMethod;1.E+5;Friction;0.3

@@ -2,7 +2,7 @@
 // CouplingCohesiveFriction, CohesiveFriction, CouplingFailedSegmentFlow, CouplingInteraction, FluidFilledContainer,
 // GasBagLeakage and the porosity models SurfacePermeability, GasBagPermeableLink, CouplingHoleToCoupling,
 // CouplingHoleToGasBag, PorousFlowBoundary, PorousTimeFlowBoundary, GasBagVentHole, PorousHydrostaticBoundary and
-// PorousUserBoundary. Per card: the fields in their format reference positions, the defaults, the references it lists
+// PorousUserBoundary. Per card: the fields in their format positions, the defaults, the references it lists
 // and their renumbering, the refused values and the round trip through the three formats.
 
 #include "oor/model/cards/explicit/cohesiveFriction/CohesiveFrictionTable.hpp"
@@ -54,7 +54,7 @@ const std::string SURFACE_ELEMENT =
 
 using GivenFields = std::vector<std::pair<int, std::string>>;
 
-// The record of a card with the given slots (format reference numbering, slotRecord) and every other slot blank, so
+// The record of a card with the given slots (format numbering, slotRecord) and every other slot blank, so
 // that a test names the field it means and not a count of separators.
 std::string cardText(const std::string& name, const GivenFields& given)
 {
@@ -75,9 +75,10 @@ std::string coupleWith(int field, const std::string& value)
 
 } // namespace
 
-TEST_CASE("an EulerLagrangeCoupling has its 23 fields in the format reference positions over three lines and writes "
-          "the ones it has",
-          "[model][cards][explicit]")
+TEST_CASE(
+    "an EulerLagrangeCoupling has its 23 fields in the format positions over three lines and writes "
+    "the ones it has",
+    "[model][cards][explicit]")
 {
     const Model model = readBulk(
         "EulerLagrangeCoupling;1;10\n"
@@ -147,11 +148,11 @@ TEST_CASE("an EulerLagrangeCoupling names the cards of its coupling, and each re
           "[model][cards][explicit]")
 {
     const std::string coupling = "EulerLagrangeCoupling;1;10;;;;3;4;;;99;;;;;11;;;8;;;5";
-    // The set 11 is the SET1ID of the coupling: it lists elements, which the reference check looks up one by one, so
+    // The set 11 is the elemSetId of the coupling: it lists elements, which the reference check looks up one by one, so
     // it names the one element of the deck (SURFACE_ELEMENT).
     Model model = readBulk(
         "ContactElemSurface;10;1\n"
-        "IdListSet1;11;1\n"
+        "IdList;11;1\n"
         "CouplingOptions;50;4;10\n"
         "GasBagLeakage;60;3;10;GasBagVentHole;9\n"
         "GasBagVentHole;9;;;1.E+5;1.;2.E+5\n"
@@ -165,7 +166,7 @@ TEST_CASE("an EulerLagrangeCoupling names the cards of its coupling, and each re
 
     RecordingVisitor visitor;
     model.table<EulerLagrangeCouplingTable>().visitReferences(0, visitor);
-    // HTRID names a set of GasBagHeatTransfer cards.
+    // setId names a set of GasBagHeatTransfer cards.
     REQUIRE(visitor.fields == std::vector<std::string>{"surfaceId", "porosityId", "optionId", "heatTransferId",
                                                        "elemSetId", "failedSegmentFlowId", "cohesiveFrictionSetId"});
     REQUIRE(visitor.targets == std::vector<ReferenceTarget>{
@@ -217,9 +218,10 @@ TEST_CASE("an EulerLagrangeCoupling names the cards of its coupling, and each re
     requireRoundTrip(model);
 }
 
-TEST_CASE("a CouplingCohesiveFriction is filed under the set ID of its COHFRID, and a CohesiveFriction holds the "
-          "friction",
-          "[model][cards][explicit]")
+TEST_CASE(
+    "a CouplingCohesiveFriction is filed under the set ID of its setId, and a CohesiveFriction holds the "
+    "friction",
+    "[model][cards][explicit]")
 {
     Model model = readBulk(
         "CouplingCohesiveFriction;1;14;12;16\n"
@@ -277,7 +279,7 @@ TEST_CASE("a CouplingCohesiveFriction is filed under the set ID of its COHFRID, 
     REQUIRE_THROWS_AS(readBulk("CohesiveFriction;1\nCohesiveFriction;1"), base::DeckError);
 }
 
-TEST_CASE("a FluidFilledContainer names its surface and two tables, and keeps TACTIVE blank",
+TEST_CASE("a FluidFilledContainer names its surface and two tables, and keeps activationTime blank",
           "[model][cards][explicit]")
 {
     Model model = readBulk(
@@ -287,10 +289,10 @@ TEST_CASE("a FluidFilledContainer names its surface and two tables, and keeps TA
         "ContactElemSurface;2;1\n"
         "ContactElemSurface;3;1\n"
         "ContactElemSurface;4;1\n"
-        "TableDynamic1;10;;;0.;1.;1.;1.;EndTable\n"
-        "TableDynamic1;20;;;0.;1.;1.;1.;EndTable\n"
-        "TableDynamic1;11;;;0.;1.;1.;1.;EndTable\n"
-        "TableDynamic1;21;;;0.;1.;1.;1.;EndTable" +
+        "TableDynamic;10;;;0.;1.;1.;1.;EndTable\n"
+        "TableDynamic;20;;;0.;1.;1.;1.;EndTable\n"
+        "TableDynamic;11;;;0.;1.;1.;1.;EndTable\n"
+        "TableDynamic;21;;;0.;1.;1.;1.;EndTable" +
         SURFACE_ELEMENT);
     const FluidFilledContainerCard minimal = cardAt<FluidFilledContainerTable>(model, 0);
     REQUIRE((minimal.id == 1 && minimal.surfaceId == 2 && minimal.fluidVolume == 1.5E-3 &&
@@ -328,7 +330,7 @@ TEST_CASE("a FluidFilledContainer names its surface and two tables, and keeps TA
                       base::DeckError);
 }
 
-TEST_CASE("a GasBagLeakage is filed under the set ID of its PORID and its coefficient is a number or a table",
+TEST_CASE("a GasBagLeakage is filed under the set ID of its setId and its coefficient is a number or a table",
           "[model][cards][explicit]")
 {
     Model model = readBulk(
@@ -338,7 +340,7 @@ TEST_CASE("a GasBagLeakage is filed under the set ID of its PORID and its coeffi
         "GasBagLeakage;4;102;;PorousUserBoundary;59;Constant\n"
         "ContactElemSurface;342;1\n"
         "ContactElemSurface;347;1\n"
-        "TableDynamic1;70;;;0.;1.;1.;1.;EndTable\n"
+        "TableDynamic;70;;;0.;1.;1.;1.;EndTable\n"
         "PorousFlowBoundary;5;VelocityX;1.\n"
         "SurfacePermeability;57;0.5;;;1.E+5;1.;2.E+5\n"
         "GasBagVentHole;58;;;1.E+5;1.;2.E+5\n"
@@ -358,7 +360,7 @@ TEST_CASE("a GasBagLeakage is filed under the set ID of its PORID and its coeffi
     const GasBagLeakageCard user = cardAt<GasBagLeakageTable>(model, 3);
     REQUIRE((user.porosityKind == PorosityType::UserDefined && user.coefficient.constant == 1.0));
 
-    // Two cards of one set share the ID; the other types of the porosity cards are named by their PORTYPID.
+    // Two cards of one set share the ID; the other types of the porosity cards are named by their porosityModelId.
     REQUIRE(rowCount<GasBagLeakageTable>(model) == 4);
     REQUIRE(model.table<GasBagLeakageTable>().idAtRow(0) == model.table<GasBagLeakageTable>().idAtRow(1));
     REQUIRE(unresolvedIn(model) == 0);
@@ -410,8 +412,8 @@ TEST_CASE("a SurfacePermeability and a GasBagPermeableLink give the permeability
         "SurfacePermeability;202;;12;;1.E+5;1.17;2.05E+5\n"
         "GasBagPermeableLink;12;;10;;2\n"
         "GasBagPermeableLink;13;0.25;;In;3\n"
-        "TableDynamic1;12;;;0.;1.;1.;1.;EndTable\n"
-        "TableDynamic1;10;;;0.;1.;1.;1.;EndTable");
+        "TableDynamic;12;;;0.;1.;1.;1.;EndTable\n"
+        "TableDynamic;10;;;0.;1.;1.;1.;EndTable");
     const SurfacePermeabilityCard law = cardAt<SurfacePermeabilityTable>(model, 0);
     REQUIRE(
         (law.id == 201 && law.permeability == 0.5 && law.permeabilityTableId == 0 && law.flow == FlowDirection::Out));
@@ -513,7 +515,7 @@ TEST_CASE("a CouplingHoleToCoupling, a CouplingHoleToGasBag and a GasBagVentHole
              vent.environmentSpecificHeat == 985.0));
     REQUIRE(vent.matId == 27);
 
-    // The three GBID of the CouplingHoleToGasBag name gas bags, which this deck does not have.
+    // The three gasBagId of the CouplingHoleToGasBag name gas bags, which this deck does not have.
     REQUIRE(unresolvedIn(model) == 3);
     RecordingVisitor visitor;
     model.table<CouplingHoleToCouplingTable>().visitReferences(2, visitor);
@@ -592,7 +594,7 @@ TEST_CASE("a PorousHydrostaticBoundary holds its number only and a PorousUserBou
     REQUIRE_NOTHROW(readBulk("PorousUserBoundary;1;GRP;TOOLONGNAME"));
 }
 
-TEST_CASE("a PorousFlowBoundary keeps its pairs of TYPE and VALUE in order and writes them back",
+TEST_CASE("a PorousFlowBoundary keeps its pairs of propertyKind and propertyValue in order and writes them back",
           "[model][cards][explicit]")
 {
     Model model = readBulk(
@@ -621,7 +623,7 @@ TEST_CASE("a PorousFlowBoundary keeps its pairs of TYPE and VALUE in order and w
     REQUIRE((all.entries[6].number == 2.0E5 && all.entries[7].flow == FlowDirection::In));
     REQUIRE(all.entries[8].method == PorousFlowMethod::Pressure);
 
-    // A blank FLOW is BOTH and a blank METHOD is VELOCITY.
+    // A blank flow is Both and a blank EigenMethodSelection is VelocityOutput.
     const PorousFlowBoundaryCard defaults = cardAt<PorousFlowBoundaryTable>(model, 2);
     REQUIRE((defaults.entries.size() == 2 && defaults.entries[0].flow == FlowDirection::Both));
     REQUIRE(defaults.entries[1].method == PorousFlowMethod::Velocity);
@@ -629,7 +631,7 @@ TEST_CASE("a PorousFlowBoundary keeps its pairs of TYPE and VALUE in order and w
 
     RecordingVisitor visitor;
     model.table<PorousFlowBoundaryTable>().visitReferences(0, visitor);
-    REQUIRE(visitor.fields == std::vector<std::string>{"propertyValue2"}); // the MATERIAL is the second pair
+    REQUIRE(visitor.fields == std::vector<std::string>{"propertyValue2"}); // the Material is the second pair
     REQUIRE(visitor.targets == std::vector<ReferenceTarget>{ReferenceTarget::Material});
     visitor = RecordingVisitor{};
     model.table<PorousFlowBoundaryTable>().visitReferences(1, visitor);
@@ -663,9 +665,10 @@ TEST_CASE("a PorousFlowBoundary keeps its pairs of TYPE and VALUE in order and w
         ""); // a tenth pair
 }
 
-TEST_CASE("a PorousTimeFlowBoundary has quantities that are the element value, a number or a table, and a MID with "
-          "conditions",
-          "[model][cards][explicit]")
+TEST_CASE(
+    "a PorousTimeFlowBoundary has quantities that are the element value, a number or a table, and a matId with "
+    "conditions",
+    "[model][cards][explicit]")
 {
     Model model = readBulk(
         "PorousTimeFlowBoundary;1\n"
@@ -673,10 +676,10 @@ TEST_CASE("a PorousTimeFlowBoundary has quantities that are the element value, a
         "PorousTimeFlowBoundary;3;Out;Constant;-5.\n"
         "PorousTimeFlowBoundary;4;Both;Constant;5.;Constant;1.E+5;92;Constant;1.2;Constant;2.E+5\n"
         "PorousTimeFlowBoundary;5;In;Constant;2.;;;94;Element;;Element\n"
-        "TableDynamic1;101;;;0.;1.;1.;1.;EndTable\n"
-        "TableDynamic1;102;;;0.;1.;1.;1.;EndTable\n"
-        "TableDynamic1;105;;;0.;1.;1.;1.;EndTable\n"
-        "TableDynamic1;107;;;0.;1.;1.;1.;EndTable\n"
+        "TableDynamic;101;;;0.;1.;1.;1.;EndTable\n"
+        "TableDynamic;102;;;0.;1.;1.;1.;EndTable\n"
+        "TableDynamic;105;;;0.;1.;1.;1.;EndTable\n"
+        "TableDynamic;107;;;0.;1.;1.;1.;EndTable\n"
         "IsoMat;91;2.1E+11;;0.3\n"
         "IsoMat;92;2.1E+11;;0.3\n"
         "IsoMat;94;2.1E+11;;0.3");
@@ -726,19 +729,20 @@ TEST_CASE("a PorousTimeFlowBoundary has quantities that are the element value, a
     expectInvalid("PorousTimeFlowBoundary;1;SIDEWAYS", "flowDirection");
     expectInvalid(cardText("PorousTimeFlowBoundary", {{1, "1"}, {9, "SPEED"}, {10, "1."}}), "velocitySource");
     expectInvalid(cardText("PorousTimeFlowBoundary", {{1, "1"}, {9, "Element"}, {10, "1."}}), "velocity");
-    expectInvalid(cardText("PorousTimeFlowBoundary", {{1, "1"}, {10, "1."}}), "velocity"); // a blank VELTYPE is ELEMENT
+    expectInvalid(cardText("PorousTimeFlowBoundary", {{1, "1"}, {10, "1."}}),
+                  "velocity"); // a blank velocitySource is Element
     expectInvalid(cardText("PorousTimeFlowBoundary", {{1, "1"}, {9, "Table"}}), "velocity");
     expectInvalid(cardText("PorousTimeFlowBoundary", {{1, "1"}, {9, "Table"}, {10, "0"}}), "velocity");
     expectInvalid(cardText("PorousTimeFlowBoundary", {{1, "1"}, {9, "Table"}, {10, "1.5"}}), "velocity");
     expectInvalid(cardText("PorousTimeFlowBoundary", {{1, "1"}, {11, "SPEED"}, {12, "1."}}), "pressureSource");
     expectInvalid(cardText("PorousTimeFlowBoundary", {{1, "1"}, {11, "Constant"}, {12, "x"}}), "pressure");
-    // An outflow takes no inflowing material (MID).
+    // An outflow takes no inflowing material (matId).
     expectInvalid(
         cardText("PorousTimeFlowBoundary",
                  {{1, "1"}, {2, "Out"}, {17, "5"}, {18, "Constant"}, {19, "1."}, {20, "Constant"}, {21, "1."}}),
         "matId");
     expectInvalid(cardText("PorousTimeFlowBoundary", {{1, "1"}, {17, "-5"}}), "matId");
-    // With a MID, the density and the energy of the material must be given.
+    // With a matId, the density and the energy of the material must be given.
     expectInvalid(cardText("PorousTimeFlowBoundary", {{1, "1"}, {17, "5"}}), "densitySource");
     expectInvalid(cardText("PorousTimeFlowBoundary", {{1, "1"}, {17, "5"}, {18, "Constant"}}), "density");
     expectInvalid(cardText("PorousTimeFlowBoundary", {{1, "1"}, {17, "5"}, {18, "Constant"}, {19, "1."}}),

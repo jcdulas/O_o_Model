@@ -3,18 +3,18 @@
 # O_o_Model test model: user-written dummy elements (SOL 101, read-only)
 #
 # Covers:
-#   - cards: ADUM1 ADUM2 ADUM3 ADUM4 ADUM5 ADUM6 ADUM7 ADUM8 ADUM9 CDUM1
-#     CDUM2 CDUM3 CDUM4 CDUM5 CDUM6 CDUM7 CDUM8 CDUM9 PDUM1 PDUM2 PDUM3
-#     PDUM4 PDUM5 PDUM6 PDUM7 PDUM8 PDUM9
+#   - cards: UserDefined1Attributes UserDefined2Attributes UserDefined3Attributes UserDefined4Attributes UserDefined5Attributes UserDefined6Attributes UserDefined7Attributes UserDefined8Attributes UserDefined9Attributes UserDefined1
+#     UserDefined2 UserDefined3 UserDefined4 UserDefined5 UserDefined6 UserDefined7 UserDefined8 UserDefined9 UserDefined1Prop UserDefined2Prop UserDefined3Prop
+#     UserDefined4Prop UserDefined5Prop UserDefined6Prop UserDefined7Prop UserDefined8Prop UserDefined9Prop
 #   - solution: SOL 101 (axial static load on a chain of two-node user
 #     elements)
 #   - outputs: none (not run)
 # Run notes:
 #   - read-only: the stiffness and stress routines of the dummy elements
 #     are user code linked into a user-modifiable solver; a standard
-#     executable has none. ADUM8 and ADUM9 are reserved by the solver for CRAC2D
-#     and CRAC3D (see solution_control/sol101_crack_tip_elements.oos); here
-#     they declare CDUM8 and CDUM9 as the other dummies do
+#     executable has none. UserDefined8Attributes and UserDefined9Attributes are reserved by the solver for CrackTip2D
+#     and CrackTip3D (see solution_control/sol101_crack_tip_elements.oos); here
+#     they declare UserDefined8 and UserDefined9 as the other dummies do
 # Written for this project, to exercise the reader.
 # How to run it, what to bring back: validation/models/README.md.
 # ============================================================================
@@ -29,11 +29,11 @@ SubcaseStart;1
 LabelText;axial tip load
 [model]
 Parameter;PostprocessingFile;-1
-# Each dummy element type i is a two-node axial member written by the user:
-# ADUMi declares 2 grid points, 1 extra field on CDUMi (the cross-section
-# area, mm2), 2 extra fields on PDUMi (a modulus factor and a stress
-# allowable, MPa) and no differential stiffness. ADUM1 leaves ELNM blank:
-# its cards keep their names CDUM1 and PDUM1. Units: mm, N, t, s.
+# Each dummy element type i is a two-node axial member written by the user: UserDefined1Attributes to
+# UserDefined9Attributes declares 2 grid points, 1 extra field on UserDefined1 to UserDefined9 (the
+# cross-section area, mm2), 2 extra fields on UserDefined1Prop to UserDefined9Prop (a modulus factor and a
+# stress allowable, MPa) and no differential stiffness. UserDefined1Attributes leaves elementName blank: its
+# cards keep their names UserDefined1 and UserDefined1Prop. Units: mm, N, t, s.
 IsoMat;1;2.1E+5;;0.3;7.85E-9
 UserDefined1Attributes;2;1;2;0
 UserDefined2Attributes;2;1;2;0;UserDefined2
@@ -55,7 +55,7 @@ Node;7;;600.;0.;0.;;23456
 Node;8;;700.;0.;0.;;23456
 Node;9;;800.;0.;0.;;23456
 Node;10;;900.;0.;0.;;23456
-# Element i joins grid points i and i+1; property 10+i uses MAT1 1.
+# Element i joins grid points i and i+1; property 10+i uses IsoMat 1.
 UserDefined1;1;11;1;2;45.
 UserDefined1Prop;11;1;1.;250.
 UserDefined2;2;12;2;3;50.

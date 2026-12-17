@@ -220,7 +220,7 @@ ApplyPlan QueryApply::plan(const EditableTable& table, const model::Model& model
     if (!stale.empty())
         fail(stale, true);
 
-    // The positions, converted to the CP system of each node.
+    // The positions, converted to the positionFrameId system of each node.
     if (!positionEdits.empty())
     {
         const model::NodeTable* grids = model.findTable<model::NodeTable>();
@@ -236,7 +236,8 @@ ApplyPlan QueryApply::plan(const EditableTable& table, const model::Model& model
                 problems.push_back(
                     problemOf(card, conflicting->column,
                               "the basic position and the " +
-                                  std::string(conflicting->field == "xyz" ? "CP coordinates xyz" : "CP system") +
+                                  std::string(conflicting->field == "xyz" ? "coordinates xyz in positionFrameId"
+                                                                          : "positionFrameId") +
                                   " of the same grid point were both edited: edit one of them"));
                 continue;
             }

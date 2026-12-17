@@ -1,12 +1,12 @@
-// Checks of the aerodynamic body cards: AeroStripProp4 and AeroPistonProp5 (the properties of the strips of a strip
+// Checks of the aerodynamic body cards: AeroStripProp and AeroPistonProp (the properties of the strips of a strip
 // theory and of a piston theory panel) and AcousticAxisymFluid2, AcousticAxisymFluid3 and AcousticAxisymFluid4 (the
-// axisymmetric fluid elements). Per card: the fields in their format reference positions, the defaults, the references
+// axisymmetric fluid elements). Per card: the fields in their format positions, the defaults, the references
 // the card lists, the renumbering of its ID space, the refused values and the round trip through the three formats.
 
 #include "oor/model/cards/aero/aeroFactorList/AeroFactorListTable.hpp"
-#include "oor/model/cards/aero/aeroLiftingPanel1/AeroLiftingPanel1Table.hpp"
-#include "oor/model/cards/aero/aeroPistonProp5/AeroPistonProp5Table.hpp"
-#include "oor/model/cards/aero/aeroStripProp4/AeroStripProp4Table.hpp"
+#include "oor/model/cards/aero/aeroLiftingPanel/AeroLiftingPanelTable.hpp"
+#include "oor/model/cards/aero/aeroPistonProp/AeroPistonPropTable.hpp"
+#include "oor/model/cards/aero/aeroStripProp/AeroStripPropTable.hpp"
 #include "oor/model/cards/elements/acousticAxisymFluid2/AcousticAxisymFluid2Table.hpp"
 #include "oor/model/cards/elements/acousticAxisymFluid3/AcousticAxisymFluid3Table.hpp"
 #include "oor/model/cards/elements/acousticAxisymFluid4/AcousticAxisymFluid4Table.hpp"

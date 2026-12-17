@@ -39,19 +39,19 @@ struct SourceFileInfo
 
 enum class SourceMarkerKind : std::uint8_t
 {
-    IncludeBegin, // an INCLUDE statement: the cards of the included file follow
+    IncludeBegin, // an IncludeFile statement: the cards of the included file follow
     IncludeEnd,   // the end of an included file
     Comments      // comment lines that no card follows: the end of a file or of a section
 };
 
-// What sits between the cards of a Bulk Data section, before the first card whose key is >= atKey: an INCLUDE, the end
-// of an included file, or comment lines after the last card of a file, a part or the section. Markers with the same key
-// are in the order of the deck.
+// What sits between the cards of a Bulk Data section, before the first card whose key is >= atKey: an IncludeFile, the
+// end of an included file, or comment lines after the last card of a file, a part or the section. Markers with the same
+// key are in the order of the deck.
 struct SourceMarker
 {
     std::uint32_t atKey = 0;
     SourceMarkerKind kind = SourceMarkerKind::IncludeBegin;
-    std::string text;            // the INCLUDE statement as written, or the comment lines (joined with '\n', no '$')
+    std::string text; // the IncludeFile statement as written, or the comment lines (joined with '\n', no '$')
     std::uint32_t fileIndex = 0; // the included file (IncludeBegin only)
 };
 
@@ -251,10 +251,10 @@ public:
     // A number that identifies the state of the control sections (the Executive Control, the Case Control, the File
     // Management): it changes each time the non-const control() gives them (an edit may follow), and is copied with
     // the model, which shares them. It comes from the counter of contentVersion(): two states never share one. A
-    // reader that derived something from the Case Control (the NSM set it selects) keeps the number it saw and looks
-    // again when it differs. A reader takes the sections through the const control() (std::as_const on a model that
-    // is not const), which leaves the number as it is; a code that keeps the reference the non-const control() gave and
-    // edits through it after a query must call it again (or noteControlChange()) to tell the change.
+    // reader that derived something from the Case Control (the NonStructMass set it selects) keeps the number it saw
+    // and looks again when it differs. A reader takes the sections through the const control() (std::as_const on a
+    // model that is not const), which leaves the number as it is; a code that keeps the reference the non-const
+    // control() gave and edits through it after a query must call it again (or noteControlChange()) to tell the change.
     [[nodiscard]] std::uint64_t controlVersion() const noexcept { return m_controlVersion; }
     void noteControlChange() noexcept;
 
@@ -305,7 +305,7 @@ public:
     void setComment(base::CardKey key, std::string text);
 
     // Cards added to a named source file: a card made by `add_*` is written at the end of the main
-    // Bulk Data unless it is placed. card key -> index in files(); used when the INCLUDE structure is written.
+    // Bulk Data unless it is placed. card key -> index in files(); used when the IncludeFile structure is written.
     [[nodiscard]] std::unordered_map<std::uint32_t, std::uint32_t>& placements() noexcept { return m_placements; }
     [[nodiscard]] const std::unordered_map<std::uint32_t, std::uint32_t>& placements() const noexcept
     {
@@ -329,25 +329,25 @@ public:
     [[nodiscard]] Model& root() noexcept { return m_owner != nullptr ? *m_owner : *this; }
     [[nodiscard]] const Model& root() const noexcept { return m_owner != nullptr ? *m_owner : *this; }
 
-    // The part `BEGIN <kind>=id` (with `MASSID=massId` for a part superelement that carries one) among the parts of the
-    // root of this model, or null. `kind` is the neutral name of the kind (PartInfo::kind).
+    // The part `BEGIN <kind>=id` (with `MassModel=massId` for a part superelement that carries one) among the parts of
+    // the root of this model, or null. `kind` is the neutral name of the kind (PartInfo::kind).
     [[nodiscard]] Model* findPart(std::string_view kind, std::int64_t id, std::int64_t massId = 0) noexcept;
     [[nodiscard]] const Model* findPart(std::string_view kind, std::int64_t id, std::int64_t massId = 0) const noexcept;
 
-    // The model where the IDs of superelement `seid` live: the part BEGIN SUPER=seid when the deck has one; for a
-    // superelement that is a REPEAT or MIRROR image of another (its SuperelementBulkOptions) the part of the one it
-    // copies, which has no part of its own, a few steps at most; else the residual structure of the deck (0 is the
-    // residual structure itself; the list superelements that SuperelementInteriorNodes and SuperelementElemTransfer
+    // The model where the IDs of superelement `seid` live: the part [model;SuperelementPart]=seid when the deck has
+    // one; for a superelement that is a Repeat or Mirror image of another (its SuperelementBulkOptions) the part of the
+    // one it copies, which has no part of its own, a few steps at most; else the residual structure of the deck (0 is
+    // the residual structure itself; the list superelements that SuperelementInteriorNodes and SuperelementElemTransfer
     // define in it number their grid points and elements in the one ID space of the main Bulk Data).
     [[nodiscard]] Model& superelementModel(base::EntityId seid) noexcept;
     [[nodiscard]] const Model& superelementModel(base::EntityId seid) const noexcept;
 
-    // Gives the part another number (renumbering of superelements): the BEGIN line is written again with it.
+    // Gives the part another number (renumbering of superelements): the section line is written again with it.
     void setPartId(std::int64_t id);
 
     // Where the main Bulk Data of the deck is written relative to its parts: a deck that opens with its parts and puts
-    // BEGIN BULK after them has its residual structure last, and this is the
-    // BEGIN BULK line that precedes it. Empty for the usual order, residual structure first.
+    // [model] after them has its residual structure last, and this is the
+    // [model] line that precedes it. Empty for the usual order, residual structure first.
     [[nodiscard]] const std::optional<std::string>& residualBeginAfterParts() const noexcept
     {
         return m_residualAfterParts;

@@ -70,7 +70,7 @@ private:
     Column<std::uint8_t> m_fuseMode;
     Column<std::int32_t> m_direction;
     Column<std::uint8_t> m_fuseOption;
-    Column<std::array<double, 2>> m_bounds; // LOWER, UPPER
+    Column<std::array<double, 2>> m_bounds; // lowerBound, upperBound
     Column<double> m_fuseStiffnessRetention;
     Column<std::int32_t> m_largeRotationEndA;
 };

@@ -38,8 +38,8 @@ class ValidationContext
 {
 public:
     // `model` is the model checked (the residual structure, or a part); `root` the residual structure of the deck;
-    // `part` is "" for the residual structure and "SUPER 1" for a part; `partIndex` is 0 for the residual structure and
-    // the position (from 1) of the part otherwise.
+    // `part` is "" for the residual structure and "SuperelementSelection 1" for a part; `partIndex` is 0 for the
+    // residual structure and the position (from 1) of the part otherwise.
     ValidationContext(const model::Model& root, const model::Model& model, std::string part, std::size_t partIndex,
                       const ValidationOptions& options);
     ValidationContext(const ValidationContext&) = delete;
@@ -64,7 +64,7 @@ public:
     void setScanModel(const model::Model* copy) noexcept { m_scan = copy; }
 
     // The solution sequence number of the SOL statement of the deck (the residual structure holds the control
-    // sections); nothing when there is no SOL or its name is not one of the format reference.
+    // sections); nothing when there is no SOL or its name is not one of the format.
     [[nodiscard]] std::optional<std::int64_t> solution() const;
 
     // Every reference field of the model looked at once.

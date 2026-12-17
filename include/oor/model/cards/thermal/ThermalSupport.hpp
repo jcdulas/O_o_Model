@@ -15,7 +15,7 @@ namespace oor::model
 {
 
 // Reports an error when one of `fields` is not blank, or when a field after `lastField` is used: the gaps of a card the
-// format reference draws with blank cells, and its end. The message names the card and the field.
+// format draws with blank cells, and its end. The message names the card and the field.
 void requireUnusedBlank(FieldReader& reader, std::initializer_list<int> fields, int lastField);
 
 // The keyword in `field`, in upper case; a blank field gives `fallback`. A word that is not in `words` is an error on

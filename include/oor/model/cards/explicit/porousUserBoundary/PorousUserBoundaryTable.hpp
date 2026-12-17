@@ -19,7 +19,7 @@ struct PorousUserBoundaryFormat
     static void write(const PorousUserBoundaryCard& card, FieldWriter& writer);
 };
 
-// All the PorousUserBoundary cards: the PID is unique among them (IdSpace::PerCardType, category Porosity). A
+// All the PorousUserBoundary cards: the id is unique among them (IdSpace::PerCardType, category Porosity). A
 // GasBagLeakage names it; the card references nothing (its service is connected in the File Management Section).
 class PorousUserBoundaryTable final : public TypedTable<PorousUserBoundaryTable, PorousUserBoundaryCard>
 {

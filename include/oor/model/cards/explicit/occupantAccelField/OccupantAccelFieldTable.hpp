@@ -19,9 +19,10 @@ struct OccupantAccelFieldFormat
     static void write(const OccupantAccelFieldCard& card, FieldWriter& writer);
 };
 
-// All the OccupantAccelField cards. The LID is a set ID (IdSpace::Group, category Other: no other card of the model
-// selects it) that a TLOADn names in its EXCITEID, so the table says that its cards define an excitation set
-// (CardTable::definesExcitationIds) and a TLOADn that names it resolves. The cards are kept whole next to their ID.
+// All the OccupantAccelField cards. The setId is a set ID (IdSpace::Group, category Other: no other card of the model
+// selects it) that a transient load names in its excitationId, so the table says that its cards define an excitation
+// set (CardTable::definesExcitationIds) and a transient load that names it resolves. The cards are kept whole next to
+// their ID.
 class OccupantAccelFieldTable final : public TypedTable<OccupantAccelFieldTable, OccupantAccelFieldCard>
 {
 public:

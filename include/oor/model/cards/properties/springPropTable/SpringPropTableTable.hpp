@@ -19,7 +19,7 @@ struct SpringPropTableFormat
 };
 
 // All the SpringPropTable properties, kept in columns. The ID space is the one of every property (IdSpace::Property): a
-// SpringProp and a SpringPropTable cannot share an ID, as the format reference says.
+// SpringProp and a SpringPropTable cannot share an ID, as the format says.
 class SpringPropTableTable final : public TypedTable<SpringPropTableTable, SpringPropTableCard>
 {
 public:

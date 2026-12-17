@@ -37,7 +37,7 @@ std::optional<HeatFluxVectorLoadCard> HeatFluxVectorLoadFormat::read(FieldReader
     card.heatFlux = reader.optionalReal(2, "heatFlux");
     card.sourceTemperature = reader.optionalReal(3, "sourceTemperature");
     card.directionFrameId = reader.optionalInteger(4, "directionFrameId");
-    // Each component of the direction is a real, or an integer that is the TABLEDi of its variation with time.
+    // Each component of the direction is a real, or an integer that is the TableDynamic of its variation with time.
     for (std::size_t index = 0; index < 3; ++index)
     {
         const std::string name = "direction" + std::to_string(index + 1);

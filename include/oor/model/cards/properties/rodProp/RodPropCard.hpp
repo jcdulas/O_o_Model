@@ -7,15 +7,14 @@ namespace oor::model
 
 // One RodProp card: the property of a rod element.
 //
-// Card layout:
-//   RodProp  PID  MID  A  J  C  NSM
+// Record: RodProp;id;matId;area;torsionConstant;torsionStressCoefficient;nonStructMass
 struct RodPropCard
 {
     base::EntityId id = 0;
     base::EntityId matId = 0;
-    double area = 0.0;              // A
-    double torsion = 0.0;           // J
-    double stressCoefficient = 0.0; // C
+    double area = 0.0;              // area
+    double torsion = 0.0;           // torsionConstant
+    double stressCoefficient = 0.0; // torsionStressCoefficient
     double nonStructMass = 0.0;
 };
 

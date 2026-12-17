@@ -8,7 +8,7 @@ namespace oor::model
 namespace
 {
 
-constexpr int LAST_FIELD = 6; // EID
+constexpr int LAST_FIELD = 6; // elemId
 
 } // namespace
 

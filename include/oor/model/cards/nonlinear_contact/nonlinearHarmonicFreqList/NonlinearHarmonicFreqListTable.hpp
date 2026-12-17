@@ -21,7 +21,7 @@ struct NonlinearHarmonicFreqListFormat
 
 // All the NonlinearHarmonicFreqList cards. The ID is unique among them (IdSpace::PerCardType) and numbers, in the
 // category NonlinearFrequency, the same selection as the NonlinearHarmonicFreqSteps and
-// NonlinearHarmonicFreqContinuation cards: a NonlinearHarmonicParams names any of the three, and the format reference
+// NonlinearHarmonicFreqContinuation cards: a NonlinearHarmonicParams names any of the three, and the format
 // allows one entry of the category for an ID. The frequencies of all the cards are one list in CSR form.
 class NonlinearHarmonicFreqListTable final
     : public TypedTable<NonlinearHarmonicFreqListTable, NonlinearHarmonicFreqListCard>

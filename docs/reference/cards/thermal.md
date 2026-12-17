@@ -43,46 +43,6 @@ Reading the example gives `id = 401`, `propId = 31`, `node1 = 1001`, `node2 = 11
 
 - [AcousticAbsorberProp](elements.md#acousticabsorberprop) via `propId = 31`.
 
-## AcousticAbsorberBrickProp
-
-The property of an [AcousticAbsorberHexa](thermal.md#acousticabsorberhexa) acoustic absorber element.
-
-**Record format and fields**
-
-`AcousticAbsorberBrickProp;id;synthesize;resistanceTableId;reactanceTableId;weightingTableId;reservedValue;cutoffFrequency;damping;stiffness;mass`
-
-| Position | Field | Type | Default | Meaning and conventions |
-| ---: | --- | --- | --- | --- |
-| 1 | `id` | `integer` | Required | Identifier in the property namespace. |
-| 2 | `synthesize` | `text` | — | Selects between an equivalent response derived from tables and directly supplied coefficients. |
-| 3 | `resistanceTableId` | `integer` | 0 | Table defining the resistive part of the acoustic response. |
-| 4 | `reactanceTableId` | `integer` | 0 | Table defining the reactive part of the acoustic response. |
-| 5 | `weightingTableId` | `integer` | 0 | Optional frequency weighting table used in coefficient synthesis. |
-| 6 | `reservedValue` | `real` | — | Optional value retained at a reserved position when the record is read and written. |
-| 7 | `cutoffFrequency` | `real` | — | Frequency at which the specified range of the response ends (inverse time). |
-| 8 | `damping` | `real` | — | Equivalent damping per unit surface area. |
-| 9 | `stiffness` | `real` | — | Equivalent stiffness per unit surface area. |
-| 10 | `mass` | `real` | — | Equivalent mass per unit surface area. |
-
-Accepted words: `No`, `Yes`.
-
-**Model diagnostics**
-
-The following messages identify invalid input for the applicable field or form.
-
-- `id` — the property ID must be a positive integer.
-- `resistanceTableId` — a table ID cannot be negative.
-
-**Example record**
-
-~~~text
-AcousticAbsorberBrickProp;21;No;;;;;;1.E-6;0.01;3.E-10
-~~~
-
-[Model containing this record](../../../validation/models/acoustics/absorbers_barriers_sol108.oos)
-
-Reading the example gives `id = 21`, `synthesize = No`, `damping = 1.E-6`, `stiffness = 0.01`.
-
 ## AcousticAbsorberHexa
 
 An acoustic absorber element, a brick of the coupled fluid-structure analysis.
@@ -133,7 +93,47 @@ Reading the example gives `id = 301`, `propId = 21`, `node1 = 101`, `node2 = 102
 
 **Referenced records in this example**
 
-- [AcousticAbsorberBrickProp](thermal.md#acousticabsorberbrickprop) via `propId = 21`.
+- [AcousticAbsorberHexaProp](thermal.md#acousticabsorberhexaprop) via `propId = 21`.
+
+## AcousticAbsorberHexaProp
+
+The property of an [AcousticAbsorberHexa](thermal.md#acousticabsorberhexa) acoustic absorber element.
+
+**Record format and fields**
+
+`AcousticAbsorberHexaProp;id;synthesize;resistanceTableId;reactanceTableId;weightingTableId;reservedValue;cutoffFrequency;damping;stiffness;mass`
+
+| Position | Field | Type | Default | Meaning and conventions |
+| ---: | --- | --- | --- | --- |
+| 1 | `id` | `integer` | Required | Identifier in the property namespace. |
+| 2 | `synthesize` | `text` | — | Selects between an equivalent response derived from tables and directly supplied coefficients. |
+| 3 | `resistanceTableId` | `integer` | 0 | Table defining the resistive part of the acoustic response. |
+| 4 | `reactanceTableId` | `integer` | 0 | Table defining the reactive part of the acoustic response. |
+| 5 | `weightingTableId` | `integer` | 0 | Optional frequency weighting table used in coefficient synthesis. |
+| 6 | `reservedValue` | `real` | — | Optional value retained at a reserved position when the record is read and written. |
+| 7 | `cutoffFrequency` | `real` | — | Frequency at which the specified range of the response ends (inverse time). |
+| 8 | `damping` | `real` | — | Equivalent damping per unit surface area. |
+| 9 | `stiffness` | `real` | — | Equivalent stiffness per unit surface area. |
+| 10 | `mass` | `real` | — | Equivalent mass per unit surface area. |
+
+Accepted words: `No`, `Yes`.
+
+**Model diagnostics**
+
+The following messages identify invalid input for the applicable field or form.
+
+- `id` — the property ID must be a positive integer.
+- `resistanceTableId` — a table ID cannot be negative.
+
+**Example record**
+
+~~~text
+AcousticAbsorberHexaProp;21;No;;;;;;1.E-6;0.01;3.E-10
+~~~
+
+[Model containing this record](../../../validation/models/acoustics/absorbers_barriers_sol108.oos)
+
+Reading the example gives `id = 21`, `synthesize = No`, `damping = 1.E-6`, `stiffness = 0.01`.
 
 ## AcousticBarrierHexa
 
@@ -394,7 +394,7 @@ The following messages identify invalid input for the applicable field or form.
 AxisymFluidBoundaryList;0.;11;12;13
 ~~~
 
-[Model containing this record](../../../validation/models/linear_elements/fluid_boundary_gridb_modes.oos)
+[Model containing this record](../../../validation/models/linear_elements/fluid_boundary_ring_nodes_modes.oos)
 
 Reading the example gives `density = 0.`.
 
@@ -645,7 +645,7 @@ Reading the example gives `id = 21`, `convectionPropId = 22`, `ambientNode1 = 11
 
 **Referenced records in this example**
 
-- [HeatSurfaceProperty](thermal.md#heatsurfaceproperty) via `id = 21`.
+- [HeatSurfacePointOrLine](thermal.md#heatsurfacepointorline) via `id = 21`.
 
 ## ForcedConvectionProp
 
@@ -868,13 +868,13 @@ HeatController;900;5;Temperature;Thermostat;40.;45.;1;0.
 
 Reading the example gives `id = 900`, `sensorNode = 5`, `sensorForm = Temperature`, `controllerKind = Thermostat`.
 
-## HeatFluxBoundaryLoad3
+## HeatFluxControlledLoad
 
 A uniform heat flux (or its multiplier) into a boundary surface.
 
 **Record format and fields**
 
-`HeatFluxBoundaryLoad3;id;heatFlux;controlNode;<elements>`
+`HeatFluxControlledLoad;id;heatFlux;controlNode;<elements>`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
@@ -899,20 +899,20 @@ The following messages identify invalid input for the applicable field or form.
 **Example record**
 
 ~~~text
-HeatFluxBoundaryLoad3;10;0.4;900;21;Through;24
+HeatFluxControlledLoad;10;0.4;900;21;Through;24
 ~~~
 
 [Model containing this record](../../../validation/models/thermal_radiation/thermostat_sol159.oos)
 
 Reading the example gives `id = 10`, `heatFlux = 0.4`, `controlNode = 900`.
 
-## HeatFluxNodalLoad2
+## HeatFluxNodalLoad
 
 The heat flux at each grid point of one surface element.
 
 **Record format and fields**
 
-`HeatFluxNodalLoad2;id;elemId;heatFlux1;heatFlux2;heatFlux3;heatFlux4;heatFlux5;heatFlux6;heatFlux7;heatFlux8`
+`HeatFluxNodalLoad;id;elemId;heatFlux1;heatFlux2;heatFlux3;heatFlux4;heatFlux5;heatFlux6;heatFlux7;heatFlux8`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
@@ -937,7 +937,7 @@ The following messages identify invalid input for the applicable field or form.
 **Example record**
 
 ~~~text
-HeatFluxNodalLoad2;1;241;0.3;0.3;0.4;0.4
+HeatFluxNodalLoad;1;241;0.3;0.3;0.4;0.4
 ~~~
 
 [Model containing this record](../../../validation/models/thermal_radiation/radiation_enclosures_sol153.oos)
@@ -990,13 +990,13 @@ HeatFluxNodeSetLoad;1;AreaQuad4;0.2;;203;207;206;202
 
 Reading the example gives `id = 1`, `faceKind = AreaQuad4`, `heatFlux = 0.2`, `node1 = 203`.
 
-## HeatFluxSurfaceLoad1
+## HeatFluxUniformLoad
 
 A uniform heat flux into surface elements.
 
 **Record format and fields**
 
-`HeatFluxSurfaceLoad1;id;heatFlux;<elements>`
+`HeatFluxUniformLoad;id;heatFlux;<elements>`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
@@ -1020,7 +1020,7 @@ The following messages identify invalid input for the applicable field or form.
 **Example record**
 
 ~~~text
-HeatFluxSurfaceLoad1;1;0.01;751;752;851;951;1051
+HeatFluxUniformLoad;1;0.01;751;752;851;951;1051
 ~~~
 
 [Model containing this record](../../../validation/models/thermal/thermal_model.oos)
@@ -1114,7 +1114,7 @@ Reading the example gives `id = 1`, `conductivity = 0.2`, `specificHeat = 9.E+8`
 
 ## HeatSurfaceDefaults
 
-The default values of the [HeatSurfaceProperty](thermal.md#heatsurfaceproperty), [HeatSurfaceNodes](thermal.md#heatsurfacenodes) and [HeatSurfaceSide](thermal.md#heatsurfaceside) surface elements.
+The default values of the [HeatSurfacePointOrLine](thermal.md#heatsurfacepointorline), [HeatSurfaceNodes](thermal.md#heatsurfacenodes) and [HeatSurfaceSide](thermal.md#heatsurfaceside) surface elements.
 
 **Record format and fields**
 
@@ -1191,9 +1191,55 @@ HeatSurfaceNodes;241;AreaQuad4;;;;;205;206;207;208
 
 Reading the example gives `id = 241`, `kind = AreaQuad4`, `node1 = 205`, `node2 = 206`.
 
+## HeatSurfacePointOrLine
+
+A boundary condition surface element defined by grid points and a [HeatSurfaceProp](thermal.md#heatsurfaceprop) property.
+
+**Record format and fields**
+
+`HeatSurfacePointOrLine;id;propId;kind;frontViewId;backViewId;node1;node2;orientationNode;frontRadiationPropId;backRadiationPropId;midsideNode;directionFrameId;direction1;direction2;direction3`
+
+| Position | Field | Type | Default | Meaning and conventions |
+| ---: | --- | --- | --- | --- |
+| 1 | `id` | `integer` | Required | Identifier in the surface element namespace. |
+| 2 | `propId` | `integer` | Required | Identifier of the property from which the element obtains its section or constitutive data. |
+| 3 | `kind` | `text` | — | Selects the kind for HeatSurfacePointOrLine. |
+| 4 | `frontViewId` | `integer` | 0 | Identifier addressing view factor face factor data. |
+| 5 | `backViewId` | `integer` | 0 | Identifier addressing view factor face factor data. |
+| 6 | `node1` | `integer` | Required | Identifier addressing node data. |
+| 7 | `node2` | `integer` | 0 | Identifier addressing node data. |
+| 8 | `orientationNode` | `integer` | 0 | Grid point defining the orientation direction in place of explicit vector components. |
+| 9 | `frontRadiationPropId` | `integer` | 0 | Identifier addressing radiation material data. |
+| 10 | `backRadiationPropId` | `integer` | 0 | Identifier addressing radiation material data. |
+| 11 | `midsideNode` | `integer` | 0 | Identifier addressing node data. |
+| 12 | `directionFrameId` | `integer` | 0 | Identifier addressing coordinate data. |
+| 13 | `direction1` | `real` | — | Orientation in which the specified quantity acts or is measured. Entry 1. |
+| 14 | `direction2` | `real` | — | Orientation in which the specified quantity acts or is measured. Entry 2. |
+| 15 | `direction3` | `real` | — | Orientation in which the specified quantity acts or is measured. Entry 3. |
+
+Accepted words: `EllipticCylinder`, `ForcedConvectionTube`, `Line`, `Point`, `Tube`.
+
+**Model diagnostics**
+
+The following messages identify invalid input for the applicable field or form.
+
+- `id` — the element ID must be a positive integer.
+- `propId` — the surface property ID must be a positive integer.
+- `orientationNode` — a grid point ID cannot be negative.
+
+**Example record**
+
+~~~text
+HeatSurfacePointOrLine;151;7;Point;;;102;;;;;;;1.;0.;0.
+~~~
+
+[Model containing this record](../../../validation/models/thermal/thermal_model.oos)
+
+Reading the example gives `id = 151`, `propId = 7`, `kind = Point`, `node1 = 102`.
+
 ## HeatSurfaceProp
 
-The property of a [HeatSurfaceProperty](thermal.md#heatsurfaceproperty) surface element.
+The property of a [HeatSurfacePointOrLine](thermal.md#heatsurfacepointorline) surface element.
 
 **Record format and fields**
 
@@ -1221,52 +1267,6 @@ HeatSurfaceProp;21;;10.;10.
 [Model containing this record](../../../validation/models/thermal_radiation/forced_convection_sol153.oos)
 
 Reading the example gives `id = 21`, `diameter1 = 10.`, `diameter2 = 10.`.
-
-## HeatSurfaceProperty
-
-A boundary condition surface element defined by grid points and a [HeatSurfaceProp](thermal.md#heatsurfaceprop) property.
-
-**Record format and fields**
-
-`HeatSurfaceProperty;id;propId;kind;frontViewId;backViewId;node1;node2;orientationNode;frontRadiationPropId;backRadiationPropId;midsideNode;directionFrameId;direction1;direction2;direction3`
-
-| Position | Field | Type | Default | Meaning and conventions |
-| ---: | --- | --- | --- | --- |
-| 1 | `id` | `integer` | Required | Identifier in the surface element namespace. |
-| 2 | `propId` | `integer` | Required | Identifier of the property from which the element obtains its section or constitutive data. |
-| 3 | `kind` | `text` | — | Selects the kind for HeatSurfaceProperty. |
-| 4 | `frontViewId` | `integer` | 0 | Identifier addressing view factor face factor data. |
-| 5 | `backViewId` | `integer` | 0 | Identifier addressing view factor face factor data. |
-| 6 | `node1` | `integer` | Required | Identifier addressing node data. |
-| 7 | `node2` | `integer` | 0 | Identifier addressing node data. |
-| 8 | `orientationNode` | `integer` | 0 | Grid point defining the orientation direction in place of explicit vector components. |
-| 9 | `frontRadiationPropId` | `integer` | 0 | Identifier addressing radiation material data. |
-| 10 | `backRadiationPropId` | `integer` | 0 | Identifier addressing radiation material data. |
-| 11 | `midsideNode` | `integer` | 0 | Identifier addressing node data. |
-| 12 | `directionFrameId` | `integer` | 0 | Identifier addressing coordinate data. |
-| 13 | `direction1` | `real` | — | Orientation in which the specified quantity acts or is measured. Entry 1. |
-| 14 | `direction2` | `real` | — | Orientation in which the specified quantity acts or is measured. Entry 2. |
-| 15 | `direction3` | `real` | — | Orientation in which the specified quantity acts or is measured. Entry 3. |
-
-Accepted words: `EllipticCylinder`, `ForcedConvectionTube`, `Line`, `Point`, `Tube`.
-
-**Model diagnostics**
-
-The following messages identify invalid input for the applicable field or form.
-
-- `id` — the element ID must be a positive integer.
-- `propId` — the surface property ID must be a positive integer.
-- `orientationNode` — a grid point ID cannot be negative.
-
-**Example record**
-
-~~~text
-HeatSurfaceProperty;151;7;Point;;;102;;;;;;;1.;0.;0.
-~~~
-
-[Model containing this record](../../../validation/models/thermal/thermal_model.oos)
-
-Reading the example gives `id = 151`, `propId = 7`, `kind = Point`, `node1 = 102`.
 
 ## HeatSurfaceSide
 
@@ -1419,18 +1419,18 @@ RadiationCavity;1;;Yes;;2
 
 Reading the example gives `id = 1`, `shadowing = Yes`, `viewFactorOutput = 2`.
 
-## RadiationCavityList
+## RadiationCavityElems
 
 The surface elements of a radiation enclosure.
 
 **Record format and fields**
 
-`RadiationCavityList;cavityId;matrixKind;<elements>`
+`RadiationCavityElems;cavityId;matrixKind;<elements>`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
 | 1 | `cavityId` | `integer` | Required | Identifier selecting the cavity record or set. |
-| 2 | `matrixKind` | `integer` | — | Selects the matrix kind for RadiationCavityList. |
+| 2 | `matrixKind` | `integer` | — | Selects the matrix kind for RadiationCavityElems. |
 
 **Repeated group `elements`**. Repeat these fields in order for each entry.
 
@@ -1449,20 +1449,20 @@ The following messages identify invalid input for the applicable field or form.
 **Example record**
 
 ~~~text
-RadiationCavityList;2;1;231;Through;236
+RadiationCavityElems;2;1;231;Through;236
 ~~~
 
 [Model containing this record](../../../validation/models/thermal_radiation/radiation_enclosures_sol153.oos)
 
 Reading the example gives `cavityId = 2`, `matrixKind = 1`.
 
-## RadiationCavitySet
+## RadiationCavitySelection
 
 The radiation cavities that take part in the enclosure radiation analysis.
 
 **Record format and fields**
 
-`RadiationCavitySet;<cavities>`
+`RadiationCavitySelection;<cavities>`
 
 This part of the record has no fixed fields.
 
@@ -1482,7 +1482,7 @@ The following messages identify invalid input for the applicable field or form.
 **Example record**
 
 ~~~text
-RadiationCavitySet;1;2
+RadiationCavitySelection;1;2
 ~~~
 
 [Model containing this record](../../../validation/models/thermal_radiation/radiation_enclosures_sol153.oos)
@@ -1593,7 +1593,7 @@ Reading the example gives `id = 1`, `absorptivityTableId = 21`.
 
 **Referenced records in this example**
 
-- [TableMaterial1](tables.md#tablematerial1) via `absorptivityTableId = 21`.
+- [TableMaterial](tables.md#tablematerial) via `absorptivityTableId = 21`.
 
 ## RadiationToSpace
 

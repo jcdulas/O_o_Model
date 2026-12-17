@@ -19,13 +19,13 @@ Query plans, operators, query tables, Arrow export, apply, named queries.
 
 ## Conventions
 
-- A blank P2 of a `BeamDistributedLoad` is P1, a uniform load, also when X2 is given (`lineLoadsTable`).
+- A blank `pressure2` of a `BeamDistributedLoad` is `pressure1`, a uniform load, also when `xCoord2` is given (`lineLoadsTable`).
 - A range of a `SinglePointConstrList` names every point in it, grid points and scalar points, which share the node
   ID space. A scalar point is taken only when the components of the card are blank or 0, the one degree of freedom it
   has.
 - A non-structural mass row carries the property card it names (`propertyType` of `nonStructMassTable`), so that the
   solver reaches the elements of that property card alone.
-- A shell strain table written as membrane strains and curvatures gives the strains of the fibres Z1 and Z2: the
+- A shell strain table written as membrane strains and curvatures gives the strains of the two fibres: the
   membrane strain less the fibre distance times the curvature, with the fibre distances of the model
   (`providers/quantities/ElementModelFacts.hpp`). Without the model it gives the membrane strain alone, at fibre
   distance 0. A curvature is never listed as a strain.
@@ -35,7 +35,7 @@ Query plans, operators, query tables, Arrow export, apply, named queries.
 - The failure index of a ply is the number the solver writes (`providers/quantities/CompositeQuantities.hpp`). For
   Hill, the allowable of each term follows the sign of what it multiplies: X by the sign of the stress along the
   fibres, Y by that of the transverse stress, and the X of the interaction term by the sign of their product. For
-  Tsai-Wu, F12 is the value of the card (0 when blank) and its term is 2 F12 s1 s2. A blank compression allowable is
+  Tsai-Wu, `interactionTerm12` is the value of the card (0 when blank) and its term is 2 F12 s1 s2. A blank compression allowable is
   the tension one. The strength ratio is the factor on the loads that brings the index to 1: the index itself for the
   linear theories, the root of the quadratic for Hill, Hoffman and Tsai-Wu.
 - A left join keeps a row that holds no ID (a blank reference, an empty list) once, its joined columns null.

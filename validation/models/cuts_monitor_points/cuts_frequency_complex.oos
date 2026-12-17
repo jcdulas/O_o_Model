@@ -1,13 +1,13 @@
 [executive]
 # ============================================================================
-# O_o_Model validation deck: complex section cuts and MONPNT3 (SOL 108)
+# O_o_Model validation deck: complex section cuts and MonitorNodeForceSum (SOL 108)
 #
 # Validates:
-#   - complex grid point forces and MPC forces through the same connections,
-#     real/imaginary and magnitude/phase; the complex MONPNT3 resultants;
+#   - complex grid point forces and multipoint constraint forces through the same connections,
+#     real/imaginary and magnitude/phase; the complex MonitorNodeForceSum resultants;
 #     damper rows in the grid point forces of a frequency response
 # Run notes:
-#   - PARAM,MPTUNIT,40 with the ASSIGN writes the monitor tables to
+#   - Parameter MonitorPointUnit,40 with the FileAssignment writes the monitor tables to
 #     cuts_frequency_monitor.data
 # Written for this project, to exercise the reader.
 # How to run it, what to bring back: validation/models/README.md.
@@ -15,7 +15,7 @@
 FileAssignment;RESULTS='cuts_frequency_monitor.data';FileUnit=40;FileForm=Unformatted
 SolutionSequence;108
 [case]
-TitleText;section cuts and MONPNT3 (frequency response)
+TitleText;section cuts and MonitorNodeForceSum (frequency response)
 BulkEcho;Sorted
 SinglePointConstrSelection;1
 MultiPointConstrSelection;50
@@ -36,8 +36,8 @@ Parameter;PostprocessingFile;-1
 ResultFileParams;Precision;64;CompressionMethod;GzipCompression
 Parameter;MonitorPointUnit;40
 Parameter;UniformStructuralDamping;0.02
-FreqResponseLoad1;21;1;;;;;31
-TableDynamic1;31;;;0.;1.;2.E+3;1.;EndTable
-FreqLinearSteps1;41;10.;20.;10
+FreqResponseLoadRealImag;21;1;;;;;31
+TableDynamic;31;;;0.;1.;2.E+3;1.;EndTable
+FreqLinearSteps;41;10.;20.;10
 DamperDofInline;55;0.5;15;3;23;3
 Include;cuts_model.oos

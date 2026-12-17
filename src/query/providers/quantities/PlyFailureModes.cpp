@@ -169,7 +169,7 @@ PlyModes puck(double s1, double s2, double t12, const PlyMaterial& m, double lim
 // ----------------------------------------------------------------------------------------
 //
 // The matrix under transverse compression fails on the plane whose angle alpha gives the largest
-//   f(alpha) = (<tauT> / ST)^2 + (<tauL> / SL)^2,
+//   f(alpha) = (<tauT> / tensionAllowable)^2 + (<tauL> / SL)^2,
 //   tauT = -s2 cos a (sin a - etaT cos a), tauL = cos a (|t| + etaL s2 cos a).
 // f is a trigonometric polynomial of alpha of degree four (with the kinks of the positive parts): its maxima are where
 // f' goes from positive to negative between two angles of a grid of PLANE_STEPS + 1 angles over [0, 90] degrees (their
@@ -216,7 +216,7 @@ struct PlaneGrid
 
 const PlaneGrid& planeGrid()
 {
-    static const PlaneGrid GRID = []
+    static const PlaneGrid PLANE_GRID = []
     {
         PlaneGrid grid;
         for (std::size_t step = 0; step <= PLANE_STEPS; ++step)
@@ -230,7 +230,7 @@ const PlaneGrid& planeGrid()
         }
         return grid;
     }();
-    return GRID;
+    return PLANE_GRID;
 }
 
 // f and its first two derivatives in the angle, of a = -s2 and b = |t|, at an angle of cosine c and sine s (c2, s2:

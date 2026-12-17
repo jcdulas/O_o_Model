@@ -18,8 +18,8 @@ struct PlanePropFormat
     static void write(const PlanePropCard& card, FieldWriter& writer);
 };
 
-// All the PlaneProp cards: properties (IdSpace::Property), so the PID of a plane element finds them. The column of the
-// thickness holds NaN for a blank T (aero/BlankReal.hpp).
+// All the PlaneProp cards: properties (IdSpace::Property), so the id of a plane element finds them. The column of the
+// thickness holds NaN for a blank thickness (aero/BlankReal.hpp).
 class PlanePropTable final : public TypedTable<PlanePropTable, PlanePropCard>
 {
 public:

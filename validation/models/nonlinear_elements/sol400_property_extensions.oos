@@ -3,13 +3,13 @@
 # O_o_Model test model: nonlinear property extensions of 1D and 2D elements
 #
 # Covers:
-#   - cards: PRODN1, PBARN1, PBEMN1, PSHEARN, PSHLN1 (each on the linear
-#     property of the same ID: PROD, PBAR, PBEAM, PSHEAR, PSHELL)
+#   - cards: RodPropNonlinear, BarPropNonlinear, BeamPropNonlinear, ShearPanelPropNonlinear, ShellPropNonlinear (each on the linear
+#     property of the same ID: RodProp, BarProp, BeamProp, ShearPanelProp, ShellProp)
 #   - solution: SOL 400 (nonlinear static, one load step of ten increments)
-#   - outputs: displacements, SPC forces, element stresses
+#   - outputs: displacements, constraint forces, element stresses
 # Run notes:
 #   - five separate regions, each clamped at its root; the rod yields
-#     (MATS1 on the material of its PRODN1)
+#     (IsoMatStressDependent on the material of its RodPropNonlinear)
 # Written for this project, to exercise the reader.
 # How to run it, what to bring back: validation/models/README.md.
 # ============================================================================
@@ -31,11 +31,11 @@ Parameter;PostprocessingFile;-1
 # One load step of total time 1.0 in ten fixed increments. Units: mm, N, t.
 NonlinearStepControl;10;1.;;FixedStepping;10
 # Steel for the linear properties; an aluminium with bilinear hardening
-# that the PRODN1 puts on the rod in place of the PROD material.
+# that the RodPropNonlinear puts on the rod in place of the RodProp material.
 IsoMat;1;2.1E+5;;0.3;7.85E-9
 IsoMat;2;7.E+4;;0.33;2.7E-9
 IsoMatStressDependent;2;;Plastic;1.E+3;1;1;150.
-# Region 1: a rod pulled past yield (PROD with a PRODN1 that overrides the
+# Region 1: a rod pulled past yield (RodProp with a RodPropNonlinear that overrides the
 # material)
 Node;101;;0.;0.;0.
 Node;102;;100.;0.;0.
@@ -45,7 +45,7 @@ RodPropNonlinear;101;2;ImplicitStructural;TwoNodeElems;Rod;Linear
 SinglePointConstrList;1;123456;101
 SinglePointConstrList;1;23456;102
 PointForceLoad;1;102;;4.E+3;1.;0.;0.
-# Region 2: a bar cantilever, 10 mm square section (PBAR with a PBARN1,
+# Region 2: a bar cantilever, 10 mm square section (BarProp with a BarPropNonlinear,
 # smeared section, linear/cubic interpolation)
 Node;201;;0.;100.;0.
 Node;202;;50.;100.;0.
@@ -56,7 +56,7 @@ BarProp;201;1;100.;833.33;833.33;1406.
 BarPropNonlinear;201;;Smeared;TwoNodeElems;Bar;LinearCubic
 SinglePointConstrList;1;123456;201
 PointForceLoad;1;203;;100.;0.;0.;1.
-# Region 3: a beam cantilever, same section (PBEAM with a PBEMN1)
+# Region 3: a beam cantilever, same section (BeamProp with a BeamPropNonlinear)
 Node;301;;0.;200.;0.
 Node;302;;50.;200.;0.
 Node;303;;100.;200.;0.
@@ -67,7 +67,7 @@ BeamPropNonlinear;301;;Smeared;TwoNodeElems;Beam;LinearCubic
 SinglePointConstrList;1;123456;301
 PointForceLoad;1;303;;100.;0.;0.;1.
 # Region 4: a shear panel framed by rods, clamped on one edge and sheared
-# along the opposite edge (PSHEAR with a PSHEARN)
+# along the opposite edge (ShearPanelProp with a ShearPanelPropNonlinear)
 Node;401;;0.;300.;0.
 Node;402;;0.;350.;0.
 Node;403;;50.;350.;0.
@@ -84,7 +84,7 @@ SinglePointConstrList;1;3456;403;404
 PointForceLoad;1;403;;1.E+3;0.;1.;0.
 PointForceLoad;1;404;;1.E+3;0.;1.;0.
 # Region 5: a shell strip of two quadrilaterals and two triangles, clamped
-# at x = 0 and bent by a tip load (PSHELL with a PSHLN1: thick shell for
+# at x = 0 and bent by a tip load (ShellProp with a ShellPropNonlinear: thick shell for
 # the quadrilaterals, thin shell for the triangles)
 Node;501;;0.;400.;0.
 Node;502;;20.;400.;0.

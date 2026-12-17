@@ -22,7 +22,7 @@ struct FrfExcitationDofListFormat
 };
 
 // All the FrfExcitationDofList cards. A card has no ID (IdSpace::None, category Other). The points of every card are
-// one column of (first, last) runs: a single point is a run of one, a THRU range keeps its two ends.
+// one column of (first, last) runs: a single point is a run of one, a Through range keeps its two ends.
 class FrfExcitationDofListTable final : public TypedTable<FrfExcitationDofListTable, FrfExcitationDofListCard>
 {
 public:

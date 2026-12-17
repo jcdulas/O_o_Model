@@ -24,13 +24,13 @@ struct AxisymOmittedDofSetDof
 // analysis set (the a-set). The card needs an AxisymConeControl card in the deck, which is a rule between cards. SOL
 // 400 does not support it.
 //
-// Card layout: AxisymOmittedDofSet  RID1  HID1  C1  RID2  HID2  C2
+// Record: AxisymOmittedDofSet;<dofs: ringId;harmonicId;components>
 // The format draws two triples to a line and says up to 12 degrees of freedom may be on one card; the card keeps the
 // triples in a list and writes them two to a line, the next ones on the continuation lines (fields 9 and 12, 17 and 20,
-// ...), as the AxisymConeSupport card of the same layout does. RIDi is the number of a ring (an AxisymConeRing card: a
-// node reference), HIDi a harmonic number (zero or more) and Ci any unique combination of the digits 1 to 6. Degrees of
-// freedom that are on an AxisymOmittedDofSet card may not be on a MultiPointConstrAxisym, AxisymConeSupport or
-// SinglePointConstrAxisym card: a rule between cards. The card has no ID.
+// ...), as the AxisymConeSupport card of the same layout does. ringId<i> is the number of a ring (an AxisymConeRing
+// card: a node reference), harmonicId<i> a harmonic number (zero or more) and components<i> any unique combination of
+// the digits 1 to 6. Degrees of freedom that are on an AxisymOmittedDofSet card may not be on a MultiPointConstrAxisym,
+// AxisymConeSupport or SinglePointConstrAxisym card: a rule between cards. The card has no ID.
 struct AxisymOmittedDofSetCard
 {
     static constexpr std::size_t MAX_DOFS = 12;

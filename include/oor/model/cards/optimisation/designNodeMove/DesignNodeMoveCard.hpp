@@ -9,11 +9,11 @@ namespace oor::model
 
 // One DesignNodeMove card: how a design variable moves a grid point.
 //
-// Card layout: DesignNodeMove  DVID  GID  CID  COEFF  N1  N2  N3          fields 1 to 7
-// The grid point moves by COEFF * (X - X0) * N, where X is the design variable, X0 its initial value and N the vector
-// (N1, N2, N3) in the coordinate system CID (blank or 0: the basic system); at least one component is not zero. Several
-// DesignNodeMove cards may name the same grid point or the same design variable: the movements add. The card has no
-// ID. COEFF is 0.0 when blank.
+// Record: DesignNodeMove;designVarId;nodeId;frameId;coefficient;directionX;directionY;directionZ
+// The grid point moves by coefficient * (X - X0) * N, where X is the design variable, X0 its initial value and N the
+// vector (directionX, directionY, directionZ) in the coordinate system frameId (blank or 0: the basic system); at least
+// one component is not zero. Several DesignNodeMove cards may name the same grid point or the same design variable: the
+// movements add. The card has no ID. coefficient is 0.0 when blank.
 struct DesignNodeMoveCard
 {
     base::EntityId designVarId = 0;

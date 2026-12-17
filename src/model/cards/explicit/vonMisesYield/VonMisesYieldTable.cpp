@@ -51,7 +51,7 @@ std::optional<CardProblem> VonMisesYieldFormat::check(const VonMisesYieldCard& c
         return problem;
     if (const auto problem = checkReal(card.rateExponentP, "rateExponentP", RealRule::NonNegative))
         return problem;
-    // The curve comes from the table or from YIELD and EH, not from both.
+    // The curve comes from the table or from yieldStress and hardeningModulus, not from both.
     if (card.tableId > 0 && card.yieldStress)
         return CardProblem{"card.bad-value",
                            std::string(CardProblem::FIELD) + " must be blank when " +

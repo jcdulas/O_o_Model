@@ -46,9 +46,10 @@ std::optional<AxisymConeSupportCard> AxisymConeSupportFormat::read(FieldReader& 
 std::optional<CardProblem> AxisymConeSupportFormat::check(const AxisymConeSupportCard& card)
 {
     if (card.dofs.empty())
-        return CardProblem{
-            "card.missing-field",
-            "the card needs at least one degree of freedom " + std::string(CardProblem::FIELD) + " HID1 C1", "ringId1"};
+        return CardProblem{"card.missing-field",
+                           "the card needs at least one degree of freedom " + std::string(CardProblem::FIELD) +
+                               " harmonicId1 components1",
+                           "ringId1"};
     if (card.dofs.size() > AxisymConeSupportCard::MAX_DOFS)
         return CardProblem{"card.bad-value", "the card has at most 12 degrees of freedom", "ringId"};
     for (const AxisymConeSupportDof& dof : card.dofs)

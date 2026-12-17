@@ -8,7 +8,7 @@ namespace oor::model
 namespace
 {
 
-constexpr int LAST_FIELD = 1; // H
+constexpr int LAST_FIELD = 1; // highestHarmonic
 
 } // namespace
 

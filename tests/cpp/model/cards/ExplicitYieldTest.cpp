@@ -2,7 +2,7 @@
 // PolynomialYield, RatePowerLawYield, SteinbergGuinanYield, TanimuraMimuraYield, UserYield, VonMisesYield,
 // ZerilliArmstrongYield), the failure models (JohnsonCookFailure, MaxPlasticStrainFailure, UserFailureModel), the spall
 // model ConstantSpallation and the cohesive zone material CohesiveMat of the explicit solver: the fields in the places
-// of the format reference, the defaults, the values a card refuses, the references, and the ID spaces that an EulerMat
+// of the format, the defaults, the values a card refuses, the references, and the ID spaces that an EulerMat
 // names. The generic round trip tests read the samples of these cards.
 
 #include "oor/model/cards/elements/cohesiveMat/CohesiveMatTable.hpp"
@@ -38,7 +38,7 @@ using namespace oor::testing;
 namespace
 {
 
-// The fields of a card by their format reference number (field 1 is the first one after the card name) and their text.
+// The fields of a card by their format number (field 1 is the first one after the card name) and their text.
 using Fields = std::map<int, std::string>;
 
 // The record of the card, its fields given by the slots its card reader reads: the slots in between stay blank. A
@@ -75,8 +75,7 @@ TEST_CASE("a HydrodynamicYield has only its number and a MohrCoulombYield has th
     const MohrCoulombYieldCard cap = cardAt<MohrCoulombYieldTable>(model, 0);
     REQUIRE((cap.id == 1 && cap.maxYieldStress == 10.0E5 && cap.cohesion == 20.0E5 && cap.internalFriction == 1.0E4));
     const MohrCoulombYieldCard flat = cardAt<MohrCoulombYieldTable>(model, 1);
-    REQUIRE((flat.cohesion == 0.0 &&
-             flat.internalFriction == -1.0E3)); // the format reference gives no sign for the three reals
+    REQUIRE((flat.cohesion == 0.0 && flat.internalFriction == -1.0E3)); // the format gives no sign for the three reals
     requireRoundTrip(model);
 
     expectInvalid("HydrodynamicYield;0", "id");
@@ -85,7 +84,7 @@ TEST_CASE("a HydrodynamicYield has only its number and a MohrCoulombYield has th
     expectInvalid("MohrCoulombYield;1;1.E+6;GOLD;1.E+4", "cohesion");
 }
 
-TEST_CASE("a JohnsonCookYield has its constants in the fields of the format reference and the defaults of the format",
+TEST_CASE("a JohnsonCookYield has its constants in the fields of the format and the defaults of the format",
           "[model][cards][explicit]")
 {
     const Model model = readBulk(
@@ -128,7 +127,7 @@ TEST_CASE("a SnowMultiSurfaceYield keeps the tensile strength resolved and accep
     REQUIRE(example.coefficientFtu == 88.0); // above T / 3, which the solver reduces: the card keeps what the deck says
     const SnowMultiSurfaceYieldCard blank = cardAt<SnowMultiSurfaceYieldTable>(model, 1);
     REQUIRE((blank.coefficientFc == SNOW_MULTI_SURFACE_DEFAULT_COEFFICIENT_FC && blank.coefficientDs == 0.0));
-    REQUIRE(blank.coefficientFtu == 26.0); // a blank FTU is T / 3, stored resolved
+    REQUIRE(blank.coefficientFtu == 26.0); // a blank coefficientFtu is T / 3, stored resolved
     const SnowMultiSurfaceYieldCard drucker = cardAt<SnowMultiSurfaceYieldTable>(model, 2);
     REQUIRE((drucker.coefficientCc == 0.0 && drucker.ac == 0.0 && drucker.bc == 0.0 && drucker.initialAlpha == 0.0 &&
              drucker.coefficientFtu == 26.0));
@@ -153,7 +152,7 @@ TEST_CASE("a SnowMultiSurfaceYield keeps the tensile strength resolved and accep
     expectInvalid(cardText("SnowMultiSurfaceYield", with(base, 10, "-1.")), "coefficientDs");
 }
 
-TEST_CASE("a PolynomialYield and a RatePowerLawYield have their coefficients in the fields of the format reference",
+TEST_CASE("a PolynomialYield and a RatePowerLawYield have their coefficients in the fields of the format",
           "[model][cards][explicit]")
 {
     const Model model = readBulk(
@@ -272,8 +271,8 @@ TEST_CASE("a VonMisesYield is a bilinear curve or a table, with the rate effect 
         "VonMisesYield;32;2.75E+8;1.8E+9\n"
         "VonMisesYield;33;;;30;Plasticity;31\n"
         "VonMisesYield;34;2.75E+8;1.8E+9;;;;38.2;4.\n"
-        "TableDynamic1;30;;;0.;1.;1.;1.;EndTable\n"
-        "TableDynamic1;31;;;0.;1.;1.;1.;EndTable");
+        "TableDynamic;30;;;0.;1.;1.;1.;EndTable\n"
+        "TableDynamic;31;;;0.;1.;1.;1.;EndTable");
     const VonMisesYieldCard bilinear = cardAt<VonMisesYieldTable>(model, 0);
     REQUIRE((bilinear.id == 32 && bilinear.yieldStress == 275.0E6 && bilinear.hardeningModulus == 1800.0E6));
     REQUIRE((bilinear.tableId == 0 && bilinear.type == VonMisesYieldCurveType::TrueStrain &&
@@ -287,7 +286,7 @@ TEST_CASE("a VonMisesYield is a bilinear curve or a table, with the rate effect 
     REQUIRE((rate.rateCoefficientD == 38.2 && rate.rateExponentP == 4.0 && rate.rateScaleTableId == 0));
     REQUIRE(unresolvedIn(model) == 0);
 
-    // The two tables are TableDynamic1 cards; a card without a table visits none.
+    // The two tables are TableDynamic cards; a card without a table visits none.
     RecordingVisitor visitor;
     model.table<VonMisesYieldTable>().visitReferences(1, visitor);
     REQUIRE(visitor.fields == std::vector<std::string>{"tableId", "rateScaleTableId"});
@@ -375,8 +374,7 @@ TEST_CASE("a JohnsonCookFailure has its method in field 11 and a MaxPlasticStrai
             JohnsonCookFailureMethod::NoFailure); // the word in any case
     REQUIRE((cardAt<MaxPlasticStrainFailureTable>(model, 0).id == 1 &&
              cardAt<MaxPlasticStrainFailureTable>(model, 0).maxPlasticStrain == 0.15));
-    REQUIRE(cardAt<MaxPlasticStrainFailureTable>(model, 1).maxPlasticStrain ==
-            -1.0E-3); // the format reference gives no sign
+    REQUIRE(cardAt<MaxPlasticStrainFailureTable>(model, 1).maxPlasticStrain == -1.0E-3); // the format gives no sign
     requireRoundTrip(model);
 
     const Fields base{{1, "1"}};
@@ -417,7 +415,7 @@ TEST_CASE("a CohesiveMat is a material with its fields over three lines and a st
         "CohesiveMat;706\n"
         "CohesiveMat;707;3;364;142.5;0.01;0.03;2.;0.5;0.1;0.001;0.5;3.;100.;200.\n"
         "CohesiveMat;708;-2;;1.5;;;;;;;;;100.;200.\n"
-        "TableStress1;364;;0.;0.;0.01;1.2E+4;0.02;16500.;EndTable");
+        "TableStress;364;;0.;0.;0.01;1.2E+4;0.02;16500.;EndTable");
     const CohesiveMatCard example = cardAt<CohesiveMatTable>(model, 0);
     REQUIRE((example.id == 705 && example.cohesiveModel == COHESIVE_MAT_MODEL_EXPONENTIAL && example.tableId == 364));
     REQUIRE((example.cohesiveEnergy == 142.5 && example.criticalOpening == 0.0 && example.maxOpening == 0.0));
@@ -442,7 +440,7 @@ TEST_CASE("a CohesiveMat is a material with its fields over three lines and a st
              linear.inPlaneStiffness == 100.0 && linear.normalStiffness == 200.0));
     REQUIRE(unresolvedIn(model) == 0);
 
-    // The TID is a stress table, and the ID is in the space of the materials.
+    // The tableId is a stress table, and the ID is in the space of the materials.
     RecordingVisitor visitor;
     model.table<CohesiveMatTable>().visitReferences(0, visitor);
     REQUIRE(visitor.fields == std::vector<std::string>{"tableId"});
@@ -497,7 +495,7 @@ TEST_CASE("the yield, failure and spall models are spaces of their own that an E
 
     Renumbering::apply(model, RenumberSpace::YieldModel, Renumbering::offset(100));
     REQUIRE((cardAt<VonMisesYieldTable>(model).id == 132 && cardAt<HydrodynamicYieldTable>(model).id == 110));
-    REQUIRE(cardAt<UserYieldTable>(model).id == 140); // every YLDxxx card is in the space
+    REQUIRE(cardAt<UserYieldTable>(model).id == 140); // every yield model card is in the space
     REQUIRE(cardAt<EulerMatTable>(model).yieldModelId == 132);
     Renumbering::apply(model, RenumberSpace::FailureModel, Renumbering::offset(200));
     REQUIRE((cardAt<MaxPlasticStrainFailureTable>(model).id == 205 && cardAt<UserFailureModelTable>(model).id == 206));

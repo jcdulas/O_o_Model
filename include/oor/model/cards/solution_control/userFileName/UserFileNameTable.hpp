@@ -19,10 +19,10 @@ struct UserFileNameFormat
     static void write(const UserFileNameCard& card, FieldWriter& writer);
 };
 
-// All the UserFileName cards. The UDID is unique among them (IdSpace::PerCardType) and is what a FatigueLoad, a
-// TableTimeHistoryFile, a MicromechanicsCompositeMat and a ResultFileModules name: the category UserDefinedName. An
-// UserFileName names no other card. The cards are kept whole (CardRows) next to their ID: the name is a text of any
-// length, and the query engine reads the ID.
+// All the UserFileName cards. The id is unique among them (IdSpace::PerCardType) and is what a FatigueLoad, a
+// TableTimeHistoryFile, a MicromechanicsCompositeMat and a ResultFileModules name: the category UserDefinedName.
+// Acceleration UserFileName names no other card. The cards are kept whole (CardRows) next to their ID: the name is a
+// text of any length, and the query engine reads the ID.
 class UserFileNameTable final : public TypedTable<UserFileNameTable, UserFileNameCard>
 {
 public:

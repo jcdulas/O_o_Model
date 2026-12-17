@@ -39,10 +39,12 @@ std::optional<FluidVirtualMassCard> FluidVirtualMassFormat::read(FieldReader& re
     card.planeSymmetry1 = readKeyword(reader, 7, "planeSymmetry1", {"Symmetric", "Antisymmetric", "NoSymmetry"}, "");
     card.planeSymmetry2 = readKeyword(reader, 8, "planeSymmetry2", {"Symmetric", "Antisymmetric", "NoSymmetry"}, "");
     if (!reader.failed() && card.planeSymmetry1.empty())
-        reader.error("card.missing-field", std::string("planeSymmetry1") + " (S, A or N) is required",
+        reader.error("card.missing-field",
+                     std::string("planeSymmetry1") + " (Symmetric, Antisymmetric or NoSymmetry) is required",
                      "planeSymmetry1");
     if (!reader.failed() && card.planeSymmetry2.empty())
-        reader.error("card.missing-field", std::string("planeSymmetry2") + " (S, A or N) is required",
+        reader.error("card.missing-field",
+                     std::string("planeSymmetry2") + " (Symmetric, Antisymmetric or NoSymmetry) is required",
                      "planeSymmetry2");
     card.characteristicLength = reader.real(9, "characteristicLength", 1.0e10);
     card.exactIntegrationRatio = reader.real(10, "exactIntegrationRatio", 1.0e-15);

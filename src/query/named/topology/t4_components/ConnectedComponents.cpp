@@ -62,10 +62,10 @@ public:
         const model::Model& model = *run.model;
         const analysis::ContactOptions contact = contactOptionsOf(run.arguments, "connectedComponents");
         analysis::ComponentCache& cache = analysis::ComponentCache::of(model);
-        // The NSM set the Case Control selects, looked for in every subcase once for a state of the Case Control (a
-        // call again looked for it in every subcase: 5 ns a subcase on 15 microseconds).
+        // The NonStructMass set the Case Control selects, looked for in every subcase once for a state of the Case
+        // Control (a call again looked for it in every subcase: 5 ns a subcase on 15 microseconds).
         const auto selected = std::static_pointer_cast<const std::optional<base::EntityId>>(cache.memo(
-            model, "the NSM set the Case Control selects",
+            model, "the NonStructMass set the Case Control selects",
             [&]
             {
                 return std::static_pointer_cast<const void>(std::make_shared<const std::optional<base::EntityId>>(
@@ -250,7 +250,8 @@ private:
         info.description =
             "The components of the model: sets of 2D and 3D elements connected through common nodes, plus the masses "
             "on "
-            "their nodes and the 1D elements attached to them. Connectors, rigid elements, MPC equations, and 1D "
+            "their nodes and the 1D elements attached to them. Connectors, rigid elements, multipoint constraint "
+            "equations, and 1D "
             "elements or "
             "masses that bridge two components are connections and belong to none. Grid points that rigid elements of "
             "zero length weld in all six components (one element or several) are one point: the meshes they join are "
@@ -265,14 +266,14 @@ private:
             "connectionClusters). detail=\"elements\": the component of every element (null for a connection). "
             "detail=\"nodes\": every grid point of the model and every point an element uses, with its component "
             "(null for a point no component holds) and isConnectionOnly (a point only connections use; a Fastener or "
-            "Weld uses the grid points of the shells it pierces, not GS). Contact between bodies (every contact "
+            "Weld uses the grid points of the shells it pierces, not spotNode). Contact between bodies (every contact "
             "table of the Bulk Data, or every two bodies when it has none): contact=\"merge\" makes bodies whose "
             "surfaces meet one component, \"connection\" makes each pair that meets a connection on its node pairs "
             "(contactNodePairs), "
             "\"ignore\" leaves contact out; contactPairCount and contactBodies are the pairs that act on the "
             "component (merged into it, or connections on its grid points) and their body IDs. connections=[elementId, "
             "...] "
-            "declares elements connections whatever their type (a Bar2 to a free point, a CELAS "
+            "declares elements connections whatever their type (a Bar2 to a free point, a scalar spring "
             "chain, a shell strip): part of no component, connections of the kind of their family when it is one "
             "(rigid, fastener, connector), else of kind connector in connectionClusters; the components are made of "
             "the other elements by the same rule and numbered by it, their revision stamps those of their content "

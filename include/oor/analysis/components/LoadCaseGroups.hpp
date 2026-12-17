@@ -17,7 +17,8 @@ struct LoadCaseRow
     std::int32_t component = 0;
     std::int32_t group = 0; // 0: the load case applies no concentrated load to the component
     std::int64_t subcase = 0;
-    std::int64_t loadSid = 0; // the LOAD set the subcase selects, 0 when it selects none (a SUBCOM has none)
+    std::int64_t loadSid =
+        0; // the LoadCombination set the subcase selects, 0 when it selects none (a SubcaseCombination has none)
     std::size_t loadedNodeCount = 0;
     // The load case has a pressure, an inertial or a thermal load on the component.
     bool isDistributed = false;
@@ -38,9 +39,10 @@ struct LoadGroupNodes
 
 // The load cases of a model grouped, per component, by identical sets of load application nodes.
 //
-// For each analysis subcase (SUBCASE, SUBCOM, SYM, SYMCOM, REPCASE, in the order of the Case Control) the load set its
-// LOAD command selects is expanded (LOAD combinations and their factors, LoadSets). A SUBCOM or SYMCOM loads what the
-// subcases it combines load, each with its SUBSEQ or SYMSEQ factor: the combined subcases are the SUBCASE (SYM)
+// For each analysis subcase (SubcaseStart, SubcaseCombination, SYM, SymmetryCombination, RepeatSubcase, in the order of
+// the Case Control) the load set its StaticLoadSelection command selects is expanded (LoadCombination cards and their
+// factors, LoadSets). A SubcaseCombination or SymmetryCombination loads what the subcases it combines load, each with
+// its SubcaseCombinationFactors or SymmetryCombinationFactors factor: the combined subcases are the SubcaseStart (SYM)
 // sections that come before it, in order, and a factor of zero or a missing one applies no load. The application nodes
 // of a component are the nodes of the component that carry a concentrated load (forces, moments, scalar loads) or an
 // enforced motion (EnforcedMotionConstr counts as a load). Pressures, inertial loads, temperatures and imposed

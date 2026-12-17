@@ -20,8 +20,8 @@ struct AcousticSlotSurfacePointFormat
 };
 
 // All the AcousticSlotSurfacePoint cards of a model: points of the node ID space (IdSpace::Node, category Point), kept
-// in columns. A blank W is a NaN in its column. The IDF names the AcousticSlotFluidPoint fluid point of an interface (a
-// node reference).
+// in columns. A blank slotWidth is a NaN in its column. The fluidPointId names the AcousticSlotFluidPoint fluid point
+// of an interface (a node reference).
 class AcousticSlotSurfacePointTable final
     : public TypedTable<AcousticSlotSurfacePointTable, AcousticSlotSurfacePointCard>
 {

@@ -51,7 +51,7 @@ public:
             ids.push_back(entry.first);
         std::sort(ids.begin(), ids.end());
 
-        // The grid points: how many use each system, and the system of each (for the depth of a CORD1x).
+        // The grid points: how many use each system, and the system of each (for the depth of a system by nodes).
         std::map<base::EntityId, std::int64_t> cpUsers;
         std::map<base::EntityId, std::int64_t> cdUsers;
         const model::NodeTable* grids = model.findTable<model::NodeTable>();
@@ -128,8 +128,8 @@ public:
         std::vector<std::int64_t> cps(count);
         std::vector<std::int64_t> cds(count);
         std::vector<std::int64_t> elementCounts(count);
-        // the grid points that define a RectFrame1, CylindricalFrame1 or SphericalFrame1 (G1, G2, G3), null for a
-        // system given by coordinates
+        // the grid points that define a RectFrameByNodes, CylindricalFrameByNodes or SphericalFrameByNodes (node1,
+        // node2, node3), null for a system given by coordinates
         std::array<std::vector<std::int32_t>, 3> points;
         std::array<std::vector<std::uint8_t>, 3> pointsValid;
         for (std::size_t item = 0; item < 3; ++item)
@@ -209,10 +209,12 @@ private:
             "system, the origin and the axes in the basic system, the depth of the chain of systems it is defined in "
             "(1 for a "
             "system defined in the basic one), and the number of grid points that use it as position system and as "
-            "displacement system and of elements that name it; g1 to g3 the grid points that define a RectFrame1, "
-            "CylindricalFrame1 "
+            "displacement system and of elements that name it; g1 to g3 the grid points that define a "
+            "RectFrameByNodes, "
+            "CylindricalFrameByNodes "
             "or "
-            "SphericalFrame1 (null for a system given by coordinates): a solver that moves grid points derives its "
+            "SphericalFrameByNodes (null for a system given by coordinates): a solver that moves grid points derives "
+            "its "
             "axes again "
             "from them.";
         info.defaultSort = "frameId";

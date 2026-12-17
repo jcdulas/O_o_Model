@@ -10,9 +10,9 @@ namespace oor::model
 // One MarkerNode card (SOL 700): a marker element with one grid point, a point at which the Euler domain records its
 // variables (time histories). Not a structural element: it has no stiffness and no mass.
 //
-// Card layout: MarkerNode  ID  PID  G1         fields 1 to 3
-// PID names a MarkerProp. The grid point is a structural one (the marker follows the structure) or a free point in
-// space that carries no mass and moves as the MarkerProp says. The format reference says the ID must be unique in the
+// Record: MarkerNode;id;propId;node1
+// propId names a MarkerProp. The grid point is a structural one (the marker follows the structure) or a free point in
+// space that carries no mass and moves as the MarkerProp says. The format says the ID must be unique in the
 // model and must not be the ID of a structural element, so the card lives in the element ID space (IdSpace::Element).
 // The rules of the format are those of MarkerBody (they even call the element a MarkerBody): the entry shares them, it
 // is not another form of it.

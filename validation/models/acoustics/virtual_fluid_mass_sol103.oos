@@ -3,7 +3,7 @@
 # O_o_Model test model: open tank with virtual fluid mass
 #
 # Covers:
-#   - cards: MFLUID, ELIST
+#   - cards: FluidVirtualMass, FluidMassElemList
 #   - solution: SOL 103 (normal modes with the virtual mass of an
 #     incompressible fluid)
 #   - outputs: eigenvalues, eigenvectors
@@ -11,7 +11,7 @@
 #   - a steel tank, 200 x 200 mm base, 100 mm walls, 2 mm thick, clamped on
 #     the edge of its base, filled with water up to z = 80 (free surface);
 #     the water is inside: on the normal side of the base elements and on
-#     the opposite side of the wall elements (negative IDs on the ELIST)
+#     the opposite side of the wall elements (negative IDs on the FluidMassElemList)
 #   - units: mm, N, t, s
 # Written for this project, to exercise the reader.
 # How to run it, what to bring back: validation/models/README.md.

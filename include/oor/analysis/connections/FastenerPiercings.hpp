@@ -31,9 +31,10 @@ enum class FastenerForm : std::uint8_t
 [[nodiscard]] std::string_view fastenerFormName(FastenerForm form) noexcept;
 
 // How far from a shell element a piercing point may be, in sizes of that element (the mean length of its
-// corner-to-corner edges): the distance from the point projected (GS, the point XS YS ZS, or a given GA or GB) to the
-// surface, and the distance along the fastener axis from one piercing point to the other. Far enough for the gap
-// between the sheets of a joint, near enough to refuse a location plainly off the shells. A choice of this library.
+// corner-to-corner edges): the distance from the point projected (spotNode, the point locationX locationY locationZ, or
+// a given nodeA or nodeB) to the surface, and the distance along the fastener axis from one piercing point to the
+// other. Far enough for the gap between the sheets of a joint, near enough to refuse a location plainly off the shells.
+// A choice of this library.
 inline constexpr double PIERCING_REACH_IN_SIZES = 10.0;
 
 // One side of a Fastener or Weld: where the fastener pierces the shells of that side, the element it pierces and its
@@ -45,10 +46,11 @@ struct FastenerPiercing
     base::EntityId eid = 0;
     FastenerForm form = FastenerForm::Prop;
     char side = 'A';
-    base::EntityId pointGrid = 0; // GA (side A) or GB (side B) when the card gives it: the point is that grid point
+    base::EntityId pointGrid =
+        0; // nodeA (side A) or nodeB (side B) when the card gives it: the point is that grid point
     bool isFound = false;
     base::Vec3 position; // the piercing point in the basic system
-    // The element pierced: a shell of the model, or none for the face of grid points of a Weld GRIDID.
+    // The element pierced: a shell of the model, or none for the face of grid points of a Weld NodeIdPatch.
     bool hasElement = false;
     model::CardLocation element;
     base::EntityId elementId = 0;
@@ -68,41 +70,42 @@ struct PiercedFastener
     model::CardLocation card;
     base::EntityId eid = 0;
     FastenerForm form = FastenerForm::Prop;
-    base::EntityId ga = 0; // GA and GB as the card gives them, 0 when blank
+    base::EntityId ga = 0; // nodeA and nodeB as the card gives them, 0 when blank
     base::EntityId gb = 0;
-    // GA and GB when the card gives them (the two ends of an ALIGN), GS for a point-to-patch connection (its other
-    // end); GS otherwise only locates the fastener. Sorted.
+    // nodeA and nodeB when the card gives them (the two ends of an AlignedNodes), spotNode for a point-to-patch
+    // connection (its other end); spotNode otherwise only locates the fastener. Sorted.
     std::vector<base::EntityId> ownNodes;
     std::uint32_t firstSide = 0;
-    std::uint32_t sideCount = 0; // 2; 1 for a point-to-patch connection; 0 for ALIGN
+    std::uint32_t sideCount = 0; // 2; 1 for a point-to-patch connection; 0 for AlignedNodes
 };
 
 // The piercing points of every Fastener and Weld of a model, side by side (FastenerPiercing), found from the geometry
 // of the shells: ShellQuad4, ShellQuad4Drilling, ShellTria3, ShellTria3Drilling (linear) and ShellQuad8, ShellTria6
 // (quadratic, mid-side points optional), each taken as the isoparametric surface of its grid points, so that a warped
-// quadrilateral or a curved quadratic element is pierced where its surface is (offsets such as ZOFFS are not applied:
+// quadrilateral or a curved quadratic element is pierced where its surface is (offsets such as offset are not applied:
 // the surface of the grid points).
 //
 // The surface of each side, from the form of the card:
-// - Fastener PROP, Weld PARTPAT: the shells of the property IDA (PIDA) for side A, IDB (PIDB) for side B, searched
-//   through a grid of cells over the elements of the property;
-// - Fastener ELEM, Weld ELPAT: the shell IDA (SHIDA), and when the point does not fall on it, the nearest of the shells
-//   that share a grid point with it;
-// - Weld ELEMID: the shell SHIDA (SHIDB) alone;
-// - Weld GRIDID: the face of the grid points GA1 to GA8 (GB1 to GB8), a quadrilateral or a triangle as the letter of
-//   SPTYP for the side says, the mid-side points optional;
-// - Weld ALIGN: none; GA and GB are the ends themselves, and the fastener has no row.
+// - Fastener Property, Weld PartPatch: the shells of the property patchIdA (propIdA) for side A, patchIdB (propIdB) for
+//   side B, searched through a grid of cells over the elements of the property;
+// - Fastener Elements, Weld ElemPatch: the shell patchIdA (shellIdA), and when the point does not fall on it, the
+//   nearest of the shells that share a grid point with it;
+// - Weld ElemIdPatch: the shell shellIdA (shellIdB) alone;
+// - Weld NodeIdPatch: the face of the grid points nodeA1 to nodeA8 (nodeB1 to nodeB8), a quadrilateral or a triangle as
+//   the letter of patchShapes for the side says, the mid-side points optional;
+// - Weld AlignedNodes: none; nodeA and nodeB are the ends themselves, and the fastener has no row.
 //
-// The piercing points, from the meaning of the fields:
-// 1. A side whose grid point the card gives (GA, GB) is that grid point; it pierces the element of its surface on
+// The piercing points, from the meaning of the fields: 1. A side whose grid point the card gives (nodeA, nodeB) is that
+// grid point; it pierces the element of its surface on
 //    which it projects (as in 2).
-// 2. Otherwise side A is the projection of the location of the fastener (the grid point GS, else the point XS, YS, ZS)
-//    on surface A: the point of the surface nearest the location (SurfaceProjection, on each candidate element).
-// 3. Otherwise side B is where the fastener axis crosses surface B: the axis is the line through A along the normal of
-//    the element A pierces, at A; its crossings with the elements of surface B are found by Newton's method
-//    (detail::crossElement), the nearest to A taken. When the card gives GB and neither GA nor a location, side B comes
-//    first (rule 1) and A is the crossing of the normal at B with surface A (a choice).
-// 4. A point-to-patch Weld (ELEMID without SHIDB, GRIDID with SPTYP Q or T) has a side A only; its other end is GS.
+// 2. Otherwise side A is the projection of the location of the fastener (the grid point spotNode, else the point
+//    locationX, locationY, locationZ) on surface A: the point of the surface nearest the location (SurfaceProjection,
+//    on each candidate element). 3. Otherwise side B is where the fastener axis crosses surface B: the axis is the line
+//    through A along the normal of the element A pierces, at A; its crossings with the elements of surface B are found
+//    by Newton's method (detail::crossElement), the nearest to A taken. When the card gives nodeB and neither nodeA nor
+//    a location, side B comes first (rule 1) and A is the crossing of the normal at B with surface A (a choice). 4. A
+//    point-to-patch Weld (ElemIdPatch without shellIdB, NodeIdPatch with patchShapes Q or T) has a side A only; its
+//    other end is spotNode.
 //
 // A point falls on an element when its projection (or crossing) lies inside it or outside by at most the PROJTOL of the
 // ConnectorSearchParams card (0.02 when not given) in natural coordinates (beyond the edges of a quadrilateral, below 0
@@ -120,9 +123,9 @@ struct PiercedFastener
 // tolerance it missed and the nearest element.
 //
 // As a connection (PiercedFastener), a fastener joins the element it pierces on side A to the element it pierces on
-// side B: it acts on the grid points of those elements (the face of grid points of a GRIDID side) and on its own grid
-// points GA and GB (GA and GB alone for ALIGN); GS only locates it, except in a point-to-patch connection, whose other
-// end it is.
+// side B: it acts on the grid points of those elements (the face of grid points of a NodeIdPatch side) and on its own
+// grid points nodeA and nodeB (nodeA and nodeB alone for AlignedNodes); spotNode only locates it, except in a
+// point-to-patch connection, whose other end it is.
 //
 // Computed one fastener after the other, the work spread over the pool; cached with the model until its content
 // changes (ComponentCache); immutable once built.
@@ -136,7 +139,7 @@ public:
 
     // By fastener element ID, side A before side B.
     [[nodiscard]] const std::vector<FastenerPiercing>& sides() const noexcept { return m_sides; }
-    // Every Fastener and Weld (ALIGN included), by element ID.
+    // Every Fastener and Weld (AlignedNodes included), by element ID.
     [[nodiscard]] const std::vector<PiercedFastener>& fasteners() const noexcept { return m_fasteners; }
     // The fastener at `card`, or null when it is not a Fastener or a Weld.
     [[nodiscard]] const PiercedFastener* find(model::CardLocation card) const noexcept;

@@ -1,15 +1,15 @@
 // Checks of the remaining properties: the shared section catalogue of BarShapeProp and BeamShapeProp, BeamShapeProp
 // stations, the scalar element properties, the plane, solid, gap, fastener, weld, bend, bush, beam and composite
-// properties, and the companions of a property (SpringPropFreq, BushPropFreq, DamperPropFreq, FastenerPropFreq):
+// properties, and the companions of a property (SpringPropFreq, BushingPropFreq, DamperPropFreq, FastenerPropFreq):
 // variants, field positions, defaults, references and rules.
 
 #include "oor/model/cards/properties/barShapeProp/BarShapePropTable.hpp"
+#include "oor/model/cards/properties/beam3Prop/Beam3PropTable.hpp"
 #include "oor/model/cards/properties/beamLumpedAreaProp/BeamLumpedAreaPropTable.hpp"
-#include "oor/model/cards/properties/beamProp3/BeamProp3Table.hpp"
 #include "oor/model/cards/properties/beamShapeProp/BeamShapePropTable.hpp"
-#include "oor/model/cards/properties/bushProp/BushPropTable.hpp"
-#include "oor/model/cards/properties/bushProp1D/BushProp1DTable.hpp"
-#include "oor/model/cards/properties/bushPropFreq/BushPropFreqTable.hpp"
+#include "oor/model/cards/properties/bushing1DProp/Bushing1DPropTable.hpp"
+#include "oor/model/cards/properties/bushingProp/BushingPropTable.hpp"
+#include "oor/model/cards/properties/bushingPropFreq/BushingPropFreqTable.hpp"
 #include "oor/model/cards/properties/compProp/CompPropTable.hpp"
 #include "oor/model/cards/properties/compPropGlobal/CompPropGlobalTable.hpp"
 #include "oor/model/cards/properties/curvedBeamProp/CurvedBeamPropTable.hpp"
@@ -18,7 +18,7 @@
 #include "oor/model/cards/properties/fastenerProp/FastenerPropTable.hpp"
 #include "oor/model/cards/properties/fastenerPropFreq/FastenerPropFreqTable.hpp"
 #include "oor/model/cards/properties/gapProp/GapPropTable.hpp"
-#include "oor/model/cards/properties/heatCapacityProp5/HeatCapacityProp5Table.hpp"
+#include "oor/model/cards/properties/heatCapacityProp/HeatCapacityPropTable.hpp"
 #include "oor/model/cards/properties/massProp/MassPropTable.hpp"
 #include "oor/model/cards/properties/planePropNonlinear/PlanePropNonlinearTable.hpp"
 #include "oor/model/cards/properties/sections/SectionCatalogue.hpp"
@@ -113,7 +113,7 @@ struct SectionExpectation
     std::size_t dimensions;
 };
 
-// The dimension count of every section type of the format reference (the format of BeamShapeProp, which also has L).
+// The dimension count of every section type of the format (the format of BeamShapeProp, which also has L).
 constexpr SectionExpectation SECTIONS[] = {
     {"Rod", 1},       {"Tube", 2},
     {"Tube2", 2},     {"LSection", 4},
@@ -170,7 +170,7 @@ TEST_CASE("a BeamShapeProp has its stations in the fields that follow each other
           "resolved",
           "[model][cards]")
 {
-    // End A: I section (six dimensions) and NSM blank; station 1 at X/XB .5 with everything blank; end B.
+    // End A: I section (six dimensions) and NonStructMass blank; station 1 at X/XB .5 with everything blank; end B.
     Model model =
         readBulk("BeamShapeProp;6207;1;;ISection;10.;5.;0.5;0.5;0.5;0.5;;;0.5;;;;;;;;Yes;1.;12.;6.;0.6;0.6;0.6;0.6");
     const BeamShapePropCard card = cardAt<BeamShapePropTable>(model);
@@ -191,7 +191,7 @@ TEST_CASE("a BeamShapeProp has its stations in the fields that follow each other
     REQUIRE(cardAt<BeamShapePropTable>(again).stations[1].dims == card.stations[1].dims);
 }
 
-TEST_CASE("a blank NSM and blank dimensions at end B are the values of end A", "[model][cards]")
+TEST_CASE("a blank nonStructMass and blank dimensions at end B are the values of end A", "[model][cards]")
 {
     Model model = readBulk("BeamShapeProp;1;1;;Box;6.;1.;0.1;0.1;0.5;Yes;1.");
     const BeamShapePropCard card = cardAt<BeamShapePropTable>(model);
@@ -207,8 +207,9 @@ TEST_CASE("a blank NSM and blank dimensions at end B are the values of end A", "
     REQUIRE_FALSE(cardAt<BeamShapePropTable>(silent).stations[1].stressOutput);
 }
 
-TEST_CASE("a DBOX section takes its default dimensions at every station and a BeamShapeProp can have end A only",
-          "[model][cards]")
+TEST_CASE(
+    "a DoubleBoxSection section takes its default dimensions at every station and a BeamShapeProp can have end A only",
+    "[model][cards]")
 {
     Model model = readBulk("BeamShapeProp;1;1;;DoubleBoxSection;10.;6.;0.5;0.5\nBeamShapeProp;2;1;;Rod;0.05");
     const BeamShapePropCard dbox = cardAt<BeamShapePropTable>(model, 0);
@@ -217,7 +218,8 @@ TEST_CASE("a DBOX section takes its default dimensions at every station and a Be
     const BeamShapePropCard rod = cardAt<BeamShapePropTable>(model, 1);
     REQUIRE(rod.stations.size() == 1);
     REQUIRE(rod.stations[0].nonStructMass == 0.0);
-    // The second station of a DBOX: DIM5 to DIM8 are its own DIM4, DIM9 and DIM10 its own DIM6.
+    // The second station of a DoubleBoxSection: dimension5 to dimension8 are its own dimension4, dimension9 and
+    // dimension10 its own dimension6.
     Model two =
         readBulk("BeamShapeProp;3;1;;DoubleBoxSection;10.;6.;0.5;0.5;0.4;0.3;0.2;0.1;0.2;0.3;0.;Yes;1.;12.;7.;0.6;0.7");
     const BeamShapePropCard card = cardAt<BeamShapePropTable>(two);
@@ -289,8 +291,8 @@ TEST_CASE("ShearPanelProp and TubeProp: fields, defaults that depend on other fi
     REQUIRE(shear.extensionalFactor1 == 0.8);
     REQUIRE(shear.extensionalFactor2 == 0.6);
     REQUIRE(cardAt<ShearPanelPropTable>(model, 1).extensionalFactor1 == 0.0);
-    // A blank T is half of OD (a solid rod), a blank OD2 is OD; both are stored resolved, known as blanks, and written
-    // blank.
+    // A blank T is half of OD (a solid rod), a blank outerDiameter2 is OD; both are stored resolved, known as blanks,
+    // and written blank.
     REQUIRE(cardAt<TubePropTable>(model, 0).thickness == 2.74);
     REQUIRE(cardAt<TubePropTable>(model, 0).outerDiameter2 == 5.48);
     REQUIRE(!cardAt<TubePropTable>(model, 0).thicknessGiven);
@@ -344,21 +346,22 @@ TEST_CASE("DamperProp and MassProp take up to four properties on a card, Viscous
     expectInvalid("ViscousDamperProp;1", "extensionalDamping1");
 }
 
-TEST_CASE("HeatCapacityProp5 refers to its material, PlanePropNonlinear and SolidPropHyperelastic to their material "
-          "and PlanePropNonlinear to its system",
-          "[model][cards]")
+TEST_CASE(
+    "HeatCapacityProp refers to its material, PlanePropNonlinear and SolidPropHyperelastic to their material "
+    "and PlanePropNonlinear to its system",
+    "[model][cards]")
 {
     Model model = readBulk(
-        "HeatCapacityProp5;1;3;2.5\nPlanePropNonlinear;2;4;-2;Gauss\nPlanePropNonlinear;3;4;5\nPlanePropNonlinear;4;"
+        "HeatCapacityProp;1;3;2.5\nPlanePropNonlinear;2;4;-2;Gauss\nPlanePropNonlinear;3;4;5\nPlanePropNonlinear;4;"
         "4\nSolidPropHyperelastic;5;6\nSolidPropHyperelastic;6;6;Gauss");
-    REQUIRE(cardAt<HeatCapacityProp5Table>(model).heatCapacity == 2.5);
+    REQUIRE(cardAt<HeatCapacityPropTable>(model).heatCapacity == 2.5);
     REQUIRE(cardAt<PlanePropNonlinearTable>(model, 0).frameId == -2);
     REQUIRE(cardAt<PlanePropNonlinearTable>(model, 0).gaussOutput);
     REQUIRE_FALSE(cardAt<PlanePropNonlinearTable>(model, 1).gaussOutput);
     REQUIRE(cardAt<PlanePropNonlinearTable>(model, 2).frameId == 0);
     REQUIRE_FALSE(cardAt<SolidPropHyperelasticTable>(model, 0).gaussOutput);
     REQUIRE(cardAt<SolidPropHyperelasticTable>(model, 1).gaussOutput);
-    // A negative CID is an axes combination and the basic system is 0: only CID 5 is a reference.
+    // A negative frameId is an axes combination and the basic system is 0: only frameId 5 is a reference.
     RecordingVisitor negative;
     model.table<PlanePropNonlinearTable>().visitReferences(0, negative);
     REQUIRE(negative.fields == std::vector<std::string>{"matId"});
@@ -367,8 +370,8 @@ TEST_CASE("HeatCapacityProp5 refers to its material, PlanePropNonlinear and Soli
     REQUIRE(system.fields == std::vector<std::string>{"matId", "frameId"});
     REQUIRE(system.targets == std::vector<ReferenceTarget>{ReferenceTarget::Material, ReferenceTarget::Coordinate});
     requireRoundTrip(model);
-    expectInvalid("HeatCapacityProp5;1;3;0.", "heatCapacity");
-    expectInvalid("HeatCapacityProp5;1;0;4.", "matId");
+    expectInvalid("HeatCapacityProp;1;3;0.", "heatCapacity");
+    expectInvalid("HeatCapacityProp;1;0;4.", "matId");
     expectInvalid("PlanePropNonlinear;1;2;0;XXXX", "stressLocation");
     expectInvalid("PlanePropNonlinear;1", "matId");
     expectInvalid("SolidPropHyperelastic;1;2;GRAP", "stressLocation");
@@ -466,7 +469,7 @@ TEST_CASE("CurvedBeamProp has two forms, told by field 3, and refuses the fields
     REQUIRE(pipe.nonStructMass == 0.1);
     REQUIRE(pipe.centroidRadialOffset == 0.2);
     REQUIRE(pipe.centerZ == 0.3);
-    // RB and THETAB are left to the CurvedBeam2 when blank; a deck can write RB as 0.0.
+    // RB and arcAngle are left to the CurvedBeam2 when blank; a deck can write RB as 0.0.
     const CurvedBeamPropCard zero = cardAt<CurvedBeamPropTable>(model, 2);
     REQUIRE(zero.bendRadius == 0.0);
     REQUIRE(zero.arcAngle == 45.0);
@@ -474,8 +477,7 @@ TEST_CASE("CurvedBeamProp has two forms, told by field 3, and refuses the fields
     REQUIRE(std::isnan(blank.bendRadius));
     REQUIRE(std::isnan(blank.arcAngle));
     REQUIRE(std::isnan(blank.internalPressure));
-    REQUIRE(std::isnan(
-        cardAt<CurvedBeamPropTable>(model, 2).neutralAxisOffset)); // blank: the formula of the format reference
+    REQUIRE(std::isnan(cardAt<CurvedBeamPropTable>(model, 2).neutralAxisOffset)); // blank: the formula of the format
     requireRoundTrip(model);
     // The checks of the values of the other form.
     CurvedBeamPropCard card = general;
@@ -494,34 +496,36 @@ TEST_CASE("CurvedBeamProp has two forms, told by field 3, and refuses the fields
     expectInvalid("CurvedBeamProp;1;1", "area");
 }
 
-TEST_CASE("BushProp1D continuations start their lines in any order and default what depends on other fields",
+TEST_CASE("Bushing1DProp continuations start their lines in any order and default what depends on other fields",
           "[model][cards]")
 {
     Model model = readBulk(
-        "BushProp1D;1;2500.;150.;350.;0.1;0.2\n"
-        "BushProp1D;2;1.E+5;1.E+3;;;;Damper;Table;206;207;;;Spring;Table;205\n"
-        "BushProp1D;3;3.E+3;;;;;ShockAbsorber;Equation;1.8;;1.;;;7301;;7302;;General;;7405;;7406;;7407\n"
-        "BushProp1D;4;2500.;150.;350.;;;ShockAbsorber;Table;1.8;1.4;1.;;8213");
-    const BushProp1DCard linear = cardAt<BushProp1DTable>(model, 0);
+        "Bushing1DProp;1;2500.;150.;350.;0.1;0.2\n"
+        "Bushing1DProp;2;1.E+5;1.E+3;;;;Damper;Table;206;207;;;Spring;Table;205\n"
+        "Bushing1DProp;3;3.E+3;;;;;ShockAbsorber;Equation;1.8;;1.;;;7301;;7302;;General;;7405;;7406;;7407\n"
+        "Bushing1DProp;4;2500.;150.;350.;;;ShockAbsorber;Table;1.8;1.4;1.;;8213");
+    const Bushing1DPropCard linear = cardAt<Bushing1DPropTable>(model, 0);
     REQUIRE(linear.stiffness == 2500.0);
     REQUIRE(linear.stressFactor == 0.1);
     REQUIRE(linear.strainFactor == 0.2);
     REQUIRE_FALSE(linear.shock.present);
-    const BushProp1DCard curves = cardAt<BushProp1DTable>(model, 1);
+    const Bushing1DPropCard curves = cardAt<Bushing1DPropTable>(model, 1);
     REQUIRE(curves.spring.present);
-    REQUIRE(curves.spring.type == BushProp1DDefinition::Table);
+    REQUIRE(curves.spring.type == Bushing1DPropDefinition::Table);
     REQUIRE(curves.spring.tensionCurveId == 205);
-    REQUIRE(curves.spring.compressionCurveId == 205); // blank IDC is IDT
+    REQUIRE(curves.spring.compressionCurveId == 205); // blank compressionCurveId is tensionCurveId
     REQUIRE(curves.damper.tensionCurveId == 206);
     REQUIRE(curves.damper.compressionCurveId == 207);
-    const BushProp1DCard equations = cardAt<BushProp1DTable>(model, 2);
-    REQUIRE(equations.shock.type == BushProp1DDefinition::Equation);
+    const Bushing1DPropCard equations = cardAt<Bushing1DPropTable>(model, 2);
+    REQUIRE(equations.shock.type == Bushing1DPropDefinition::Equation);
     REQUIRE(equations.shock.dampingTension == 1.8);
-    REQUIRE(equations.shock.dampingCompression == 1.8); // blank CVC is CVT
+    REQUIRE(equations.shock.dampingCompression == 1.8); // blank dampingCompression is dampingTension
     REQUIRE(equations.shock.velocityExponentTension == 1.0);
-    REQUIRE(equations.shock.velocityExponentCompression == 1.0); // blank EXPVC is EXPVT
+    REQUIRE(equations.shock.velocityExponentCompression ==
+            1.0); // blank velocityExponentCompression is velocityExponentTension
     REQUIRE(equations.shock.scaleTensionEquationId == 7301);
-    REQUIRE(equations.shock.scaleCompressionEquationId == 7301); // blank IDECS is IDETS
+    REQUIRE(equations.shock.scaleCompressionEquationId ==
+            7301); // blank scaleCompressionEquationId is scaleTensionEquationId
     REQUIRE(equations.shock.scaleTensionDerivativeEquationId == 7302);
     REQUIRE(equations.shock.scaleCompressionDerivativeEquationId == 7302);
     REQUIRE(equations.shock.scaleTableId == 0);
@@ -530,39 +534,39 @@ TEST_CASE("BushProp1D continuations start their lines in any order and default w
     REQUIRE(equations.general.compressionCurveId == 7405);
     REQUIRE(equations.general.tensionDisplacementDerivativeId == 7406);
     REQUIRE(equations.general.compressionVelocityDerivativeId == 7407);
-    const BushProp1DCard table = cardAt<BushProp1DTable>(model, 3);
+    const Bushing1DPropCard table = cardAt<Bushing1DPropTable>(model, 3);
     REQUIRE(table.shock.scaleTableId == 8213);
     REQUIRE(table.shock.dampingCompression == 1.4);
     REQUIRE(table.shock.velocityExponentCompression == 1.0);
     requireRoundTrip(model);
 
-    // The IDs of a table are TABLEDi entries, those of an equation DesignEquation entries.
+    // The IDs of a table are TableDynamic entries, those of an equation DesignEquation entries.
     RecordingVisitor visitor;
-    model.table<BushProp1DTable>().visitReferences(1, visitor);
+    model.table<Bushing1DPropTable>().visitReferences(1, visitor);
     REQUIRE(visitor.fields ==
             std::vector<std::string>{"tensionCurveId", "compressionCurveId", "tensionCurveId", "compressionCurveId"});
     for (const ReferenceTarget target : visitor.targets)
         REQUIRE(target == ReferenceTarget::DynamicTable);
     RecordingVisitor equation;
-    model.table<BushProp1DTable>().visitReferences(2, equation);
+    model.table<Bushing1DPropTable>().visitReferences(2, equation);
     REQUIRE_FALSE(equation.targets.empty());
     for (const ReferenceTarget target : equation.targets)
         REQUIRE(target == ReferenceTarget::DesignEquation);
 }
 
-TEST_CASE("an invalid BushProp1D is reported by field", "[model][cards]")
+TEST_CASE("an invalid Bushing1DProp is reported by field", "[model][cards]")
 {
-    expectInvalid("BushProp1D;0;1.", "id");
-    expectInvalid("BushProp1D;1;-1.", "stiffness");
-    expectInvalid("BushProp1D;1;1.;;;;;Spring;Table;5;;;;Spring;Table;6", "ShockAbsorber");
-    expectInvalid("BushProp1D;1;1.;;;;;Spring;CURVE;5", "kind");
-    expectInvalid("BushProp1D;1;1.;;;;;Spring;Table", "tensionCurveId");
-    expectInvalid("BushProp1D;1;1.;;;;;Spring;Equation;5", "tensionDisplacementDerivativeId");
-    expectInvalid("BushProp1D;1;1.;;;;;Spring;Table;5;;7", "tensionDisplacementDerivativeId");
-    expectInvalid("BushProp1D;1;1.;;;;;ShockAbsorber;Table;1.", "scaleTableId");
-    expectInvalid("BushProp1D;1;1.;;;;;ShockAbsorber;Equation;1.;;;;5;5", "scaleTensionDerivativeEquationId");
-    expectInvalid("BushProp1D;1;1.;;;;;General;Table;5;;6;;7", "kind");
-    expectInvalid("BushProp1D;1;1.;;;;;General;;5;;6", "tensionVelocityDerivativeId");
+    expectInvalid("Bushing1DProp;0;1.", "id");
+    expectInvalid("Bushing1DProp;1;-1.", "stiffness");
+    expectInvalid("Bushing1DProp;1;1.;;;;;Spring;Table;5;;;;Spring;Table;6", "ShockAbsorber");
+    expectInvalid("Bushing1DProp;1;1.;;;;;Spring;CURVE;5", "kind");
+    expectInvalid("Bushing1DProp;1;1.;;;;;Spring;Table", "tensionCurveId");
+    expectInvalid("Bushing1DProp;1;1.;;;;;Spring;Equation;5", "tensionDisplacementDerivativeId");
+    expectInvalid("Bushing1DProp;1;1.;;;;;Spring;Table;5;;7", "tensionDisplacementDerivativeId");
+    expectInvalid("Bushing1DProp;1;1.;;;;;ShockAbsorber;Table;1.", "scaleTableId");
+    expectInvalid("Bushing1DProp;1;1.;;;;;ShockAbsorber;Equation;1.;;;;5;5", "scaleTensionDerivativeEquationId");
+    expectInvalid("Bushing1DProp;1;1.;;;;;General;Table;5;;6;;7", "kind");
+    expectInvalid("Bushing1DProp;1;1.;;;;;General;;5;;6", "tensionVelocityDerivativeId");
 }
 
 TEST_CASE("the companions of a property have an ID space of their own and refer to the property they extend",
@@ -573,15 +577,15 @@ TEST_CASE("the companions of a property have an ID space of their own and refer 
         "SpringPropFreq;10;201;202;203\n"
         "DamperProp;20;1.\n"
         "DamperPropFreq;20;184\n"
-        "BushProp;30;Stiffness;1.\n"
-        "BushPropFreq;30;Stiffness;101\n"
+        "BushingProp;30;Stiffness;1.\n"
+        "BushingPropFreq;30;Stiffness;101\n"
         "FastenerProp;40;1.;;;1.;2.;3.\n"
         "FastenerPropFreq;40;Stiffness;51\n"
         "SpringProp;11;2.\n");
     // The same ID in the property space and in the space of each companion: no clash.
     REQUIRE(countOfCards<SpringPropFreqTable>(model) == 1);
     REQUIRE(countOfCards<DamperPropFreqTable>(model) == 1);
-    REQUIRE(countOfCards<BushPropFreqTable>(model) == 1);
+    REQUIRE(countOfCards<BushingPropFreqTable>(model) == 1);
     REQUIRE(countOfCards<FastenerPropFreqTable>(model) == 1);
     RecordingVisitor visitor;
     model.table<SpringPropFreqTable>().visitReferences(0, visitor);
@@ -597,7 +601,7 @@ TEST_CASE("the companions of a property have an ID space of their own and refer 
     Renumbering::apply(model, RenumberSpace::Property, Renumbering::offset(1000));
     REQUIRE(cardAt<SpringPropFreqTable>(model).id == 1010);
     REQUIRE(cardAt<DamperPropFreqTable>(model).id == 1020);
-    REQUIRE(cardAt<BushPropFreqTable>(model).id == 1030);
+    REQUIRE(cardAt<BushingPropFreqTable>(model).id == 1030);
     REQUIRE(cardAt<FastenerPropFreqTable>(model).id == 1040);
     REQUIRE(model.locateInType(typeIndexOf<SpringPropFreqTable>(), 1010).has_value());
     // Renumbering the tables follows too.
@@ -605,7 +609,7 @@ TEST_CASE("the companions of a property have an ID space of their own and refer 
     REQUIRE(cardAt<SpringPropFreqTable>(model).stiffnessTableId == 5201);
     REQUIRE(cardAt<SpringPropFreqTable>(model).nonlinearForceTableId == 5203);
     REQUIRE(cardAt<DamperPropFreqTable>(model).dampingTableId == 5184);
-    REQUIRE(cardAt<BushPropFreqTable>(model).stiffnessTableIds[0] == 5101);
+    REQUIRE(cardAt<BushingPropFreqTable>(model).stiffnessTableIds[0] == 5101);
     REQUIRE(cardAt<FastenerPropFreqTable>(model).stiffnessTableIds[0] == 5051);
     // Two companions of one property are a duplicate ID.
     REQUIRE_THROWS_AS(readBulk("SpringPropFreq;10;201\nSpringPropFreq;10;202"), base::DeckError);
@@ -623,30 +627,31 @@ TEST_CASE("SpringPropFreq and DamperPropFreq have blank tables and refuse negati
     expectInvalid("DamperPropFreq;1;-5", "dampingTableId");
 }
 
-TEST_CASE("BushPropFreq lines: tables, the damping table of all directions, and the fuse lines", "[model][cards]")
+TEST_CASE("BushingPropFreq lines: tables, the damping table of all directions, and the fuse lines", "[model][cards]")
 {
     Model model = readBulk(
-        "BushPropFreq;1;Stiffness;101;102;103;104;105;106\n"
-        "BushPropFreq;2;Stiffness;72;;;;;;Damping;18;;;;;;StructuralDamping;107\n"
-        "BushPropFreq;3;StructuralDamping;107\n"
-        "BushPropFreq;4;StructuralDamping;107;0;104;107;105;107\n"
-        "BushPropFreq;5;StructuralDamping;0\n"
-        "BushPropFreq;6;NonlinearForce;201;;;;;;;TransverseXy;1;12;UltimateLoad;0.5;2.5;0.001;2\n"
-        "BushPropFreq;7;NonlinearForce;5;;;;;;;NonlinearResponse;2;631;ActualUltimateLoad\n"
-        "BushPropFreq;8;Damping;2;3\n");
-    REQUIRE(cardAt<BushPropFreqTable>(model, 0).stiffnessTableIds ==
+        "BushingPropFreq;1;Stiffness;101;102;103;104;105;106\n"
+        "BushingPropFreq;2;Stiffness;72;;;;;;Damping;18;;;;;;StructuralDamping;107\n"
+        "BushingPropFreq;3;StructuralDamping;107\n"
+        "BushingPropFreq;4;StructuralDamping;107;0;104;107;105;107\n"
+        "BushingPropFreq;5;StructuralDamping;0\n"
+        "BushingPropFreq;6;NonlinearForce;201;;;;;;;TransverseXy;1;12;UltimateLoad;0.5;2.5;0.001;2\n"
+        "BushingPropFreq;7;NonlinearForce;5;;;;;;;NonlinearResponse;2;631;ActualUltimateLoad\n"
+        "BushingPropFreq;8;Damping;2;3\n");
+    REQUIRE(cardAt<BushingPropFreqTable>(model, 0).stiffnessTableIds ==
             std::array<base::EntityId, 6>{101, 102, 103, 104, 105, 106});
-    const BushPropFreqCard groups = cardAt<BushPropFreqTable>(model, 1);
+    const BushingPropFreqCard groups = cardAt<BushingPropFreqTable>(model, 1);
     REQUIRE(groups.stiffnessTableIds[0] == 72);
     REQUIRE(groups.dampingTableIds[0] == 18);
-    // one TGEID alone is the table of all six, a TGEID given with the others (a 0 too) is not.
+    // one structuralDampingTableId alone is the table of all six, a structuralDampingTableId given with the others (a 0
+    // too) is not.
     REQUIRE(groups.structuralDampingTableIds == std::array<base::EntityId, 6>{107, 107, 107, 107, 107, 107});
-    REQUIRE(cardAt<BushPropFreqTable>(model, 2).structuralDampingTableIds ==
+    REQUIRE(cardAt<BushingPropFreqTable>(model, 2).structuralDampingTableIds ==
             std::array<base::EntityId, 6>{107, 107, 107, 107, 107, 107});
-    REQUIRE(cardAt<BushPropFreqTable>(model, 3).structuralDampingTableIds ==
+    REQUIRE(cardAt<BushingPropFreqTable>(model, 3).structuralDampingTableIds ==
             std::array<base::EntityId, 6>{107, 0, 104, 107, 105, 107});
-    REQUIRE(cardAt<BushPropFreqTable>(model, 4).structuralDampingTableIds == std::array<base::EntityId, 6>{});
-    const BushPropFreqCard fuse = cardAt<BushPropFreqTable>(model, 5);
+    REQUIRE(cardAt<BushingPropFreqTable>(model, 4).structuralDampingTableIds == std::array<base::EntityId, 6>{});
+    const BushingPropFreqCard fuse = cardAt<BushingPropFreqTable>(model, 5);
     REQUIRE(fuse.nonlinearForceTableIds[0] == 201);
     REQUIRE(fuse.forceDeflectionRule == ForceDeflectionRule::Trxy);
     REQUIRE(fuse.fuseMode == 1);
@@ -656,43 +661,43 @@ TEST_CASE("BushPropFreq lines: tables, the damping table of all directions, and 
     REQUIRE(fuse.upperBound == 2.5);
     REQUIRE(fuse.fuseStiffnessRetention == 1.0e-3);
     REQUIRE(fuse.largeRotationEndA == 2);
-    const BushPropFreqCard actual = cardAt<BushPropFreqTable>(model, 6);
+    const BushingPropFreqCard actual = cardAt<BushingPropFreqTable>(model, 6);
     REQUIRE(actual.forceDeflectionRule == ForceDeflectionRule::None); // NR
     REQUIRE(actual.direction == 136);                                 // 631, in ascending order
     REQUIRE(actual.fuseOption == FuseOption::ActualUltimateLoad);
-    REQUIRE(actual.fuseStiffnessRetention == BushPropFreqCard::DEFAULT_FUSE_STIFFNESS_RETENTION);
-    REQUIRE(cardAt<BushPropFreqTable>(model, 7).dampingTableIds[1] == 3);
+    REQUIRE(actual.fuseStiffnessRetention == BushingPropFreqCard::DEFAULT_FUSE_STIFFNESS_RETENTION);
+    REQUIRE(cardAt<BushingPropFreqTable>(model, 7).dampingTableIds[1] == 3);
     requireRoundTrip(model);
 
     // Where the fuse fields are written: field 3 of the line after the last group.
-    BushPropFreqCard written;
+    BushingPropFreqCard written;
     written.id = 9;
     written.stiffnessTableIds[0] = 7;
     written.forceDeflectionRule = ForceDeflectionRule::Ts;
     written.fuseMode = 2;
     written.largeRotationEndA = 1;
     Model built;
-    built.add<BushPropFreqTable>(written);
+    built.add<BushingPropFreqTable>(written);
 
     oor::testing::requireModelFileRoundTrip(built);
     const Model again = readModelText(writeModelText(built), true);
-    REQUIRE(cardAt<BushPropFreqTable>(again).forceDeflectionRule == ForceDeflectionRule::Ts);
-    REQUIRE(cardAt<BushPropFreqTable>(again).largeRotationEndA == 1);
+    REQUIRE(cardAt<BushingPropFreqTable>(again).forceDeflectionRule == ForceDeflectionRule::Ts);
+    REQUIRE(cardAt<BushingPropFreqTable>(again).largeRotationEndA == 1);
 }
 
-TEST_CASE("an invalid BushPropFreq or FastenerPropFreq is reported by field", "[model][cards]")
+TEST_CASE("an invalid BushingPropFreq or FastenerPropFreq is reported by field", "[model][cards]")
 {
-    expectInvalid("BushPropFreq;0;Stiffness;1", "id");
-    expectInvalid("BushPropFreq;1;Stiffness;1;;;;;;Stiffness;2", "id");
-    expectInvalid("BushPropFreq;1;Stiffness;-1", "stiffnessTableId1");
-    expectInvalid("BushPropFreq;1;NonlinearForce;5;;;;;;;TXY", "forceDeflectionRule");
-    expectInvalid("BushPropFreq;1;NonlinearForce;5;;;;;;;;3", "fuseMode");
-    expectInvalid("BushPropFreq;1;NonlinearForce;5;;;;;;;;;77", "direction");
-    expectInvalid("BushPropFreq;1;NonlinearForce;5;;;;;;;;;;FAST", "fuseOption");
-    expectInvalid("BushPropFreq;1;NonlinearForce;5;;;;;;;;;;;;;0.", "fuseStiffnessRetention");
-    expectInvalid("BushPropFreq;1;NonlinearForce;5;;;;;;;;;;;;;;-1", "largeRotationEndA");
-    expectInvalid("BushPropFreq;1;NonlinearForce;5;;;;;;;TransverseShear;;;;;;;;;;;;5", "largeRotationEndA");
-    expectInvalid("BushPropFreq;1;NonlinearForce;5;;;;;;;TransverseShear;;;;;;;;Damping;5", "id");
+    expectInvalid("BushingPropFreq;0;Stiffness;1", "id");
+    expectInvalid("BushingPropFreq;1;Stiffness;1;;;;;;Stiffness;2", "id");
+    expectInvalid("BushingPropFreq;1;Stiffness;-1", "stiffnessTableId1");
+    expectInvalid("BushingPropFreq;1;NonlinearForce;5;;;;;;;TXY", "forceDeflectionRule");
+    expectInvalid("BushingPropFreq;1;NonlinearForce;5;;;;;;;;3", "fuseMode");
+    expectInvalid("BushingPropFreq;1;NonlinearForce;5;;;;;;;;;77", "direction");
+    expectInvalid("BushingPropFreq;1;NonlinearForce;5;;;;;;;;;;FAST", "fuseOption");
+    expectInvalid("BushingPropFreq;1;NonlinearForce;5;;;;;;;;;;;;;0.", "fuseStiffnessRetention");
+    expectInvalid("BushingPropFreq;1;NonlinearForce;5;;;;;;;;;;;;;;-1", "largeRotationEndA");
+    expectInvalid("BushingPropFreq;1;NonlinearForce;5;;;;;;;TransverseShear;;;;;;;;;;;;5", "largeRotationEndA");
+    expectInvalid("BushingPropFreq;1;NonlinearForce;5;;;;;;;TransverseShear;;;;;;;;Damping;5", "id");
     expectInvalid("FastenerPropFreq;0;Stiffness;1", "id");
     expectInvalid("FastenerPropFreq;1;StructuralDamping;-5", "structuralDampingTableId");
     expectInvalid("FastenerPropFreq;1;Stiffness;1;;;;;;StructuralDamping;5;StructuralDamping;6", "id");
@@ -700,7 +705,7 @@ TEST_CASE("an invalid BushPropFreq or FastenerPropFreq is reported by field", "[
     expectInvalid("FastenerPropFreq;1;NonlinearForce;5;;;;;;;;;;;;;0.", "fuseStiffnessRetention");
 }
 
-TEST_CASE("FastenerPropFreq has a single damping table and the same fuse lines as BushPropFreq", "[model][cards]")
+TEST_CASE("FastenerPropFreq has a single damping table and the same fuse lines as BushingPropFreq", "[model][cards]")
 {
     Model model = readBulk(
         "FastenerPropFreq;1;Stiffness;51;61;10237\n"
@@ -739,11 +744,11 @@ TEST_CASE("CompPropGlobal has a global ID per ply, a damping flag on the first p
     REQUIRE(card.structuralDampingFlag == -1);
     REQUIRE(card.plies.size() == 4);
     REQUIRE(card.plies[0].globalId == 1101);
-    REQUIRE(card.plies[2].matId == 163);       // a blank MID is the one of the ply before
+    REQUIRE(card.plies[2].matId == 163);       // a blank plyMatId is the one of the ply before
     REQUIRE(card.plies[3].thickness == 0.048); // a blank T too
     REQUIRE(card.plies[3].matId == 164);
     REQUIRE_FALSE(card.plies[2].stressOutput);
-    // A blank Z0 is minus half of the thickness of the laminate, stored resolved.
+    // A blank bottomOffset is minus half of the thickness of the laminate, stored resolved.
     const CompPropGlobalCard hashin = cardAt<CompPropGlobalTable>(model, 1);
     REQUIRE(hashin.failureTheory == FailureTheory::HashinFailure);
     REQUIRE(hashin.plies.size() == 2);
@@ -769,19 +774,20 @@ TEST_CASE("CompPropGlobal has a global ID per ply, a damping flag on the first p
     expectInvalid("CompPropGlobal;1", "globalPlyId1");
 }
 
-TEST_CASE("BeamProp3 has fixed positions, resolves the values of B and C from end A, and keeps whether warping is "
-          "given",
-          "[model][cards]")
+TEST_CASE(
+    "Beam3Prop has fixed positions, resolves the values of B and C from end A, and keeps whether warping is "
+    "given",
+    "[model][cards]")
 {
     Model model = readBulk(
-        "BeamProp3;1;2;3.4;2.6;4.81;;;1.;0.3;2.5;-1.4;2.2;1.8;0.6;;;Yes;1.;19.4;28.3;;;;1.1;3.2;;;;;;;YesSameAsEndA;3."
+        "Beam3Prop;1;2;3.4;2.6;4.81;;;1.;0.3;2.5;-1.4;2.2;1.8;0.6;;;Yes;1.;19.4;28.3;;;;1.1;3.2;;;;;;;YesSameAsEndA;3."
         "2;2.1;3.2;"
         ";;1.;0.8;;0.5;;;;;;0.9;1.;;1.5;;;;;;1.\n"
-        "BeamProp3;2;2;0.1;0.01;0.01;0.;0.02;;0.5;0.;0.;0.5;-0.5;0.;0.;-0.5");
-    const BeamProp3Card card = cardAt<BeamProp3Table>(model, 0);
-    const BeamProp3Station& endA = card.stations[0];
-    const BeamProp3Station& endB = card.stations[1];
-    const BeamProp3Station& nodeC = card.stations[2];
+        "Beam3Prop;2;2;0.1;0.01;0.01;0.;0.02;;0.5;0.;0.;0.5;-0.5;0.;0.;-0.5");
+    const Beam3PropCard card = cardAt<Beam3PropTable>(model, 0);
+    const Beam3PropStation& endA = card.stations[0];
+    const Beam3PropStation& endB = card.stations[1];
+    const Beam3PropStation& nodeC = card.stations[2];
     REQUIRE(endA.area == 3.4);
     REQUIRE(endA.productInertiaYZ == 0.0);       // blank: 0.0
     REQUIRE(endA.torsionConstant == 2.6 + 4.81); // blank: IZ + IY
@@ -808,14 +814,14 @@ TEST_CASE("BeamProp3 has fixed positions, resolves the values of B and C from en
     REQUIRE_FALSE(card.gaussStress);
     // Written explicitly: editing end A later does not move B and C.
     const Model again = readModelText(writeModelText(model), true);
-    REQUIRE(cardAt<BeamProp3Table>(again).stations[2].area == 3.2);
+    REQUIRE(cardAt<Beam3PropTable>(again).stations[2].area == 3.2);
     requireRoundTrip(model);
 
     Model warped = readBulk(
-        "BeamProp3;1;2;0.1;0.01;0.01;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;GaussPoints;1.;"
+        "Beam3Prop;1;2;0.1;0.01;0.01;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;GaussPoints;1.;"
         "2.;3.;"
         ";;;0.5;0.6");
-    const BeamProp3Card gauss = cardAt<BeamProp3Table>(warped);
+    const Beam3PropCard gauss = cardAt<Beam3PropTable>(warped);
     REQUIRE(gauss.gaussStress);
     REQUIRE(gauss.warpingGiven);
     REQUIRE(gauss.stations[0].warping[0] == 1.0);
@@ -824,17 +830,17 @@ TEST_CASE("BeamProp3 has fixed positions, resolves the values of B and C from en
     requireRoundTrip(warped);
     // A zero given is a warping field given.
     Model zero =
-        readBulk("BeamProp3;1;2;0.1;0.01;0.01;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;0.");
-    REQUIRE(cardAt<BeamProp3Table>(zero).warpingGiven);
+        readBulk("Beam3Prop;1;2;0.1;0.01;0.01;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;0.");
+    REQUIRE(cardAt<Beam3PropTable>(zero).warpingGiven);
     requireRoundTrip(zero);
 
-    expectInvalid("BeamProp3;1;2;0.1;0.01", "bendingInertiaY");
-    expectInvalid("BeamProp3;1;2;-0.1;0.01;0.01", "area");
-    expectInvalid("BeamProp3;1;2;0.1;0.01;0.01;1.", "productInertiaYZ");
-    expectInvalid("BeamProp3;1;2;0.1;0.01;0.01;;;;;;;;;;;;MAYBE", "stressOutput");
-    expectInvalid("BeamProp3;1;2;0.1;0.01;0.01;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;0.", "shearFactorY");
+    expectInvalid("Beam3Prop;1;2;0.1;0.01", "bendingInertiaY");
+    expectInvalid("Beam3Prop;1;2;-0.1;0.01;0.01", "area");
+    expectInvalid("Beam3Prop;1;2;0.1;0.01;0.01;1.", "productInertiaYZ");
+    expectInvalid("Beam3Prop;1;2;0.1;0.01;0.01;;;;;;;;;;;;MAYBE", "stressOutput");
+    expectInvalid("Beam3Prop;1;2;0.1;0.01;0.01;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;0.", "shearFactorY");
     expectInvalid(
-        "BeamProp3;1;2;0.1;0.01;0.01;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;SOMETIMES",
+        "Beam3Prop;1;2;0.1;0.01;0.01;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;SOMETIMES",
         "stressLocation");
 }
 

@@ -31,19 +31,19 @@ public:
         }
         if (cards.empty())
             return emptyTable(info().defaultColumns());
-        std::vector<std::int32_t> sid, dload;
+        std::vector<std::int32_t> sid, dynamicLoadCombination;
         std::vector<double> scale, x0, velocity;
         for (const model::AeroGustCard& card : cards)
         {
             sid.push_back(card.id);
-            dload.push_back(card.dynamicLoadId);
+            dynamicLoadCombination.push_back(card.dynamicLoadId);
             scale.push_back(card.gustScale);
             x0.push_back(card.gustOriginX);
             velocity.push_back(card.velocity);
         }
         TableBuilder builder;
         builder.int32("setId", std::move(sid));
-        builder.int32("dynamicLoadId", std::move(dload));
+        builder.int32("dynamicLoadId", std::move(dynamicLoadCombination));
         builder.real("scale", std::move(scale));
         builder.real("x0", std::move(x0));
         builder.real("velocity", std::move(velocity));
@@ -57,12 +57,15 @@ private:
         info.name = "gustsTable";
         info.family = "T10";
         info.description =
-            "The GUST cards, one row for each. `dynamicLoadId` is the set of the TLOADi or RLOADi that gives the time "
+            "The AeroGust cards, one row for each. `dynamicLoadId` is the set of the TransientTableLoad or "
+            "TransientFormulaLoad or FreqResponseLoadRealImag or FreqResponseLoadAmplitudePhase that gives the time "
             "or "
-            "frequency dependence, `scale` is WG (the gust velocity over the forward velocity), `x0` the position at "
-            "which the gust starts and `velocity` the V of the card, which must equal the VELOCITY of the AERO card "
+            "frequency dependence, `scale` is gustScale (the gust velocity over the forward velocity), `x0` the "
+            "position at "
+            "which the gust starts and `velocity` the V of the card, which must equal the velocity of the "
+            "AeroUnsteadyParams card "
             "(the check `aero.gust-velocity` says when it does not).";
-        info.parameters = {parameter("setIds", ParameterKind::IdList, "None", "the GUST sets to list")};
+        info.parameters = {parameter("setIds", ParameterKind::IdList, "None", "the AeroGust sets to list")};
         info.defaultSort = "setId";
         ColumnListBuilder columns;
         columns.int32("setId").int32("dynamicLoadId").real("scale").real("x0").real("velocity");

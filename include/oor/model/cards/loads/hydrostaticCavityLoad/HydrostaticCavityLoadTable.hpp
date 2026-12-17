@@ -20,8 +20,8 @@ struct HydrostaticCavityLoadFormat
 };
 
 // All the HydrostaticCavityLoad cards. The ID is a load set ID shared by many cards (IdSpace::Group, category Load).
-// PSOLID is a Property reference; CID/GRD is a Coordinate reference when it is above zero and a Node reference (of its
-// absolute value, the sign staying on the card) when it is below zero.
+// propId is a Property reference; frameId/GRD is a Coordinate reference when it is above zero and a Node reference (of
+// its absolute value, the sign staying on the card) when it is below zero.
 class HydrostaticCavityLoadTable final : public TypedTable<HydrostaticCavityLoadTable, HydrostaticCavityLoadCard>
 {
 public:
@@ -54,7 +54,7 @@ private:
     Column<base::EntityId> m_id;
     Column<base::EntityId> m_propId;
     Column<double> m_nominalPressure;
-    Column<double> m_gravity{1.0}; // the default of G
+    Column<double> m_gravity{1.0}; // the default of gravity
     Column<std::int32_t> m_punchOption;
     Column<std::int32_t> m_punchPressureLoads;
     Column<std::int32_t> m_overrideOption;

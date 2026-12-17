@@ -19,7 +19,7 @@ public:
 
     void run(const ValidationContext& context, FindingSink& sink) const override
     {
-        // format reference Bar2: PID names a BarProp, BarShapeProp or BarArbitrarySectionProp.
+        // the format of Bar2: propId names a BarProp, BarShapeProp or BarArbitrarySectionProp.
         reportWrongPropertyType(context, sink, {"Bar2"}, {"BarProp", "BarShapeProp", "BarArbitrarySectionProp"});
     }
 };

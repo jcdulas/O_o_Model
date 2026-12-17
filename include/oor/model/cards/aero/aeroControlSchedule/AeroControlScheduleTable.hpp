@@ -19,11 +19,11 @@ struct AeroControlScheduleFormat
     static void write(const AeroControlScheduleCard& card, FieldWriter& writer);
 };
 
-// All the AeroControlSchedule cards, in the category ControlSchedule. The SID is unique among the AeroControlSchedule
+// All the AeroControlSchedule cards, in the category ControlSchedule. The id is unique among the AeroControlSchedule
 // cards (IdSpace::PerCardType) and is what the Case Control AeroControlSchedule names
-// (ReferenceTarget::ControlSchedule). AESID is an AeroControlSurface (ReferenceTarget::AeroControlSurface); LALPHA,
-// LMACH and LSCHD are AeroFactorList cards (ReferenceTarget::AeroFactor). The card is kept whole next to a column of
-// its SID.
+// (ReferenceTarget::ControlSchedule). controlSurfaceId is an AeroControlSurface (ReferenceTarget::AeroControlSurface);
+// angleOfAttackListId, machListId and scheduleListId are AeroFactorList cards (ReferenceTarget::AeroFactor). The card
+// is kept whole next to a column of its id.
 class AeroControlScheduleTable final : public TypedTable<AeroControlScheduleTable, AeroControlScheduleCard>
 {
 public:

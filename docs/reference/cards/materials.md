@@ -215,7 +215,7 @@ The following messages identify invalid input for the applicable field or form.
 AnisoMat3D;1;137755.;4592.;4592.;;;;10867.;4439.;;;;10867.;;;;5.E+3;;;3200.;;5.E+3;1.6E-9
 ~~~
 
-[Model containing this record](../../../validation/models/nonlinear_materials/sol101_layered_solid_cord3g.oos)
+[Model containing this record](../../../validation/models/nonlinear_materials/sol101_layered_solid_general_frame.oos)
 
 Reading the example gives `id = 1`, `stiffness11 = 137755.`, `stiffness12 = 4592.`, `stiffness13 = 4592.`.
 
@@ -366,7 +366,7 @@ Reading the example gives `id = 4`, `stiffness11TableId = 401`, `stiffness12Tabl
 
 ## AxisymOrthoMat
 
-A linear orthotropic material for the axisymmetric elements ([AxisymTria6](elements.md#axisymtria6)) and the [PlaneCompProp](properties.md#planecompprop) and [PlanePropNonlinearExt](properties.md#planepropnonlinearext) entries; x, theta (the azimuthal direction) and z are the material axes.
+A linear orthotropic material for the axisymmetric elements ([AxisymTria6InlineMat](elements.md#axisymtria6inlinemat)) and the [PlaneCompProp](properties.md#planecompprop) and [PlanePropNonlinearExt](properties.md#planepropnonlinearext) entries; x, theta (the azimuthal direction) and z are the material axes.
 
 **Record format and fields**
 
@@ -395,7 +395,7 @@ A linear orthotropic material for the axisymmetric elements ([AxisymTria6](eleme
 AxisymOrthoMat;31;1.E+4;1.2E+4;1.1E+4;0.3;0.25;0.27;1.5E-9;4.E+3
 ~~~
 
-[Model containing this record](../../../validation/models/nonlinear_materials/sol400_axisymmetric_mats3_plcomp.oos)
+[Model containing this record](../../../validation/models/nonlinear_materials/sol400_axisymmetric_stress_dependent_composite.oos)
 
 Reading the example gives `id = 31`, `youngsModulusX = 1.E+4`, `youngsModulusTheta = 1.2E+4`, `youngsModulusZ = 1.1E+4`.
 
@@ -428,7 +428,7 @@ Extends an axisymmetric orthotropic material with nonlinear elastic data.
 AxisymOrthoMatStressDependent;31;301
 ~~~
 
-[Model containing this record](../../../validation/models/nonlinear_materials/sol400_axisymmetric_mats3_plcomp.oos)
+[Model containing this record](../../../validation/models/nonlinear_materials/sol400_axisymmetric_stress_dependent_composite.oos)
 
 Reading the example gives `id = 31`, `youngsModulusXTableId = 301`.
 
@@ -473,8 +473,8 @@ Reading the example gives `id = 5`, `youngsModulusXTableId = 401`, `youngsModulu
 **Referenced records in this example**
 
 - [AxisymOrthoMat](materials.md#axisymorthomat) via `id = 5`.
-- [TableMaterial3](tables.md#tablematerial3) via `youngsModulusXTableId = 401`, `youngsModulusThetaTableId = 401`, `youngsModulusZTableId = 401`, `shearModulusZxTableId = 401`.
-- [TableMaterial4](tables.md#tablematerial4) via `thermalExpansionXTableId = 104`.
+- [TableMaterialScaled](tables.md#tablematerialscaled) via `youngsModulusXTableId = 401`, `youngsModulusThetaTableId = 401`, `youngsModulusZTableId = 401`, `shearModulusZxTableId = 401`.
+- [TableMaterialPolynomial](tables.md#tablematerialpolynomial) via `thermalExpansionXTableId = 104`.
 
 ## BulkViscosityMat
 
@@ -856,7 +856,7 @@ The following messages identify invalid input for the applicable field or form.
 FailureMat;2;0;Criterion;1;1500.;1200.;50.;200.;50.;200.;70.;70.;70.
 ~~~
 
-[Model containing this record](../../../validation/models/nonlinear_materials/sol101_layered_solid_cord3g.oos)
+[Model containing this record](../../../validation/models/nonlinear_materials/sol101_layered_solid_general_frame.oos)
 
 Reading the example gives `id = 2`, `degradationKind = 0`.
 
@@ -1278,7 +1278,7 @@ Reading the example gives `id = 40`, `membraneMatId = 41`, `behaviorKind = 0`, `
 **Referenced records in this example**
 
 - [IsoMat](materials.md#isomat) via `membraneMatId = 41`.
-- [TableStress1](tables.md#tablestress1) via `loadingTableId = 401`.
+- [TableStress](tables.md#tablestress) via `loadingTableId = 401`.
 
 ## GasketMatTemperature
 
@@ -1357,7 +1357,7 @@ Reading the example gives `id = 5`, `conductivityXxTableId = 32`.
 **Referenced records in this example**
 
 - [HeatAnisoMat](thermal.md#heatanisomat) via `id = 5`.
-- [TableMaterial1](tables.md#tablematerial1) via `conductivityXxTableId = 32`.
+- [TableMaterial](tables.md#tablematerial) via `conductivityXxTableId = 32`.
 
 ## HeatIsoMatTemperature
 
@@ -1389,7 +1389,7 @@ Reading the example gives `id = 2`, `conductivityTableId = 31`.
 **Referenced records in this example**
 
 - [HeatIsoMat](thermal.md#heatisomat) via `id = 2`.
-- [TableMaterial1](tables.md#tablematerial1) via `conductivityTableId = 31`.
+- [TableMaterial](tables.md#tablematerial) via `conductivityTableId = 31`.
 
 ## HyperelasticMat
 
@@ -1716,7 +1716,7 @@ The additional properties of an [IsoMat](materials.md#isomat) for solid elements
 IsoMatExplicitExt;1;11
 ~~~
 
-[Model containing this record](../../../validation/models/read_only_materials/sol700_mat1a_mat8a.oos)
+[Model containing this record](../../../validation/models/read_only_materials/sol700_material_extensions.oos)
 
 Reading the example gives `id = 1`, `equationOfStateId = 11`.
 
@@ -1823,9 +1823,9 @@ Reading the example gives `id = 1`, `youngsModulusTableId = 101`, `shearModulusT
 **Referenced records in this example**
 
 - [IsoMat](materials.md#isomat) via `id = 1`.
-- [TableMaterial1](tables.md#tablematerial1) via `youngsModulusTableId = 101`, `shearModulusTableId = 102`.
-- [TableMaterial2](tables.md#tablematerial2) via `poissonRatioTableId = 103`.
-- [TableMaterial4](tables.md#tablematerial4) via `thermalExpansionTableId = 104`.
+- [TableMaterial](tables.md#tablematerial) via `youngsModulusTableId = 101`, `shearModulusTableId = 102`.
+- [TableMaterialShifted](tables.md#tablematerialshifted) via `poissonRatioTableId = 103`.
+- [TableMaterialPolynomial](tables.md#tablematerialpolynomial) via `thermalExpansionTableId = 104`.
 
 ## MicromechanicsCompositeMat
 
@@ -1847,7 +1847,7 @@ The material data of an advanced composite modelled by a micromechanics tool.
 MicromechanicsCompositeMat;1;10;1.36E-9
 ~~~
 
-[Model containing this record](../../../validation/models/read_only_materials/sol400_matdigi.oos)
+[Model containing this record](../../../validation/models/read_only_materials/sol400_micromechanics.oos)
 
 Reading the example gives `id = 1`, `userDefinedNameId = 10`, `density = 1.36E-9`.
 
@@ -2089,7 +2089,7 @@ Accepted words: `All`, `ChangChangFailure`, `CombinedFailure`, `Elements`, `Hash
 OrthoMat2DFailure;2;HashinFailure;;70.;;;;1500.;1200.;50.;200.
 ~~~
 
-[Model containing this record](../../../validation/models/read_only_materials/sol700_mat1a_mat8a.oos)
+[Model containing this record](../../../validation/models/read_only_materials/sol700_material_extensions.oos)
 
 Reading the example gives `id = 2`, `theory = HashinFailure`, `shearStrength = 70.`, `tensionStrength1 = 1500.`.
 
@@ -2206,9 +2206,9 @@ Reading the example gives `id = 3`, `youngsModulus1TableId = 301`, `youngsModulu
 **Referenced records in this example**
 
 - [OrthoMat2D](materials.md#orthomat2d) via `id = 3`.
-- [TableMaterial4](tables.md#tablematerial4) via `youngsModulus1TableId = 301`.
-- [TableMaterial1](tables.md#tablematerial1) via `youngsModulus2TableId = 302`.
-- [TableMaterial2](tables.md#tablematerial2) via `shearModulus12TableId = 201`.
+- [TableMaterialPolynomial](tables.md#tablematerialpolynomial) via `youngsModulus1TableId = 301`.
+- [TableMaterial](tables.md#tablematerial) via `youngsModulus2TableId = 302`.
+- [TableMaterialShifted](tables.md#tablematerialshifted) via `shearModulus12TableId = 201`.
 
 ## OrthoMat3D
 
@@ -2243,7 +2243,7 @@ Defines orthotropic elastic properties for a solid material in its three materia
 OrthoMat3D;2;1.35E+5;9.E+3;9.E+3;0.3;0.3;0.4;5.E+3;5.E+3;3500.;1.6E-9
 ~~~
 
-[Model containing this record](../../../validation/models/read_only_linear_elements/cards_outside_qrg.oos)
+[Model containing this record](../../../validation/models/read_only_linear_elements/plot_and_extension_cards.oos)
 
 Reading the example gives `id = 2`, `youngsModulus1 = 1.35E+5`, `youngsModulus2 = 9.E+3`, `youngsModulus3 = 9.E+3`.
 
@@ -2306,7 +2306,7 @@ The following messages identify invalid input for the applicable field or form.
 OrthoMat3DNonlinear;2;1.35E+5;9.E+3;9.E+3;0.3;0.4;0.02;1.6E-9;5.E+3;3200.;5.E+3
 ~~~
 
-[Model containing this record](../../../validation/models/nonlinear_materials/sol101_layered_solid_cord3g.oos)
+[Model containing this record](../../../validation/models/nonlinear_materials/sol101_layered_solid_general_frame.oos)
 
 Reading the example gives `id = 2`, `youngsModulus1 = 1.35E+5`, `youngsModulus2 = 9.E+3`, `youngsModulus3 = 9.E+3`.
 
@@ -2419,14 +2419,14 @@ The temperature dependent properties of an [OrthoMat3D](materials.md#orthomat3d)
 OrthoMat3DTemperature;2;41;41;41
 ~~~
 
-[Model containing this record](../../../validation/models/read_only_linear_elements/cards_outside_qrg.oos)
+[Model containing this record](../../../validation/models/read_only_linear_elements/plot_and_extension_cards.oos)
 
 Reading the example gives `id = 2`, `youngsModulus1TableId = 41`, `youngsModulus2TableId = 41`, `youngsModulus3TableId = 41`.
 
 **Referenced records in this example**
 
 - [OrthoMat3D](materials.md#orthomat3d) via `id = 2`.
-- [TableMaterial1](tables.md#tablematerial1) via `youngsModulus1TableId = 41`, `youngsModulus2TableId = 41`, `youngsModulus3TableId = 41`.
+- [TableMaterial](tables.md#tablematerial) via `youngsModulus1TableId = 41`, `youngsModulus2TableId = 41`, `youngsModulus3TableId = 41`.
 
 ## PoroElasticMat
 

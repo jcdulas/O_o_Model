@@ -6,7 +6,7 @@ Read field positions from left to right within each table. A dash means the layo
 
 ## RigidAxisymConnection
 
-A rigid connection between a point of an axisymmetric harmonic element ([AxisymQuad](elements.md#axisymquad) or [AxisymTria](elements.md#axisymtria)) and a point of the three-dimensional model on the axis of symmetry.
+A rigid connection between a point of an axisymmetric harmonic element ([AxisymQuad9](elements.md#axisymquad9) or [AxisymTria](elements.md#axisymtria)) and a point of the three-dimensional model on the axis of symmetry.
 
 **Record format and fields**
 
@@ -80,13 +80,13 @@ Reading the example gives `id = 501`, `nodeA = 14`, `nodeB = 401`, `independentC
 
 - [Node](nodes.md#node) via `nodeA = 14`, `nodeB = 401`.
 
-## RigidBar1
+## RigidBarFromA
 
 Ties selected motion components of the second endpoint of a rigid bar to the first.
 
 **Record format and fields**
 
-`RigidBar1;id;nodeA;nodeB;componentsB;alphaCoefficient;referenceTemperature`
+`RigidBarFromA;id;nodeA;nodeB;componentsB;alphaCoefficient;referenceTemperature`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
@@ -106,7 +106,7 @@ The following messages identify invalid input for the applicable field or form.
 **Example record**
 
 ~~~text
-RigidBar1;503;406;407;123456
+RigidBarFromA;503;406;407;123456
 ~~~
 
 [Model containing this record](../../../validation/models/constraints_sets_rigid/rigid_elements_static.oos)
@@ -198,15 +198,15 @@ A [RigidBodyStar](rigid_elements.md#rigidbodystar) that the solver builds itself
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
-| 1 | `independentNodes` | `any` | — | GNi: grids that may not be the independent grid. |
+| 1 | `independentNodes` | `any` | — | The grids that may not be the independent grid. |
 
 **Repeated group `dependentList`**. Repeat these fields in order for each entry.
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
-| 1 | `dependentNodes` | `any` | — | GMj: grids that may not be the dependent grid. |
+| 1 | `dependentNodes` | `any` | — | The grids that may not be the dependent grid. |
 
-*Note*: a list of nodes may hold THRU between two nodes (a range).
+*Note*: a list of nodes may hold Through between two nodes (a range).
 
 Accepted words: `ClosestRigidBodyStars`, `ClosestRigidBodyStarsSwapped`, `Constant`, `Element`, `EndList`, `Swapped`, `Table`, `Through`.
 
@@ -367,7 +367,7 @@ The following messages identify invalid input for the applicable field or form.
 RigidInterpolationOverride;40;0.01;0.02;0.03
 ~~~
 
-[Model containing this record](../../../validation/models/constraints_sets_rigid/sol400_spcr_rbe3_coincident.oos)
+[Model containing this record](../../../validation/models/constraints_sets_rigid/sol400_relative_motion_interpolation_coincident.oos)
 
 ## RigidJoint
 
@@ -598,13 +598,13 @@ Reading the example gives `id = 506`, `nodeA = 12`, `nodeB = 421`, `nodeC = 423`
 
 - [Node](nodes.md#node) via `nodeA = 12`, `nodeB = 421`, `nodeC = 423`.
 
-## RigidTriaPlate1
+## RigidTriaPlateFromA
 
 Ties selected motion components of the second and third points of a rigid triangular plate to the first point.
 
 **Record format and fields**
 
-`RigidTriaPlate1;id;nodeA;nodeB;nodeC;componentsAtB;componentsAtC;alphaCoefficient;referenceTemperature`
+`RigidTriaPlateFromA;id;nodeA;nodeB;nodeC;componentsAtB;componentsAtC;alphaCoefficient;referenceTemperature`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
@@ -626,7 +626,7 @@ The following messages identify invalid input for the applicable field or form.
 **Example record**
 
 ~~~text
-RigidTriaPlate1;507;428;431;432;123456;123
+RigidTriaPlateFromA;507;428;431;432;123456;123
 ~~~
 
 [Model containing this record](../../../validation/models/constraints_sets_rigid/rigid_elements_static.oos)

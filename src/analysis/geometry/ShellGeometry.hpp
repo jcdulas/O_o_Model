@@ -18,17 +18,18 @@ struct ShellInput
     base::EntityId pid = 0;
     // The corner thicknesses T1..Tn of the card; a negative one is blank. Null for a card that has none.
     const double* cornerThickness = nullptr;
-    int thicknessFlag = 0;    // TFLAG: 0 the Ti are thicknesses, 1 they are fractions of the property's
+    int thicknessFlag = 0;    // thicknessFlag: 0 the Ti are thicknesses, 1 they are fractions of the property's
     bool hasThickness = true; // false for the elements that have no thickness (the axisymmetric and nonlinear ones)
     // A thickness the element has whatever its property says (the plane strain elements are one unit deep); NaN for
     // none.
     double fixedThickness = NOT_DEFINED;
-    // The material direction: THETA in degrees from the line G1-G2, or the x axis of the coordinate system MCID.
+    // The material direction: materialAngle in degrees from the line node1-node2, or the x axis of the coordinate
+    // system matFrameId.
     double thetaInDegrees = 0.0;
-    base::EntityId mcid = -1; // negative: no system, THETA applies
+    base::EntityId mcid = -1;  // negative: no system, materialAngle applies
     bool hasFrame = true;      // false for the elements that have no element coordinate system
-    // The element x axis along G1-G2 (in the plane of the normal) instead of the bisector of the diagonals, and no
-    // material axes: the shear panel (ShearPanel4, format reference Figure 9-65).
+    // The element x axis along node1-node2 (in the plane of the normal) instead of the bisector of the diagonals, and
+    // no material axes: the shear panel (ShearPanel4).
     bool shearPanel = false;
     // An axisymmetric element is a ring: its volume is 2 pi times the integral of the radius over its cross-section,
     // the area times the length of the circle the centroid of the area describes around the axis (the z axis of the
@@ -40,8 +41,8 @@ void evaluateTriangle(const Evaluation& evaluation, const ShellInput& input, Ele
 void evaluateQuadrilateral(const Evaluation& evaluation, const ShellInput& input, ElementValues& values);
 
 // The thickness of a shell element: the property's, or the mean of the corner thicknesses of the element when it gives
-// some (a blank corner takes the property's thickness; with TFLAG 1 the corner values are fractions of it). A laminate
-// has its total thickness whatever the corners say. NaN when there is no property.
+// some (a blank corner takes the property's thickness; with thicknessFlag 1 the corner values are fractions of it). A
+// laminate has its total thickness whatever the corners say. NaN when there is no property.
 [[nodiscard]] double effectiveShellThickness(const GeometryContext& context, base::IdClass family,
                                              const ShellInput& input);
 

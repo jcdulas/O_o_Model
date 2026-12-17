@@ -8,8 +8,8 @@ namespace oor::model
 namespace
 {
 
-// A real that the card needs only while the yield surface is not the Drucker-Prager one (CC greater than zero): with a
-// CC of zero the solver ignores it, so a blank is stored as zero.
+// A real that the card needs only while the yield surface is not the Drucker-Prager one (coefficientCc greater than
+// zero): with a coefficientCc of zero the solver ignores it, so a blank is stored as zero.
 double readSurfaceParameter(FieldReader& reader, int field, const char* name, double cc)
 {
     if (cc > 0.0)
@@ -87,7 +87,7 @@ void SnowMultiSurfaceYieldFormat::write(const SnowMultiSurfaceYieldCard& card, F
     writer.real(5, card.ac);
     writer.real(6, card.bc);
     writer.realUnlessDefault(7, card.coefficientFc, SNOW_MULTI_SURFACE_DEFAULT_COEFFICIENT_FC);
-    writer.real(8, card.coefficientFtu); // its default is T / 3: stored resolved, so always written
+    writer.real(8, card.coefficientFtu); // its default is coefficientT / 3: stored resolved, so always written
     writer.real(9, card.initialAlpha);
     writer.realUnlessDefault(10, card.coefficientDs, 0.0);
 }

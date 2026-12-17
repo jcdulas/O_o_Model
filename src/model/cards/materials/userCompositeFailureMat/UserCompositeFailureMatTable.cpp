@@ -11,11 +11,18 @@ namespace
 
 constexpr int FIELD_GROUP = 2;
 constexpr int FIELD_USER_ROUTINE_NAME = 3;
-constexpr int FIELD_YOUNGS_MODULUS1 = 9;            // E1, E2, N12, G12, G1Z, G2Z, RHO: fields 9 to 15
-constexpr int FIELD_HISTORY_VARIABLE_COUNT = 17;    // NV, S, ALPHA, TRSFAIL, F12: fields 17 to 21
-constexpr int FIELD_TENSION_STRENGTH1 = 25;         // XT, XC, YT, YC, PFD, VALUE, PFDST: fields 25 to 31
-constexpr int FIELD_FIBER_TENSION_THEORY = 33;      // FBTEN, FBCOM, MXTEN, MXCOM, MXSHR: fields 33 to 37
-constexpr int FIELD_FIBER_TENSION_DEGRADATION = 41; // PRDFT, PRDFC, PRDMT, PRDMC, PRDSH: fields 41 to 45
+constexpr int FIELD_YOUNGS_MODULUS1 = 9;         // youngsModulus1, youngsModulus2, poissonRatio12, shearModulus12,
+                                                 // shearModulus1Z, shearModulus2Z, density: fields 9 to 15
+constexpr int FIELD_HISTORY_VARIABLE_COUNT = 17; // historyVariableCount, shearStrength, nonlinearShearCoefficient,
+                                                 // transverseShear, interactionTerm12: fields 17 to 21
+constexpr int FIELD_TENSION_STRENGTH1 =
+    25; // tensionStrength1, compressionStrength1, tensionStrength2, compressionStrength2, degradation,
+        // degradationParameter, degradationStart: fields 25 to 31
+constexpr int FIELD_FIBER_TENSION_THEORY = 33; // fiberTensionTheory, fiberCompressionTheory, matrixTensionTheory,
+                                               // matrixCompressionTheory, matrixShearTheory: fields 33 to 37
+constexpr int FIELD_FIBER_TENSION_DEGRADATION =
+    41; // fiberTensionDegradation, fiberCompressionDegradation, matrixTensionDegradation, matrixCompressionDegradation,
+        // matrixShearDegradation: fields 41 to 45
 constexpr int LAST_FIELD = 45;
 
 // The five degradation words are four digits of 0 and 1 each.
@@ -62,7 +69,7 @@ std::optional<UserCompositeFailureMatCard> UserCompositeFailureMatFormat::read(F
     card.id = reader.requiredInteger(1, "id");
     if (reader.isBlank(FIELD_GROUP))
         reader.error("card.missing-field",
-                     std::string("groupName") + " is required: the group name of the CONNECT SERVICE statement",
+                     std::string("groupName") + " is required: the group name of the ServiceConnection statement",
                      "groupName");
     card.groupName = std::string(reader.text(FIELD_GROUP));
     card.userRoutineName = std::string(reader.text(FIELD_USER_ROUTINE_NAME));
@@ -71,7 +78,7 @@ std::optional<UserCompositeFailureMatCard> UserCompositeFailureMatFormat::read(F
     card.poissonRatio12 = reader.requiredReal(FIELD_YOUNGS_MODULUS1 + 2, "poissonRatio12");
     card.shearModulus12 = reader.requiredReal(FIELD_YOUNGS_MODULUS1 + 3, "shearModulus12");
     card.shearModulus1Z = reader.real(FIELD_YOUNGS_MODULUS1 + 4, "shearModulus1Z",
-                                      card.shearModulus12); // format reference: G1Z defaults to G12
+                                      card.shearModulus12); // format: shearModulus1Z defaults to shearModulus12
     card.shearModulus2Z =
         reader.real(FIELD_YOUNGS_MODULUS1 + 5, "shearModulus2Z", card.shearModulus12); // the same as the OrthoMat2D
     card.density = reader.requiredReal(FIELD_YOUNGS_MODULUS1 + 6, "density");
@@ -190,7 +197,7 @@ void UserCompositeFailureMatFormat::write(const UserCompositeFailureMatCard& car
     writer.real(FIELD_YOUNGS_MODULUS1 + 2, card.poissonRatio12);
     writer.real(FIELD_YOUNGS_MODULUS1 + 3, card.shearModulus12);
     writer.real(FIELD_YOUNGS_MODULUS1 + 4,
-                card.shearModulus1Z); // their default depends on G12: stored resolved, so always written
+                card.shearModulus1Z); // their default depends on shearModulus12: stored resolved, so always written
     writer.real(FIELD_YOUNGS_MODULUS1 + 5, card.shearModulus2Z);
     writer.real(FIELD_YOUNGS_MODULUS1 + 6, card.density);
     writer.integerUnlessDefault(FIELD_HISTORY_VARIABLE_COUNT, card.historyVariableCount, 0);

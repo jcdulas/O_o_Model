@@ -18,13 +18,13 @@ struct AcousticAbsorberHexaFormat
     [[nodiscard]] static std::optional<AcousticAbsorberHexaCard> read(FieldReader& reader);
     static void write(const AcousticAbsorberHexaCard& card, FieldWriter& writer);
 
-    // The field of the format reference of the grid point at `index` of `nodes`: 3 to 14 for G1 to G12, 19 to 22 for
-    // G17 to G20.
+    // The field of the format of the grid point at `index` of `nodes`: 3 to 14 for node1 to node12, 19 to 22 for
+    // node17 to node20.
     [[nodiscard]] static int fieldOfNode(std::size_t index) noexcept;
 };
 
 // All the AcousticAbsorberHexa cards. The ID is an element ID, in the space every element shares (IdSpace::Element);
-// PID names a AcousticAbsorberBrickProp.
+// propId names an AcousticAbsorberHexaProp.
 class AcousticAbsorberHexaTable final
     : public TypedTable<AcousticAbsorberHexaTable, AcousticAbsorberHexaCard>
 {

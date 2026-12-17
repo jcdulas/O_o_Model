@@ -1,0 +1,55 @@
+[executive]
+# ============================================================================
+# O_o_Model test model: random vibration fatigue from a time history (TimeToSpectrum)
+#
+# Covers:
+#   - cards: TimeToSpectrum
+#   - solution: SOL 111 (modal frequency response with a vibration fatigue
+#               analysis)
+#   - outputs: displacements: complex magnitude/phase, SortByPoint; the fatigue
+#              results (listing and results)
+# Run notes:
+#   - FatigueOutput = 10 runs the fatigue analysis 10 (FatigueParams, FatigueDefinition, FatigueSequence 10):
+#     one event of one PSD load whose PSD TimeToSpectrum 10 computes from the time
+#     history in time-to-spectrum-signal.csv (one channel, 256 samples per second, 4 s;
+#     UserFileName 13), mapped to subcase 1, the transfer function of a unit force
+#     at the corner
+#   - keep time-to-spectrum-signal.csv next to the deck; the run writes the generated
+#     RandomSpectralDensity/TableRandomSpectrum file next to it, bring it back with the listing
+# Written for this project, to exercise the reader.
+# How to run it, what to bring back: validation/models/README.md.
+# ============================================================================
+SolutionSequence;111
+[case]
+TitleText;O_o_Model test model: vibration fatigue, TimeToSpectrum
+BulkEcho;None
+SinglePointConstrSelection;1
+EigenMethodSelection;71
+ModalDampingSelection;72
+FreqSetSelection;40
+FatigueOutput;10;PrintListing;PlotOnly
+SubcaseStart;1
+LabelText;transfer function of a unit force at the free corner
+DynamicLoadSelection;21
+DisplacementOutput;All;PlotOnly;MagnitudePhase
+[model]
+Parameter;PostprocessingFile;-1
+LanczosEigenMethod;71;;;8
+TableModalDamping;72;CriticalDamping;0.;0.02;2.E+3;0.02;EndTable
+FreqLinearSteps;40;1.;1.;127
+FreqResponseLoadRealImag;21;1;;;;;31
+TableDynamic;31;;;0.;1.;2.E+3;1.;EndTable
+# Fatigue analysis 10: every plate element, S-N data of the aluminium, one
+# hour of the event.
+FatigueParams;10;StressLifeMethod
+FatigueDefinition;10;;;;;;;;ElemSet;1;11
+IdList;11;1;Through;8
+FatigueMat;1;1.;;Static;250.;310.;;Amplitude;;;;;StressLifeMethod;1.E+3;-0.1;1.E+7;0.;1.E+30
+FatigueSequence;10;;;TimeInSeconds;;1;11;3600.
+FatigueEvent;11;1;12;Name;shaker
+FatigueLoad;12;13;-1;;;;SpectralDensityLoad
+UserFileName;13;time-to-spectrum-signal.csv
+# Time history to PSD: 256 samples per second, Hanning window, CSV file,
+# one-second blocks with half a second of overlap; channel 1 drives subcase 1.
+TimeToSpectrum;10;256.;HanningWindow;CommaSeparatedFile;No;0;Event;1;13;1.;0.5;Map;1;1;1
+Include;plate_model.oos

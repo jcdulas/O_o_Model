@@ -18,7 +18,7 @@ struct HyperelasticPolynomialMatFormat
     [[nodiscard]] static std::optional<HyperelasticPolynomialMatCard> read(FieldReader& reader);
     static void write(const HyperelasticPolynomialMatCard& card, FieldWriter& writer);
 
-    // The D1 of a card that leaves it blank (format reference: 10^3 (A10 + A01)).
+    // The coefficientD1 of a card that leaves it blank (format: 10^3 (coefficientA10 + coefficientA01)).
     [[nodiscard]] static double defaultCoefficientD1(double coefficientA10, double coefficientA01) noexcept
     {
         return 1000.0 * (coefficientA10 + coefficientA01);
@@ -26,7 +26,7 @@ struct HyperelasticPolynomialMatFormat
 };
 
 // All the HyperelasticPolynomialMat cards. The ID is a material ID, in the space every material type shares
-// (IdSpace::Material). The experiment tables are references to TableStress1 cards (ReferenceTarget::StressTable).
+// (IdSpace::Material). The experiment tables are references to TableStress cards (ReferenceTarget::StressTable).
 class HyperelasticPolynomialMatTable final
     : public TypedTable<HyperelasticPolynomialMatTable, HyperelasticPolynomialMatCard>
 {

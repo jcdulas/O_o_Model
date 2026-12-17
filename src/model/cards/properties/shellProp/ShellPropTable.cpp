@@ -34,7 +34,8 @@ std::optional<ShellPropCard> ShellPropFormat::read(FieldReader& reader)
     card.shearMatId = reader.integer(6, "shearMatId", 0);
     card.shearThicknessRatio = reader.real(7, "shearThicknessRatio", 0.833333);
     card.nonStructMass = reader.real(8, "nonStructMass", 0.0);
-    // Z1 and Z2 default to -T/2 and +T/2 of the element's own thickness; they stay blank.
+    // fiberDistance1 and fiberDistance2 default to -T/2 and +thickness/2 of the element's own thickness; they stay
+    // blank.
     card.fiberDistance1 = reader.optionalReal(9, "fiberDistance1");
     card.fiberDistance2 = reader.optionalReal(10, "fiberDistance2");
     card.couplingMatId = reader.integer(11, "couplingMatId", 0);
@@ -48,7 +49,7 @@ std::optional<CardProblem> ShellPropFormat::check(const ShellPropCard& card)
     if (card.id <= 0)
         return CardProblem{"card.bad-id", "the property ID must be a positive integer", "id"};
     if (card.thickness < 0.0)
-        return CardProblem{"card.bad-value", "T must not be negative", "thickness"};
+        return CardProblem{"card.bad-value", "thickness must not be negative", "thickness"};
     return std::nullopt;
 }
 

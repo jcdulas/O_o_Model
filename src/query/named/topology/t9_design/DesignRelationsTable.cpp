@@ -15,7 +15,7 @@ namespace
 {
 
 constexpr double NOT_A_NUMBER = std::numeric_limits<double>::quiet_NaN();
-constexpr double BLANK_UPPER_LIMIT = 1.0e20; // PMAX, MPMAX and CPMAX when the card leaves them blank
+constexpr double BLANK_UPPER_LIMIT = 1.0e20; // maxValue when the card leaves it blank
 
 const char* targetTypeOf(model::DesignTargetKind kind)
 {
@@ -81,7 +81,7 @@ void addRow(RelationRows& rows, const RelationFacts& facts, const RelationArgume
     rows.equation.push_back(relation.equationId);
     rows.equationValid.push_back(linear ? 0 : 1);
     rows.current.push_back(facts.current);
-    // The limits in force; the card's own PMIN and PMAX when the relation cannot be resolved.
+    // The limits in force; the card's own minValue and maxValue when the relation cannot be resolved.
     rows.lowerLimit.push_back(relation.applicable ? relation.lowest : relation.lowerLimit.value_or(NOT_A_NUMBER));
     rows.upperLimit.push_back(relation.applicable ? relation.highest : relation.upperLimit);
     rows.applicable.push_back(relation.applicable ? 1 : 0);
@@ -142,7 +142,7 @@ public:
             {
                 for (std::size_t term = 0; term < relation.terms.size(); ++term)
                 {
-                    // PVAL: the first coefficient is the value the field has in the model.
+                    // PropertyValue: the first coefficient is the value the field has in the model.
                     const double value =
                         term == 0 && relation.fromProperty ? facts.current : relation.terms[term].coefficient;
                     addRow(rows, facts, RelationArgument{relation.terms[term].designVarId, value, -1, {}});
@@ -193,9 +193,10 @@ private:
         info.name = "designRelationsTable";
         info.family = "T9";
         info.description =
-            "What each design variable drives (DesignPropRelation1/2, DesignMatRelation1/2, DesignElemRelation1/2; "
+            "What each design variable drives (DesignPropRelationLinear/2, DesignMatRelationLinear/2, "
+            "DesignElemRelationLinear/2; "
             "`relationCard` is the card type, "
-            "DesignPropRelation1 for a DesignPropRelation1): one row for each variable of a "
+            "DesignPropRelationLinear for a DesignPropRelationLinear): one row for each variable of a "
             "linear relation, one row for each argument of a relation by an equation, in the order of the argument "
             "list of its DesignEquation (its design variables, then its DesignConstants constants, which have a null "
             "`designVariable` "
@@ -205,15 +206,18 @@ private:
             "of a BeamProp) and "
             "`fieldItem` the position of the field among the values of that column for the card when it holds several "
             "(a vector or a list, flattened: station * width + component), null for a column of one value; "
-            "`fieldName` is the name the format reference gives it (`T`, `A(B)`, `DIM2`). Then the `coefficient` and "
+            "`fieldName` is the name the format gives it (`T`, `A(B)`, `dimension2`). Then the `coefficient` and "
             "`constant` of "
             "a linear relation or the `equationId`, the value the field has in the model now (`currentFieldValue`), "
-            "the limits in force (`lowerLimit`: PMIN of the card or the default of its field, `upperLimit`), PMIN "
+            "the limits in force (`lowerLimit`: minValue of the card or the default of its field, `upperLimit`), "
+            "minValue "
             "and "
-            "PMAX as the card gives them (`fieldMin`, `fieldMax`: null when blank), whether `model.design.apply` can "
+            "maxValue as the card gives them (`fieldMin`, `fieldMax`: null when blank), whether `model.design.apply` "
+            "can "
             "apply the relation (`isApplicable`, and the `problem` when it cannot) and the component of the elements "
             "the target drives (`componentId`: the smallest number when they are in several, null when they are in "
-            "none). A relation whose first coefficient is PVAL shows the value of the field as that coefficient.";
+            "none). A relation whose first coefficient is PropertyValue shows the value of the field as that "
+            "coefficient.";
         info.defaultSort = "relationCard, relationId, position of the variable in the relation";
         ColumnListBuilder columns;
         columns.dictionary("relationCard").int32("relationId").dictionary("targetType").dictionary("targetCard");

@@ -60,7 +60,8 @@ private:
         info.description =
             "The unions of design constraint sets (DesignConstrUnion cards): one row for each DesignConstr set "
             "`memberSet` that the "
-            "set `setId` adds, in the order of the card. A DESSUB or DESGLB that selects `setId` selects its members "
+            "set `setId` adds, in the order of the card. A SubcaseDesignConstrSelection or GlobalDesignConstrSelection "
+            "that selects `setId` selects its members "
             "(`designSubcasesTable` gives them expanded).";
         info.defaultSort = "setId, the order of the card";
         ColumnListBuilder columns;

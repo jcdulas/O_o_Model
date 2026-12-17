@@ -1,8 +1,8 @@
 #include "DesignQuerySupport.hpp"
-#include "oor/model/cards/optimisation/designResp1/DesignResp1References.hpp"
-#include "oor/model/cards/optimisation/designResp1/DesignResp1Table.hpp"
-#include "oor/model/cards/optimisation/designResp2/DesignResp2Table.hpp"
-#include "oor/model/cards/optimisation/designResp3/DesignResp3Table.hpp"
+#include "oor/model/cards/optimisation/designRespCombined/DesignRespCombinedTable.hpp"
+#include "oor/model/cards/optimisation/designRespStructural/DesignRespStructuralReferences.hpp"
+#include "oor/model/cards/optimisation/designRespStructural/DesignRespStructuralTable.hpp"
+#include "oor/model/cards/optimisation/designRespUserRoutine/DesignRespUserRoutineTable.hpp"
 #include "oor/query/named/TableBuilder.hpp"
 #include "oor/query/named/topology/t9_design/DesignQueries.hpp"
 
@@ -14,7 +14,7 @@ namespace oor::query
 namespace
 {
 
-// Collects the numbers a DesignResp1 names.
+// Collects the numbers a DesignRespStructural names.
 class TargetCollector final : public model::ReferenceVisitor
 {
 public:
@@ -27,8 +27,9 @@ public:
     std::vector<base::EntityId> ids;
 };
 
-// The response types whose ATTi name no card but are what the response measures, given as integers: the component 1
-// to 6 of a STABDER (its ATT1, format reference DesignResp1). Their targets are their integer ATTi as written.
+// The response types whose attributes<i> name no card but are what the response measures, given as integers: the
+// component 1 to 6 of a StabilityDerivative (its attribute1, the format of DesignRespStructural). Their targets are
+// their integer attributes<i> as written.
 bool attributesAreTargets(const std::string& rtype)
 {
     return rtype == "StabilityDerivative";
@@ -45,14 +46,14 @@ struct ResponseRow
     std::string attributeA; // empty: null
     std::string attributeB;
     std::vector<std::int32_t> targets;
-    std::string card;          // DesignResp1, DesignResp2, DesignResp3
-    std::int32_t equation = 0; // the DesignEquation of a DesignResp2; 0: null
-    std::string function;      // the FUNC of a DesignResp2
-    std::string method;        // its METHOD; empty: null
+    std::string card;          // DesignRespStructural, DesignRespCombined, DesignRespUserRoutine
+    std::int32_t equation = 0; // the DesignEquation of a DesignRespCombined; 0: null
+    std::string function;      // the function of a DesignRespCombined
+    std::string method;        // its EigenMethodSelection; empty: null
     double constant1 = 0.0;    // its C1 and C2, with a function
     double constant2 = 0.0;
-    std::string group;         // the GROUP of a DesignResp3
-    std::string userType;      // the TYPE of a DesignResp3
+    std::string group;    // the groupName of a DesignRespUserRoutine
+    std::string userType; // the kind of a DesignRespUserRoutine
 };
 
 std::string textOf(const model::DesignValue& value)
@@ -74,14 +75,14 @@ void forEachCard(const model::Model& model, Body&& body)
     }
 }
 
-// What a DesignResp2 or DesignResp3 combines: the responses of its DesignResp1 and DesignResp2 groups and the grid
-// points of its DNODE group.
+// What a DesignRespCombined or DesignRespUserRoutine combines: the responses of its DesignRespStructural and
+// DesignRespCombined groups and the grid points of its DesignNodes group.
 std::vector<std::int32_t> argumentsOf(const std::vector<model::DesignGroup>& groups)
 {
     std::vector<std::int32_t> ids;
     for (const model::DesignGroup& group : groups)
     {
-        if (group.keyword == "DesignResp1" || group.keyword == "DesignResp2")
+        if (group.keyword == "DesignRespStructural" || group.keyword == "DesignRespCombined")
             ids.insert(ids.end(), group.ids.begin(), group.ids.end());
         else if (group.keyword == "DesignNodes")
         {
@@ -92,7 +93,8 @@ std::vector<std::int32_t> argumentsOf(const std::vector<model::DesignGroup>& gro
     return ids;
 }
 
-// designResponsesTable: DesignResp1, DesignResp2 and DesignResp3, with the objective the Case Control picks.
+// designResponsesTable: DesignRespStructural, DesignRespCombined and DesignRespUserRoutine, with the objective the Case
+// Control picks.
 class DesignResponsesTableQuery final : public QueryBase
 {
 public:
@@ -102,58 +104,59 @@ public:
     {
         const model::Model& model = *run.model;
         std::vector<ResponseRow> rows;
-        forEachCard<model::DesignResp1Table>(model,
-                                             [&](model::DesignResp1Card card)
-                                             {
-                                                 ResponseRow row;
-                                                 row.id = card.id;
-                                                 row.label = card.entryLabel;
-                                                 row.type = card.responseKind;
-                                                 row.propertyType = textOf(card.ownerKind);
-                                                 row.region = card.regionId;
-                                                 row.attributeA = textOf(card.attributeA);
-                                                 row.attributeB = textOf(card.attributeB);
-                                                 TargetCollector collector;
-                                                 model::visitDesignResp1References(card, collector);
-                                                 row.targets.assign(collector.ids.begin(), collector.ids.end());
-                                                 if (attributesAreTargets(card.responseKind))
-                                                     for (const model::DesignValue& value : card.attributes)
-                                                         if (value.isInteger())
-                                                             row.targets.push_back(value.integer);
-                                                 row.card = "DesignResp1";
-                                                 rows.push_back(std::move(row));
-                                             });
-        forEachCard<model::DesignResp2Table>(model,
-                                             [&](const model::DesignResp2Card& card)
-                                             {
-                                                 ResponseRow row;
-                                                 row.id = card.id;
-                                                 row.label = card.entryLabel;
-                                                 row.type = "DesignResp2";
-                                                 row.region = card.regionId;
-                                                 row.targets = argumentsOf(card.groups);
-                                                 row.card = "DesignResp2";
-                                                 row.equation = card.equationId;
-                                                 row.function = card.function;
-                                                 row.method = card.methodName;
-                                                 row.constant1 = card.constant1;
-                                                 row.constant2 = card.constant2;
-                                                 rows.push_back(std::move(row));
-                                             });
-        forEachCard<model::DesignResp3Table>(model,
-                                             [&](const model::DesignResp3Card& card)
-                                             {
-                                                 ResponseRow row;
-                                                 row.id = card.id;
-                                                 row.label = card.entryLabel;
-                                                 row.type = "DesignResp3";
-                                                 row.region = card.regionId;
-                                                 row.targets = argumentsOf(card.groups);
-                                                 row.card = "DesignResp3";
-                                                 row.group = card.groupName;
-                                                 row.userType = card.type;
-                                                 rows.push_back(std::move(row));
-                                             });
+        forEachCard<model::DesignRespStructuralTable>(model,
+                                                      [&](model::DesignRespStructuralCard card)
+                                                      {
+                                                          ResponseRow row;
+                                                          row.id = card.id;
+                                                          row.label = card.entryLabel;
+                                                          row.type = card.responseKind;
+                                                          row.propertyType = textOf(card.ownerKind);
+                                                          row.region = card.regionId;
+                                                          row.attributeA = textOf(card.attributeA);
+                                                          row.attributeB = textOf(card.attributeB);
+                                                          TargetCollector collector;
+                                                          model::visitDesignRespStructuralReferences(card, collector);
+                                                          row.targets.assign(collector.ids.begin(),
+                                                                             collector.ids.end());
+                                                          if (attributesAreTargets(card.responseKind))
+                                                              for (const model::DesignValue& value : card.attributes)
+                                                                  if (value.isInteger())
+                                                                      row.targets.push_back(value.integer);
+                                                          row.card = "DesignRespStructural";
+                                                          rows.push_back(std::move(row));
+                                                      });
+        forEachCard<model::DesignRespCombinedTable>(model,
+                                                    [&](const model::DesignRespCombinedCard& card)
+                                                    {
+                                                        ResponseRow row;
+                                                        row.id = card.id;
+                                                        row.label = card.entryLabel;
+                                                        row.type = "DesignRespCombined";
+                                                        row.region = card.regionId;
+                                                        row.targets = argumentsOf(card.groups);
+                                                        row.card = "DesignRespCombined";
+                                                        row.equation = card.equationId;
+                                                        row.function = card.function;
+                                                        row.method = card.methodName;
+                                                        row.constant1 = card.constant1;
+                                                        row.constant2 = card.constant2;
+                                                        rows.push_back(std::move(row));
+                                                    });
+        forEachCard<model::DesignRespUserRoutineTable>(model,
+                                                       [&](const model::DesignRespUserRoutineCard& card)
+                                                       {
+                                                           ResponseRow row;
+                                                           row.id = card.id;
+                                                           row.label = card.entryLabel;
+                                                           row.type = "DesignRespUserRoutine";
+                                                           row.region = card.regionId;
+                                                           row.targets = argumentsOf(card.groups);
+                                                           row.card = "DesignRespUserRoutine";
+                                                           row.group = card.groupName;
+                                                           row.userType = card.type;
+                                                           rows.push_back(std::move(row));
+                                                       });
         if (rows.empty())
             return emptyTable(info().defaultColumns());
         std::stable_sort(rows.begin(), rows.end(),
@@ -238,30 +241,41 @@ private:
         info.name = "designResponsesTable";
         info.family = "T9";
         info.description =
-            "The design responses (DesignResp1, DesignResp2 and DesignResp3 cards): label, type of response (the "
-            "neutral RTYPE word "
+            "The design responses (DesignRespStructural, DesignRespCombined and DesignRespUserRoutine cards): label, "
+            "type of response (the "
+            "neutral responseKind word "
             "of a "
-            "DesignResp1: Displacement, Stress, Weight, ...; DesignResp2 or DesignResp3 for the others), property type "
+            "DesignRespStructural: Displacement, Stress, Weight, ...; DesignRespCombined or DesignRespUserRoutine for "
+            "the others), property type "
             "(the "
-            "PTYPE of a DesignResp1: a neutral card name such as ShellProp, or Elements), region, the attributes ATTA "
+            "ownerKind of a DesignRespStructural: a neutral card name such as ShellProp, or Elements), region, the "
+            "attributes attributeA "
             "and "
-            "ATTB of a DesignResp1 as the deck writes them (null for the others), and what they measure: the elements, "
+            "attributeB of a DesignRespStructural as the deck writes them (null for the others), and what they "
+            "measure: the "
+            "elements, "
             "grid "
-            "points, properties or modes a DesignResp1 names (the component, ATT1, of a STABDER, whose ATTi name no "
+            "points, properties or modes a DesignRespStructural names (the component, attribute1, of a "
+            "StabilityDerivative, whose attributes<i> "
+            "name no "
             "card), "
             "the "
-            "responses and grid points a DesignResp2 or DesignResp3 combines. "
-            "`isObjective` is true for the response the Case Control DESOBJ names, with its `objectiveSense` (`min` "
-            "unless DESOBJ(MAX)). `responseCard` is the card type (DesignResp1, DesignResp2 or DesignResp3); a "
-            "DesignResp2 "
+            "responses and grid points a DesignRespCombined or DesignRespUserRoutine combines. "
+            "`isObjective` is true for the response the Case Control DesignObjectiveSelection names, with its "
+            "`objectiveSense` (`min` "
+            "unless DesignObjectiveSelection(Maximum)). `responseCard` is the card type (DesignRespStructural, "
+            "DesignRespCombined or "
+            "DesignRespUserRoutine); a "
+            "DesignRespCombined "
             "gives its DesignEquation (`equationId`) or its "
             "`function` (Sum, Average, KreisselmeierSteinhauser, ...) with its `method` and its constants 1 and 2 as "
             "the function reads them (`constant1`, `constant2`: the parameter and the scale of "
-            "KreisselmeierSteinhauser, the exponent of PNorm), a DesignResp3 its `group` and `userType`. The ATTi of a "
-            "DesignResp1 and "
+            "KreisselmeierSteinhauser, the exponent of PNorm), a DesignRespUserRoutine its `group` and `userType`. The "
+            "attributes<i> of a "
+            "DesignRespStructural and "
             "the "
             "arguments "
-            "of a DesignResp2 and a DesignResp3 are in `designResponseArgumentsTable`.";
+            "of a DesignRespCombined and a DesignRespUserRoutine are in `designResponseArgumentsTable`.";
         info.defaultSort = "id";
         ColumnListBuilder columns;
         columns.int32("id").text("label").dictionary("responseType").dictionary("propertyType").int32("region");

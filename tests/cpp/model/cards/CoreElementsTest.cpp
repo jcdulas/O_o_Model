@@ -1,23 +1,23 @@
 // Checks of the coordinate systems and the core elements: their variants, defaults, errors and references.
 
-#include "oor/model/cards/coordinate_systems/cylindricalFrame1/CylindricalFrame1Table.hpp"
-#include "oor/model/cards/coordinate_systems/cylindricalFrame2/CylindricalFrame2Table.hpp"
-#include "oor/model/cards/coordinate_systems/rectFrame1/RectFrame1Table.hpp"
-#include "oor/model/cards/coordinate_systems/rectFrame2/RectFrame2Table.hpp"
-#include "oor/model/cards/coordinate_systems/sphericalFrame1/SphericalFrame1Table.hpp"
-#include "oor/model/cards/coordinate_systems/sphericalFrame2/SphericalFrame2Table.hpp"
+#include "oor/model/cards/coordinate_systems/cylindricalFrameByNodes/CylindricalFrameByNodesTable.hpp"
+#include "oor/model/cards/coordinate_systems/cylindricalFrameByPoints/CylindricalFrameByPointsTable.hpp"
+#include "oor/model/cards/coordinate_systems/rectFrameByNodes/RectFrameByNodesTable.hpp"
+#include "oor/model/cards/coordinate_systems/rectFrameByPoints/RectFrameByPointsTable.hpp"
+#include "oor/model/cards/coordinate_systems/sphericalFrameByNodes/SphericalFrameByNodesTable.hpp"
+#include "oor/model/cards/coordinate_systems/sphericalFrameByPoints/SphericalFrameByPointsTable.hpp"
 #include "oor/model/cards/elements/bar2/Bar2Table.hpp"
 #include "oor/model/cards/elements/beam2/Beam2Table.hpp"
 #include "oor/model/cards/elements/bushing/BushingTable.hpp"
+#include "oor/model/cards/elements/pointMassInertia/PointMassInertiaTable.hpp"
+#include "oor/model/cards/elements/shellTria3/ShellTria3Table.hpp"
 #include "oor/model/cards/elements/solidHexa/SolidHexaTable.hpp"
 #include "oor/model/cards/elements/solidPenta/SolidPentaTable.hpp"
-#include "oor/model/cards/elements/pointMassInertia/PointMassInertiaTable.hpp"
-#include "oor/model/cards/elements/springDofProperty/SpringDofPropertyTable.hpp"
-#include "oor/model/cards/elements/springDofInline/SpringDofInlineTable.hpp"
-#include "oor/model/cards/elements/springScalarProperty/SpringScalarPropertyTable.hpp"
-#include "oor/model/cards/elements/springScalarInline/SpringScalarInlineTable.hpp"
 #include "oor/model/cards/elements/solidTetra/SolidTetraTable.hpp"
-#include "oor/model/cards/elements/shellTria3/ShellTria3Table.hpp"
+#include "oor/model/cards/elements/springDof/SpringDofTable.hpp"
+#include "oor/model/cards/elements/springDofInline/SpringDofInlineTable.hpp"
+#include "oor/model/cards/elements/springScalar/SpringScalarTable.hpp"
+#include "oor/model/cards/elements/springScalarInline/SpringScalarInlineTable.hpp"
 #include "oor/model/references/ReferenceChecker.hpp"
 #include "support/ModelTestSupport.hpp"
 
@@ -68,42 +68,48 @@ struct RecordingVisitor final : ReferenceVisitor
 
 } // namespace
 
-TEST_CASE("RectFrame2 reads three points in the system RID and defaults RID to the basic system", "[model][cards]")
+TEST_CASE(
+    "RectFrameByPoints reads three points in the system referenceFrameId and defaults referenceFrameId to the basic "
+    "system",
+    "[model][cards]")
 {
-    const Model model = readBulk("RectFrame2;3;12;-1.7;2.;0.;4.3;0.;1.5;6.1;2.;-1.7\nRectFrame2;4");
-    const RectFrame2Card first = cardAt<RectFrame2Table>(model, 0);
+    const Model model = readBulk("RectFrameByPoints;3;12;-1.7;2.;0.;4.3;0.;1.5;6.1;2.;-1.7\nRectFrameByPoints;4");
+    const RectFrameByPointsCard first = cardAt<RectFrameByPointsTable>(model, 0);
     REQUIRE(first.id == 3);
     REQUIRE(first.referenceFrameId == 12);
     REQUIRE(first.pointA == std::array<double, 3>{-1.7, 2.0, 0.0});
     REQUIRE(first.pointB == std::array<double, 3>{4.3, 0.0, 1.5});
     REQUIRE(first.pointC == std::array<double, 3>{6.1, 2.0, -1.7});
-    const RectFrame2Card blank = cardAt<RectFrame2Table>(model, 1);
+    const RectFrameByPointsCard blank = cardAt<RectFrameByPointsTable>(model, 1);
     REQUIRE(blank.referenceFrameId == 0);
     REQUIRE(blank.pointA == std::array<double, 3>{});
 }
 
-TEST_CASE("CylindricalFrame2 and SphericalFrame2 read the same fields as RectFrame2", "[model][cards]")
+TEST_CASE("CylindricalFrameByPoints and SphericalFrameByPoints read the same fields as RectFrameByPoints",
+          "[model][cards]")
 {
-    const Model model =
-        readBulk("CylindricalFrame2;3;1;1.;2.;3.;4.;5.;6.;7.;8.;9.\nSphericalFrame2;4;2;9.;8.;7.;6.;5.;4.;3.;2.;1.");
-    const CylindricalFrame2Card cylindrical = cardAt<CylindricalFrame2Table>(model);
+    const Model model = readBulk(
+        "CylindricalFrameByPoints;3;1;1.;2.;3.;4.;5.;6.;7.;8.;9.\nSphericalFrameByPoints;4;2;9.;8.;7.;6.;5.;4.;3.;2.;"
+        "1.");
+    const CylindricalFrameByPointsCard cylindrical = cardAt<CylindricalFrameByPointsTable>(model);
     REQUIRE(cylindrical.referenceFrameId == 1);
     REQUIRE(cylindrical.pointB == std::array<double, 3>{4.0, 5.0, 6.0});
-    const SphericalFrame2Card spherical = cardAt<SphericalFrame2Table>(model);
+    const SphericalFrameByPointsCard spherical = cardAt<SphericalFrameByPointsTable>(model);
     REQUIRE(spherical.referenceFrameId == 2);
     REQUIRE(spherical.pointC == std::array<double, 3>{3.0, 2.0, 1.0});
 }
 
 TEST_CASE("a coordinate system cannot be defined with respect to itself", "[model][cards]")
 {
-    REQUIRE_THROWS_AS(readBulk("RectFrame2;5;5"), base::DeckError);
-    REQUIRE_THROWS_AS(readBulk("RectFrame2;5;-1"), base::DeckError);
+    REQUIRE_THROWS_AS(readBulk("RectFrameByPoints;5;5"), base::DeckError);
+    REQUIRE_THROWS_AS(readBulk("RectFrameByPoints;5;-1"), base::DeckError);
 }
 
-TEST_CASE("one RectFrame1 card with two systems gives two rows, each written as a card of its own", "[model][cards]")
+TEST_CASE("one RectFrameByNodes card with two systems gives two rows, each written as a card of its own",
+          "[model][cards]")
 {
-    const Model model = readBulk("RectFrame1;3;14;27;21;4;1;2;3");
-    const RectFrame1Table& table = *model.findTable<RectFrame1Table>();
+    const Model model = readBulk("RectFrameByNodes;3;14;27;21;4;1;2;3");
+    const RectFrameByNodesTable& table = *model.findTable<RectFrameByNodesTable>();
     REQUIRE(table.rows().aliveCount() == 2);
     REQUIRE(table.card(0).id == 3);
     REQUIRE(table.card(0).nodes == std::array<base::EntityId, 3>{14, 27, 21});
@@ -118,43 +124,48 @@ TEST_CASE("one RectFrame1 card with two systems gives two rows, each written as 
     oor::testing::requireModelFileRoundTrip(copy);
 }
 
-TEST_CASE("the second system of a CylindricalFrame1 or SphericalFrame1 card needs its ID and its three grid points",
-          "[model][cards]")
+TEST_CASE(
+    "the second system of a CylindricalFrameByNodes or SphericalFrameByNodes card needs its ID and its three grid "
+    "points",
+    "[model][cards]")
 {
-    const Model one = readBulk("CylindricalFrame1;3;1;2;3\nSphericalFrame1;4;1;2;3");
-    REQUIRE(one.findTable<CylindricalFrame1Table>()->rows().aliveCount() == 1);
-    REQUIRE(one.findTable<SphericalFrame1Table>()->rows().aliveCount() == 1);
-    REQUIRE_THROWS_AS(readBulk("CylindricalFrame1;3;1;2;3;4;1;2"), base::DeckError);
-    REQUIRE_THROWS_AS(readBulk("SphericalFrame1;3;1;2;3;;1;2;3"), base::DeckError);
+    const Model one = readBulk("CylindricalFrameByNodes;3;1;2;3\nSphericalFrameByNodes;4;1;2;3");
+    REQUIRE(one.findTable<CylindricalFrameByNodesTable>()->rows().aliveCount() == 1);
+    REQUIRE(one.findTable<SphericalFrameByNodesTable>()->rows().aliveCount() == 1);
+    REQUIRE_THROWS_AS(readBulk("CylindricalFrameByNodes;3;1;2;3;4;1;2"), base::DeckError);
+    REQUIRE_THROWS_AS(readBulk("SphericalFrameByNodes;3;1;2;3;;1;2;3"), base::DeckError);
     // The error names the field of the second system.
-    const Model tolerant = readModelText("[model]\nCylindricalFrame1;3;1;2;3;4;1;2\n", false);
+    const Model tolerant = readModelText("[model]\nCylindricalFrameByNodes;3;1;2;3;4;1;2\n", false);
     REQUIRE(tolerant.diagnostics().firstError()->location.fieldName == "node3B");
 }
 
 TEST_CASE("the six coordinate system cards share one ID space", "[model][cards]")
 {
-    REQUIRE_THROWS_AS(readBulk("RectFrame2;5\nCylindricalFrame1;5;1;2;3"), base::DeckError);
-    REQUIRE_THROWS_AS(readBulk("RectFrame1;5;1;2;3;6;4;5;6\nSphericalFrame2;6"), base::DeckError);
+    REQUIRE_THROWS_AS(readBulk("RectFrameByPoints;5\nCylindricalFrameByNodes;5;1;2;3"), base::DeckError);
+    REQUIRE_THROWS_AS(readBulk("RectFrameByNodes;5;1;2;3;6;4;5;6\nSphericalFrameByPoints;6"), base::DeckError);
     REQUIRE_NOTHROW(
-        readBulk("RectFrame2;5\nCylindricalFrame2;6\nSphericalFrame2;7\nRectFrame1;8;1;2;3\nCylindricalFrame1;9;1;2;"
-                 "3\nSphericalFrame1;10;1;2;3"));
+        readBulk("RectFrameByPoints;5\nCylindricalFrameByPoints;6\nSphericalFrameByPoints;7\nRectFrameByNodes;8;1;2;"
+                 "3\nCylindricalFrameByNodes;9;1;2;"
+                 "3\nSphericalFrameByNodes;10;1;2;3"));
 }
 
 TEST_CASE("coordinate systems refer to a system and to grid points", "[model][cards]")
 {
-    Model model = readBulk("RectFrame2;1\nRectFrame2;2;1\nRectFrame2;3;9\nRectFrame1;4;1;2;3");
-    // RectFrame2 3 refers to system 9 (absent), RectFrame1 4 to grid points 1, 2, 3 (absent).
+    Model model =
+        readBulk("RectFrameByPoints;1\nRectFrameByPoints;2;1\nRectFrameByPoints;3;9\nRectFrameByNodes;4;1;2;3");
+    // RectFrameByPoints 3 refers to system 9 (absent), RectFrameByNodes 4 to grid points 1, 2, 3 (absent).
     REQUIRE(unresolvedIn(model) == 4);
     RecordingVisitor visitor;
-    model.table<RectFrame2Table>().visitReferences(1, visitor);
+    model.table<RectFrameByPointsTable>().visitReferences(1, visitor);
     REQUIRE(visitor.fields == std::vector<std::string>{"referenceFrameId"});
     REQUIRE(visitor.targets == std::vector<ReferenceTarget>{ReferenceTarget::Coordinate});
     RecordingVisitor basic;
-    model.table<RectFrame2Table>().visitReferences(0, basic); // RID 0 is the basic system: no reference
+    model.table<RectFrameByPointsTable>().visitReferences(
+        0, basic); // referenceFrameId 0 is the basic system: no reference
     REQUIRE(basic.fields.empty());
 }
 
-TEST_CASE("ShellTria3 takes an integer in field 6 as MCID and a real as THETA, and PID defaults to EID",
+TEST_CASE("ShellTria3 takes an integer in field 6 as matFrameId and a real as materialAngle, and propId defaults to id",
           "[model][cards]")
 {
     const Model model = readBulk("ShellTria3;1;;1;2;3;;7\nShellTria3;2;4;1;2;3;30.;;0.5;1;0.1;0.2");
@@ -170,7 +181,7 @@ TEST_CASE("ShellTria3 takes an integer in field 6 as MCID and a real as THETA, a
     REQUIRE(byTheta.cornerThickness[0] == 0.1);
     REQUIRE(byTheta.cornerThickness[1] == 0.2);
     REQUIRE(byTheta.cornerThickness[2] == ShellTria3Card::NO_THICKNESS);
-    REQUIRE_THROWS_AS(readBulk("ShellTria3;1;1;1;2;3;0.;;0.;2"), base::DeckError); // TFLAG is 0 or 1
+    REQUIRE_THROWS_AS(readBulk("ShellTria3;1;1;1;2;3;0.;;0.;2"), base::DeckError); // thicknessFlag is 0 or 1
 }
 
 TEST_CASE("Bar2 reads its orientation as a vector or as a grid point", "[model][cards]")
@@ -191,14 +202,14 @@ TEST_CASE("Bar2 reads its orientation as a vector or as a grid point", "[model][
     REQUIRE(byGrid.usesGridPoint());
     REQUIRE(byGrid.orientationNode == 105);
     REQUIRE(byGrid.orientation == std::array<double, 3>{});
-    REQUIRE(byGrid.propId == 2); // PID defaults to EID
+    REQUIRE(byGrid.propId == 2); // propId defaults to id
     REQUIRE(byGrid.offsetKind == "OffsetsGlobalOrientGlobal");
-    REQUIRE(cardAt<Bar2Table>(model, 2).offsetKind == "OffsetsGlobalGlobalGlobal"); // blank OFFT
+    REQUIRE(cardAt<Bar2Table>(model, 2).offsetKind == "OffsetsGlobalGlobalGlobal"); // blank offsetKind
     // A blank X1 is 0.0, the other two components are still read.
     REQUIRE(cardAt<Bar2Table>(model, 2).orientation == std::array<double, 3>{0.0, 2.0, 0.0});
 }
 
-TEST_CASE("Bar2 OFFT is an offset kind word and the pin flags are kept in ascending order", "[model][cards]")
+TEST_CASE("Bar2 offsetKind is an offset kind word and the pin flags are kept in ascending order", "[model][cards]")
 {
     const Model model = readBulk("Bar2;1;1;1;2;0.;;0.;1.;OffsetsBasicGlobalOrient;654;21");
     const Bar2Card card = cardAt<Bar2Table>(model);
@@ -218,7 +229,7 @@ TEST_CASE("Bar2 with no orientation is written with blank orientation fields", "
     oor::testing::requireModelFileRoundTrip(model);
 }
 
-TEST_CASE("Bar2 lists the property, the two ends and G0 as references", "[model][cards]")
+TEST_CASE("Bar2 lists the property, the two ends and orientationNode as references", "[model][cards]")
 {
     Model model = readBulk("Bar2;1;5;1;2;;105\nBar2;2;5;1;2;0.;;0.;1.");
     RecordingVisitor withGrid;
@@ -231,7 +242,7 @@ TEST_CASE("Bar2 lists the property, the two ends and G0 as references", "[model]
     REQUIRE(withVector.fields == std::vector<std::string>{"propId", "nodeA", "nodeB"});
 }
 
-TEST_CASE("Beam2 reads the warping points and refuses a numeric OFFT", "[model][cards]")
+TEST_CASE("Beam2 reads the warping points and refuses a numeric offsetKind", "[model][cards]")
 {
     const Model model = readBulk("Beam2;1;5;1;2;0.;;0.;1.;;;;;;;;;;7;8\nBeam2;2;5;1;2;;105");
     const Beam2Card warped = cardAt<Beam2Table>(model, 0);
@@ -288,7 +299,7 @@ TEST_CASE("solid elements need their corners and refuse a repeated node", "[mode
     REQUIRE_THROWS_AS(readBulk("SolidPenta;1;2;1;2;3;4;5"), base::DeckError);
     REQUIRE_THROWS_AS(readBulk("SolidHexa;1;2;1;2;3;4;5;6;7"), base::DeckError);
     REQUIRE_THROWS_AS(readBulk("SolidHexa;1;2;1;2;3;4;5;6;7;8;9;2"), base::DeckError);
-    REQUIRE_THROWS_AS(readBulk("SolidTetra;1;;10;20;30;40"), base::DeckError); // PID has no default
+    REQUIRE_THROWS_AS(readBulk("SolidTetra;1;;10;20;30;40"), base::DeckError); // propId has no default
     // A blank edge node is not a repeat of another blank one.
     REQUIRE_NOTHROW(readBulk("SolidHexa;1;2;1;2;3;4;5;6;7;8;;;11;;13"));
 }
@@ -315,7 +326,8 @@ TEST_CASE("PointMassInertia defaults and the order of the inertia terms", "[mode
     const PointMassInertiaCard full = cardAt<PointMassInertiaTable>(model, 1);
     REQUIRE(full.frameId == 3);
     REQUIRE(full.offset == std::array<double, 3>{1.0, 2.0, 3.0});
-    REQUIRE(full.inertia == std::array<double, 6>{1.0, 2.0, 3.0, 4.0, 5.0, 6.0}); // I11 I21 I22 I31 I32 I33
+    REQUIRE(full.inertia == std::array<double, 6>{1.0, 2.0, 3.0, 4.0, 5.0,
+                                                  6.0}); // inertia11 inertia21 inertia22 inertia31 inertia32 inertia33
     REQUIRE(cardAt<PointMassInertiaTable>(model, 2).frameId == PointMassInertiaCard::BASIC_COORDINATES);
     REQUIRE_THROWS_AS(readBulk("PointMassInertia;1;5;-2;1."), base::DeckError);
 }
@@ -327,15 +339,15 @@ TEST_CASE("PointMassInertia refers to its grid point and to its system when it h
     REQUIRE(unresolvedIn(model) == 4);
 }
 
-TEST_CASE("SpringDofProperty and SpringDofInline take a grounded end or scalar points", "[model][cards]")
+TEST_CASE("SpringDof and SpringDofInline take a grounded end or scalar points", "[model][cards]")
 {
     const Model model = readBulk(
-        "SpringDofProperty;1;;5;1\nSpringDofProperty;2;3;14;;15\nSpringDofInline;3;2.5;5;1\nSpringDofInline;4;5.;10;;11;;0.01;0.5");
-    const SpringDofPropertyCard grounded = cardAt<SpringDofPropertyTable>(model, 0);
-    REQUIRE(grounded.propId == 1); // PID defaults to EID
+        "SpringDof;1;;5;1\nSpringDof;2;3;14;;15\nSpringDofInline;3;2.5;5;1\nSpringDofInline;4;5.;10;;11;;0.01;0.5");
+    const SpringDofCard grounded = cardAt<SpringDofTable>(model, 0);
+    REQUIRE(grounded.propId == 1); // propId defaults to id
     REQUIRE(grounded.node2 == 0);
     REQUIRE(grounded.components2 == 0);
-    const SpringDofPropertyCard scalar = cardAt<SpringDofPropertyTable>(model, 1);
+    const SpringDofCard scalar = cardAt<SpringDofTable>(model, 1);
     REQUIRE(scalar.propId == 3);
     REQUIRE(scalar.node1 == 14);
     REQUIRE(scalar.components1 == 0);
@@ -351,11 +363,11 @@ TEST_CASE("SpringDofProperty and SpringDofInline take a grounded end or scalar p
 
 TEST_CASE("the two ends of a scalar spring must be different", "[model][cards]")
 {
-    REQUIRE_THROWS_AS(readBulk("SpringDofProperty;1;1;5;1;5;1"), base::DeckError);
-    REQUIRE_NOTHROW(readBulk("SpringDofProperty;1;1;5;1;5;2"));
+    REQUIRE_THROWS_AS(readBulk("SpringDof;1;1;5;1;5;1"), base::DeckError);
+    REQUIRE_NOTHROW(readBulk("SpringDof;1;1;5;1;5;2"));
     REQUIRE_THROWS_AS(readBulk("SpringDofInline;1;1."), base::DeckError);     // ground to ground
     REQUIRE_THROWS_AS(readBulk("SpringDofInline;1;1.;5;7"), base::DeckError); // component 7
-    REQUIRE_THROWS_AS(readBulk("SpringScalarProperty;1;1;7;7"), base::DeckError);
+    REQUIRE_THROWS_AS(readBulk("SpringScalar;1;1;7;7"), base::DeckError);
     REQUIRE_THROWS_AS(readBulk("SpringScalarInline;1;1."), base::DeckError); // S1 and S2 cannot both be blank
     REQUIRE_NOTHROW(readBulk("SpringScalarInline;1;1.;;8"));
 }
@@ -368,12 +380,12 @@ TEST_CASE("scalar points need no card: a spring on them has no unresolved refere
     model.table<SpringScalarInlineTable>().visitReferences(0, visitor);
     REQUIRE(visitor.fields == std::vector<std::string>{"scalarPoint1", "scalarPoint2"});
     REQUIRE(visitor.targets[0] == ReferenceTarget::ScalarOrGridPoint);
-    // The property of a SpringDofProperty or SpringScalarProperty is still checked.
-    Model withProperty = readBulk("SpringDofProperty;1;9;5;1\nSpringScalarProperty;2;9;14;15");
+    // The property of a SpringDof or SpringScalar is still checked.
+    Model withProperty = readBulk("SpringDof;1;9;5;1\nSpringScalar;2;9;14;15");
     REQUIRE(unresolvedIn(withProperty) == 2);
 }
 
-TEST_CASE("Bushing reads GO, a vector or no orientation, and defaults the rest", "[model][cards]")
+TEST_CASE("Bushing reads orientationNode, a vector or no orientation, and defaults the rest", "[model][cards]")
 {
     const Model model =
         readBulk("Bushing;1;2;1;120;83\nBushing;2;;1;;;0.;1.;0.\nBushing;3;2;1;120;;;;;0\nBushing;4;2;1;120");
@@ -385,7 +397,7 @@ TEST_CASE("Bushing reads GO, a vector or no orientation, and defaults the rest",
     REQUIRE(byGrid.offsetFraction == 0.5);
     REQUIRE(byGrid.offsetFrameId == -1);
     const BushingCard byVector = cardAt<BushingTable>(model, 1);
-    REQUIRE(byVector.propId == 2); // PID defaults to EID
+    REQUIRE(byVector.propId == 2); // propId defaults to id
     REQUIRE(byVector.nodeB == 0);  // grounded
     REQUIRE(byVector.orientationNode == 0);
     REQUIRE(byVector.orientation == std::array<double, 3>{0.0, 1.0, 0.0});

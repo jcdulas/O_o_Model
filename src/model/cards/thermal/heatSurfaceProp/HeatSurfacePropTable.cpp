@@ -32,7 +32,7 @@ std::optional<HeatSurfacePropCard> HeatSurfacePropFormat::read(FieldReader& read
     card.area = reader.optionalReal(2, "area");
     card.diameter1 = reader.optionalReal(3, "diameter1");
     card.diameter2 = reader.optionalReal(4, "diameter2");
-    // format reference: the default of D2 is D1.
+    // format: the default of diameter2 is diameter1.
     if (card.diameter1 && !card.diameter2)
         card.diameter2 = card.diameter1;
     if (!reader.failed())
@@ -53,7 +53,8 @@ std::optional<CardProblem> HeatSurfacePropFormat::check(const HeatSurfacePropCar
     if (card.diameter2 && !(*card.diameter2 > 0.0))
         return CardProblem{"card.bad-value", std::string(CardProblem::FIELD) + " must be greater than 0.0 (or blank)",
                            "diameter2"};
-    // D2 is stored resolved: with a D1 it holds the value the card means (D1 for a blank D2), without one it is absent.
+    // diameter2 is stored resolved: with a diameter1 it holds the value the card means (diameter1 for a blank
+    // diameter2), without one it is absent.
     if (card.diameter2 && !card.diameter1)
         return CardProblem{"card.missing-field",
                            CardProblem::fieldNamed("diameter2") + " needs " + std::string(CardProblem::FIELD) +
@@ -76,7 +77,7 @@ void HeatSurfacePropFormat::write(const HeatSurfacePropCard& card, FieldWriter& 
         writer.real(2, *card.area);
     if (card.diameter1)
         writer.real(3, *card.diameter1);
-    // D2 defaults to D1: it is written whenever it is there.
+    // diameter2 defaults to diameter1: it is written whenever it is there.
     if (card.diameter2)
         writer.real(4, *card.diameter2);
 }

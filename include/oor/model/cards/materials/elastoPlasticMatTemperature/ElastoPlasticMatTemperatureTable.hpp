@@ -21,9 +21,9 @@ struct ElastoPlasticMatTemperatureFormat
 
 // All the ElastoPlasticMatTemperature cards. The ID space is the card type's own: the ID is the one of the
 // ElastoPlasticMat that the card extends, so it is also a reference to a material (renumbering the materials follows
-// into it). T(Y0), T(H) and the constants of the Chaboche group are references to TABLEMi cards
-// (ReferenceTarget::MaterialTable) and T(FID) to a TableStressTemperature (StressTable). The cards are kept whole
-// (CardRows); the query engine reads the ID only.
+// into it). temperatures(yieldStress), temperatures(hardeningSlope) and the constants of the Chaboche group are
+// references to TableMaterial cards (ReferenceTarget::MaterialTable) and temperatures(stressStrainTableId) to a
+// TableStressTemperature (StressTable). The cards are kept whole (CardRows); the query engine reads the ID only.
 class ElastoPlasticMatTemperatureTable final
     : public TypedTable<ElastoPlasticMatTemperatureTable, ElastoPlasticMatTemperatureCard>
 {

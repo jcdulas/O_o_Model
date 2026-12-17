@@ -3,16 +3,16 @@
 
 #include "oor/base/text/TextUtilities.hpp"
 #include "oor/model/cards/thermal/ThermalSupport.hpp"
-#include "oor/model/cards/thermal/acousticAbsorberHexa/AcousticAbsorberHexaTable.hpp"
-#include "oor/model/cards/thermal/acousticAbsorberBrickProp/AcousticAbsorberBrickPropTable.hpp"
 #include "oor/model/cards/thermal/acousticAbsorber/AcousticAbsorberTable.hpp"
+#include "oor/model/cards/thermal/acousticAbsorberHexa/AcousticAbsorberHexaTable.hpp"
+#include "oor/model/cards/thermal/acousticAbsorberHexaProp/AcousticAbsorberHexaPropTable.hpp"
 #include "oor/model/cards/thermal/acousticBarrierHexa/AcousticBarrierHexaTable.hpp"
 #include "oor/model/cards/thermal/acousticBarrierProp/AcousticBarrierPropTable.hpp"
 #include "oor/model/cards/thermal/acousticSlotBoundary/AcousticSlotBoundaryTable.hpp"
-#include "oor/model/cards/thermal/axisymFluidBoundaryList/AxisymFluidBoundaryListTable.hpp"
 #include "oor/model/cards/thermal/axisymFluid2/AxisymFluid2Table.hpp"
 #include "oor/model/cards/thermal/axisymFluid3/AxisymFluid3Table.hpp"
 #include "oor/model/cards/thermal/axisymFluid4/AxisymFluid4Table.hpp"
+#include "oor/model/cards/thermal/axisymFluidBoundaryList/AxisymFluidBoundaryListTable.hpp"
 #include "oor/model/cards/thermal/axisymFluidFreeSurface/AxisymFluidFreeSurfaceTable.hpp"
 #include "oor/model/cards/thermal/axisymFluidSymmetry/AxisymFluidSymmetryTable.hpp"
 #include "oor/model/cards/thermal/fluidMassElemList/FluidMassElemListTable.hpp"
@@ -25,22 +25,22 @@
 #include "oor/model/cards/thermal/freeConvectionProp/FreeConvectionPropTable.hpp"
 #include "oor/model/cards/thermal/heatAnisoMat/HeatAnisoMatTable.hpp"
 #include "oor/model/cards/thermal/heatController/HeatControllerTable.hpp"
-#include "oor/model/cards/thermal/heatFluxBoundaryLoad3/HeatFluxBoundaryLoad3Table.hpp"
-#include "oor/model/cards/thermal/heatFluxNodalLoad2/HeatFluxNodalLoad2Table.hpp"
+#include "oor/model/cards/thermal/heatFluxControlledLoad/HeatFluxControlledLoadTable.hpp"
+#include "oor/model/cards/thermal/heatFluxNodalLoad/HeatFluxNodalLoadTable.hpp"
 #include "oor/model/cards/thermal/heatFluxNodeSetLoad/HeatFluxNodeSetLoadTable.hpp"
-#include "oor/model/cards/thermal/heatFluxSurfaceLoad1/HeatFluxSurfaceLoad1Table.hpp"
+#include "oor/model/cards/thermal/heatFluxUniformLoad/HeatFluxUniformLoadTable.hpp"
 #include "oor/model/cards/thermal/heatFluxVectorLoad/HeatFluxVectorLoadTable.hpp"
 #include "oor/model/cards/thermal/heatIsoMat/HeatIsoMatTable.hpp"
 #include "oor/model/cards/thermal/heatSurfaceDefaults/HeatSurfaceDefaultsTable.hpp"
 #include "oor/model/cards/thermal/heatSurfaceNodes/HeatSurfaceNodesTable.hpp"
-#include "oor/model/cards/thermal/heatSurfaceProperty/HeatSurfacePropertyTable.hpp"
-#include "oor/model/cards/thermal/heatSurfaceSide/HeatSurfaceSideTable.hpp"
+#include "oor/model/cards/thermal/heatSurfacePointOrLine/HeatSurfacePointOrLineTable.hpp"
 #include "oor/model/cards/thermal/heatSurfaceProp/HeatSurfacePropTable.hpp"
+#include "oor/model/cards/thermal/heatSurfaceSide/HeatSurfaceSideTable.hpp"
 #include "oor/model/cards/thermal/heatVolumeSourceLoad/HeatVolumeSourceLoadTable.hpp"
 #include "oor/model/cards/thermal/radiationBands/RadiationBandsTable.hpp"
 #include "oor/model/cards/thermal/radiationCavity/RadiationCavityTable.hpp"
-#include "oor/model/cards/thermal/radiationCavityList/RadiationCavityListTable.hpp"
-#include "oor/model/cards/thermal/radiationCavitySet/RadiationCavitySetTable.hpp"
+#include "oor/model/cards/thermal/radiationCavityElems/RadiationCavityElemsTable.hpp"
+#include "oor/model/cards/thermal/radiationCavitySelection/RadiationCavitySelectionTable.hpp"
 #include "oor/model/cards/thermal/radiationExchangeMatrix/RadiationExchangeMatrixTable.hpp"
 #include "oor/model/cards/thermal/radiationProp/RadiationPropTable.hpp"
 #include "oor/model/cards/thermal/radiationPropTemperature/RadiationPropTemperatureTable.hpp"
@@ -240,43 +240,52 @@ void registerThermalColumns(StoredColumnCatalogue& catalogue)
                        { return exportColumn(model->template table<HeatSurfaceNodesTable>().nodesColumn()); });
     }
     {
-        using model::HeatSurfacePropertyTable;
-        const std::uint16_t type = model::typeIndexOf<HeatSurfacePropertyTable>();
+        using model::HeatSurfacePointOrLineTable;
+        const std::uint16_t type = model::typeIndexOf<HeatSurfacePointOrLineTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<HeatSurfacePropertyTable>().idColumn()); });
+                       { return exportColumn(model->template table<HeatSurfacePointOrLineTable>().idColumn()); });
         registerColumn(
             catalogue, type, "heatSurfacePropId", [](const auto& model)
-            { return exportColumn(model->template table<HeatSurfacePropertyTable>().heatSurfacePropIdColumn()); });
+            { return exportColumn(model->template table<HeatSurfacePointOrLineTable>().heatSurfacePropIdColumn()); });
         registerColumn(catalogue, type, "kind", [](const auto& model)
-                       { return exportTextColumn(model->template table<HeatSurfacePropertyTable>().kindColumn()); });
-        registerColumn(catalogue, type, "frontViewId", [](const auto& model)
-                       { return exportColumn(model->template table<HeatSurfacePropertyTable>().frontViewIdColumn()); });
-        registerColumn(catalogue, type, "backViewId", [](const auto& model)
-                       { return exportColumn(model->template table<HeatSurfacePropertyTable>().backViewIdColumn()); });
+                       { return exportTextColumn(model->template table<HeatSurfacePointOrLineTable>().kindColumn()); });
+        registerColumn(
+            catalogue, type, "frontViewId", [](const auto& model)
+            { return exportColumn(model->template table<HeatSurfacePointOrLineTable>().frontViewIdColumn()); });
+        registerColumn(
+            catalogue, type, "backViewId", [](const auto& model)
+            { return exportColumn(model->template table<HeatSurfacePointOrLineTable>().backViewIdColumn()); });
         registerColumn(catalogue, type, "node1", [](const auto& model)
-                       { return exportColumn(model->template table<HeatSurfacePropertyTable>().node1Column()); });
+                       { return exportColumn(model->template table<HeatSurfacePointOrLineTable>().node1Column()); });
         registerColumn(catalogue, type, "node2", [](const auto& model)
-                       { return exportColumn(model->template table<HeatSurfacePropertyTable>().node2Column()); });
+                       { return exportColumn(model->template table<HeatSurfacePointOrLineTable>().node2Column()); });
         registerColumn(
             catalogue, type, "orientationNode", [](const auto& model)
-            { return exportColumn(model->template table<HeatSurfacePropertyTable>().orientationNodeColumn()); });
+            { return exportColumn(model->template table<HeatSurfacePointOrLineTable>().orientationNodeColumn()); });
         registerColumn(
-            catalogue, type, "frontRadiationPropId", [](const auto& model)
-            { return exportColumn(model->template table<HeatSurfacePropertyTable>().frontRadiationPropIdColumn()); });
+            catalogue, type, "frontRadiationPropId",
+            [](const auto& model)
+            {
+                return exportColumn(model->template table<HeatSurfacePointOrLineTable>().frontRadiationPropIdColumn());
+            });
         registerColumn(
             catalogue, type, "backRadiationPropId", [](const auto& model)
-            { return exportColumn(model->template table<HeatSurfacePropertyTable>().backRadiationPropIdColumn()); });
-        registerColumn(catalogue, type, "midsideNode", [](const auto& model)
-                       { return exportColumn(model->template table<HeatSurfacePropertyTable>().midsideNodeColumn()); });
+            { return exportColumn(model->template table<HeatSurfacePointOrLineTable>().backRadiationPropIdColumn()); });
+        registerColumn(
+            catalogue, type, "midsideNode", [](const auto& model)
+            { return exportColumn(model->template table<HeatSurfacePointOrLineTable>().midsideNodeColumn()); });
         registerColumn(
             catalogue, type, "directionFrameId", [](const auto& model)
-            { return exportColumn(model->template table<HeatSurfacePropertyTable>().directionFrameIdColumn()); });
-        registerColumn(catalogue, type, "direction1", [](const auto& model)
-                       { return exportColumn(model->template table<HeatSurfacePropertyTable>().direction1Column()); });
-        registerColumn(catalogue, type, "direction2", [](const auto& model)
-                       { return exportColumn(model->template table<HeatSurfacePropertyTable>().direction2Column()); });
-        registerColumn(catalogue, type, "direction3", [](const auto& model)
-                       { return exportColumn(model->template table<HeatSurfacePropertyTable>().direction3Column()); });
+            { return exportColumn(model->template table<HeatSurfacePointOrLineTable>().directionFrameIdColumn()); });
+        registerColumn(
+            catalogue, type, "direction1", [](const auto& model)
+            { return exportColumn(model->template table<HeatSurfacePointOrLineTable>().direction1Column()); });
+        registerColumn(
+            catalogue, type, "direction2", [](const auto& model)
+            { return exportColumn(model->template table<HeatSurfacePointOrLineTable>().direction2Column()); });
+        registerColumn(
+            catalogue, type, "direction3", [](const auto& model)
+            { return exportColumn(model->template table<HeatSurfacePointOrLineTable>().direction3Column()); });
     }
     {
         using model::HeatControllerTable;
@@ -429,39 +438,36 @@ void registerThermalColumns(StoredColumnCatalogue& catalogue)
             { return exportColumn(model->template table<FluidVirtualMassTable>().exactIntegrationRatioColumn()); });
     }
     {
-        using model::AcousticAbsorberBrickPropTable;
-        const std::uint16_t type = model::typeIndexOf<AcousticAbsorberBrickPropTable>();
+        using model::AcousticAbsorberHexaPropTable;
+        const std::uint16_t type = model::typeIndexOf<AcousticAbsorberHexaPropTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<AcousticAbsorberBrickPropTable>().idColumn()); });
+                       { return exportColumn(model->template table<AcousticAbsorberHexaPropTable>().idColumn()); });
         registerColumn(
             catalogue, type, "synthesize", [](const auto& model)
-            { return exportTextColumn(model->template table<AcousticAbsorberBrickPropTable>().synthesizeColumn()); });
+            { return exportTextColumn(model->template table<AcousticAbsorberHexaPropTable>().synthesizeColumn()); });
         registerColumn(
-            catalogue, type, "resistanceTableId",
-            [](const auto& model)
-            {
-                return exportColumn(model->template table<AcousticAbsorberBrickPropTable>().resistanceTableIdColumn());
-            });
+            catalogue, type, "resistanceTableId", [](const auto& model)
+            { return exportColumn(model->template table<AcousticAbsorberHexaPropTable>().resistanceTableIdColumn()); });
         registerColumn(
             catalogue, type, "reactanceTableId", [](const auto& model)
-            { return exportColumn(model->template table<AcousticAbsorberBrickPropTable>().reactanceTableIdColumn()); });
+            { return exportColumn(model->template table<AcousticAbsorberHexaPropTable>().reactanceTableIdColumn()); });
         registerColumn(
             catalogue, type, "weightingTableId", [](const auto& model)
-            { return exportColumn(model->template table<AcousticAbsorberBrickPropTable>().weightingTableIdColumn()); });
+            { return exportColumn(model->template table<AcousticAbsorberHexaPropTable>().weightingTableIdColumn()); });
         registerColumn(
             catalogue, type, "reservedValue", [](const auto& model)
-            { return exportColumn(model->template table<AcousticAbsorberBrickPropTable>().reservedValueColumn()); });
+            { return exportColumn(model->template table<AcousticAbsorberHexaPropTable>().reservedValueColumn()); });
         registerColumn(
             catalogue, type, "cutoffFrequency", [](const auto& model)
-            { return exportColumn(model->template table<AcousticAbsorberBrickPropTable>().cutoffFrequencyColumn()); });
+            { return exportColumn(model->template table<AcousticAbsorberHexaPropTable>().cutoffFrequencyColumn()); });
         registerColumn(
             catalogue, type, "damping", [](const auto& model)
-            { return exportColumn(model->template table<AcousticAbsorberBrickPropTable>().dampingColumn()); });
+            { return exportColumn(model->template table<AcousticAbsorberHexaPropTable>().dampingColumn()); });
         registerColumn(
             catalogue, type, "stiffness", [](const auto& model)
-            { return exportColumn(model->template table<AcousticAbsorberBrickPropTable>().stiffnessColumn()); });
+            { return exportColumn(model->template table<AcousticAbsorberHexaPropTable>().stiffnessColumn()); });
         registerColumn(catalogue, type, "mass", [](const auto& model)
-                       { return exportColumn(model->template table<AcousticAbsorberBrickPropTable>().massColumn()); });
+                       { return exportColumn(model->template table<AcousticAbsorberHexaPropTable>().massColumn()); });
     }
     {
         using model::AcousticBarrierPropTable;
@@ -558,39 +564,39 @@ void registerThermalColumns(StoredColumnCatalogue& catalogue)
                        { return exportColumn(model->template table<HeatSurfacePropTable>().diameter2Column()); });
     }
     {
-        using model::HeatFluxSurfaceLoad1Table;
-        const std::uint16_t type = model::typeIndexOf<HeatFluxSurfaceLoad1Table>();
+        using model::HeatFluxUniformLoadTable;
+        const std::uint16_t type = model::typeIndexOf<HeatFluxUniformLoadTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<HeatFluxSurfaceLoad1Table>().idColumn()); });
+                       { return exportColumn(model->template table<HeatFluxUniformLoadTable>().idColumn()); });
         registerColumn(catalogue, type, "heatFlux", [](const auto& model)
-                       { return exportColumn(model->template table<HeatFluxSurfaceLoad1Table>().heatFluxColumn()); });
+                       { return exportColumn(model->template table<HeatFluxUniformLoadTable>().heatFluxColumn()); });
         registerColumn(
             catalogue, type, "runs", [](const auto& model)
-            { return exportVariableColumn(model->template table<HeatFluxSurfaceLoad1Table>().runsColumn()); });
+            { return exportVariableColumn(model->template table<HeatFluxUniformLoadTable>().runsColumn()); });
     }
     {
-        using model::HeatFluxNodalLoad2Table;
-        const std::uint16_t type = model::typeIndexOf<HeatFluxNodalLoad2Table>();
+        using model::HeatFluxNodalLoadTable;
+        const std::uint16_t type = model::typeIndexOf<HeatFluxNodalLoadTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<HeatFluxNodalLoad2Table>().idColumn()); });
+                       { return exportColumn(model->template table<HeatFluxNodalLoadTable>().idColumn()); });
         registerColumn(catalogue, type, "elemId", [](const auto& model)
-                       { return exportColumn(model->template table<HeatFluxNodalLoad2Table>().elemIdColumn()); });
+                       { return exportColumn(model->template table<HeatFluxNodalLoadTable>().elemIdColumn()); });
         registerColumn(catalogue, type, "heatFlux", [](const auto& model)
-                       { return exportColumn(model->template table<HeatFluxNodalLoad2Table>().heatFluxColumn()); });
+                       { return exportColumn(model->template table<HeatFluxNodalLoadTable>().heatFluxColumn()); });
     }
     {
-        using model::HeatFluxBoundaryLoad3Table;
-        const std::uint16_t type = model::typeIndexOf<HeatFluxBoundaryLoad3Table>();
+        using model::HeatFluxControlledLoadTable;
+        const std::uint16_t type = model::typeIndexOf<HeatFluxControlledLoadTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<HeatFluxBoundaryLoad3Table>().idColumn()); });
+                       { return exportColumn(model->template table<HeatFluxControlledLoadTable>().idColumn()); });
         registerColumn(catalogue, type, "heatFlux", [](const auto& model)
-                       { return exportColumn(model->template table<HeatFluxBoundaryLoad3Table>().heatFluxColumn()); });
+                       { return exportColumn(model->template table<HeatFluxControlledLoadTable>().heatFluxColumn()); });
         registerColumn(
             catalogue, type, "controlNode", [](const auto& model)
-            { return exportColumn(model->template table<HeatFluxBoundaryLoad3Table>().controlNodeColumn()); });
+            { return exportColumn(model->template table<HeatFluxControlledLoadTable>().controlNodeColumn()); });
         registerColumn(
             catalogue, type, "runs", [](const auto& model)
-            { return exportVariableColumn(model->template table<HeatFluxBoundaryLoad3Table>().runsColumn()); });
+            { return exportVariableColumn(model->template table<HeatFluxControlledLoadTable>().runsColumn()); });
     }
     {
         using model::HeatFluxNodeSetLoadTable;
@@ -695,15 +701,15 @@ void registerThermalColumns(StoredColumnCatalogue& catalogue)
                        { return exportVariableColumn(model->template table<RadiationCavityTable>().setsColumn()); });
     }
     {
-        using model::RadiationCavityListTable;
-        const std::uint16_t type = model::typeIndexOf<RadiationCavityListTable>();
+        using model::RadiationCavityElemsTable;
+        const std::uint16_t type = model::typeIndexOf<RadiationCavityElemsTable>();
         registerColumn(catalogue, type, "cavityId", [](const auto& model)
-                       { return exportColumn(model->template table<RadiationCavityListTable>().cavityIdColumn()); });
+                       { return exportColumn(model->template table<RadiationCavityElemsTable>().cavityIdColumn()); });
         registerColumn(catalogue, type, "matrixKind", [](const auto& model)
-                       { return exportColumn(model->template table<RadiationCavityListTable>().matrixKindColumn()); });
+                       { return exportColumn(model->template table<RadiationCavityElemsTable>().matrixKindColumn()); });
         registerColumn(
             catalogue, type, "runs", [](const auto& model)
-            { return exportVariableColumn(model->template table<RadiationCavityListTable>().runsColumn()); });
+            { return exportVariableColumn(model->template table<RadiationCavityElemsTable>().runsColumn()); });
     }
     {
         using model::RadiationPropTable;
@@ -748,11 +754,11 @@ void registerThermalColumns(StoredColumnCatalogue& catalogue)
             { return exportVariableColumn(model->template table<RadiationExchangeMatrixTable>().factorsColumn()); });
     }
     {
-        using model::RadiationCavitySetTable;
-        const std::uint16_t type = model::typeIndexOf<RadiationCavitySetTable>();
+        using model::RadiationCavitySelectionTable;
+        const std::uint16_t type = model::typeIndexOf<RadiationCavitySelectionTable>();
         registerColumn(
             catalogue, type, "cavities", [](const auto& model)
-            { return exportVariableColumn(model->template table<RadiationCavitySetTable>().cavitiesColumn()); });
+            { return exportVariableColumn(model->template table<RadiationCavitySelectionTable>().cavitiesColumn()); });
     }
     {
         using model::AcousticSlotBoundaryTable;

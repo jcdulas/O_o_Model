@@ -2,8 +2,8 @@
 // spaces, renumbering and refused values of SlidelineFriction, ContactElemSurface, SlidelineSegments, SlidelineOutput,
 // SlidelineWidth, ContactSlideline, ContactPropertyRegion, ContactMaterialRegion, ContactRigidSurfaceList,
 // ContactEllipsoidList, ContactSegment, ContactBoxRegion, ContactPatchSurface, ContactBezierSurface, ContactNurbsCurve,
-// ContactNurbsSurface, ContactTrimCurve, ContactRigidMotion, ContactBody, ContactBody1, ContactFaceRegion,
-// ContactNodeRegion, ContactPair, ContactTable1, ContactTable, ContactBodyMove, ContactBodyChange, ContactParams,
+// ContactNurbsSurface, ContactTrimCurve, ContactRigidMotion, ContactBody, ContactBodyWithParams, ContactFaceRegion,
+// ContactNodeRegion, ContactPair, ContactPairList, ContactTable, ContactBodyMove, ContactBodyChange, ContactParams,
 // ContactPairGeomParams, ContactPairPhysicalParams, ContactBodyParams, ContactAutoParams, ContactBeamCap,
 // ContactBeamSectionFlags, ContactBeamRadius, BoltConnection, BoltPretension, ContactUserService and the
 // NonlinearStepControl, NonlinearAdaptiveStepping, NonlinearHarmonicParams, NonlinearHarmonicFreqList,
@@ -18,10 +18,10 @@
 #include "oor/model/cards/nonlinear_contact/contactBeamSectionFlags/ContactBeamSectionFlagsTable.hpp"
 #include "oor/model/cards/nonlinear_contact/contactBezierSurface/ContactBezierSurfaceTable.hpp"
 #include "oor/model/cards/nonlinear_contact/contactBody/ContactBodyTable.hpp"
-#include "oor/model/cards/nonlinear_contact/contactBody1/ContactBody1Table.hpp"
 #include "oor/model/cards/nonlinear_contact/contactBodyChange/ContactBodyChangeTable.hpp"
 #include "oor/model/cards/nonlinear_contact/contactBodyMove/ContactBodyMoveTable.hpp"
 #include "oor/model/cards/nonlinear_contact/contactBodyParams/ContactBodyParamsTable.hpp"
+#include "oor/model/cards/nonlinear_contact/contactBodyWithParams/ContactBodyWithParamsTable.hpp"
 #include "oor/model/cards/nonlinear_contact/contactBoxRegion/ContactBoxRegionTable.hpp"
 #include "oor/model/cards/nonlinear_contact/contactElemSurface/ContactElemSurfaceTable.hpp"
 #include "oor/model/cards/nonlinear_contact/contactEllipsoidList/ContactEllipsoidListTable.hpp"
@@ -32,6 +32,7 @@
 #include "oor/model/cards/nonlinear_contact/contactNurbsSurface/ContactNurbsSurfaceTable.hpp"
 #include "oor/model/cards/nonlinear_contact/contactPair/ContactPairTable.hpp"
 #include "oor/model/cards/nonlinear_contact/contactPairGeomParams/ContactPairGeomParamsTable.hpp"
+#include "oor/model/cards/nonlinear_contact/contactPairList/ContactPairListTable.hpp"
 #include "oor/model/cards/nonlinear_contact/contactPairPhysicalParams/ContactPairPhysicalParamsTable.hpp"
 #include "oor/model/cards/nonlinear_contact/contactParams/ContactParamsTable.hpp"
 #include "oor/model/cards/nonlinear_contact/contactPatchSurface/ContactPatchSurfaceTable.hpp"
@@ -42,7 +43,6 @@
 #include "oor/model/cards/nonlinear_contact/contactSetUnion/ContactSetUnionTable.hpp"
 #include "oor/model/cards/nonlinear_contact/contactSlideline/ContactSlidelineTable.hpp"
 #include "oor/model/cards/nonlinear_contact/contactTable/ContactTableTable.hpp"
-#include "oor/model/cards/nonlinear_contact/contactTable1/ContactTable1Table.hpp"
 #include "oor/model/cards/nonlinear_contact/contactTrimCurve/ContactTrimCurveTable.hpp"
 #include "oor/model/cards/nonlinear_contact/contactUserService/ContactUserServiceTable.hpp"
 #include "oor/model/cards/nonlinear_contact/nonlinearAdaptiveStepping/NonlinearAdaptiveSteppingTable.hpp"
@@ -206,7 +206,7 @@ std::string solidBlock()
 
 // ------------------------------------------------------------------------------------------ slideline contact
 
-TEST_CASE("the slideline entries have their fields in the order of the format reference", "[model][cards][contact]")
+TEST_CASE("the slideline entries have their fields in the order of the format", "[model][cards][contact]")
 {
     const Model model = readBulk(
         "SlidelineFriction;37;2.E+5;0.35\n"
@@ -234,7 +234,7 @@ TEST_CASE("the slideline entries have their fields in the order of the format re
     REQUIRE(expandContactRuns(list.elements) == std::vector<base::EntityId>{1, 2, 3, 4, 5, 6, 7, 8, 9, 10});
     REQUIRE(cardAt<ContactElemSurfaceTable>(model, 1).elements ==
             std::vector<ContactRun>{{100, 200, 1}, {300, 350, 10}});
-    // A range goes down when its end is below its start: the increment BY is -1 when left out, stored resolved.
+    // A range goes down when its end is below its start: the increment By is -1 when left out, stored resolved.
     REQUIRE(cardAt<ContactElemSurfaceTable>(model, 2).elements == std::vector<ContactRun>{{20, 10, -1}});
     REQUIRE(cardAt<SlidelineSegmentsTable>(model, 0).nodes == std::vector<ContactRun>{{1, 1, 1}, {2, 2, 1}, {3, 3, 1}});
     REQUIRE(cardAt<SlidelineSegmentsTable>(model, 1).nodes == std::vector<ContactRun>{{1, 6, 1}});
@@ -284,7 +284,8 @@ TEST_CASE("the slideline entries refer to each other and to the grid points, and
     RecordingVisitor widthVisitor;
     model.table<SlidelineWidthTable>().visitReferences(0, widthVisitor);
     REQUIRE(widthVisitor.targets == std::vector<ReferenceTarget>{ReferenceTarget::SlidelineSegments});
-    // The IDs of a THRU range of grid points may have gaps, a single missing one is reported; ContactElemSurface too.
+    // The IDs of a Through range of grid points may have gaps, a single missing one is reported; ContactElemSurface
+    // too.
     Model lacking =
         readBulk(solidBlock() +
                  "SlidelineSegments;400;1;2;99\nSlidelineSegments;401;1;Through;50\nContactElemSurface;200;1;"
@@ -335,8 +336,7 @@ TEST_CASE("an invalid slideline entry is reported by field", "[model][cards][con
 
 // ------------------------------------------------------------------------------------------------- contact bodies
 
-TEST_CASE("the regions of a contact body have their fields in the order of the format reference",
-          "[model][cards][contact]")
+TEST_CASE("the regions of a contact body have their fields in the order of the format", "[model][cards][contact]")
 {
     const Model model = readBulk(
         "ContactPropertyRegion;210;1;2;3;4\n"
@@ -475,7 +475,7 @@ TEST_CASE("ContactBody reads the first line, the line of the motion and every ke
     const ContactBodyCard nurbs = cardAt<ContactBodyTable>(model, 5);
     REQUIRE(nurbs.nurbs->lines.size() == 5);
     REQUIRE(std::get<double>(nurbs.nurbs->lines[3][6]) == 1.0);
-    // The first line alone, with its defaults: DIM 3D, BEHAV DEFORM; blanks keep them.
+    // The first line alone, with its defaults: DIM 3D, a deformable body; blanks keep them.
     const ContactBodyCard blanks = cardAt<ContactBodyTable>(model, 6);
     REQUIRE((blanks.dimension == "ThreeDimensional" && blanks.behavior == "Deformable" && blanks.surfaceId == 300 &&
              blanks.contactKind == 2 && blanks.friction.index() == 0));
@@ -483,14 +483,16 @@ TEST_CASE("ContactBody reads the first line, the line of the motion and every ke
     requireRoundTrip(model);
 }
 
-TEST_CASE("ContactBody1, ContactFaceRegion, ContactNodeRegion and ContactRigidMotion have their layouts, the forms of "
-          "ContactFaceRegion and of BCGRID included",
-          "[model][cards][contact]")
+TEST_CASE(
+    "ContactBodyWithParams, ContactFaceRegion, ContactNodeRegion and ContactRigidMotion have their layouts, the forms "
+    "of "
+    "ContactFaceRegion and of ContactNodeRegion included",
+    "[model][cards][contact]")
 {
     const Model model = readBulk(
-        "ContactBody1;110;;ThreeDimensional;Deformable;200\n"
-        "ContactBody1;111;300;TwoDimensional;Rigid;250;7;-1\n"
-        "ContactBody1;112;;;;5\n"
+        "ContactBodyWithParams;110;;ThreeDimensional;Deformable;200\n"
+        "ContactBodyWithParams;111;300;TwoDimensional;Rigid;250;7;-1\n"
+        "ContactBodyWithParams;112;;;;5\n"
         "ContactFaceRegion;120;;ThreeDimensional;Face;No;10;1;S1;Elements;;2;S2;Elements;;5;Top;Set\n"
         "ContactFaceRegion;121;;ThreeDimensional;Node;;;1;10;11;12;2;13;14;15\n"
         "ContactFaceRegion;122;;ThreeDimensional;Rigid;;;250;7\n"
@@ -502,16 +504,16 @@ TEST_CASE("ContactBody1, ContactFaceRegion, ContactNodeRegion and ContactRigidMo
         "5;6;7\n"
         "ContactRigidMotion;8;101;-1\n"
         "ContactRigidMotion;9;;5;4");
-    const ContactBody1Card deformable = cardAt<ContactBody1Table>(model, 0);
+    const ContactBodyWithParamsCard deformable = cardAt<ContactBodyWithParamsTable>(model, 0);
     REQUIRE((deformable.id == 110 && deformable.bodyParamsId == 0 && deformable.dimension == "ThreeDimensional" &&
              deformable.behavior == "Deformable" && deformable.surfaceId == 200 && deformable.rigidMotionId == 0 &&
              deformable.forceReferencePoint == 0));
-    const ContactBody1Card rigid = cardAt<ContactBody1Table>(model, 1);
+    const ContactBodyWithParamsCard rigid = cardAt<ContactBodyWithParamsTable>(model, 1);
     REQUIRE((rigid.bodyParamsId == 300 && rigid.dimension == "TwoDimensional" && rigid.behavior == "Rigid" &&
              rigid.surfaceId == 250 && rigid.rigidMotionId == 7 && rigid.forceReferencePoint == -1));
-    REQUIRE((cardAt<ContactBody1Table>(model, 2).dimension == "ThreeDimensional" &&
-             cardAt<ContactBody1Table>(model, 2).behavior == "Deformable" &&
-             cardAt<ContactBody1Table>(model, 2).surfaceId == 5));
+    REQUIRE((cardAt<ContactBodyWithParamsTable>(model, 2).dimension == "ThreeDimensional" &&
+             cardAt<ContactBodyWithParamsTable>(model, 2).behavior == "Deformable" &&
+             cardAt<ContactBodyWithParamsTable>(model, 2).surfaceId == 5));
 
     const ContactFaceRegionCard faces = cardAt<ContactFaceRegionTable>(model, 0);
     REQUIRE((faces.form == "Face" && faces.dimension == "ThreeDimensional" && faces.includeThickness == "No" &&
@@ -536,7 +538,7 @@ TEST_CASE("ContactBody1, ContactFaceRegion, ContactNodeRegion and ContactRigidMo
     const ContactNodeRegionCard cloud = cardAt<ContactNodeRegionTable>(model, 1);
     REQUIRE((cloud.sol700 && cloud.bodyParamsId == 0 && cloud.dimension == "ThreeDimensional"));
     REQUIRE(cloud.grids == std::vector<ContactRun>{{5, 5, 1}, {6, 6, 1}, {7, 12, 1}});
-    // One grid point and a blank field 3 is the first form (the format reference has no keyword to tell the two apart).
+    // One grid point and a blank field 3 is the first form (the format has no keyword to tell the two apart).
     const ContactNodeRegionCard single = cardAt<ContactNodeRegionTable>(model, 2);
     REQUIRE(
         (!single.sol700 && single.dimension == "TwoDimensional" && single.grids == std::vector<ContactRun>{{9, 9, 1}}));
@@ -572,8 +574,8 @@ TEST_CASE("the contact bodies, regions and rigid surfaces refer to each other, t
                  "ContactRigidSurfaceList;24;20;21;22;23\n"
                  "ContactRigidMotion;40;1;5\n"
                  "ContactBodyParams;50;FrictionCoefficient;0.1\n"
-                 "ContactBody1;1;50;ThreeDimensional;Deformable;10\n"
-                 "ContactBody1;2;;ThreeDimensional;Rigid;24;40\n"
+                 "ContactBodyWithParams;1;50;ThreeDimensional;Deformable;10\n"
+                 "ContactBodyWithParams;2;;ThreeDimensional;Rigid;24;40\n"
                  "ContactBody;3;ThreeDimensional;Deformable;11\n"
                  "ContactFaceRegion;4;50;ThreeDimensional;Face;;;1;S1\n"
                  "ContactNodeRegion;5;50;ThreeDimensional;1;2;3\n"
@@ -581,7 +583,7 @@ TEST_CASE("the contact bodies, regions and rigid surfaces refer to each other, t
     REQUIRE(unresolvedIn(model) == 0);
 
     RecordingVisitor body;
-    model.table<ContactBody1Table>().visitReferences(1, body);
+    model.table<ContactBodyWithParamsTable>().visitReferences(1, body);
     REQUIRE(body.fields == std::vector<std::string>{"surfaceId", "rigidMotionId"});
     REQUIRE(body.targets ==
             std::vector<ReferenceTarget>{ReferenceTarget::ContactSurface, ReferenceTarget::ContactRigid});
@@ -590,23 +592,25 @@ TEST_CASE("the contact bodies, regions and rigid surfaces refer to each other, t
     REQUIRE(surface.fields == std::vector<std::string>{"bodyParamsId", "faceElemId"});
     REQUIRE(surface.targets ==
             std::vector<ReferenceTarget>{ReferenceTarget::ContactBodyParameters, ReferenceTarget::Element});
-    // The SOL 700 cloud of grid points is a surface a ContactBody may be made of (a BSID).
+    // The SOL 700 cloud of grid points is a surface a ContactBody may be made of (a surfaceId).
     Model cloud = readBulk(solidBlock() + "ContactNodeRegion;6;7;8\nContactBody;3;ThreeDimensional;Deformable;6");
     REQUIRE(unresolvedIn(cloud) == 0);
-    Model lacking = readBulk(solidBlock() +
-                             "ContactBody1;1;50;ThreeDimensional;Deformable;10\nContactBody1;2;;ThreeDimensional;Rigid;"
-                             "24;40\nContactFaceRegion;4;;ThreeDimensional;Face;;;9;S1");
+    Model lacking = readBulk(
+        solidBlock() +
+        "ContactBodyWithParams;1;50;ThreeDimensional;Deformable;10\nContactBodyWithParams;2;;ThreeDimensional;Rigid;"
+        "24;40\nContactFaceRegion;4;;ThreeDimensional;Face;;;9;S1");
     // ContactBodyParams 50, ContactElemSurface 10, ContactRigidSurfaceList 24, ContactRigidMotion 40 and the element 9
     REQUIRE(unresolvedIn(lacking) == 5);
 
-    // A body is of the category of the bodies: ContactBody, ContactBody1, ContactFaceRegion and ContactNodeRegion
-    // number the same set.
+    // A body is of the category of the bodies: ContactBody, ContactBodyWithParams, ContactFaceRegion and
+    // ContactNodeRegion number the same set.
     Renumbering::apply(model, RenumberSpace::ContactBody, Renumbering::offset(100));
-    REQUIRE((cardAt<ContactBody1Table>(model, 0).id == 101 && cardAt<ContactBody1Table>(model, 1).id == 102));
+    REQUIRE((cardAt<ContactBodyWithParamsTable>(model, 0).id == 101 &&
+             cardAt<ContactBodyWithParamsTable>(model, 1).id == 102));
     REQUIRE((cardAt<ContactBodyTable>(model).id == 103 && cardAt<ContactFaceRegionTable>(model).id == 104));
     REQUIRE((cardAt<ContactNodeRegionTable>(model, 0).id == 105 && cardAt<ContactNodeRegionTable>(model, 1).id == 106));
     // The surfaces: ContactElemSurface, ContactPropertyRegion, ContactMaterialRegion, ContactBoxRegion and the rigid
-    // surfaces; a BSID, a ContactRigidSurfaceList list and ContactBody follow.
+    // surfaces; an id, a ContactRigidSurfaceList list and ContactBody follow.
     Renumbering::apply(model, RenumberSpace::ContactSurface, Renumbering::offset(1000));
     REQUIRE(cardAt<ContactElemSurfaceTable>(model).id == 1010);
     REQUIRE(cardAt<ContactBoxRegionTable>(model).id == 1013);
@@ -614,15 +618,15 @@ TEST_CASE("the contact bodies, regions and rigid surfaces refer to each other, t
     REQUIRE(cardAt<ContactRigidSurfaceListTable>(model).id == 1024);
     REQUIRE(cardAt<ContactRigidSurfaceListTable>(model).surfaces ==
             std::vector<base::EntityId>{1020, 1021, 1022, 1023});
-    REQUIRE(cardAt<ContactBody1Table>(model, 0).surfaceId == 1010);
-    REQUIRE(cardAt<ContactBody1Table>(model, 1).surfaceId == 1024);
+    REQUIRE(cardAt<ContactBodyWithParamsTable>(model, 0).surfaceId == 1010);
+    REQUIRE(cardAt<ContactBodyWithParamsTable>(model, 1).surfaceId == 1024);
     REQUIRE(cardAt<ContactBodyTable>(model).surfaceId == 1011);
     Renumbering::apply(model, RenumberSpace::ContactRigid, Renumbering::offset(100));
     REQUIRE(cardAt<ContactRigidMotionTable>(model).id == 140);
-    REQUIRE(cardAt<ContactBody1Table>(model, 1).rigidMotionId == 140);
+    REQUIRE(cardAt<ContactBodyWithParamsTable>(model, 1).rigidMotionId == 140);
     Renumbering::apply(model, RenumberSpace::ContactBodyParameters, Renumbering::offset(100));
-    REQUIRE(
-        (cardAt<ContactBodyParamsTable>(model).id == 150 && cardAt<ContactBody1Table>(model, 0).bodyParamsId == 150));
+    REQUIRE((cardAt<ContactBodyParamsTable>(model).id == 150 &&
+             cardAt<ContactBodyWithParamsTable>(model, 0).bodyParamsId == 150));
     REQUIRE((cardAt<ContactFaceRegionTable>(model).bodyParamsId == 150 &&
              cardAt<ContactNodeRegionTable>(model, 0).bodyParamsId == 150));
     Renumbering::apply(model, RenumberSpace::TrimmingCurve, Renumbering::offset(100));
@@ -687,11 +691,11 @@ TEST_CASE("an invalid contact body, region or rigid surface is reported by field
     expectInvalid("ContactBody;1;ThreeDimensional;Rigid;0;;;;;PatchSurface;2;1;1;1;2;3;4", "patchCount");
     expectInvalid("ContactBody;1;ThreeDimensional;Rigid;0;;;;;BezierSurface;2;2;3;3;3;1;2;3", "node");
     expectInvalid("ContactBody;1;ThreeDimensional;Rigid;0;;;;;Rigid;0;0", "entityCount");
-    expectInvalid("ContactBody1;0;;;;5", "id");
-    expectInvalid("ContactBody1;1", "surfaceId");
-    expectInvalid("ContactBody1;1;;4D", "dimension");
-    expectInvalid("ContactBody1;1;;ThreeDimensional;BAD", "behavior");
-    expectInvalid("ContactBody1;1;;ThreeDimensional;Deformable;5;;-2", "forceReferencePoint");
+    expectInvalid("ContactBodyWithParams;0;;;;5", "id");
+    expectInvalid("ContactBodyWithParams;1", "surfaceId");
+    expectInvalid("ContactBodyWithParams;1;;4D", "dimension");
+    expectInvalid("ContactBodyWithParams;1;;ThreeDimensional;BAD", "behavior");
+    expectInvalid("ContactBodyWithParams;1;;ThreeDimensional;Deformable;5;;-2", "forceReferencePoint");
     expectInvalid("ContactFaceRegion;1;;ThreeDimensional;SKIN", "form");
     expectInvalid("ContactFaceRegion;1;;ThreeDimensional;Face;MAYBE", "includeThickness");
     expectInvalid("ContactFaceRegion;1;;ThreeDimensional;Face;Yes;3", "edgeContact");
@@ -710,16 +714,16 @@ TEST_CASE("an invalid contact body, region or rigid surface is reported by field
 
 // ----------------------------------------------------------------------------------------- pairs and contact tables
 
-TEST_CASE("ContactPair, ContactTable1, ContactTable, ContactBodyMove and ContactBodyChange have their layouts",
+TEST_CASE("ContactPair, ContactPairList, ContactTable, ContactBodyMove and ContactBodyChange have their layouts",
           "[model][cards][contact]")
 {
     const Model model = readBulk(
         "ContactPair;330;310;320;110;111\n"
         "ContactPair;331;;;;;Secondary;3;110;120;121;Primary;8;111;122;130;131;132;133;134;135\n"
         "ContactPair;332;;;;;Secondary;1;0;Primary;1;111\n"
-        "ContactTable1;340;330;331\n"
-        "ContactTable1;341;330;331;Through;333\n"
-        "ContactTable1;;330\n"
+        "ContactPairList;340;330;331\n"
+        "ContactPairList;341;330;331;Through;333\n"
+        "ContactPairList;;330\n"
         "ContactTable;350;110;111;1;3;2\n"
         "ContactTable;351;;;2;0;0;Secondary;110;0.01;1.E-5;0.3;0.;1;1;1;0;0.5;;;;;;;;;;;;;;;;;;;;;FrictionAndBias;0.1;"
         "0.01;0.2;0.3;"
@@ -750,9 +754,9 @@ TEST_CASE("ContactPair, ContactTable1, ContactTable, ContactBodyMove and Contact
     REQUIRE(cardAt<ContactPairTable>(model, 2).secondaryBodies ==
             std::vector<base::EntityId>{0}); // SOL 700: every element
 
-    REQUIRE(cardAt<ContactTable1Table>(model, 0).pairs == std::vector<ContactRun>{{330, 330, 1}, {331, 331, 1}});
-    REQUIRE(cardAt<ContactTable1Table>(model, 1).pairs == std::vector<ContactRun>{{330, 330, 1}, {331, 333, 1}});
-    REQUIRE(cardAt<ContactTable1Table>(model, 2).id == 0); // a blank BCID is the load case 0
+    REQUIRE(cardAt<ContactPairListTable>(model, 0).pairs == std::vector<ContactRun>{{330, 330, 1}, {331, 331, 1}});
+    REQUIRE(cardAt<ContactPairListTable>(model, 1).pairs == std::vector<ContactRun>{{330, 330, 1}, {331, 333, 1}});
+    REQUIRE(cardAt<ContactPairListTable>(model, 2).id == 0); // a blank BCID is the load case 0
 
     const ContactTableCard shortTable = cardAt<ContactTableTable>(model, 0);
     REQUIRE((shortTable.id == 350 && shortTable.secondaryBodyId == 110 && shortTable.primaryBodyId == 111 &&
@@ -837,16 +841,16 @@ TEST_CASE("the contact pairs and tables refer to bodies, parameters and each oth
 {
     Model model = readBulk(solidBlock() +
                            "ContactElemSurface;10;1\n"
-                           "ContactBody1;1;;ThreeDimensional;Deformable;10\n"
-                           "ContactBody1;2;;ThreeDimensional;Deformable;10\n"
-                           "ContactBody1;3;;ThreeDimensional;Deformable;10\n"
+                           "ContactBodyWithParams;1;;ThreeDimensional;Deformable;10\n"
+                           "ContactBodyWithParams;2;;ThreeDimensional;Deformable;10\n"
+                           "ContactBodyWithParams;3;;ThreeDimensional;Deformable;10\n"
                            "ContactPairGeomParams;31;ContactSearchOrder;1\n"
                            "ContactPairPhysicalParams;32;FrictionCoefficient;0.1\n"
                            "ContactPair;5;31;32;1;2\n"
                            "ContactPair;6;;;;;Secondary;2;1;3;Primary;1;2\n"
                            "ContactPair;4;;;1;3\n"
-                           "ContactTable1;7;5;6\n"
-                           "ContactTable1;8;4;5;Through;6\n"
+                           "ContactPairList;7;5;6\n"
+                           "ContactPairList;8;4;5;Through;6\n"
                            "ContactTable;9;1;2\n"
                            "ContactTable;10;;;1;;;Secondary;1;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;Primary;2;2;3\n"
                            "ContactBodyMove;11;Release;2\n"
@@ -860,13 +864,13 @@ TEST_CASE("the contact pairs and tables refer to bodies, parameters and each oth
                                                                ReferenceTarget::ContactBody,
                                                                ReferenceTarget::ContactBody});
     RecordingVisitor table;
-    model.table<ContactTable1Table>().visitReferences(1, table);
+    model.table<ContactPairListTable>().visitReferences(1, table);
     // a single ID, then the two ends of the range
     REQUIRE(table.targets == std::vector<ReferenceTarget>(3, ReferenceTarget::ContactPair));
-    Model lacking =
-        readBulk(solidBlock() +
-                 "ContactElemSurface;10;1\nContactBody1;1;;ThreeDimensional;Deformable;10\nContactPair;5;31;32;1;"
-                 "2\nContactTable1;7;5;6\nContactTable;9;1;2\nContactBodyMove;11;Release;2");
+    Model lacking = readBulk(
+        solidBlock() +
+        "ContactElemSurface;10;1\nContactBodyWithParams;1;;ThreeDimensional;Deformable;10\nContactPair;5;31;32;1;"
+        "2\nContactPairList;7;5;6\nContactTable;9;1;2\nContactBodyMove;11;Release;2");
     // the ContactPairGeomParams 31, the ContactPairPhysicalParams 32, the body 2 of the pair, the ContactPair 6, the
     // body 2 of the table and of the move
     REQUIRE(unresolvedIn(lacking) == 6);
@@ -894,8 +898,8 @@ TEST_CASE("the contact pairs and tables refer to bodies, parameters and each oth
     // The pairs: the ContactPair ID and the lists of the tables.
     Renumbering::apply(model, RenumberSpace::ContactPair, Renumbering::offset(50));
     REQUIRE((cardAt<ContactPairTable>(model, 0).id == 55 && cardAt<ContactPairTable>(model, 1).id == 56));
-    REQUIRE(cardAt<ContactTable1Table>(model, 0).pairs == std::vector<ContactRun>{{55, 55, 1}, {56, 56, 1}});
-    REQUIRE(cardAt<ContactTable1Table>(model, 1).pairs == std::vector<ContactRun>{{54, 54, 1}, {55, 56, 1}});
+    REQUIRE(cardAt<ContactPairListTable>(model, 0).pairs == std::vector<ContactRun>{{55, 55, 1}, {56, 56, 1}});
+    REQUIRE(cardAt<ContactPairListTable>(model, 1).pairs == std::vector<ContactRun>{{54, 54, 1}, {55, 56, 1}});
     REQUIRE(cardAt<ContactPairTable>(model, 2).id == 54);
     Renumbering::apply(model, RenumberSpace::ContactGeometricParameters, Renumbering::offset(100));
     Renumbering::apply(model, RenumberSpace::ContactPhysicalParameters, Renumbering::offset(200));
@@ -906,15 +910,15 @@ TEST_CASE("the contact pairs and tables refer to bodies, parameters and each oth
     REQUIRE(unresolvedIn(model) == 0);
 }
 
-TEST_CASE("the BCONTACT command names a ContactTable1, a ContactTable or a ContactPair and renumbers with it",
+TEST_CASE("the ContactSelection command names a ContactPairList, a ContactTable or a ContactPair and renumbers with it",
           "[model][cards][contact][control]")
 {
     const std::string cards = solidBlock() +
                               "ContactElemSurface;10;1\n"
-                              "ContactBody1;1;;ThreeDimensional;Deformable;10\n"
-                              "ContactBody1;2;;ThreeDimensional;Deformable;10\n"
+                              "ContactBodyWithParams;1;;ThreeDimensional;Deformable;10\n"
+                              "ContactBodyWithParams;2;;ThreeDimensional;Deformable;10\n"
                               "ContactPair;5;;;1;2\n"
-                              "ContactTable1;7;5\n"
+                              "ContactPairList;7;5\n"
                               "ContactTable;8;1;2\n";
     Model model = readModelText(
         "[executive]\n"
@@ -943,20 +947,20 @@ TEST_CASE("the BCONTACT command names a ContactTable1, a ContactTable or a Conta
 
     // The tables and the pairs are two spaces: the command follows the one that has the ID.
     Renumbering::apply(model, RenumberSpace::ContactTable, Renumbering::offset(20));
-    REQUIRE((cardAt<ContactTable1Table>(model).id == 27 && cardAt<ContactTableTable>(model).id == 28));
+    REQUIRE((cardAt<ContactPairListTable>(model).id == 27 && cardAt<ContactTableTable>(model).id == 28));
 
     oor::testing::requireModelFileRoundTrip(model);
     Renumbering::apply(model, RenumberSpace::ContactPair, Renumbering::offset(30));
 
-    REQUIRE(cardAt<ContactTable1Table>(model).pairs == std::vector<ContactRun>{{35, 35, 1}});
+    REQUIRE(cardAt<ContactPairListTable>(model).pairs == std::vector<ContactRun>{{35, 35, 1}});
     REQUIRE(unresolvedIn(model) == 0);
 
-    // An ID that a table and a pair both have is ambiguous: the command is left alone, as SDAMPING is.
-    Model both =
-        readModelText("[executive]\nSolutionSequence;101\n[case]\nContactSelection;5\n[model]\n" + solidBlock() +
-                      "ContactElemSurface;10;1\nContactBody1;1;;ThreeDimensional;Deformable;10\nContactBody1;2;;"
-                      "ThreeDimensional;Deformable;"
-                      "10\nContactPair;5;;;1;2\nContactTable;5;1;2\n");
+    // An ID that a table and a pair both have is ambiguous: the command is left alone, as ModalDampingSelection is.
+    Model both = readModelText(
+        "[executive]\nSolutionSequence;101\n[case]\nContactSelection;5\n[model]\n" + solidBlock() +
+        "ContactElemSurface;10;1\nContactBodyWithParams;1;;ThreeDimensional;Deformable;10\nContactBodyWithParams;2;;"
+        "ThreeDimensional;Deformable;"
+        "10\nContactPair;5;;;1;2\nContactTable;5;1;2\n");
     Renumbering::apply(both, RenumberSpace::ContactTable, Renumbering::offset(100));
     REQUIRE(globalCommand(both, "ContactSelection") == 5);
     REQUIRE(cardAt<ContactTableTable>(both).id == 105);
@@ -964,7 +968,7 @@ TEST_CASE("the BCONTACT command names a ContactTable1, a ContactTable or a Conta
 
 // ------------------------------------------------------------------------------ parameter lists and beam contact
 
-TEST_CASE("the parameter cards keep their pairs in order and read each value as the kind the format reference says",
+TEST_CASE("the parameter cards keep their pairs in order and read each value as the kind the format says",
           "[model][cards][contact]")
 {
     const Model model = readBulk(
@@ -993,7 +997,7 @@ TEST_CASE("the parameter cards keep their pairs in order and read each value as 
     REQUIRE(cardAt<ContactParamsTable>(model, 1).id == 1);
     REQUIRE(cardAt<ContactParamsTable>(readBulk("ContactParams;;ContactToleranceBias;0.")).id ==
             0); // a blank ID is 0, all the subcases
-    // EulerMeshBias is a real: an integer is read as the real of the same value.
+    // contactToleranceBias is a real: an integer is read as the real of the same value.
     const Model integerBias = readBulk("ContactParams;0;ContactToleranceBias;2");
     REQUIRE(realOf(cardAt<ContactParamsTable>(integerBias).params, "ContactToleranceBias") == 2.0);
     const ContactPairGeomParamsCard geometric = cardAt<ContactPairGeomParamsTable>(model, 0);
@@ -1019,7 +1023,7 @@ TEST_CASE("the parameter cards keep their pairs in order and read each value as 
     REQUIRE((
         wordOf(automatic.params, "ContactKind") == "CONTACT" && realOf(automatic.params, "DetectionDistance") == 0.05 &&
         integerOf(automatic.params, "FrictionKind") == 6 && realOf(automatic.params, "FrictionCoefficient") == 0.3));
-    // FTYPE is a word (BLCOUL) or a number.
+    // functionKind is a word (BilinearCoulomb) or a number.
     REQUIRE((wordOf(cardAt<ContactAutoParamsTable>(model, 1).params, "FrictionKind") == "BilinearCoulomb"));
     requireRoundTrip(model);
 }
@@ -1027,8 +1031,8 @@ TEST_CASE("the parameter cards keep their pairs in order and read each value as 
 TEST_CASE("an ESET, SEEDESET or PROPSET of a ContactAutoParams is a set of the Bulk Data and renumbers with the sets",
           "[model][cards][contact]")
 {
-    Model model = readBulk(
-        "IdListSet1;5;1;2;3\nIdListSet1;6;1;2\nContactAutoParams;0;ElemSet;5;PropertySet;6;DetectionDistance;0.1");
+    Model model =
+        readBulk("IdList;5;1;2;3\nIdList;6;1;2\nContactAutoParams;0;ElemSet;5;PropertySet;6;DetectionDistance;0.1");
     REQUIRE(unresolvedIn(model) == 0);
     Model lacking = readBulk("ContactAutoParams;0;ElemSet;5;DetectionDistance;0.1");
     REQUIRE(unresolvedIn(lacking) == 1);
@@ -1052,7 +1056,7 @@ TEST_CASE("ContactBeamCap, ContactBeamSectionFlags and ContactBeamRadius have th
                            "ContactBeamRadius;0.4;All\n"
                            "ContactBeamRadius;0.7;;9\n"
                            "ContactElemSurface;5;1\n"
-                           "ContactBody1;1;;ThreeDimensional;Deformable;5\n");
+                           "ContactBodyWithParams;1;;ThreeDimensional;Deformable;5\n");
     const ContactBeamCapCard cap = cardAt<ContactBeamCapTable>(model, 0);
     REQUIRE((cap.id == 1 && cap.capKind == 1 && cap.segmentCount == 16));
     REQUIRE((cardAt<ContactBeamCapTable>(model, 1).capKind == 0 &&
@@ -1110,18 +1114,18 @@ TEST_CASE("BoltConnection, BoltPretension and ContactUserService have their layo
           "and bodies",
           "[model][cards][contact]")
 {
-    Model model = readBulk(
-        solidBlock() +
-        "SolidHexa;2;1;1;2;3;4;5;6;7;8\n"
-        "BoltConnection;60;9;Top;3;1;2;3;Bottom;3;4;5;6\n"
-        "BoltPretension;61;9;0;;;;0.5;List;Elems;2;1;2;Nodes;2;5;6\n"
-        "BoltPretension;62;9;1;0.;0.;1.;;Set;Elems;1;5;Nodes;1;6\n"
-        "TypedListSet3;5;Elements;1\n"
-        "TypedListSet3;6;Node;1;2\n"
-        "ContactElemSurface;5;1\n"
-        "ContactBody1;7;;ThreeDimensional;Deformable;5\n"
-        "ContactUserService;7;ContactBody1;BODYUDS;MOTION;IntegerData;3;1;2;3;RealData;2;0.5;1.5;TextData;2;AAA;BBB\n"
-        "Node;9;;5.;5.;5.");
+    Model model = readBulk(solidBlock() +
+                           "SolidHexa;2;1;1;2;3;4;5;6;7;8\n"
+                           "BoltConnection;60;9;Top;3;1;2;3;Bottom;3;4;5;6\n"
+                           "BoltPretension;61;9;0;;;;0.5;List;Elems;2;1;2;Nodes;2;5;6\n"
+                           "BoltPretension;62;9;1;0.;0.;1.;;Set;Elems;1;5;Nodes;1;6\n"
+                           "TypedIdList;5;Elements;1\n"
+                           "TypedIdList;6;Node;1;2\n"
+                           "ContactElemSurface;5;1\n"
+                           "ContactBodyWithParams;7;;ThreeDimensional;Deformable;5\n"
+                           "ContactUserService;7;ContactBodyWithParams;BODYUDS;MOTION;IntegerData;3;1;2;3;RealData;2;0."
+                           "5;1.5;TextData;2;AAA;BBB\n"
+                           "Node;9;;5.;5.;5.");
     const BoltConnectionCard bolt = cardAt<BoltConnectionTable>(model);
     REQUIRE((bolt.id == 60 && bolt.controlNode == 9 && bolt.topNodes == std::vector<base::EntityId>{1, 2, 3} &&
              bolt.bottomNodes == std::vector<base::EntityId>{4, 5, 6}));
@@ -1133,13 +1137,13 @@ TEST_CASE("BoltConnection, BoltPretension and ContactUserService have their layo
     const BoltPretensionCard axis = cardAt<BoltPretensionTable>(model, 1);
     REQUIRE((axis.form == 1 && axis.axis == std::array<double, 3>{0., 0., 1.} && axis.idType == "Set"));
     const ContactUserServiceCard service = cardAt<ContactUserServiceTable>(model);
-    REQUIRE((service.bodyId == 7 && service.bodyKind == "ContactBody1" && service.groupName == "BODYUDS" &&
+    REQUIRE((service.bodyId == 7 && service.bodyKind == "ContactBodyWithParams" && service.groupName == "BODYUDS" &&
              service.userRoutineName == "MOTION"));
     REQUIRE(service.integers == std::vector<std::int32_t>{1, 2, 3});
     REQUIRE(service.reals == std::vector<double>{0.5, 1.5});
     REQUIRE(service.characters == std::vector<std::string>{"AAA", "BBB"});
     REQUIRE(unresolvedIn(model) == 0);
-    // With IDTYPE SET the lists name TypedListSet3 cards.
+    // With idType SetDefinition the lists name TypedIdList cards.
     RecordingVisitor sets;
     model.table<BoltPretensionTable>().visitReferences(1, sets);
     REQUIRE(sets.targets ==
@@ -1172,7 +1176,7 @@ TEST_CASE("an invalid bolt or user service is reported by field", "[model][cards
 
 // ------------------------------------------------------------------------------------------------ non-linear cards
 
-TEST_CASE("NLSTEP has its keyword lines with the named fields in the places of the format reference",
+TEST_CASE("NonlinearStepControl has its keyword lines with the named fields in the places of the format",
           "[model][cards][nonlinear]")
 {
     const Model model = readBulk(
@@ -1238,7 +1242,7 @@ TEST_CASE("NLSTEP has its keyword lines with the named fields in the places of t
     requireRoundTrip(model);
 }
 
-TEST_CASE("NonlinearAdaptiveStepping has its STEP and CREEP lines in any order", "[model][cards][nonlinear]")
+TEST_CASE("NonlinearAdaptiveStepping has its Stepping and CreepMat lines in any order", "[model][cards][nonlinear]")
 {
     Model model = readBulk(
         "NonlinearStaticParams;700\n"
@@ -1268,9 +1272,10 @@ TEST_CASE("NonlinearAdaptiveStepping has its STEP and CREEP lines in any order",
     requireRoundTrip(model);
 }
 
-TEST_CASE("NonlinearHarmonicParams, NonlinearHarmonicFreqList, NonlinearHarmonicFreqSteps and "
-          "NonlinearHarmonicFreqContinuation have their layouts and NLHARM names the frequencies",
-          "[model][cards][nonlinear]")
+TEST_CASE(
+    "NonlinearHarmonicParams, NonlinearHarmonicFreqList, NonlinearHarmonicFreqSteps and "
+    "NonlinearHarmonicFreqContinuation have their layouts and NonlinearHarmonicParams names the frequencies",
+    "[model][cards][nonlinear]")
 {
     Model model = readBulk(
         "NonlinearHarmonicParams;41;;3;15\n"
@@ -1303,13 +1308,13 @@ TEST_CASE("NonlinearHarmonicParams, NonlinearHarmonicFreqList, NonlinearHarmonic
     REQUIRE((continuation.outputRequest && continuation.outputFreqStep == 0.35 &&
              continuation.outputFreqTolerance == 4.0 && continuation.outputStartFreq == 22.5 &&
              continuation.outputEndFreq == 31.0));
-    // The defaults that depend on STEPINIT, MAXSTEP and FREQINI stay blank in the card.
+    // The defaults that depend on initialStep, maximumSteps and initialFreq stay blank in the card.
     const NonlinearHarmonicFreqContinuationCard minimal = cardAt<NonlinearHarmonicFreqContinuationTable>(model, 1);
     REQUIRE((minimal.initialStep == 0.5 && !minimal.minimumStepSize && !minimal.maximumStepSize &&
              !minimal.maximumFreq && minimal.maximumSteps == 3 && minimal.derivativeStep == 1.E-3 &&
              minimal.printOnFailure == "No" && !minimal.outputRequest && !minimal.outputStartFreq));
-    // The three kinds of frequency list are one set of IDs (the NLFREQ field of a NonlinearHarmonicParams names any);
-    // NonlinearHarmonicParams 43 is dangling.
+    // The three kinds of frequency list are one set of IDs (the NonlinearHarmonicFreqList field of a
+    // NonlinearHarmonicParams names any); NonlinearHarmonicParams 43 is dangling.
     RecordingVisitor visitor;
     model.table<NonlinearHarmonicParamsTable>().visitReferences(0, visitor);
     REQUIRE(visitor.targets == std::vector<ReferenceTarget>{ReferenceTarget::NonlinearFrequency});
@@ -1327,8 +1332,10 @@ TEST_CASE("NonlinearHarmonicParams, NonlinearHarmonicFreqList, NonlinearHarmonic
     requireRoundTrip(model);
 }
 
-TEST_CASE("NLSTEP and NLHARM are selected by their Case Control commands and renumber with them",
-          "[model][cards][nonlinear][control]")
+TEST_CASE(
+    "NonlinearStepControl and NonlinearHarmonicParams are selected by their Case Control commands and renumber with "
+    "them",
+    "[model][cards][nonlinear][control]")
 {
     Model model = readModelText(
         "[executive]\n"
@@ -1395,9 +1402,11 @@ TEST_CASE("NonlinearOutputItems and NonlinearUserOutput have their layouts; Nonl
     requireRoundTrip(model);
 }
 
-TEST_CASE("NonlinearRadialGap and NonlinearSqueezeFilmDamper are nonlinear loads selected by NONLINEAR, with grid "
-          "points and tables",
-          "[model][cards][nonlinear]")
+TEST_CASE(
+    "NonlinearRadialGap and NonlinearSqueezeFilmDamper are nonlinear loads selected by NonlinearLoadSelection, with "
+    "grid "
+    "points and tables",
+    "[model][cards][nonlinear]")
 {
     Model model = readModelText(
         "[executive]\n"
@@ -1409,9 +1418,9 @@ TEST_CASE("NonlinearRadialGap and NonlinearSqueezeFilmDamper are nonlinear loads
         "Node;6\n"
         "Node;1001\n"
         "Node;1002\n"
-        "TableDynamic1;7;;;0.;1.;1.;2.;EndTable\n"
-        "TableDynamic1;12;;;0.;1.;1.;2.;EndTable\n"
-        "TableDynamic1;8;;;0.;1.;1.;2.;EndTable\n"
+        "TableDynamic;7;;;0.;1.;1.;2.;EndTable\n"
+        "TableDynamic;12;;;0.;1.;1.;2.;EndTable\n"
+        "TableDynamic;8;;;0.;1.;1.;2.;EndTable\n"
         "NonlinearRadialGap;26;5;6;PlaneXy;7;12;8;2.4;Gamma;4.E+5\n"
         "NonlinearRadialGap;22;5;6;PlaneZx;-7\n"
         "NonlinearRadialGap;22;5;6\n"
@@ -1449,7 +1458,7 @@ TEST_CASE("NonlinearRadialGap and NonlinearSqueezeFilmDamper are nonlinear loads
     // With an external service the characteristics may be blank.
     const NonlinearSqueezeFilmDamperCard blank = cardAt<NonlinearSqueezeFilmDamperTable>(model, 3);
     REQUIRE((blank.serviceGroup == "SFDSUB" && blank.bearingDiameter == 0.0 && blank.portCount == 0));
-    // They are load sets of the NONLINEAR command, with the NOLIN cards.
+    // They are load sets of the NonlinearLoadSelection command, with the nonlinear load cards.
     REQUIRE(cardsOfSet(model, CardCategory::DynamicLoad, 26).size() == 1);
     REQUIRE(cardsOfSet(model, CardCategory::DynamicLoad, 22).size() == 2);
     RecordingVisitor visitor;
@@ -1468,7 +1477,8 @@ TEST_CASE("NonlinearRadialGap and NonlinearSqueezeFilmDamper are nonlinear loads
     REQUIRE((cardAt<NonlinearRadialGapTable>(model, 0).stiffnessTableId == 107 &&
              cardAt<NonlinearRadialGapTable>(model, 0).clearanceTableId == 112 &&
              cardAt<NonlinearRadialGapTable>(model, 0).frictionTableId == 108));
-    REQUIRE(cardAt<NonlinearRadialGapTable>(model, 1).stiffnessTableId == -107); // a negative TABK keeps its sign
+    REQUIRE(cardAt<NonlinearRadialGapTable>(model, 1).stiffnessTableId ==
+            -107); // a negative stiffnessTableId keeps its sign
     Renumbering::apply(model, RenumberSpace::DynamicLoadSet, Renumbering::offset(1000));
     REQUIRE((cardAt<NonlinearRadialGapTable>(model, 0).setId == 1026 &&
              cardAt<NonlinearSqueezeFilmDamperTable>(model, 0).setId == 1100));

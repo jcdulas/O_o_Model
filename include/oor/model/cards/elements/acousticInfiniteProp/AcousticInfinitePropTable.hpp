@@ -19,7 +19,7 @@ struct AcousticInfinitePropFormat
 };
 
 // All the AcousticInfiniteProp properties: the ID is in the space every property type shares (IdSpace::Property), so
-// the PID of a AcousticInfiniteTria3 or AcousticInfiniteQuad4 finds it; the MID is a material (a FluidMat).
+// the id of an AcousticInfiniteTria3 or AcousticInfiniteQuad4 finds it; the matId is a material (a FluidMat).
 class AcousticInfinitePropTable final : public TypedTable<AcousticInfinitePropTable, AcousticInfinitePropCard>
 {
 public:

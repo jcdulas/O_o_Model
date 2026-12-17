@@ -27,8 +27,8 @@ std::vector<SpringScalarInlineCard> SpringScalarInlineFormat::readAll(FieldReade
     static constexpr const char* NAMES_SECOND[4] = {"id2", "stiffness2", "scalarPoint3", "scalarPoint4"};
     std::vector<SpringScalarInlineCard> elements;
     elements.push_back(readElement(reader, 1, NAMES_FIRST));
-    // The format reference puts one element on a card; decks may put a second one in fields 5 to 8. It is there as soon
-    // as one of its fields is, and its EID and K are then required.
+    // The format puts one element on a card; decks may put a second one in fields 5 to 8. It is there as soon
+    // as one of its fields is, and its id and stiffness are then required.
     if (!reader.isBlank(5) || !reader.isBlank(6) || !reader.isBlank(7) || !reader.isBlank(8))
         elements.push_back(readElement(reader, 5, NAMES_SECOND));
     if (reader.lastUsedField() > 8)
@@ -92,8 +92,8 @@ void SpringScalarInlineTable::keepRows(const std::vector<std::uint32_t>& rows)
 
 void SpringScalarInlineTable::visitReferences(std::uint32_t row, ReferenceVisitor& visitor)
 {
-    // S1 and S2 are scalar points (ScalarPoint cards, or implicit: the format reference does not require a ScalarPoint
-    // entry for them).
+    // scalarPoint1 and scalarPoint2 are scalar points (ScalarPoint cards, or implicit: the format does not require a
+    // ScalarPoint entry for them).
     if (const base::EntityId scalarPoint1 = m_scalarPoint1.get(row); scalarPoint1 > 0)
         m_scalarPoint1.set(row, visitor.visit("scalarPoint1", ReferenceTarget::ScalarOrGridPoint, scalarPoint1));
     if (const base::EntityId scalarPoint2 = m_scalarPoint2.get(row); scalarPoint2 > 0)

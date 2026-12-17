@@ -1,5 +1,5 @@
 // The tables of constraints and line loads on small models: a range of a SinglePointConstrList reaches the scalar
-// points that lie in it, and a blank P2 of a BeamDistributedLoad is P1.
+// points that lie in it, and a blank pressure2 of a BeamDistributedLoad is pressure1.
 
 #include "oor/query/named/NamedQueryRegistry.hpp"
 #include "oor/query/named/common/ColumnHelpers.hpp"
@@ -59,7 +59,7 @@ TEST_CASE("a range of a SinglePointConstrList reaches the scalar points in it wh
     CHECK(dof.textAt(3) == "123");
 }
 
-TEST_CASE("a blank P2 of a BeamDistributedLoad is P1: a uniform load", "[queries][loads][review]")
+TEST_CASE("a blank pressure2 of a BeamDistributedLoad is pressure1: a uniform load", "[queries][loads][review]")
 {
     // set 28 leaves P2 blank with X2 given; set 29 gives P2 = 0, a load that falls to nothing
     const auto table = runNamed("lineLoadsTable", "BeamDistributedLoad;28;12;MomentZ;ProjectedLength;0.5;1.;2.5\n"

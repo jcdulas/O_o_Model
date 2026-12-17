@@ -12,52 +12,53 @@ namespace oor::model
 // The form of the stress-plastic strain function of an ElastoPlasticMat.
 enum class ElastoPlasticMatForm : std::uint8_t
 {
-    Slope,  // SLOPE (the default): the yield stress Y0 and one work hardening slope H
-    Table,  // TABLE: a table FID
-    Perfect // PERFECT: a perfectly plastic material
+    Slope,  // Slope (the default): the yield stress yieldStress and one work hardening slope hardeningSlope
+    Table,  // Table: a table stressStrainTableId
+    Perfect // PerfectPlasticity: a perfectly plastic material
 };
 
-// The yield criterion (RYIELD).
+// The yield criterion (yieldCriterion).
 enum class ElastoPlasticMatYield : std::uint8_t
 {
-    VonMises, // VMISES (the default)
-    Hill,     // HILL
-    Barlat,   // BARLAT
-    LinMohr,  // LINMOHR
-    PblMohr,  // PBLMOHR
-    ImpCreep  // IMPCREEP
+    VonMises, // creepEquivalentStress (the default)
+    Hill,     // Hill
+    Barlat,   // BarlatYield
+    LinMohr,  // LinearMohrCoulomb
+    PblMohr,  // ParabolicMohrCoulomb
+    ImpCreep  // implicitCreep
 };
 
-// The hardening rule (WKHARD).
+// The hardening rule (workHardening).
 enum class ElastoPlasticMatHardening : std::uint8_t
 {
-    Isotropic,  // ISOTROP (the default)
-    Kinematic,  // KINEM
-    Combined,   // COMBINE
-    Chaboche,   // CHABOCHE
-    JohnsonCook // JHCOOK
+    Isotropic,  // IsotropicHardening (the default)
+    Kinematic,  // KinematicHardening
+    Combined,   // CombinedHardening
+    Chaboche,   // chabocheHardening
+    JohnsonCook // johnsonCookHardening
 };
 
 // The option of the rate dependent group.
 enum class ElastoPlasticMatRateOption : std::uint8_t
 {
-    Table, // TABLE (the default): the yield stress against strain rate is the table RTID
-    Cowper // COWPER: the Cowper and Symonds model with the constants C and P
+    Table, // Table (the default): the yield stress against strain rate is the table strainRateTableId
+    Cowper // CowperSymonds: the Cowper and Symonds model with the constants hardeningOrRateCoefficient and
+           // cowperExponent
 };
 
 // The option of the pressure dependent group.
 enum class ElastoPlasticMatPressureOption : std::uint8_t
 {
-    Linear,   // LIN (the default): linear Mohr-Coulomb, ALPHS
-    Parabolic // PBL: parabolic Mohr-Coulomb, BETA
+    Linear,   // Linear (the default): linear Mohr-Coulomb, mohrCoulombAlpha
+    Parabolic // Parabolic: parabolic Mohr-Coulomb, mohrCoulombBeta
 };
 
 // The "Reffect" group: the rate dependent yield stress.
 struct ElastoPlasticMatRateGroup
 {
     ElastoPlasticMatRateOption option = ElastoPlasticMatRateOption::Table;
-    base::EntityId strainRateTableId = 0; // TableStress1 of the yield stress against strain rate (TABLE)
-    double cowperCoefficient = 1.0;       // Cowper and Symonds constants (COWPER)
+    base::EntityId strainRateTableId = 0; // TableStress of the yield stress against strain rate (Table)
+    double cowperCoefficient = 1.0;       // Cowper and Symonds constants (CowperSymonds)
     double cowperExponent = 1.0;
 };
 
@@ -72,24 +73,28 @@ struct ElastoPlasticMatPressureGroup
 // One ElastoPlasticMat card: the elasto-plastic properties of a material of SOL 400 (it extends an IsoMat, AnisoMat2D,
 // OrthoMat3DNonlinear, OrthoMat2D or AnisoMat3D).
 //
-// Card layout (the fields are numbered across the lines, eight to a line):
-//   ElastoPlasticMat  MID  FORM  Y0  FID  RYIELD  WKHARD  (blank)  H              fields 1 to 8
-// then the groups the card needs, each starting a line with its keyword in the first field of the line:
-//   "REFFECT"   OPTION  RTID  C  P                                                  rate dependence
-//   "ANISO"     (blank) R11/M R22/C1 R33/C2 R12/C3 R23/C6 R31                       Hill or Barlat anisotropy
-//   "PRESS"     OPTION  ALPHS BETA                                                  pressure dependence
-//   "CHABOCHE"  R0 RINF B C GAM KAP N                                               Chaboche hardening
-//               (blank) QM MU ETA                                                   (second line, when it has values)
-//   "JHCOOK"    A B N C M TMELT TROOM                                               Johnson-Cook hardening
-//               (blank) EDOT                                                        (second line, when it has a value)
-//   "IMPCREEP"  VMISES                                                              implicit creep
+// Record: ElastoPlasticMat;id;form;yieldStress;stressStrainTableId;yieldCriterion;workHardening;hardeningSlope;
+//     <keyed sections>
+//   RateEffect;groupOption;strainRateTableId;hardeningOrRateCoefficient;cowperExponent
+//   AnisotropicYield;anisotropyRatio11;anisotropyRatio22;anisotropyRatio33;anisotropyRatio12;anisotropyRatio23;
+//     anisotropyRatio31
+//   PressureDependence;groupOption;mohrCoulombAlpha;mohrCoulombBeta
+//   ChabocheHardening;chabocheYieldStress;saturatedIsotropicHardening;hardeningCoefficient;
+//     hardeningOrRateCoefficient;kinematicRecallRate;viscousCoefficient;hardeningOrViscousExponent;
+//     memoryHardeningLimit;memoryHardeningCoefficient;memoryEvolutionFactor
+//   JohnsonCookHardening;johnsonCookYieldStress;hardeningCoefficient;hardeningOrViscousExponent;
+//     hardeningOrRateCoefficient;thermalSofteningExponent;meltTemperature;roomTemperature;referenceStrainRate
+//   ImplicitCreep;creepEquivalentStress
 // The groups follow in any order, each once. The card keeps each as an optional value. A group goes with the model it
-// is for (format reference: ANISO with RYIELD = HILL or BARLAT, PRESS with LINMOHR or PBLMOHR, CHABOCHE with WKHARD =
-// CHABOCHE, JHCOOK with WKHARD = JHCOOK, IMPCREEP with RYIELD = IMPCREEP).
+// is for (format: anisotropy with yieldCriterion = Hill or BarlatYield, pressureDependence with LinearMohrCoulomb or
+// ParabolicMohrCoulomb, chabocheHardening with workHardening = chabocheHardening, johnsonCookHardening with
+// workHardening = johnsonCookHardening, implicitCreep with yieldCriterion = implicitCreep).
 //
-// Y0 is absent when blank, H is 0.0, FORM is SLOPE, RYIELD is VMISES and WKHARD is ISOTROP. FID is the TableStress1 (or
-// the TABL3Di) of FORM = TABLE (it is blank otherwise). The anisotropy ratios are 1.0 when blank; a blank constant of
-// the other groups is 0.0; a blank ALPHS, BETA or VMISES is absent.
+// yieldStress is absent when blank, hardeningSlope is 0.0, form is Slope, yieldCriterion is creepEquivalentStress and
+// workHardening is IsotropicHardening. stressStrainTableId is the TableStress (or the TableOneVariable,
+// TableMultiVariableOrdered or TableMultiVariableByPoint) of form = Table (it is blank otherwise). The anisotropy
+// ratios are 1.0 when blank; a blank constant of the other groups is 0.0; a blank mohrCoulombAlpha, mohrCoulombBeta or
+// creepEquivalentStress is absent.
 struct ElastoPlasticMatCard
 {
     base::EntityId id = 0; // the material that the card extends
@@ -101,12 +106,22 @@ struct ElastoPlasticMatCard
     double hardeningSlope = 0.0;
     std::optional<ElastoPlasticMatRateGroup> rateDependence;
     std::optional<std::array<double, 6>>
-        anisotropy; // R11 R22 R33 R12 R23 R31 (Hill) or M C1 C2 C3 C6 and a blank sixth (Barlat)
+        anisotropy; // anisotropyRatio11 anisotropyRatio22 anisotropyRatio33 anisotropyRatio12 anisotropyRatio23
+                    // anisotropyRatio31 (Hill) or thermalSofteningExponent hardeningOrRateCoefficient1
+                    // hardeningOrRateCoefficient2 hardeningOrRateCoefficient3 hardeningOrRateCoefficient6 and a blank
+                    // sixth (Barlat)
     std::optional<ElastoPlasticMatPressureGroup> pressureDependence;
-    std::optional<std::array<double, 10>> chabocheHardening;   // R0 RINF B C GAM KAP N QM MU ETA
-    std::optional<std::array<double, 8>> johnsonCookHardening; // A B N C M TMELT TROOM EDOT
+    std::optional<std::array<double, 10>>
+        chabocheHardening; // chabocheYieldStress saturatedIsotropicHardening hardeningCoefficient
+                           // hardeningOrRateCoefficient kinematicRecallRate viscousCoefficient
+                           // hardeningOrViscousExponent memoryHardeningLimit memoryHardeningCoefficient
+                           // memoryEvolutionFactor
+    std::optional<std::array<double, 8>>
+        johnsonCookHardening; // johnsonCookYieldStress hardeningCoefficient hardeningOrViscousExponent
+                              // hardeningOrRateCoefficient thermalSofteningExponent meltTemperature roomTemperature
+                              // referenceStrainRate
     bool implicitCreep = false;
-    std::optional<double> creepEquivalentStress; // the equivalent stress of the IMPCREEP group
+    std::optional<double> creepEquivalentStress; // the equivalent stress of the implicitCreep group
 };
 
 } // namespace oor::model

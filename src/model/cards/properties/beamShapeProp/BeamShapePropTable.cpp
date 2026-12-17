@@ -33,7 +33,8 @@ std::size_t endBIndex(const std::vector<BeamShapePropStation>& stations)
     return stations.size();
 }
 
-// A DBOX station that leaves DIM5 to DIM10 blank: DIM5 to DIM8 are DIM4, DIM9 and DIM10 are DIM6.
+// A DoubleBoxSection station that leaves dimension5 to dimension10 blank: dimension5 to dimension8 are dimension4,
+// dimension9 and dimension10 are dimension6.
 void applyDboxDefaults(BeamShapePropStation& station)
 {
     if (station.dims.size() != 10)
@@ -121,7 +122,8 @@ std::optional<BeamShapePropCard> BeamShapePropFormat::read(FieldReader& reader)
                          "kind");
     }
 
-    // End A: the dimensions, then NSM. The fields after it are the stations that follow, until the last one used.
+    // End A: the dimensions, then nonStructMass. The fields after it are the stations that follow, until the last one
+    // used.
     BeamShapePropStation endA;
     for (std::size_t index = 0; index < count; ++index)
     {
@@ -139,7 +141,7 @@ std::optional<BeamShapePropCard> BeamShapePropFormat::read(FieldReader& reader)
     endA.nonStructMass = reader.real(FIRST_DIMENSION_FIELD + static_cast<int>(count), "nonStructMass", 0.0);
     card.stations.push_back(endA);
 
-    const int blockWidth = static_cast<int>(count) + 3; // SO, X/XB, the dimensions, NSM
+    const int blockWidth = static_cast<int>(count) + 3; // stressOutput, X/XB, the dimensions, nonStructMass
     int field = FIRST_DIMENSION_FIELD + static_cast<int>(count) + 1;
     while (field <= reader.lastUsedField())
     {
@@ -245,7 +247,7 @@ void BeamShapePropFormat::write(const BeamShapePropCard& card, FieldWriter& writ
 {
     writer.integer(1, card.id);
     writer.integer(2, card.matId);
-    // GROUP is blank: the standard library is the default and the only one supported.
+    // sectionGroup is blank: the standard library is the default and the only one supported.
     writer.text(4, card.kind);
     const BeamShapePropStation& endA = card.stations.front();
     int field = FIRST_DIMENSION_FIELD;

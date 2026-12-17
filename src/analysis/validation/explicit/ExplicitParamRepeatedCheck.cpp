@@ -13,9 +13,10 @@ namespace
 {
 
 // A setting of ExplicitParam given twice with different values: the solver takes the last card, so the first is dead
-// text. A setting is the name, or the name and its option for CONTACT, or the name, the entity and the keyword for SMP
-// (`explicitParamIdentity`); the entries that may be repeated on purpose (MATRMERG, one group of rigid bodies per card)
-// and the names the catalogue does not know are not judged. Each model on its own, as PARAM is.
+// text. A setting is the name, or the name and its option for ContactOutput, or the name, the entity and the keyword
+// for SharedMemoryParallel (`explicitParamIdentity`); the entries that may be repeated on purpose (MatrixMergeKind, one
+// group of rigid bodies per card) and the names the catalogue does not know are not judged. Each model on its own, as
+// Parameter is.
 class ExplicitParamRepeatedCheck final : public ValidationCheck
 {
 public:

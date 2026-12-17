@@ -4,7 +4,7 @@
 #include "oor/analysis/validation/engine/ValidationSupport.hpp"
 #include "oor/base/text/TextUtilities.hpp"
 #include "oor/model/cards/matrices/monitorDisplacement/MonitorDisplacementTable.hpp"
-#include "oor/model/cards/matrices/monitorIntegratedLoad1/MonitorIntegratedLoad1Table.hpp"
+#include "oor/model/cards/matrices/monitorIntegratedLoad/MonitorIntegratedLoadTable.hpp"
 
 #include <string>
 #include <unordered_set>
@@ -15,8 +15,8 @@ namespace oor::analysis
 namespace
 {
 
-// The COMP of a MonitorIntegratedLoad1 or a MonitorDisplacement is the name of the AeroComponent or AeroComponentUnion
-// that says which grids or boxes the point sums. A blank COMP is not judged.
+// The component of a MonitorIntegratedLoad or a MonitorDisplacement is the name of the AeroComponent or
+// AeroComponentUnion that says which grids or boxes the point sums. A blank component is not judged.
 class MonitorComponentUndefinedCheck final : public ValidationCheck
 {
 public:
@@ -37,8 +37,8 @@ public:
                                     " or " + std::string("AeroComponentUnion"),
                                 "define the component, or correct the name");
         };
-        forEachCard<model::MonitorIntegratedLoad1Table>(
-            context.model(), [&](const model::MonitorIntegratedLoad1Card& card, model::CardLocation where)
+        forEachCard<model::MonitorIntegratedLoadTable>(
+            context.model(), [&](const model::MonitorIntegratedLoadCard& card, model::CardLocation where)
             { look(card.component, where); });
         forEachCard<model::MonitorDisplacementTable>(
             context.model(), [&](const model::MonitorDisplacementCard& card, model::CardLocation where)

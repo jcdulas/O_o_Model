@@ -64,7 +64,7 @@ std::optional<CardProblem> ContactPairFormat::check(const ContactPairCard& card)
         if (body < 0)
             return CardProblem{"card.bad-id", "a body ID must not be negative", "primaryBodyId"};
     }
-    // The touching body is the short field or the first of the SECNDRY list; in SOL 700 a self-contact has the
+    // The touching body is the short field or the first of the secondaryList list; in SOL 700 a self-contact has the
     // secondary list 0 and no primary body at all.
     if (card.secondaryBodyId == 0 && card.secondaryBodies.empty())
         return CardProblem{"card.missing-field",

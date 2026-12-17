@@ -12,8 +12,8 @@ namespace
 // The harmonics start on the first continuation line and fill eight fields on each line.
 constexpr int FIRST_HARMONIC_FIELD = 9;
 constexpr int FIELDS_PER_LINE = 8;
-constexpr int FIELDS_OF_RANGE = 3;           // N1 THRU Ni
-constexpr int FIELDS_OF_RANGE_WITH_STEP = 5; // N1 THRU Ni STEP NS
+constexpr int FIELDS_OF_RANGE = 3;           // harmonic1 Through harmonic<i>
+constexpr int FIELDS_OF_RANGE_WITH_STEP = 5; // harmonic1 Through harmonic<i> Step harmonicStep
 
 // The first field after `field` that is not blank, or 0 when there is none up to `last`.
 int nextUsedField(const FieldReader& reader, int field, int last)
@@ -27,7 +27,7 @@ int nextUsedField(const FieldReader& reader, int field, int last)
 }
 
 // Reads the list of harmonics from the first continuation line on. A blank field is skipped (the padding of a line), a
-// number may be followed by THRU and a last number, and that by STEP and a step.
+// number may be followed by Through and a last number, and that by Step and a step.
 std::vector<AxisymFluidControlHarmonics> readHarmonics(FieldReader& reader)
 {
     std::vector<AxisymFluidControlHarmonics> harmonics;
@@ -54,7 +54,7 @@ std::vector<AxisymFluidControlHarmonics> readHarmonics(FieldReader& reader)
                 const int stepField = nextUsedField(reader, after, last);
                 if (stepField == 0)
                 {
-                    reader.error("card.missing-field", "STEP needs a step", "harmonicStep");
+                    reader.error("card.missing-field", "Step needs a step", "harmonicStep");
                     break;
                 }
                 item.step = reader.requiredInteger(stepField, "harmonicStep");
@@ -106,7 +106,7 @@ std::optional<AxisymFluidControlCard> AxisymFluidControlFormat::read(FieldReader
     card.defaultBulkModulus = reader.optionalReal(4, "defaultBulkModulus");
     card.nonsymmetric =
         readRequiredKeyword<AxisymFluidControlSymmetry>(reader, 5, "nonsymmetric", AXISYM_FLUID_SYMMETRY_WORDS);
-    bool noHarmonics = false; // F = NONE
+    bool noHarmonics = false; // noHarmonicsFlag = None
     if (!reader.isBlank(6))
     {
         if ((reader.text(6) == "None"))
@@ -122,7 +122,8 @@ std::optional<AxisymFluidControlCard> AxisymFluidControlFormat::read(FieldReader
         reader.error("card.bad-value",
                      "fields 7 and 8 of an " + std::string(reader.cardName()) + " are not used and must be blank", "");
     card.harmonics = readHarmonics(reader);
-    // F = NONE means no harmonics and no continuation line, and a blank F says the harmonics are listed.
+    // noHarmonicsFlag = None means no harmonics and no continuation line, and a blank noHarmonicsFlag says the
+    // harmonics are listed.
     if (!reader.failed() && noHarmonics && !card.harmonics.empty())
         reader.error("card.bad-value", "no harmonic may be listed when " + std::string("noHarmonicsFlag") + " is None",
                      "noHarmonicsFlag");
@@ -146,7 +147,7 @@ std::optional<CardProblem> AxisymFluidControlFormat::check(const AxisymFluidCont
         return problem;
     if (const auto problem = checkOptionalReal(card.defaultBulkModulus, "defaultBulkModulus", RealRule::Finite))
         return problem;
-    // An empty list is F = NONE, so only the numbers listed can be wrong.
+    // An empty list is noHarmonicsFlag = None, so only the numbers listed can be wrong.
     return harmonicsProblem(card.harmonics);
 }
 

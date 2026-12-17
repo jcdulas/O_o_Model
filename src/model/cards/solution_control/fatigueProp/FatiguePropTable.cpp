@@ -17,7 +17,8 @@ std::optional<FatiguePropCard> FatiguePropFormat::read(FieldReader& reader)
     card.fatigueNotchFactor = reader.real(5, "fatigueNotchFactor", 1.0);
     card.scaleFactor = reader.real(6, "scaleFactor", 1.0);
     card.offset = reader.real(7, "offset", 0.0);
-    // The first field of the continuation line is blank in the drawing of the format, and KTREAT is in its field 3.
+    // The first field of the continuation line is blank in the drawing of the format, and treatmentFactor is in its
+    // field 3.
     card.treatmentFactor = reader.real(10, "treatmentFactor", 1.0);
     card.diameter = reader.optionalReal(11, "diameter");
     card.thickness1 = reader.optionalReal(12, "thickness1");

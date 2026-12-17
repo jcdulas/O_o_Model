@@ -5,10 +5,10 @@
 namespace oor::query
 {
 
-// Family T8, loads and constraints: the subcases, the loads with their LOAD combinations expanded, the resultant of the
-// loads, the single point constraints, pressures, line loads and temperatures, and the rest of the set-up of an
-// analysis (the inertial loads, the output requests and the sets of the Case Control, the parameters, the DOF set
-// cards).
+// Family T8, loads and constraints: the subcases, the loads with their LoadCombination cards expanded, the
+// resultant of the loads, the single point constraints, pressures, line loads and temperatures, and the rest of the
+// set-up of an analysis (the inertial loads, the output requests and the sets of the Case Control, the parameters, the
+// DOF set cards).
 void addSubcasesTableQuery(NamedQueryRegistry& registry);
 void addLoadsTableQuery(NamedQueryRegistry& registry);
 void addLoadCombinationsTableQuery(NamedQueryRegistry& registry);

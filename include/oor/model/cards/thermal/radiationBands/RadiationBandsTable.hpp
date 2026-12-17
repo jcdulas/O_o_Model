@@ -19,7 +19,7 @@ struct RadiationBandsFormat
     static void write(const RadiationBandsCard& card, FieldWriter& writer);
 };
 
-// All the RadiationBands cards (no ID: IdSpace::None, category Other). The format reference allows one in a deck: a
+// All the RadiationBands cards (no ID: IdSpace::None, category Other). The format allows one in a deck: a
 // second one is kept like the first and reported when the deck is read, the first being the one in force. The card
 // names no other card. The wavelengths are one list in CSR form.
 class RadiationBandsTable final : public TypedTable<RadiationBandsTable, RadiationBandsCard>

@@ -1,7 +1,7 @@
 {
  "description": "Reviewed card layouts of the sets family (src/model/cards/sets).",
  "cards": {
-  "AeroPrismNodeSet2": {"fields": [
+  "AeroPrismNodeSet": {"fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "aeroPanelId", "slot": 2, "kind": "integer"},
     {"name": "spanStart", "slot": 3, "kind": "real"},
@@ -15,7 +15,7 @@
     {"name": "node", "offset": 0, "kind": "integer"},
     {"name": "components", "offset": 1, "kind": "integer"}
   ]}},
-  "AnalysisDofSet1": {"fields": [
+  "AnalysisDofSetList": {"fields": [
     {"name": "components", "slot": 1, "kind": "integer", "default": "0"}
   ], "group": {"name": "nodes", "firstSlot": 2, "period": 1, "fields": [
     {"name": "node", "offset": 0, "kind": "any"}
@@ -39,7 +39,7 @@
     {"name": "node", "offset": 0, "kind": "integer"},
     {"name": "components", "offset": 1, "kind": "integer"}
   ]}},
-  "FixedBoundaryDofSet1": {"fields": [
+  "FixedBoundaryDofSetList": {"fields": [
     {"name": "components", "slot": 1, "kind": "integer", "default": "0"}
   ], "group": {"name": "nodes", "firstSlot": 2, "period": 1, "fields": [
     {"name": "node", "offset": 0, "kind": "any"}
@@ -48,7 +48,7 @@
     {"name": "node", "offset": 0, "kind": "integer"},
     {"name": "components", "offset": 1, "kind": "integer"}
   ]}},
-  "FreeBoundaryDofSet1": {"fields": [
+  "FreeBoundaryDofSetList": {"fields": [
     {"name": "components", "slot": 1, "kind": "integer", "default": "0"}
   ], "group": {"name": "nodes", "firstSlot": 2, "period": 1, "fields": [
     {"name": "node", "offset": 0, "kind": "any"}
@@ -57,12 +57,12 @@
     {"name": "node", "offset": 0, "kind": "integer"},
     {"name": "components", "offset": 1, "kind": "integer"}
   ]}},
-  "GeneralizedDofSet1": {"fields": [
+  "GeneralizedDofSetList": {"fields": [
     {"name": "components", "slot": 1, "kind": "integer", "default": "0"}
   ], "group": {"name": "nodes", "firstSlot": 2, "period": 1, "fields": [
     {"name": "node", "offset": 0, "kind": "any"}
   ]}},
-  "IdListSet1": {"fields": [
+  "IdList": {"fields": [
     {"name": "id", "slot": 1, "kind": "integer"}
   ], "group": {"name": "members", "firstSlot": 2, "period": 1, "fields": [
     {"name": "memberId", "offset": 0, "kind": "any"}
@@ -71,12 +71,12 @@
     {"name": "node", "offset": 0, "kind": "integer"},
     {"name": "components", "offset": 1, "kind": "integer"}
   ]}},
-  "OmittedDofSet1": {"fields": [
+  "OmittedDofSetList": {"fields": [
     {"name": "components", "slot": 1, "kind": "integer", "default": "0"}
   ], "group": {"name": "nodes", "firstSlot": 2, "period": 1, "fields": [
     {"name": "node", "offset": 0, "kind": "any"}
   ]}},
-  "PropertyListSet4": {"fields": [
+  "PropertyIdList": {"fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "entityClass", "slot": 2, "kind": "text"},
     {"name": "type", "slot": 3, "kind": "text"}
@@ -92,7 +92,7 @@
   ], "group": {"name": "nodes", "firstSlot": 2, "period": 1, "fields": [
     {"name": "node", "offset": 0, "kind": "any"}
   ]}},
-  "TypedListSet3": {"fields": [
+  "TypedIdList": {"fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "kind", "slot": 2, "kind": "text"}
   ], "group": {"name": "members", "firstSlot": 3, "period": 1, "fields": [
@@ -110,7 +110,7 @@
     {"name": "node", "offset": 0, "kind": "integer"},
     {"name": "components", "offset": 1, "kind": "integer"}
   ]}},
-  "UserDofSet1": {"fields": [
+  "UserDofSetList": {"fields": [
     {"name": "setName", "slot": 1, "kind": "text"},
     {"name": "components", "slot": 2, "kind": "integer", "default": "0"}
   ], "group": {"name": "nodes", "firstSlot": 3, "period": 1, "fields": [

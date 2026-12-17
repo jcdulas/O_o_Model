@@ -10,7 +10,7 @@ namespace oor::model
 namespace
 {
 
-// The layout: fields 2 and 3 are blank, MAXLEVEL is field 9 (the only field of the second line).
+// The layout: fields 2 and 3 are blank, maximumLevel is field 9 (the only field of the second line).
 constexpr int LAST_FIELD = 9;
 constexpr std::int32_t DEFAULT_SNAP_METHOD = 0; // no projection
 constexpr std::int32_t LAST_SNAP_METHOD = 1;    // projection onto the smooth boundary
@@ -27,7 +27,8 @@ std::optional<AdaptiveRefineControlCard> AdaptiveRefineControlFormat::read(Field
     card.regionMethod = readKeyword(reader, 6, "regionMethod", ADAPTIVE_REFINE_REGION_WORDS, AdaptivityRegion::All);
     card.regionId = reader.integer(7, "regionId", 0);
     card.snapMethod = reader.integer(8, "snapMethod", DEFAULT_SNAP_METHOD);
-    // A blank MAXLEVEL is REPEAT, stored resolved so that the card does not change meaning when REPEAT is edited.
+    // A blank maximumLevel is repeatCount, stored resolved so that the card does not change meaning when repeatCount is
+    // edited.
     card.maximumLevel = reader.integer(9, "maximumLevel", card.repeatCount);
     if (!reader.failed())
         reader.report(check(card));
@@ -44,7 +45,7 @@ std::optional<CardProblem> AdaptiveRefineControlFormat::check(const AdaptiveRefi
         return problem;
     if (const auto problem = checkOptionalId(card.regionId, "regionId"))
         return problem;
-    // A property number is positive. A superelement may be 0, the residual structure, so SUPER accepts a zero.
+    // A property number is positive. A superelement may be 0, the residual structure, so Superelement accepts a zero.
     if (card.regionMethod == AdaptivityRegion::Prop && card.regionId == 0)
         return CardProblem{
             "card.missing-field",
@@ -68,7 +69,7 @@ void AdaptiveRefineControlFormat::write(const AdaptiveRefineControlCard& card, F
     writeKeywordUnlessDefault(writer, 6, ADAPTIVE_REFINE_REGION_WORDS, card.regionMethod, AdaptivityRegion::All);
     writer.integerUnlessDefault(7, card.regionId, 0);
     writer.integerUnlessDefault(8, card.snapMethod, DEFAULT_SNAP_METHOD);
-    // The default of MAXLEVEL depends on REPEAT: always written.
+    // The default of maximumLevel depends on repeatCount: always written.
     writer.integer(9, card.maximumLevel);
 }
 
@@ -111,7 +112,7 @@ void AdaptiveRefineControlTable::visitReferences(std::uint32_t row, ReferenceVis
         visitSuperelement(visitor, "regionId", card.regionId); // 0, the residual structure, is not visited
         break;
     case AdaptivityRegion::All:
-        break; // WHEREID is ignored for ALL
+        break; // regionId is ignored for All
     }
 }
 

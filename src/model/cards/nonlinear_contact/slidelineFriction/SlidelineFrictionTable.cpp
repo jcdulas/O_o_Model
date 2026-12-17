@@ -11,7 +11,7 @@ std::optional<SlidelineFrictionCard> SlidelineFrictionFormat::read(FieldReader& 
 {
     SlidelineFrictionCard card;
     card.id = reader.requiredInteger(1, "id");
-    // Field 2 is blank in the Card layout, and so is everything after MU1.
+    // Field 2 is blank in the layout, and so is everything after staticFriction.
     requireUnusedBlank(reader, {2}, 4);
     card.stickStiffness = reader.real(3, "stickStiffness", 0.0);
     card.staticFriction = reader.requiredReal(4, "staticFriction");

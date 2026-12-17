@@ -3,8 +3,9 @@
 # O_o_Model test model: layered 1D analytical trim between plate and cavity
 #
 # Covers:
-#   - cards: ACPMCP1, TCOMPG, TRMCPL (TRMSUR and INTERF; with PLTSURF,
-#     SET3 and MATPE1 in a BEGIN BULK TRMC part, ACMODL)
+#   - cards: TrimComponentCoupling1D, TrimLayeredComponent, TrimCouplingTolerances (TrimSurface and Interface;
+#     with PlotSurface, TypedIdList and PoroElasticMat in a [model;TrimComponent] part,
+#     FluidStructureInterface)
 #   - solution: SOL 111 (modal frequency response of the plate and the
 #     cavity coupled through the reduced impedance of the trim)
 #   - outputs: complex displacements and fluid pressures, plate stresses
@@ -14,7 +15,7 @@
 #   - the 10 mm gap of acoustics/plate_cavity_model.inc is a two-layer trim
 #     (trim component 2): 8 mm of foam on the plate side, then a 2 mm heavy
 #     layer kept at constant thickness, described by a bottom surface
-#     (PLTSURF, z = 0, glued to the plate) and a top surface (z = 10, open
+#     (PlotSurface, z = 0, glued to the plate) and a top surface (z = 10, open
 #     to the cavity); the plate and the cavity are not coupled directly
 # Written for this project, to exercise the reader.
 # How to run it, what to bring back: validation/models/README.md.
@@ -40,13 +41,13 @@ Parameter;PostprocessingFile;-1
 Parameter;UniformStructuralDamping;0.02
 LanczosEigenMethod;1;;2.E+3
 LanczosEigenMethod;2;;4.E+3
-FreqResponseLoad1;21;1;;;;;31
-TableDynamic1;31;;;0.;1.;1.E+3;1.;EndTable
-FreqLinearSteps1;41;50.;50.;9
+FreqResponseLoadRealImag;21;1;;;;;31
+TableDynamic;31;;;0.;1.;1.E+3;1.;EndTable
+FreqLinearSteps;41;50.;50.;9
 # No direct coupling of the plate (z = 0) and the cavity floor (z = 10).
 FluidStructureInterface;DifferenceForm;None;;;0.5;SurfaceCoupling;0.5;0.75;0.5;No;Absolute
-# Trim component 2, 1D method: bottom surface glued to the structure (SET3
-# 1 of the trim part), top surface open to the cavity (SET3 2); search
+# Trim component 2, 1D method: bottom surface glued to the structure (TypedIdList
+# 1 of the trim part), top surface open to the cavity (TypedIdList 2); search
 # distances between the two trim surfaces and to the structure and cavity.
 TrimComponentCoupling1D;2;1;;2;;0;OneDimensional
 TrimCouplingTolerances;2;TrimSurface;0.1;12.
@@ -58,8 +59,8 @@ IsoMat;202;0.2;;0.3;3.E-11;;;0.1
 FluidMat;203;0.142;1.2E-12
 PoroElasticMat;201;202;203;;;;1.84E-11;1.4;0.71;0.95;1.4;2.5E-8;0.1;0.2
 IsoMat;204;10.;;0.45;2.E-9;;;0.2
-# Trim surfaces: grid points 8001 to 8025 and PLTSURF 8001 to 8016 at
-# z = 0, grid points 8101 to 8125 and PLTSURF 8101 to 8116 at z = 10.
+# Trim surfaces: grid points 8001 to 8025 and PlotSurface 8001 to 8016 at
+# z = 0, grid points 8101 to 8125 and PlotSurface 8101 to 8116 at z = 10.
 Node;8001;;0.;0.;0.
 Node;8002;;50.;0.;0.
 Node;8003;;100.;0.;0.
@@ -142,8 +143,8 @@ PlotSurface;8113;8116;8117;8122;8121
 PlotSurface;8114;8117;8118;8123;8122
 PlotSurface;8115;8118;8119;8124;8123
 PlotSurface;8116;8119;8120;8125;8124
-TypedListSet3;1;Elements;8001;Through;8016
-TypedListSet3;2;Elements;8101;Through;8116
+TypedIdList;1;Elements;8001;Through;8016
+TypedIdList;2;Elements;8101;Through;8116
 # Layers stacked from the bottom surface: foam 8 mm (takes the thickness
 # changes), heavy layer 2 mm (scale 0: constant).
 TrimLayeredComponent;1;1;201;8.;1.;2;204;2.;0.

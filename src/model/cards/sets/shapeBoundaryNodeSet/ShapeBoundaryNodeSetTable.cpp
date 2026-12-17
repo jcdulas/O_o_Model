@@ -26,7 +26,8 @@ std::optional<ShapeBoundaryNodeSetCard> ShapeBoundaryNodeSetFormat::read(FieldRe
 std::optional<CardProblem> ShapeBoundaryNodeSetFormat::check(const ShapeBoundaryNodeSetCard& card)
 {
     if (card.components == 0 || !base::isComponentSet(card.components))
-        return CardProblem{"card.bad-value", "C must be a list of the digits 1 to 6, each at most once", "components"};
+        return CardProblem{"card.bad-value", "components must be a list of the digits 1 to 6, each at most once",
+                           "components"};
     return checkIdRuns(card.nodes, "nodes");
 }
 
@@ -66,8 +67,8 @@ void ShapeBoundaryNodeSetTable::keepRows(const std::vector<std::uint32_t>& rows)
 
 void ShapeBoundaryNodeSetTable::visitReferences(std::uint32_t row, ReferenceVisitor& visitor)
 {
-    // The two ends of a THRU range are visited; the points between them keep their IDs (a renumbering of a model that
-    // has THRU ranges must renumber the points in order).
+    // The two ends of a Through range are visited; the points between them keep their IDs (a renumbering of a model
+    // that has Through ranges must renumber the points in order).
     visitIdRuns(m_runs, row, visitor, "nodes", ReferenceTarget::Node, ReferenceTarget::NodeInRange);
 }
 

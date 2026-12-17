@@ -1,6 +1,6 @@
 // Checks of the cards of the Euler domain of the explicit solver: EulerMeshGenerator, EulerMeshBias, EulerRegionProp,
 // MarkerProp, MarkerBody, MarkerNode, InitialSurfaceVolume, CylinderShape, SphereShape, EulerBodyForce,
-// EulerBodyForceSet, EulerForceRegion and EulerHydrostaticPreset. Per card: the fields in their format reference
+// EulerBodyForceSet, EulerForceRegion and EulerHydrostaticPreset. Per card: the fields in their format
 // positions, the defaults, the references the card lists, the renumbering of its ID space, the refused values and the
 // round trip through a model file.
 
@@ -72,7 +72,7 @@ std::vector<std::string> meshFields(const std::vector<std::pair<int, std::string
 const std::vector<std::string> BOX_FIELDS = meshFields(
     {{1, "1"}, {2, "Box"}, {3, "0.1"}, {4, "0.1"}, {5, "0.1"}, {17, "10"}, {18, "10"}, {19, "10"}, {24, "5"}});
 
-// An adaptive mesh with element sizes, the least an ADAPT mesh needs.
+// An adaptive mesh with element sizes, the least an adaptiveContactSurface mesh needs.
 const std::vector<std::string> ADAPT_FIELDS =
     meshFields({{1, "2"}, {2, "Adaptive"}, {3, "0.1"}, {4, "0.1"}, {5, "0.1"}, {24, "5"}});
 
@@ -90,10 +90,10 @@ const std::vector<std::string> BOX_ALL_FIELDS =
 const std::vector<std::string> SUB_MESH_FIELDS = meshFields(
     {{1, "21"}, {2, "Box"}, {3, "0.05"}, {4, "0.05"}, {5, "0.05"}, {17, "4"}, {18, "4"}, {19, "4"}, {24, "6"}});
 
-// A TableDynamic1 of two points.
+// A TableDynamic of two points.
 std::string tableText(int id)
 {
-    return "TableDynamic1;" + std::to_string(id) + ";;;0.;1.;1.;1.;EndTable\n";
+    return "TableDynamic;" + std::to_string(id) + ";;;0.;1.;1.;1.;EndTable\n";
 }
 
 // One element, which the ContactElemSurface cards of the decks name (a ContactElemSurface is a list of elements).
@@ -103,8 +103,10 @@ const std::string ELEMENT_TEXT =
 
 } // namespace
 
-TEST_CASE("an EulerRegionProp is a property: its SID names an EulerInitialRegions and its SID2 an EulerBodyForceSet",
-          "[model][cards][explicit]")
+TEST_CASE(
+    "an EulerRegionProp is a property: its initialRegionsId names an EulerInitialRegions and its bodyForceSetId an "
+    "EulerBodyForceSet",
+    "[model][cards][explicit]")
 {
     Model model = readBulk(
         "EulerRegionProp;100;;300\nEulerRegionProp;101;MultiMaterialHydrodynamic;301;7\nEulerRegionProp;102;FirstOrder;"
@@ -129,7 +131,7 @@ TEST_CASE("an EulerRegionProp is a property: its SID names an EulerInitialRegion
             std::vector<ReferenceTarget>{ReferenceTarget::EulerInitialization, ReferenceTarget::EulerBodyForce});
     visitor = RecordingVisitor{};
     model.table<EulerRegionPropTable>().visitReferences(0, visitor);
-    REQUIRE(visitor.fields == std::vector<std::string>{"initialRegionsId"}); // a blank SID2 names nothing
+    REQUIRE(visitor.fields == std::vector<std::string>{"initialRegionsId"}); // a blank bodyForceSetId names nothing
 
     // An EulerRegionProp is of the family of the solid properties: a shell property may have its ID.
     REQUIRE_THROWS_AS(readBulk("EulerRegionProp;100;;300\nSolidProp;100;1"), base::DeckError);
@@ -217,8 +219,9 @@ TEST_CASE("a MarkerProp is a property and the marker elements are elements, so e
     expectInvalid("MarkerNode;51;7", "node1");
 }
 
-TEST_CASE("an InitialSurfaceVolume, a SPHERE and a CylinderShape are the shapes of an Euler region, in one category",
-          "[model][cards][explicit]")
+TEST_CASE(
+    "an InitialSurfaceVolume, a SphereShape and a CylinderShape are the shapes of an Euler region, in one category",
+    "[model][cards][explicit]")
 {
     Model model = readBulk(
         "InitialSurfaceVolume;100;37\n"
@@ -237,7 +240,7 @@ TEST_CASE("an InitialSurfaceVolume, a SPHERE and a CylinderShape are the shapes 
     REQUIRE((surface.reverse == Switch::On && surface.check == Switch::On)); // the defaults
     const InitialSurfaceVolumeCard outside = cardAt<InitialSurfaceVolumeTable>(model, 1);
     REQUIRE((outside.cover == CoverSide::Outside && outside.reverse == Switch::Off && outside.check == Switch::Off));
-    // REVERSE = ON with CHECK = OFF is kept as written: the solver sets CHECK itself.
+    // reverseNormals = ON with checkNormals = OFF is kept as written: the solver sets checkNormals itself.
     REQUIRE((cardAt<InitialSurfaceVolumeTable>(model, 2).reverse == Switch::On &&
              cardAt<InitialSurfaceVolumeTable>(model, 2).check == Switch::Off));
     const SphereShapeCard centred = cardAt<SphereShapeTable>(model, 0);
@@ -262,7 +265,7 @@ TEST_CASE("an InitialSurfaceVolume, a SPHERE and a CylinderShape are the shapes 
     model.table<CylinderShapeTable>().visitReferences(0, visitor);
     REQUIRE(visitor.fields.empty()); // the two geometric shapes name no card
 
-    // The VID is unique per card type: an InitialSurfaceVolume, a SphereShape and a CylinderShape may share a number (a
+    // The id is unique per card type: an InitialSurfaceVolume, a SphereShape and a CylinderShape may share a number (a
     // check of the whole model looks at the category), but two of one type may not.
     REQUIRE_NOTHROW(
         readBulk("InitialSurfaceVolume;20;1\nSphereShape;20;0.;0.;0.;1.\nCylinderShape;20;0.;0.;0.;0.;0.;1.;0.5"));
@@ -281,7 +284,7 @@ TEST_CASE("an InitialSurfaceVolume, a SPHERE and a CylinderShape are the shapes 
     expectInvalid("InitialSurfaceVolume;0;37", "id");
     expectInvalid("InitialSurfaceVolume;100;0", "surfaceId");
     expectInvalid("InitialSurfaceVolume;100", "surfaceId");     // required
-    // a word of the COVER of an EulerLagrangeCoupling, not of an InitialSurfaceVolume
+    // a word of the cover of an EulerLagrangeCoupling, not of an InitialSurfaceVolume
     expectInvalid("InitialSurfaceVolume;100;37;None", "cover");
     expectInvalid("InitialSurfaceVolume;100;37;AROUND", "cover");
     expectInvalid("InitialSurfaceVolume;100;37;;MAYBE", "reverseNormals");
@@ -306,7 +309,7 @@ TEST_CASE("an EulerBodyForce is a direction scaled by a number or a table, in th
 {
     Model model = readBulk(
         "EulerBodyForce;100;5;;13;1.;0.;0.\nEulerBodyForce;101;;9.81;;;;-1.\nEulerBodyForce;102;;2.;;0.1;0.2;0.3\n"
-        "RectFrame2;5\n" +
+        "RectFrameByPoints;5\n" +
         tableText(13));
     const EulerBodyForceCard table = cardAt<EulerBodyForceTable>(model, 0);
     REQUIRE((table.id == 100 && table.frameId == 5 && table.scaleFactor == 0.0 && table.tableId == 13));
@@ -389,7 +392,7 @@ TEST_CASE("an EulerBodyForceSet names the set of regions of an EulerForceRegion 
     REQUIRE(model.table<EulerForceRegionTable>().idAtRow(0) == model.table<EulerForceRegionTable>().idAtRow(3));
     REQUIRE(unresolvedIn(model) == 0);
 
-    // What the VID names depends on the TYPE of the card.
+    // What the vectorId names depends on the TYPE of the card.
     RecordingVisitor visitor;
     model.table<EulerForceRegionTable>().visitReferences(0, visitor);
     REQUIRE(visitor.fields == std::vector<std::string>{"shapeId", "matId", "accelX", "accelY", "accelZ"});
@@ -403,14 +406,14 @@ TEST_CASE("an EulerBodyForceSet names the set of regions of an EulerForceRegion 
     Model elements = readBulk("EulerForceRegion;14;2;Elements;24;25;31;32;33");
     visitor = RecordingVisitor{};
     elements.table<EulerForceRegionTable>().visitReferences(0, visitor);
-    REQUIRE(visitor.targets.front() == ReferenceTarget::Set); // an IdListSet1
+    REQUIRE(visitor.targets.front() == ReferenceTarget::Set); // an IdList
 
     RecordingVisitor forceVisitor;
     model.table<EulerBodyForceSetTable>().visitReferences(0, forceVisitor);
     REQUIRE(forceVisitor.fields == std::vector<std::string>{"regionSetId"});
     REQUIRE(forceVisitor.targets == std::vector<ReferenceTarget>{ReferenceTarget::EulerRegionSet});
 
-    // The shapes of the category are renumbered with the VID of the regions that name them, and only those.
+    // The shapes of the category are renumbered with the vectorId of the regions that name them, and only those.
     Renumbering::apply(model, RenumberSpace::EulerRegionShape, Renumbering::offset(100));
     REQUIRE((cardAt<InitialSurfaceVolumeTable>(model, 0).id == 120 && cardAt<SphereShapeTable>(model, 0).id == 121));
     REQUIRE(cardAt<CylinderShapeTable>(model, 0).id == 122);
@@ -467,7 +470,7 @@ TEST_CASE("an EulerHydrostaticPreset places the free surface by a grid point or 
         "EulerMat;5;1.E+3;1\n"
         "GammaLawStateEquation;1;1.4\n"
         "Node;35;;0.;0.;3.\n"
-        "RectFrame2;3");
+        "RectFrameByPoints;3");
     const EulerHydrostaticPresetCard coordinates = cardAt<EulerHydrostaticPresetTable>(model, 0);
     REQUIRE((coordinates.id == 101 && coordinates.matId == 4 && coordinates.nodeId == 0 && coordinates.frameId == 0));
     REQUIRE((coordinates.surfacePointX == 0.0 && coordinates.surfacePointY == 0.0 && coordinates.surfacePointZ == 2.5 &&
@@ -535,17 +538,21 @@ TEST_CASE("an EulerMeshBias is a list of intervals, one per line, each with one 
     REQUIRE((three.intervals[1] == EulerMeshBiasInterval{0.0, 1.0, 8, std::nullopt, std::nullopt}));
     REQUIRE((three.intervals[2] == EulerMeshBiasInterval{1.5, std::nullopt, std::nullopt, 0.05, 0.3}));
 
-    // The seven ways, in the order of the format reference.
+    // The seven ways, in the order of the format.
     const EulerMeshBiasCard methods = cardAt<EulerMeshBiasTable>(model, 1);
     REQUIRE(methods.intervals.size() == 7);
-    REQUIRE((methods.intervals[0] == EulerMeshBiasInterval{0.0, 0.5, 12, std::nullopt, std::nullopt}));  // GROWTH and N
-    REQUIRE((methods.intervals[1] == EulerMeshBiasInterval{1.0, std::nullopt, std::nullopt, 0.1, 0.4})); // DXS and DXE
-    REQUIRE((methods.intervals[2] == EulerMeshBiasInterval{2.0, std::nullopt, 8, 0.1, std::nullopt}));   // DXS and N
-    REQUIRE((methods.intervals[3] == EulerMeshBiasInterval{3.0, std::nullopt, 8, std::nullopt, 0.3}));   // DXE and N
-    REQUIRE(
-        (methods.intervals[4] == EulerMeshBiasInterval{4.0, 2.0, std::nullopt, 0.1, std::nullopt})); // GROWTH and DXS
-    REQUIRE(
-        (methods.intervals[5] == EulerMeshBiasInterval{5.0, 2.0, std::nullopt, std::nullopt, 0.3})); // GROWTH and DXE
+    REQUIRE((methods.intervals[0] ==
+             EulerMeshBiasInterval{0.0, 0.5, 12, std::nullopt, std::nullopt})); // intervalGrowth and N
+    REQUIRE((methods.intervals[1] == EulerMeshBiasInterval{1.0, std::nullopt, std::nullopt, 0.1,
+                                                           0.4})); // intervalStartSize and intervalEndSize
+    REQUIRE((methods.intervals[2] ==
+             EulerMeshBiasInterval{2.0, std::nullopt, 8, 0.1, std::nullopt})); // intervalStartSize and N
+    REQUIRE((methods.intervals[3] ==
+             EulerMeshBiasInterval{3.0, std::nullopt, 8, std::nullopt, 0.3})); // intervalEndSize and N
+    REQUIRE((methods.intervals[4] ==
+             EulerMeshBiasInterval{4.0, 2.0, std::nullopt, 0.1, std::nullopt})); // intervalGrowth and intervalStartSize
+    REQUIRE((methods.intervals[5] ==
+             EulerMeshBiasInterval{5.0, 2.0, std::nullopt, std::nullopt, 0.3})); // intervalGrowth and intervalEndSize
     REQUIRE(
         (methods.intervals[6] == EulerMeshBiasInterval{6.0, std::nullopt, 9, std::nullopt, std::nullopt})); // N alone
 
@@ -567,7 +574,7 @@ TEST_CASE("an EulerMeshBias is a list of intervals, one per line, each with one 
     expectInvalid("EulerMeshBias;0;0.;1.;5", "id");
     expectInvalid("EulerMeshBias;10", "intervalStart"); // a bias with no interval defines nothing
     expectInvalid("EulerMeshBias;10;X;1.;5", "intervalStart");
-    expectInvalid("EulerMeshBias;10;0.;1.", "intervalElemCount"); // GROWTH alone is not a way
+    expectInvalid("EulerMeshBias;10;0.;1.", "intervalElemCount"); // intervalGrowth alone is not a way
     expectInvalid("EulerMeshBias;10;0.;;;0.1", "intervalElemCount");
     expectInvalid("EulerMeshBias;10;0.;;;;0.3", "intervalElemCount");
     expectInvalid("EulerMeshBias;10;0.;1.;5;0.1", "intervalStartSize"); // three of the four
@@ -582,7 +589,7 @@ TEST_CASE("an EulerMeshBias is a list of intervals, one per line, each with one 
     expectInvalid("EulerMeshBias;10;1.;;5;;;1.;;5", "intervalStart");
 }
 
-TEST_CASE("an EulerMeshGenerator has its fields over eight lines in the order of the format reference",
+TEST_CASE("an EulerMeshGenerator has its fields over eight lines in the order of the format",
           "[model][cards][explicit]")
 {
     Model model = readBulk(freeCard("EulerMeshGenerator", BOX_ALL_FIELDS) + "\n" +
@@ -637,11 +644,11 @@ TEST_CASE("the fields of an EulerMeshGenerator whose default is another field ar
     const Model moved = readBulk(withField("EulerMeshGenerator", BOX_FIELDS, 6, "2.5"));
     REQUIRE((cardAt<EulerMeshGeneratorTable>(moved).originX == 2.5 &&
              cardAt<EulerMeshGeneratorTable>(moved).originY == EULER_MESH_DEFAULT_REFERENCE));
-    // An adaptive mesh does not use X0, Y0 and Z0: they stay blank.
+    // An adaptive mesh does not use X0, Y0 and bottomOffset: they stay blank.
     const EulerMeshGeneratorCard adapt =
         cardAt<EulerMeshGeneratorTable>(readBulk(freeCard("EulerMeshGenerator", ADAPT_FIELDS)));
     REQUIRE((!adapt.originX && !adapt.originY && !adapt.originZ));
-    // TID-Y and TID-Z follow TID-X when they are blank, and keep their own value when given.
+    // resizeTableIdY and resizeTableIdZ follow resizeTableIdX when they are blank, and keep their own value when given.
     const std::vector<std::string> resized = fieldsWith(fieldsWith(ADAPT_FIELDS, 25, "Scale"), 26, "101");
     const Model tables = readBulk(freeCard("EulerMeshGenerator", resized));
     REQUIRE((cardAt<EulerMeshGeneratorTable>(tables).resize == EulerMeshGeneratorResize::Scale &&
@@ -654,7 +661,7 @@ TEST_CASE("the fields of an EulerMeshGenerator whose default is another field ar
     // A table of the second direction alone is not resolved from anything.
     REQUIRE(cardAt<EulerMeshGeneratorTable>(readBulk(withField("EulerMeshGenerator", ADAPT_FIELDS, 27, "102")))
                 .resizeTableIdX == 0);
-    // NBY and NBZ follow NBX, NPY and NPZ follow NPX.
+    // cubeCountY and cubeCountZ follow cubeCountX, partitionCountY and partitionCountZ follow NPX.
     const Model cubes = readBulk(withField("EulerMeshGenerator", BOX_FIELDS, 58, "4"));
     REQUIRE((cardAt<EulerMeshGeneratorTable>(cubes).cubeCountX == 4 &&
              cardAt<EulerMeshGeneratorTable>(cubes).cubeCountY == 4 &&
@@ -669,7 +676,7 @@ TEST_CASE("the fields of an EulerMeshGenerator whose default is another field ar
     REQUIRE((user.partitionDirection == EulerMeshGeneratorPartition::User && user.partitionCountX == 4 &&
              user.partitionCountY == 4 && user.partitionCountZ == 4));
     REQUIRE((user.cubeCountX == 8 && user.cubeCountY == 8 && user.cubeCountZ == 8));
-    // Without NBX the cubes are the business of NELCUBE: NBY and NBZ stay blank too.
+    // Without cubeCountX the cubes are the business of elemsPerCube: cubeCountY and cubeCountZ stay blank too.
     REQUIRE((!cardAt<EulerMeshGeneratorTable>(readBulk(withField("EulerMeshGenerator", BOX_FIELDS, 57, "2000")))
                   .cubeCountX));
     requireRoundTrip(tables);
@@ -680,8 +687,8 @@ TEST_CASE("the fields of an EulerMeshGenerator whose default is another field ar
 TEST_CASE("an EulerMeshGenerator is a box or an adaptive mesh, each with its way to give the sizes",
           "[model][cards][explicit]")
 {
-    // A BOX with widths and numbers of elements, an ADAPT with element sizes, with widths and counts, resized by a
-    // table.
+    // A BOX with widths and numbers of elements, an adaptiveContactSurface with element sizes, with widths and counts,
+    // resized by a table.
     const std::vector<std::string> boxWidths = meshFields(
         {{1, "1"}, {2, "Box"}, {12, "2."}, {13, "1."}, {14, "1."}, {17, "20"}, {18, "10"}, {19, "10"}, {24, "5"}});
     const std::vector<std::string> adaptWidths = meshFields(
@@ -727,7 +734,7 @@ TEST_CASE("an EulerMeshGenerator names a property, a sub mesh, tables, bias card
     Model model = readBulk(freeCard("EulerMeshGenerator", BOX_ALL_FIELDS) + "\n" +
                            freeCard("EulerMeshGenerator", SUB_MESH_FIELDS) +
                            "EulerProp;6\nEulerMeshBias;100;0.;;5\nEulerMeshBias;101;0.;;5\nEulerMeshBias;102;0.;;5\n" +
-                           tableText(101) + tableText(102) + tableText(103) + "RectFrame2;12");
+                           tableText(101) + tableText(102) + tableText(103) + "RectFrameByPoints;12");
     REQUIRE(unresolvedIn(model) == 0);
 
     RecordingVisitor visitor;
@@ -810,7 +817,7 @@ TEST_CASE("an EulerMeshGenerator refuses what the format forbids", "[model][card
                            fields({{1, "2"}, {2, "Adaptive"}, {12, "1."}, {13, "1."}, {14, "1."}, {24, "5"}})),
                   "elemCountX");
 
-    // RESIZE is for an adaptive mesh and needs a table; a box placed by a system cannot adapt.
+    // resize is for an adaptive mesh and needs a table; a box placed by a system cannot adapt.
     expectInvalid(withField("EulerMeshGenerator", BOX_FIELDS, 25, "Scale"), "resize");
     expectInvalid(withField("EulerMeshGenerator", ADAPT_FIELDS, 25, "SHRINK"), "resize");
     expectInvalid(withField("EulerMeshGenerator", ADAPT_FIELDS, 25, "Scale"), "resizeTableIdX");

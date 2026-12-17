@@ -19,7 +19,7 @@ struct AdaptiveRefineCriterionFormat
     static void write(const AdaptiveRefineCriterionCard& card, FieldWriter& writer);
 };
 
-// All the AdaptiveRefineCriterion cards, in the category AdaptivityCriterion: the CRITID is unique per card type
+// All the AdaptiveRefineCriterion cards, in the category AdaptivityCriterion: the id is unique per card type
 // (IdSpace::PerCardType) and an AdaptiveRefineControl names it. An AdaptiveRefineCriterion names no other card. The
 // cards are kept whole next to a column of their CRITIDs.
 class AdaptiveRefineCriterionTable final : public TypedTable<AdaptiveRefineCriterionTable, AdaptiveRefineCriterionCard>

@@ -17,7 +17,7 @@ constexpr int BLANK_FIELD = 2;
 constexpr int FIRST_PAIR_FIELD = 3;
 constexpr int FIELDS_PER_PAIR = 2;
 
-// FALSE is the first word, so the Boolean is the position of the word.
+// False is the first word, so the Boolean is the position of the word.
 constexpr std::array<std::string_view, 2> BOOLEAN_WORDS{"False", "True"};
 
 } // namespace

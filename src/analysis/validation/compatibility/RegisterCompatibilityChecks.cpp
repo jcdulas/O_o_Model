@@ -51,9 +51,9 @@ void registerCompatibilityChecks(CheckRegistry& registry)
     addDistributionPropertyTypeCheck(registry);
     addFatigueEventIdRepeatedCheck(registry);
     addFrfComponentNameCheck(registry);
-    addNonlinearBushForceTablesKindCheck(registry);
+    addNonlinearBushingForceTablesKindCheck(registry);
     addMonitorNameCheck(registry);
-    addBushProp2DFreqPropertyTypeCheck(registry);
+    addBushing2DPropFreqPropertyTypeCheck(registry);
     addRigidAxisymConnectionPointsCheck(registry);
     addRotorIdRepeatedCheck(registry);
     addTiltingPadBearingPropServiceCheck(registry);

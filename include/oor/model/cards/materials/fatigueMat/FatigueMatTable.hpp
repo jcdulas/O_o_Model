@@ -20,10 +20,10 @@ struct FatigueMatFormat
 };
 
 // All the FatigueMat cards. The ID space is the card type's own: the ID is the one of the IsoMat that the card serves,
-// so it is a reference to a material (renumbering the materials follows into it), except for a card with a MATID line,
-// whose ID is its own and whose single MIDi are the references (the ranges of a THRU are left as written). The tables
-// of the TABLE line may be TableMaterial1 or TableRandomSpectrum1 cards, so they are plain IDs. The cards are kept
-// whole (CardRows); the query engine reads the ID only.
+// so it is a reference to a material (renumbering the materials follows into it), except for a card with a
+// MatIds line, whose ID is its own and whose single matIds<i> are the references (the ranges of a Through are
+// left as written). The tables of the Table line may be TableMaterial or TableRandomSpectrum cards, so they
+// are plain IDs. The cards are kept whole (CardRows); the query engine reads the ID only.
 class FatigueMatTable final : public TypedTable<FatigueMatTable, FatigueMatCard>
 {
 public:

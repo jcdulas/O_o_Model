@@ -12,7 +12,8 @@ namespace oor::model
 // segment-to-segment method, ...), as (name, value) pairs. The format lists the names and what
 // each holds.
 //
-// Card layout: ContactParams  ID  Param1  Value1  Param2  Value2  Param3  Value3  / Param4  Value4  Param5  Value5 ...
+// Record: ContactParams;id;parameterName1;parameterValue1;parameterName2;parameterValue2;parameterName3;
+//     parameterValue3;<parameters: parameterName;parameterValue>
 // (the pairs go on in the continuation lines). ID is the subcase the parameters belong to; blank or 0 means all of
 // them, and the only value the solutions support is 0.
 struct ContactParamsCard

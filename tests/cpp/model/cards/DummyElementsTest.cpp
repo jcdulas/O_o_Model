@@ -1,7 +1,7 @@
 // The user dummy elements: the 27 cards UserDefined1Attributes to UserDefined9Attributes (the attributes of an
 // element), UserDefined1 to UserDefined9 (its connection) and UserDefined1Prop to UserDefined9Prop (its property). Each
 // number is a card of its own, so each test runs over the nine tables of a kind. What is checked: the fields in their
-// positions of the format reference (the examples of the formats), the default of a blank, the fields of a connection
+// positions of the format (the examples of the formats), the default of a blank, the fields of a connection
 // card that are grid points and the ones that are not, the references a card lists and what a renumbering rewrites, the
 // ID spaces, the refused values with their field, and the round trip through a model file.
 
@@ -54,14 +54,16 @@ using namespace oor::testing;
 namespace
 {
 
-using AdumTables = std::tuple<UserDefined1AttributesTable, UserDefined2AttributesTable, UserDefined3AttributesTable,
-                              UserDefined4AttributesTable, UserDefined5AttributesTable, UserDefined6AttributesTable,
-                              UserDefined7AttributesTable, UserDefined8AttributesTable, UserDefined9AttributesTable>;
-using CdumTables = std::tuple<UserDefined1Table, UserDefined2Table, UserDefined3Table, UserDefined4Table, UserDefined5Table,
-                              UserDefined6Table, UserDefined7Table, UserDefined8Table, UserDefined9Table>;
-using PdumTables =
-    std::tuple<UserDefined1PropTable, UserDefined2PropTable, UserDefined3PropTable, UserDefined4PropTable, UserDefined5PropTable,
-               UserDefined6PropTable, UserDefined7PropTable, UserDefined8PropTable, UserDefined9PropTable>;
+using UserDefinedAttributesTables =
+    std::tuple<UserDefined1AttributesTable, UserDefined2AttributesTable, UserDefined3AttributesTable,
+               UserDefined4AttributesTable, UserDefined5AttributesTable, UserDefined6AttributesTable,
+               UserDefined7AttributesTable, UserDefined8AttributesTable, UserDefined9AttributesTable>;
+using UserDefinedTables =
+    std::tuple<UserDefined1Table, UserDefined2Table, UserDefined3Table, UserDefined4Table, UserDefined5Table,
+               UserDefined6Table, UserDefined7Table, UserDefined8Table, UserDefined9Table>;
+using UserDefinedPropTables = std::tuple<UserDefined1PropTable, UserDefined2PropTable, UserDefined3PropTable,
+                                         UserDefined4PropTable, UserDefined5PropTable, UserDefined6PropTable,
+                                         UserDefined7PropTable, UserDefined8PropTable, UserDefined9PropTable>;
 
 DummyField integer(std::int32_t value)
 {
@@ -91,10 +93,13 @@ const std::string NODES_TEXT = "Node;3\nNode;4\nNode;7\nNode;9\nNode;12\n";
 
 } // namespace
 
-// --- ADUMi -----------------------------------------------------------------------------------------------------------
+// --- UserDefined1Attributes to UserDefined9Attributes
+// -----------------------------------------------------------------------------------------------------------
 
-TEMPLATE_LIST_TEST_CASE("an ADUMi reads its five fields, takes zero for a blank count and keeps the name exactly",
-                        "[model][cards][dummy]", AdumTables)
+TEMPLATE_LIST_TEST_CASE(
+    "a UserDefined1Attributes to UserDefined9Attributes reads its five fields, takes zero for a blank count and keeps "
+    "the name exactly",
+    "[model][cards][dummy]", UserDefinedAttributesTables)
 {
     const std::string name(TestType::NAME);
     Model model = readBulk(name + ";14;3;7;3;quad8x\n" + name + ";3;;;;A");
@@ -107,7 +112,7 @@ TEMPLATE_LIST_TEST_CASE("an ADUMi reads its five fields, takes zero for a blank 
     REQUIRE((defaults.nodeCount == 3 && defaults.connectionFieldCount == 0 && defaults.propertyFieldCount == 0 &&
              defaults.displacementComponentCount == 0 && defaults.elementName == "A"));
 
-    // The card has no ID and no category of its own, and ELNM is a name: nothing is referred to.
+    // The card has no ID and no category of its own, and elementName is a name: nothing is referred to.
     REQUIRE(TestType::INFO.category == CardCategory::Other);
     REQUIRE(TestType::INFO.idSpace == base::IdSpace::None);
     RecordingVisitor visitor;
@@ -117,20 +122,24 @@ TEMPLATE_LIST_TEST_CASE("an ADUMi reads its five fields, takes zero for a blank 
     requireRoundTrip(model);
 }
 
-TEMPLATE_LIST_TEST_CASE("an ADUMi takes the largest sizes and the three values of ND", "[model][cards][dummy]",
-                        AdumTables)
+TEMPLATE_LIST_TEST_CASE(
+    "a UserDefined1Attributes to UserDefined9Attributes takes the largest sizes and the three values of "
+    "displacementComponentCount",
+    "[model][cards][dummy]", UserDefinedAttributesTables)
 {
     const std::string name(TestType::NAME);
     for (const char* line : {";1;0;0;0;X", ";9999;1000;24;3;X", ";2;5;24;6;EIGHTCHR"})
         REQUIRE_NOTHROW(readBulk(name + line));
-    // A blank ELNM leaves the cards their own names (CDUMi, PDUMi): it is kept blank and written blank.
+    // A blank elementName leaves the cards their own names (UserDefined1 to UserDefined9, UserDefined1Prop to
+    // UserDefined9Prop): it is kept blank and written blank.
     const Model blank = readBulk(name + ";2;1;2;0");
     REQUIRE(cardAt<TestType>(blank).elementName.empty());
     requireRoundTrip(blank);
 }
 
-TEMPLATE_LIST_TEST_CASE("an ADUMi refuses the values its format forbids, naming the field", "[model][cards][dummy]",
-                        AdumTables)
+TEMPLATE_LIST_TEST_CASE(
+    "a UserDefined1Attributes to UserDefined9Attributes refuses the values its format forbids, naming the field",
+    "[model][cards][dummy]", UserDefinedAttributesTables)
 {
     const std::string name(TestType::NAME);
     expectInvalid(name + ";0;0;0;0;AB", "nodeCount");
@@ -147,18 +156,19 @@ TEMPLATE_LIST_TEST_CASE("an ADUMi refuses the values its format forbids, naming 
     requireRoundTrip(longName);
 }
 
-TEST_CASE("two ADUM cards of one number are both kept: the format reference does not forbid them",
-          "[model][cards][dummy]")
+TEST_CASE("two attribute cards of one number are both kept: the format does not forbid them", "[model][cards][dummy]")
 {
     const Model model = readBulk("UserDefined3Attributes;4;0;0;0;AAA\nUserDefined3Attributes;5;1;1;0;BBB");
     REQUIRE(rowCount<UserDefined3AttributesTable>(model) == 2);
     REQUIRE(cardAt<UserDefined3AttributesTable>(model, 1).elementName == "BBB");
 }
 
-// --- CDUMi -----------------------------------------------------------------------------------------------------------
+// --- UserDefined1 to UserDefined9
+// -----------------------------------------------------------------------------------------------------------
 
-TEMPLATE_LIST_TEST_CASE("a CDUMi keeps every field after the PID in the positions of the card (a common deck)",
-                        "[model][cards][dummy]", CdumTables)
+TEMPLATE_LIST_TEST_CASE(
+    "a UserDefined1 to UserDefined9 keeps every field after the propId in the positions of the card (a common deck)",
+    "[model][cards][dummy]", UserDefinedTables)
 {
     const std::string name(TestType::NAME);
     // Five grid points and a blank in the first six places, then the additional fields: 1.8, a blank,
@@ -180,20 +190,22 @@ TEMPLATE_LIST_TEST_CASE("a CDUMi keeps every field after the PID in the position
     requireRoundTrip(model);
 }
 
-TEMPLATE_LIST_TEST_CASE("a CDUMi lists its grid points as nodes and its PID as nothing", "[model][cards][dummy]",
-                        CdumTables)
+TEMPLATE_LIST_TEST_CASE("a UserDefined1 to UserDefined9 lists its grid points as nodes and its propId as nothing",
+                        "[model][cards][dummy]", UserDefinedTables)
 {
     const std::string name(TestType::NAME);
     Model model = readBulk(name + ";126;117;3;4;7;9;12;;1.8;;6.E3;3;;40\n" + NODES_TEXT);
     RecordingVisitor visitor;
     model.table<TestType>().visitReferences(0, visitor);
-    // PID may name a PDUMi or, for an element that needs no property, a material: not a reference.
+    // id may name a UserDefined1Prop to UserDefined9Prop or, for an element that needs no property, a material: not a
+    // reference.
     REQUIRE(visitor.fields == std::vector<std::string>(5, "node1"));
     REQUIRE(visitor.targets == std::vector<ReferenceTarget>(5, ReferenceTarget::Node));
 }
 
-TEMPLATE_LIST_TEST_CASE("a renumbering rewrites the grid points of a CDUMi and leaves its additional fields alone",
-                        "[model][cards][dummy]", CdumTables)
+TEMPLATE_LIST_TEST_CASE(
+    "a renumbering rewrites the grid points of a UserDefined1 to UserDefined9 and leaves its additional fields alone",
+    "[model][cards][dummy]", UserDefinedTables)
 {
     const std::string name(TestType::NAME);
     // The integer 3 among the additional fields happens to be the number of a grid point.
@@ -208,16 +220,17 @@ TEMPLATE_LIST_TEST_CASE("a renumbering rewrites the grid points of a CDUMi and l
     REQUIRE(std::vector<base::EntityId>(stored.begin(), stored.end()) == card.nodes());
     REQUIRE(unresolvedIn(model) == 0);
 
-    // The element ID is renumbered with the elements; the PID is a plain ID and no renumbering of the properties moves
-    // it.
+    // The element ID is renumbered with the elements; the propId is a plain ID and no renumbering of the properties
+    // moves it.
     Renumbering::apply(model, RenumberSpace::Element, Renumbering::offset(1000));
     Renumbering::apply(model, RenumberSpace::Property, Renumbering::offset(1000));
     REQUIRE((cardAt<TestType>(model).id == 1126 && cardAt<TestType>(model).propId == 117));
     requireRoundTrip(model);
 }
 
-TEMPLATE_LIST_TEST_CASE("the grid points of a CDUMi end at the first blank, real, or integer that is not positive",
-                        "[model][cards][dummy]", CdumTables)
+TEMPLATE_LIST_TEST_CASE(
+    "the grid points of a UserDefined1 to UserDefined9 end at the first blank, real, or integer that is not positive",
+    "[model][cards][dummy]", UserDefinedTables)
 {
     const std::string name(TestType::NAME);
     // A grid point left out in the middle ends the run, and the blank at the end of the card is not kept.
@@ -248,7 +261,8 @@ TEMPLATE_LIST_TEST_CASE("the grid points of a CDUMi end at the first blank, real
     requireRoundTrip(kinds);
 }
 
-TEMPLATE_LIST_TEST_CASE("a CDUMi may have many lines of fields and keeps them all", "[model][cards][dummy]", CdumTables)
+TEMPLATE_LIST_TEST_CASE("a UserDefined1 to UserDefined9 may have many lines of fields and keeps them all",
+                        "[model][cards][dummy]", UserDefinedTables)
 {
     const std::string name(TestType::NAME);
     const Model model = readBulk(longCard(name, 60));
@@ -262,8 +276,8 @@ TEMPLATE_LIST_TEST_CASE("a CDUMi may have many lines of fields and keeps them al
     requireRoundTrip(model);
 }
 
-TEMPLATE_LIST_TEST_CASE("a CDUMi refuses what its format forbids, naming the field", "[model][cards][dummy]",
-                        CdumTables)
+TEMPLATE_LIST_TEST_CASE("a UserDefined1 to UserDefined9 refuses what its format forbids, naming the field",
+                        "[model][cards][dummy]", UserDefinedTables)
 {
     const std::string name(TestType::NAME);
     expectInvalid(name + ";0;7;10", "id");
@@ -281,7 +295,7 @@ TEMPLATE_LIST_TEST_CASE("a CDUMi refuses what its format forbids, naming the fie
     REQUIRE_NOTHROW(readBulk(name + ";99999999;7;10"));
 }
 
-TEST_CASE("the CDUM cards of every number share the element ID space, with every other element",
+TEST_CASE("the UserDefined1 cards of every number share the element ID space, with every other element",
           "[model][cards][dummy]")
 {
     REQUIRE_NOTHROW(readBulk("UserDefined1;5;7;10\nUserDefined2;6;7;10\nRod2;7;1;10;11"));
@@ -290,10 +304,12 @@ TEST_CASE("the CDUM cards of every number share the element ID space, with every
     REQUIRE_THROWS_AS(readBulk("UserDefined3;5;7;10\nUserDefined3;5;7;10"), base::DeckError);
 }
 
-// --- PDUMi -----------------------------------------------------------------------------------------------------------
+// --- UserDefined1Prop to UserDefined9Prop
+// -----------------------------------------------------------------------------------------------------------
 
-TEMPLATE_LIST_TEST_CASE("a PDUMi keeps its additional fields in the positions of the card (a common deck)",
-                        "[model][cards][dummy]", PdumTables)
+TEMPLATE_LIST_TEST_CASE(
+    "a UserDefined1Prop to UserDefined9Prop keeps its additional fields in the positions of the card (a common deck)",
+    "[model][cards][dummy]", UserDefinedPropTables)
 {
     const std::string name(TestType::NAME);
     Model model = readBulk(name + ";117;3;1.8;7.2;4.E3;12.;;2.5;6;;4\nIsoMat;3;2.1E+11;;0.3");
@@ -314,8 +330,9 @@ TEMPLATE_LIST_TEST_CASE("a PDUMi keeps its additional fields in the positions of
     requireRoundTrip(model);
 }
 
-TEMPLATE_LIST_TEST_CASE("a PDUMi renumbers with the properties, its material with the materials",
-                        "[model][cards][dummy]", PdumTables)
+TEMPLATE_LIST_TEST_CASE(
+    "a UserDefined1Prop to UserDefined9Prop renumbers with the properties, its material with the materials",
+    "[model][cards][dummy]", UserDefinedPropTables)
 {
     const std::string name(TestType::NAME);
     Model model = readBulk(name + ";117;3;1.8;7.2;4.E3;12.;;2.5;6;;4\nIsoMat;3;2.1E+11;;0.3");
@@ -330,7 +347,8 @@ TEMPLATE_LIST_TEST_CASE("a PDUMi renumbers with the properties, its material wit
     requireRoundTrip(model);
 }
 
-TEMPLATE_LIST_TEST_CASE("a PDUMi may have no additional field and at most 24", "[model][cards][dummy]", PdumTables)
+TEMPLATE_LIST_TEST_CASE("a UserDefined1Prop to UserDefined9Prop may have no additional field and at most 24",
+                        "[model][cards][dummy]", UserDefinedPropTables)
 {
     const std::string name(TestType::NAME);
     const Model none = readBulk(name + ";1;2");
@@ -341,8 +359,8 @@ TEMPLATE_LIST_TEST_CASE("a PDUMi may have no additional field and at most 24", "
     requireRoundTrip(full);
 }
 
-TEMPLATE_LIST_TEST_CASE("a PDUMi refuses what its format forbids, naming the field", "[model][cards][dummy]",
-                        PdumTables)
+TEMPLATE_LIST_TEST_CASE("a UserDefined1Prop to UserDefined9Prop refuses what its format forbids, naming the field",
+                        "[model][cards][dummy]", UserDefinedPropTables)
 {
     const std::string name(TestType::NAME);
     expectInvalid(name + ";0;2", "id");
@@ -353,7 +371,7 @@ TEMPLATE_LIST_TEST_CASE("a PDUMi refuses what its format forbids, naming the fie
     expectInvalid(longCard(name, 25), "propertyFields"); // at most 24 additional fields
 }
 
-TEST_CASE("the PDUM cards of every number share the property ID space, with every other property",
+TEST_CASE("the UserDefined property cards of every number share the property ID space, with every other property",
           "[model][cards][dummy]")
 {
     REQUIRE_NOTHROW(readBulk("UserDefined1Prop;5;1\nUserDefined2Prop;6;1\nShellProp;7;1;0.1"));

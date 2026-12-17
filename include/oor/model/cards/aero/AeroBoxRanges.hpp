@@ -9,14 +9,14 @@
 namespace oor::model
 {
 
-// The IDs one CAERO card takes: its EID and the following IDs. The boxes of an AeroLiftingPanel1 are numbered from its
-// EID on (EID to EID + boxes - 1), and so are the strips of an AeroStripPanel4 and an AeroPistonPanel5, the elements of
-// an AeroBody2 and the (x, y) points of an AeroMachBoxPanel3. A card always owns at least its EID, even when the number
-// of its boxes is not known (the AeroFactorList that gives it is missing): `countKnown` is then false and `boxCount` is
-// 1.
+// The IDs one aerodynamic panel or body card takes: its id and the following IDs. The boxes of an AeroLiftingPanel are
+// numbered from its id on (id to id + boxes - 1), and so are the strips of an AeroStripPanel and an AeroPistonPanel,
+// the elements of an AeroBody and the (x, y) points of an AeroMachBoxPanel. A card always owns at least its id, even
+// when the number of its boxes is not known (the AeroFactorList that gives it is missing): `countKnown` is then false
+// and `boxCount` is 1.
 struct AeroBoxRange
 {
-    base::EntityId panelId = 0; // the EID of the card, its first box
+    base::EntityId panelId = 0; // the id of the card, its first box
     base::EntityId boxCount = 1;
     CardLocation location;
     bool countKnown = true;
@@ -24,16 +24,16 @@ struct AeroBoxRange
     [[nodiscard]] base::EntityId lastBox() const noexcept { return panelId + boxCount - 1; }
 };
 
-// The ranges of every CAERO card of a model, by increasing EID: which card owns an aerodynamic box. The SPLINE and
-// AeroBoxList cards name boxes (ReferenceTarget::AeroBox), and a renumbering of the CAERO cards moves them with their
-// owner.
+// The ranges of every aerodynamic panel or body card of a model, by increasing id: which card owns an aerodynamic box.
+// The spline and AeroBoxList cards name boxes (ReferenceTarget::AeroBox), and a renumbering of the aerodynamic panel or
+// body cards moves them with their owner.
 class AeroBoxRanges
 {
 public:
     explicit AeroBoxRanges(const Model& model);
 
     [[nodiscard]] const std::vector<AeroBoxRange>& ranges() const noexcept { return m_ranges; }
-    // The range that holds the box (the card with the highest EID not above it when ranges overlap), or null when no
+    // The range that holds the box (the card with the highest id not above it when ranges overlap), or null when no
     // card owns it.
     [[nodiscard]] const AeroBoxRange* owner(base::EntityId box) const noexcept;
 

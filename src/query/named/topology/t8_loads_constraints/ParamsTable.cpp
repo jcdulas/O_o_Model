@@ -62,8 +62,8 @@ ParameterRow rowOfCard(const model::ParameterCard& card, std::optional<std::int6
     return row;
 }
 
-// A Parameter of the Case Control (PARAM,NAME,value in a subcase) as a row: ControlRecords gives an integer, a real, a
-// word, two reals (a complex value) or the rest of the statement as text.
+// A Parameter of the Case Control (Parameter NAME,value in a subcase) as a row: ControlRecords gives an integer, a
+// real, a word, two reals (a complex value) or the rest of the statement as text.
 ParameterRow rowOfStatement(const model::CaseEntry& entry, std::int64_t subcase)
 {
     ParameterRow row;
@@ -97,7 +97,8 @@ ParameterRow rowOfStatement(const model::CaseEntry& entry, std::int64_t subcase)
     return row;
 }
 
-// The PARAMs of one Case Control section and of its steps, the last of each name winning (as the solver reads them).
+// The parameters of one Case Control section and of its steps, the last of each name winning (as the solver reads
+// them).
 void addStatements(const model::Subcase& section, std::int64_t subcase, std::map<std::string, ParameterRow>& rows)
 {
     for (const model::CaseEntry& entry : section.entries)
@@ -225,16 +226,19 @@ private:
         info.name = "paramsTable";
         info.family = "T8";
         info.description =
-            "Every PARAM of the deck, typed, by its neutral name (WeightToMass for WTMASS; a name the dictionary does "
+            "Every Parameter of the deck, typed, by its neutral name (WeightToMass for WeightToMass; a name the "
+            "dictionary "
+            "does "
             "not know as the deck writes it): one row for each name of the Bulk Data (subcase null; the last card of a "
             "name, the one the solver uses) and for each name of each Case Control section (subcase 0 for the global "
-            "section; a PARAM of a step goes with its subcase; the last of a name in the section). kind is integer, "
-            "real, text, complex or blank (a PARAM with no value); intValue, realValue (also the real part of a "
+            "section; a parameter of a step goes with its subcase; the last of a name in the section). kind is "
+            "integer, "
+            "real, text, complex or blank (a Parameter with no value); intValue, realValue (also the real part of a "
             "complex value), imagValue and textValue hold the value, the others are null. withDefaults=True adds "
-            "the format reference default of every parameter of the catalogue that the deck does not set anywhere "
+            "the format default of every parameter of the catalogue that the deck does not set anywhere "
             "(isDefault; "
             "subcase null; a parameter whose default the program computes has none). names keeps these parameters "
-            "(neutral names or the PARAM names of the deck). "
+            "(neutral names or the Parameter names of the deck). "
             "Sorted: the Bulk Data and the defaults by name, then the Case Control sections in file order.";
         info.parameters = {parameter("names", ParameterKind::TextList, "None", "keep these parameters"),
                            parameter("withDefaults", ParameterKind::Bool, "False", "add the catalogue defaults")};

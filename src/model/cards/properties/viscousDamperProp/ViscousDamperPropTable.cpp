@@ -26,8 +26,8 @@ std::vector<ViscousDamperPropCard> ViscousDamperPropFormat::readAll(FieldReader&
     static constexpr const char* NAMES_SECOND[3] = {"id2", "extensionalDamping2", "rotationalDamping2"};
     std::vector<ViscousDamperPropCard> properties;
     properties.push_back(readProperty(reader, 1, NAMES_FIRST));
-    // The second property starts in field 5 (field 4 is blank, format reference); it is there as soon as one of its
-    // fields is, and its PID2 and CE2 are then required.
+    // The second property starts in field 5 (field 4 is blank, format); it is there as soon as one of its
+    // fields is, and its id2 and extensionalDamping2 are then required.
     if (!reader.isBlank(4))
         reader.error(
             "card.bad-value",

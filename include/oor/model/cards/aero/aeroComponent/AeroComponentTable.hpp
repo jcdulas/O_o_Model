@@ -22,15 +22,15 @@ struct AeroComponentFormat
     static void write(const AeroComponentCard& card, FieldWriter& writer);
 };
 
-// The kind of card the IDs of an AeroComponent of this LISTTYPE name: an IdListSet1 or TypedListSet3 (Set), an
-// AeroBoxList (AeroList), an aerodynamic element (AeroElement). Nothing for CMPID: the component number of an AeroQuad4
-// or AeroTria3 is no card's ID.
+// The kind of card the IDs of an AeroComponent of this listKind name: an IdList or TypedIdList (Set), an AeroBoxList
+// (AeroList), an aerodynamic element (AeroElement). Nothing for ComponentId: the component number of an AeroQuad4 or
+// AeroTria3 is no card's ID.
 [[nodiscard]] std::optional<ReferenceTarget> aeroComponentTarget(AeroComponentListType type) noexcept;
 
 // All the AeroComponent cards, in the category AeroComponent that AeroComponentUnion shares. A component has no number
-// (IdSpace::None): it is found by its NAME (`model.aecomp["WING"]`, matched without regard to the case), which is
-// unique among the AeroComponent and AeroComponentUnion cards (a check between cards). The cards are kept whole next to
-// a column of their names.
+// (IdSpace::None): it is found by its name (`model.aeroComponentCard["WING"]`, matched without regard to the case),
+// which is unique among the AeroComponent and AeroComponentUnion cards (a check between cards). The cards are kept
+// whole next to a column of their names.
 class AeroComponentTable final : public TypedTable<AeroComponentTable, AeroComponentCard>
 {
 public:
@@ -46,7 +46,7 @@ public:
 
     [[nodiscard]] base::EntityId idAtRow(std::uint32_t) const { return 0; }
     void setIdAtRow(std::uint32_t, base::EntityId) {}
-    // The IDs are the cards the LISTTYPE says (aeroComponentTarget), field "listIdValue".
+    // The IDs are the cards the listKind says (aeroComponentTarget), field "listIdValue".
     void visitReferences(std::uint32_t row, ReferenceVisitor& visitor) override;
 
     // The name of a row, as written, without copying the card.

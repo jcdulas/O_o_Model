@@ -9,13 +9,13 @@ namespace oor::model
 {
 
 // One ContactAutoParams card: the parameters of the automatic contact generation of SOL 400 (Case Control
-// BCONTACT=AUTO), as (name, value) pairs. The primary parameters (CTYPE, DISTANCE, ESET, SEEDESET, SEEDGSET, PROPSET,
-// RIGIDSET) say how the contact bodies and pairs are found, the secondary ones (BEAMCNT, BEAMCAP, DIMENS, EDGECNT,
-// FTYPE, FRIC, IGNTHK, INISF, SELFCONT) refine it, and any parameter of ContactParams, ContactPairPhysicalParams,
-// ContactPairGeomParams and ContactBodyParams may be given too.
+// ContactSelection=Automatic), as (name, value) pairs. The primary parameters (connectionType, DISTANCE, ESET,
+// SEEDESET, SEEDGSET, PROPSET, RIGIDSET) say how the contact bodies and pairs are found, the secondary ones (BEAMCNT,
+// BEAMCAP, DIMENS, EDGECNT, functionKind, friction, IGNTHK, INISF, SELFCONT) refine it, and any parameter of
+// ContactParams, ContactPairPhysicalParams, ContactPairGeomParams and ContactBodyParams may be given too.
 //
-// Card layout: ContactAutoParams  PID  (blank)  Param1  Value1  Param2  Value2  Param3  Value3  / Param4  Value4 ...
-// (the pairs go on in the continuation lines). PID is reserved for future use (0).
+// Record: ContactAutoParams;id;<parameters: parameterName;parameterValue>
+// (the pairs go on in the continuation lines). id is reserved for future use (0).
 struct ContactAutoParamsCard
 {
     base::EntityId id = 0;

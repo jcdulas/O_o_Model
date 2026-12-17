@@ -20,7 +20,7 @@ struct ModuleBulkOptionsFormat
 };
 
 // All the ModuleBulkOptions cards. The module is the ID, unique among them (IdSpace::PerCardType, category Other); the
-// word ALL is not a number and is indexed as 0, which no module number has, so a deck has one ModuleBulkOptions,ALL at
+// word All is not a number and is indexed as 0, which no module number has, so a deck has one ModuleBulkOptions,All at
 // most. A module is not a card of the model, so the card names no other card. The cards are kept whole next to their
 // ID.
 class ModuleBulkOptionsTable final : public TypedTable<ModuleBulkOptionsTable, ModuleBulkOptionsCard>

@@ -12,23 +12,16 @@
 namespace oor::model
 {
 
-// One Weld card: a weld or fastener between two surface patches, a point and a patch, or two points. The format of
-// the rest of the card depends on TYPE (field 4):
+// One Weld card: a weld or fastener between two surface patches, a point and a patch, or two points. What the
+// card holds depends on kind (field 4):
+//   PartPatch, ElemPatch, ElemIdPatch: patchIdA and patchIdB, which are ShellProp properties (PartPatch) or shell
+//     elements, and locationX, locationY, locationZ (not for ElemIdPatch)
+//   NodeIdPatch: patchShapes and the grid points nodeA1 to nodeA8 and nodeB1 to nodeB8
+//   AlignedNodes: nodeA and nodeB only
 //
-//   PARTPAT / ELPAT / ELEMID:
-//     Weld  EWID  PWID  GS  TYPE  GA  GB      MCID
-//           IDA   IDB                                   IDA and IDB: ShellProp properties (PARTPAT) or shell elements
-//           XS    YS    ZS                              XS YS ZS: PARTPAT and ELPAT only (ELEMID has no third line)
-//   GRIDID:
-//     Weld  EWID  PWID  GS  GRIDID  GA  GB  SPTYP  MCID
-//           GA1   GA2   GA3  GA4  GA5  GA6  GA7  GA8
-//           GB1   GB2   GB3  GB4  GB5  GB6  GB7  GB8
-//   ALIGN:
-//     Weld  EWID  PWID      ALIGN  GA  GB      MCID
-//
-// `patchIdA`/`patchIdB` hold PIDA/PIDB or SHIDA/SHIDB; they and the members of the other formats stay at their blank
-// value when the format does not use them. A blank MCID is -1 (the format reference default). GS, GA, GB, IDB (ELEMID:
-// a point-to-patch connection) and the list entries may be blank (0).
+// `patchIdA`/`patchIdB` hold the properties or the shells; they and the members of the other formats stay at their
+// blank value when the format does not use them. A blank matFrameId is -1 (the format default). spotNode, nodeA, nodeB,
+// patchIdB (ElemIdPatch: a point-to-patch connection) and the list entries may be blank (0).
 struct WeldCard
 {
     static constexpr double NO_COORDINATE = std::numeric_limits<double>::quiet_NaN();
@@ -41,13 +34,14 @@ struct WeldCard
     std::string kind = "PartPatch"; // PartPatch, ElemPatch, ElemIdPatch, NodeIdPatch or AlignedNodes
     base::EntityId nodeA = 0;
     base::EntityId nodeB = 0;
-    std::string patchShapes; // GRIDID only: QQ, QT, TT, TQ, Q or T; empty otherwise
+    std::string patchShapes; // NodeIdPatch only: QuadQuadPatch, QuadTriaPatch, TriaTriaPatch, TriaQuadPatch, QuadPatch
+                             // or TriaPatch; empty otherwise
     base::EntityId matFrameId = NO_MAT_FRAME_ID;
-    base::EntityId patchIdA = 0;                                                    // PIDA or SHIDA
-    base::EntityId patchIdB = 0;                                                    // PIDB or SHIDB
-    std::array<double, 3> location = {NO_COORDINATE, NO_COORDINATE, NO_COORDINATE}; // XS YS ZS
-    std::array<base::EntityId, GRID_COUNT> patchNodesA = {};                        // GRIDID: GA1 to GA8
-    std::array<base::EntityId, GRID_COUNT> patchNodesB = {};                        // GRIDID: GB1 to GB8
+    base::EntityId patchIdA = 0;                                                    // propIdA or shellIdA
+    base::EntityId patchIdB = 0;                                                    // propIdB or shellIdB
+    std::array<double, 3> location = {NO_COORDINATE, NO_COORDINATE, NO_COORDINATE}; // locationX locationY locationZ
+    std::array<base::EntityId, GRID_COUNT> patchNodesA = {};                        // NodeIdPatch: nodeA1 to nodeA8
+    std::array<base::EntityId, GRID_COUNT> patchNodesB = {};                        // NodeIdPatch: nodeB1 to nodeB8
 
     [[nodiscard]] bool hasLocation() const noexcept
     {

@@ -22,8 +22,8 @@ struct DesignVarFormat
 };
 
 // All the DesignVar cards. The design variables have an ID space of their own (unique per type, category
-// DesignVariable): the relations, DesignVarLink, DesignNodeMove and the responses name a variable by it. The DDVAL
-// field, when it is not blank, names a DDVAL card (DiscreteValueSet).
+// DesignVariable): the relations, DesignVarLink, DesignNodeMove and the responses name a variable by it. The
+// discreteValuesId field, when it is not blank, names a DesignDiscreteValues card (DiscreteValueSet).
 class DesignVarTable final : public TypedTable<DesignVarTable, DesignVarCard>
 {
 public:
@@ -31,7 +31,7 @@ public:
     static inline const CardTypeInfo INFO{NAME, CardCategory::DesignVariable, base::IdSpace::PerCardType};
     using Format = DesignVarFormat;
 
-    // A DELXV that is blank is NaN in its column.
+    // A designVarMoveLimit that is blank is NaN in its column.
     static constexpr double BLANK = std::numeric_limits<double>::quiet_NaN();
 
     DesignVarTable()

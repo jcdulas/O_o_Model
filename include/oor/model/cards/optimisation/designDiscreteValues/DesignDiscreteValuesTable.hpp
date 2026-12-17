@@ -20,8 +20,9 @@ struct DesignDiscreteValuesFormat
 };
 
 // All the DesignDiscreteValues cards. The ID is unique among them (IdSpace::PerCardType) and has a category of its own,
-// DiscreteValueSet: the DesignDiscreteValues of a DesignVar, the DSVID of a DesignTopometryRegion, the DDVALID of a
-// CampbellDiagram and the SPTID of a RotorRelativeSpin name it. The cards are kept whole next to the ID column.
+// DiscreteValueSet: the DesignDiscreteValues of a DesignVar, the discreteValuesId of a DesignTopometryRegion, the
+// discreteValuesId of a CampbellDiagram and the spinTableId of a RotorRelativeSpin name it. The cards are kept whole
+// next to the ID column.
 class DesignDiscreteValuesTable final : public TypedTable<DesignDiscreteValuesTable, DesignDiscreteValuesCard>
 {
 public:

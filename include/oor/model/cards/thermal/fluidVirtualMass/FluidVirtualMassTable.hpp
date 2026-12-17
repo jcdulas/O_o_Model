@@ -20,7 +20,8 @@ struct FluidVirtualMassFormat
 };
 
 // All the FluidVirtualMass cards. The ID is a set ID shared by many cards (IdSpace::Group, category Other: the
-// FluidVirtualMass Case Control command selects it). CID is a reference to a coordinate system. An absent ZFS is NaN.
+// FluidVirtualMass Case Control command selects it). frameId is a reference to a coordinate system. An absent
+// freeSurfaceZ is NaN.
 class FluidVirtualMassTable final : public TypedTable<FluidVirtualMassTable, FluidVirtualMassCard>
 {
 public:

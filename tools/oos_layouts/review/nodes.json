@@ -291,13 +291,13 @@
     {"name": "pointB2", "slot": 6, "kind": "integer"},
     {"name": "pointB3", "slot": 7, "kind": "integer"}
   ]},
-  "ModuleMirror1": {"fields": [
+  "ModuleMirrorByPoints": {"fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "point1", "slot": 2, "kind": "integer"},
     {"name": "point2", "slot": 3, "kind": "integer"},
     {"name": "point3", "slot": 4, "kind": "integer"}
   ]},
-  "ModuleMirror2": {"fields": [
+  "ModuleMirrorByFrame": {"fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "frameId", "slot": 2, "kind": "integer", "default": "0"},
     {"name": "referenceNode", "slot": 3, "kind": "integer", "default": "0"},
@@ -372,14 +372,14 @@
     {"name": "alphaCoefficient", "slot": 8, "kind": "real", "default": "0.0"},
     {"name": "referenceTemperature", "slot": 9, "kind": "real", "default": "0.0"}
   ]},
-  "ModuleRotation1": {"fields": [
+  "ModuleRotationByPoints": {"fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "referenceNode", "slot": 2, "kind": "integer", "default": "0"},
     {"name": "startNode", "slot": 3, "kind": "integer"},
     {"name": "endNode", "slot": 4, "kind": "integer"},
     {"name": "magnitude", "slot": 5, "kind": "real"}
   ]},
-  "ModuleRotation2": {"fields": [
+  "ModuleRotationByFrame": {"fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "frameId", "slot": 2, "kind": "integer", "default": "0"},
     {"name": "referenceNode", "slot": 3, "kind": "integer", "default": "0"},

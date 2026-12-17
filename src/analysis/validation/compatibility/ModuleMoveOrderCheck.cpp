@@ -11,10 +11,9 @@ namespace oor::analysis
 namespace
 {
 
-// A ModuleMoveSequence that names a mirror (ModuleMirror1 or ModuleMirror2) after its first move: the format reference
-// wants the MVID of a
-// mirror in the field MVID1, because the mirror is applied to the module as it stands and the moves after it are the
-// ones that put it in place.
+// A ModuleMoveSequence that names a mirror (ModuleMirrorByPoints or ModuleMirrorByFrame) after its first move: the
+// format wants the moveId of a mirror in the field moveId1, because the mirror is applied to the module as it
+// stands and the moves after it are the ones that put it in place.
 class ModuleMoveOrderCheck final : public ValidationCheck
 {
 public:
@@ -37,7 +36,7 @@ public:
                          model::cardsOfSet(model, model::CardCategory::ModuleMove, card.moveIds[index]))
                     {
                         const std::string_view name = cardNameAt(model, move);
-                        if (name != "ModuleMirror1" && name != "ModuleMirror2")
+                        if (name != "ModuleMirrorByPoints" && name != "ModuleMirrorByFrame")
                             continue;
                         sink.reportCard(where, "moveId",
                                         "the move " + std::to_string(card.moveIds[index]) + ", an " +

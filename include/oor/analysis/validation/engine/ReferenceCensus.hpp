@@ -43,9 +43,9 @@ struct ReferenceCensus
     // the materials of each property card (ShellProp mid1, a ply's mid, ...)
     std::vector<CardReference> propertyMaterials;
     std::vector<CardReference>
-        elementListMembers; // the elements a FluidMassElemList card names (the ends of a THRU range included)
+        elementListMembers; // the elements a FluidMassElemList card names (the ends of a Through range included)
     std::vector<CardReference>
-        // the property that a property card names (the PID of a BarPropNonlinear, CompPropExplicit, ...)
+        // the property that a property card names (the id of a BarPropNonlinear, CompPropExplicit, ...)
         propertyExtensions;
     std::unordered_set<base::EntityId> nodes;       // grid and scalar point IDs some card names
     // property IDs a card names, but for the property of an element (its propId), which is in elementPropertyCards

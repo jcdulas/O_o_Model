@@ -56,10 +56,10 @@ std::optional<base::Vec3> locationOf(const std::array<double, 3>& location)
     return base::Vec3{location[0], location[1], location[2]};
 }
 
-// The shape letter of a GRIDID side: SPTYP gives one letter per side (QQ, QT, TT, TQ), one letter alone for a point to
-// patch connection (Q, T); a side whose grid points are all blank has no face.
-// The shapes of the two patches a SPTYP word names, one letter a side ('Q' four corners, 'T' three): QuadTriaPatch is
-// "QT", QuadPatch (a point to a quadrilateral patch) is "Q"; empty for a blank or unknown word.
+// The shape letter of a NodeIdPatch side: patchShapes gives one letter per side (QQ, QT, TT, TQ), one letter alone for
+// a point to patch connection (Q, T); a side whose grid points are all blank has no face. The shapes of the two patches
+// a patchShapes word names, one letter a side ('Q' four corners, 'T' three): QuadTriaPatch is "QT", QuadPatch (a point
+// to a quadrilateral patch) is "Q"; empty for a blank or unknown word.
 std::string patchShapeLetters(const std::string& patchShapes)
 {
     static const std::array<std::pair<std::string_view, std::string_view>, 6> LETTERS = {{
@@ -86,7 +86,7 @@ char shapeOfSide(const std::string& patchShapes, std::size_t side, const std::ar
         return patchShapes[side];
     if (patchShapes.size() == 1 && side == 1)
         return 0;
-    return grids[3] != 0 ? 'Q' : 'T'; // SPTYP blank: four corners or three
+    return grids[3] != 0 ? 'Q' : 'T'; // patchShapes blank: four corners or three
 }
 
 } // namespace

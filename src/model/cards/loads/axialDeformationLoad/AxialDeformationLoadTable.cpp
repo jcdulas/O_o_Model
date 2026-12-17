@@ -14,7 +14,7 @@ std::optional<AxialDeformationLoadCard> AxialDeformationLoadFormat::read(FieldRe
 {
     AxialDeformationLoadCard card;
     card.id = reader.requiredInteger(1, "id");
-    // The pairs (EIDi, Di) follow each other from field 2. A pair with both fields blank is padding.
+    // The pairs (elemId<i>, deformation<i>) follow each other from field 2. A pair with both fields blank is padding.
     const int last = reader.lastUsedField();
     for (int field = FIRST_DEFORMATION_FIELD; field <= last && !reader.failed(); field += 2)
     {

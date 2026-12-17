@@ -67,7 +67,7 @@ void TemperatureTimeGroupTable::setIdAtRow(std::uint32_t row, base::EntityId id)
 
 void TemperatureTimeGroupTable::visitReferences(std::uint32_t row, ReferenceVisitor& visitor)
 {
-    // A single grid point must exist; the two ends of a THRU range may not (the grid points between them need not).
+    // A single grid point must exist; the two ends of a Through range may not (the grid points between them need not).
     visitContactRuns(m_cards.edit(row).grids, visitor, "node", ReferenceTarget::Node, ReferenceTarget::NodeInRange);
 }
 

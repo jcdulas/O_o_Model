@@ -3,16 +3,16 @@
 # O_o_Model test model: sizing optimisation with equation, material, connectivity and load relations (SOL 200)
 #
 # Covers:
-#   - cards: DVPREL2 DVMREL1 DVCREL1 DVLREL1 DTABLE DTABLE2 DLINK DCONADD DDVAL
-#     DSCREEN
+#   - cards: DesignPropRelationEquation DesignMatRelationLinear DesignElemRelationLinear DesignLoadRelationLinear DesignConstants DesignFieldConstants DesignVarLink DesignConstrUnion DesignDiscreteValues
+#     DesignConstrScreen
 #   - solution: SOL 200 (static sizing optimisation, minimum weight)
-#   - outputs: displacements, CQUAD4 and CBAR stresses and forces of each
+#   - outputs: displacements, ShellQuad4 and Bar2 stresses and forces of each
 #     design cycle, the design tables (DESTAB, HISADD, DBCOPT, R1TABRG,
 #     DSCMCOL)
 # Run notes:
-#   - DTABLE2 needs system cell 444 set to 1: a system-cell statement ahead
+#   - DesignFieldConstants needs system cell 444 set to 1: a system-cell statement ahead
 #     of the executive section does it
-#   - the plate thickness factor is a discrete variable (DDVAL): the last
+#   - the plate thickness factor is a discrete variable (DesignDiscreteValues): the last
 #     cycle is a discrete design
 # Written for this project, to exercise the reader.
 # How to run it, what to bring back: validation/models/README.md.
@@ -34,8 +34,8 @@ LabelText;tip payload with a designed relief force
 SubcaseDesignConstrSelection;100
 [model]
 Parameter;PostprocessingFile;-1
-# A cantilever aluminium plate 200 x 100 mm (4 x 2 CQUAD4), the root half
-# PSHELL 1, the tip half PSHELL 2, with a CBAR stiffener (PBAR 3, its own
+# A cantilever aluminium plate 200 x 100 mm (4 x 2 ShellQuad4), the root half
+# ShellProp 1, the tip half ShellProp 2, with a Bar2 stiffener (BarProp 3, its own
 # material 2) along the edge y = 0. Clamped at x = 0. Units: mm, N, t, s.
 IsoMat;1;7.E+4;;0.33;2.7E-9
 IsoMat;2;7.E+4;;0.33;2.7E-9
@@ -71,14 +71,14 @@ Bar2;13;3;3;4;0.;;0.;1.
 Bar2;14;3;4;5;0.;;0.;1.
 SinglePointConstrList;1;123456;1;6;11
 # Load 10: the payload (set 1, fixed) plus a relief force at the tip middle
-# (set 2), whose magnitude is a design variable (DVLREL1).
+# (set 2), whose magnitude is a design variable (DesignLoadRelationLinear).
 PointForceLoad;1;5;0;50.;0.;0.;1.
 PointForceLoad;1;15;0;50.;0.;0.;1.
 PointForceLoad;2;10;0;-20.;0.;0.;1.
 LoadCombination;10;1.;1.;1;1.;2
 # Design variables. FAC1 scales the root plate thickness and takes discrete
-# values (DDVAL 50); FAC2 scales the tip plate thickness and follows FAC1
-# (DLINK); BARA is the stiffener area; EBAR scales the stiffener modulus;
+# values (DesignDiscreteValues 50); FAC2 scales the tip plate thickness and follows FAC1
+# (DesignVarLink); BARA is the stiffener area; EBAR scales the stiffener modulus;
 # ZOFF is the offset of the tip column of plates; RELF is the relief force.
 DesignVar;1;FAC1;1.;0.5;2.;;50
 DesignVar;2;FAC2;0.8;0.4;1.6
@@ -88,8 +88,8 @@ DesignVar;5;ZOFF;0.5;-1.;1.
 DesignVar;6;RELF;-20.;-50.;0.
 DesignDiscreteValues;50;0.5;Through;2.;By;0.25
 DesignVarLink;7;2;0.;1.;1;0.8
-# Constants of the equations: fixed ratios (DTABLE) and the thicknesses of
-# the analysis model before any update (DTABLE2).
+# Constants of the equations: fixed ratios (DesignConstants) and the thicknesses of
+# the analysis model before any update (DesignFieldConstants).
 DesignConstants;KI1;0.5;KI2;0.01389;RATIO;6.
 DesignFieldConstants;T1REF;ShellProp;1;thickness;T2REF;ShellProp;2;thickness
 DesignEquation;21;TH(F,T0) = F*T0
@@ -98,30 +98,30 @@ DesignEquation;23;INER(A,K) = K*A**2
 DesignEquation;24;HALFH(A,R) = 0.5*SQRT(R*A)
 DesignEquation;25;MHALFH(A,R) = -0.5*SQRT(R*A)
 # Plate thicknesses: a factor times the thickness of the input deck.
-DesignPropRelation2;101;ShellProp;1;thickness;0.5;;21;DesignVar;1;1;DesignConstants;1;T1REF
-DesignPropRelation2;102;ShellProp;2;thickness;0.4;;21;DesignVar;1;2;DesignConstants;1;T2REF
+DesignPropRelationEquation;101;ShellProp;1;thickness;0.5;;21;DesignVar;1;1;DesignConstants;1;T1REF
+DesignPropRelationEquation;102;ShellProp;2;thickness;0.4;;21;DesignVar;1;2;DesignConstants;1;T2REF
 # The stiffener is a rectangle of height/width RATIO: area, inertias and the
 # stress recovery points follow its area.
-DesignPropRelation2;103;BarProp;3;area;10.;100.;22;DesignVar;1;3
-DesignPropRelation2;104;BarProp;3;bendingInertia1;;;23;DesignVar;1;3;DesignConstants;1;KI1
-DesignPropRelation2;105;BarProp;3;bendingInertia2;;;23;DesignVar;1;3;DesignConstants;1;KI2
-DesignPropRelation2;106;BarProp;3;stressPointCy;;;24;DesignVar;1;3;DesignConstants;1;RATIO
-DesignPropRelation2;107;BarProp;3;stressPointDy;;;25;DesignVar;1;3;DesignConstants;1;RATIO
-# Stiffener modulus: the factor times the modulus of MAT1 2 (PVAL).
-DesignMatRelation1;201;IsoMat;2;youngsModulus;6.E+4;8.E+4;;4;PropertyValue
+DesignPropRelationEquation;103;BarProp;3;area;10.;100.;22;DesignVar;1;3
+DesignPropRelationEquation;104;BarProp;3;bendingInertia1;;;23;DesignVar;1;3;DesignConstants;1;KI1
+DesignPropRelationEquation;105;BarProp;3;bendingInertia2;;;23;DesignVar;1;3;DesignConstants;1;KI2
+DesignPropRelationEquation;106;BarProp;3;stressPointCy;;;24;DesignVar;1;3;DesignConstants;1;RATIO
+DesignPropRelationEquation;107;BarProp;3;stressPointDy;;;25;DesignVar;1;3;DesignConstants;1;RATIO
+# Stiffener modulus: the factor times the modulus of IsoMat 2 (PropertyValue).
+DesignMatRelationLinear;201;IsoMat;2;youngsModulus;6.E+4;8.E+4;;4;PropertyValue
 # Offset of the tip column of plates.
-DesignElemRelation1;301;ShellQuad4;4;offset;-1.;1.;;5;1.
-DesignElemRelation1;302;ShellQuad4;8;offset;-1.;1.;;5;1.
-# Relief force: F of the FORCE of set 2 at grid point 10.
-DesignLoadRelation1;401;PointForceLoad;2;magnitude;;;;10;;;;;6;1.
+DesignElemRelationLinear;301;ShellQuad4;4;offset;-1.;1.;;5;1.
+DesignElemRelationLinear;302;ShellQuad4;8;offset;-1.;1.;;5;1.
+# Relief force: F of the PointForceLoad of set 2 at grid point 10.
+DesignLoadRelationLinear;401;PointForceLoad;2;magnitude;;;;10;;;;;6;1.
 # Responses: weight (objective), tip deflections, plate von Mises stresses
-# (fibres Z1 and Z2) and the largest stiffener stress at end A.
-DesignResp1;31;WEIGHT;Weight
-DesignResp1;32;TIPZ;Displacement;;;3;;5;15
-DesignResp1;33;PLATEZ1;Stress;ShellProp;;9;;1;2
-DesignResp1;34;PLATEZ2;Stress;ShellProp;;17;;1;2
-DesignResp1;35;BARSA;Stress;BarProp;;7;;3
-# Two constraint sets combined by DCONADD 100 (selected by DESSUB).
+# (fibres fiberDistance1 and fiberDistance2) and the largest stiffener stress at end A.
+DesignRespStructural;31;WEIGHT;Weight
+DesignRespStructural;32;TIPZ;Displacement;;;3;;5;15
+DesignRespStructural;33;PLATEZ1;Stress;ShellProp;;9;;1;2
+DesignRespStructural;34;PLATEZ2;Stress;ShellProp;;17;;1;2
+DesignRespStructural;35;BARSA;Stress;BarProp;;7;;3
+# Two constraint sets combined by DesignConstrUnion 100 (selected by SubcaseDesignConstrSelection).
 DesignConstr;41;32;-5.;;5.
 DesignConstr;42;33;;;200.
 DesignConstr;42;34;;;200.

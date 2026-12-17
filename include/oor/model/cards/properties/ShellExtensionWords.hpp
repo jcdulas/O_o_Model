@@ -13,12 +13,13 @@
 #include <string_view>
 
 // What the two nonlinear extensions of the shells and plane elements (ShellPropNonlinear for a ShellProp, CompProp or
-// CompPropGlobal; PlanePropNonlinearExt for a PlanePropNonlinear) have in common: the words of the format reference
-// tables of element behaviours and integration schemes, and the keyword line "Ck BEHk INTk BEHkH INTkH" of the elements
-// with k corner and midside grids. This is the helper of one kind of value, the line of a keyword. Nothing here
-// describes the fields of a card: each card lays out its own first line, says which keyword lines it has and, for each,
-// which pairs of words the table allows. The analysis word (ANAL) and the layout of a line of eight fields are the ones
-// of PropertyExtensionWords.hpp, which the nonlinear extensions of the other properties use.
+// CompPropGlobal; PlanePropNonlinearExt for a PlanePropNonlinear) have in common: the words of the format tables of
+// element behaviours and integration schemes, and the keyword line "key, behavior, integration, and the same for heat
+// transfer" of the elements with k corner and midside grids. This is the helper of one kind of value, the line of a
+// keyword. Nothing here describes the fields of a card: each card lays out its own first line, says which keyword lines
+// it has and, for each, which pairs of words the table allows. The analysis word (analysisType) and the layout of a
+// line of eight fields are the ones of PropertyExtensionWords.hpp, which the nonlinear extensions of the other
+// properties use.
 namespace oor::model
 {
 
@@ -26,19 +27,19 @@ namespace oor::model
 // The words
 // ---------------------------------------------------------------------------------------------------------------------
 
-// The BEHi and BEHiH codes of the two cards: the thick (DCT) and thin (DCTN) doubly-curved shell and the
-// three-dimensional membrane (MB) of a ShellPropNonlinear, the plane stress, plane strain, composite, axisymmetric and
-// incompressible elements of a PlanePropNonlinearExt. The enumerators follow SHELL_BEHAVIOR_WORDS.
+// The behavior<i> and BEHiH codes of the two cards: the thick (ThickShell) and thin (ThinShell) doubly-curved shell and
+// the three-dimensional membrane (Membrane) of a ShellPropNonlinear, the plane stress, plane strain, composite,
+// axisymmetric and incompressible elements of a PlanePropNonlinearExt. The enumerators follow SHELL_BEHAVIOR_WORDS.
 enum class ShellBehavior : std::uint8_t
 {
     ThickShell,                 // DCT
-    ThinShell,                  // DCTN
+    ThinShell,                  // ThinShell
     Membrane,                   // MB
-    PlaneStress,                // PSTRS
-    PlaneStrain,                // PLSTRN
-    PlaneStrainComposite,       // COMPS
-    AxisymmetricSolid,          // AXSOLID
-    AxisymmetricComposite,      // AXCOMP
+    PlaneStress,                // PlaneStress
+    PlaneStrain,                // PlasticStrainOutput
+    PlaneStrainComposite,       // PlaneStrainComposite
+    AxisymmetricSolid,          // AxisymSolid
+    AxisymmetricComposite,      // AxisymComposite
     IncompressiblePlaneStrain,  // IPS
     IncompressibleAxisymmetric, // IAX
 };
@@ -49,11 +50,11 @@ inline constexpr std::array<std::string_view, 10> SHELL_BEHAVIOR_WORDS{
     "AxisymSolid",         "AxisymComposite", "IncompressiblePlaneStrain",
     "IncompressibleAxisym"};
 
-// The INTi and INTiH codes of the two cards. The enumerators follow SHELL_INTEGRATION_WORDS.
+// The integration<i> and INTiH codes of the two cards. The enumerators follow SHELL_INTEGRATION_WORDS.
 enum class ShellIntegration : std::uint8_t
 {
     Linear,                  // L
-    LinearReducedHourglass,  // LRIH: reduced integration with hourglass control (assumed strain)
+    LinearReducedHourglass,  // LinearReducedHourglass: reduced integration with hourglass control (assumed strain)
     LinearTwist,             // LT: linear with twist
     LinearDiscreteKirchhoff, // LDK
     Quadratic,               // Q
@@ -89,8 +90,8 @@ struct ShellLine
 };
 
 // What a card allows on the line of one keyword: the names of the fields (for the diagnostics) and the rows of the
-// format reference tables for the elements of this keyword (the structural table and the heat table), in the order of
-// the format reference. The first row of each table is the default of the line, the one the format reference gives as
+// format tables for the elements of this keyword (the structural table and the heat table), in the order of
+// the format. The first row of each table is the default of the line, the one the format gives as
 // the default of its four fields, and the one a line that the card leaves out gets. A word is allowed on the line when
 // a row of its table has it. The tables are static constants written next to the card.
 struct ShellLineRules
@@ -130,7 +131,7 @@ struct ShellLineGiven
 
 // The line that blank words resolve to. A blank behaviour is the default behaviour of the line; a blank integration is
 // the first integration the table lists for the behaviour in force (DCT on the eight-node quadrilateral takes QRI, MB
-// takes Q: the table pairs a behaviour with its schemes, and the format reference gives one default per field only), or
+// takes Q: the table pairs a behaviour with its schemes, and the format gives one default per field only), or
 // the default of the line when the table has no row for that behaviour (the card then refuses the behaviour). The
 // reader and the Python `add_*` methods use this one function, so that they cannot differ.
 [[nodiscard]] ShellLine resolveShellLine(const ShellLineRules& rules, const ShellLineGiven& given) noexcept;

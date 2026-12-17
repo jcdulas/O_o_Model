@@ -20,10 +20,10 @@ struct RadiationPropTemperatureFormat
 };
 
 // All the RadiationPropTemperature cards. The ID space is the card type's own (IdSpace::PerCardType, category Other:
-// the category RadiationMaterial is the RadiationProp's, the card the surface elements name): the ID is the RADMID of
+// the category RadiationMaterial is the RadiationProp's, the card the surface elements name): the ID is the id of
 // the RadiationProp that the card extends, so it is also a reference to a RadiationProp
 // (ReferenceTarget::RadiationMaterial: a renumbering of the RadiationProp follows into it), and the tables are
-// references to TABLEMj cards (ReferenceTarget::MaterialTable).
+// references to material table cards (ReferenceTarget::MaterialTable).
 class RadiationPropTemperatureTable final
     : public TypedTable<RadiationPropTemperatureTable, RadiationPropTemperatureCard>
 {

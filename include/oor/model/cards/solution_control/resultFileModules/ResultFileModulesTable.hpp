@@ -20,8 +20,8 @@ struct ResultFileModulesFormat
 };
 
 // All the ResultFileModules cards (IdSpace::PerCardType, category Other: the Case Control ResultFileModules command
-// names one). The CONFIG and the UDIDi are UserDefinedName references. The cards are kept whole (CardRows) next to
-// their ID: the list of modules has any length, and the query engine reads the ID.
+// names one). The configuration and the userNameIds<i> are UserDefinedName references. The cards are kept whole
+// (CardRows) next to their ID: the list of modules has any length, and the query engine reads the ID.
 class ResultFileModulesTable final : public TypedTable<ResultFileModulesTable, ResultFileModulesCard>
 {
 public:

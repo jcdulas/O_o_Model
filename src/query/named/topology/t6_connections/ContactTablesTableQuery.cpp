@@ -1,11 +1,11 @@
 #include "oor/analysis/connections/ContactSearch.hpp"
 #include "oor/analysis/validation/engine/ValidationSupport.hpp"
 #include "oor/model/cards/nonlinear_contact/contactPair/ContactPairTable.hpp"
+#include "oor/model/cards/nonlinear_contact/contactPairList/ContactPairListTable.hpp"
 #include "oor/model/cards/nonlinear_contact/contactSet/ContactSetTable.hpp"
 #include "oor/model/cards/nonlinear_contact/contactSetUnion/ContactSetUnionTable.hpp"
 #include "oor/model/cards/nonlinear_contact/contactSlideline/ContactSlidelineTable.hpp"
 #include "oor/model/cards/nonlinear_contact/contactTable/ContactTableTable.hpp"
-#include "oor/model/cards/nonlinear_contact/contactTable1/ContactTable1Table.hpp"
 #include "oor/model/control/case_control/CaseLineages.hpp"
 #include "oor/query/named/TableBuilder.hpp"
 #include "oor/query/named/topology/t6_connections/ConnectionQueries.hpp"
@@ -27,7 +27,7 @@ struct ContactTableEntry
 {
     std::string card; // the card type
     base::EntityId id = 0;
-    bool isSelectable = true;                                      // a ContactSlideline is not selected by BCONTACT
+    bool isSelectable = true; // a ContactSlideline is not selected by ContactSelection
     std::vector<std::pair<std::string, base::EntityId>> pairCards; // ("ContactPair", 3), ...
 };
 
@@ -38,21 +38,22 @@ std::vector<ContactTableEntry> tablesOf(const model::Model& model)
     analysis::forEachCard<model::ContactTableTable>(
         model, [&](const model::ContactTableCard& card, model::CardLocation)
         { tables.push_back({"ContactTable", card.id, true, {{"ContactTable", card.id}}}); });
-    bool anyBctabl1 = false;
-    analysis::forEachCard<model::ContactTable1Table>(model,
-                                                     [&](const model::ContactTable1Card& card, model::CardLocation)
-                                                     {
-                                                         anyBctabl1 = true;
-                                                         ContactTableEntry entry{"ContactTable1", card.id, true, {}};
-                                                         for (const model::ContactRun& run : card.pairs)
-                                                         {
-                                                             for (base::EntityId id = run.first; id <= run.last; ++id)
-                                                                 entry.pairCards.emplace_back("ContactPair", id);
-                                                         }
-                                                         tables.push_back(std::move(entry));
-                                                     });
-    // BCONTACT selects a ContactPair directly when the deck has no ContactTable1.
-    if (!anyBctabl1)
+    bool anyContactPairList = false;
+    analysis::forEachCard<model::ContactPairListTable>(model,
+                                                       [&](const model::ContactPairListCard& card, model::CardLocation)
+                                                       {
+                                                           anyContactPairList = true;
+                                                           ContactTableEntry entry{
+                                                               "ContactPairList", card.id, true, {}};
+                                                           for (const model::ContactRun& run : card.pairs)
+                                                           {
+                                                               for (base::EntityId id = run.first; id <= run.last; ++id)
+                                                                   entry.pairCards.emplace_back("ContactPair", id);
+                                                           }
+                                                           tables.push_back(std::move(entry));
+                                                       });
+    // ContactSelection selects a ContactPair directly when the deck has no ContactPairList.
+    if (!anyContactPairList)
     {
         analysis::forEachCard<model::ContactPairTable>(
             model, [&](const model::ContactPairCard& card, model::CardLocation)
@@ -90,7 +91,7 @@ public:
         const std::vector<ContactTableEntry> tables = tablesOf(model);
         if (tables.empty())
             return emptyTable(info().defaultColumns());
-        // The subcases that select each ID (format reference BCONTACT: the effective integer of the subcase).
+        // The subcases that select each ID (ContactSelection: the effective integer of the subcase).
         std::map<base::EntityId, std::vector<std::int32_t>> selectors;
         const model::CaseControl& caseControl = model.control().caseControl;
         const model::CaseLineages lineages(caseControl);
@@ -174,13 +175,14 @@ private:
         info.description =
             "The contact tables of the Bulk Data, for information (glued contact; the "
             "components use every table whatever the Case Control selects): one row per table and pair of contact "
-            "bodies (ContactTable; ContactTable1 expanded to the pairs of its ContactPair, pairCard the ContactPair; "
+            "bodies (ContactTable; ContactPairList expanded to the pairs of its ContactPair, pairCard the ContactPair; "
             "a ContactPair alone "
-            "when the deck has no ContactTable1; ContactSet; ContactSetUnion expanded to its ContactSet; "
+            "when the deck has no ContactPairList; ContactSet; ContactSetUnion expanded to its ContactSet; "
             "ContactSlideline), and "
-            "subcases, the analysis subcases whose effective BCONTACT names the table's ID (none for a "
+            "subcases, the analysis subcases whose effective ContactSelection names the table's ID (none for a "
             "ContactSlideline, which "
-            "BCONTACT does not select). A pair with a rigid body is left out as in contactPairsTable; a table with "
+            "ContactSelection does not select). A pair with a rigid body is left out as in contactPairsTable; a table "
+            "with "
             "no pair left has one row with null bodies.";
         info.defaultSort = "tableCard, tableId, then the pairs";
         ColumnListBuilder columns;

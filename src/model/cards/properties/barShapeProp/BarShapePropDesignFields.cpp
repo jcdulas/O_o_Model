@@ -61,7 +61,7 @@ void writeFields(BarShapePropCard& card, std::span<const DesignFieldValue> value
     }
 }
 
-// The contract columns: the list dims (DIM1, DIM2, ...) and nsm.
+// The contract columns: the list dims (dimension1, dimension2, ...) and nsm.
 DesignColumn columnOf(const BarShapePropCard&, const DesignFieldFacts& facts)
 {
     if (facts.kind == Dimension)

@@ -16,11 +16,13 @@ namespace
 constexpr int FIELD_YIELD_CRITERION = 17;
 constexpr int FIELD_MATERIAL_AXES = 33;
 
-// The fields of R11 or m, R22 or C1, R33 or C2, R12 or C3, R23 or C6, R31.
+// The fields of yieldStressRatio11 or m, yieldStressRatio22 or C1, yieldStressRatio33 or C2, yieldStressRatio12 or C3,
+// yieldStressRatio23 or C6, yieldStressRatio31.
 constexpr int YIELD_FIELDS[6] = {21, 22, 23, 25, 26, 27};
 constexpr const char* YIELD_NAMES[6] = {"yieldStressRatio11", "yieldStressRatio22", "yieldStressRatio33",
                                         "yieldStressRatio12", "yieldStressRatio23", "yieldStressRatio31"};
-// The components of the two vectors of OPTION VECT: X1, Y1, Z1 and X2, Y2, Z2.
+// The components of the two vectors of materialAxes Vector: vector1X, vector1Y, vector1Z and vector2X, vector2Y,
+// vector2Z.
 constexpr const char* VECTOR1_NAMES[3] = {"vector1X", "vector1Y", "vector1Z"};
 constexpr const char* VECTOR2_NAMES[3] = {"vector2X", "vector2Y", "vector2Z"};
 
@@ -54,7 +56,7 @@ std::optional<OrthoMat3DNonlinearCard> OrthoMat3DNonlinearFormat::read(FieldRead
     card.poissonRatio12 = reader.requiredReal(5, "poissonRatio12");
     card.poissonRatio23 = reader.real(6, "poissonRatio23", 0.0);
     card.poissonRatio31 =
-        reader.real(7, "poissonRatio31", card.poissonRatio23); // format reference: the default is NU23
+        reader.real(7, "poissonRatio31", card.poissonRatio23); // format: the default is poissonRatio23
     card.density = reader.real(8, "density", 0.0);
     card.shearModulus12 = reader.real(9, "shearModulus12", 0.0);
     card.shearModulus23 = reader.real(10, "shearModulus23", 0.0);
@@ -174,7 +176,8 @@ void OrthoMat3DNonlinearFormat::write(const OrthoMat3DNonlinearCard& card, Field
     writer.real(4, card.youngsModulus3);
     writer.real(5, card.poissonRatio12);
     writer.realUnlessDefault(6, card.poissonRatio23, 0.0);
-    writer.real(7, card.poissonRatio31); // the default is NU23: written, so that the card is read back as it is
+    writer.real(7,
+                card.poissonRatio31); // the default is poissonRatio23: written, so that the card is read back as it is
     writer.realUnlessDefault(8, card.density, 0.0);
     writer.realUnlessDefault(9, card.shearModulus12, 0.0);
     writer.realUnlessDefault(10, card.shearModulus23, 0.0);

@@ -5,17 +5,17 @@
 namespace oor::model
 {
 
-// One IsoMatTemperature card: the temperature dependent properties of an IsoMat. Each field holds the ID of a TABLEMi
-// (0 when blank: the property does not depend on the temperature) that modifies the property of the same name on the
-// IsoMat with the same MID.
+// One IsoMatTemperature card: the temperature dependent properties of an IsoMat. Each field holds the ID of a
+// TableMaterial (0 when blank: the property does not depend on the temperature) that modifies the property of the same
+// name on the IsoMat with the same id.
 //
-// Card layout:
-//   IsoMatTemperature  MID   T(E)   T(G)   T(NU)   T(RHO)   T(A)   (blank)  T(GE)
-//                      T(ST) T(SC)  T(SS)
-// The cell of field 7 is blank (the format reference grid draws it).
+// Record: IsoMatTemperature;id;youngsModulusTableId;shearModulusTableId;poissonRatioTableId;densityTableId;
+//     thermalExpansionTableId;structuralDampingTableId;tensionAllowableTableId;compressionAllowableTableId;
+//     shearAllowableTableId
+// The cell of field 7 is blank (the format grid draws it).
 //
 // The T(A) table ID may be negative: a negative ID is a table of thermal strains rather than of expansion coefficients;
-// it names the TABLEMi that has that negative ID.
+// it names the TableMaterial that has that negative ID.
 struct IsoMatTemperatureCard
 {
     base::EntityId id = 0; // the IsoMat that the card extends

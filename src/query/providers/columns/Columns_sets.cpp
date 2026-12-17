@@ -3,26 +3,26 @@
 
 #include "oor/base/text/DigitSets.hpp"
 #include "oor/base/text/TextUtilities.hpp"
-#include "oor/model/cards/sets/aeroPrismNodeSet2/AeroPrismNodeSet2Table.hpp"
+#include "oor/model/cards/sets/aeroPrismNodeSet/AeroPrismNodeSetTable.hpp"
 #include "oor/model/cards/sets/analysisDofSet/AnalysisDofSetTable.hpp"
-#include "oor/model/cards/sets/analysisDofSet1/AnalysisDofSet1Table.hpp"
+#include "oor/model/cards/sets/analysisDofSetList/AnalysisDofSetListTable.hpp"
 #include "oor/model/cards/sets/axisymOmittedDofSet/AxisymOmittedDofSetTable.hpp"
 #include "oor/model/cards/sets/dofSetRenames/DofSetRenamesTable.hpp"
 #include "oor/model/cards/sets/fixedBoundaryDofSet/FixedBoundaryDofSetTable.hpp"
-#include "oor/model/cards/sets/fixedBoundaryDofSet1/FixedBoundaryDofSet1Table.hpp"
+#include "oor/model/cards/sets/fixedBoundaryDofSetList/FixedBoundaryDofSetListTable.hpp"
 #include "oor/model/cards/sets/freeBoundaryDofSet/FreeBoundaryDofSetTable.hpp"
-#include "oor/model/cards/sets/freeBoundaryDofSet1/FreeBoundaryDofSet1Table.hpp"
+#include "oor/model/cards/sets/freeBoundaryDofSetList/FreeBoundaryDofSetListTable.hpp"
 #include "oor/model/cards/sets/generalizedDofSet/GeneralizedDofSetTable.hpp"
-#include "oor/model/cards/sets/generalizedDofSet1/GeneralizedDofSet1Table.hpp"
-#include "oor/model/cards/sets/idListSet1/IdListSet1Table.hpp"
+#include "oor/model/cards/sets/generalizedDofSetList/GeneralizedDofSetListTable.hpp"
+#include "oor/model/cards/sets/idList/IdListTable.hpp"
 #include "oor/model/cards/sets/omittedDofSet/OmittedDofSetTable.hpp"
-#include "oor/model/cards/sets/omittedDofSet1/OmittedDofSet1Table.hpp"
-#include "oor/model/cards/sets/propertyListSet4/PropertyListSet4Table.hpp"
+#include "oor/model/cards/sets/omittedDofSetList/OmittedDofSetListTable.hpp"
+#include "oor/model/cards/sets/propertyIdList/PropertyIdListTable.hpp"
 #include "oor/model/cards/sets/radiatedPowerPanelSet/RadiatedPowerPanelSetTable.hpp"
 #include "oor/model/cards/sets/shapeBoundaryNodeSet/ShapeBoundaryNodeSetTable.hpp"
-#include "oor/model/cards/sets/typedListSet3/TypedListSet3Table.hpp"
+#include "oor/model/cards/sets/typedIdList/TypedIdListTable.hpp"
 #include "oor/model/cards/sets/userDofSet/UserDofSetTable.hpp"
-#include "oor/model/cards/sets/userDofSet1/UserDofSet1Table.hpp"
+#include "oor/model/cards/sets/userDofSetList/UserDofSetListTable.hpp"
 #include "oor/query/providers/ColumnExport.hpp"
 
 namespace oor::query::column_export
@@ -40,12 +40,12 @@ void registerSetsColumns(StoredColumnCatalogue& catalogue)
             { return exportVariableColumn(model->template table<AnalysisDofSetTable>().componentColumn()); });
     }
     {
-        using model::AnalysisDofSet1Table;
-        const std::uint16_t type = model::typeIndexOf<AnalysisDofSet1Table>();
+        using model::AnalysisDofSetListTable;
+        const std::uint16_t type = model::typeIndexOf<AnalysisDofSetListTable>();
         registerColumn(catalogue, type, "components", [](const auto& model)
-                       { return exportColumn(model->template table<AnalysisDofSet1Table>().componentsColumn()); });
+                       { return exportColumn(model->template table<AnalysisDofSetListTable>().componentsColumn()); });
         registerColumn(catalogue, type, "runs", [](const auto& model)
-                       { return exportVariableColumn(model->template table<AnalysisDofSet1Table>().runsColumn()); });
+                       { return exportVariableColumn(model->template table<AnalysisDofSetListTable>().runsColumn()); });
     }
     {
         using model::ShapeBoundaryNodeSetTable;
@@ -67,13 +67,14 @@ void registerSetsColumns(StoredColumnCatalogue& catalogue)
             { return exportVariableColumn(model->template table<FixedBoundaryDofSetTable>().componentColumn()); });
     }
     {
-        using model::FixedBoundaryDofSet1Table;
-        const std::uint16_t type = model::typeIndexOf<FixedBoundaryDofSet1Table>();
-        registerColumn(catalogue, type, "components", [](const auto& model)
-                       { return exportColumn(model->template table<FixedBoundaryDofSet1Table>().componentsColumn()); });
+        using model::FixedBoundaryDofSetListTable;
+        const std::uint16_t type = model::typeIndexOf<FixedBoundaryDofSetListTable>();
+        registerColumn(
+            catalogue, type, "components", [](const auto& model)
+            { return exportColumn(model->template table<FixedBoundaryDofSetListTable>().componentsColumn()); });
         registerColumn(
             catalogue, type, "runs", [](const auto& model)
-            { return exportVariableColumn(model->template table<FixedBoundaryDofSet1Table>().runsColumn()); });
+            { return exportVariableColumn(model->template table<FixedBoundaryDofSetListTable>().runsColumn()); });
     }
     {
         using model::FreeBoundaryDofSetTable;
@@ -85,13 +86,14 @@ void registerSetsColumns(StoredColumnCatalogue& catalogue)
             { return exportVariableColumn(model->template table<FreeBoundaryDofSetTable>().componentColumn()); });
     }
     {
-        using model::FreeBoundaryDofSet1Table;
-        const std::uint16_t type = model::typeIndexOf<FreeBoundaryDofSet1Table>();
-        registerColumn(catalogue, type, "components", [](const auto& model)
-                       { return exportColumn(model->template table<FreeBoundaryDofSet1Table>().componentsColumn()); });
+        using model::FreeBoundaryDofSetListTable;
+        const std::uint16_t type = model::typeIndexOf<FreeBoundaryDofSetListTable>();
+        registerColumn(
+            catalogue, type, "components", [](const auto& model)
+            { return exportColumn(model->template table<FreeBoundaryDofSetListTable>().componentsColumn()); });
         registerColumn(
             catalogue, type, "runs", [](const auto& model)
-            { return exportVariableColumn(model->template table<FreeBoundaryDofSet1Table>().runsColumn()); });
+            { return exportVariableColumn(model->template table<FreeBoundaryDofSetListTable>().runsColumn()); });
     }
     {
         using model::DofSetRenamesTable;
@@ -115,12 +117,12 @@ void registerSetsColumns(StoredColumnCatalogue& catalogue)
                        { return exportVariableColumn(model->template table<OmittedDofSetTable>().componentColumn()); });
     }
     {
-        using model::OmittedDofSet1Table;
-        const std::uint16_t type = model::typeIndexOf<OmittedDofSet1Table>();
+        using model::OmittedDofSetListTable;
+        const std::uint16_t type = model::typeIndexOf<OmittedDofSetListTable>();
         registerColumn(catalogue, type, "components", [](const auto& model)
-                       { return exportColumn(model->template table<OmittedDofSet1Table>().componentsColumn()); });
+                       { return exportColumn(model->template table<OmittedDofSetListTable>().componentsColumn()); });
         registerColumn(catalogue, type, "runs", [](const auto& model)
-                       { return exportVariableColumn(model->template table<OmittedDofSet1Table>().runsColumn()); });
+                       { return exportVariableColumn(model->template table<OmittedDofSetListTable>().runsColumn()); });
     }
     {
         using model::AxisymOmittedDofSetTable;
@@ -138,58 +140,60 @@ void registerSetsColumns(StoredColumnCatalogue& catalogue)
             { return exportVariableColumn(model->template table<GeneralizedDofSetTable>().componentColumn()); });
     }
     {
-        using model::GeneralizedDofSet1Table;
-        const std::uint16_t type = model::typeIndexOf<GeneralizedDofSet1Table>();
-        registerColumn(catalogue, type, "components", [](const auto& model)
-                       { return exportColumn(model->template table<GeneralizedDofSet1Table>().componentsColumn()); });
-        registerColumn(catalogue, type, "runs", [](const auto& model)
-                       { return exportVariableColumn(model->template table<GeneralizedDofSet1Table>().runsColumn()); });
+        using model::GeneralizedDofSetListTable;
+        const std::uint16_t type = model::typeIndexOf<GeneralizedDofSetListTable>();
+        registerColumn(
+            catalogue, type, "components", [](const auto& model)
+            { return exportColumn(model->template table<GeneralizedDofSetListTable>().componentsColumn()); });
+        registerColumn(
+            catalogue, type, "runs", [](const auto& model)
+            { return exportVariableColumn(model->template table<GeneralizedDofSetListTable>().runsColumn()); });
     }
     {
-        using model::IdListSet1Table;
-        const std::uint16_t type = model::typeIndexOf<IdListSet1Table>();
-        registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<IdListSet1Table>().idColumn()); });
+        using model::IdListTable;
+        const std::uint16_t type = model::typeIndexOf<IdListTable>();
+        registerColumn(catalogue, type, "id",
+                       [](const auto& model) { return exportColumn(model->template table<IdListTable>().idColumn()); });
         registerColumn(catalogue, type, "skin", [](const auto& model)
-                       { return exportColumn(model->template table<IdListSet1Table>().skinColumn()); });
+                       { return exportColumn(model->template table<IdListTable>().skinColumn()); });
         registerColumn(catalogue, type, "runs", [](const auto& model)
-                       { return exportVariableColumn(model->template table<IdListSet1Table>().runsColumn()); });
+                       { return exportVariableColumn(model->template table<IdListTable>().runsColumn()); });
     }
     {
-        using model::AeroPrismNodeSet2Table;
-        const std::uint16_t type = model::typeIndexOf<AeroPrismNodeSet2Table>();
+        using model::AeroPrismNodeSetTable;
+        const std::uint16_t type = model::typeIndexOf<AeroPrismNodeSetTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<AeroPrismNodeSet2Table>().idColumn()); });
+                       { return exportColumn(model->template table<AeroPrismNodeSetTable>().idColumn()); });
         registerColumn(catalogue, type, "aeroPanelId", [](const auto& model)
-                       { return exportColumn(model->template table<AeroPrismNodeSet2Table>().aeroPanelIdColumn()); });
+                       { return exportColumn(model->template table<AeroPrismNodeSetTable>().aeroPanelIdColumn()); });
         registerColumn(catalogue, type, "spanStart", [](const auto& model)
-                       { return exportColumn(model->template table<AeroPrismNodeSet2Table>().spanStartColumn()); });
+                       { return exportColumn(model->template table<AeroPrismNodeSetTable>().spanStartColumn()); });
         registerColumn(catalogue, type, "spanEnd", [](const auto& model)
-                       { return exportColumn(model->template table<AeroPrismNodeSet2Table>().spanEndColumn()); });
+                       { return exportColumn(model->template table<AeroPrismNodeSetTable>().spanEndColumn()); });
         registerColumn(catalogue, type, "chordStart", [](const auto& model)
-                       { return exportColumn(model->template table<AeroPrismNodeSet2Table>().chordStartColumn()); });
+                       { return exportColumn(model->template table<AeroPrismNodeSetTable>().chordStartColumn()); });
         registerColumn(catalogue, type, "chordEnd", [](const auto& model)
-                       { return exportColumn(model->template table<AeroPrismNodeSet2Table>().chordEndColumn()); });
+                       { return exportColumn(model->template table<AeroPrismNodeSetTable>().chordEndColumn()); });
         registerColumn(catalogue, type, "zMaximum", [](const auto& model)
-                       { return exportColumn(model->template table<AeroPrismNodeSet2Table>().zMaximumColumn()); });
+                       { return exportColumn(model->template table<AeroPrismNodeSetTable>().zMaximumColumn()); });
         registerColumn(catalogue, type, "zMinimum", [](const auto& model)
-                       { return exportColumn(model->template table<AeroPrismNodeSet2Table>().zMinimumColumn()); });
+                       { return exportColumn(model->template table<AeroPrismNodeSetTable>().zMinimumColumn()); });
     }
     {
-        using model::TypedListSet3Table;
-        const std::uint16_t type = model::typeIndexOf<TypedListSet3Table>();
+        using model::TypedIdListTable;
+        const std::uint16_t type = model::typeIndexOf<TypedIdListTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<TypedListSet3Table>().idColumn()); });
+                       { return exportColumn(model->template table<TypedIdListTable>().idColumn()); });
         registerColumn(catalogue, type, "kind", [](const auto& model)
-                       { return exportColumn(model->template table<TypedListSet3Table>().kindColumn()); });
+                       { return exportColumn(model->template table<TypedIdListTable>().kindColumn()); });
         registerColumn(catalogue, type, "runs", [](const auto& model)
-                       { return exportVariableColumn(model->template table<TypedListSet3Table>().runsColumn()); });
+                       { return exportVariableColumn(model->template table<TypedIdListTable>().runsColumn()); });
     }
     {
-        using model::PropertyListSet4Table;
-        const std::uint16_t type = model::typeIndexOf<PropertyListSet4Table>();
+        using model::PropertyIdListTable;
+        const std::uint16_t type = model::typeIndexOf<PropertyIdListTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<PropertyListSet4Table>().idColumn()); });
+                       { return exportColumn(model->template table<PropertyIdListTable>().idColumn()); });
     }
     {
         using model::UserDofSetTable;
@@ -202,14 +206,14 @@ void registerSetsColumns(StoredColumnCatalogue& catalogue)
                        { return exportVariableColumn(model->template table<UserDofSetTable>().componentColumn()); });
     }
     {
-        using model::UserDofSet1Table;
-        const std::uint16_t type = model::typeIndexOf<UserDofSet1Table>();
+        using model::UserDofSetListTable;
+        const std::uint16_t type = model::typeIndexOf<UserDofSetListTable>();
         registerColumn(catalogue, type, "setName", [](const auto& model)
-                       { return exportTextColumn(model->template table<UserDofSet1Table>().setNameColumn()); });
+                       { return exportTextColumn(model->template table<UserDofSetListTable>().setNameColumn()); });
         registerColumn(catalogue, type, "components", [](const auto& model)
-                       { return exportColumn(model->template table<UserDofSet1Table>().componentsColumn()); });
+                       { return exportColumn(model->template table<UserDofSetListTable>().componentsColumn()); });
         registerColumn(catalogue, type, "runs", [](const auto& model)
-                       { return exportVariableColumn(model->template table<UserDofSet1Table>().runsColumn()); });
+                       { return exportVariableColumn(model->template table<UserDofSetListTable>().runsColumn()); });
     }
 }
 

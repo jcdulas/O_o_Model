@@ -14,10 +14,10 @@
 // is measured from. One kind of value, one helper; nothing here describes the fields of a card, each card still lays
 // out, reads, writes and checks its own fields by hand.
 //
-// The CID/GRD field holds one number whose sign is the switch (format reference): zero or above is the ID of a
+// The frameId/GRD field holds one number whose sign is the switch (format): zero or above is the ID of a
 // coordinate system (0 is the basic one) and its z axis is the direction; below zero is minus the ID of a grid point,
-// and the z axis of the system of that point's CD field is the direction. The card keeps the number as written, sign
-// included, so that the switch stays on the card; the helpers say what the number names.
+// and the z axis of the system of that point's displacementFrameId field is the direction. The card keeps the number as
+// written, sign included, so that the switch stays on the card; the helpers say what the number names.
 namespace oor::model
 {
 
@@ -33,9 +33,9 @@ namespace oor::model
     return frameOrNode < 0 ? -frameOrNode : 0;
 }
 
-// The problem with a punch or override option (PCH, PLD4, OVRD), if there is one: each is an integer from 0 up to
-// `highest` (3 for PCH, 1 for the other two). `field` is the
-// neutral field name of the problem; the message names it by its keyword.
+// The problem with a punch or override option (punchOption, punchPressureLoads, overrideOption), if there is one: each
+// is an integer from 0 up to `highest` (3 for punchOption, 1 for the other two). `field` is the neutral field name of
+// the problem; the message names it by its keyword.
 [[nodiscard]] inline std::optional<CardProblem> checkHydrostaticOption(std::int32_t value, const char* field,
                                                                        std::int32_t highest)
 {

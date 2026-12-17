@@ -12,7 +12,7 @@
 #include <vector>
 
 // What the aeroelastic cards have in common. Each helper moves one kind of value used by several cards of the family:
-// the USAGE word of a spline, the symmetry word of a parametric force, a list of reals. No helper describes the fields
+// the usage word of a spline, the symmetry word of a parametric force, a list of reals. No helper describes the fields
 // of a card: every card still lays out, reads, writes and checks its own fields by hand. The rule of an ID, a real or a
 // name is the one of `explicit/ExplicitSupport.hpp` (`checkRequiredId`, `checkOptionalId`, `checkReal`,
 // `checkNameWord`, the keyword readers), which other families use as well.
@@ -20,8 +20,8 @@ namespace oor::model
 {
 
 // ---------------------------------------------------------------------------------------------------------------------
-// The USAGE of a spline: which transformation the interpolation is part of (AeroSurfaceSpline1 to AeroBeamSpline5 and
-// AeroFiniteBeamSpline7). BOTH is the default, so a blank field is BOTH.
+// The usage of a spline: which transformation the interpolation is part of (AeroSurfaceSpline, AeroBeamSpline and their
+// BoxList forms and AeroFiniteBeamSpline). Both is the default, so a blank field is Both.
 // ---------------------------------------------------------------------------------------------------------------------
 
 enum class SplineUsage : std::uint8_t
@@ -31,11 +31,12 @@ enum class SplineUsage : std::uint8_t
     Both
 };
 
-// The words of the format reference, in the order of the enumerators.
+// The words of the format, in the order of the enumerators.
 inline constexpr std::array<std::string_view, 3> SPLINE_USAGE_WORDS{"Force", "Displacement", "Both"};
 
 // ---------------------------------------------------------------------------------------------------------------------
-// The symmetry word of a parametric force (SYMXZ and SYMXY of AeroDownwash, AeroForceVector and AeroPressureVector).
+// The symmetry word of a parametric force (symmetricXz and symmetricXy of AeroDownwash, AeroForceVector and
+// AeroPressureVector).
 // ---------------------------------------------------------------------------------------------------------------------
 
 enum class ForceSymmetry : std::uint8_t
@@ -65,14 +66,15 @@ inline constexpr std::array<std::string_view, 12> TRIM_RESERVED_LABELS{
 
 // ---------------------------------------------------------------------------------------------------------------------
 // A list of reals in consecutive fields (AeroFactorList, AeroFlutterFactors, AeroDivergence, the two lists of
-// AeroMachFreqTable1)
+// AeroMachFreqTable)
 // ---------------------------------------------------------------------------------------------------------------------
 
 // Reads the reals of fields `first` to `last`, in order, up to the last used field of that range. A field that is not a
 // real is an error, and so is a blank field between two values (AeroFactorList and AeroFlutterFactors refuse a blank
-// between values; on AeroMachFreqTable1 and AeroDivergence a blank closes the list: a value after it would be lost by a
+// between values; on AeroMachFreqTable and AeroDivergence a blank closes the list: a value after it would be lost by a
 // reader that stops there, so it is refused here too). Pass `reader.slotCount()` as `last` for a list that runs to the
-// end of the card. `name` is the field name of the list (`values` for D1, D2, ...): the diagnostics show its keyword.
+// end of the card. `name` is the field name of the list (`values` for value1, value2, ...): the diagnostics show its
+// keyword.
 [[nodiscard]] std::vector<double> readRealList(FieldReader& reader, int first, int last, const char* name);
 
 // Writes the values from field `first` on, one to a field, and returns the next free field.

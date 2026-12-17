@@ -71,7 +71,7 @@ TEST_CASE("the element system of a hexahedron follows a rotated and stretched bo
     REQUIRE(values.volume == Approx(6.0));
 }
 
-TEST_CASE("the element system of a tetrahedron is the rotation closest to R, S and T of the format reference",
+TEST_CASE("the element system of a tetrahedron is the rotation closest to R, S and T of the format",
           "[analysis][frames]")
 {
     const Model model = readModelText(std::string(SOLIDS) + grid(1, 0, 0, 0) + grid(2, 1, 0, 0) + grid(3, 0, 1, 0) +
@@ -84,8 +84,7 @@ TEST_CASE("the element system of a tetrahedron is the rotation closest to R, S a
     requireFrame(values.frame, {a, b, b}, {b, a, b}, {b, b, a}, 1.0e-9);
 }
 
-TEST_CASE("the element system of a pentahedron and of a pyramid are the format reference formulas",
-          "[analysis][frames]")
+TEST_CASE("the element system of a pentahedron and of a pyramid are the format formulas", "[analysis][frames]")
 {
     const Model model = readModelText(
         std::string(SOLIDS) + grid(1, 0, 0, 0) + grid(2, 1, 0, 0) + grid(3, 0, 1, 0) + grid(4, 0, 0, 1) +
@@ -114,9 +113,9 @@ TEST_CASE("the r-axis of a spherical material system is taken at the element cen
 {
     // A triangle in the plane z = 1 around the point (0, 3, 1); the spherical system is at the origin. At the element
     // centre the radial direction is (0, 3, 1) / sqrt 10; projected on the plane (normal z) it is +y.
-    const Model model =
-        readModelText("IsoMat;1;2.1E+5;;0.3\nShellProp;1;1;0.1\nSphericalFrame2;3;;0.;0.;0.;0.;0.;1.;1.;0.;0.\n" +
-                      grid(1, -1, 2, 1) + grid(2, 1, 2, 1) + grid(3, 0, 5, 1) + "ShellTria3;10;1;1;2;3;;3\n");
+    const Model model = readModelText(
+        "IsoMat;1;2.1E+5;;0.3\nShellProp;1;1;0.1\nSphericalFrameByPoints;3;;0.;0.;0.;0.;0.;1.;1.;0.;0.\n" +
+        grid(1, -1, 2, 1) + grid(2, 1, 2, 1) + grid(3, 0, 5, 1) + "ShellTria3;10;1;1;2;3;;3\n");
     requireFrame(geometryOf(model, 10).materialFrame, {0, 1, 0}, {-1, 0, 0}, {0, 0, 1});
 }
 
@@ -134,7 +133,7 @@ TEST_CASE("the rigid triangular plate, the shear panel and the reduced-rotation 
     REQUIRE(shear.area == Approx(4.0));
     REQUIRE(shear.thickness == Approx(0.3));
     REQUIRE(shear.volume == Approx(1.2));
-    // the shear panel: x from G1 to G2 (format reference Figure 9-65), no material axes
+    // the shear panel: x from node1 to node2, no material axes
     requireFrame(shear.frame, {1, 0, 0}, {0, 1, 0}, {0, 0, 1});
     REQUIRE(std::isnan(shear.materialFrame(0, 0)));
     REQUIRE(geometryOf(model, 12).area == Approx(4.0));
@@ -145,7 +144,8 @@ TEST_CASE("the rigid triangular plate, the shear panel and the reduced-rotation 
 TEST_CASE("the displacement rotations of many grid points are the same with and without threads", "[analysis][frames]")
 {
     std::string deck =
-        "CylindricalFrame2;2;;0.;0.;0.;0.;0.;1.;1.;0.;0.\nSphericalFrame2;3;;0.;0.;0.;0.;0.;1.;1.;0.;0.\n";
+        "CylindricalFrameByPoints;2;;0.;0.;0.;0.;0.;1.;1.;0.;0.\nSphericalFrameByPoints;3;;0.;0.;0.;0.;0.;1.;1.;0.;0."
+        "\n";
     for (int index = 1; index <= 25000; ++index)
     {
         deck += "Node;" + std::to_string(index) + ";2;" + std::to_string(1.0 + index % 7) + ";" +

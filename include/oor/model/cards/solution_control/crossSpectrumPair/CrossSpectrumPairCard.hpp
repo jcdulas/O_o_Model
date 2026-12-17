@@ -11,12 +11,13 @@ namespace oor::model
 
 // One CrossSpectrumPair card: a pair of response quantities for the cross-power spectral density and the
 // cross-correlation functions of a random analysis (selected by CrossSpectrumPair in Case Control; several cards may
-// share a SID).
+// share an id).
 //
-// Card layout: CrossSpectrumPair  SID  RTYPE1  ID1  COMP1  RTYPE2  ID2  COMP2  CURID
-// RTYPEi is the kind of response (DISP, VELO, ACCEL, OLOAD, SPCF, MPCF, STRESS, STRAIN, FORCE; a deck also has PRESS),
-// IDi the element (STRESS, STRAIN, FORCE) or the grid or scalar point, COMPi the item code, CURID the optional curve
-// ID. A blank RTYPE is the other one, stored resolved. The words are kept as written, in upper case.
+// Record: CrossSpectrumPair;id;responseKind1;targetId1;component1;responseKind2;targetId2;component2;curveId
+// responseKind<i> is the kind of response (displacement, velocity, acceleration, applied load, constraint force,
+// stress, strain, element force), targetId<i> the element (Stress, Strain, ElemForce) or the grid or scalar
+// point, component<i> the item code, curveId the optional curve ID. A blank responseKind is the other one, stored
+// resolved. The words are kept as written, in upper case.
 struct CrossSpectrumPairCard
 {
     base::EntityId id = 0;

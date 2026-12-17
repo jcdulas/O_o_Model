@@ -12,8 +12,8 @@ namespace oor::model
 // topological order (one segment between every two consecutive points). A ContactSlideline names it as its secondary or
 // primary line; a SlidelineWidth of the same ID gives the width of each segment.
 //
-// Card layout: SlidelineSegments  ID  G1  G2  G3  ...   or, with ranges,  BLSEG  ID  G1  THRU  G2  BY  INC  ...
-// over as many continuation lines as needed. A range may go down (BY is 1 or -1 when left out, stored resolved). A
+// Record: SlidelineSegments;id;<nodes: node>
+// ... over as many continuation lines as needed. A range may go down (By is 1 or -1 when left out, stored resolved). A
 // closed curve repeats its first point at the end.
 struct SlidelineSegmentsCard
 {

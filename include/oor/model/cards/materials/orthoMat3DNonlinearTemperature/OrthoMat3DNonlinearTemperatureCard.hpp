@@ -6,13 +6,13 @@ namespace oor::model
 {
 
 // One OrthoMat3DNonlinearTemperature card: the temperature dependent properties of an OrthoMat3DNonlinear (the 3D
-// orthotropic material of SOL 400). Each field holds the ID of a TABLEMi (0 when blank: the property does not depend on
-// the temperature) that modifies the property of the same name on the OrthoMat3DNonlinear with the same MID.
+// orthotropic material of SOL 400). Each field holds the ID of a TableMaterial (0 when blank: the property does not
+// depend on the temperature) that modifies the property of the same name on the OrthoMat3DNonlinear with the same id.
 //
-// Card layout:
-//   OrthoMat3DNonlinearTemperature  MID  T(E1)   T(E2)   T(E3)   T(NU12)  T(NU23)  T(NU31)  (blank)
-//                                   T(G12)  T(G23)  T(G31)  T(A1)   T(A2)    T(A3)
-// There is no T(RHO): field 8 is blank, as it is on the OrthoMat3DNonlinear card that has the density there.
+// Record: OrthoMat3DNonlinearTemperature;id;youngsModulus1TableId;youngsModulus2TableId;youngsModulus3TableId;
+//     poissonRatio12TableId;poissonRatio23TableId;poissonRatio31TableId;shearModulus12TableId;shearModulus23TableId;
+//     shearModulus31TableId;thermalExpansion1TableId;thermalExpansion2TableId;thermalExpansion3TableId
+// There is no T(density): field 8 is blank, as it is on the OrthoMat3DNonlinear card that has the density there.
 struct OrthoMat3DNonlinearTemperatureCard
 {
     base::EntityId id = 0; // the OrthoMat3DNonlinear that the card extends

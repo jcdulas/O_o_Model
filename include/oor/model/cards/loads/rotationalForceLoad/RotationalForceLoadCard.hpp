@@ -10,21 +10,22 @@ namespace oor::model
 
 // One RotationalForceLoad card: a static load from an angular velocity and/or an angular acceleration about an axis.
 //
-// Card layout: RotationalForceLoad  SID  G  CID  A  R1  R2  R3  METHOD
-//                                  RACC  MB
-// The axis passes through grid point G (0 or blank: through the origin of the basic system) in the direction (R1, R2,
-// R3) of coordinate system CID. A is the angular velocity in revolutions per unit time, RACC the angular acceleration
-// in revolutions per unit time squared. A blank A or RACC is 0.0; METHOD (1 or 2) is 1 when blank.
+// Record: RotationalForceLoad;id;node;frameId;magnitude;radius1;radius2;radius3;methodName;angularAcceleration;
+//     mainBulkFlag;regionId
+// The axis passes through grid point node (0 or blank: through the origin of the basic system) in the direction
+// (radius1, radius2, radius3) of coordinate system frameId. magnitude is the angular velocity in revolutions per unit
+// time, angularAcceleration the angular acceleration in revolutions per unit time squared. A blank magnitude or
+// angularAcceleration is 0.0; methodName (1 or 2) is 1 when blank.
 //
-// IDRF is a field of the format (ignored for SOL 700) and read in field 11, the third field of the
+// regionId is a field of the format (ignored for SOL 700) and read in field 11, the third field of the
 // continuation line; it is kept as written and is 0 when blank.
 struct RotationalForceLoadCard
 {
     base::EntityId id = 0;
-    base::EntityId node = 0; // G; 0 for the origin
+    base::EntityId node = 0; // node; 0 for the origin
     base::EntityId frameId = 0;
     double magnitude = 0.0;
-    std::array<double, 3> axis{0.0, 0.0, 0.0}; // R1 to R3
+    std::array<double, 3> axis{0.0, 0.0, 0.0}; // radius1 to radius3
     std::int32_t methodName = 1;
     double angularAcceleration = 0.0;
     std::int32_t mainBulkFlag = 0;

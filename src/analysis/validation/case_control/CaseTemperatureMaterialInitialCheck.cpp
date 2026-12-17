@@ -8,8 +8,9 @@ namespace oor::analysis
 namespace
 {
 
-// A subcase with both TEMPERATURE(MATERIAL) (or TEMPERATURE(BOTH), which includes it) and TEMPERATURE(INITIAL), its own
-// or inherited: the two requests exclude each other within one run.
+// A subcase with both TemperatureSelection(MaterialTemperature) (or TemperatureSelection(BothLoadAndInitial), which
+// includes it) and TemperatureSelection(InitialTemperature), its own or inherited: the two requests exclude each other
+// within one run.
 class CaseTemperatureMaterialInitialCheck final : public ValidationCheck
 {
 public:

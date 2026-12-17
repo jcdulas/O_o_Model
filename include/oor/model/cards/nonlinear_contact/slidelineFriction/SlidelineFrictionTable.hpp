@@ -19,7 +19,7 @@ struct SlidelineFrictionFormat
 };
 
 // All the SlidelineFriction cards. The ID is unique among them (IdSpace::PerCardType) and is what the ContactSlideline
-// FRICID field names (category SlidelineFriction).
+// frictionId field names (category SlidelineFriction).
 class SlidelineFrictionTable final : public TypedTable<SlidelineFrictionTable, SlidelineFrictionCard>
 {
 public:

@@ -23,10 +23,10 @@ enum class NonlinearHarmonicSolverParamsKind : std::uint8_t
 
 // One parameter of NonlinearHarmonicSolverParams: its name, the kind of value, what the solver uses
 // when no NonlinearHarmonicSolverParams gives it and what the value may be. `integers` and `words` list the values of a
-// parameter that has a short list (CONTP, DECOMP); the others take any value of their kind.
+// parameter that has a short list (CONTP, dependentElemComponent); the others take any value of their kind.
 struct NonlinearHarmonicSolverParamsInfo
 {
-    std::string_view name; // the neutral name (NonlinearHarmonicTolerance for NLHTOL)
+    std::string_view name; // the neutral name (NonlinearHarmonicTolerance for NonlinearHarmonicTolerance)
     NonlinearHarmonicSolverParamsKind kind;
     std::string_view defaultText;
     std::span<const std::int32_t> integers;
@@ -38,8 +38,8 @@ inline constexpr std::array<std::int32_t, 3> CONTINUATION_METHOD_VALUES{0, 1, 2}
 inline constexpr std::array<std::string_view, 2> DECOMPOSITION_METHOD_WORDS{"LowerUpperDecomposition",
                                                                             "QrDecomposition"};
 
-// The twelve parameters of NonlinearHarmonicSolverParams, typed by hand. MXICODE0 has two defaults, 5 and 1000 when
-// CONTP is more than 0, so its default is a phrase.
+// The twelve parameters of NonlinearHarmonicSolverParams, typed by hand. NonlinearHarmonicMaxNonConvergedSteps has two
+// defaults, 5 and 1000 when CONTP is more than 0, so its default is a phrase.
 inline constexpr std::array<NonlinearHarmonicSolverParamsInfo, 12> NONLINEAR_HARMONIC_SOLVER_PARAMS_CATALOGUE{{
     {"NonlinearHarmonicReduction",
      NonlinearHarmonicSolverParamsKind::Integer,
@@ -107,7 +107,7 @@ inline constexpr std::array<NonlinearHarmonicSolverParamsInfo, 12> NONLINEAR_HAR
      "LowerUpperDecomposition",
      {},
      DECOMPOSITION_METHOD_WORDS,
-     "the matrix factorisation, LU or QR (QR needs CONTP = 2)"},
+     "the matrix factorisation, LowerUpperDecomposition or QrDecomposition (QrDecomposition needs CONTP = 2)"},
     {"StepHalvingIterations",
      NonlinearHarmonicSolverParamsKind::Integer,
      "8",
@@ -144,7 +144,8 @@ inline constexpr std::array<NonlinearHarmonicSolverParamsInfo, 12> NONLINEAR_HAR
     return "integer";
 }
 
-// What the value of a parameter may be, as a phrase: "0, 1 or 2", "LU or QR", "an integer", "a real".
+// What the value of a parameter may be, as a phrase: "0, 1 or 2", "LowerUpperDecomposition or QrDecomposition", "an
+// integer", "a real".
 [[nodiscard]] inline std::string nonlinearHarmonicSolverParamsValuesText(const NonlinearHarmonicSolverParamsInfo& info)
 {
     std::string phrase;
@@ -172,7 +173,7 @@ inline constexpr std::array<NonlinearHarmonicSolverParamsInfo, 12> NONLINEAR_HAR
 }
 
 // Why a value does not suit a parameter: empty when it does. The value has the alternative of the kind of the parameter
-// (a real parameter holds a double, an integer one an int32, DECOMP a string).
+// (a real parameter holds a double, an integer one an int32, dependentElemComponent a string).
 [[nodiscard]] inline std::string nonlinearHarmonicSolverParamsValueProblem(
     const NonlinearHarmonicSolverParamsInfo& info, const NonlinearHarmonicSolverParamsValue& value)
 {

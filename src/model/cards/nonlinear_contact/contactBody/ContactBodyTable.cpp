@@ -25,7 +25,7 @@ constexpr std::string_view NURBS = "NurbsSurface";
 constexpr int NAME_FIRST_OFFSET = 4;
 constexpr int NAME_FIELDS = 3;
 
-// A named field of the HEAT lines: its line (0 is the line of the keyword) and its field in that line.
+// A named field of the HeatTransfer lines: its line (0 is the line of the keyword) and its field in that line.
 struct HeatPosition
 {
     ContactParameterRule rule;
@@ -50,7 +50,8 @@ constexpr HeatPosition HEAT_POSITIONS[] = {
     {{"EnvironmentNonlinearConvectionExponent", ContactParameterKind::Number}, 1, 8},
     {{"EnvironmentNaturalConvectionCoefficient", ContactParameterKind::Number}, 2, 2},
     {{"EnvironmentNaturalConvectionExponent", ContactParameterKind::Number}, 2, 3},
-    // CMB and CMS: two reals of the thermal line whose use the format reference does not make clear; they are kept.
+    // additionalHeatCoefficient1 and additionalHeatCoefficient2: two reals of the thermal line whose use the format
+    // does not make clear; they are kept.
     {{"AdditionalHeatCoefficient1", ContactParameterKind::Real}, 2, 4},
     {{"AdditionalHeatCoefficient2", ContactParameterKind::Real}, 2, 5},
 };
@@ -93,7 +94,7 @@ void readHeat(FieldReader& reader, const ContactSection& section, ContactBodyCar
         if (!used[static_cast<std::size_t>(field)] && !reader.isBlank(field))
         {
             reader.error("card.bad-value",
-                         "field " + std::to_string(field) + " of the HEAT lines of a " +
+                         "field " + std::to_string(field) + " of the HeatTransfer lines of a " +
                              std::string(reader.cardName()) + " is not used",
                          "heat");
             break;

@@ -13,9 +13,9 @@ namespace
 // An entry of a line is three or four fields; two entries go on a line, the second after a gap of one field.
 constexpr int SECOND_ENTRY_OFFSET = 4;
 
-// The faces the format reference lists for the element types: S1 to S6 (solids), E1 to E4 (edges of a shell), TOP and
-// BTM (the sides of a shell), BOTH, ENDA and ENDB (the ends of a bar or beam); blank means both sides of a shell or the
-// whole beam.
+// The faces the format lists for the element types: S1 to S6 (solids), E1 to E4 (edges of a shell), Top and Bottom (the
+// sides of a shell), Both, EndA and EndB (the ends of a bar or beam); blank means both sides of a shell or the whole
+// beam.
 bool isFaceName(const std::string& face)
 {
     if (face.empty() || face == "Top" || face == "Bottom" || face == "Both" || face == "EndA" || face == "EndB")
@@ -44,7 +44,7 @@ void readFaces(FieldReader& reader, ContactFaceRegionCard& card, int lines)
         if (!reader.isBlank(start + 3) || !reader.isBlank(start + 7))
             reader.error(
                 "card.bad-value",
-                "the entries of a FACE line of a " + std::string(reader.cardName()) + " use fields 1 to 3 and 5 to 7",
+                "the entries of a Face line of a " + std::string(reader.cardName()) + " use fields 1 to 3 and 5 to 7",
                 "faces");
         for (int slot = 0; slot < 2; ++slot)
         {
@@ -117,7 +117,7 @@ std::optional<ContactFaceRegionCard> ContactFaceRegionFormat::read(FieldReader& 
         card.rigidMotionId = reader.integer(start + 1, "rigidMotionId", 0);
         if (lines > 2 || !blankFields(reader, start + 2, start + 7))
             reader.error("card.bad-value",
-                         "the RIGID form of a " + std::string(reader.cardName()) + " has one line, with " +
+                         "the Rigid form of a " + std::string(reader.cardName()) + " has one line, with " +
                              std::string("surfaceId") + " and " + std::string("rigidMotionId"),
                          "surfaceId");
     }
@@ -151,7 +151,7 @@ std::optional<CardProblem> ContactFaceRegionFormat::check(const ContactFaceRegio
     if (card.form != "Rigid" && (card.surfaceId != 0 || card.rigidMotionId != 0))
         return CardProblem{"card.bad-value",
                            CardProblem::fieldNamed("surfaceId") + " and " + CardProblem::fieldNamed("rigidMotionId") +
-                               " are for the RIGID form",
+                               " are for the Rigid form",
                            "form"};
     if (face)
     {
@@ -186,7 +186,7 @@ std::optional<CardProblem> ContactFaceRegionFormat::check(const ContactFaceRegio
                     return CardProblem{"card.bad-id", "a grid point ID must not be negative", "elemId"};
                 given += corner > 0 ? 1 : 0;
             }
-            // three corners fix a face of a 3D body, two (G1 and G2, G3 blank) an
+            // three corners fix a face of a 3D body, two (node1 and node2, node3 blank) an
             // edge of a 2D body; none means both sides of a shell or the whole beam.
             if (card.dimension == "TwoDimensional")
             {
@@ -206,7 +206,7 @@ std::optional<CardProblem> ContactFaceRegionFormat::check(const ContactFaceRegio
     else
     {
         if (card.surfaceId <= 0)
-            return CardProblem{"card.missing-field", "the RIGID form needs its " + std::string(CardProblem::FIELD),
+            return CardProblem{"card.missing-field", "the Rigid form needs its " + std::string(CardProblem::FIELD),
                                "surfaceId"};
         if (card.rigidMotionId < 0)
             return CardProblem{"card.bad-id",

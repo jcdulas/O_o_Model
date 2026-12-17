@@ -15,7 +15,8 @@ std::optional<LoadCombinationCard> LoadCombinationFormat::read(FieldReader& read
     LoadCombinationCard card;
     card.id = reader.requiredInteger(1, "id");
     card.scale = reader.requiredReal(2, "scaleFactor");
-    // The pairs (Si, Li) follow each other from field 3. A pair with both fields blank is padding.
+    // The pairs (termScaleFactor<i>, loadSetId<i>) follow each other from field 3. A pair with both fields blank is
+    // padding.
     const int last = reader.lastUsedField();
     for (int field = FIRST_TERM_FIELD; field <= last && !reader.failed(); field += 2)
     {
@@ -41,7 +42,7 @@ std::optional<CardProblem> LoadCombinationFormat::check(const LoadCombinationCar
     {
         if (term.loadCombinationId <= 0)
             return CardProblem{"card.bad-id", "a load set ID must be a positive integer", "loadSetId1"};
-        // a LOAD entry may not reference itself.
+        // a LoadCombination entry may not reference itself.
         if (term.loadCombinationId == card.id)
             return CardProblem{"card.bad-value", "the card cannot refer to its own set ID", "loadSetId1"};
     }

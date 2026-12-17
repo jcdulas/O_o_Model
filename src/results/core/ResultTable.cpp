@@ -1,6 +1,7 @@
 #include "oor/results/core/ResultTable.hpp"
 
 #include "oor/base/errors/Errors.hpp"
+#include "oor/model/format/FormerNames.hpp"
 
 #include <algorithm>
 #include <cstring>
@@ -223,11 +224,13 @@ std::shared_ptr<const ResultData> subsetResultData(const std::shared_ptr<const R
 ResultTable::ResultTable(ResultTableMeta meta, std::shared_ptr<const ResultTableSource> source)
     : m_meta(std::move(meta)), m_source(std::move(source))
 {
+    m_meta.elementName = model::currentResultName(std::move(m_meta.elementName));
 }
 
 ResultTable::ResultTable(ResultTableMeta meta, std::shared_ptr<const ResultData> data)
     : m_meta(metaFromData(std::move(meta), *data)), m_data(std::move(data))
 {
+    m_meta.elementName = model::currentResultName(std::move(m_meta.elementName));
 }
 
 void ResultTable::setPending(ResultFilter filter)
@@ -311,7 +314,7 @@ std::shared_ptr<ResultTable> ResultTable::select(const ResultFilter& filter) con
             meta.components.push_back(m_meta.components[position]);
     }
     // what the table applies while it decodes: the grid points of a nodal table, the elements and layers of an element
-    // table (the other IDs of the filter do not concern it), and the steps of a SORT2 table
+    // table (the other IDs of the filter do not concern it), and the steps of a SortByTime table
     ResultFilter link;
     switch (resultKindInfo(m_meta.kind).rows)
     {

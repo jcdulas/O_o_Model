@@ -3,7 +3,7 @@
 // IterativeSolverOptions, NonlinearHarmonicSolverParams, CyclicSymmetry, EchoOnMarker, EchoOffMarker and ResultMetadata
 // (the solution control entries) and MetadataBooleanPairs, MetadataIntegerPairs, MetadataRealPairs and
 // MetadataTextPairs (the name and value pairs of a meta data group, which the MetadataGroup cards define). Per card:
-// the fields in their format reference positions, the defaults, the references the card lists and what each one points
+// the fields in their format positions, the defaults, the references the card lists and what each one points
 // to, the renumbering of the spaces it owns or names, the refused values and the round trip through the three formats.
 // The generic tests of CardRoundTripTest.cpp read, write and copy every sample; this file covers what each card means.
 
@@ -135,7 +135,7 @@ TEST_CASE("a MonteCarloParams has a type and a structural and a fluid line of th
         (reversed.structural.has_value() && reversed.structural->mass == 0.0 && reversed.structural->damping == 0.0));
     requireRoundTrip(model);
 
-    // The structural line is written first, and ALPHAVAR is written as a blank.
+    // The structural line is written first, and AlphaVariation is written as a blank.
 
     // The card names no other card.
     REQUIRE(visitedBy<MonteCarloParamsTable>(model, 1).fields.empty());
@@ -148,11 +148,13 @@ TEST_CASE("a MonteCarloParams has a type and a structural and a fluid line of th
     expectInvalid("MonteCarloParams;1;;FluidVariation;0.;0.;-1.", "fluidDampingVariability");
     expectInvalid("MonteCarloParams;1;;StructuralVariation;0.1;;;StructuralVariation;0.2",
                   "structuralVariability");                                                   // a keyword once
-    REQUIRE_THROWS_AS(readBulk("MonteCarloParams;10\nMonteCarloParams;10"), base::DeckError); // one set per SID
+    REQUIRE_THROWS_AS(readBulk("MonteCarloParams;10\nMonteCarloParams;10"), base::DeckError); // one set per id
 }
 
-TEST_CASE("a MonteCarloParams can be edited and is selected by the Case Control MONCARL, which follows its renumbering",
-          "[model][cards][monitoroutput]")
+TEST_CASE(
+    "a MonteCarloParams can be edited and is selected by the Case Control MonteCarloSelection, which follows its "
+    "renumbering",
+    "[model][cards][monitoroutput]")
 {
     Model model =
         readBulk("MonteCarloParams;20;DeltaVariation;StructuralVariation;0.003;0.04;0.006;FluidVariation;;0.002");
@@ -196,7 +198,7 @@ TEST_CASE("a MonteCarloParams can be edited and is selected by the Case Control 
 TEST_CASE("a MonitorSum has an alternate layout with the type before the new component",
           "[model][cards][monitoroutput]")
 {
-    // The alternate layout: one type on the first line, then NEWAXISA.
+    // The alternate layout: one type on the first line, then newAxes1.
     Model model = readBulk(
         "MonitorSum;SPARSUM;Loads summed at the spar "
         "root;AeroMonitorIntegratedLoad;123456;SPARB;123;3.25;SPARB;456;1.75");
@@ -207,7 +209,7 @@ TEST_CASE("a MonitorSum has an alternate layout with the type before the new com
     requireRoundTrip(model);
 
     // The layout is kept: the type is written once for the lines that go on with it, and a new block needs only its
-    // NEWAXISj.
+    // newAxes<j>.
     const Model blocks =
         readBulk("MonitorSum;TWO;;StructMonitorIntegratedLoad;12;P1;12;1.;P2;12;2.;;;P3;12;3.;;;;;3;P1;3");
     const MonitorSumCard two = cardAt<MonitorSumTable>(blocks);
@@ -242,13 +244,13 @@ TEST_CASE("a MonitorSum refuses what its format forbids, and an edited MonitorSu
     expectInvalid("MonitorSum;X;;12;AeroMonitorIntegratedLoad;A;12;;;;;23;AeroMonitorIntegratedLoad;B;23",
                   "newAxes"); // a component is filled once
     expectInvalid("MonitorSum;X;;12;AeroMonitorIntegratedLoad;A;1",
-                  "termAxes"); // the NEWAXISj is the union of the AXES
+                  "termAxes"); // the newAxes<j> is the union of the AXES
     expectInvalid("MonitorSum;X;;1;AeroMonitorIntegratedLoad;A;12",
                   "termAxes"); // one component out: each input is one component
     expectInvalid("MonitorSum;X;;1;AeroMonitorIntegratedLoad;;1", "termNames");
-    expectInvalid("MonitorSum;X;;;AeroMonitorIntegratedLoad;A;1", "termNames"); // a term needs its NEWAXISj above
+    expectInvalid("MonitorSum;X;;;AeroMonitorIntegratedLoad;A;1", "termNames"); // a term needs its newAxes<j> above
     expectInvalid("MonitorSum;X;;1;AeroMonitorIntegratedLoad;;;;;;;2;AeroMonitorIntegratedLoad;A;2",
-                  "termNames"); // a NEWAXISj with no term
+                  "termNames"); // a newAxes<j> with no term
     expectInvalid("MonitorSum;X;;1;AeroMonitorIntegratedLoad;A;1;x", "termCoefficient");
 
     Model model = readBulk("MonitorSum;OK;;12;AeroMonitorIntegratedLoad;A;1;2.;B;2");
@@ -283,15 +285,15 @@ TEST_CASE("a MonitorSumLocated has a location line before the terms and names it
     REQUIRE((MonitorSumLocatedTable::INFO.category == CardCategory::MonitorPoint &&
              MonitorSumLocatedTable::INFO.idSpace == base::IdSpace::None));
     Model model = readBulk(
-        "RectFrame2;5\nRectFrame2;6\nRectFrame2;20\n"
+        "RectFrameByPoints;5\nRectFrameByPoints;6\nRectFrameByPoints;20\n"
         "MonitorSumLocated;ROOT;" +
         FOOT_LABEL +
-        ";;310.;0.;27.5;20;123456;MonitorNodeForceSum3;BODY_310;123;-3.25;BODY_310;356;-1.75;;"
+        ";;310.;0.;27.5;20;123456;MonitorNodeForceSum;BODY_310;123;-3.25;BODY_310;356;-1.75;;"
         "AeroMonitorIntegratedLoad;SPARB;123;3.25;SPARB2;456;"
         "1.75\n"
         "MonitorSumLocated;ALT;" +
         FOOT_LABEL +
-        ";;310.;0.;27.5;20;MonitorNodeForceSum3;123456;BODY_310;123;-3.25;BODY_310;456;-1.75;AeroMonitorIntegratedLoad;"
+        ";;310.;0.;27.5;20;MonitorNodeForceSum;123456;BODY_310;123;-3.25;BODY_310;456;-1.75;AeroMonitorIntegratedLoad;"
         "123456;SPARB;123;3.25;"
         "SPARB2;456;1.75\n"
         "MonitorSumLocated;LOC;Every "
@@ -308,7 +310,7 @@ TEST_CASE("a MonitorSumLocated has a location line before the terms and names it
                                                            term(123456, LOAD_POINT, "BODY_310", 356, -1.75),
                                                            term(123456, AERO_POINT, "SPARB", 123, 3.25),
                                                            term(123456, AERO_POINT, "SPARB2", 456, 1.75)});
-    // The alternate layout with the two types on two lines that both start with NEWAXISA: one block, two sections.
+    // The alternate layout with the two types on two lines that both start with newAxes1: one block, two sections.
     const MonitorSumLocatedCard alternate = cardAt<MonitorSumLocatedTable>(model, 1);
     REQUIRE(alternate.body.alternate);
     REQUIRE(alternate.body.terms == std::vector<MonitorSumTerm>{term(123456, LOAD_POINT, "BODY_310", 123, -3.25),
@@ -321,12 +323,13 @@ TEST_CASE("a MonitorSumLocated has a location line before the terms and names it
     REQUIRE(every.body.terms ==
             std::vector<MonitorSumTerm>{term(123, AERO_POINT, "A1", 123, 2.0), term(123, AERO_POINT, "A2", 12, 0.5),
                                         term(123, AERO_POINT, "A3", 3, 1.5), term(456, STRUCTURAL_POINT, "S1", 456)});
-    // A blank CD is the system of CP, kept resolved.
+    // A blank displacementFrameId is the system of positionFrameId, kept resolved.
     REQUIRE((cardAt<MonitorSumLocatedTable>(model, 3).positionFrameId == 5 &&
              cardAt<MonitorSumLocatedTable>(model, 3).displacementFrameId == 5));
     requireRoundTrip(model);
 
-    // CP and CD are coordinate systems; the basic system is not visited. The names of the terms are not IDs.
+    // positionFrameId and displacementFrameId are coordinate systems; the basic system is not visited. The names of the
+    // terms are not IDs.
     const Visited rootVisited = visitedBy<MonitorSumLocatedTable>(model, 0);
     REQUIRE(rootVisited.fields == std::vector<std::string>{"displacementFrameId"});
     REQUIRE(rootVisited.targets == std::vector<ReferenceTarget>{ReferenceTarget::Coordinate});
@@ -341,7 +344,7 @@ TEST_CASE("a MonitorSumLocated has a location line before the terms and names it
              cardAt<MonitorSumLocatedTable>(model, 3).displacementFrameId == 105));
     REQUIRE(unresolvedIn(model) == 0);
     Model dangling = readBulk("MonitorSumLocated;DFLT;;9;;;;;1;StructMonitorIntegratedLoad;P");
-    REQUIRE(unresolvedIn(dangling) == 2); // the CP and the CD that is the CP
+    REQUIRE(unresolvedIn(dangling) == 2); // the positionFrameId and the displacementFrameId that is the positionFrameId
 
     const Model minimal = readBulk("MonitorSumLocated;MIN;;;;;;;1;StructMonitorIntegratedLoad;P");
     REQUIRE((cardAt<MonitorSumLocatedTable>(minimal).positionFrameId == 0 &&
@@ -391,14 +394,14 @@ TEST_CASE("a StochasticParams has a group of statistics for each of its flags, i
     REQUIRE((gauss.groups[1].flag == StochasticParamsFlag::Material && gauss.groups[1].variationCoefficient == 0.1));
 
     const StochasticParamsCard single = cardAt<StochasticParamsTable>(model, 2);
-    REQUIRE((single.groups.size() == 1 && single.groups[0].flag == StochasticParamsFlag::Spcd));
+    REQUIRE((single.groups.size() == 1 && single.groups[0].flag == StochasticParamsFlag::EnforcedMotionConstrCard));
     REQUIRE((single.groups[0].variationCoefficient == 0.2 && single.groups[0].standardDeviations == 2.5));
 
     // The order of the flags is the order of the card.
     const StochasticParamsCard order = cardAt<StochasticParamsTable>(model, 3);
     REQUIRE((order.groups.size() == 3 && order.groups[0].flag == StochasticParamsFlag::Connectivity));
-    REQUIRE(
-        (order.groups[1].flag == StochasticParamsFlag::Spcd && order.groups[2].flag == StochasticParamsFlag::Property));
+    REQUIRE((order.groups[1].flag == StochasticParamsFlag::EnforcedMotionConstrCard &&
+             order.groups[2].flag == StochasticParamsFlag::Property));
     requireRoundTrip(model);
 
     // The defaults of CoV and m are static: they are written as blanks.
@@ -433,7 +436,7 @@ TEST_CASE("a StochasticParams has a group of statistics for each of its flags, i
 // IterativeSolverOptions
 // --------------------------------------------------------------------------------------------------------------------
 
-TEST_CASE("an IterativeSolverOptions lists OPTION=VALUE items that the table of its format types",
+TEST_CASE("an IterativeSolverOptions lists options=optionValues items that the table of its format types",
           "[model][cards][monitoroutput]")
 {
     REQUIRE((IterativeSolverOptionsTable::INFO.category == CardCategory::IterativeSolver &&
@@ -491,7 +494,7 @@ TEST_CASE("an IterativeSolverOptions lists OPTION=VALUE items that the table of 
     expectInvalid("IterativeSolverOptions;100;PreconditionerPadding=-1", "optionValues");
     expectInvalid("IterativeSolverOptions;100;PreconditionerExtractionLevel=8", "optionValues");
     expectInvalid("IterativeSolverOptions;100;EstimateResourcesOnly=1", "optionValues");
-    expectInvalid("IterativeSolverOptions;100;PRECOND", "options"); // an item is OPTION=VALUE
+    expectInvalid("IterativeSolverOptions;100;PRECOND", "options"); // an item is options=optionValues
     expectInvalid("IterativeSolverOptions;100;=3", "options");
     expectInvalid("IterativeSolverOptions;100;PreconditionerPadding=", "options");
     expectInvalid("IterativeSolverOptions;100;PreconditionerPadding=1;PreconditionerPadding=2",
@@ -515,8 +518,9 @@ TEST_CASE("an IterativeSolverOptions lists OPTION=VALUE items that the table of 
     REQUIRE(iterativeSolverOptionsKindName(findIterativeSolverOption("IterationMessages")->kind) == "word");
 }
 
-TEST_CASE("an IterativeSolverOptions is selected by the Case Control SMETHOD, which follows its renumbering",
-          "[model][cards][monitoroutput]")
+TEST_CASE(
+    "an IterativeSolverOptions is selected by the Case Control IterativeSolverSelection, which follows its renumbering",
+    "[model][cards][monitoroutput]")
 {
     Model model = readModelText(
         "[case]\nIterativeSolverSelection;100\n[model]\nIterativeSolverOptions;100;PreconditionerPadding="
@@ -803,7 +807,7 @@ TEST_CASE("a MetadataBooleanPairs has Boolean pairs from its fourth field, a Met
             std::vector<MetadataRealPairsPair>{{"SMALL", 1.5e-5}, {"BIG", -2.5e10}});
     requireRoundTrip(model);
 
-    // The group is a reference: the ABSTID names the MetadataGroup cards that share it.
+    // The group is a reference: the id names the MetadataGroup cards that share it.
     for (std::uint32_t row = 0; row < 2; ++row)
     {
         const Visited visited = visitedBy<MetadataBooleanPairsTable>(model, row);
@@ -818,7 +822,7 @@ TEST_CASE("a MetadataBooleanPairs has Boolean pairs from its fourth field, a Met
     expectInvalid("MetadataBooleanPairs", "metadataGroupId");
     expectInvalid("MetadataBooleanPairs;0;A;True", "metadataGroupId");
     expectInvalid("MetadataBooleanPairs;1", "entryName");          // at least one pair
-    expectInvalid("MetadataBooleanPairs;1;A;MAYBE", "entryValue"); // TRUE or FALSE
+    expectInvalid("MetadataBooleanPairs;1;A;MAYBE", "entryValue"); // True or False
     expectInvalid("MetadataBooleanPairs;1;A;1", "entryValue");
     expectInvalid("MetadataBooleanPairs;1;A", "entryValue");    // a name needs its value
     expectInvalid("MetadataBooleanPairs;1;;True", "entryName"); // a value needs its name

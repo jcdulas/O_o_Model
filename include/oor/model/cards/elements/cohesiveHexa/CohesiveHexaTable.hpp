@@ -19,7 +19,7 @@ struct CohesiveHexaFormat
     static void write(const CohesiveHexaCard& card, FieldWriter& writer);
 };
 
-// All the CohesiveHexa elements: an element ID, in the space every element shares (IdSpace::Element). PID names a
+// All the CohesiveHexa elements: an element ID, in the space every element shares (IdSpace::Element). propId names a
 // CohesiveProp and the points are grid points. The nodes are one column of twenty IDs per element, 0 for an absent
 // optional point (an (N, 20) NumPy view without copy).
 class CohesiveHexaTable final : public TypedTable<CohesiveHexaTable, CohesiveHexaCard>

@@ -51,7 +51,7 @@
     {"name": "node20", "slot": 22, "kind": "integer"}
    ]
   },
-  "AcousticAbsorberBrickProp": {
+  "AcousticAbsorberHexaProp": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "synthesize", "slot": 2, "kind": "text"},
@@ -288,7 +288,7 @@
     {"name": "parameter6", "slot": 8, "kind": "real"}
    ]
   },
-  "AeroBeamSpline2": {
+  "AeroBeamSpline": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "aeroPanelId", "slot": 2, "kind": "integer"},
@@ -303,7 +303,7 @@
     {"name": "usage", "slot": 12, "kind": "text"}
    ]
   },
-  "AeroBeamSpline5": {
+  "AeroBeamSplineBoxList": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "aeroPanelId", "slot": 2, "kind": "integer"},
@@ -320,7 +320,7 @@
     {"name": "coreRadius", "slot": 16, "kind": "real"}
    ]
   },
-  "AeroBody2": {
+  "AeroBody": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "propId", "slot": 2, "kind": "integer"},
@@ -336,7 +336,7 @@
     {"name": "length", "slot": 12, "kind": "real"}
    ]
   },
-  "AeroBodyProp2": {
+  "AeroBodyProp": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "orientation", "slot": 2, "kind": "text"},
@@ -457,7 +457,7 @@
      {"name": "factor", "offset": 0, "kind": "real"}
    ]}
   },
-  "AeroFiniteBeamSpline7": {
+  "AeroFiniteBeamSpline": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "aeroPanelId", "slot": 2, "kind": "integer", "default": "0"},
@@ -473,7 +473,7 @@
     {"name": "minBeamLengthRatio", "slot": 16, "kind": "real", "default": "0.01"}
    ]
   },
-  "AeroFiniteSurfaceSpline6": {
+  "AeroFiniteSurfaceSpline": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "aeroPanelId", "slot": 2, "kind": "integer", "default": "0"},
@@ -545,7 +545,7 @@
      {"name": "label", "offset": 0, "kind": "text"}
    ]}
   },
-  "AeroLiftingPanel1": {
+  "AeroLiftingPanel": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "propId", "slot": 2, "kind": "integer"},
@@ -565,7 +565,7 @@
     {"name": "tipChord", "slot": 16, "kind": "real", "default": "0.0"}
    ]
   },
-  "AeroLiftingPanelProp1": {
+  "AeroLiftingPanelProp": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "body1", "slot": 2, "kind": "integer", "default": "0"},
@@ -576,7 +576,7 @@
     {"name": "body6", "slot": 7, "kind": "integer", "default": "0"}
    ]
   },
-  "AeroMachBoxPanel3": {
+  "AeroMachBoxPanel": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "propId", "slot": 2, "kind": "integer"},
@@ -594,7 +594,7 @@
     {"name": "tipChord", "slot": 16, "kind": "real", "default": "0.0"}
    ]
   },
-  "AeroMachBoxProp3": {
+  "AeroMachBoxProp": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "boxCount", "slot": 2, "kind": "integer"},
@@ -617,7 +617,7 @@
     {"name": "pointY12", "slot": 20, "kind": "real"}
    ]
   },
-  "AeroMachFreqPairs2": {
+  "AeroMachFreqPairs": {
    "fields": [
     {"name": "machNumber1", "slot": 1, "kind": "real"},
     {"name": "reducedFreq1", "slot": 2, "kind": "real"},
@@ -629,7 +629,7 @@
     {"name": "reducedFreq4", "slot": 8, "kind": "real"}
    ]
   },
-  "AeroMachFreqTable1": {
+  "AeroMachFreqTable": {
    "fields": [
     {"name": "machNumber1", "slot": 1, "kind": "real"},
     {"name": "machNumber2", "slot": 2, "kind": "real"},
@@ -668,7 +668,7 @@
     {"name": "referenceLength3", "slot": 4, "kind": "real", "default": "1.0"}
    ]
   },
-  "AeroPistonPanel5": {
+  "AeroPistonPanel": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "propId", "slot": 2, "kind": "integer"},
@@ -687,7 +687,7 @@
     {"name": "tipChord", "slot": 16, "kind": "real", "default": "0.0"}
    ]
   },
-  "AeroPistonProp5": {
+  "AeroPistonProp": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "angleOfAttackCount", "slot": 2, "kind": "integer"},
@@ -711,7 +711,7 @@
     {"name": "interpolationMatrixName", "slot": 6, "kind": "text"}
    ]
   },
-  "AeroPrismNodeSet2": {
+  "AeroPrismNodeSet": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "aeroPanelId", "slot": 2, "kind": "integer"},
@@ -770,7 +770,7 @@
     {"name": "depth2", "slot": 7, "kind": "real"}
    ]
   },
-  "AeroSplineEquation3": {
+  "AeroSplineEquation": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "aeroPanelId", "slot": 2, "kind": "integer"},
@@ -823,7 +823,7 @@
     {"name": "symmetricXy", "slot": 7, "kind": "integer", "default": "0"}
    ]
   },
-  "AeroStripPanel4": {
+  "AeroStripPanel": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "propId", "slot": 2, "kind": "integer"},
@@ -840,7 +840,7 @@
     {"name": "tipChord", "slot": 16, "kind": "real", "default": "0.0"}
    ]
   },
-  "AeroStripProp4": {
+  "AeroStripProp": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "liftSlopeOption", "slot": 2, "kind": "integer", "default": "0"},
@@ -854,7 +854,7 @@
      {"name": "gapRatio", "offset": 2, "kind": "real"}
    ]}
   },
-  "AeroSurfaceSpline1": {
+  "AeroSurfaceSpline": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "aeroPanelId", "slot": 2, "kind": "integer"},
@@ -868,7 +868,7 @@
     {"name": "elemCountY", "slot": 10, "kind": "integer"}
    ]
   },
-  "AeroSurfaceSpline4": {
+  "AeroSurfaceSplineBoxList": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "aeroPanelId", "slot": 2, "kind": "integer"},
@@ -961,7 +961,7 @@
      {"name": "components", "offset": 1, "kind": "integer"}
    ]}
   },
-  "AnalysisDofSet1": {
+  "AnalysisDofSetList": {
    "fields": [
     {"name": "components", "slot": 1, "kind": "integer", "default": "0"}
    ],
@@ -1508,7 +1508,7 @@
     {"name": "structuralDampingTableId", "slot": 16, "kind": "integer", "default": "0"}
    ]
   },
-  "AxisymQuad": {
+  "AxisymQuad9": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "propId", "slot": 2, "kind": "integer"},
@@ -1583,7 +1583,7 @@
     {"name": "offset", "slot": 6, "kind": "real"}
    ]
   },
-  "AxisymShellProp": {
+  "ShellAxisymProp": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "matId", "slot": 2, "kind": "integer"},
@@ -1617,7 +1617,7 @@
     {"name": "matFrameId", "slot": 9, "kind": "integer"}
    ]
   },
-  "AxisymTria6": {
+  "AxisymTria6InlineMat": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "matId", "slot": 2, "kind": "integer"},
@@ -2030,7 +2030,7 @@
     }
    ]
   },
-  "BeamProp3": {
+  "Beam3Prop": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "matId", "slot": 2, "kind": "integer"},
@@ -2495,7 +2495,7 @@
     {"name": "plane", "slot": 6, "kind": "text"}
    ]
   },
-  "BushProp": {
+  "BushingProp": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"}
    ],
@@ -2540,7 +2540,7 @@
      ]}
    ]}
   },
-  "BushProp1D": {
+  "Bushing1DProp": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "stiffness", "slot": 2, "kind": "real", "default": "0.0"},
@@ -2587,7 +2587,7 @@
      ]}
    ]}
   },
-  "BushProp2D": {
+  "Bushing2DProp": {
    "fields": [],
    "forms": [
     {
@@ -2651,7 +2651,7 @@
     }
    ]
   },
-  "BushProp2DFreq": {
+  "Bushing2DPropFreq": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"}
    ],
@@ -2676,7 +2676,7 @@
      ]}
    ]}
   },
-  "BushPropFreq": {
+  "BushingPropFreq": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"}
    ],
@@ -3017,7 +3017,7 @@
     {"name": "ringIdB", "slot": 4, "kind": "integer"}
    ]
   },
-  "ConicalShellProp": {
+  "ShellConicalProp": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "matId1", "slot": 2, "kind": "integer", "default": "0"},
@@ -3308,7 +3308,7 @@
     }
    ]
   },
-  "ContactBody1": {
+  "ContactBodyWithParams": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "bodyParamsId", "slot": 2, "kind": "integer", "default": "0"},
@@ -3783,7 +3783,7 @@
      ]}
    ]}
   },
-  "ContactTable1": {
+  "ContactPairList": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer", "default": "0"}
    ],
@@ -3875,7 +3875,7 @@
      ]}
     }
    ],
-   "note": "a list of IDs may hold THRU between two IDs (a range)"
+   "note": "a list of IDs may hold Through between two IDs (a range)"
   },
   "CosimulationInputs": {
    "fields": [
@@ -4082,7 +4082,7 @@
     {"name": "node64", "slot": 66, "kind": "integer"}
    ]
   },
-  "CrackTipProp2D": {
+  "CrackTip2DProp": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "matId", "slot": 2, "kind": "integer"},
@@ -4093,7 +4093,7 @@
     {"name": "phiAngle", "slot": 7, "kind": "real"}
    ]
   },
-  "CrackTipProp3D": {
+  "CrackTip3DProp": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "matId", "slot": 2, "kind": "integer"},
@@ -4269,7 +4269,7 @@
     {"name": "radius", "slot": 8, "kind": "real"}
    ]
   },
-  "CylindricalFrame1": {
+  "CylindricalFrameByNodes": {
    "fields": [
     {"name": "frameIdA", "slot": 1, "kind": "integer"},
     {"name": "node1A", "slot": 2, "kind": "integer"},
@@ -4281,7 +4281,7 @@
     {"name": "node3B", "slot": 8, "kind": "integer"}
    ]
   },
-  "CylindricalFrame2": {
+  "CylindricalFrameByPoints": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "referenceFrameId", "slot": 2, "kind": "integer", "default": "0"},
@@ -4296,7 +4296,7 @@
     {"name": "pointC3", "slot": 11, "kind": "real", "default": "0.0"}
    ]
   },
-  "DamperDofProperty": {
+  "DamperDof": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "propId", "slot": 2, "kind": "integer", "default": "same as id"},
@@ -4306,7 +4306,7 @@
     {"name": "components2", "slot": 6, "kind": "integer", "default": "0"}
    ]
   },
-  "DamperDofPropertyExplicit": {
+  "DamperDofExplicit": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "propId", "slot": 2, "kind": "integer", "default": "same as id"},
@@ -4340,7 +4340,7 @@
     {"name": "follow", "slot": 10, "kind": "text"}
    ]
   },
-  "DamperScalarProperty": {
+  "DamperScalar": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "propId", "slot": 2, "kind": "integer", "default": "same as id"},
@@ -4504,7 +4504,7 @@
      {"name": "discreteValue", "offset": 0, "kind": "any"}
    ]}
   },
-  "DesignElemRelation1": {
+  "DesignElemRelationLinear": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "kind", "slot": 2, "kind": "text"},
@@ -4519,7 +4519,7 @@
      {"name": "coefficient", "offset": 1, "kind": "any"}
    ]}
   },
-  "DesignElemRelation2": {
+  "DesignElemRelationEquation": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "kind", "slot": 2, "kind": "text"},
@@ -4553,7 +4553,7 @@
      {"name": "fieldName", "offset": 3, "kind": "text"}
    ]}
   },
-  "DesignLoadRelation1": {
+  "DesignLoadRelationLinear": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "kind", "slot": 2, "kind": "text"},
@@ -4573,7 +4573,7 @@
      {"name": "coefficient", "offset": 1, "kind": "any"}
    ]}
   },
-  "DesignMatRelation1": {
+  "DesignMatRelationLinear": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "kind", "slot": 2, "kind": "text"},
@@ -4588,7 +4588,7 @@
      {"name": "coefficient", "offset": 1, "kind": "any"}
    ]}
   },
-  "DesignMatRelation2": {
+  "DesignMatRelationEquation": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "kind", "slot": 2, "kind": "text"},
@@ -4625,7 +4625,7 @@
      {"name": "parameterValue", "offset": 1, "kind": "any"}
    ]}
   },
-  "DesignPropRelation1": {
+  "DesignPropRelationLinear": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "kind", "slot": 2, "kind": "text"},
@@ -4640,7 +4640,7 @@
      {"name": "coefficient", "offset": 1, "kind": "any"}
    ]}
   },
-  "DesignPropRelation2": {
+  "DesignPropRelationEquation": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "kind", "slot": 2, "kind": "text"},
@@ -4659,7 +4659,7 @@
      ]}}
    ]}
   },
-  "DesignResp1": {
+  "DesignRespStructural": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "entryLabel", "slot": 2, "kind": "text"},
@@ -4673,7 +4673,7 @@
      {"name": "attribute", "offset": 0, "kind": "any"}
    ]}
   },
-  "DesignResp2": {
+  "DesignRespCombined": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "entryLabel", "slot": 2, "kind": "text"},
@@ -4692,40 +4692,40 @@
      {"key": "DesignConstants", "name": "constants", "list": {"name": "constants", "offset": 1, "period": 1, "perLine": 7, "fields": [
        {"name": "constantLabel", "offset": 0, "kind": "text"}
      ]}},
-     {"key": "DesignResp1", "name": "responses", "list": {"name": "responses", "offset": 1, "period": 1, "perLine": 7, "fields": [
+     {"key": "DesignRespStructural", "name": "responses", "list": {"name": "responses", "offset": 1, "period": 1, "perLine": 7, "fields": [
        {"name": "responseId", "offset": 0, "kind": "integer"}
      ]}},
      {"key": "DesignNodes", "name": "nodeComponents", "list": {"name": "nodeComponents", "offset": 1, "period": 2, "perLine": 3, "fields": [
        {"name": "nodeId", "offset": 0, "kind": "integer"},
        {"name": "nodeComponent", "offset": 1, "kind": "integer"}
      ]}},
-     {"key": "DesignPropRelation1", "name": "propRelations", "list": {"name": "propRelations", "offset": 1, "period": 1, "perLine": 7, "fields": [
+     {"key": "DesignPropRelationLinear", "name": "propRelations", "list": {"name": "propRelations", "offset": 1, "period": 1, "perLine": 7, "fields": [
        {"name": "propRelationId", "offset": 0, "kind": "integer"}
      ]}},
-     {"key": "DesignElemRelation1", "name": "elemRelations", "list": {"name": "elemRelations", "offset": 1, "period": 1, "perLine": 7, "fields": [
+     {"key": "DesignElemRelationLinear", "name": "elemRelations", "list": {"name": "elemRelations", "offset": 1, "period": 1, "perLine": 7, "fields": [
        {"name": "elemRelationId", "offset": 0, "kind": "integer"}
      ]}},
-     {"key": "DesignMatRelation1", "name": "matRelations", "list": {"name": "matRelations", "offset": 1, "period": 1, "perLine": 7, "fields": [
+     {"key": "DesignMatRelationLinear", "name": "matRelations", "list": {"name": "matRelations", "offset": 1, "period": 1, "perLine": 7, "fields": [
        {"name": "matRelationId", "offset": 0, "kind": "integer"}
      ]}},
-     {"key": "DesignPropRelation2", "name": "propRelations2", "list": {"name": "propRelations2", "offset": 1, "period": 1, "perLine": 7, "fields": [
+     {"key": "DesignPropRelationEquation", "name": "propRelations2", "list": {"name": "propRelations2", "offset": 1, "period": 1, "perLine": 7, "fields": [
        {"name": "propRelation2Id", "offset": 0, "kind": "integer"}
      ]}},
-     {"key": "DesignElemRelation2", "name": "elemRelations2", "list": {"name": "elemRelations2", "offset": 1, "period": 1, "perLine": 7, "fields": [
+     {"key": "DesignElemRelationEquation", "name": "elemRelations2", "list": {"name": "elemRelations2", "offset": 1, "period": 1, "perLine": 7, "fields": [
        {"name": "elemRelation2Id", "offset": 0, "kind": "integer"}
      ]}},
-     {"key": "DesignMatRelation2", "name": "matRelations2", "list": {"name": "matRelations2", "offset": 1, "period": 1, "perLine": 7, "fields": [
+     {"key": "DesignMatRelationEquation", "name": "matRelations2", "list": {"name": "matRelations2", "offset": 1, "period": 1, "perLine": 7, "fields": [
        {"name": "matRelation2Id", "offset": 0, "kind": "integer"}
      ]}},
-     {"key": "DesignResp2", "name": "combinedResponses", "list": {"name": "combinedResponses", "offset": 1, "period": 1, "perLine": 7, "fields": [
+     {"key": "DesignRespCombined", "name": "combinedResponses", "list": {"name": "combinedResponses", "offset": 1, "period": 1, "perLine": 7, "fields": [
        {"name": "combinedResponseId", "offset": 0, "kind": "integer"}
      ]}},
-     {"key": "DesignLoadRelation1", "name": "loadRelations", "list": {"name": "loadRelations", "offset": 1, "period": 1, "perLine": 7, "fields": [
+     {"key": "DesignLoadRelationLinear", "name": "loadRelations", "list": {"name": "loadRelations", "offset": 1, "period": 1, "perLine": 7, "fields": [
        {"name": "loadRelationId", "offset": 0, "kind": "integer"}
      ]}}
    ]}
   },
-  "DesignResp3": {
+  "DesignRespUserRoutine": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "entryLabel", "slot": 2, "kind": "text"},
@@ -4740,35 +4740,35 @@
      {"key": "DesignConstants", "name": "constants", "list": {"name": "constants", "offset": 1, "period": 1, "perLine": 7, "fields": [
        {"name": "constantLabel", "offset": 0, "kind": "text"}
      ]}},
-     {"key": "DesignResp1", "name": "responses", "list": {"name": "responses", "offset": 1, "period": 1, "perLine": 7, "fields": [
+     {"key": "DesignRespStructural", "name": "responses", "list": {"name": "responses", "offset": 1, "period": 1, "perLine": 7, "fields": [
        {"name": "responseId", "offset": 0, "kind": "integer"}
      ]}},
      {"key": "DesignNodes", "name": "nodeComponents", "list": {"name": "nodeComponents", "offset": 1, "period": 2, "perLine": 3, "fields": [
        {"name": "nodeId", "offset": 0, "kind": "integer"},
        {"name": "nodeComponent", "offset": 1, "kind": "integer"}
      ]}},
-     {"key": "DesignPropRelation1", "name": "propRelations", "list": {"name": "propRelations", "offset": 1, "period": 1, "perLine": 7, "fields": [
+     {"key": "DesignPropRelationLinear", "name": "propRelations", "list": {"name": "propRelations", "offset": 1, "period": 1, "perLine": 7, "fields": [
        {"name": "propRelationId", "offset": 0, "kind": "integer"}
      ]}},
-     {"key": "DesignElemRelation1", "name": "elemRelations", "list": {"name": "elemRelations", "offset": 1, "period": 1, "perLine": 7, "fields": [
+     {"key": "DesignElemRelationLinear", "name": "elemRelations", "list": {"name": "elemRelations", "offset": 1, "period": 1, "perLine": 7, "fields": [
        {"name": "elemRelationId", "offset": 0, "kind": "integer"}
      ]}},
-     {"key": "DesignMatRelation1", "name": "matRelations", "list": {"name": "matRelations", "offset": 1, "period": 1, "perLine": 7, "fields": [
+     {"key": "DesignMatRelationLinear", "name": "matRelations", "list": {"name": "matRelations", "offset": 1, "period": 1, "perLine": 7, "fields": [
        {"name": "matRelationId", "offset": 0, "kind": "integer"}
      ]}},
-     {"key": "DesignPropRelation2", "name": "propRelations2", "list": {"name": "propRelations2", "offset": 1, "period": 1, "perLine": 7, "fields": [
+     {"key": "DesignPropRelationEquation", "name": "propRelations2", "list": {"name": "propRelations2", "offset": 1, "period": 1, "perLine": 7, "fields": [
        {"name": "propRelation2Id", "offset": 0, "kind": "integer"}
      ]}},
-     {"key": "DesignElemRelation2", "name": "elemRelations2", "list": {"name": "elemRelations2", "offset": 1, "period": 1, "perLine": 7, "fields": [
+     {"key": "DesignElemRelationEquation", "name": "elemRelations2", "list": {"name": "elemRelations2", "offset": 1, "period": 1, "perLine": 7, "fields": [
        {"name": "elemRelation2Id", "offset": 0, "kind": "integer"}
      ]}},
-     {"key": "DesignMatRelation2", "name": "matRelations2", "list": {"name": "matRelations2", "offset": 1, "period": 1, "perLine": 7, "fields": [
+     {"key": "DesignMatRelationEquation", "name": "matRelations2", "list": {"name": "matRelations2", "offset": 1, "period": 1, "perLine": 7, "fields": [
        {"name": "matRelation2Id", "offset": 0, "kind": "integer"}
      ]}},
-     {"key": "DesignResp2", "name": "combinedResponses", "list": {"name": "combinedResponses", "offset": 1, "period": 1, "perLine": 7, "fields": [
+     {"key": "DesignRespCombined", "name": "combinedResponses", "list": {"name": "combinedResponses", "offset": 1, "period": 1, "perLine": 7, "fields": [
        {"name": "combinedResponseId", "offset": 0, "kind": "integer"}
      ]}},
-     {"key": "DesignLoadRelation1", "name": "loadRelations", "list": {"name": "loadRelations", "offset": 1, "period": 1, "perLine": 7, "fields": [
+     {"key": "DesignLoadRelationLinear", "name": "loadRelations", "list": {"name": "loadRelations", "offset": 1, "period": 1, "perLine": 7, "fields": [
        {"name": "loadRelationId", "offset": 0, "kind": "integer"}
      ]}},
      {"key": "UserData", "name": "userData", "list": {"name": "userData", "offset": 1, "period": 7, "perLine": 1, "fields": [
@@ -4919,7 +4919,7 @@
      ]}
     }
    ],
-   "note": "a value of a column is a real (the element of the next row), an integer (the row of the element that follows) or THRU then a row (the element above repeated down to it)"
+   "note": "a value of a column is a real (the element of the next row), an integer (the row of the element that follows) or Through then a row (the element above repeated down to it)"
   },
   "DirectMatrixAeroJ": {
    "fields": [],
@@ -6144,7 +6144,7 @@
      {"name": "components", "offset": 1, "kind": "integer"}
    ]}
   },
-  "FixedBoundaryDofSet1": {
+  "FixedBoundaryDofSetList": {
    "fields": [
     {"name": "components", "slot": 1, "kind": "integer", "default": "0"}
    ],
@@ -6152,14 +6152,14 @@
      {"name": "node", "offset": 0, "kind": "any"}
    ]}
   },
-  "FixedBoundaryDofs": {
+  "ReductionFixedDofs": {
    "fields": [],
    "group": {"name": "pairs", "firstSlot": 1, "period": 2, "fields": [
      {"name": "node", "offset": 0, "kind": "integer"},
      {"name": "components", "offset": 1, "kind": "integer"}
    ]}
   },
-  "FixedBoundaryDofs1": {
+  "ReductionFixedDofList": {
    "fields": [
     {"name": "components", "slot": 1, "kind": "integer", "default": "0"}
    ],
@@ -6325,7 +6325,7 @@
      {"name": "components", "offset": 1, "kind": "integer"}
    ]}
   },
-  "FreeBoundaryDofSet1": {
+  "FreeBoundaryDofSetList": {
    "fields": [
     {"name": "components", "slot": 1, "kind": "integer", "default": "0"}
    ],
@@ -6333,14 +6333,14 @@
      {"name": "node", "offset": 0, "kind": "any"}
    ]}
   },
-  "FreeBoundaryDofs": {
+  "ReductionFreeDofs": {
    "fields": [],
    "group": {"name": "pairs", "firstSlot": 1, "period": 2, "fields": [
      {"name": "node", "offset": 0, "kind": "integer"},
      {"name": "components", "offset": 1, "kind": "integer"}
    ]}
   },
-  "FreeBoundaryDofs1": {
+  "ReductionFreeDofList": {
    "fields": [
     {"name": "components", "slot": 1, "kind": "any", "default": "0"}
    ],
@@ -6405,7 +6405,7 @@
     }
    ]
   },
-  "FreqBetweenModes3": {
+  "FreqBetweenModes": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "frequency1", "slot": 2, "kind": "real"},
@@ -6415,7 +6415,7 @@
     {"name": "clustering", "slot": 6, "kind": "real", "default": "1.0"}
    ]
   },
-  "FreqLinearSteps1": {
+  "FreqLinearSteps": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "frequency1", "slot": 2, "kind": "real", "default": "0.0"},
@@ -6431,7 +6431,7 @@
      {"name": "frequency", "offset": 0, "kind": "real"}
    ]}
   },
-  "FreqLogSteps2": {
+  "FreqLogSteps": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "frequency1", "slot": 2, "kind": "real"},
@@ -6439,7 +6439,7 @@
     {"name": "intervalCount", "slot": 4, "kind": "integer", "default": "1"}
    ]
   },
-  "FreqModeFractions5": {
+  "FreqModeFractions": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "frequency1", "slot": 2, "kind": "real", "default": "0.0"},
@@ -6449,7 +6449,7 @@
      {"name": "fraction", "offset": 0, "kind": "real"}
    ]}
   },
-  "FreqResponseLoad1": {
+  "FreqResponseLoadRealImag": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "excitationId", "slot": 2, "kind": "integer"},
@@ -6464,7 +6464,7 @@
     {"name": "kind", "slot": 7, "kind": "any", "default": "Load"}
    ]
   },
-  "FreqResponseLoad2": {
+  "FreqResponseLoadAmplitudePhase": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "excitationId", "slot": 2, "kind": "integer"},
@@ -6479,7 +6479,7 @@
     {"name": "kind", "slot": 7, "kind": "any", "default": "Load"}
    ]
   },
-  "FreqSpreadAroundModes4": {
+  "FreqSpreadAroundModes": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "frequency1", "slot": 2, "kind": "real", "default": "0.0"},
@@ -6790,7 +6790,7 @@
      ]}}
    ]}
   },
-  "GeneralFrame3": {
+  "GeneralFrame": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "methodName", "slot": 2, "kind": "text", "default": "EulerAngles313"},
@@ -6808,7 +6808,7 @@
      {"name": "components", "offset": 1, "kind": "integer"}
    ]}
   },
-  "GeneralizedDofSet1": {
+  "GeneralizedDofSetList": {
    "fields": [
     {"name": "components", "slot": 1, "kind": "integer", "default": "0"}
    ],
@@ -6890,7 +6890,7 @@
     {"name": "node2", "slot": 4, "kind": "integer", "default": "0"}
    ]
   },
-  "HeatCapacityProp5": {
+  "HeatCapacityProp": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "matId", "slot": 2, "kind": "integer"},
@@ -6912,7 +6912,7 @@
     {"name": "timeConstant", "slot": 11, "kind": "real", "default": "0.0"}
    ]
   },
-  "HeatFluxBoundaryLoad3": {
+  "HeatFluxControlledLoad": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "heatFlux", "slot": 2, "kind": "real"},
@@ -6922,7 +6922,7 @@
      {"name": "elemId", "offset": 0, "kind": "any"}
    ]}
   },
-  "HeatFluxNodalLoad2": {
+  "HeatFluxNodalLoad": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "elemId", "slot": 2, "kind": "integer"},
@@ -6952,7 +6952,7 @@
     {"name": "node8", "slot": 12, "kind": "integer", "default": "0"}
    ]
   },
-  "HeatFluxSurfaceLoad1": {
+  "HeatFluxUniformLoad": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "heatFlux", "slot": 2, "kind": "real"}
@@ -7059,7 +7059,7 @@
     {"name": "node8", "slot": 16, "kind": "integer", "default": "0"}
    ]
   },
-  "HeatSurfaceProperty": {
+  "HeatSurfacePointOrLine": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "propId", "slot": 2, "kind": "integer"},
@@ -7426,7 +7426,7 @@
     {"name": "volumetricTableId", "slot": 56, "kind": "integer", "default": "0"}
    ]
   },
-  "IdListSet1": {
+  "IdList": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"}
    ],
@@ -7843,7 +7843,7 @@
      {"name": "caseId", "offset": 1, "kind": "integer"}
    ]}
   },
-  "MassDofProperty": {
+  "MassDof": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "propId", "slot": 2, "kind": "integer", "default": "same as id"},
@@ -7863,7 +7863,7 @@
     {"name": "components2", "slot": 6, "kind": "integer", "default": "0"}
    ]
   },
-  "MassScalarProperty": {
+  "MassScalar": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "propId", "slot": 2, "kind": "integer", "default": "same as id"},
@@ -8192,7 +8192,7 @@
     {"name": "pointB3", "slot": 7, "kind": "integer"}
    ]
   },
-  "ModuleMirror1": {
+  "ModuleMirrorByPoints": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "point1", "slot": 2, "kind": "integer"},
@@ -8200,7 +8200,7 @@
     {"name": "point3", "slot": 4, "kind": "integer"}
    ]
   },
-  "ModuleMirror2": {
+  "ModuleMirrorByFrame": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "frameId", "slot": 2, "kind": "integer", "default": "0"},
@@ -8305,7 +8305,7 @@
     {"name": "referenceTemperature", "slot": 9, "kind": "real", "default": "0.0"}
    ]
   },
-  "ModuleRotation1": {
+  "ModuleRotationByPoints": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "referenceNode", "slot": 2, "kind": "integer", "default": "0"},
@@ -8314,7 +8314,7 @@
     {"name": "magnitude", "slot": 5, "kind": "real"}
    ]
   },
-  "ModuleRotation2": {
+  "ModuleRotationByFrame": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "frameId", "slot": 2, "kind": "integer", "default": "0"},
@@ -8429,7 +8429,7 @@
     {"name": "sampledComponents", "slot": 16, "kind": "integer"}
    ]
   },
-  "MonitorElemLoad2": {
+  "MonitorElemLoad": {
    "fields": [
     {"name": "entryName", "slot": 1, "kind": "text"},
     {"name": "label", "slot": 2, "kind": "text", "span": 7},
@@ -8452,7 +8452,7 @@
      {"name": "textAttribute", "offset": 4, "kind": "text", "span": 4}
    ]}
   },
-  "MonitorIntegratedLoad1": {
+  "MonitorIntegratedLoad": {
    "fields": [
     {"name": "entryName", "slot": 1, "kind": "text"},
     {"name": "label", "slot": 2, "kind": "text", "span": 7},
@@ -8465,7 +8465,7 @@
     {"name": "displacementFrameId", "slot": 15, "kind": "integer", "default": "same as positionFrameId"}
    ]
   },
-  "MonitorNodeForceSum3": {
+  "MonitorNodeForceSum": {
    "fields": [
     {"name": "entryName", "slot": 1, "kind": "text"},
     {"name": "label", "slot": 2, "kind": "text", "span": 7},
@@ -8588,7 +8588,7 @@
      {"key": "StructMonitorIntegratedLoad", "name": "structuralPointMembers", "fields": [], "list": {"name": "members", "offset": 1, "period": 1, "perLine": 7, "fields": [
        {"name": "memberName", "offset": 0, "kind": "text"}
      ]}},
-     {"key": "MonitorNodeForceSum3", "name": "nodeForceSumMembers", "fields": [], "list": {"name": "members", "offset": 1, "period": 1, "perLine": 7, "fields": [
+     {"key": "MonitorNodeForceSum", "name": "nodeForceSumMembers", "fields": [], "list": {"name": "members", "offset": 1, "period": 1, "perLine": 7, "fields": [
        {"name": "memberName", "offset": 0, "kind": "text"}
      ]}}
    ]}
@@ -8640,7 +8640,7 @@
      {"name": "memberSetId", "offset": 0, "kind": "integer"}
    ]}
   },
-  "MultiPointConstrValue": {
+  "MultiPointConstrValueByLoad": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "dependentNode1", "slot": 2, "kind": "integer"},
@@ -8721,7 +8721,7 @@
      {"name": "targetValue", "offset": 1, "kind": "real"}
    ]}
   },
-  "NonStructMass1": {
+  "NonStructMassList": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "type", "slot": 2, "kind": "text"},
@@ -8741,7 +8741,7 @@
      {"name": "targetValue", "offset": 1, "kind": "real"}
    ]}
   },
-  "NonStructMassLumped1": {
+  "NonStructMassLumpedList": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "type", "slot": 2, "kind": "text"},
@@ -8783,7 +8783,7 @@
      ]}
    ]}
   },
-  "NonlinearBushForceTables": {
+  "NonlinearBushingForceTables": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "form", "slot": 2, "kind": "text"},
@@ -8827,7 +8827,7 @@
     {"name": "termTable66", "slot": 54, "kind": "integer"}
    ]
   },
-  "NonlinearBushLoad3D": {
+  "NonlinearBushingLoad3D": {
    "fields": [
     {"name": "setId", "slot": 1, "kind": "integer"},
     {"name": "nodeA", "slot": 2, "kind": "integer"},
@@ -8946,7 +8946,7 @@
      ]}
    ]}
   },
-  "NonlinearNegativePowerLoad4": {
+  "NonlinearNegativePowerLoad": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "nodeI", "slot": 2, "kind": "integer"},
@@ -8965,7 +8965,7 @@
      {"name": "outputItem", "offset": 0, "kind": "text"}
    ]}
   },
-  "NonlinearPositivePowerLoad3": {
+  "NonlinearPositivePowerLoad": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "nodeI", "slot": 2, "kind": "integer"},
@@ -8976,7 +8976,7 @@
     {"name": "exponent", "slot": 7, "kind": "real"}
    ]
   },
-  "NonlinearProductLoad2": {
+  "NonlinearProductLoad": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "nodeI", "slot": 2, "kind": "integer"},
@@ -9144,7 +9144,7 @@
      ]}
    ]}
   },
-  "NonlinearTableLoad1": {
+  "NonlinearTableLoad": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "nodeI", "slot": 2, "kind": "integer"},
@@ -9254,7 +9254,7 @@
      {"name": "components", "offset": 1, "kind": "integer"}
    ]}
   },
-  "OmittedDofSet1": {
+  "OmittedDofSetList": {
    "fields": [
     {"name": "components", "slot": 1, "kind": "integer", "default": "0"}
    ],
@@ -9791,7 +9791,7 @@
     {"name": "directionZ", "slot": 7, "kind": "real", "default": "0.0"}
    ]
   },
-  "PointForceLoad1": {
+  "PointForceLoadAlongLine": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "node", "slot": 2, "kind": "integer"},
@@ -9800,7 +9800,7 @@
     {"name": "node2", "slot": 5, "kind": "integer"}
    ]
   },
-  "PointForceLoad2": {
+  "PointForceLoadNormal": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "node", "slot": 2, "kind": "integer"},
@@ -9867,7 +9867,7 @@
     {"name": "directionZ", "slot": 7, "kind": "real", "default": "0.0"}
    ]
   },
-  "PointMomentLoad1": {
+  "PointMomentLoadAlongLine": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "node", "slot": 2, "kind": "integer"},
@@ -9876,7 +9876,7 @@
     {"name": "node2", "slot": 5, "kind": "integer"}
    ]
   },
-  "PointMomentLoad2": {
+  "PointMomentLoadNormal": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "node", "slot": 2, "kind": "integer"},
@@ -10146,7 +10146,7 @@
      {"name": "elemMatId", "offset": 1, "kind": "integer"}
    ]}
   },
-  "PropertyListSet4": {
+  "PropertyIdList": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "entityClass", "slot": 2, "kind": "text"},
@@ -10233,7 +10233,7 @@
     {"name": "cornerThickness4", "slot": 14, "kind": "real"}
    ]
   },
-  "PlaneStrainQuad": {
+  "PlaneStrainQuad9": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "propId", "slot": 2, "kind": "integer"},
@@ -10281,7 +10281,7 @@
      {"name": "pairSetId", "offset": 0, "kind": "integer"}
    ]}
   },
-  "RadiationCavityList": {
+  "RadiationCavityElems": {
    "fields": [
     {"name": "cavityId", "slot": 1, "kind": "integer"},
     {"name": "matrixKind", "slot": 2, "kind": "integer"}
@@ -10290,7 +10290,7 @@
      {"name": "elemId", "offset": 0, "kind": "any"}
    ]}
   },
-  "RadiationCavitySet": {
+  "RadiationCavitySelection": {
    "fields": [],
    "group": {"name": "cavities", "firstSlot": 1, "period": 1, "fields": [
      {"name": "cavityId", "offset": 0, "kind": "integer"}
@@ -10374,7 +10374,7 @@
     {"name": "normComponent", "slot": 11, "kind": "integer", "default": "0"}
    ]
   },
-  "RectFrame1": {
+  "RectFrameByNodes": {
    "fields": [
     {"name": "frameIdA", "slot": 1, "kind": "integer"},
     {"name": "node1A", "slot": 2, "kind": "integer"},
@@ -10386,7 +10386,7 @@
     {"name": "node3B", "slot": 8, "kind": "integer"}
    ]
   },
-  "RectFrame2": {
+  "RectFrameByPoints": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "referenceFrameId", "slot": 2, "kind": "integer", "default": "0"},
@@ -10401,7 +10401,7 @@
     {"name": "pointC3", "slot": 11, "kind": "real", "default": "0.0"}
    ]
   },
-  "RectFrame3": {
+  "RectFrameMoving": {
    "fields": [
     {"name": "frameIdA", "slot": 1, "kind": "integer"},
     {"name": "node1A", "slot": 2, "kind": "integer"},
@@ -10440,7 +10440,7 @@
      {"name": "components", "offset": 1, "kind": "integer"}
    ]}
   },
-  "ResidualVectorDofs1": {
+  "ResidualVectorDofList": {
    "fields": [
     {"name": "components", "slot": 1, "kind": "integer", "default": "0"}
    ],
@@ -10510,7 +10510,7 @@
     {"name": "referenceTemperature", "slot": 9, "kind": "real", "default": "0.0"}
    ]
   },
-  "RigidBar1": {
+  "RigidBarFromA": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "nodeA", "slot": 2, "kind": "integer"},
@@ -10569,7 +10569,7 @@
        {"name": "dependentNodes", "offset": 0, "kind": "any"}
      ]}
    ],
-   "note": "a list of nodes may hold THRU between two nodes (a range)"
+   "note": "a list of nodes may hold Through between two nodes (a range)"
   },
   "RigidBodyStar": {
    "fields": [
@@ -10720,7 +10720,7 @@
     {"name": "referenceTemperature", "slot": 13, "kind": "real", "default": "0.0"}
    ]
   },
-  "RigidTriaPlate1": {
+  "RigidTriaPlateFromA": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "nodeA", "slot": 2, "kind": "integer"},
@@ -11353,7 +11353,7 @@
     {"name": "detonationTime", "slot": 7, "kind": "real", "default": "0.0"}
    ]
   },
-  "SphericalFrame1": {
+  "SphericalFrameByNodes": {
    "fields": [
     {"name": "frameIdA", "slot": 1, "kind": "integer"},
     {"name": "node1A", "slot": 2, "kind": "integer"},
@@ -11365,7 +11365,7 @@
     {"name": "node3B", "slot": 8, "kind": "integer"}
    ]
   },
-  "SphericalFrame2": {
+  "SphericalFrameByPoints": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "referenceFrameId", "slot": 2, "kind": "integer", "default": "0"},
@@ -11392,7 +11392,7 @@
     {"name": "failureTime", "slot": 18, "kind": "real"}
    ]
   },
-  "SpringDofProperty": {
+  "SpringDof": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "propId", "slot": 2, "kind": "integer", "default": "same as id"},
@@ -11402,7 +11402,7 @@
     {"name": "components2", "slot": 6, "kind": "integer", "default": "0"}
    ]
   },
-  "SpringDofPropertyExplicit": {
+  "SpringDofExplicit": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "propId", "slot": 2, "kind": "integer", "default": "same as id"},
@@ -11438,7 +11438,7 @@
     {"name": "follow", "slot": 10, "kind": "text"}
    ]
   },
-  "SpringScalarProperty": {
+  "SpringScalar": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "propId", "slot": 2, "kind": "integer", "default": "same as id"},
@@ -11735,7 +11735,7 @@
      {"name": "coefficient", "offset": 2, "kind": "real"}
    ]}
   },
-  "SuperelementDesignResp2": {
+  "SuperelementDesignRespCombined": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "entryLabel", "slot": 2, "kind": "text"},
@@ -11756,7 +11756,7 @@
        {"name": "superelementId", "offset": 0, "kind": "integer"},
        {"name": "constantLabel", "offset": 1, "kind": "text"}
      ]}},
-     {"key": "DesignResp1", "name": "responses", "fields": [], "list": {"name": "responses", "offset": 1, "period": 2, "perLine": 3, "fields": [
+     {"key": "DesignRespStructural", "name": "responses", "fields": [], "list": {"name": "responses", "offset": 1, "period": 2, "perLine": 3, "fields": [
        {"name": "superelementId", "offset": 0, "kind": "integer"},
        {"name": "responseId", "offset": 1, "kind": "integer"}
      ]}},
@@ -11765,33 +11765,33 @@
        {"name": "nodeId", "offset": 1, "kind": "integer"},
        {"name": "nodeComponents", "offset": 2, "kind": "integer"}
      ]}},
-     {"key": "DesignPropRelation1", "name": "propRelations", "fields": [], "list": {"name": "propRelations", "offset": 1, "period": 2, "perLine": 3, "fields": [
+     {"key": "DesignPropRelationLinear", "name": "propRelations", "fields": [], "list": {"name": "propRelations", "offset": 1, "period": 2, "perLine": 3, "fields": [
        {"name": "superelementId", "offset": 0, "kind": "integer"},
        {"name": "propRelationId", "offset": 1, "kind": "integer"}
      ]}},
-     {"key": "DesignElemRelation1", "name": "elemRelations", "fields": [], "list": {"name": "elemRelations", "offset": 1, "period": 2, "perLine": 3, "fields": [
+     {"key": "DesignElemRelationLinear", "name": "elemRelations", "fields": [], "list": {"name": "elemRelations", "offset": 1, "period": 2, "perLine": 3, "fields": [
        {"name": "superelementId", "offset": 0, "kind": "integer"},
        {"name": "elemRelationId", "offset": 1, "kind": "integer"}
      ]}},
-     {"key": "DesignMatRelation1", "name": "matRelations", "fields": [], "list": {"name": "matRelations", "offset": 1, "period": 2, "perLine": 3, "fields": [
+     {"key": "DesignMatRelationLinear", "name": "matRelations", "fields": [], "list": {"name": "matRelations", "offset": 1, "period": 2, "perLine": 3, "fields": [
        {"name": "superelementId", "offset": 0, "kind": "integer"},
        {"name": "matRelationId", "offset": 1, "kind": "integer"}
      ]}},
-     {"key": "DesignPropRelation2", "name": "propRelations2", "fields": [], "list": {"name": "propRelations2", "offset": 1, "period": 2, "perLine": 3, "fields": [
+     {"key": "DesignPropRelationEquation", "name": "propRelations2", "fields": [], "list": {"name": "propRelations2", "offset": 1, "period": 2, "perLine": 3, "fields": [
        {"name": "superelementId", "offset": 0, "kind": "integer"},
        {"name": "propRelation2Id", "offset": 1, "kind": "integer"}
      ]}},
-     {"key": "DesignElemRelation2", "name": "elemRelations2", "fields": [], "list": {"name": "elemRelations2", "offset": 1, "period": 2, "perLine": 3, "fields": [
+     {"key": "DesignElemRelationEquation", "name": "elemRelations2", "fields": [], "list": {"name": "elemRelations2", "offset": 1, "period": 2, "perLine": 3, "fields": [
        {"name": "superelementId", "offset": 0, "kind": "integer"},
        {"name": "elemRelation2Id", "offset": 1, "kind": "integer"}
      ]}},
-     {"key": "DesignMatRelation2", "name": "matRelations2", "fields": [], "list": {"name": "matRelations2", "offset": 1, "period": 2, "perLine": 3, "fields": [
+     {"key": "DesignMatRelationEquation", "name": "matRelations2", "fields": [], "list": {"name": "matRelations2", "offset": 1, "period": 2, "perLine": 3, "fields": [
        {"name": "superelementId", "offset": 0, "kind": "integer"},
        {"name": "matRelation2Id", "offset": 1, "kind": "integer"}
      ]}}
    ]}
   },
-  "SuperelementDesignResp3": {
+  "SuperelementDesignRespUserRoutine": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "entryLabel", "slot": 2, "kind": "text"},
@@ -11808,7 +11808,7 @@
        {"name": "superelementId", "offset": 0, "kind": "integer"},
        {"name": "constantLabel", "offset": 1, "kind": "text"}
      ]}},
-     {"key": "DesignResp1", "name": "responses", "fields": [], "list": {"name": "responses", "offset": 1, "period": 2, "perLine": 3, "fields": [
+     {"key": "DesignRespStructural", "name": "responses", "fields": [], "list": {"name": "responses", "offset": 1, "period": 2, "perLine": 3, "fields": [
        {"name": "superelementId", "offset": 0, "kind": "integer"},
        {"name": "responseId", "offset": 1, "kind": "integer"}
      ]}},
@@ -11817,27 +11817,27 @@
        {"name": "nodeId", "offset": 1, "kind": "integer"},
        {"name": "nodeComponents", "offset": 2, "kind": "integer"}
      ]}},
-     {"key": "DesignPropRelation1", "name": "propRelations", "fields": [], "list": {"name": "propRelations", "offset": 1, "period": 2, "perLine": 3, "fields": [
+     {"key": "DesignPropRelationLinear", "name": "propRelations", "fields": [], "list": {"name": "propRelations", "offset": 1, "period": 2, "perLine": 3, "fields": [
        {"name": "superelementId", "offset": 0, "kind": "integer"},
        {"name": "propRelationId", "offset": 1, "kind": "integer"}
      ]}},
-     {"key": "DesignElemRelation1", "name": "elemRelations", "fields": [], "list": {"name": "elemRelations", "offset": 1, "period": 2, "perLine": 3, "fields": [
+     {"key": "DesignElemRelationLinear", "name": "elemRelations", "fields": [], "list": {"name": "elemRelations", "offset": 1, "period": 2, "perLine": 3, "fields": [
        {"name": "superelementId", "offset": 0, "kind": "integer"},
        {"name": "elemRelationId", "offset": 1, "kind": "integer"}
      ]}},
-     {"key": "DesignMatRelation1", "name": "matRelations", "fields": [], "list": {"name": "matRelations", "offset": 1, "period": 2, "perLine": 3, "fields": [
+     {"key": "DesignMatRelationLinear", "name": "matRelations", "fields": [], "list": {"name": "matRelations", "offset": 1, "period": 2, "perLine": 3, "fields": [
        {"name": "superelementId", "offset": 0, "kind": "integer"},
        {"name": "matRelationId", "offset": 1, "kind": "integer"}
      ]}},
-     {"key": "DesignPropRelation2", "name": "propRelations2", "fields": [], "list": {"name": "propRelations2", "offset": 1, "period": 2, "perLine": 3, "fields": [
+     {"key": "DesignPropRelationEquation", "name": "propRelations2", "fields": [], "list": {"name": "propRelations2", "offset": 1, "period": 2, "perLine": 3, "fields": [
        {"name": "superelementId", "offset": 0, "kind": "integer"},
        {"name": "propRelation2Id", "offset": 1, "kind": "integer"}
      ]}},
-     {"key": "DesignElemRelation2", "name": "elemRelations2", "fields": [], "list": {"name": "elemRelations2", "offset": 1, "period": 2, "perLine": 3, "fields": [
+     {"key": "DesignElemRelationEquation", "name": "elemRelations2", "fields": [], "list": {"name": "elemRelations2", "offset": 1, "period": 2, "perLine": 3, "fields": [
        {"name": "superelementId", "offset": 0, "kind": "integer"},
        {"name": "elemRelation2Id", "offset": 1, "kind": "integer"}
      ]}},
-     {"key": "DesignMatRelation2", "name": "matRelations2", "fields": [], "list": {"name": "matRelations2", "offset": 1, "period": 2, "perLine": 3, "fields": [
+     {"key": "DesignMatRelationEquation", "name": "matRelations2", "fields": [], "list": {"name": "matRelations2", "offset": 1, "period": 2, "perLine": 3, "fields": [
        {"name": "superelementId", "offset": 0, "kind": "integer"},
        {"name": "matRelation2Id", "offset": 1, "kind": "integer"}
      ]}},
@@ -11893,7 +11893,7 @@
      {"name": "components", "offset": 1, "kind": "integer"}
    ]}
   },
-  "SuperelementFixedDofSet1": {
+  "SuperelementFixedDofSetList": {
    "fields": [
     {"name": "superelementId", "slot": 1, "kind": "integer"},
     {"name": "components", "slot": 2, "kind": "integer", "default": "0"}
@@ -11917,7 +11917,7 @@
      {"name": "components", "offset": 1, "kind": "integer"}
    ]}
   },
-  "SuperelementFreeDofSet1": {
+  "SuperelementFreeDofSetList": {
    "fields": [
     {"name": "superelementId", "slot": 1, "kind": "integer"},
     {"name": "components", "slot": 2, "kind": "any", "default": "0"}
@@ -11941,7 +11941,7 @@
      {"name": "components", "offset": 1, "kind": "integer"}
    ]}
   },
-  "SuperelementGeneralizedDofSet1": {
+  "SuperelementGeneralizedDofSetList": {
    "fields": [
     {"name": "superelementId", "slot": 1, "kind": "integer"},
     {"name": "components", "slot": 2, "kind": "integer", "default": "0"}
@@ -12071,7 +12071,7 @@
      {"name": "components", "offset": 1, "kind": "integer"}
    ]}
   },
-  "SuperelementUserDofSet1": {
+  "SuperelementUserDofSetList": {
    "fields": [
     {"name": "superelementId", "slot": 1, "kind": "integer"},
     {"name": "setName", "slot": 2, "kind": "text"},
@@ -12115,7 +12115,7 @@
     {"name": "environmentSpecificHeat", "slot": 8, "kind": "real"}
    ]
   },
-  "TableDynamic1": {
+  "TableDynamic": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "xAxisKind", "slot": 2, "kind": "text"},
@@ -12126,7 +12126,7 @@
      {"name": "y", "offset": 1, "kind": "real"}
    ]}
   },
-  "TableDynamic2": {
+  "TableDynamicShifted": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "abscissaShift", "slot": 2, "kind": "real", "default": "0.0"}
@@ -12136,7 +12136,7 @@
      {"name": "y", "offset": 1, "kind": "real"}
    ]}
   },
-  "TableDynamic3": {
+  "TableDynamicScaled": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "abscissaShift", "slot": 2, "kind": "real"},
@@ -12147,7 +12147,7 @@
      {"name": "y", "offset": 1, "kind": "real"}
    ]}
   },
-  "TableDynamic4": {
+  "TableDynamicPolynomial": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "abscissaShift", "slot": 2, "kind": "real"},
@@ -12159,7 +12159,7 @@
      {"name": "coefficient", "offset": 0, "kind": "any"}
    ]}
   },
-  "TableDynamic5": {
+  "TableDynamicTwoVariables": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"}
    ],
@@ -12184,7 +12184,7 @@
     {"name": "gustVelocity", "slot": 4, "kind": "real"}
    ]
   },
-  "TableHeat1": {
+  "TableHeat": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"}
    ],
@@ -12202,7 +12202,7 @@
      {"name": "table", "offset": 1, "kind": "integer"}
    ]}
   },
-  "TableMaterial1": {
+  "TableMaterial": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "xAxisKind", "slot": 2, "kind": "text"},
@@ -12213,7 +12213,7 @@
      {"name": "y", "offset": 1, "kind": "real"}
    ]}
   },
-  "TableMaterial2": {
+  "TableMaterialShifted": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "abscissaShift", "slot": 2, "kind": "real", "default": "0.0"}
@@ -12223,7 +12223,7 @@
      {"name": "y", "offset": 1, "kind": "real"}
    ]}
   },
-  "TableMaterial3": {
+  "TableMaterialScaled": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "abscissaShift", "slot": 2, "kind": "real"},
@@ -12234,7 +12234,7 @@
      {"name": "y", "offset": 1, "kind": "real"}
    ]}
   },
-  "TableMaterial4": {
+  "TableMaterialPolynomial": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "abscissaShift", "slot": 2, "kind": "real"},
@@ -12246,7 +12246,7 @@
      {"name": "coefficient", "offset": 0, "kind": "any"}
    ]}
   },
-  "TableModalDamping1": {
+  "TableModalDamping": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "kind", "slot": 2, "kind": "text", "default": "StructuralDamping"}
@@ -12256,7 +12256,7 @@
      {"name": "y", "offset": 1, "kind": "real"}
    ]}
   },
-  "TableMultiVariable0": {
+  "TableOneVariable": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "kind", "slot": 3, "kind": "integer"},
@@ -12270,7 +12270,7 @@
      {"name": "ordinate", "offset": 1, "kind": "real"}
    ]}
   },
-  "TableMultiVariable1": {
+  "TableMultiVariableOrdered": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "variableCount", "slot": 2, "kind": "integer"},
@@ -12317,7 +12317,7 @@
      ]}
    ]
   },
-  "TableMultiVariable2": {
+  "TableMultiVariableByPoint": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "variableCount", "slot": 2, "kind": "integer"},
@@ -12364,7 +12364,7 @@
      ]}
    ]
   },
-  "TableRandomSpectrum1": {
+  "TableRandomSpectrum": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "xAxisKind", "slot": 2, "kind": "text"},
@@ -12390,7 +12390,7 @@
      {"name": "pointValue", "offset": 3, "kind": "real"}
    ]}
   },
-  "TableStress1": {
+  "TableStress": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "kind", "slot": 2, "kind": "integer", "default": "1"}
@@ -12664,7 +12664,7 @@
      {"name": "outputSet", "offset": 1, "kind": "integer"}
    ]}
   },
-  "TransientFormulaLoad2": {
+  "TransientFormulaLoad": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "excitationId", "slot": 2, "kind": "integer"},
@@ -12690,7 +12690,7 @@
     {"name": "initialVelocity", "slot": 5, "kind": "real", "default": "0.0"}
    ]
   },
-  "TransientTableLoad1": {
+  "TransientTableLoad": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "excitationId", "slot": 2, "kind": "integer"},
@@ -12847,7 +12847,7 @@
     {"name": "outerDiameter2", "slot": 6, "kind": "real", "default": "same as outerDiameter"}
    ]
   },
-  "TypedListSet3": {
+  "TypedIdList": {
    "fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "kind", "slot": 2, "kind": "text"}
@@ -12907,7 +12907,7 @@
      {"name": "components", "offset": 1, "kind": "integer"}
    ]}
   },
-  "UserDofSet1": {
+  "UserDofSetList": {
    "fields": [
     {"name": "setName", "slot": 1, "kind": "text"},
     {"name": "components", "slot": 2, "kind": "integer", "default": "0"}

@@ -18,8 +18,8 @@ namespace
 struct TypeShape
 {
     ElementShape shape = ElementShape::None;
-    bool alternating = false; // AxisymTria6: the corners are G1, G3, G5
-    bool threeNode = false;   // Beam3: the nodes are GA, GB and GC (GO is the orientation node)
+    bool alternating = false; // AxisymTria6InlineMat: the corners are node1, node3, node5
+    bool threeNode = false;   // Beam3: the nodes are nodeA, nodeB and nodeC (orientationNode is the orientation node)
 };
 
 bool isAny(std::string_view name, std::initializer_list<std::string_view> names)
@@ -32,9 +32,9 @@ TypeShape shapeOfCard(std::string_view name)
     if (isAny(name, {"ShellTria3", "ShellTria3Drilling", "ShellTria6", "PlaneStrainTria3", "PlaneStrainTria6",
                      "PlaneStressTria3", "PlaneStressTria6", "AxisymTria"}))
         return {ElementShape::Triangle, false, false};
-    if (name == "AxisymTria6")
+    if (name == "AxisymTria6InlineMat")
         return {ElementShape::Triangle, true, false};
-    if (isAny(name, {"ShellQuad4", "ShellQuad4Drilling", "ShellQuad8", "PlaneStrainQuad", "ShearPanel4", "AxisymQuad",
+    if (isAny(name, {"ShellQuad4", "ShellQuad4Drilling", "ShellQuad8", "PlaneStrainQuad9", "ShearPanel4", "AxisymQuad9",
                      "AxisymQuad4", "AxisymQuad8", "PlaneStrainQuad4", "PlaneStrainQuad8", "PlaneStressQuad4",
                      "PlaneStressQuad8"}))
         return {ElementShape::Quadrilateral, false, false};
@@ -56,20 +56,20 @@ TypeShape shapeOfCard(std::string_view name)
                      "Bushing",
                      "Gap2",
                      "Bushing1D",
-                     "SpringDofProperty",
+                     "SpringDof",
                      "SpringDofInline",
-                     "DamperDofProperty",
+                     "DamperDof",
                      "DamperDofInline",
                      "ViscousDamper2",
-                     "MassDofProperty",
+                     "MassDof",
                      "MassDofInline",
                      "CurvedBeam2",
                      "MarkerBody",
                      "ShellAxisym",
                      "Bushing2D",
-                     "SpringDofPropertyExplicit",
+                     "SpringDofExplicit",
                      "SpringDofInlineExplicit",
-                     "DamperDofPropertyExplicit",
+                     "DamperDofExplicit",
                      "DamperDofInlineExplicit",
                      "SpringOffsetExplicit"}))
         return {ElementShape::Line, false, false};
@@ -86,8 +86,9 @@ const std::vector<TypeShape>& shapes()
         for (std::size_t type = 1; type < registry.size(); ++type)
         {
             const model::CardTypeInfo& info = registry.entry(static_cast<std::uint16_t>(type)).info;
-            // The surface elements of the heat transfer cards (HeatSurfaceSide, HeatSurfaceNodes, HeatSurfaceProperty)
-            // are elements of an ID space of their own; they are attached at their nodes like a point element.
+            // The surface elements of the heat transfer cards (HeatSurfaceSide, HeatSurfaceNodes,
+            // HeatSurfacePointOrLine) are elements of an ID space of their own; they are attached at their nodes like a
+            // point element.
             if ((info.idSpace != base::IdSpace::Element && info.idSpace != base::IdSpace::SurfaceElement) ||
                 detail::ProviderRegistry::instance().find(static_cast<std::uint16_t>(type)) == nullptr)
                 continue;
@@ -121,7 +122,7 @@ constexpr std::array<FaceCorners, 6> HEXA_FACES = {
 constexpr std::array<FaceCorners, 5> PYRAMID_FACES = {
     {{4, {0, 3, 2, 1}}, {3, {0, 1, 4, 0}}, {3, {1, 2, 4, 0}}, {3, {2, 3, 4, 0}}, {3, {3, 0, 4, 0}}}};
 
-// The edges that hold the mid-side nodes of a card, in the order of its mid-side slots (format reference: the slots
+// The edges that hold the mid-side nodes of a card, in the order of its mid-side slots (format: the slots
 // after the corners). They differ from the edge templates above where the card numbers its edges in another order.
 constexpr std::array<std::array<std::uint8_t, 2>, 3> TRIANGLE_MID_SIDES = TRIANGLE_EDGES;
 constexpr std::array<std::array<std::uint8_t, 2>, 4> QUAD_MID_SIDES = QUAD_EDGES;
@@ -161,7 +162,7 @@ std::vector<base::EntityId>& scratchIds()
 }
 
 // The IDs of the corners of an element from the list its reader gave: the first slots, or every other one for
-// AxisymTria6.
+// AxisymTria6InlineMat.
 base::EntityId cornerId(const TypeShape& type, std::span<const base::EntityId> ids, std::size_t corner)
 {
     const std::size_t slot = type.alternating ? 2 * corner : corner;
@@ -412,7 +413,7 @@ void ElementTopology::orientedFaceMidSidesOf(const model::CardTable& table, std:
             const bool reversed = edges[edge][0] == second && edges[edge][1] == first;
             if (!same && !reversed)
                 continue;
-            // AxisymTria6 alternates corners and mid-side nodes: G2 between G1 and G3, and so on.
+            // AxisymTria6InlineMat alternates corners and mid-side nodes: node2 between node1 and node3, and so on.
             const std::size_t slot = type.alternating ? 2 * edge + 1 : corners + edge;
             return slot < ids.size() ? ids[slot] : 0;
         }

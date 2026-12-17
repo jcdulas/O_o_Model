@@ -73,11 +73,11 @@ ManualConnections::ManualConnections(const SuperelementCatalogue& catalogue,
                                          " do not have the same length");
                     continue;
                 }
-                // a range longer than the bound of THRU expansions is left out, named
+                // a range longer than the bound of Through expansions is left out, named
                 if (countA > base::MAX_EXPANDED_IDS)
                 {
                     m_problems.push_back(connectionText(residual, card) + ": " + std::to_string(pair.a.first) +
-                                         " THRU " + std::to_string(pair.a.last) + " names more than " +
+                                         " Through " + std::to_string(pair.a.last) + " names more than " +
                                          std::to_string(base::MAX_EXPANDED_IDS) + " points: left out");
                     continue;
                 }
@@ -87,8 +87,9 @@ ManualConnections::ManualConnections(const SuperelementCatalogue& catalogue,
                                                      static_cast<base::EntityId>(pair.a.first + offset)};
                     const SuperelementPoint joined{card.superelementIdB,
                                                    static_cast<base::EntityId>(pair.b.first + offset)};
-                    // An ID of a THRU range that is not a point of its superelement is skipped (the library's reading:
-                    // the solver asks for ranges whose IDs all exist); a single pair that names no point is reported.
+                    // An ID of a Through range that is not a point of its superelement is skipped (the library's
+                    // reading: the solver asks for ranges whose IDs all exist); a single pair that names no point is
+                    // reported.
                     const bool isRange = countA > 1;
                     if (!hasPoint(modelA, upstream.nid) || !hasPoint(modelB, joined.nid))
                     {
@@ -109,7 +110,7 @@ ManualConnections::ManualConnections(const SuperelementCatalogue& catalogue,
                             m_problems.push_back(connectionText(residual, card) + ": points " +
                                                  std::to_string(upstream.nid) + " and " + std::to_string(joined.nid) +
                                                  " are " + text(distance) + " apart, more than the tolerance " +
-                                                 text(tolerance) + " (" + std::string("location") + " = YES)");
+                                                 text(tolerance) + " (" + std::string("location") + " = Yes)");
                     }
                 }
             }
@@ -126,13 +127,13 @@ ManualConnections::ManualConnections(const SuperelementCatalogue& catalogue,
                 for (const model::SuperelementExternalBoundaryItem& item : card.items)
                 {
                     // every point of a range is a boundary point, defined or not: a range
-                    // longer than the bound of THRU expansions is left out and named
+                    // longer than the bound of Through expansions is left out and named
                     if (base::idRangeCount(item.points.first, item.points.last) >
                         static_cast<std::uint64_t>(base::MAX_EXPANDED_IDS))
                     {
                         m_problems.push_back(std::string("SuperelementExternalBoundary") + " of superelement " +
                                              std::to_string(entry.seid) + ": " + std::to_string(item.points.first) +
-                                             " THRU " + std::to_string(item.points.last) + " names more than " +
+                                             " Through " + std::to_string(item.points.last) + " names more than " +
                                              std::to_string(base::MAX_EXPANDED_IDS) + " points: left out");
                         continue;
                     }

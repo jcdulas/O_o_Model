@@ -6,14 +6,15 @@ namespace oor::model
 {
 
 // One AcousticPressureLoadMatrices card: the acoustic pressure load matrices that a run of an acoustic program exports
-// (SOL 108 and 111). The load is selected by the DynamicLoadCombination Case Control command like a FreqResponseLoad1,
-// a FreqResponseLoad2 or an AcousticSourceLoad, so SID is a dynamic load set ID and shares one number space with those
-// cards.
+// (SOL 108 and 111). The load is selected by the DynamicLoadCombination Case Control command like a
+// FreqResponseLoadRealImag, a FreqResponseLoadAmplitudePhase or an AcousticSourceLoad, so id is a dynamic load set ID
+// and shares one number space with those cards.
 //
-// Card layout: AcousticPressureLoadMatrices  SID  UNIT1  UNIT2  SCLR  SCLI  LSQID  fields 1 to 6
-// UNIT1 and UNIT2 are Fortran unit numbers that an ASSIGN statement of the File Management Section binds to the files
-// that program wrote (mapped data and property matrices): they are plain integers, not references to any card. The
-// scale factor SCLR + i SCLI is complex. LSQID picks one load case of such a file that has several.
+// Record: AcousticPressureLoadMatrices;id;dataFileUnit;propertyFileUnit;scaleReal;scaleImaginary;fileLoadCaseId
+// dataFileUnit and propertyFileUnit are Fortran unit numbers that an FileAssignment statement of the File Management
+// Section binds to the files that program wrote (mapped data and property matrices): they are plain integers, not
+// references to any card. The scale factor scaleReal + i scaleImaginary is complex. fileLoadCaseId picks one load case
+// of such a file that has several.
 struct AcousticPressureLoadMatricesCard
 {
     base::EntityId id = 0;

@@ -70,8 +70,8 @@ TEST_CASE("a rigid loop is a loop of degrees of freedom, not of grid points", "[
     REQUIRE(
         findingsOf(grids + "RigidBodyMulti;70;2;1;234;2;123;DependentDofs;2;1;156;2;456\n", {"constraint.rigid-loop"})
             .empty());
-    // A RigidInterpolation with UM: the dependent degrees of freedom are chosen among the ones of the weighted grid
-    // points.
+    // A RigidInterpolation with dependentMarker: the dependent degrees of freedom are chosen among the ones of the
+    // weighted grid points.
     REQUIRE(findingsOf(grids + "RigidInterpolation;80;4;123;1;1.;123;6;1;2;3;DependentDofs;1;123\n",
                        {"constraint.rigid-loop"})
                 .empty());
@@ -97,7 +97,8 @@ TEST_CASE("the constraints are judged on the sets the Case Control selects", "[v
                                  "DisplacementOutput;All\n"
                                  "[model]\n") +
                              MATERIALS + gridsOf(4) + "RigidBodyStar;60;1;123456;2\nPointForceLoad;1;3;;1.;0.;0.;1.\n";
-    // SPC 10 fixes grid point 3, SPC 20 fixes the dependent grid point 2: only the second subcase has the clash.
+    // SinglePointConstr 10 fixes grid point 3, SinglePointConstr 20 fixes the dependent grid point 2: only the second
+    // subcase has the clash.
     const model::Model clash =
         readModelText(base + "SinglePointConstrList;10;123456;3\nSinglePointConstrList;20;123456;2\n");
     ValidationOptions options;
@@ -106,7 +107,7 @@ TEST_CASE("the constraints are judged on the sets the Case Control selects", "[v
     const model::Model fine =
         readModelText(base + "SinglePointConstrList;10;123456;3\nSinglePointConstrList;20;123456;4\n");
     REQUIRE(ValidationEngine::run(fine, options).findings.empty());
-    // SinglePointConstrUnion combines sets: SPC = 20 selects set 21 through it.
+    // SinglePointConstrUnion combines sets: SinglePointConstrSelection = 20 selects set 21 through it.
     const model::Model added = readModelText(
         base + "SinglePointConstrList;10;123456;3\nSinglePointConstrUnion;20;21\nSinglePointConstrList;21;123456;2\n");
     REQUIRE(ValidationEngine::run(added, options).findings.size() == 1);

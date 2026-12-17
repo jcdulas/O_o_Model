@@ -4,10 +4,10 @@
 #
 # Validates:
 #   - the solver's grid point weight (OGPWG and the listing print) and element summary
-#     (ELSUM) for elements whose mass the library computes by a rule of its
-#     own: CBAR and CBEAM with offsets, CBEAM3 with an off-centre mid node,
-#     CBEND GEOM 1 to 4, distorted solids with mid-side nodes, an oblique
-#     CPYRAM, CMASS1 and CMASS2 on scalar points and on component 5
+#     (ElemSummaryOutput) for elements whose mass the library computes by a rule of its
+#     own: Bar2 and Beam2 with offsets, Beam3 with an off-centre mid node,
+#     CurvedBeam2 geometryOption 1 to 4, distorted solids with mid-side nodes, an oblique
+#     SolidPyramid, MassDof and MassDofInline on scalar points and on component 5
 # Run notes:
 #   - the elements are free: the modes include rigid-body modes; only the grid
 #     point weight and the element summary are wanted
@@ -28,12 +28,12 @@ Parameter;PostprocessingFile;-1
 ResultFileParams;Precision;64;CompressionMethod;GzipCompression
 Parameter;WeightReferenceNode;0
 # One element of each kind whose mass the library computes by a rule the solver's
-# grid point weight confirms: CBAR and CBEAM with end offsets, CBEAM3 with a
-# mid-node off centre, CBEND in its four GEOM forms, distorted CHEXA (20
-# nodes), CTETRA (10), CPENTA (15), an oblique CPYRAM, CMASS1 and CMASS2 on
-# scalar points and on component 5. Each element is free (no SPC): the run is
-# a modal analysis whose grid point weight (PARAM,GRDPNT,0) and element
-# summary (ELSUM) are the reference. Units: mm, N, tonne.
+# grid point weight confirms: Bar2 and Beam2 with end offsets, Beam3 with a
+# mid-node off centre, CurvedBeam2 in its four geometryOption forms, distorted SolidHexa (20
+# nodes), SolidTetra (10), SolidPenta (15), an oblique SolidPyramid, MassDof and MassDofInline on
+# scalar points and on component 5. Each element is free (no SinglePointConstr): the run is
+# a modal analysis whose grid point weight (Parameter WeightReferenceNode,0) and element
+# summary (ElemSummaryOutput) are the reference. Units: mm, N, tonne.
 IsoMat;1;7.E+4;;0.33;2.7E-9
 BarProp;1;1;20.;40.;30.;50.;0.001
 BeamProp;2;1;20.;40.;30.;0.;50.;0.001
@@ -47,7 +47,7 @@ Node;5;;0.;100.;0.
 Node;6;;100.;110.;0.
 Node;7;;55.;112.;0.
 Beam3;3;3;5;6;7;;0.;0.;1.
-BeamProp3;3;1;20.;40.;30.;0.;50.;0.001
+Beam3Prop;3;1;20.;40.;30.;0.;50.;0.001
 CurvedBeamProp;4;1;20.;40.;30.;50.
 CurvedBeamProp;5;1;20.;40.;30.;50.;30.
 CurvedBeamProp;6;1;20.;40.;30.;50.;;60.
@@ -121,8 +121,8 @@ SolidPyramid;401;7;401;402;403;404;405
 ScalarPoint;501;502
 Node;503;;0.;600.;0.
 MassProp;8;0.002
-MassDofProperty;501;8;501
-MassDofProperty;502;8;503;5
+MassDof;501;8;501
+MassDof;502;8;503;5
 MassDofInline;503;0.003;502
 MassDofInline;504;0.004;503;5
 SpringDofInline;505;10.;501

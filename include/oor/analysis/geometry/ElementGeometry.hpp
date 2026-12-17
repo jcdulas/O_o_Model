@@ -97,7 +97,8 @@ struct ElementArrays
 
 // Geometry of the elements of a model: shells, solids, bars, rods, springs, dampers, bushes, point masses and rigid
 // elements, with the mid-side nodes of the higher-order ones. Node positions come from BasicPositionCache (the basic
-// system, through CP), so every value is in the basic system whatever the coordinate systems of the grid points.
+// system, through positionFrameId), so every value is in the basic system whatever the coordinate systems of the grid
+// points.
 //
 // A node that does not exist (or is not a grid point where one is needed) raises GeometryError naming the element; a
 // scalar point where a line element has a grid point gives NaN.

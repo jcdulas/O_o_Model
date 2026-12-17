@@ -13,11 +13,11 @@ namespace
 constexpr std::size_t MAX_NAMED = 5;
 
 // A grid point or scalar point named by a SuperelementInteriorNodes that no card of the main Bulk Data defines. The
-// format reference does not make it an error: the point is simply not in the superelement, which is
-// rarely what the list meant. The points inside a THRU range are not looked at, a range may skip IDs. A deck that holds
-// point cards the library could not read and keeps as text (a Node with an ID that does not fit 32 bits) may define
-// the point there, so it is left alone. A card kept as text has the name the deck gives it, which is the neutral name
-// of its type: the check looks for the names of the card types that define points (Node, ScalarPoint, ...).
+// format does not make it an error: the point is simply not in the superelement, which is rarely what the list meant.
+// The points inside a Through range are not looked at, a range may skip IDs. A deck that holds point cards the library
+// could not read and keeps as text (a Node with an ID that does not fit 32 bits) may define the point there, so it is
+// left alone. A card kept as text has the name the deck gives it, which is the neutral name of its type: the check
+// looks for the names of the card types that define points (Node, ScalarPoint, ...).
 class SuperelementInteriorNodesMissingNodeCheck final : public ValidationCheck
 {
 public:

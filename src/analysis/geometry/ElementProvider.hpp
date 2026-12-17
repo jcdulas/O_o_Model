@@ -29,8 +29,8 @@ public:
     [[nodiscard]] const model::Model& model() const noexcept { return m_model; }
     [[nodiscard]] BasicPositionCache& cache() const noexcept { return m_cache; }
 
-    // The directions 1, 2, 3 of the displacement system (CD) of the grid point in `gridRow`, at its position, as the
-    // columns of a matrix in the basic system. The identity for CD 0 and -1.
+    // The directions 1, 2, 3 of the displacement system (displacementFrameId) of the grid point in `gridRow`, at its
+    // position, as the columns of a matrix in the basic system. The identity for displacementFrameId 0 and -1.
     [[nodiscard]] base::Mat3 displacementRotation(std::uint32_t gridRow) const;
 
     // The axes of coordinate system `cid` at a point of the basic system (the x, y, z of a rectangular system, R,
@@ -52,7 +52,7 @@ public:
     // corners.
     [[nodiscard]] bool isLaminate(base::IdClass family, base::EntityId pid) const;
     // The cross-section area of a rod, bar or beam property: RodProp, TubeProp, BarProp, and the mean over the length
-    // of BeamProp, BeamShapeProp, BeamProp3, BeamLumpedAreaProp, BarShapeProp (the section formulas of the mass step);
+    // of BeamProp, BeamShapeProp, Beam3Prop, BeamLumpedAreaProp, BarShapeProp (the section formulas of the mass step);
     // the area of Rod2InlineSection is on the card (NaN for another property or none).
     [[nodiscard]] double sectionArea(base::IdClass family, base::EntityId pid) const;
 
@@ -75,7 +75,7 @@ struct Evaluation
     std::uint8_t wanted; // the quantities asked for (bits of Quantity)
     std::span<const base::EntityId>
         nodeIds; // the node IDs of the element, in the order its provider gave them (0: blank)
-    std::span<const std::int32_t> nodeRows; // the GRID row of each node, -1 when it is blank or not a grid point
+    std::span<const std::int32_t> nodeRows; // the Node row of each node, -1 when it is blank or not a grid point
     std::span<const base::Vec3> points;     // the basic position of each node, NaN when it has none
 
     [[nodiscard]] bool wants(Quantity quantity) const noexcept { return (wanted & bit(quantity)) != 0; }

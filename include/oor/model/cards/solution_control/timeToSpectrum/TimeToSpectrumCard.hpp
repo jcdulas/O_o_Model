@@ -11,7 +11,7 @@
 namespace oor::model
 {
 
-// The window function applied to each block of the time signal (the WINDOW field).
+// The window function applied to each block of the time signal (the window field).
 enum class TimeToSpectrumWindow : std::uint8_t
 {
     Hanning,
@@ -27,28 +27,29 @@ enum class TimeToSpectrumFileFormat : std::uint8_t
 inline constexpr std::array<std::string_view, 2> TIME_TO_SPECTRUM_FILE_FORMAT_WORDS{"CommaSeparatedFile",
                                                                                     "LoadHistoryFile"};
 
-// One record of the EVENT lines: an event, the length of its window and the overlap of two windows.
+// One record of the Event lines: an event, the length of its window and the overlap of two windows.
 struct TimeToSpectrumEvent
 {
-    // the number of the event: the TID of a FatigueLoad of TYPE PSD (not a FatigueEvent number)
+    // the number of the event: the tableId of a FatigueLoad of historyKind SpectralDensityLoad (not a FatigueEvent
+    // number)
     base::EntityId eventId = 0;
-    double length = 0.0;        // Ti: the length of the window in time
+    double length = 0.0;        // sliceTimes<i>: the length of the window in time
     double overlap = 0.0;       // the overlap (positive) or gap (negative) of two windows in time, 0.0 when blank
 
     [[nodiscard]] bool operator==(const TimeToSpectrumEvent&) const noexcept = default;
 };
 
-// One record of the DELETE lines: the portions of the time signal of an event that are deleted before the transform, up
+// One record of the Delete lines: the portions of the time signal of an event that are deleted before the transform, up
 // to three (start, end) pairs of times.
 struct TimeToSpectrumDeletion
 {
-    base::EntityId eventId = 0; // an event of the EVENT lines
+    base::EntityId eventId = 0; // an event of the Event lines
     std::vector<std::pair<double, double>> intervals;
 
     [[nodiscard]] bool operator==(const TimeToSpectrumDeletion&) const noexcept = default;
 };
 
-// One pair of the MAP lines: the subcase of a transfer function and the channel of the file of its load.
+// One pair of the Map lines: the subcase of a transfer function and the channel of the file of its load.
 struct TimeToSpectrumChannel
 {
     int loadCaseId = 0;
@@ -60,30 +61,29 @@ struct TimeToSpectrumChannel
 // One TimeToSpectrum card (SOL 108 and 111): the conversion of time histories to power spectral densities, the Fast
 // Fourier Transformation that a random vibration fatigue analysis uses when its loads are given as time signals.
 //
-// Card layout:
-//   TimeToSpectrum  ID  SRATE  WINDOW  FORMAT  MEANS  NSKIP                             fields 1 to 6
-//                   EVENT   EVNTID1 (4 blank fields) T1  DELTA1                                one event on each line
-//                   DELETE  EVNTID1  Ti1_1 Tf1_1  Ti2_1 Tf2_1  Ti3_1 Tf3_1                      one event on each line
-//                   MAP     LCID1 CHAN1  LCID2 CHAN2  LCID3 CHAN3                              three pairs on each line
+// Record: TimeToSpectrum;id;samplingRate;window;fileFormat;meanStress;skipCount;<keyed sections>
+//   Event;<events: eventId;sliceTime;sliceDuration>
+//   Delete;<deletions: eventId;sliceStart1;sliceEnd1;sliceStart2;sliceEnd2;sliceStart3;sliceEnd3>
+//   Map;<channels: loadCaseId;channel>
 // Each section starts with its keyword in field 2 of a line and goes on over the lines below it that have a blank field
-// 2 (a free format deck keeps the commas of the empty fields). EVENT is required and
-// appears once; DELETE and MAP are optional and appear once. The sections are written in that order.
+// 2 (a free format deck keeps the commas of the empty fields). Event is required and
+// appears once; Delete and Map are optional and appear once. The sections are written in that order.
 //
-// Defaults (static, stored resolved, left blank by the writer): WINDOW HANNING, FORMAT CSV, MEANS NO, NSKIP 0, and a
-// blank overlap is 0.0. SRATE has no default. An event number of a DELETE line must be one of the EVENT lines, the
-// pairs of a DELETE record are filled in order and in increasing time (format reference: t1 <= t2 <= t3 < t4 ...), and
-// the subcases and the channels of the MAP lines increase.
+// Defaults (static, stored resolved, left blank by the writer): window HanningWindow, fileFormat CSV, meanStress No,
+// skipCount 0, and a blank overlap is 0.0. samplingRate has no default. An event number of a Delete line must be one of
+// the Event lines, the pairs of a Delete record are filled in order and in increasing time (format: t1 <= t2 <= t3 < t4
+// ...), and the subcases and the channels of the Map lines increase.
 //
-// The card names no other card: EVNTIDi is the number of the event, which is the TID of a FatigueLoad (and so the
-// number of a UserFileName), and LCIDi a subcase, so none is a reference. The ID is unique among the TimeToSpectrum
-// cards (IdSpace::PerCardType, category Other: a FATIGUE command of the Case Control selects it).
+// The card names no other card: eventIds<i> is the number of the event, which is the tableId of a FatigueLoad (and so
+// the number of a UserFileName), and loadCaseIds<i> a subcase, so none is a reference. The ID is unique among the
+// TimeToSpectrum cards (IdSpace::PerCardType, category Other: a FatigueOutput command of the Case Control selects it).
 struct TimeToSpectrumCard
 {
     base::EntityId id = 0;
     double samplingRate = 0.0; // samples per second
     TimeToSpectrumWindow window = TimeToSpectrumWindow::Hanning;
     TimeToSpectrumFileFormat format = TimeToSpectrumFileFormat::Csv;
-    bool meanStress = false; // MEANS YES: the mean of each signal is calculated (and not used)
+    bool meanStress = false; // meanStress Yes: the mean of each signal is calculated (and not used)
     int skipCount = 0;       // the header lines of a CSV file to skip
     std::vector<TimeToSpectrumEvent> events;
     std::vector<TimeToSpectrumDeletion> deletions;

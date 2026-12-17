@@ -9,11 +9,9 @@ namespace oor::model
 
 // One AxisymFluidRingNode card: a grid point on a fluid ring (AxisymFluidRing) of an axisymmetric model.
 //
-// Card layout (fields 2, 3 and 5 are ignored on reading, so that a Node can be turned into an AxisymFluidRingNode; they
-// are not kept):
-//   AxisymFluidRingNode  ID  PHI       CD  PS  IDF
+// Record: AxisymFluidRingNode;id;phiAngle;displacementFrameId;permanentConstraints;fluidPointId
 //
-// The ID shares the node ID space with the GRIDs and the scalar points.
+// The ID shares the node ID space with the Node cards and the scalar points.
 struct AxisymFluidRingNodeCard
 {
     base::EntityId id = 0;

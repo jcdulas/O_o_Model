@@ -22,11 +22,12 @@ bool isAny(std::string_view name, std::initializer_list<std::string_view> names)
 
 ElementRole roleOfCard(std::string_view name) noexcept
 {
-    if (isAny(name, {"RigidBar", "RigidBar1", "RigidAxisymConnection", "RigidBodyMulti", "RigidBodyStar",
+    if (isAny(name, {"RigidBar", "RigidBarFromA", "RigidAxisymConnection", "RigidBodyMulti", "RigidBodyStar",
                      "RigidInterpolation", "RigidJoint", "RigidRod", "RigidSpline", "RigidShellSolidConnection",
-                     "RigidTriaPlate", "RigidTriaPlate1"}))
+                     "RigidTriaPlate", "RigidTriaPlateFromA"}))
         return ElementRole::Rigid;
-    if (isAny(name, {"PointMassMatrix", "PointMassInertia", "MassDofProperty", "MassDofInline", "MassScalarProperty", "MassScalarInline"}))
+    if (isAny(name,
+              {"PointMassMatrix", "PointMassInertia", "MassDof", "MassDofInline", "MassScalar", "MassScalarInline"}))
         return ElementRole::Mass;
     if (isAny(name, {"Rod2", "Rod2InlineSection", "Tube2", "Bar2", "Beam2", "Beam3", "CurvedBeam2"}))
         return ElementRole::Line;
@@ -34,22 +35,22 @@ ElementRole roleOfCard(std::string_view name) noexcept
                      "Bushing1D",
                      "Fastener",
                      "Weld",
-                     "SpringDofProperty",
+                     "SpringDof",
                      "SpringDofInline",
-                     "SpringScalarProperty",
+                     "SpringScalar",
                      "SpringScalarInline",
-                     "DamperDofProperty",
+                     "DamperDof",
                      "DamperDofInline",
-                     "DamperScalarProperty",
+                     "DamperScalar",
                      "DamperScalarInline",
                      "HeatCapacity2",
                      "Gap2",
                      "ViscousDamper2",
                      "GeneralMatrix",
                      "Bushing2D",
-                     "SpringDofPropertyExplicit",
+                     "SpringDofExplicit",
                      "SpringDofInlineExplicit",
-                     "DamperDofPropertyExplicit",
+                     "DamperDofExplicit",
                      "DamperDofInlineExplicit",
                      "SpringOffsetExplicit",
                      "Seam"}))

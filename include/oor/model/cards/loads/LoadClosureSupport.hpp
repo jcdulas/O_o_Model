@@ -23,7 +23,7 @@ namespace oor::model
 // The names of a PAA load combination
 // ---------------------------------------------------------------------------------------------------------------------
 //
-// A PARTNAME or a LOADNAME is up to 64 characters, which the format reference draws over the eight fields of a line of
+// A partNames or a loadNames is up to 64 characters, which the format draws over the eight fields of a line of
 // its own (the name starts in the first field of the line and may run to the last one). In the small format the lexer
 // cuts it into pieces of eight characters, one per field; in the large and free formats it is the first field of the
 // line. The reader puts the pieces together (FieldReader::spanText) and the writer writes the whole name in the first

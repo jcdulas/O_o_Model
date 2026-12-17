@@ -20,7 +20,7 @@ struct MonteCarloParamsFormat
 };
 
 // All the MonteCarloParams cards, in the category MonteCarloSet: the Case Control MonteCarloParams names one by its
-// SID, which is unique (IdSpace::PerCardType). The card names no other card. It is kept whole next to a column of its
+// id, which is unique (IdSpace::PerCardType). The card names no other card. It is kept whole next to a column of its
 // IDs.
 class MonteCarloParamsTable final : public TypedTable<MonteCarloParamsTable, MonteCarloParamsCard>
 {

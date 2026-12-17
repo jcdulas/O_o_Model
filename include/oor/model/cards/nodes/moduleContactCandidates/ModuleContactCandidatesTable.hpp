@@ -18,9 +18,9 @@ struct ModuleContactCandidatesFormat
     static void write(const ModuleContactCandidatesCard& card, FieldWriter& writer);
 };
 
-// All the ModuleContactCandidates cards. The card has no ID (IdSpace::None, category Other); its SET3ID, when it is
-// above zero, is a reference to a TypedListSet3 (the modules of its list). The format reference allows one card in a
-// deck, which finishRead reports. The cards are kept whole.
+// All the ModuleContactCandidates cards. The card has no ID (IdSpace::None, category Other); its moduleSetId, when it
+// is above zero, is a reference to a TypedIdList (the modules of its list). The format allows one card in a deck, which
+// finishRead reports. The cards are kept whole.
 class ModuleContactCandidatesTable final : public TypedTable<ModuleContactCandidatesTable, ModuleContactCandidatesCard>
 {
 public:

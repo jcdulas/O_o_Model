@@ -16,8 +16,8 @@ namespace oor::model
 {
 
 // Reads the names of fields `first` to the last used field, as written. A blank field between two names is an error
-// (both format reference entries forbid it, and a reader that stops at the blank would lose what follows). `name` is
-// the field name of the list (`labels` for LABEL1, LABEL2, ...): the diagnostics show its keyword. It must be a string
+// (both descriptions of the format forbid it, and a reader that stops at the blank would lose what follows). `name` is
+// the field name of the list (`labels` for label1, label2, ...): the diagnostics show its keyword. It must be a string
 // literal.
 [[nodiscard]] std::vector<std::string> readNameList(FieldReader& reader, int first, const char* name);
 

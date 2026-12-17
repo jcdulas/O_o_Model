@@ -40,8 +40,9 @@ std::vector<double> aeroFlutterFactorsValues(const AeroFlutterFactorsCard& card)
     if (count < 2 || card.factor1 == card.factorLast)
         return values;
     values.back() = card.factorLast;
-    // The format reference formula for i = 1 to NF, whose terms are both of the sign of FNF - F1 between the two ends:
-    // the weight of F1 falls and the weight of FNF rises with i, and the factor of the middle index is FMID.
+    // The format formula for i = 1 to factorCount, whose terms are both of the sign of factorLast - factor1 between the
+    // two ends: the weight of factor1 falls and the weight of factorLast rises with i, and the factor of the middle
+    // index is factorMid.
     const double middle = aeroFlutterFactorsMiddle(card);
     const double total = card.factorCount;
     for (std::size_t index = 1; index + 1 < count; ++index)
@@ -83,7 +84,7 @@ std::optional<CardProblem> AeroFlutterFactorsFormat::check(const AeroFlutterFact
         return problem;
     if (!card.isRange)
     {
-        // The members of the THRU form are not written by this form: they would be lost.
+        // The members of the Through form are not written by this form: they would be lost.
         if (card.factor1 != 0.0 || card.factorLast != 0.0 || card.factorCount != 0 || card.factorMid)
             return CardProblem{
                 "card.bad-value",

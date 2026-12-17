@@ -21,8 +21,8 @@ struct ShellNormalFormat
 
 // All the ShellNormal cards of a model. The ID is the grid point, shared by the cards that give the sides of a fold
 // their normals there (IdSpace::Group: several cards may have one ID). The normals are one column of (n1, n2, n3)
-// triples (an (N, 3) NumPy view). The GID names a grid point, the CID a coordinate system and the EID, when given, a
-// shell element.
+// triples (an (N, 3) NumPy view). The nodeId names a grid point, the frameId a coordinate system and the elemId, when
+// given, a shell element.
 class ShellNormalTable final : public TypedTable<ShellNormalTable, ShellNormalCard>
 {
 public:

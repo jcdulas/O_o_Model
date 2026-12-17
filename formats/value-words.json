@@ -28,7 +28,7 @@
       "Table",
       "Through"
     ],
-    "AcousticAbsorberBrickProp": [
+    "AcousticAbsorberHexaProp": [
       "No",
       "Yes"
     ],
@@ -122,7 +122,7 @@
       "Element",
       "Table"
     ],
-    "AeroBeamSpline2": [
+    "AeroBeamSpline": [
       "Antisymmetric",
       "Asymmetric",
       "Both",
@@ -133,7 +133,7 @@
       "Symmetric",
       "Table"
     ],
-    "AeroBeamSpline5": [
+    "AeroBeamSplineBoxList": [
       "Antisymmetric",
       "Asymmetric",
       "Beam",
@@ -148,12 +148,12 @@
       "WendlandFunction0",
       "WendlandFunction2"
     ],
-    "AeroBody2": [
+    "AeroBody": [
       "Constant",
       "Element",
       "Table"
     ],
-    "AeroBodyProp2": [
+    "AeroBodyProp": [
       "Constant",
       "Element",
       "PlaneZy",
@@ -173,7 +173,7 @@
       "ComponentId",
       "Constant",
       "Element",
-      "IdListSet1",
+      "IdList",
       "Table"
     ],
     "AeroComponentUnion": [
@@ -264,7 +264,7 @@
       "Symmetric",
       "Table"
     ],
-    "AeroFiniteBeamSpline7": [
+    "AeroFiniteBeamSpline": [
       "Antisymmetric",
       "Asymmetric",
       "Both",
@@ -277,7 +277,7 @@
       "Symmetric",
       "Table"
     ],
-    "AeroFiniteSurfaceSpline6": [
+    "AeroFiniteSurfaceSpline": [
       "AeroMesh",
       "Antisymmetric",
       "Asymmetric",
@@ -346,7 +346,7 @@
       "Element",
       "Table"
     ],
-    "AeroLiftingPanel1": [
+    "AeroLiftingPanel": [
       "Antisymmetric",
       "Asymmetric",
       "Both",
@@ -357,27 +357,27 @@
       "Symmetric",
       "Table"
     ],
-    "AeroLiftingPanelProp1": [
+    "AeroLiftingPanelProp": [
       "Constant",
       "Element",
       "Table"
     ],
-    "AeroMachBoxPanel3": [
+    "AeroMachBoxPanel": [
       "Constant",
       "Element",
       "Table"
     ],
-    "AeroMachBoxProp3": [
+    "AeroMachBoxProp": [
       "Constant",
       "Element",
       "Table"
     ],
-    "AeroMachFreqPairs2": [
+    "AeroMachFreqPairs": [
       "Constant",
       "Element",
       "Table"
     ],
-    "AeroMachFreqTable1": [
+    "AeroMachFreqTable": [
       "Antisymmetric",
       "Asymmetric",
       "Both",
@@ -398,12 +398,12 @@
       "Element",
       "Table"
     ],
-    "AeroPistonPanel5": [
+    "AeroPistonPanel": [
       "Constant",
       "Element",
       "Table"
     ],
-    "AeroPistonProp5": [
+    "AeroPistonProp": [
       "Antisymmetric",
       "Asymmetric",
       "Both",
@@ -466,7 +466,7 @@
       "Linear",
       "Table"
     ],
-    "AeroSplineEquation3": [
+    "AeroSplineEquation": [
       "Antisymmetric",
       "Asymmetric",
       "Both",
@@ -495,17 +495,17 @@
       "Element",
       "Table"
     ],
-    "AeroStripPanel4": [
+    "AeroStripPanel": [
       "Constant",
       "Element",
       "Table"
     ],
-    "AeroStripProp4": [
+    "AeroStripProp": [
       "Constant",
       "Element",
       "Table"
     ],
-    "AeroSurfaceSpline1": [
+    "AeroSurfaceSpline": [
       "Antisymmetric",
       "Asymmetric",
       "Both",
@@ -519,7 +519,7 @@
       "Table",
       "ThinPlateSpline"
     ],
-    "AeroSurfaceSpline4": [
+    "AeroSurfaceSplineBoxList": [
       "Antisymmetric",
       "Asymmetric",
       "Both",
@@ -622,7 +622,7 @@
     "AnalysisDofSet": [
       "Through"
     ],
-    "AnalysisDofSet1": [
+    "AnalysisDofSetList": [
       "Through"
     ],
     "AnalysisKind": [
@@ -744,7 +744,7 @@
       "Element",
       "Table"
     ],
-    "AxisymShellProp": [
+    "ShellAxisymProp": [
       "Constant",
       "Element",
       "Heat",
@@ -955,7 +955,7 @@
       "Yes",
       "YesSameAsEndA"
     ],
-    "BeamProp3": [
+    "Beam3Prop": [
       "GaussPoints",
       "Nodes",
       "Yes",
@@ -1031,7 +1031,7 @@
       "List",
       "Nodes",
       "Set",
-      "TypedListSet3"
+      "TypedIdList"
     ],
     "BrakeMotion": [
       "Constant",
@@ -1086,7 +1086,7 @@
       "PlaneZx",
       "Table"
     ],
-    "BushProp": [
+    "BushingProp": [
       "Damping",
       "Mass",
       "Recovery",
@@ -1094,7 +1094,7 @@
       "StructuralDamping",
       "Thermal"
     ],
-    "BushProp1D": [
+    "Bushing1DProp": [
       "Damper",
       "Equation",
       "General",
@@ -1102,7 +1102,7 @@
       "Spring",
       "Table"
     ],
-    "BushProp2D": [
+    "Bushing2DProp": [
       "Constant",
       "Cross",
       "Element",
@@ -1111,12 +1111,12 @@
       "SqueezeFilm",
       "Table"
     ],
-    "BushProp2DFreq": [
+    "Bushing2DPropFreq": [
       "Damping",
       "Mass",
       "Stiffness"
     ],
-    "BushPropFreq": [
+    "BushingPropFreq": [
       "ActualUltimateLoad",
       "Damping",
       "NonlinearForce",
@@ -1374,7 +1374,7 @@
       "ThreeDimensional",
       "TwoDimensional"
     ],
-    "ContactBody1": [
+    "ContactBodyWithParams": [
       "Deformable",
       "HeatTransfer",
       "Rigid",
@@ -1562,7 +1562,7 @@
       "TouchOnly",
       "Yes"
     ],
-    "ContactTable1": [
+    "ContactPairList": [
       "By",
       "Through"
     ],
@@ -1581,7 +1581,7 @@
     ],
     "ContactUserService": [
       "ContactBody",
-      "ContactBody1",
+      "ContactBodyWithParams",
       "IntegerData",
       "RealData",
       "TextData"
@@ -1691,14 +1691,14 @@
       "Element",
       "Table",
       "Through",
-      "TypedListSet3"
+      "TypedIdList"
     ],
-    "CrackTipProp2D": [
+    "CrackTip2DProp": [
       "Constant",
       "Element",
       "Table"
     ],
-    "CrackTipProp3D": [
+    "CrackTip3DProp": [
       "Constant",
       "Element",
       "Table"
@@ -1764,7 +1764,7 @@
       "Element",
       "Table"
     ],
-    "DamperDofPropertyExplicit": [
+    "DamperDofExplicit": [
       "CoordinateFrame",
       "Follow"
     ],
@@ -1840,7 +1840,7 @@
       "ContourForce",
       "CutLoad",
       "DeflectionToThickness",
-      "DesignResp3",
+      "DesignRespUserRoutine",
       "Displacement",
       "Divergence",
       "DynamicStiffness",
@@ -1907,13 +1907,13 @@
       "Table",
       "Through"
     ],
-    "DesignElemRelation1": [
+    "DesignElemRelationLinear": [
       "Constant",
       "Element",
       "PropertyValue",
       "Table"
     ],
-    "DesignElemRelation2": [
+    "DesignElemRelationEquation": [
       "Constant",
       "DesignConstants",
       "DesignVar",
@@ -1925,7 +1925,7 @@
       "Element",
       "Table"
     ],
-    "DesignLoadRelation1": [
+    "DesignLoadRelationLinear": [
       "Constant",
       "Element",
       "LoadCombination",
@@ -1934,13 +1934,13 @@
       "PropertyValue",
       "Table"
     ],
-    "DesignMatRelation1": [
+    "DesignMatRelationLinear": [
       "Constant",
       "Element",
       "PropertyValue",
       "Table"
     ],
-    "DesignMatRelation2": [
+    "DesignMatRelationEquation": [
       "Constant",
       "DesignConstants",
       "DesignVar",
@@ -1957,20 +1957,20 @@
       "Element",
       "Table"
     ],
-    "DesignPropRelation1": [
+    "DesignPropRelationLinear": [
       "Constant",
       "Element",
       "PropertyValue",
       "Table"
     ],
-    "DesignPropRelation2": [
+    "DesignPropRelationEquation": [
       "Constant",
       "DesignConstants",
       "DesignVar",
       "Element",
       "Table"
     ],
-    "DesignResp1": [
+    "DesignRespStructural": [
       "AbsoluteDisplacement",
       "AbsoluteStress",
       "AcousticFieldIntensity",
@@ -2053,21 +2053,21 @@
       "Weight",
       "WeightPerPropertyId"
     ],
-    "DesignResp2": [
+    "DesignRespCombined": [
       "Average",
       "BetaFunction",
       "Constant",
       "DesignConstants",
-      "DesignElemRelation1",
-      "DesignElemRelation2",
-      "DesignLoadRelation1",
-      "DesignMatRelation1",
-      "DesignMatRelation2",
+      "DesignElemRelationEquation",
+      "DesignElemRelationLinear",
+      "DesignLoadRelationLinear",
+      "DesignMatRelationEquation",
+      "DesignMatRelationLinear",
       "DesignNodes",
-      "DesignPropRelation1",
-      "DesignPropRelation2",
-      "DesignResp1",
-      "DesignResp2",
+      "DesignPropRelationEquation",
+      "DesignPropRelationLinear",
+      "DesignRespCombined",
+      "DesignRespStructural",
       "DesignVar",
       "Element",
       "KreisselmeierSteinhauser",
@@ -2083,19 +2083,19 @@
       "Table",
       "UserData"
     ],
-    "DesignResp3": [
+    "DesignRespUserRoutine": [
       "Constant",
       "DesignConstants",
-      "DesignElemRelation1",
-      "DesignElemRelation2",
-      "DesignLoadRelation1",
-      "DesignMatRelation1",
-      "DesignMatRelation2",
+      "DesignElemRelationEquation",
+      "DesignElemRelationLinear",
+      "DesignLoadRelationLinear",
+      "DesignMatRelationEquation",
+      "DesignMatRelationLinear",
       "DesignNodes",
-      "DesignPropRelation1",
-      "DesignPropRelation2",
-      "DesignResp1",
-      "DesignResp2",
+      "DesignPropRelationEquation",
+      "DesignPropRelationLinear",
+      "DesignRespCombined",
+      "DesignRespStructural",
       "DesignVar",
       "Element",
       "Table",
@@ -2580,7 +2580,7 @@
       "SphericalKind",
       "Steps",
       "Sum",
-      "TableDynamic1",
+      "TableDynamic",
       "ThicknessKind",
       "User",
       "Vector",
@@ -2816,13 +2816,13 @@
     "FixedBoundaryDofSet": [
       "Through"
     ],
-    "FixedBoundaryDofSet1": [
+    "FixedBoundaryDofSetList": [
       "Through"
     ],
-    "FixedBoundaryDofs": [
+    "ReductionFixedDofs": [
       "Through"
     ],
-    "FixedBoundaryDofs1": [
+    "ReductionFixedDofList": [
       "Through"
     ],
     "FluidFilledContainer": [
@@ -2886,27 +2886,27 @@
     "FreeBoundaryDofSet": [
       "Through"
     ],
-    "FreeBoundaryDofSet1": [
+    "FreeBoundaryDofSetList": [
       "Through"
     ],
-    "FreeBoundaryDofs": [
+    "ReductionFreeDofs": [
       "Through"
     ],
-    "FreeBoundaryDofs1": [
+    "ReductionFreeDofList": [
       "All",
       "Through"
     ],
-    "FreqBetweenModes3": [
+    "FreqBetweenModes": [
       "Linear",
       "Logarithmic"
     ],
-    "FreqResponseLoad1": [
+    "FreqResponseLoadRealImag": [
       "Acceleration",
       "Displacement",
       "Load",
       "Velocity"
     ],
-    "FreqResponseLoad2": [
+    "FreqResponseLoadAmplitudePhase": [
       "Acceleration",
       "Displacement",
       "Load",
@@ -3081,7 +3081,7 @@
       "Flexibility",
       "Stiffness"
     ],
-    "GeneralFrame3": [
+    "GeneralFrame": [
       "EquationForm",
       "EulerAngles313",
       "SpaceFixed321",
@@ -3090,7 +3090,7 @@
     "GeneralizedDofSet": [
       "Through"
     ],
-    "GeneralizedDofSet1": [
+    "GeneralizedDofSetList": [
       "Through"
     ],
     "GeomBoundaryCurve": [
@@ -3115,7 +3115,7 @@
       "Temperature",
       "Thermostat"
     ],
-    "HeatFluxBoundaryLoad3": [
+    "HeatFluxControlledLoad": [
       "By",
       "Through"
     ],
@@ -3128,7 +3128,7 @@
       "Point",
       "ReversedNormal"
     ],
-    "HeatFluxSurfaceLoad1": [
+    "HeatFluxUniformLoad": [
       "By",
       "Through"
     ],
@@ -3169,7 +3169,7 @@
       "ReversedNormal",
       "ReversedNormal1"
     ],
-    "HeatSurfaceProperty": [
+    "HeatSurfacePointOrLine": [
       "EllipticCylinder",
       "ForcedConvectionTube",
       "Line",
@@ -3263,7 +3263,7 @@
       "MooneyRivlin",
       "Ogden"
     ],
-    "IdListSet1": [
+    "IdList": [
       "SkinElems",
       "Through"
     ],
@@ -3343,7 +3343,7 @@
       "RadialVelocity",
       "SpecificInternalEnergy",
       "Table",
-      "TableDynamic1",
+      "TableDynamic",
       "VelocityX",
       "VelocityY",
       "VelocityZ",
@@ -3366,7 +3366,7 @@
       "RadialVelocity",
       "SpecificInternalEnergy",
       "Table",
-      "TableDynamic1",
+      "TableDynamic",
       "VelocityX",
       "VelocityY",
       "VelocityZ",
@@ -3621,7 +3621,7 @@
       "Constant",
       "Element",
       "Table",
-      "TypedListSet3"
+      "TypedIdList"
     ],
     "ModuleContactDetectParams": [
       "BilinearCoulomb",
@@ -3679,12 +3679,12 @@
       "Element",
       "Table"
     ],
-    "ModuleMirror1": [
+    "ModuleMirrorByPoints": [
       "Constant",
       "Element",
       "Table"
     ],
-    "ModuleMirror2": [
+    "ModuleMirrorByFrame": [
       "Constant",
       "Element",
       "PlaneXy",
@@ -3751,12 +3751,12 @@
       "Element",
       "Table"
     ],
-    "ModuleRotation1": [
+    "ModuleRotationByPoints": [
       "Constant",
       "Element",
       "Table"
     ],
-    "ModuleRotation2": [
+    "ModuleRotationByFrame": [
       "Constant",
       "Element",
       "MinusXAxis",
@@ -3810,7 +3810,7 @@
       "Element",
       "Table"
     ],
-    "MonitorElemLoad2": [
+    "MonitorElemLoad": [
       "Force",
       "Strain",
       "Stress"
@@ -3820,13 +3820,13 @@
       "AeroMonitorIntegratedLoad",
       "Constant",
       "Element",
-      "MonitorElemLoad2",
-      "MonitorNodeForceSum3",
+      "MonitorElemLoad",
+      "MonitorNodeForceSum",
       "StructMonitorDisplacement",
       "StructMonitorIntegratedLoad",
       "Table"
     ],
-    "MonitorNodeForceSum3": [
+    "MonitorNodeForceSum": [
       "AlphaLetter"
     ],
     "MonitorSum": [
@@ -3834,7 +3834,7 @@
       "AeroMonitorIntegratedLoad",
       "Constant",
       "Element",
-      "MonitorNodeForceSum3",
+      "MonitorNodeForceSum",
       "StructMonitorDisplacement",
       "StructMonitorIntegratedLoad",
       "Table"
@@ -3844,7 +3844,7 @@
       "AeroMonitorIntegratedLoad",
       "Constant",
       "Element",
-      "MonitorNodeForceSum3",
+      "MonitorNodeForceSum",
       "StructMonitorDisplacement",
       "StructMonitorIntegratedLoad",
       "Table"
@@ -3854,7 +3854,7 @@
       "AeroMonitorIntegratedLoad",
       "Constant",
       "Element",
-      "MonitorNodeForceSum3",
+      "MonitorNodeForceSum",
       "StructMonitorDisplacement",
       "StructMonitorIntegratedLoad",
       "Table"
@@ -3895,18 +3895,18 @@
       "By",
       "CompProp",
       "CompPropGlobal",
-      "ConicalShellProp",
-      "CrackTipProp2D",
+      "CrackTip2DProp",
       "CurvedBeamProp",
       "Element",
       "Rod2InlineSection",
       "RodProp",
       "ShearPanelProp",
+      "ShellConicalProp",
       "ShellProp",
       "Through",
       "TubeProp"
     ],
-    "NonStructMass1": [
+    "NonStructMassList": [
       "All",
       "BarProp",
       "BarShapeProp",
@@ -3916,13 +3916,13 @@
       "By",
       "CompProp",
       "CompPropGlobal",
-      "ConicalShellProp",
-      "CrackTipProp2D",
+      "CrackTip2DProp",
       "CurvedBeamProp",
       "Element",
       "Rod2InlineSection",
       "RodProp",
       "ShearPanelProp",
+      "ShellConicalProp",
       "ShellProp",
       "Through",
       "TubeProp"
@@ -3937,18 +3937,18 @@
       "By",
       "CompProp",
       "CompPropGlobal",
-      "ConicalShellProp",
-      "CrackTipProp2D",
+      "CrackTip2DProp",
       "CurvedBeamProp",
       "Element",
       "Rod2InlineSection",
       "RodProp",
       "ShearPanelProp",
+      "ShellConicalProp",
       "ShellProp",
       "Through",
       "TubeProp"
     ],
-    "NonStructMassLumped1": [
+    "NonStructMassLumpedList": [
       "All",
       "BarProp",
       "BarShapeProp",
@@ -3958,13 +3958,13 @@
       "By",
       "CompProp",
       "CompPropGlobal",
-      "ConicalShellProp",
-      "CrackTipProp2D",
+      "CrackTip2DProp",
       "CurvedBeamProp",
       "Element",
       "Rod2InlineSection",
       "RodProp",
       "ShearPanelProp",
+      "ShellConicalProp",
       "ShellProp",
       "Through",
       "TubeProp"
@@ -3975,7 +3975,7 @@
       "RelativeAccelConvergence",
       "Stepping"
     ],
-    "NonlinearBushForceTables": [
+    "NonlinearBushingForceTables": [
       "AsymmetricForm",
       "Constant",
       "DiagonalForm",
@@ -3983,7 +3983,7 @@
       "SymmetricForm",
       "Table"
     ],
-    "NonlinearBushLoad3D": [
+    "NonlinearBushingLoad3D": [
       "Constant",
       "Element",
       "Table"
@@ -4133,7 +4133,7 @@
     "OmittedDofSet": [
       "Through"
     ],
-    "OmittedDofSet1": [
+    "OmittedDofSetList": [
       "Through"
     ],
     "OrthoMat2D": [
@@ -4451,8 +4451,8 @@
     ],
     "PropDistribution": [
       "BarProp",
+      "Beam3Prop",
       "BeamProp",
-      "BeamProp3",
       "CompProp",
       "CompPropGlobal",
       "Constant",
@@ -4497,8 +4497,8 @@
     ],
     "PropMatDistribution": [
       "BarProp",
+      "Beam3Prop",
       "BeamProp",
-      "BeamProp3",
       "CompProp",
       "CompPropGlobal",
       "Constant",
@@ -4510,7 +4510,7 @@
       "Table",
       "TubeProp"
     ],
-    "PropertyListSet4": [
+    "PropertyIdList": [
       "All",
       "BarProp",
       "BeamProp",
@@ -4540,7 +4540,7 @@
       "No",
       "Yes"
     ],
-    "RadiationCavityList": [
+    "RadiationCavityElems": [
       "By",
       "Through"
     ],
@@ -4582,7 +4582,7 @@
     "ResidualVectorDofs": [
       "Through"
     ],
-    "ResidualVectorDofs1": [
+    "ResidualVectorDofList": [
       "Through"
     ],
     "ResultFileModules": [
@@ -5016,7 +5016,7 @@
       "Table",
       "Yes"
     ],
-    "SpringDofPropertyExplicit": [
+    "SpringDofExplicit": [
       "CoordinateFrame"
     ],
     "SpringDofInlineExplicit": [
@@ -5029,10 +5029,10 @@
       "Constant",
       "Element",
       "Table",
-      "TableDynamic1"
+      "TableDynamic"
     ],
     "SpringPropTable": [
-      "TableDynamic1"
+      "TableDynamic"
     ],
     "StandardInflator": [
       "Constant",
@@ -5138,20 +5138,20 @@
       "Table",
       "Through"
     ],
-    "SuperelementDesignResp2": [
+    "SuperelementDesignRespCombined": [
       "All",
       "Average",
       "BetaFunction",
       "Constant",
       "DesignConstants",
-      "DesignElemRelation1",
-      "DesignElemRelation2",
-      "DesignMatRelation1",
-      "DesignMatRelation2",
+      "DesignElemRelationEquation",
+      "DesignElemRelationLinear",
+      "DesignMatRelationEquation",
+      "DesignMatRelationLinear",
       "DesignNodes",
-      "DesignPropRelation1",
-      "DesignPropRelation2",
-      "DesignResp1",
+      "DesignPropRelationEquation",
+      "DesignPropRelationLinear",
+      "DesignRespStructural",
       "DesignVar",
       "Element",
       "KreisselmeierSteinhauser",
@@ -5166,18 +5166,18 @@
       "Table",
       "Through"
     ],
-    "SuperelementDesignResp3": [
+    "SuperelementDesignRespUserRoutine": [
       "All",
       "Constant",
       "DesignConstants",
-      "DesignElemRelation1",
-      "DesignElemRelation2",
-      "DesignMatRelation1",
-      "DesignMatRelation2",
+      "DesignElemRelationEquation",
+      "DesignElemRelationLinear",
+      "DesignMatRelationEquation",
+      "DesignMatRelationLinear",
       "DesignNodes",
-      "DesignPropRelation1",
-      "DesignPropRelation2",
-      "DesignResp1",
+      "DesignPropRelationEquation",
+      "DesignPropRelationLinear",
+      "DesignRespStructural",
       "DesignVar",
       "Element",
       "Table",
@@ -5207,7 +5207,7 @@
       "Table",
       "Through"
     ],
-    "SuperelementFixedDofSet1": [
+    "SuperelementFixedDofSetList": [
       "All",
       "Through"
     ],
@@ -5218,7 +5218,7 @@
       "Table",
       "Through"
     ],
-    "SuperelementFreeDofSet1": [
+    "SuperelementFreeDofSetList": [
       "All",
       "Through"
     ],
@@ -5229,7 +5229,7 @@
       "Table",
       "Through"
     ],
-    "SuperelementGeneralizedDofSet1": [
+    "SuperelementGeneralizedDofSetList": [
       "All",
       "Through"
     ],
@@ -5310,7 +5310,7 @@
       "Table",
       "Through"
     ],
-    "SuperelementUserDofSet1": [
+    "SuperelementUserDofSetList": [
       "All",
       "Through"
     ],
@@ -5340,31 +5340,31 @@
       "Small",
       "Table"
     ],
-    "TableDynamic1": [
+    "TableDynamic": [
       "EndTable",
       "Linear",
       "Logarithmic",
       "Skip"
     ],
-    "TableDynamic2": [
+    "TableDynamicShifted": [
       "EndTable",
       "Linear",
       "Logarithmic",
       "Skip"
     ],
-    "TableDynamic3": [
+    "TableDynamicScaled": [
       "EndTable",
       "Linear",
       "Logarithmic",
       "Skip"
     ],
-    "TableDynamic4": [
+    "TableDynamicPolynomial": [
       "EndTable",
       "Linear",
       "Logarithmic",
       "Skip"
     ],
-    "TableDynamic5": [
+    "TableDynamicTwoVariables": [
       "EndTable",
       "Linear",
       "Logarithmic",
@@ -5376,7 +5376,7 @@
       "EndTable",
       "Table"
     ],
-    "TableHeat1": [
+    "TableHeat": [
       "EndTable",
       "Linear",
       "Logarithmic",
@@ -5388,31 +5388,31 @@
       "Logarithmic",
       "Skip"
     ],
-    "TableMaterial1": [
+    "TableMaterial": [
       "EndTable",
       "Linear",
       "Logarithmic",
       "Skip"
     ],
-    "TableMaterial2": [
+    "TableMaterialShifted": [
       "EndTable",
       "Linear",
       "Logarithmic",
       "Skip"
     ],
-    "TableMaterial3": [
+    "TableMaterialScaled": [
       "EndTable",
       "Linear",
       "Logarithmic",
       "Skip"
     ],
-    "TableMaterial4": [
+    "TableMaterialPolynomial": [
       "EndTable",
       "Linear",
       "Logarithmic",
       "Skip"
     ],
-    "TableModalDamping1": [
+    "TableModalDamping": [
       "CriticalDamping",
       "EndTable",
       "Linear",
@@ -5421,22 +5421,22 @@
       "Skip",
       "StructuralDamping"
     ],
-    "TableMultiVariable0": [
+    "TableOneVariable": [
       "Constant",
       "Element",
       "Table"
     ],
-    "TableMultiVariable1": [
+    "TableMultiVariableOrdered": [
       "Constant",
       "Element",
       "Table"
     ],
-    "TableMultiVariable2": [
+    "TableMultiVariableByPoint": [
       "Constant",
       "Element",
       "Table"
     ],
-    "TableRandomSpectrum1": [
+    "TableRandomSpectrum": [
       "EndTable",
       "Linear",
       "Logarithmic",
@@ -5448,7 +5448,7 @@
       "EndTable",
       "Table"
     ],
-    "TableStress1": [
+    "TableStress": [
       "EndTable",
       "Linear",
       "Logarithmic",
@@ -5540,13 +5540,13 @@
       "Element",
       "Table"
     ],
-    "TransientFormulaLoad2": [
+    "TransientFormulaLoad": [
       "Acceleration",
       "Displacement",
       "Load",
       "Velocity"
     ],
-    "TransientTableLoad1": [
+    "TransientTableLoad": [
       "Acceleration",
       "Displacement",
       "Load",
@@ -5588,7 +5588,7 @@
     "TrimmedMaterialSelection": [
       "Floor"
     ],
-    "TypedListSet3": [
+    "TypedIdList": [
       "Elements",
       "GeomPoint",
       "Module",
@@ -5615,7 +5615,7 @@
       "SinglePointLetter",
       "Through"
     ],
-    "UserDofSet1": [
+    "UserDofSetList": [
       "Through"
     ],
     "UserDefined1": [
@@ -5754,7 +5754,7 @@
       "Table"
     ],
     "UserElemService": [
-      "BushProp2D",
+      "Bushing2DProp",
       "Constant",
       "Element",
       "Frequency",
@@ -5848,7 +5848,7 @@
       "AnandModel"
     ],
     "ViscousDamperPropNonlinear": [
-      "TableDynamic1"
+      "TableDynamic"
     ],
     "VonMisesYield": [
       "Constant",

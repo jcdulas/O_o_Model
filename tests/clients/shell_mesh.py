@@ -2,7 +2,7 @@
 import sys
 
 with open(sys.argv[1], "w", encoding="ascii") as deck:
-    deck.write("[model]\nRectFrame2;7;;0.;0.;0.;0.;0.;1.;0.;1.;0.\n")
+    deck.write("[model]\nRectFrameByPoints;7;;0.;0.;0.;0.;0.;1.;0.;1.;0.\n")
     deck.write("ShellProp;1;1;0.01\nIsoMat;1;7.E+4;;0.33\n")
     for j in range(101):
         for i in range(201):

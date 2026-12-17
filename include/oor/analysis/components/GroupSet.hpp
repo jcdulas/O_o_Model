@@ -51,11 +51,12 @@ struct ResolvedGroup
 // The nodes of a group are the grid points of its listed elements, plus the connection-only grid points of the clusters
 // of connections it absorbs: a cluster (ConnectionClusters) whose other grid points are all in the group. Every other
 // entity whose grid points are all in the group belongs to it too ("absorbed"): a connection between two of its
-// components, a rigid element or an MPC equation inside a zone, an element a zone encloses. The interface nodes of a
-// group are its nodes that an entity outside it acts on (a connection, or for a zone an element next to it). A contact
-// join of the components (a pair of contact bodies that meets) is treated the same way: absorbed, with its contact
-// cards in the stamp of the group, when its grid points are all in the group; else its grid points in the group are
-// interface nodes. Immutable; holds references to the entities and the index it was resolved with.
+// components, a rigid element or a multipoint constraint equation inside a zone, an element a zone encloses. The
+// interface nodes of a group are its nodes that an entity outside it acts on (a connection, or for a zone an element
+// next to it). A contact join of the components (a pair of contact bodies that meets) is treated the same way:
+// absorbed, with its contact cards in the stamp of the group, when its grid points are all in the group; else its grid
+// points in the group are interface nodes. Immutable; holds references to the entities and the index it was resolved
+// with.
 class GroupSet final : public UnitMembership
 {
 public:
@@ -74,12 +75,12 @@ public:
     void unitsOfElement(model::CardLocation element, std::vector<std::int32_t>& units) const override;
     [[nodiscard]] std::span<const base::EntityId> nodesOf(std::int32_t unit) const override;
 
-    // The interface nodes of a group, sorted, with the outside entities that act on each (`connectionCount`, MPC
-    // equations included; `connectionElements`: their element IDs).
+    // The interface nodes of a group, sorted, with the outside entities that act on each (`connectionCount`,
+    // MultiPointConstr equations included; `connectionElements`: their element IDs).
     [[nodiscard]] std::vector<BoundaryNode> interfaceOf(std::int32_t unit) const;
     // The cards of a group (its elements and absorbed MultiPointConstr cards), for its revision stamp.
     [[nodiscard]] std::vector<model::CardLocation> memberCards(std::int32_t unit) const;
-    // The absorbed entities that are connections (ElementRoles) or MPC equations.
+    // The absorbed entities that are connections (ElementRoles) or multipoint constraint equations.
     [[nodiscard]] std::size_t connectionCount(std::int32_t unit) const;
     // The members that are elements and not connections: the listed ones and those it encloses.
     [[nodiscard]] std::size_t elementCount(std::int32_t unit) const;
@@ -90,7 +91,8 @@ private:
     const ModelEntities* m_entities;
     const NodeEntityIndex* m_index;
     std::vector<ResolvedGroup> m_groups;
-    std::vector<std::uint8_t> m_isConnection; // by entity: 1 for a connection of ComponentModel (MPC equations too)
+    std::vector<std::uint8_t>
+        m_isConnection; // by entity: 1 for a connection of ComponentModel (multipoint constraint equations too)
     std::vector<std::vector<base::EntityId>> m_contactNodes;     // by contact join: its grid points, sorted
     std::vector<std::vector<model::CardLocation>> m_contactCards; // by contact join: its contact cards
     bool m_contactIsConnection = false;                           // the joins are connections ("connection" mode)

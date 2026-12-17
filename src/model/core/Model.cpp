@@ -31,8 +31,9 @@ std::uint64_t nextContentVersion() noexcept
     return counter.fetch_add(1) + 1;
 }
 
-// The superelement that superelement `seid` copies (the RSEID of a SuperelementBulkOptions of type REPEAT or MIRROR), 0
-// when it is not a copy. A copy has no part of its own: its cards name the IDs of the part it copies.
+// The superelement that superelement `seid` copies (the referenceSuperelementId of a SuperelementBulkOptions of type
+// Repeat or Mirror), 0 when it is not a copy. A copy has no part of its own: its cards name the IDs of the part it
+// copies.
 base::EntityId copiedSuperelement(const Model& root, base::EntityId seid) noexcept
 {
     const SuperelementBulkOptionsTable* bulks = root.findTable<SuperelementBulkOptionsTable>();
@@ -75,7 +76,7 @@ const std::unordered_set<base::EntityId>& Model::setIdsOf(CardCategory category)
     for (std::uint16_t type = 1; type < registry.size(); ++type)
     {
         const CardTable* table = findTable(type);
-        // A card with no ID (FreeBodySupport among the constraints, ASET among the sets) is in no set.
+        // A card with no ID (FreeBodySupport among the constraints, AnalysisDofSet among the sets) is in no set.
         if (table == nullptr || registry.entry(type).info.category != category ||
             registry.entry(type).info.idSpace == base::IdSpace::None)
             continue;
@@ -613,7 +614,7 @@ Model* Model::findPart(std::string_view kind, std::int64_t id, std::int64_t mass
 
 const Model& Model::superelementModel(base::EntityId seid) const noexcept
 {
-    // A REPEAT or MIRROR superelement has no part: the grid points its SuperelementLocation and SuperelementConnection
+    // A Repeat or Mirror superelement has no part: the grid points its SuperelementLocation and SuperelementConnection
     // name are those of the superelement it copies, so the search goes on there.
     for (int step = 0; seid > 0 && step < MAX_COPY_STEPS; ++step)
     {

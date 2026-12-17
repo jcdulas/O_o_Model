@@ -32,9 +32,10 @@ protected:
             throw QueryError("detail is \"variables\" or \"fields\", not '" + detail + "'");
         if (detail == "fields")
             (void)context.requireModel(
-                "list the fields the design variables drive: the design relations (DesignPropRelation1, "
-                "DesignPropRelation2, DesignMatRelation1, DesignMatRelation2, "
-                "DesignElemRelation1, DesignElemRelation2) are evaluated with the variables of each cycle and the "
+                "list the fields the design variables drive: the design relations (DesignPropRelationLinear, "
+                "DesignPropRelationEquation, DesignMatRelationLinear, DesignMatRelationEquation, "
+                "DesignElemRelationLinear, DesignElemRelationEquation) are evaluated with the variables of each cycle "
+                "and the "
                 "elements they drive are "
                 "weighed");
         const OptimisationData data(context);

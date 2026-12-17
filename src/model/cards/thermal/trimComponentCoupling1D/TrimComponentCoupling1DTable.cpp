@@ -12,9 +12,9 @@ namespace
 constexpr int REGION_ID_FIELD = 16; // the last cell of the second line
 constexpr int METHOD_FIELD = 17;    // the first cell of the third line
 
-// A TypedListSet3 of the PlotSurface surfaces of the trim component TID: it is in the Bulk Data section BEGIN BULK
-// TRMC=TID, a part of the deck, as for a TrimComponentCoupling, while the card itself is in the main Bulk Data.
-// A blank set (0) is not visited.
+// A TypedIdList of the PlotSurface surfaces of the trim component id: it is in the Bulk Data section
+// [model;TrimComponent;id], a part of the deck, as for a TrimComponentCoupling, while the card itself is in the main
+// Bulk Data. A blank set (0) is not visited.
 void visitTrimSet(ReferenceVisitor& visitor, std::string_view field, base::EntityId componentId, base::EntityId& set)
 {
     if (set > 0)
@@ -97,8 +97,8 @@ void TrimComponentCoupling1DTable::setIdAtRow(std::uint32_t row, base::EntityId 
 
 void TrimComponentCoupling1DTable::visitReferences(std::uint32_t row, ReferenceVisitor& visitor)
 {
-    // The TID and the RID are numbers of a trim component and of one of its regions: no card defines either. The four
-    // sets are TypedListSet3 cards of PlotSurface surfaces, in the part TRMC=TID.
+    // The id and the regionId are numbers of a trim component and of one of its regions: no card defines either. The
+    // four sets are TypedIdList cards of PlotSurface surfaces, in the part TrimComponent=id.
     TrimComponentCoupling1DCard& card = m_cards.edit(row);
     visitTrimSet(visitor, "gluedSetId", card.id, card.gluedSetId);
     visitTrimSet(visitor, "slidingSetId", card.id, card.slidingSetId);

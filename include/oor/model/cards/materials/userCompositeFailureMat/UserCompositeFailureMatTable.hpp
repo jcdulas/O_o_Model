@@ -20,7 +20,7 @@ struct UserCompositeFailureMatFormat
 };
 
 // All the UserCompositeFailureMat cards: materials of their own (IdSpace::Material, shared with every other material),
-// kept whole (CardRows) next to the column of their IDs; the query engine reads the MID. A UserCompositeFailureMat
+// kept whole (CardRows) next to the column of their IDs; the query engine reads the id. A UserCompositeFailureMat
 // names no other card.
 class UserCompositeFailureMatTable final : public TypedTable<UserCompositeFailureMatTable, UserCompositeFailureMatCard>
 {

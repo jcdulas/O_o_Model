@@ -27,7 +27,7 @@ std::vector<SpringPropCard> SpringPropFormat::readAll(FieldReader& reader)
     static constexpr const char* NAMES_SECOND[4] = {"id2", "stiffness2", "structuralDamping2", "stressCoefficient2"};
     std::vector<SpringPropCard> properties;
     properties.push_back(readProperty(reader, 1, NAMES_FIRST));
-    // The second property is there as soon as one of its fields is; its PID2 and K2 are then required.
+    // The second property is there as soon as one of its fields is; its id2 and stiffness2 are then required.
     if (!reader.isBlank(5) || !reader.isBlank(6) || !reader.isBlank(7) || !reader.isBlank(8))
         properties.push_back(readProperty(reader, 5, NAMES_SECOND));
     if (reader.lastUsedField() > 8)

@@ -35,8 +35,8 @@ CaseLineages::CaseLineages(const CaseControl& caseControl)
     const std::size_t count = sectionsBelow(segments);
     m_spans.reserve(count);
     m_sections.reserve(2 * count); // a top-level subcase and its tail; a step adds one more
-    // format reference AUXCASE: a section of an auxiliary model inherits from its AUXCASE section, the nearest one
-    // before it, never from the primary sections; a section of the primary Case Control from the global section.
+    // the format of AuxiliaryCase: a section of an auxiliary model inherits from its AuxiliaryCase section, the nearest
+    // one before it, never from the primary sections; a section of the primary Case Control from the global section.
     const Subcase* auxcase = nullptr;
     std::vector<const Subcase*> path;
     for (const Subcase& segment : segments)

@@ -45,9 +45,10 @@ std::vector<model::CooMatrix> matricesOf(const model::Model& model, std::string_
 }
 
 // The matrices a solution reads by a fixed name, by their role: the downwash and the forces of the j-set (a
-// DirectMatrix, DirectMatrixAeroJ or DirectMatrixAeroJInterference named W2GJ or FA2J), the weights and factors of the
-// ks-set (a DirectMatrix or DirectMatrixAeroK named WKK or WTFACT). A matrix takes its role by the name the format
-// gives it or by the neutral name of the role, in any case.
+// DirectMatrix, DirectMatrixAeroJ or DirectMatrixAeroJInterference named DownwashMatrix or AeroPressureMatrix), the
+// weights and factors of the ks-set (a DirectMatrix or DirectMatrixAeroK named AeroWeightingMatrix or
+// AeroWeightingFactor). A matrix takes its role by the name the format gives it or by the neutral name of the role, in
+// any case.
 struct FixedMatrix
 {
     std::string_view role;
@@ -253,36 +254,40 @@ private:
             "of their headers in the deck, and of the terms of each matrix in the "
             "deck. row and column are from 0 (the coordinate form of directMatrices and pointMatrices: "
             "scipy.sparse.coo_array((real + 1j * imag, (row, column)), shape) with the shape of detail=\"matrices\"); "
-            "imag is 0 for a real matrix, and a matrix given as magnitude and phase (POLAR) is given as real and "
+            "imag is 0 for a real matrix, and a matrix given as magnitude and phase (polarFlag) is given as real and "
             "imaginary parts. A DirectMatrix is indexed by numbers: rowId and columnId are its row I and column J "
             "(from 1), "
-            "the components 0; its columns are expanded as the format reference reads them (the groups of each row "
+            "the components 0; its columns are expanded as the format reads them (the groups of each row "
             "number, Through, "
             "the two fields of a complex element; a blank field skipped, not a zero), and a matrix whose column is "
             "given twice, whose rows go back or whose terms fall outside M or N is refused with the reason. A matrix "
             "at points (the layout of DirectMatrixNodal) is indexed by its degrees of freedom, numbered in the order "
             "of their sort "
             "(point, component), one list for the rows and columns of a square or symmetric matrix; rowId, "
-            "rowComponent, columnId and columnComponent are the point and component (for IFO 9 with NCOL the "
+            "rowComponent, columnId and columnComponent are the point and component (for matrixShape 9 with "
+            "columnCount the "
             "column numbers, component 0; for a DirectMatrixAeroJ and DirectMatrixAeroJInterference the boxes of the "
             "js-set). The terms are those the "
-            "cards store; full=True gives the matrix the format reference makes: a diagonal DirectMatrix (FORM 3) on "
+            "cards store; full=True gives the matrix the format makes: a diagonal DirectMatrix (matrixForm 3) on "
             "the "
             "diagonal of an M x "
-            "M matrix, an identity (FORM 8) with its M ones, a symmetric matrix at points (IFO 6, one triangle given) "
+            "M matrix, an identity (matrixForm 8) with its M ones, a symmetric matrix at points (matrixShape 6, one "
+            "triangle given) "
             "with both triangles. names keeps the matrices of these names, cards those of these cards (a matrix not "
             "kept is not read). `card` is the card type (DirectMatrix for a DirectMatrix, DirectMatrixNodal for a "
             "DirectMatrixNodal, "
             "DirectMatrixAeroJ, DirectMatrixAeroJInterference, DirectMatrixAeroK). detail=\"matrices\" gives a row a "
             "matrix: its form (for a DirectMatrix square, rectangular, "
             "diagonal, lower or upper triangular factor, symmetric, identity; for a matrix at points square, "
-            "symmetric, rectangular) and formCode (FORM or IFO), TIN, TOUT, polar, isComplex, the shape (rowCount, "
+            "symmetric, rectangular) and formCode (matrixForm or matrixShape), inputType, outputType, polar, "
+            "isComplex, the shape (rowCount, "
             "columnCount) and termCount of the terms given; role is the role of a matrix a solution reads by "
             "its fixed name (DownwashMatrix and AeroPressureMatrix for a DirectMatrix, DirectMatrixAeroJ or "
-            "DirectMatrixAeroJInterference named W2GJ or FA2J; "
-            "AeroWeightingMatrix and AeroWeightingFactor for a DirectMatrix or DirectMatrixAeroK named WKK or WTFACT, "
+            "DirectMatrixAeroJInterference named DownwashMatrix or AeroPressureMatrix; "
+            "AeroWeightingMatrix and AeroWeightingFactor for a DirectMatrix or DirectMatrixAeroK named "
+            "AeroWeightingMatrix or AeroWeightingFactor, "
             "or named by the role; "
-            "no Case Control command or PARAM selects them) and inEffect is false for a DirectMatrixAeroJ, "
+            "no Case Control command or Parameter selects them) and inEffect is false for a DirectMatrixAeroJ, "
             "DirectMatrixAeroJInterference or DirectMatrixAeroK of such a "
             "name that a DirectMatrix also has (the "
             "DirectMatrix is used). DirectMatrixAxisym is not here (directMatrixAxisymCoo gives "
@@ -293,7 +298,7 @@ private:
             parameter("cards", ParameterKind::TextList, "None",
                       "keep the matrices of these card types (DirectMatrixNodal, ...)"),
             parameter("full", ParameterKind::Bool, "False",
-                      "the matrix the format reference makes (a diagonal, an identity, both triangles of a symmetric "
+                      "the matrix the format makes (a diagonal, an identity, both triangles of a symmetric "
                       "matrix)"),
             parameter("detail", ParameterKind::Text, "\"terms\"",
                       "\"terms\" (a row a term) or \"matrices\" (a row a matrix)")};

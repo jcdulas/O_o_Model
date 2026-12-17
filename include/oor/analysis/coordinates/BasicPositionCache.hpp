@@ -21,19 +21,19 @@ class Model;
 namespace oor::analysis
 {
 
-// The positions of the grid points in the basic system, kept as one column next to the GRID table (one entry per row of
+// The positions of the grid points in the basic system, kept as one column next to the Node table (one entry per row of
 // the table), and brought up to date when asked for.
 //
 // A position is recomputed only when something it depends on changed:
-//   * editing the coordinates or the CP of a grid point recomputes that grid point (and the systems that use it as one
-//   of
-//     their three points, if it defines a CORD1x, and the grid points in those systems);
+//   * editing the coordinates or the positionFrameId of a grid point recomputes that grid point (and the systems that
+//   use it as one of
+//     their three points, if it defines a system by nodes, and the grid points in those systems);
 //   * editing a coordinate system card recomputes the grid points that depend on it, directly or through a chain of
-//     reference systems (RID) or of grid points that define systems;
+//     reference systems (referenceFrameId) or of grid points that define systems;
 //   * adding grid points computes the new ones; deleting and compacting keep the others as they are.
 // Nothing else is touched: a cache that nothing invalidated is returned as it is, after a comparison of a few integers.
 //
-// The cache lives in the GRID table (TableAttachment), so a copy of a model has a cache of its own, in the state of the
+// The cache lives in the Node table (TableAttachment), so a copy of a model has a cache of its own, in the state of the
 // original, sharing its buffers until one of them changes. Which rows were edited is told by the table's RowChangeLog;
 // which coordinate systems changed is found by comparing the cards with the ones the cache last used (a model has few
 // of them). A refresh that fails (a loop of definitions, a grid point in a system that does not exist) throws, and the
@@ -69,7 +69,7 @@ public:
     // statistics).
     [[nodiscard]] static const BasicPositionCache* peek(const model::Model& model) noexcept;
 
-    // One (x, y, z) per row of the GRID table (rows of deleted cards hold what they held).
+    // One (x, y, z) per row of the Node table (rows of deleted cards hold what they held).
     [[nodiscard]] std::span<const std::array<double, 3>> positions() const noexcept
     {
         return m_positions ? std::span<const std::array<double, 3>>(*m_positions)

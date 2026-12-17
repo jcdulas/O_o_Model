@@ -19,17 +19,18 @@ struct ViscoElasticMatFormat
     [[nodiscard]] static std::optional<ViscoElasticMatCard> read(FieldReader& reader);
     static void write(const ViscoElasticMatCard& card, FieldWriter& writer);
 
-    // The word of a model (ISO, ISO1, ..., ORTHO) and the model of a word in any case (LINEAR is ISO1; nothing for
-    // another word).
+    // The word of a model (IsotropicForm, IsotropicForm1, ..., OrthotropicForm) and the model of a word in any case
+    // (Linear is IsotropicForm1; nothing for another word).
     [[nodiscard]] static const char* modelWord(ViscoElasticMatModel model) noexcept;
     [[nodiscard]] static std::optional<ViscoElasticMatModel> parseModel(std::string_view text) noexcept;
-    // True for the models that have the fixed layout of at most five terms (ISO, MOONEY, OGDEN, FOAM).
+    // True for the models that have the fixed layout of at most five terms (IsotropicForm, MooneyRivlin, Ogden, Foam).
     [[nodiscard]] static bool isFixedLayout(ViscoElasticMatModel model) noexcept;
 };
 
 // All the ViscoElasticMat cards. The ID space is the card type's own: the ID is the one of the material that the card
 // extends, so it is also a reference to a material (renumbering the materials follows into it). The terms of every card
-// are one list in CSR form with four values to a term (G or WD, TD, K or WV, TV), the terms of ORTHO another with ten.
+// are one list in CSR form with four values to a term (shearModulus or WD, deviatoricRelaxationTime, bulkModulus or WV,
+// volumetricRelaxationTime), the terms of OrthotropicForm another with ten.
 class ViscoElasticMatTable final : public TypedTable<ViscoElasticMatTable, ViscoElasticMatCard>
 {
 public:

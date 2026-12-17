@@ -4,13 +4,13 @@
 
 Read field positions from left to right within each table. A dash means the layout supplies no fixed default. Use a consistent system of units for dimensional quantities.
 
-## AeroPrismNodeSet2
+## AeroPrismNodeSet
 
 Selects structural grid points inside a prism over an aerodynamic panel for use by a spline.
 
 **Record format and fields**
 
-`AeroPrismNodeSet2;id;aeroPanelId;spanStart;spanEnd;chordStart;chordEnd;zMaximum;zMinimum`
+`AeroPrismNodeSet;id;aeroPanelId;spanStart;spanEnd;chordStart;chordEnd;zMaximum;zMinimum`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
@@ -33,16 +33,16 @@ The following messages identify invalid input for the applicable field or form.
 **Example record**
 
 ~~~text
-AeroPrismNodeSet2;1100;1001;-0.01;1.01;-0.01;1.01;10.;-10.
+AeroPrismNodeSet;1100;1001;-0.01;1.01;-0.01;1.01;10.;-10.
 ~~~
 
-[Model containing this record](../../../validation/models/constraints_sets_rigid/aero_spline_set2_trim.oos)
+[Model containing this record](../../../validation/models/constraints_sets_rigid/aero_spline_prism_nodes_trim.oos)
 
 Reading the example gives `id = 1100`, `aeroPanelId = 1001`, `spanStart = -0.01`, `spanEnd = 1.01`.
 
 **Referenced records in this example**
 
-- [AeroLiftingPanel1](aero.md#aeroliftingpanel1) via `aeroPanelId = 1001`.
+- [AeroLiftingPanel](aero.md#aeroliftingpanel) via `aeroPanelId = 1001`.
 
 ## AnalysisDofSet
 
@@ -71,13 +71,13 @@ AnalysisDofSet;17;3
 
 [Model containing this record](../../../validation/models/constraints_sets_rigid/component_mode_reduction.oos)
 
-## AnalysisDofSet1
+## AnalysisDofSetList
 
 The degrees of freedom C of a list of points in the analysis set (a-set).
 
 **Record format and fields**
 
-`AnalysisDofSet1;components;<nodes>`
+`AnalysisDofSetList;components;<nodes>`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
@@ -95,12 +95,12 @@ Accepted words: `Through`.
 
 The following messages identify invalid input for the applicable field or form.
 
-- `components` — C must be 0 or a list of the digits 1 to 6, each at most once.
+- `components` — components must be 0 or a list of the digits 1 to 6, each at most once.
 
 **Example record**
 
 ~~~text
-AnalysisDofSet1;123456;1;4;7
+AnalysisDofSetList;123456;1;4;7
 ~~~
 
 [Model containing this record](../../../validation/models/superelements_parts/se_external_creation_access_sol103.oos)
@@ -204,13 +204,13 @@ FixedBoundaryDofSet;9;12345;19;12345
 
 [Model containing this record](../../../validation/models/constraints_sets_rigid/component_mode_reduction.oos)
 
-## FixedBoundaryDofSet1
+## FixedBoundaryDofSetList
 
 The degrees of freedom C of a list of points in the fixed analysis set (b-set).
 
 **Record format and fields**
 
-`FixedBoundaryDofSet1;components;<nodes>`
+`FixedBoundaryDofSetList;components;<nodes>`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
@@ -228,12 +228,12 @@ Accepted words: `Through`.
 
 The following messages identify invalid input for the applicable field or form.
 
-- `components` — C must be 0 or a list of the digits 1 to 6, each at most once.
+- `components` — components must be 0 or a list of the digits 1 to 6, each at most once.
 
 **Example record**
 
 ~~~text
-FixedBoundaryDofSet1;12345;29
+FixedBoundaryDofSetList;12345;29
 ~~~
 
 [Model containing this record](../../../validation/models/constraints_sets_rigid/component_mode_reduction.oos)
@@ -267,13 +267,13 @@ FreeBoundaryDofSet;5;3
 
 [Model containing this record](../../../validation/models/constraints_sets_rigid/component_mode_reduction.oos)
 
-## FreeBoundaryDofSet1
+## FreeBoundaryDofSetList
 
 The degrees of freedom C of a list of points in the free boundary set (c-set).
 
 **Record format and fields**
 
-`FreeBoundaryDofSet1;components;<nodes>`
+`FreeBoundaryDofSetList;components;<nodes>`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
@@ -291,12 +291,12 @@ Accepted words: `Through`.
 
 The following messages identify invalid input for the applicable field or form.
 
-- `components` — C must be 0 or a list of the digits 1 to 6, each at most once.
+- `components` — components must be 0 or a list of the digits 1 to 6, each at most once.
 
 **Example record**
 
 ~~~text
-FreeBoundaryDofSet1;3;15;25
+FreeBoundaryDofSetList;3;15;25
 ~~~
 
 [Model containing this record](../../../validation/models/constraints_sets_rigid/component_mode_reduction.oos)
@@ -330,13 +330,13 @@ GeneralizedDofSet;1007;0;1008;0
 
 [Model containing this record](../../../validation/models/constraints_sets_rigid/component_mode_reduction.oos)
 
-## GeneralizedDofSet1
+## GeneralizedDofSetList
 
 The degrees of freedom C of a list of points in the generalized set (q-set).
 
 **Record format and fields**
 
-`GeneralizedDofSet1;components;<nodes>`
+`GeneralizedDofSetList;components;<nodes>`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
@@ -354,25 +354,25 @@ Accepted words: `Through`.
 
 The following messages identify invalid input for the applicable field or form.
 
-- `components` — C must be 0 or a list of the digits 1 to 6, each at most once.
+- `components` — components must be 0 or a list of the digits 1 to 6, each at most once.
 
 **Example record**
 
 ~~~text
-GeneralizedDofSet1;0;1001;Through;1006
+GeneralizedDofSetList;0;1001;Through;1006
 ~~~
 
 [Model containing this record](../../../validation/models/constraints_sets_rigid/component_mode_reduction.oos)
 
 Reading the example gives `components = 0`.
 
-## IdListSet1
+## IdList
 
 Groups grid points or elements for selection by splines, interfaces and other model entries.
 
 **Record format and fields**
 
-`IdListSet1;id;<members>`
+`IdList;id;<members>`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
@@ -395,7 +395,7 @@ The following messages identify invalid input for the applicable field or form.
 **Example record**
 
 ~~~text
-IdListSet1;1401;1;2;3;4;5;6
+IdList;1401;1;2;3;4;5;6
 ~~~
 
 [Model containing this record](../../../validation/models/aero_sol144/aero_model.oos)
@@ -429,13 +429,13 @@ OmittedDofSet;13;3;23;3
 
 [Model containing this record](../../../validation/models/constraints_sets_rigid/component_mode_reduction.oos)
 
-## OmittedDofSet1
+## OmittedDofSetList
 
 The degrees of freedom C of a list of points in the omitted set (o-set).
 
 **Record format and fields**
 
-`OmittedDofSet1;components;<nodes>`
+`OmittedDofSetList;components;<nodes>`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
@@ -453,31 +453,31 @@ Accepted words: `Through`.
 
 The following messages identify invalid input for the applicable field or form.
 
-- `components` — C must be 0 or a list of the digits 1 to 6, each at most once.
+- `components` — components must be 0 or a list of the digits 1 to 6, each at most once.
 
 **Example record**
 
 ~~~text
-OmittedDofSet1;3;3;Through;4
+OmittedDofSetList;3;3;Through;4
 ~~~
 
 [Model containing this record](../../../validation/models/constraints_sets_rigid/component_mode_reduction.oos)
 
 Reading the example gives `components = 3`.
 
-## PropertyListSet4
+## PropertyIdList
 
 A list of property IDs of one type, which a [FatigueDefinition](solution_control.md#fatiguedefinition) (the fatigue definition) names.
 
 **Record format and fields**
 
-`PropertyListSet4;id;entityClass;type;<propIds>`
+`PropertyIdList;id;entityClass;type;<propIds>`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
 | 1 | `id` | `integer` | Required | Set identifier shared by entries in the same group. |
 | 2 | `entityClass` | `text` | — | Type of model entity included in the set. |
-| 3 | `type` | `text` | — | Selects the type for PropertyListSet4. |
+| 3 | `type` | `text` | — | Selects the type for PropertyIdList. |
 
 **Repeated group `propIds`**. Repeat these fields in order for each entry.
 
@@ -490,7 +490,7 @@ Accepted words: `All`, `BarProp`, `BeamProp`, `Constant`, `Element`, `Property`,
 **Example record**
 
 ~~~text
-PropertyListSet4;71;Property;ShellProp;1;2
+PropertyIdList;71;Property;ShellProp;1;2
 ~~~
 
 [Model containing this record](../../../validation/models/constraints_sets_rigid/fatigue_property_sets.oos)
@@ -499,7 +499,7 @@ Reading the example gives `id = 71`, `entityClass = Property`, `type = ShellProp
 
 ## RadiatedPowerPanelSet
 
-Any number of panels, each a label and the [TypedListSet3](sets.md#typedlistset3) of the elements or the properties that make it up.
+Any number of panels, each a label and the [TypedIdList](sets.md#typedidlist) of the elements or the properties that make it up.
 
 **Record format and fields**
 
@@ -554,7 +554,7 @@ Accepted words: `Through`.
 
 The following messages identify invalid input for the applicable field or form.
 
-- `components` — C must be a list of the digits 1 to 6, each at most once.
+- `components` — components must be a list of the digits 1 to 6, each at most once.
 
 **Example record**
 
@@ -562,22 +562,22 @@ The following messages identify invalid input for the applicable field or form.
 ShapeBoundaryNodeSet;123456;1;Through;6
 ~~~
 
-[Model containing this record](../../../validation/models/constraints_sets_rigid/shape_boundary_bndgrid.oos)
+[Model containing this record](../../../validation/models/constraints_sets_rigid/shape_boundary_nodes.oos)
 
 Reading the example gives `components = 123456`.
 
-## TypedListSet3
+## TypedIdList
 
 A list of grid points, elements, points, properties or modules that other cards refer to.
 
 **Record format and fields**
 
-`TypedListSet3;id;kind;<members>`
+`TypedIdList;id;kind;<members>`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
 | 1 | `id` | `integer` | Required | Set identifier shared by entries in the same group. |
-| 2 | `kind` | `text` | — | Selects the kind for TypedListSet3. |
+| 2 | `kind` | `text` | — | Selects the kind for TypedIdList. |
 
 **Repeated group `members`**. Repeat these fields in order for each entry.
 
@@ -596,7 +596,7 @@ The following messages identify invalid input for the applicable field or form.
 **Example record**
 
 ~~~text
-TypedListSet3;1001;Node;7;8;9
+TypedIdList;1001;Node;7;8;9
 ~~~
 
 [Model containing this record](../../../validation/models/solution_control/sol111_transfer_path_definition.oos)
@@ -640,13 +640,13 @@ UserDofSet;U1;9;3;29;3
 
 Reading the example gives `setName = U1`, `node1 = 9`, `components1 = 3`, `node2 = 29`.
 
-## UserDofSet1
+## UserDofSetList
 
 The degrees of freedom C of a list of points in a set that the user names.
 
 **Record format and fields**
 
-`UserDofSet1;setName;components;<nodes>`
+`UserDofSetList;setName;components;<nodes>`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
@@ -665,12 +665,12 @@ Accepted words: `Through`.
 
 The following messages identify invalid input for the applicable field or form.
 
-- `components` — C must be 0 or a list of the digits 1 to 6, each at most once.
+- `components` — components must be 0 or a list of the digits 1 to 6, each at most once.
 
 **Example record**
 
 ~~~text
-UserDofSet1;U2;3;5;15;25
+UserDofSetList;U2;3;5;15;25
 ~~~
 
 [Model containing this record](../../../validation/models/constraints_sets_rigid/component_mode_reduction.oos)

@@ -4,7 +4,7 @@ Build, edit and query finite element models through the O_o_Model API in JavaScr
 
 **[Sphinx documentation](https://jcdulas.github.io/O_o_Model/)** ·
 [Model input reference](docs/reference/index.md) ·
-[Mesh edit benchmark and RBE3 regression](docs/model-clients.md) ·
+[Mesh edit benchmark and RigidInterpolation regression](docs/model-clients.md) ·
 [Model construction](https://jcdulas.github.io/O_o_Model/docs/model-construction.html) ·
 [API reference](https://jcdulas.github.io/O_o_Model/docs/api.html)
 
@@ -17,15 +17,15 @@ Build, edit and query finite element models through the O_o_Model API in JavaScr
 | Checks | References between cards, and fields whose value is not accepted: the messages name the card, the field and the words accepted |
 | Queries | About 170 named queries: inventory, geometry, mesh quality, connections, mass, loads, design, aerodynamics, results and margins. Tables come as typed arrays in JavaScript and through the Arrow C Data Interface in Python and C++ ([queries](https://jcdulas.github.io/O_o_Model/docs/wasm-api.html#queries)) |
 | Files | A text model format (`.oos`), an HDF5 archive of the model and its results (`.ooh5`) and an Excel workbook of the results |
-| Link to the solver | Typed tables under a numbered data contract (80 in version 0.6.1), read by [O_o_Solver](https://github.com/jcdulas/O_o_Solver) ([table packages](https://jcdulas.github.io/O_o_Model/docs/table-package.html)) |
+| Link to the solver | Typed tables under a numbered data contract (81), read by [O_o_Solver](https://github.com/jcdulas/O_o_Solver) ([table packages](https://jcdulas.github.io/O_o_Model/docs/table-package.html)) |
 
 ## Install
 
 | Interface | Install |
 | --- | --- |
-| JavaScript / WebAssembly | Extract the [Model ZIP](https://github.com/jcdulas/O_o_Model/releases/download/v0.6.1/O_o_Model-wasm.zip) into `model/` next to your script. Use Node.js 24+ or a browser with Memory64 support. |
-| Python | Install the [native wheel](https://pypi.org/project/oo-model/0.6.1/) with `python -m pip install oo-model==0.6.1`. For source builds, see the [native build requirements](docs/python.md#build-and-publish). |
-| C++20 | Build version 0.6.1 [from the sources](#c-from-the-sources) and link `oor::core`. The [O_o vcpkg registry](https://github.com/jcdulas/O_o_vcpkg) has version 0.2.3, with a [CMake example](https://github.com/jcdulas/O_o_vcpkg/tree/main/examples/rod). |
+| JavaScript / WebAssembly | Extract the [Model ZIP](https://github.com/jcdulas/O_o_Model/releases/download/v0.7.0/O_o_Model-wasm.zip) into `model/` next to your script. Use Node.js 24+ or a browser with Memory64 support. |
+| Python | Install the [native wheel](https://pypi.org/project/oo-model/0.7.0/) with `python -m pip install oo-model==0.7.0`. For source builds, see the [native build requirements](docs/python.md#build-and-publish). |
+| C++20 | Build version 0.7.0 [from the sources](#c-from-the-sources) and link `oor::core`. The [O_o vcpkg registry](https://github.com/jcdulas/O_o_vcpkg) has version 0.2.3, with a [CMake example](https://github.com/jcdulas/O_o_vcpkg/tree/main/examples/rod). |
 
 ### C++ from the sources
 
@@ -34,7 +34,7 @@ empty for models in memory; its default value adds the files and needs libhdf5
 ([build profiles](docs/architecture.md#file-adapters)).
 
 ```bash
-git clone --branch v0.6.1 --depth 1 https://github.com/jcdulas/O_o_Model.git
+git clone --branch v0.7.0 --depth 1 https://github.com/jcdulas/O_o_Model.git
 cmake -S O_o_Model -B build/model -G Ninja -DCMAKE_BUILD_TYPE=Release -DOOR_BUILD_TESTS=OFF -DOOR_FORMATS= -DCMAKE_INSTALL_PREFIX="$PWD/sdk"
 cmake --build build/model --target install
 ```
@@ -42,7 +42,7 @@ cmake --build build/model --target install
 Configure the application with `-DCMAKE_PREFIX_PATH` set to that folder, and link the library in its `CMakeLists.txt`:
 
 ```cmake
-find_package(oo-model 0.6.1 CONFIG REQUIRED)
+find_package(oo-model 0.7.0 CONFIG REQUIRED)
 target_link_libraries(my_application PRIVATE oor::core)
 ```
 
@@ -168,7 +168,7 @@ Each WebAssembly test checks its own duration against the same one-second limit.
 The `WebAssembly` workflow builds the package on every push to `main` that changes the sources, runs these tests and
 publishes it as `O_o_Model-wasm.zip` in two [releases](https://github.com/jcdulas/O_o_Model/releases):
 `wasm-latest`, a pre-release that follows the branch, and one release kept for each version of `wasm/package.json`
-(`v0.6.1`, ...), made by the first build of that version and not changed afterwards; the newest of these is the
+(`v0.7.0`, ...), made by the first build of that version and not changed afterwards; the newest of these is the
 latest release of the repository. Raise the version in `wasm/package.json` to keep a new one. Each run also keeps the
 package 90 days as its `O_o_Model-wasm` artifact.
 

@@ -18,7 +18,7 @@ std::optional<TableHeatTwoVariablesCard> TableHeatTwoVariablesFormat::read(Field
             reader.error("card.bad-value", "fields 2 to 8 of a " + std::string(reader.cardName()) + " are not used",
                          "id");
     }
-    // The pairs (x, table ID) up to the field that has ENDT in either of its two fields.
+    // The pairs (x, table ID) up to the field that has tableEnd in either of its two fields.
     const int last = reader.lastUsedField();
     bool ended = false;
     for (int field = FIRST_TABLE_DATA_FIELD; field <= last && !reader.failed(); field += 2)
@@ -117,7 +117,7 @@ void TableHeatTwoVariablesTable::keepRows(const std::vector<std::uint32_t>& rows
 
 void TableHeatTwoVariablesTable::visitReferences(std::uint32_t row, ReferenceVisitor& visitor)
 {
-    // The table IDs of the pairs are TableHeat1 cards (or other TableHeatTwoVariables: the heat table space has both).
+    // The table IDs of the pairs are TableHeat cards (or other TableHeatTwoVariables: the heat table space has both).
     const auto current = m_tables.get(row);
     std::vector<base::EntityId> tables(current.begin(), current.end());
     bool changed = false;

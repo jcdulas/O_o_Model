@@ -9,7 +9,8 @@ namespace
 {
 
 // A structural material with no mass density, when the analysis needs mass: a dynamic solution, or
-// PARAM,WeightReferenceNode or PARAM,WeightToMass (the grid point weight and the mass of the model are asked for).
+// Parameter WeightReferenceNode or Parameter WeightToMass (the grid point weight and the mass of the model are asked
+// for).
 class DensityMissingCheck final : public ValidationCheck
 {
 public:

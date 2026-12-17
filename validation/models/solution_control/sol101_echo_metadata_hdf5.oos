@@ -3,19 +3,18 @@
 # O_o_Model test model: Bulk Data echo control, metadata and HDF5 output settings (SOL 101)
 #
 # Covers:
-#   - cards: ECHOON ECHOOFF METADATA H5OUT HDF5DA UDNAME (with BEGIN MODULE
-#     and MDBULK)
+#   - cards: EchoOnMarker EchoOffMarker ResultMetadata ModuleResultFileParams ResultFileModules UserFileName
+#     (with [model;ModuleSection] and ModuleBulkOptions)
 #   - solution: SOL 101 (static bending of a plate of two modules)
-#   - outputs: displacements, SPC forces, CQUAD4 stresses and forces (results
-#     and HDF5); METADATA is written to the result data
+#   - outputs: displacements, constraint forces, ShellQuad4 stresses and forces (results
+#     and HDF5); ResultMetadata is written to the result data
 # Run notes:
-#   - the unsorted echo of the listing shows the Bulk Data between ECHOON and
-#     ECHOOFF only (ECHO = UNSORT, as the ECHOON entry recommends)
-#   - the plate is module 0 (the main Bulk Data) and module 1 (BEGIN
-#     MODULE=1, found on the edge x = 100 by MDBULK AUTO); H5OUT sets the
-#     HDF5 output of module 0 and the HDF5DA request with its HDF5DA entry
-#     sends each module to a dedicated file (module0-dedicated.h5,
-#     module1-dedicated.h5): bring back every .h5 the run writes
+#   - the unsorted echo of the listing shows the Bulk Data between EchoOnMarker and
+#     EchoOffMarker only (BulkEcho = Unsorted, as the EchoOnMarker entry recommends)
+#   - the plate is module 0 (the main Bulk Data) and module 1 ([model;ModuleSection;1], found on the edge x =
+#     100 by ModuleBulkOptions Automatic); ModuleResultFileParams sets the HDF5 output of module 0 and the
+#     ResultFileModules request with its ResultFileModules entry sends each module to a dedicated file
+#     (module0-dedicated.h5, module1-dedicated.h5): bring back every .h5 the run writes
 # Written for this project, to exercise the reader.
 # How to run it, what to bring back: validation/models/README.md.
 # ============================================================================
@@ -35,7 +34,7 @@ LabelText;loads on a cantilever plate of two modules
 [model]
 Parameter;PostprocessingFile;-1
 # HDF5 output, and the settings of module 0 (the main Bulk Data): write
-# GEOM3 and GEOM4. HDF5DA 17 sends module 0 to its own file (UDNAME 100).
+# GEOM3 and GEOM4. ResultFileModules 17 sends module 0 to its own file (UserFileName 100).
 ResultFileParams;Precision;64
 ModuleResultFileParams;0;LoadConstraintTables;1
 ResultFileModules;17;0;0;100;1;101
@@ -63,7 +62,7 @@ SinglePointConstrList;1;123456;1;4
 PointForceLoad;1;3;0;10.;0.;0.;1.
 PointForceLoad;1;6;0;10.;0.;0.;1.
 [model;ModuleSection;1]
-# Module 1: two CQUAD4 at x 100 to 200, loaded at their free edge.
+# Module 1: two ShellQuad4 at x 100 to 200, loaded at their free edge.
 IsoMat;1;7.E+4;;0.33;2.7E-9
 ShellProp;1;1;2.;1;;1
 Node;101;;100.;0.;0.

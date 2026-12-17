@@ -16,21 +16,22 @@
 namespace oor::model
 {
 
-// The continuation lines of SuperelementDesignResp2 and SuperelementDesignResp3 are groups, as those of DesignResp2 and
-// DesignResp3 are, with one difference: every item is led by the number of the part superelement that holds what it
-// names (a design variable of part 3 is not one of part 5, each part having its own ID space). A group is a keyword in
-// the first field of a line ("DesignVar", "DesignConstants", "DesignResp1", "DNODE", ...) and the items it introduces
-// on that line and on the lines after it that have a blank keyword. Each card has its own array of
-// SuperelementGroupKeyword, and this reads, writes, checks and visits the groups by it. It describes no card: what a
-// keyword means stays in the card.
+// The continuation lines of SuperelementDesignRespCombined and SuperelementDesignRespUserRoutine are groups, as those
+// of DesignRespCombined and DesignRespUserRoutine are, with one difference: every item is led by the number of the part
+// superelement that holds what it names (a design variable of part 3 is not one of part 5, each part having its own ID
+// space). A group is a keyword in the first field of a line ("DesignVar", "DesignConstants", "DesignRespStructural",
+// "DesignNodes", ...) and the items it introduces on that line and on the lines after it that have a blank keyword.
+// Each card has its own array of SuperelementGroupKeyword, and this reads, writes, checks and visits the groups by it.
+// It describes no card: what a keyword means stays in the card.
 
 enum class SuperelementGroupContent : std::uint8_t
 {
-    // (SEID, ID) pairs, three to a line (DesignVar, DesignResp1, DesignPropRelation1, DesignElemRelation1,
-    // DesignMatRelation1, DesignPropRelation2, DesignElemRelation2, DesignMatRelation2)
+    // (superelementId, ID) pairs, three to a line (DesignVar, DesignRespStructural, DesignPropRelationLinear,
+    // DesignElemRelationLinear, DesignMatRelationLinear, DesignPropRelationEquation, DesignElemRelationEquation,
+    // DesignMatRelationEquation)
     Pairs,
-    Labels, // (SEID, label) pairs, three to a line (DesignConstants)
-    Nodes,  // (SEID, grid point, component) triples, two to a line (DNODE)
+    Labels, // (superelementId, label) pairs, three to a line (DesignConstants)
+    Nodes,  // (superelementId, grid point, component) triples, two to a line (DesignNodes)
     Text    // a text of up to seven fields to a line, with blanks (USRDATA)
 };
 

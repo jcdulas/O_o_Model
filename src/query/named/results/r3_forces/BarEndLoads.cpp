@@ -194,7 +194,7 @@ protected:
         {
             if (!anyTable && context.selection().onMissing == OnMissing::Raise)
                 throw QuantityUnavailableError(
-                    "the result file has no grid point force table (output of GPFORCE was not "
+                    "the result file has no grid point force table (output of NodeForceOutput was not "
                     "requested): the loads of the elements on their ends are not stored anywhere else");
             return emptyTable(info().defaultColumns());
         }

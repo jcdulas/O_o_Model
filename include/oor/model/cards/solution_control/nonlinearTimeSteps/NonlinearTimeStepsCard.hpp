@@ -9,38 +9,40 @@
 namespace oor::model
 {
 
-// METHOD of a nonlinear transient analysis: how the stiffness is updated and the time integrated. The default depends
-// on the solution (ADAPT for SOLs 129 and 159, AUTO or FNT for SOL 400): a blank is kept as "not given".
+// method of a nonlinear transient analysis: how the stiffness is updated and the time integrated. The default depends
+// on the solution (Adaptive for SOLs 129 and 159, Automatic or FullNewtonTangent for SOL 400): a blank is kept as "not
+// given".
 enum class NonlinearTransientMethod : std::uint8_t
 {
     NotGiven, // blank
-    Auto,     // AUTO
+    Auto,     // Automatic
     Iter,     // IterativeSolverOptions
-    Adapt,    // ADAPT
-    Semi,     // SEMI
-    Fnt,      // FNT
-    Pfnt      // PFNT
+    Adapt,    // Adaptive
+    Semi,     // Semi
+    Fnt,      // FullNewtonTangent
+    Pfnt      // PseudoFullNewtonTangent
 };
 
 // One NonlinearTimeSteps card: the controls of a nonlinear transient analysis (selected by TransientTimeSteps in Case
 // Control, or NonlinearTimeSteps).
 //
-// Card layout:
-//   NonlinearTimeSteps  ID     NDT     DT     NO  METHOD  KSTEP  MAXITER  CONV
-//                       EPSU   EPSP  EPSW   MAXDIV  MAXQN   MAXLS  FSTRESS
-//                       MAXBIS ADJUST  MSTEP  RB  MAXR    UTOL   RTOLB    MINITER
-// A blank field takes the default of the format reference, which sometimes depends on the solution sequence (SOLs 129
-// and 159 or SOL 400), that the card does not know: those fields are kept "not given" when blank (KSTEP and MAXITER
-// when METHOD is not given, EPSP, EPSW, MSTEP, CONV, MINITER, and MAXBIS when MAXITER is negative). A default that
-// follows from this card's own METHOD or MAXITER is stored resolved and always written (KSTEP and MAXITER from an
-// explicit METHOD, EPSU, MAXQN and MAXLS from PFNT, MAXBIS from MAXITER); the other defaults do not depend on anything
-// and are left blank when written.
+// Record: NonlinearTimeSteps;id;stepCount;timeStep;outputInterval;method;stiffnessUpdateStep;maxIterations;
+//     convergenceFlags;epsilonU;epsilonP;epsilonW;maxDivergences;maxQuasiNewtonVectors;maxLineSearches;
+//     stressSubincrementFraction;maxBisections;adjustInterval;minStepsPerCycle;stepBounds;maxRotationRatio;
+//     displacementTolerance;rotationTolerance;minIterations
+// A blank field takes the default of the format, which sometimes depends on the solution sequence (SOLs 129 and 159 or
+// SOL 400), that the card does not know: those fields are kept "not given" when blank (stiffnessUpdateStep and
+// maxIterations when method is not given, epsilonP, epsilonW, minStepsPerCycle, convergenceFlags, minIterations, and
+// maxBisections when maxIterations is negative). A default that follows from this card's own method or maxIterations is
+// stored resolved and always written (stiffnessUpdateStep and maxIterations from an explicit method, epsilonU,
+// maxQuasiNewtonVectors and maxLineSearches from PseudoFullNewtonTangent, maxBisections from maxIterations); the other
+// defaults do not depend on anything and are left blank when written.
 struct NonlinearTimeStepsCard
 {
     base::EntityId id = 0;
-    std::int32_t stepCount = 0;      // the number of time steps of DT
+    std::int32_t stepCount = 0;      // the number of time steps of timeStep
     double timeStep = 0.0;           // the time increment
-    std::int32_t outputInterval = 1; // every NO-th step is output
+    std::int32_t outputInterval = 1; // every outputInterval-th step is output
     NonlinearTransientMethod method = NonlinearTransientMethod::NotGiven;
     std::optional<std::int32_t> stiffnessUpdateStep;
     std::optional<std::int32_t> maxIterations;
@@ -98,8 +100,8 @@ struct NonlinearTimeStepsCard
     return method == NonlinearTransientMethod::Pfnt ? 0 : 2;
 }
 
-// 5 bisections, except that a negative MAXITER (the solution continues to the end of the step) has its own default
-// in SOL 400 and 5 in SOL 129: not given.
+// 5 bisections, except that a negative maxIterations (the solution continues to the end of the step) has its own
+// default in SOL 400 and 5 in SOL 129: not given.
 [[nodiscard]] inline std::optional<std::int32_t> nonlinearTimeStepsDefaultMaxBisections(
     const std::optional<std::int32_t>& maxIterations) noexcept
 {

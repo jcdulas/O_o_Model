@@ -2,7 +2,7 @@
 
 #include "oor/analysis/geometry/ElementGeometry.hpp"
 #include "oor/model/cards/thermal/heatSurfaceNodes/HeatSurfaceNodesTable.hpp"
-#include "oor/model/cards/thermal/heatSurfaceProperty/HeatSurfacePropertyTable.hpp"
+#include "oor/model/cards/thermal/heatSurfacePointOrLine/HeatSurfacePointOrLineTable.hpp"
 #include "oor/model/cards/thermal/heatSurfaceSide/HeatSurfaceSideTable.hpp"
 
 #include <algorithm>
@@ -18,7 +18,7 @@ SurfaceElements::SurfaceElements(const model::Model& model, base::ThreadPool* po
                                         analysis::bit(analysis::Quantity::Center);
     for (const std::uint16_t type :
          {model::typeIndexOf<model::HeatSurfaceSideTable>(), model::typeIndexOf<model::HeatSurfaceNodesTable>(),
-          model::typeIndexOf<model::HeatSurfacePropertyTable>()})
+          model::typeIndexOf<model::HeatSurfacePointOrLineTable>()})
     {
         const model::CardTable* table = model.findTable(type);
         if (table == nullptr)

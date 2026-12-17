@@ -14,9 +14,10 @@ namespace oor::model
 namespace
 {
 
-// The fields of a station are kind StationField with `index` 0 to 13 in the order A, I1, I2, I12, J, NSM, C1, C2, D1,
-// D2, E1, E2, F1, F2 and `station` the position in the stations of the card. The fields of the whole beam have a kind
-// each.
+// The fields of a station are kind StationField with `index` 0 to 13 in the order A, bendingInertia1, bendingInertia2,
+// productInertia12, torsionConstant, nonStructMass, stressPointCy, stressPointCz, stressPointDy, stressPointDz,
+// stressPointEy, stressPointEz, stressPointFy, stressPointFz and `station` the position in the stations of the card.
+// The fields of the whole beam have a kind each.
 enum BeamPropKind : std::int32_t
 {
     StationField,
@@ -55,13 +56,13 @@ constexpr int FIRST_STRESS_POINT = 6; // the index of stressPointCy in STATION_N
 DesignFieldFacts stationFacts(int index, int station, const std::string& stationText)
 {
     using enum DesignLowerLimit;
-    DesignLowerLimit lower = StressRecovery; // C1 to F2
+    DesignLowerLimit lower = StressRecovery; // stressPointCy to stressPointFz
     if (index == 3)
-        lower = Signed; // I12
+        lower = Signed; // productInertia12
     else if (index <= 5)
-        lower = Positive; // A, I1, I2, J, NSM
+        lower = Positive; // A, bendingInertia1, bendingInertia2, torsionConstant, nonStructMass
     const DesignMassEffect mass =
-        index == 0 || index == 5 ? DesignMassEffect::Linear : DesignMassEffect::None; // A, NSM
+        index == 0 || index == 5 ? DesignMassEffect::Linear : DesignMassEffect::None; // A, nonStructMass
     return designFacts(StationField, std::string(STATION_NAMES[index]) + "(" + stationText + ")", lower, mass, index,
                        station);
 }
@@ -132,7 +133,8 @@ DesignFieldLookup findByName(const BeamPropCard& card, const DesignField& field)
             return DesignFieldLookup::refused(field.name + ": " + stressPointRefusal(card.stations[*found]));
         return DesignFieldLookup::found(stationFacts(index, static_cast<int>(*found), stationText(station)));
     }
-    // The fields of the whole beam. K1, K2, S1 and S2 have no station; the others name end A or end B.
+    // The fields of the whole beam. shearFactor1, shearFactor2, shearRelief1 and shearRelief2 have no station; the
+    // others name end A or end B.
     if (!station.hasStation)
     {
         if (station.word == "shearFactor1")
@@ -166,11 +168,12 @@ DesignFieldLookup findByName(const BeamPropCard& card, const DesignField& field)
     return DesignFieldLookup::refused(refusalOfField("BeamProp", field, DESIGNABLE));
 }
 
-// The fields of end A by position: PID is 2, MID 3, A 4, I1 5, I2 6, I12 7, J 8, NSM 9; the line of stress points of
-// the station is 12 to 19.
+// The fields of end A by position: id is 2, matId 3, A 4, bendingInertia1 5, bendingInertia2 6, productInertia12 7,
+// torsionConstant 8, nonStructMass 9; the line of stress points of the station is 12 to 19.
 
 // A negative FID is the word of the element property table: the stations come in order of X/XB, sixteen words each from
-// word 6 (SO, X/XB, A, I1, I2, I12, J, NSM, C1 to F2), so -8 is the area of the first station.
+// word 6 (stressOutput, X/XB, A, bendingInertia1, bendingInertia2, productInertia12, torsionConstant, nonStructMass,
+// stressPointCy to stressPointFz), so -8 is the area of the first station.
 
 DesignFieldLookup findField(const BeamPropCard& card, const DesignField& field)
 {
@@ -296,10 +299,11 @@ void writeFields(BeamPropCard& card, std::span<const DesignFieldValue> values)
     }
 }
 
-// The contract columns: the station lists station_section (A, I1, I2, I12, J, NSM of each station) and station_stress
-// (C1, C2, D1, D2, E1, E2, F1, F2 of each station), in the order of the stations of the card, and the pairs and
-// quadruples of the whole beam: k (K1 K2), s (S1 S2), nsi and cw (end A, end B), m (M1A M2A M1B M2B), n (N1A N2A N1B
-// N2B).
+// The contract columns: the station lists station_section (A, bendingInertia1, bendingInertia2, productInertia12,
+// torsionConstant, nonStructMass of each station) and station_stress (stressPointCy, stressPointCz, stressPointDy,
+// stressPointDz, stressPointEy, stressPointEz, stressPointFy, stressPointFz of each station), in the order of the
+// stations of the card, and the pairs and quadruples of the whole beam: k (shearFactor1 shearFactor2), s (shearRelief1
+// shearRelief2), nsi and cw (end A, end B), m (M1A M2A M1B M2B), n (node1A node2A node1B node2B).
 DesignColumn columnOf(const BeamPropCard&, const DesignFieldFacts& facts)
 {
     constexpr std::int32_t SECTION_WIDTH = 6;

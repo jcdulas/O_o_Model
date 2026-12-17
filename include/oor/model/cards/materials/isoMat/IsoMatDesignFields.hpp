@@ -5,9 +5,11 @@
 namespace oor::model
 {
 
-// The fields of an IsoMat that a DesignMatRelation1 or DesignMatRelation2 drives, by the name the format reference
-// gives them (a DVMREL names a field by MPNAME and never by position): E, G, NU, RHO, A, TREF, GE, ST, SC and SS. A
-// DesignFieldConstants entry reads them by the same names.
+// The fields of an IsoMat that a DesignMatRelationLinear or DesignMatRelationEquation drives, by the name the format
+//  gives them (a DesignMatRelationLinear or DesignMatRelationEquation names a field by fieldName and never by
+//  position): youngsModulus, shearModulus, poissonRatio, density, thermalExpansion, referenceTemperature,
+//  structuralDamping, tensionAllowable, compressionAllowable and shearAllowable. A DesignFieldConstants entry reads
+//  them by the same names.
 [[nodiscard]] const DesignableCard& isoMatDesignFields();
 
 } // namespace oor::model

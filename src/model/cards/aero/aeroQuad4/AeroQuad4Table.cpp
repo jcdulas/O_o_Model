@@ -102,7 +102,7 @@ void AeroQuad4Table::setIdAtRow(std::uint32_t row, base::EntityId id)
 
 void AeroQuad4Table::visitReferences(std::uint32_t row, ReferenceVisitor& visitor)
 {
-    // CMPID is a component number that no card owns, so it is not visited.
+    // componentId is a component number that no card owns, so it is not visited.
     AeroQuad4Card& card = m_cards.edit(row);
     visitId(visitor, "node1", ReferenceTarget::AeroNode, card.node1);
     visitId(visitor, "node2", ReferenceTarget::AeroNode, card.node2);

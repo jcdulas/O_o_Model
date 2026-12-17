@@ -89,7 +89,7 @@ void DesignControlSurfaceTable::keepRows(const std::vector<std::uint32_t>& rows)
 
 void DesignControlSurfaceTable::visitReferences(std::uint32_t row, ReferenceVisitor& visitor)
 {
-    // The AELABEL is a label, not an ID: it is matched by name.
+    // The controlSurfaceLabel is a label, not an ID: it is matched by name.
     base::EntityId trimId = m_trimId.get(row);
     visitId(visitor, "trimId", ReferenceTarget::AeroTrimSet, trimId);
     m_trimId.set(row, trimId);

@@ -19,9 +19,10 @@ struct BeamPropFormat
     [[nodiscard]] static std::optional<BeamPropCard> read(FieldReader& reader);
     static void write(const BeamPropCard& card, FieldWriter& writer);
 
-    // Gives a value to each section property (A, I1, I2, I12, J, NSM) that is NaN in a station after end A: at
-    // X/XB = 1.0 the value of end A, in between the linear interpolation of the two ends. End A must have all its
-    // values. Returns false when there are stations but none is at X/XB = 1.0.
+    // Gives a value to each section property (A, bendingInertia1, bendingInertia2, productInertia12, torsionConstant,
+    // nonStructMass) that is NaN in a station after end A: at X/XB = 1.0 the value of end A, in between the linear
+    // interpolation of the two ends. End A must have all its values. Returns false when there are stations but none is
+    // at X/XB = 1.0.
     [[nodiscard]] static bool resolveBlankSections(std::vector<BeamPropStation>& stations);
 };
 
@@ -54,25 +55,32 @@ public:
     [[nodiscard]] Column<base::EntityId>& matIdColumn() noexcept { return m_matId; }
     [[nodiscard]] VariableLengthColumn<std::uint8_t>& stationOutputColumn() noexcept { return m_stationOutput; }
     [[nodiscard]] VariableLengthColumn<double>& stationRatioColumn() noexcept { return m_stationRatio; }
-    // A, I1, I2, I12, J, NSM of each station.
+    // A, bendingInertia1, bendingInertia2, productInertia12, torsionConstant, nonStructMass of each station.
     [[nodiscard]] VariableLengthColumn<std::array<double, 6>>& stationSectionColumn() noexcept
     {
         return m_stationSection;
     }
-    // C1, C2, D1, D2, E1, E2, F1, F2 of each station.
+    // stressPointCy, stressPointCz, stressPointDy, stressPointDz, stressPointEy, stressPointEz, stressPointFy,
+    // stressPointFz of each station.
     [[nodiscard]] VariableLengthColumn<std::array<double, 8>>& stationStressColumn() noexcept
     {
         return m_stationStress;
     }
-    [[nodiscard]] Column<std::array<double, 2>>& shearFactorColumn() noexcept { return m_shearFactor; } // K1, K2
-    [[nodiscard]] Column<std::array<double, 2>>& shearReliefColumn() noexcept { return m_shearRelief; } // S1, S2
-    // NSI(A), NSI(B)
+    [[nodiscard]] Column<std::array<double, 2>>& shearFactorColumn() noexcept
+    {
+        return m_shearFactor;
+    } // shearFactor1, shearFactor2
+    [[nodiscard]] Column<std::array<double, 2>>& shearReliefColumn() noexcept
+    {
+        return m_shearRelief;
+    } // shearRelief1, shearRelief2
+    // nsmInertia(A), nsmInertia(B)
     [[nodiscard]] Column<std::array<double, 2>>& nsmInertiaColumn() noexcept { return m_nsmInertia; }
-    // CW(A), CW(B)
+    // warpingCoefficient(A), warpingCoefficient(B)
     [[nodiscard]] Column<std::array<double, 2>>& warpingCoefficientColumn() noexcept { return m_warpingCoefficient; }
-    // M1(A) M2(A) M1(B) M2(B)
+    // nsmCenterY(A) nsmCenterZ(A) nsmCenterY(B) nsmCenterZ(B)
     [[nodiscard]] Column<std::array<double, 4>>& nsmCenterColumn() noexcept { return m_nsmCenter; }
-    // N1(A) N2(A) N1(B) N2(B)
+    // neutralAxisY(A) neutralAxisZ(A) neutralAxisY(B) neutralAxisZ(B)
     [[nodiscard]] Column<std::array<double, 4>>& neutralAxisColumn() noexcept { return m_neutralAxis; }
 
 private:

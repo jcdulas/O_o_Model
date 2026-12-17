@@ -20,10 +20,10 @@ struct ModuleContactPairFormat
 };
 
 // All the ModuleContactPair cards. The ID is unique among them (IdSpace::PerCardType, category ContactPair, the
-// category of the ContactPair: a ModuleContactTable names either, and BCONTACT may select either). BCGPID and BCPPID
-// are references to ContactPairGeomParams and ContactPairPhysicalParams cards. The bodies are references to
-// ContactBody1 cards (the body category) in their module: the main Bulk Data, or the part of another module. The cards
-// are kept whole next to their ID.
+// category of the ContactPair: a ModuleContactTable names either, and ContactSelection may select either).
+// geometricParamsId and physicalParamsId are references to ContactPairGeomParams and ContactPairPhysicalParams cards.
+// The bodies are references to ContactBodyWithParams cards (the body category) in their module: the main Bulk Data, or
+// the part of another module. The cards are kept whole next to their ID.
 class ModuleContactPairTable final : public TypedTable<ModuleContactPairTable, ModuleContactPairCard>
 {
 public:

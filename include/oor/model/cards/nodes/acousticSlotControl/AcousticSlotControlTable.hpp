@@ -27,7 +27,8 @@ public:
     static constexpr std::string_view NAME = "AcousticSlotControl";
     static inline const CardTypeInfo INFO{NAME, CardCategory::Other, base::IdSpace::None};
     using Format = AcousticSlotControlFormat;
-    static constexpr std::int32_t NO_VALUE = -1; // the column's blank N or MD (both are zero or more)
+    static constexpr std::int32_t NO_VALUE =
+        -1; // the column's blank harmonic or defaultSlotCount (both are zero or more)
 
     AcousticSlotControlTable()
         : m_defaultDensity(BLANK_REAL),

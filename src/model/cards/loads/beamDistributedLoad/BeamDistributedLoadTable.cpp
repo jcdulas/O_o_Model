@@ -103,8 +103,8 @@ std::optional<BeamDistributedLoadCard> BeamDistributedLoadFormat::read(FieldRead
                      "scaleFactor");
     card.xCoord1 = reader.requiredReal(5, "xCoord1");
     card.pressure1 = reader.requiredReal(6, "pressure1");
-    // a blank X2 makes a concentrated load. A blank P2 stays blank (BeamDistributedLoadCard: it is taken as P1, a
-    // uniform load).
+    // a blank xCoord2 makes a concentrated load. A blank pressure2 stays blank (BeamDistributedLoadCard: it is taken as
+    // pressure1, a uniform load).
     card.xCoord2 = reader.real(7, "xCoord2", card.xCoord1);
     card.pressure2 = reader.optionalReal(8, "pressure2");
     if (!reader.failed())
@@ -124,7 +124,7 @@ std::optional<CardProblem> BeamDistributedLoadFormat::check(const BeamDistribute
         return CardProblem{"card.bad-value",
                            std::string(CardProblem::FIELD) + " cannot be below " + CardProblem::fieldNamed("xCoord1"),
                            "xCoord2"};
-    // with SCALE = FR (and FRPR) the positions are fractions of the length.
+    // with scaleFactor = FractionalLength (and FractionalProjectedLength) the positions are fractions of the length.
     if (card.isFractional() && card.xCoord2 > 1.0)
         return CardProblem{"card.bad-value",
                            "a fractional position (" + CardProblem::fieldNamed("scaleFactor") +
@@ -141,7 +141,7 @@ void BeamDistributedLoadFormat::write(const BeamDistributedLoadCard& card, Field
     writer.text(4, scaleName(card.scaleFactor));
     writer.real(5, card.xCoord1);
     writer.real(6, card.pressure1);
-    // X2 defaults to X1: always written. A blank P2 is written blank.
+    // xCoord2 defaults to xCoord1: always written. A blank pressure2 is written blank.
     writer.real(7, card.xCoord2);
     if (card.pressure2)
         writer.real(8, *card.pressure2);

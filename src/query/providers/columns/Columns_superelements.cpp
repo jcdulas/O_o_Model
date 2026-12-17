@@ -5,11 +5,11 @@
 #include "oor/base/text/TextUtilities.hpp"
 #include "oor/model/cards/superelements/axisymConeSector/AxisymConeSectorTable.hpp"
 #include "oor/model/cards/superelements/axisymConeSupport/AxisymConeSupportTable.hpp"
-#include "oor/model/cards/superelements/fixedBoundaryDofs/FixedBoundaryDofsTable.hpp"
-#include "oor/model/cards/superelements/fixedBoundaryDofs1/FixedBoundaryDofs1Table.hpp"
-#include "oor/model/cards/superelements/freeBoundaryDofs/FreeBoundaryDofsTable.hpp"
-#include "oor/model/cards/superelements/freeBoundaryDofs1/FreeBoundaryDofs1Table.hpp"
 #include "oor/model/cards/superelements/massCaseCombination/MassCaseCombinationTable.hpp"
+#include "oor/model/cards/superelements/reductionFixedDofList/ReductionFixedDofListTable.hpp"
+#include "oor/model/cards/superelements/reductionFixedDofs/ReductionFixedDofsTable.hpp"
+#include "oor/model/cards/superelements/reductionFreeDofList/ReductionFreeDofListTable.hpp"
+#include "oor/model/cards/superelements/reductionFreeDofs/ReductionFreeDofsTable.hpp"
 #include "oor/model/cards/superelements/superelementAccessPoints/SuperelementAccessPointsTable.hpp"
 #include "oor/model/cards/superelements/superelementBoundarySearch/SuperelementBoundarySearchTable.hpp"
 #include "oor/model/cards/superelements/superelementBulkOptions/SuperelementBulkOptionsTable.hpp"
@@ -17,18 +17,18 @@
 #include "oor/model/cards/superelements/superelementCopyPoints/SuperelementCopyPointsTable.hpp"
 #include "oor/model/cards/superelements/superelementCopySequence/SuperelementCopySequenceTable.hpp"
 #include "oor/model/cards/superelements/superelementDesignLink/SuperelementDesignLinkTable.hpp"
-#include "oor/model/cards/superelements/superelementDesignResp2/SuperelementDesignResp2Table.hpp"
-#include "oor/model/cards/superelements/superelementDesignResp3/SuperelementDesignResp3Table.hpp"
+#include "oor/model/cards/superelements/superelementDesignRespCombined/SuperelementDesignRespCombinedTable.hpp"
+#include "oor/model/cards/superelements/superelementDesignRespUserRoutine/SuperelementDesignRespUserRoutineTable.hpp"
 #include "oor/model/cards/superelements/superelementElemTransfer/SuperelementElemTransferTable.hpp"
 #include "oor/model/cards/superelements/superelementExcludedNodes/SuperelementExcludedNodesTable.hpp"
 #include "oor/model/cards/superelements/superelementExteriorPoints/SuperelementExteriorPointsTable.hpp"
 #include "oor/model/cards/superelements/superelementExternalBoundary/SuperelementExternalBoundaryTable.hpp"
 #include "oor/model/cards/superelements/superelementFixedDofSet/SuperelementFixedDofSetTable.hpp"
-#include "oor/model/cards/superelements/superelementFixedDofSet1/SuperelementFixedDofSet1Table.hpp"
+#include "oor/model/cards/superelements/superelementFixedDofSetList/SuperelementFixedDofSetListTable.hpp"
 #include "oor/model/cards/superelements/superelementFreeDofSet/SuperelementFreeDofSetTable.hpp"
-#include "oor/model/cards/superelements/superelementFreeDofSet1/SuperelementFreeDofSet1Table.hpp"
+#include "oor/model/cards/superelements/superelementFreeDofSetList/SuperelementFreeDofSetListTable.hpp"
 #include "oor/model/cards/superelements/superelementGeneralizedDofSet/SuperelementGeneralizedDofSetTable.hpp"
-#include "oor/model/cards/superelements/superelementGeneralizedDofSet1/SuperelementGeneralizedDofSet1Table.hpp"
+#include "oor/model/cards/superelements/superelementGeneralizedDofSetList/SuperelementGeneralizedDofSetListTable.hpp"
 #include "oor/model/cards/superelements/superelementGeneralizedPointCount/SuperelementGeneralizedPointCountTable.hpp"
 #include "oor/model/cards/superelements/superelementInteriorNodes/SuperelementInteriorNodesTable.hpp"
 #include "oor/model/cards/superelements/superelementLabel/SuperelementLabelTable.hpp"
@@ -39,7 +39,7 @@
 #include "oor/model/cards/superelements/superelementSupport/SuperelementSupportTable.hpp"
 #include "oor/model/cards/superelements/superelementTree/SuperelementTreeTable.hpp"
 #include "oor/model/cards/superelements/superelementUserDofSet/SuperelementUserDofSetTable.hpp"
-#include "oor/model/cards/superelements/superelementUserDofSet1/SuperelementUserDofSet1Table.hpp"
+#include "oor/model/cards/superelements/superelementUserDofSetList/SuperelementUserDofSetListTable.hpp"
 #include "oor/query/providers/ColumnExport.hpp"
 
 namespace oor::query::column_export
@@ -55,40 +55,43 @@ void registerSuperelementsColumns(StoredColumnCatalogue& catalogue)
             { return exportVariableColumn(model->template table<SuperelementAccessPointsTable>().nodeIdsColumn()); });
     }
     {
-        using model::FixedBoundaryDofsTable;
-        const std::uint16_t type = model::typeIndexOf<FixedBoundaryDofsTable>();
+        using model::ReductionFixedDofsTable;
+        const std::uint16_t type = model::typeIndexOf<ReductionFixedDofsTable>();
         registerColumn(catalogue, type, "node", [](const auto& model)
-                       { return exportVariableColumn(model->template table<FixedBoundaryDofsTable>().nodeColumn()); });
+                       { return exportVariableColumn(model->template table<ReductionFixedDofsTable>().nodeColumn()); });
         registerColumn(
             catalogue, type, "component", [](const auto& model)
-            { return exportVariableColumn(model->template table<FixedBoundaryDofsTable>().componentColumn()); });
+            { return exportVariableColumn(model->template table<ReductionFixedDofsTable>().componentColumn()); });
     }
     {
-        using model::FixedBoundaryDofs1Table;
-        const std::uint16_t type = model::typeIndexOf<FixedBoundaryDofs1Table>();
-        registerColumn(catalogue, type, "components", [](const auto& model)
-                       { return exportColumn(model->template table<FixedBoundaryDofs1Table>().componentsColumn()); });
-        registerColumn(catalogue, type, "runs", [](const auto& model)
-                       { return exportVariableColumn(model->template table<FixedBoundaryDofs1Table>().runsColumn()); });
+        using model::ReductionFixedDofListTable;
+        const std::uint16_t type = model::typeIndexOf<ReductionFixedDofListTable>();
+        registerColumn(
+            catalogue, type, "components", [](const auto& model)
+            { return exportColumn(model->template table<ReductionFixedDofListTable>().componentsColumn()); });
+        registerColumn(
+            catalogue, type, "runs", [](const auto& model)
+            { return exportVariableColumn(model->template table<ReductionFixedDofListTable>().runsColumn()); });
     }
     {
-        using model::FreeBoundaryDofs1Table;
-        const std::uint16_t type = model::typeIndexOf<FreeBoundaryDofs1Table>();
+        using model::ReductionFreeDofListTable;
+        const std::uint16_t type = model::typeIndexOf<ReductionFreeDofListTable>();
         registerColumn(catalogue, type, "components", [](const auto& model)
-                       { return exportColumn(model->template table<FreeBoundaryDofs1Table>().componentsColumn()); });
-        registerColumn(catalogue, type, "runs", [](const auto& model)
-                       { return exportVariableColumn(model->template table<FreeBoundaryDofs1Table>().runsColumn()); });
+                       { return exportColumn(model->template table<ReductionFreeDofListTable>().componentsColumn()); });
+        registerColumn(
+            catalogue, type, "runs", [](const auto& model)
+            { return exportVariableColumn(model->template table<ReductionFreeDofListTable>().runsColumn()); });
         registerColumn(catalogue, type, "all", [](const auto& model)
-                       { return exportColumn(model->template table<FreeBoundaryDofs1Table>().allColumn()); });
+                       { return exportColumn(model->template table<ReductionFreeDofListTable>().allColumn()); });
     }
     {
-        using model::FreeBoundaryDofsTable;
-        const std::uint16_t type = model::typeIndexOf<FreeBoundaryDofsTable>();
+        using model::ReductionFreeDofsTable;
+        const std::uint16_t type = model::typeIndexOf<ReductionFreeDofsTable>();
         registerColumn(catalogue, type, "node", [](const auto& model)
-                       { return exportVariableColumn(model->template table<FreeBoundaryDofsTable>().nodeColumn()); });
+                       { return exportVariableColumn(model->template table<ReductionFreeDofsTable>().nodeColumn()); });
         registerColumn(
             catalogue, type, "component", [](const auto& model)
-            { return exportVariableColumn(model->template table<FreeBoundaryDofsTable>().componentColumn()); });
+            { return exportVariableColumn(model->template table<ReductionFreeDofsTable>().componentColumn()); });
     }
     {
         using model::SuperelementCopyPointsTable;
@@ -141,11 +144,11 @@ void registerSuperelementsColumns(StoredColumnCatalogue& catalogue)
             { return exportColumn(model->template table<SuperelementFixedDofSetTable>().superelementIdColumn()); });
     }
     {
-        using model::SuperelementFixedDofSet1Table;
-        const std::uint16_t type = model::typeIndexOf<SuperelementFixedDofSet1Table>();
+        using model::SuperelementFixedDofSetListTable;
+        const std::uint16_t type = model::typeIndexOf<SuperelementFixedDofSetListTable>();
         registerColumn(
             catalogue, type, "superelementId", [](const auto& model)
-            { return exportColumn(model->template table<SuperelementFixedDofSet1Table>().superelementIdColumn()); });
+            { return exportColumn(model->template table<SuperelementFixedDofSetListTable>().superelementIdColumn()); });
     }
     {
         using model::SuperelementBulkOptionsTable;
@@ -192,11 +195,11 @@ void registerSuperelementsColumns(StoredColumnCatalogue& catalogue)
             { return exportColumn(model->template table<SuperelementFreeDofSetTable>().superelementIdColumn()); });
     }
     {
-        using model::SuperelementFreeDofSet1Table;
-        const std::uint16_t type = model::typeIndexOf<SuperelementFreeDofSet1Table>();
+        using model::SuperelementFreeDofSetListTable;
+        const std::uint16_t type = model::typeIndexOf<SuperelementFreeDofSetListTable>();
         registerColumn(
             catalogue, type, "superelementId", [](const auto& model)
-            { return exportColumn(model->template table<SuperelementFreeDofSet1Table>().superelementIdColumn()); });
+            { return exportColumn(model->template table<SuperelementFreeDofSetListTable>().superelementIdColumn()); });
     }
     {
         using model::AxisymConeSectorTable;
@@ -219,16 +222,18 @@ void registerSuperelementsColumns(StoredColumnCatalogue& catalogue)
                        { return exportColumn(model->template table<SuperelementDesignLinkTable>().idColumn()); });
     }
     {
-        using model::SuperelementDesignResp2Table;
-        const std::uint16_t type = model::typeIndexOf<SuperelementDesignResp2Table>();
-        registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<SuperelementDesignResp2Table>().idColumn()); });
+        using model::SuperelementDesignRespCombinedTable;
+        const std::uint16_t type = model::typeIndexOf<SuperelementDesignRespCombinedTable>();
+        registerColumn(
+            catalogue, type, "id", [](const auto& model)
+            { return exportColumn(model->template table<SuperelementDesignRespCombinedTable>().idColumn()); });
     }
     {
-        using model::SuperelementDesignResp3Table;
-        const std::uint16_t type = model::typeIndexOf<SuperelementDesignResp3Table>();
-        registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<SuperelementDesignResp3Table>().idColumn()); });
+        using model::SuperelementDesignRespUserRoutineTable;
+        const std::uint16_t type = model::typeIndexOf<SuperelementDesignRespUserRoutineTable>();
+        registerColumn(
+            catalogue, type, "id", [](const auto& model)
+            { return exportColumn(model->template table<SuperelementDesignRespUserRoutineTable>().idColumn()); });
     }
     {
         using model::SuperelementElemTransferTable;
@@ -311,13 +316,13 @@ void registerSuperelementsColumns(StoredColumnCatalogue& catalogue)
             });
     }
     {
-        using model::SuperelementGeneralizedDofSet1Table;
-        const std::uint16_t type = model::typeIndexOf<SuperelementGeneralizedDofSet1Table>();
+        using model::SuperelementGeneralizedDofSetListTable;
+        const std::uint16_t type = model::typeIndexOf<SuperelementGeneralizedDofSetListTable>();
         registerColumn(catalogue, type, "superelementId",
                        [](const auto& model)
                        {
                            return exportColumn(
-                               model->template table<SuperelementGeneralizedDofSet1Table>().superelementIdColumn());
+                               model->template table<SuperelementGeneralizedDofSetListTable>().superelementIdColumn());
                        });
     }
     {
@@ -351,14 +356,14 @@ void registerSuperelementsColumns(StoredColumnCatalogue& catalogue)
             { return exportTextColumn(model->template table<SuperelementUserDofSetTable>().setNameColumn()); });
     }
     {
-        using model::SuperelementUserDofSet1Table;
-        const std::uint16_t type = model::typeIndexOf<SuperelementUserDofSet1Table>();
+        using model::SuperelementUserDofSetListTable;
+        const std::uint16_t type = model::typeIndexOf<SuperelementUserDofSetListTable>();
         registerColumn(
             catalogue, type, "superelementId", [](const auto& model)
-            { return exportColumn(model->template table<SuperelementUserDofSet1Table>().superelementIdColumn()); });
+            { return exportColumn(model->template table<SuperelementUserDofSetListTable>().superelementIdColumn()); });
         registerColumn(
             catalogue, type, "setName", [](const auto& model)
-            { return exportTextColumn(model->template table<SuperelementUserDofSet1Table>().setNameColumn()); });
+            { return exportTextColumn(model->template table<SuperelementUserDofSetListTable>().setNameColumn()); });
     }
     {
         using model::AxisymConeSupportTable;

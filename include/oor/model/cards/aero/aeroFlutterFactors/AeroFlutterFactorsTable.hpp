@@ -21,20 +21,20 @@ struct AeroFlutterFactorsFormat
     static void write(const AeroFlutterFactorsCard& card, FieldWriter& writer);
 };
 
-// The FMID of a THRU card as the analysis uses it: the value given when it lies strictly between F1 and FNF (in
-// either order), else their middle. A value equal to F1 or FNF is not between them, and would leave the
-// formula with 0 / 0.
+// The factorMid of a Through card as the analysis uses it: the value given when it lies strictly between factor1 and
+// factorLast (in either order), else their middle. A value equal to factor1 or factorLast is not between them, and
+// would leave the formula with 0 / 0.
 [[nodiscard]] double aeroFlutterFactorsMiddle(const AeroFlutterFactorsCard& card);
 
-// The factors of a card, in the order of the analysis: the list as it is, or the NF numbers of the THRU form, from F1
-// to FNF, with the one in the middle at FMID. The first is F1 and the last FNF; a single factor is F1,
-// and F1 = FNF gives NF times the same number.
+// The factors of a card, in the order of the analysis: the list as it is, or the factorCount numbers of the Through
+// form, from factor1 to factorLast, with the one in the middle at factorMid. The first is factor1 and the last
+// factorLast; a single factor is factor1, and factor1 = factorLast gives factorCount times the same number.
 [[nodiscard]] std::vector<double> aeroFlutterFactorsValues(const AeroFlutterFactorsCard& card);
 
-// All the AeroFlutterFactors cards, in the category AeroFlutterFactor. The SID is unique among the AeroFlutterFactors
+// All the AeroFlutterFactors cards, in the category AeroFlutterFactor. The id is unique among the AeroFlutterFactors
 // cards (an AeroFactorList may have the same number: IdSpace::PerCardType); an AeroFlutter names a list by it
 // (ReferenceTarget::AeroFlutterFactor). The factors of the first form of every card are one column of lists; the
-// members of the THRU form are columns, a blank FMID is a NaN.
+// members of the Through form are columns, a blank factorMid is a NaN.
 class AeroFlutterFactorsTable final : public TypedTable<AeroFlutterFactorsTable, AeroFlutterFactorsCard>
 {
 public:

@@ -16,7 +16,7 @@ namespace
 // The last field of the card: eight lines of eight fields.
 constexpr int LAST_FIELD = 64;
 
-// A field of a group that has to be given together, with its format reference name.
+// A field of a group that has to be given together, with its format name.
 struct GivenField
 {
     bool given;
@@ -101,8 +101,8 @@ std::optional<CardProblem> checkSizes(const EulerMeshGeneratorCard& card)
     return missingField(firstMissing(sizes), message);
 }
 
-// The field GROWi: a biased mesh gives the grow factor of each direction unless a BIAS card of that
-// direction overrules it.
+// The field growthX, growthY or growthZ: a biased mesh gives the grow factor of each direction unless an EulerMeshBias
+// card of that direction overrules it.
 std::optional<CardProblem> checkBias(const EulerMeshGeneratorCard& card)
 {
     if (!card.bias)
@@ -147,7 +147,7 @@ std::optional<CardProblem> checkOutputBox(const EulerMeshGeneratorCard& card)
     return std::nullopt;
 }
 
-// A cube count that is a multiple of the partition count of its direction (PROCDIR = USER).
+// A cube count that is a multiple of the partition count of its direction (partitionDirection = User).
 std::optional<CardProblem> checkMultiple(const std::optional<std::int32_t>& cubes,
                                          const std::optional<std::int32_t>& blocks, const char* field,
                                          const char* partner)
@@ -162,8 +162,8 @@ std::optional<CardProblem> checkMultiple(const std::optional<std::int32_t>& cube
 // The rules about the cubes and their distribution over the processors.
 std::optional<CardProblem> checkCubes(const EulerMeshGeneratorCard& card)
 {
-    // NBY and NBZ default to NBX, NPY and NPZ to NPX: the card holds the resolved values, so that it writes and reads
-    // back as the same card.
+    // cubeCountY and cubeCountZ default to cubeCountX, partitionCountY and partitionCountZ to partitionCountX: the card
+    // holds the resolved values, so that it writes and reads back as the same card.
     if (card.cubeCountX && !card.cubeCountY)
         return missingField("cubeCountY", std::string(CardProblem::FIELD) + " takes the value of " +
                                               CardProblem::fieldNamed("cubeCountX") +
@@ -192,7 +192,7 @@ std::optional<CardProblem> checkCubes(const EulerMeshGeneratorCard& card)
     return checkMultiple(card.cubeCountZ, card.partitionCountZ, "cubeCountZ", "partitionCountZ");
 }
 
-// The rules that tie the fields of a mesh to its TYPE and to each other.
+// The rules that tie the fields of a mesh to its meshType and to each other.
 std::optional<CardProblem> checkCombinations(const EulerMeshGeneratorCard& card)
 {
     if (card.type == EulerMeshGeneratorType::Box)
@@ -338,7 +338,7 @@ std::optional<EulerMeshGeneratorCard> EulerMeshGeneratorFormat::read(FieldReader
     card.partitionCountX = reader.optionalInteger(62, "partitionCountX");
     card.partitionCountY = reader.optionalInteger(63, "partitionCountY");
     card.partitionCountZ = reader.optionalInteger(64, "partitionCountZ");
-    // The cells that the grid of the format reference leaves blank, and the end of the card.
+    // The cells that the grid of the format leaves blank, and the end of the card.
     requireBlankFields(reader, {15, 16, 30, 31, 32, 40, 47, 48, 50, 51, 52, 53, 54, 55, 56}, LAST_FIELD);
     resolveDefaults(card);
     if (!reader.failed())

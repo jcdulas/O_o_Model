@@ -1,7 +1,7 @@
 // Checks of the equation of state and shear model cards of the explicit solver: DeflagrationStateEquation,
 // IgnitionGrowthStateEquation, JonesWilkinsLeeStateEquation, MieGruneisenStateEquation, NobleAbelStateEquation,
 // PolynomialStateEquation, UserStateEquation, ElasticShearModel, PolynomialShearModel and UserShearModel. Per card: the
-// fields in their format reference positions, the defaults, the refused values and the round trip. The cards refer to
+// fields in their format positions, the defaults, the refused values and the round trip. The cards refer to
 // no other card; what they share (two ID spaces that an EulerMat names) is tested at the end.
 
 #include "oor/model/cards/explicit/deflagrationStateEquation/DeflagrationStateEquationTable.hpp"
@@ -53,7 +53,7 @@ const std::vector<std::string> DEFLAGRATION_FIELDS{"11",    "1.2", "0.001", "", 
                                                    "1550.", "",    "3.E-8", "0.8", "5400.", "0.6", "0.1"};
 
 // An IgnitionGrowthStateEquation with the constants of the unreacted explosive in fields 10 to 16, of the products in
-// 17 to 22 and Z and ECHEM in 25 and 27, which is the card that gives its constants (no database).
+// 17 to 22 and Z and chemicalEnergy in 25 and 27, which is the card that gives its constants (no database).
 const std::vector<std::string> IGNITION_GROWTH_FIELDS{
     "21",  "",     "",     "",    "",     "",    "",    "",    "", "650.", "-0.04", "10.", "1.1", "0.85",
     "38.", "350.", "0.01", "4.8", "0.07", "4.2", "1.1", "0.3", "", "",     "2.",    "",    "0.05"};
@@ -74,7 +74,7 @@ void requireNoReferences(Model& model)
 
 } // namespace
 
-TEST_CASE("a DeflagrationStateEquation has its fields over two lines in the order of the format reference",
+TEST_CASE("a DeflagrationStateEquation has its fields over two lines in the order of the format",
           "[model][cards][explicit]")
 {
     Model model = readBulk(

@@ -5,14 +5,15 @@
 namespace oor::model
 {
 
-// One ForcedConvection card: the forced convection boundary condition of a HeatSurfaceProperty surface element of type
-// FTUBE.
+// One ForcedConvection card: the forced convection boundary condition of a HeatSurfacePointOrLine surface element of
+// type ForcedConvectionTube.
 //
-// Card layout: ForcedConvection  EID  PCONID  FLMND  CNTMDOT  TA1  TA2  MDOT
-// EID is the HeatSurfaceProperty element, PCONID the ForcedConvectionProp. FLMND (the film temperature point) and
-// CNTMDOT (the point that holds the mass flow rate, or the ID of a HeatController thermostat) are 0 when blank. TA1 is
-// the ambient point and a blank TA2 is TA1 (stored resolved, always written). MDOT is the multiplier of the mass flow
-// rate: 1.0 when blank, and it must be positive when CNTMDOT is 0.
+// Record: ForcedConvection;id;convectionPropId;filmNode;massFlowNode;ambientNode1;ambientNode2;massFlowFactor
+// id is the HeatSurfacePointOrLine element, convectionPropId the ForcedConvectionProp. filmNode (the film temperature
+// point) and massFlowNode (the point that holds the mass flow rate, or the ID of a HeatController thermostat) are 0
+// when blank. ambientNode1 is the ambient point and a blank ambientNode2 is ambientNode1 (stored resolved, always
+// written). massFlowFactor is the multiplier of the mass flow rate: 1.0 when blank, and it must be positive when
+// massFlowNode is 0.
 struct ForcedConvectionCard
 {
     base::EntityId id = 0;

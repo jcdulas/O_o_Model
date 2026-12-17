@@ -74,7 +74,7 @@ TEST_CASE("snapshot coordinates respect node frames, row order and retained view
     const auto basic = positions();
     api::setNodePositions(*deck, std::array{20}, std::array{3., 4., 5.});
     CHECK(basic->column("xyzGlobal").child()->as<double>()[0] == 1.);
-    api::addCards(*deck, "RectFrame2;7;;10.;0.;0.;10.;0.;1.;10.;1.;0.");
+    api::addCards(*deck, "RectFrameByPoints;7;;10.;0.;0.;10.;0.;1.;10.;1.;0.");
     const auto local = api::addCards(*deck, "Node;30;7;2.;0.;0.;7").at(0);
     CHECK(api::hasDisplacementFrames(*deck));
     const auto transformed = positions();

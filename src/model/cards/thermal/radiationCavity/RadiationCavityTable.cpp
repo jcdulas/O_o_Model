@@ -30,7 +30,7 @@ std::optional<RadiationCavityCard> RadiationCavityFormat::read(FieldReader& read
     card.viewFactorMethod = readKeyword(reader, 6, "viewFactorMethod", {"FiniteDifferenceMethod", "Contour"}, "");
     card.subdivisionAreaRatio = reader.real(7, "subdivisionAreaRatio", 0.1);
     card.componentCount = reader.integer(8, "componentCount", 32);
-    // The SET pairs run from field 9, over as many lines as the card has.
+    // The pairSetId pairs run from field 9, over as many lines as the card has.
     const int last = reader.lastUsedField();
     for (int field = 9; field <= last && !reader.failed(); ++field)
     {

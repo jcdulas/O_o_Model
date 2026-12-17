@@ -1,7 +1,7 @@
 #include "oor/analysis/connections/RigidElementTerms.hpp"
 
 #include "oor/model/cards/rigid_elements/rigidBar/RigidBarTable.hpp"
-#include "oor/model/cards/rigid_elements/rigidBar1/RigidBar1Table.hpp"
+#include "oor/model/cards/rigid_elements/rigidBarFromA/RigidBarFromATable.hpp"
 #include "oor/model/cards/rigid_elements/rigidBodyMulti/RigidBodyMultiTable.hpp"
 #include "oor/model/cards/rigid_elements/rigidBodyStar/RigidBodyStarTable.hpp"
 #include "oor/model/cards/rigid_elements/rigidInterpolation/RigidInterpolationTable.hpp"
@@ -9,7 +9,7 @@
 #include "oor/model/cards/rigid_elements/rigidRod/RigidRodTable.hpp"
 #include "oor/model/cards/rigid_elements/rigidSpline/RigidSplineTable.hpp"
 #include "oor/model/cards/rigid_elements/rigidTriaPlate/RigidTriaPlateTable.hpp"
-#include "oor/model/cards/rigid_elements/rigidTriaPlate1/RigidTriaPlate1Table.hpp"
+#include "oor/model/cards/rigid_elements/rigidTriaPlateFromA/RigidTriaPlateFromATable.hpp"
 
 namespace oor::analysis
 {
@@ -76,9 +76,9 @@ std::vector<RigidTerm> RigidElementTerms::of(const model::Model& cards, model::C
         if (card.componentsAtB != 0)
             add(false, card.nodeB, card.componentsAtB);
     }
-    else if (type == typeIndexOf<RigidBar1Table>())
+    else if (type == typeIndexOf<RigidBarFromATable>())
     {
-        const RigidBar1Card card = tableOf<RigidBar1Table>(cards).card(location.row);
+        const RigidBarFromACard card = tableOf<RigidBarFromATable>(cards).card(location.row);
         expands(card);
         add(true, card.nodeA, ALL_COMPONENTS);
         add(false, card.nodeB, card.componentsB);
@@ -135,9 +135,9 @@ std::vector<RigidTerm> RigidElementTerms::of(const model::Model& cards, model::C
                 add(false, card.nodes[index], card.dependent[index]);
         }
     }
-    else if (type == typeIndexOf<RigidTriaPlate1Table>())
+    else if (type == typeIndexOf<RigidTriaPlateFromATable>())
     {
-        const RigidTriaPlate1Card card = tableOf<RigidTriaPlate1Table>(cards).card(location.row);
+        const RigidTriaPlateFromACard card = tableOf<RigidTriaPlateFromATable>(cards).card(location.row);
         expands(card);
         add(true, card.nodes[0], ALL_COMPONENTS);
         add(false, card.nodes[1], card.components[0]);

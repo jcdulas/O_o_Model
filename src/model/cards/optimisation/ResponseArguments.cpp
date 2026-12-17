@@ -8,7 +8,7 @@ namespace oor::model
 namespace
 {
 
-constexpr base::EntityId MAX_COMPONENT = 3; // DNODE: the components of a grid point are 1 to 3 (format reference: Cm)
+constexpr base::EntityId MAX_COMPONENT = 3; // DesignNodes: the components of a grid point are 1 to 3 (format: Cm)
 
 } // namespace
 
@@ -34,8 +34,8 @@ std::optional<CardProblem> checkResponseArguments(const std::vector<DesignGroup>
         return CardProblem{"card.missing-field",
                            "at least one argument is required: a " + CardProblem::cardNamed("DesignVar") + ", " +
                                CardProblem::cardNamed("DesignConstants") + ", " +
-                               CardProblem::cardNamed("DesignResp1") + ", DesignNodes, relation or " +
-                               CardProblem::cardNamed("DesignResp2") + " group",
+                               CardProblem::cardNamed("DesignRespStructural") + ", DesignNodes, relation or " +
+                               CardProblem::cardNamed("DesignRespCombined") + " group",
                            "groupKeyword"};
     return std::nullopt;
 }
@@ -46,15 +46,15 @@ void visitResponseArguments(ReferenceVisitor& visitor, std::vector<DesignGroup>&
     {
         if (group.keyword == "DesignVar")
             visitGroupIds(visitor, group, "designVarIds", ReferenceTarget::DesignVariable);
-        else if (group.keyword == "DesignResp1")
+        else if (group.keyword == "DesignRespStructural")
             visitGroupIds(visitor, group, "responseIds", ReferenceTarget::DesignResponse);
-        else if (group.keyword == "DesignResp2")
+        else if (group.keyword == "DesignRespCombined")
             visitGroupIds(visitor, group, "combinedResponseIds", ReferenceTarget::DesignResponse);
-        else if (group.keyword == "DesignPropRelation1" || group.keyword == "DesignPropRelation2")
+        else if (group.keyword == "DesignPropRelationLinear" || group.keyword == "DesignPropRelationEquation")
             visitGroupIds(visitor, group, "propRelationIds", ReferenceTarget::PropertyRelation);
-        else if (group.keyword == "DesignElemRelation1" || group.keyword == "DesignElemRelation2")
+        else if (group.keyword == "DesignElemRelationLinear" || group.keyword == "DesignElemRelationEquation")
             visitGroupIds(visitor, group, "elemRelationIds", ReferenceTarget::ConnectivityRelation);
-        else if (group.keyword == "DesignMatRelation1" || group.keyword == "DesignMatRelation2")
+        else if (group.keyword == "DesignMatRelationLinear" || group.keyword == "DesignMatRelationEquation")
             visitGroupIds(visitor, group, "matRelationIds", ReferenceTarget::MaterialRelation);
         else if (group.keyword == "DesignNodes")
         {

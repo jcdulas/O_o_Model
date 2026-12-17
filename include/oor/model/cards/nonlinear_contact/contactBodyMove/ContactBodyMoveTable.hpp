@@ -21,7 +21,7 @@ struct ContactBodyMoveFormat
 };
 
 // All the ContactBodyMove cards. The ID is unique among them (only one ContactBodyMove per load case):
-// IdSpace::PerCardType, category Other. The bodies are references to ContactBody and ContactBody1 cards.
+// IdSpace::PerCardType, category Other. The bodies are references to ContactBody and ContactBodyWithParams cards.
 class ContactBodyMoveTable final : public TypedTable<ContactBodyMoveTable, ContactBodyMoveCard>
 {
 public:

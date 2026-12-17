@@ -3,18 +3,18 @@
 # O_o_Model test model: FRF generation of component 10, the plate
 #
 # Covers:
-#   - cards: FRFXIT
+#   - cards: FrfExcitationDof
 #   - solution: SOL 108 (direct frequency response, FRF generation for an FRF
 #               based assembly)
-#   - outputs: displacements: complex magnitude/phase, SORT1 (one subcase per
+#   - outputs: displacements: complex magnitude/phase, SortByPoint (one subcase per
 #              unit load)
 # Run notes:
-#   - FRF(COMPID=10 ...) generates the FRFs of the plate for the assembly run
+#   - FRF(id=10 ...) generates the FRFs of the plate for the assembly run
 #     dynamics/frf_assembly_fba.oos, on the result data frf_gen_plate_frf.data
-#     (unit 25); the run also writes the .asm punch file with its FRFCOMP
+#     (unit 25); the run also writes the .asm punch file with its FrfComponent
 #     entry
-#   - unit loads: FRFXIT at grid point 13 along z, plus the loads the program
-#     applies by itself at the connection points 5 and 15 (SET 100)
+#   - unit loads: FrfExcitationDof at grid point 13 along z, plus the loads the program
+#     applies by itself at the connection points 5 and 15 (SetDefinition 100)
 #   - bring back frf_gen_plate_frf.data and the .asm file next to the deck: the
 #     assembly run reads the result data
 # Written for this project, to exercise the reader.
@@ -34,7 +34,7 @@ SubcaseStart;1
 LabelText;FRFs of the plate
 [model]
 Parameter;PostprocessingFile;-1
-FreqLinearSteps1;41;10.;10.;29
+FreqLinearSteps;41;10.;10.;29
 # Unit load for the FRFs (small field format, the label spans fields 4 to 9).
 FrfExcitationDof;13;3;UNIT LOAD AT GRID POINT 13 ALONG Z
 Include;plate_model.oos

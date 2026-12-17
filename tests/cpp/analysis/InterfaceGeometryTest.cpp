@@ -101,7 +101,8 @@ TEST_CASE("the base of an acoustic infinite element is a shell with no thickness
 TEST_CASE("the axisymmetric line has the middle of its chord and the length of its curve",
           "[analysis][geometry][interface]")
 {
-    // G1 (1, 1), G2 (4, 5): a chord of 5. G3 (1, 5) is a point of the curve: the chords G1-G3 and G3-G2 are 4 and 3.
+    // node1 (1, 1), node2 (4, 5): a chord of 5. node3 (1, 5) is a point of the curve: the chords node1-node3 and
+    // node3-node2 are 4 and 3.
     const Model model = readModelText(
         grid(1, 1, 1, 0) + grid(2, 4, 5, 0) + grid(3, 1, 5, 0) +
         "ShellAxisym;710;5;1;2\nShellAxisym;711;5;1;2;3\nShellAxisym;712;5;1;2;99\nScalarPoint;99\n");
@@ -111,9 +112,9 @@ TEST_CASE("the axisymmetric line has the middle of its chord and the length of i
     REQUIRE(std::isnan(values.area));
     REQUIRE(std::isnan(values.volume));
     values = geometryOf(model, 711);
-    requireVec(values.center, 2.5, 3.0, 0.0); // the middle of the chord G1-G2, not the point G3
+    requireVec(values.center, 2.5, 3.0, 0.0); // the middle of the chord node1-node2, not the point node3
     REQUIRE(values.length == Approx(7.0));
-    // A G3 that is not a grid point leaves the length undefined, and the centre stays the middle of the chord.
+    // A node3 that is not a grid point leaves the length undefined, and the centre stays the middle of the chord.
     values = geometryOf(model, 712);
     requireVec(values.center, 2.5, 3.0, 0.0);
     REQUIRE(std::isnan(values.length));
@@ -131,21 +132,21 @@ TEST_CASE("the 2-D bush is the segment between its two grids", "[analysis][geome
     requireVec(values.center, 1.5, 2.0, 0.0);
     REQUIRE(values.length == Approx(5.0));
     REQUIRE(std::isnan(values.area));
-    values = geometryOf(model, 722); // GB is not a grid point
+    values = geometryOf(model, 722); // nodeB is not a grid point
     REQUIRE(std::isnan(values.center.x));
     REQUIRE(std::isnan(values.length));
 }
 
 TEST_CASE("the cohesive elements have the mean of their corner points as centre", "[analysis][geometry][interface]")
 {
-    // The unit cube for the CohesiveHexa: the bottom face z = 0 (G1 to G4) and the top face z = 1 (G5 to G8); the edge
-    // point 9 is far away, to show that the optional points do not count.
+    // The unit cube for the CohesiveHexa: the bottom face z = 0 (node1 to node4) and the top face z = 1 (node5 to
+    // node8); the edge point 9 is far away, to show that the optional points do not count.
     std::string deck = grid(1, 0, 0, 0) + grid(2, 1, 0, 0) + grid(3, 1, 1, 0) + grid(4, 0, 1, 0);
     deck += grid(5, 0, 0, 1) + grid(6, 1, 0, 1) + grid(7, 1, 1, 1) + grid(8, 0, 1, 1) + grid(9, 9, 9, 9);
     deck += "ScalarPoint;99\nCohesiveHexa;730;7;1;2;3;4;5;6;7;8;9\nCohesiveHexa;731;7;1;2;3;4;5;99;7;8\n";
-    // A wedge: the bottom triangle G1 to G3 and the top triangle G4 to G6 (the grids 1, 2, 4 and 5, 6, 8).
+    // A wedge: the bottom triangle node1 to node3 and the top triangle node4 to node6 (the grids 1, 2, 4 and 5, 6, 8).
     deck += "CohesivePenta;732;7;1;2;4;5;6;8\n";
-    // Planar and axisymmetric layers: the corners G1 and G2 below, G3 and G4 above.
+    // Planar and axisymmetric layers: the corners node1 and node2 below, node3 and node4 above.
     deck += "CohesiveQuad;733;7;1;2;6;5\nCohesiveQuad;734;7;1;2;6;5;9\nCohesiveAxisymQuad;735;7;1;2;6;5\n";
     const Model model = readModelText(deck);
     requireCentreOnly(geometryOf(model, 730), 0.5, 0.5, 0.5);

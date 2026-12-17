@@ -55,8 +55,8 @@ public:
     }
 
 private:
-    // The distinct points of a spline in increasing order: the IDs of its SETG, or the points of an
-    // AeroSplineEquation3.
+    // The distinct points of a spline in increasing order: the IDs of its nodeSetId, or the points of an
+    // AeroSplineEquation.
     static std::vector<base::EntityId> pointsOf(const model::Model& model, const aero::SplineEntry& entry)
     {
         if (entry.hasPointList)
@@ -75,9 +75,10 @@ private:
         info.name = "splineNodes";
         info.family = "T10";
         info.description =
-            "One row for each structural point of each spline: the distinct IDs of the IdListSet1 or TypedListSet3 "
-            "cards of its SETG "
-            "in increasing order (the points G of an AeroSplineEquation3). `componentId` is the component of the model "
+            "One row for each structural point of each spline: the distinct IDs of the IdList or TypedIdList "
+            "cards of its nodeSetId "
+            "in increasing order (the points nodes of an AeroSplineEquation). `componentId` is the component of the "
+            "model "
             "the node "
             "belongs to (T4); it is null for an ID that is not a grid point (a scalar point, an ID with no card) and "
             "for a node no component uses.";

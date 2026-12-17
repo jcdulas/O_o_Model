@@ -9,8 +9,8 @@ namespace oor::analysis
 namespace
 {
 
-// A TransientTimeSteps interval (or a NonlinearTimeSteps) that outputs every NO-th step with NO above the number of
-// steps: nothing of it is output.
+// A TransientTimeSteps interval (or a NonlinearTimeSteps) that outputs every outputInterval-th step with outputInterval
+// above the number of steps: nothing of it is output.
 class TransientTimeStepsOutputIntervalCheck final : public ValidationCheck
 {
 public:

@@ -24,8 +24,7 @@ struct Constant
 
 // The values of the heat transfer materials, by column: HeatIsoMat (HeatIsoMat) fills the isotropic ones (k, h, mu),
 // HeatAnisoMat (HeatAnisoMat) the conductivity matrix; cp, rho and hgen are on both. The stored names are the neutral
-// field names of the dictionary (K is `conductivity`, CP `specificHeat`, H `convectionCoefficient`, MU `viscosity`).
-// The cards have no reference temperature: tref is null for every row.
+// field names. The cards have no reference temperature: tref is null for every row.
 constexpr Constant CONSTANTS[] = {{"k", "conductivity"},
                                   {"kxx", "conductivityXx"},
                                   {"kxy", "conductivityXy"},
@@ -57,7 +56,7 @@ public:
             return emptyTable(info().defaultColumns());
         const std::size_t count = list.size();
 
-        // The tables of each material: the HeatIsoMatTemperature and HeatAnisoMatTemperature with the same MID (the
+        // The tables of each material: the HeatIsoMatTemperature and HeatAnisoMatTemperature with the same id (the
         // companions of the material).
         std::map<base::EntityId, std::set<base::EntityId>> tablesOf;
         if (const auto* table = model.findTable<model::HeatIsoMatTemperatureTable>())
@@ -136,10 +135,12 @@ private:
             "conductivity matrix kxx kxy kxz kyy kyz kzz of a HeatAnisoMat (cp, rho and hgen are on both), null where "
             "the card "
             "type "
-            "has no such field (a blank K, H or MU is null too); referenceTemperature is null: the cards have no "
+            "has no such field (a blank conductivity, convectionCoefficient or viscosity is null too); "
+            "referenceTemperature is null: the cards have no "
             "reference "
             "temperature. "
-            "temperatureTables lists the TABLEMi tables the HeatIsoMatTemperature or HeatAnisoMatTemperature of the "
+            "temperatureTables lists the TableMaterial tables the HeatIsoMatTemperature or HeatAnisoMatTemperature of "
+            "the "
             "material gives, which make a value "
             "depend "
             "on the temperature (empty when there is none).";

@@ -12,14 +12,11 @@
 namespace oor::model
 {
 
-// The arguments of the equation of a DesignPropRelation2, a DesignMatRelation2 or a DesignElemRelation2: the design
-// variables ("DesignVar" line) and then the constants of the DesignConstants and DesignFieldConstants cards
-// ("DesignConstants" line), which the equation receives in that order as its first, second,
-// ... arguments. DesignVar must come before DesignConstants.
-//
-//   DesignPropRelation2  ID  TYPE  PID  PNAME/FID  PMIN  PMAX  EQID      fields 1 to 7
-//                        DesignVar  DVID1  DVID2  ...                                fields 9 to 16 and the lines after
-//                        DTABLE  LABL1  LABL2  ...
+// The arguments of the equation of a DesignPropRelationEquation, a DesignMatRelationEquation or a
+// DesignElemRelationEquation: the design variables ("DesignVar" line) and then the constants of the DesignConstants and
+// DesignFieldConstants cards ("DesignConstants" line),
+// which the equation receives in that order as its first, second, ... arguments. DesignVar must come before
+// DesignConstants.
 
 // Reads the lines from `firstField` to the end of the card.
 void readRelationVariables(FieldReader& reader, int firstField, std::vector<base::EntityId>& designVarIds,

@@ -35,7 +35,7 @@ std::optional<CardProblem> AcousticSourceLoadFormat::check(const AcousticSourceL
         return problem;
     if (const auto problem = checkIdOrReal(card.powerTableId, card.power, "powerTableId"))
         return problem;
-    // TP is a table or RP a power that is not zero.
+    // powerTableId is a table or power a power that is not zero.
     if (card.powerTableId == 0 && card.power == 0.0)
         return CardProblem{
             "card.missing-field",
@@ -123,8 +123,8 @@ void AcousticSourceLoadTable::keepRows(const std::vector<std::uint32_t>& rows)
 
 void AcousticSourceLoadTable::visitReferences(std::uint32_t row, ReferenceVisitor& visitor)
 {
-    // the EXCITEID names a DynamicLoadScale set, or a ScalarPointLoad set (directly, or through the StaticLoadSequence
-    // that picks it).
+    // the excitationId names a DynamicLoadScale set, or a ScalarPointLoad set (directly, or through the
+    // StaticLoadSequence that picks it).
     m_excitationId.set(row, visitor.visit("excitationId", ReferenceTarget::ExcitationSet, m_excitationId.get(row)));
     // The DynamicLoadDelay and DynamicLoadPhase cards are not typed cards yet: their IDs are kept as plain IDs.
     m_delayId.set(row, visitIfSet(visitor, "delayId", ReferenceTarget::DelaySet, m_delayId.get(row)));

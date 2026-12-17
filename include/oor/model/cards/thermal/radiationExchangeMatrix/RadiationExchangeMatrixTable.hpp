@@ -19,7 +19,7 @@ struct RadiationExchangeMatrixFormat
     static void write(const RadiationExchangeMatrixCard& card, FieldWriter& writer);
 };
 
-// All the RadiationExchangeMatrix cards. The ID is the ICAVITY, shared by the columns of the matrix (category
+// All the RadiationExchangeMatrix cards. The ID is the cavityId, shared by the columns of the matrix (category
 // RadiationCavity, IdSpace::Group); the values of a column are one list in CSR form.
 class RadiationExchangeMatrixTable final : public TypedTable<RadiationExchangeMatrixTable, RadiationExchangeMatrixCard>
 {

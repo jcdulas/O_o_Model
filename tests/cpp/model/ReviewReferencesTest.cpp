@@ -1,12 +1,13 @@
-// The references that no card field holds directly: the members of the sets (an IdListSet1, a SET of the Case Control),
-// which are grid points or elements only because of the card or the output request that names the set; the parameters
-// whose value is the ID of a card; and the renumbering by an offset that takes an ID out of the range of the IDs.
+// The references that no card field holds directly: the members of the sets (an IdList, a SetDefinition of the Case
+// Control), which are grid points or elements only because of the card or the output request that names the set; the
+// parameters whose value is the ID of a card; and the renumbering by an offset that takes an ID out of the range of the
+// IDs.
 
 #include "oor/base/errors/Errors.hpp"
 #include "oor/model/cards/materials/gasketMat/GasketMatTable.hpp"
 #include "oor/model/cards/parameters/parameter/ParameterTable.hpp"
-#include "oor/model/cards/sets/idListSet1/IdListSet1Table.hpp"
-#include "oor/model/cards/sets/typedListSet3/TypedListSet3Table.hpp"
+#include "oor/model/cards/sets/idList/IdListTable.hpp"
+#include "oor/model/cards/sets/typedIdList/TypedIdListTable.hpp"
 #include "oor/model/references/ReferenceChecker.hpp"
 #include "oor/model/references/Renumbering.hpp"
 #include "oor/model/references/SetMemberUses.hpp"
@@ -43,14 +44,14 @@ const std::string MESH =
     "IsoMat;9000;2.1E+11;;0.3\n";
 
 // A set of grid points (20: an ID and a range) and a set of elements (30), named as such by a free-body subsystem
-// (its GRIDSET and its ELEMSET).
+// (its nodeSetId and its elementSetId).
 const std::string SETS =
-    "IdListSet1;20;101;102;Through;104\n"
-    "IdListSet1;30;1;2\n"
+    "IdList;20;101;102;Through;104\n"
+    "IdList;30;1;2\n"
     "FreeBodyLoadSubcase;FLAP;20;30\n";
 
-// A Case Control with a SET of grid points (9, named by a displacement request) and a SET of elements (8, named by a
-// stress request).
+// A Case Control with a SetDefinition of grid points (9, named by a displacement request) and a SetDefinition of
+// elements (8, named by a stress request).
 const std::string CASE =
     "[executive]\n"
     "SolutionSequence;101\n"
@@ -70,13 +71,13 @@ std::string readingProblems(const Model& model)
     return text;
 }
 
-// The members of the IdListSet1 card of a row, as the card keeps them.
+// The members of the IdList card of a row, as the card keeps them.
 std::vector<IdRun> setMembers(const Model& model, std::uint32_t row)
 {
-    return model.findTable<IdListSet1Table>()->card(row).ids;
+    return model.findTable<IdListTable>()->card(row).ids;
 }
 
-// The members of the SET `number` that a section of the Case Control defines.
+// The members of the SetDefinition `number` that a section of the Case Control defines.
 std::vector<std::int64_t> caseSetMembers(const Subcase& section, std::int64_t number)
 {
     const CaseEntry* entry = CaseControl::ownSet(section, number);
@@ -133,22 +134,22 @@ std::size_t unresolvedCount(Model& model)
 
 TEST_CASE("the users of a set say what its members are", "[model][references][review]")
 {
-    REQUIRE(memberKindOfSetField("AeroSurfaceSpline1", "nodeSetId") == SetMemberKind::Node);
+    REQUIRE(memberKindOfSetField("AeroSurfaceSpline", "nodeSetId") == SetMemberKind::Node);
     REQUIRE(memberKindOfSetField("FreeBodyLoadSubcase", "elementSetId") == SetMemberKind::Element);
     REQUIRE(memberKindOfSetField("FreeBodyLoadSubcase", "names") == SetMemberKind::Unknown);
-    REQUIRE(memberKindOfSetField("TransferPathSetup", "nodeSetId") == SetMemberKind::Unknown); // a TypedListSet3 only
+    REQUIRE(memberKindOfSetField("TransferPathSetup", "nodeSetId") == SetMemberKind::Unknown); // a TypedIdList only
     REQUIRE(memberKindOfOutputSet("DisplacementOutput") == SetMemberKind::Node);
     REQUIRE(memberKindOfOutputSet("StressOutput") == SetMemberKind::Element);
     REQUIRE(memberKindOfOutputSet("TitleText") == SetMemberKind::Unknown);
 
-    Model model = readModelText(MESH + SETS + "IdListSet1;40;101;102\n"); // set 40 has no user
+    Model model = readModelText(MESH + SETS + "IdList;40;101;102\n"); // set 40 has no user
     INFO(readingProblems(model));
     const BulkSetUses uses = bulkSetUses(model);
     REQUIRE(uses.size() == 2);
     REQUIRE(uses.at(20).kind() == SetMemberKind::Node);
     REQUIRE(uses.at(20).user().find("nodeSetId of FreeBodyLoadSubcase") == 0);
     REQUIRE(uses.at(30).kind() == SetMemberKind::Element);
-    REQUIRE(uses.at(30).set == "IdListSet1 30");
+    REQUIRE(uses.at(30).set == "IdList 30");
 }
 
 TEST_CASE("renumbering the nodes takes the members of the sets of grid points, and leaves the sets of elements",
@@ -190,7 +191,7 @@ TEST_CASE("renumbering the elements takes the members of the sets of elements, a
 TEST_CASE("the members of a set that no known user names are left alone by a renumbering",
           "[model][references][review]")
 {
-    Model model = readModelText(MESH + "IdListSet1;40;101;102\n");
+    Model model = readModelText(MESH + "IdList;40;101;102\n");
     INFO(readingProblems(model));
     Renumbering::apply(model, RenumberSpace::Node, Renumbering::offset(1000));
     REQUIRE(setMembers(model, 0) == std::vector<IdRun>{{101, 101}, {102, 102}});
@@ -206,7 +207,7 @@ TEST_CASE("a set named both as a set of grid points and as a set of elements sto
 
     const std::string message = refusal(model, RenumberSpace::Node, Renumbering::offset(1000));
     INFO(message);
-    REQUIRE(message.find("IdListSet1 20") != std::string::npos);
+    REQUIRE(message.find("IdList 20") != std::string::npos);
     REQUIRE(message.find("nodeSetId of FreeBodyLoadSubcase") != std::string::npos);
     REQUIRE(message.find("elementSetId of FreeBodyLoadSubcase") != std::string::npos);
     REQUIRE(writeModelText(model) == before); // nothing changed
@@ -220,8 +221,10 @@ TEST_CASE("a set named both as a set of grid points and as a set of elements sto
     REQUIRE(unresolvedCount(model) == 0);
 }
 
-TEST_CASE("a Case Control SET named by a grid point request and by an element request stops a renumbering of either",
-          "[model][references][review]")
+TEST_CASE(
+    "a Case Control SetDefinition named by a grid point request and by an element request stops a renumbering of "
+    "either",
+    "[model][references][review]")
 {
     Model model = readModelText("[case]\n"
                                 "SetDefinition;8;1;2\n"
@@ -243,11 +246,11 @@ TEST_CASE("a Case Control SET named by a grid point request and by an element re
     REQUIRE(unresolvedCount(model) == 0);                          // and the set is not judged
 }
 
-TEST_CASE("a SET written again in a subcase is the one the requests of that subcase name",
+TEST_CASE("a SetDefinition written again in a subcase is the one the requests of that subcase name",
           "[model][references][review]")
 {
-    // The global SET 9 lists grid points (the displacement request, which subcase 1 inherits); subcase 2 has its own
-    // SET 9, of elements, and a displacement request that names no set.
+    // The global SetDefinition 9 lists grid points (the displacement request, which subcase 1 inherits); subcase 2 has
+    // its own SetDefinition 9, of elements, and a displacement request that names no set.
     Model model = readModelText("[case]\n"
                                 "SetDefinition;9;101;102\n"
                                 "DisplacementOutput;9;PrintListing\n"
@@ -277,9 +280,10 @@ TEST_CASE("a SET written again in a subcase is the one the requests of that subc
     REQUIRE(unresolvedCount(model) == 0);
 }
 
-TEST_CASE("a range of a Case Control SET stays a range under an offset, and a gap is dropped when a card takes its "
-          "number",
-          "[model][references][review]")
+TEST_CASE(
+    "a range of a Case Control SetDefinition stays a range under an offset, and a gap is dropped when a card takes its "
+    "number",
+    "[model][references][review]")
 {
     const std::string deck = "[case]\n"
                              "SetDefinition;9;1;Through;4\n"
@@ -304,9 +308,10 @@ TEST_CASE("a range of a Case Control SET stays a range under an offset, and a ga
     REQUIRE(caseSetMembers(std::as_const(packed).control().caseControl.global(), 9) == std::vector<std::int64_t>{1});
 }
 
-TEST_CASE("a member of a Case Control SET that only a part has exists, and stays when the residual structure is "
-          "renumbered",
-          "[model][references][review]")
+TEST_CASE(
+    "a member of a Case Control SetDefinition that only a part has exists, and stays when the residual structure is "
+    "renumbered",
+    "[model][references][review]")
 {
     Model model = readModelText("[case]\n"
                                 "SetDefinition;9;101;201\n"
@@ -327,7 +332,7 @@ TEST_CASE("a member of a Case Control SET that only a part has exists, and stays
 
 TEST_CASE("the SETs of a plot block are not the SETs the output requests name", "[model][references][review]")
 {
-    // SET 9, a displacement request that names it, then a plot block with its own SET 9.
+    // SetDefinition 9, a displacement request that names it, then a plot block with its own SetDefinition 9.
     CaseControl control;
     const auto add = [&control](CaseEntry entry)
     {
@@ -365,7 +370,7 @@ TEST_CASE("the SETs of a plot block are not the SETs the output requests name", 
     REQUIRE(uses.at(outputSetKey).user().find("DisplacementOutput") == 0);
 }
 
-TEST_CASE("the members of a Case Control SET written alone are those outside the runs of three or more",
+TEST_CASE("the members of a Case Control SetDefinition written alone are those outside the runs of three or more",
           "[model][references][review]")
 {
     REQUIRE(singleMembers(CaseSet::ofIntegers({1, 2, 5, 6, 7, 9})) == std::vector<std::int64_t>{1, 2, 9});
@@ -380,12 +385,13 @@ TEST_CASE("the members of a Case Control SET written alone are those outside the
 TEST_CASE("the reference check reports a member of a set that names no grid point or no element",
           "[model][references][review]")
 {
-    Model model = readModelText(MESH + "IdListSet1;20;101;999\n"           // 999 is no grid point
-                                       "IdListSet1;21;101;Through;5000\n" // the end of a range may name nothing
-                                       "IdListSet1;30;1;77\n"            // 77 is no element
-                                       "IdListSet1;40;55555\n"           // no user: not judged
-                                       "FreeBodyLoadSubcase;A;20;30\n"
-                                       "FreeBodyLoadSubcase;B;21\n");
+    Model model = readModelText(MESH +
+                                "IdList;20;101;999\n"          // 999 is no grid point
+                                "IdList;21;101;Through;5000\n" // the end of a range may name nothing
+                                "IdList;30;1;77\n"             // 77 is no element
+                                "IdList;40;55555\n"            // no user: not judged
+                                "FreeBodyLoadSubcase;A;20;30\n"
+                                "FreeBodyLoadSubcase;B;21\n");
     INFO(readingProblems(model));
     base::DiagnosticSink sink;
     REQUIRE(ReferenceChecker::check(model, sink) == 2);
@@ -394,18 +400,18 @@ TEST_CASE("the reference check reports a member of a set that names no grid poin
     INFO(node.message);
     REQUIRE(node.severity == base::Severity::Error);
     REQUIRE(node.code == "model.unresolved-reference");
-    REQUIRE(node.message.find("field ids of IdListSet1 20 refers to 999, which does not exist") != std::string::npos);
+    REQUIRE(node.message.find("field ids of IdList 20 refers to 999, which does not exist") != std::string::npos);
     REQUIRE(node.message.find("grid points") != std::string::npos);
     const base::Diagnostic& element = sink.diagnostics()[1];
     INFO(element.message);
-    REQUIRE(element.message.find("field ids of IdListSet1 30 refers to 77") != std::string::npos);
+    REQUIRE(element.message.find("field ids of IdList 30 refers to 77") != std::string::npos);
     REQUIRE(element.message.find("elements") != std::string::npos);
 }
 
-TEST_CASE("the reference check reports a member of a Case Control SET that names no grid point",
+TEST_CASE("the reference check reports a member of a Case Control SetDefinition that names no grid point",
           "[model][references][review]")
 {
-    // 777 is no grid point; the IDs of the range of the SET of elements are not judged one by one.
+    // 777 is no grid point; the IDs of the range of the SetDefinition of elements are not judged one by one.
     Model model = readModelText("[case]\n"
                                 "SetDefinition;9;101;777\n"
                                 "SetDefinition;8;1;Through;50\n"
@@ -496,18 +502,19 @@ TEST_CASE("the parameters of the Case Control that hold an ID are references too
     REQUIRE(caseText(control).find("SubcaseParameter;WeightReferenceNode;1101\n") != std::string::npos);
 }
 
-TEST_CASE("the ends of a range of properties of a TypedListSet3 follow the properties", "[model][references][review]")
+TEST_CASE("the ends of a range of properties of a TypedIdList follow the properties", "[model][references][review]")
 {
-    Model model = readModelText("TypedListSet3;7;Property;7;Through;9\n"
-                                "ShellProp;7;9000;0.1\n"
-                                "IsoMat;9000;2.1E+11;;0.3\n");
+    Model model = readModelText(
+        "TypedIdList;7;Property;7;Through;9\n"
+        "ShellProp;7;9000;0.1\n"
+        "IsoMat;9000;2.1E+11;;0.3\n");
     INFO(readingProblems(model));
-    REQUIRE(visitsOf<TypedListSet3Table>(model, 0).targets ==
+    REQUIRE(visitsOf<TypedIdListTable>(model, 0).targets ==
             std::vector<ReferenceTarget>{ReferenceTarget::PropertyInRange, ReferenceTarget::PropertyInRange});
     REQUIRE(unresolvedCount(model) == 0); // the end 9 names no property: a range may have gaps
 
     Renumbering::apply(model, RenumberSpace::Property, Renumbering::offset(100));
-    REQUIRE(model.findTable<TypedListSet3Table>()->card(0).ids == std::vector<IdRun>{{107, 109}});
+    REQUIRE(model.findTable<TypedIdListTable>()->card(0).ids == std::vector<IdRun>{{107, 109}});
 }
 
 TEST_CASE("the four last tables of a GasketMat are stress tables", "[model][references][review]")
@@ -517,7 +524,7 @@ TEST_CASE("the four last tables of a GasketMat are stress tables", "[model][refe
     Model model = readModelText(
         "GasketMat;101;11;0;2001;2002;2003;2004;2005;2006;2007;2008;2009;2010;2011;200.;3.E+3;500.;0.1;3001;3002;"
         "3003;3004\n"
-        "TableStress1;3001;;0.;0.;0.01;1.2E+4;0.02;1.7E+4;EndTable\n");
+        "TableStress;3001;;0.;0.;0.01;1.2E+4;0.02;1.7E+4;EndTable\n");
     INFO(readingProblems(model));
     const Visits visits = visitsOf<GasketMatTable>(model, 0);
     REQUIRE(visits.fields.size() == 16);
@@ -564,9 +571,10 @@ TEST_CASE("an offset that takes the ID of a card out of range stops the renumber
 TEST_CASE("a number that names no card and that an offset cannot move stays as it is", "[model][references][review]")
 {
     // The member 2 000 000 000 of the set of grid points names nothing; with the offset it would pass the largest ID.
-    Model model = readModelText("Node;1;;0.;0.;0.\n"
-                                "IdListSet1;20;1;2000000000\n"
-                                "FreeBodyLoadSubcase;FLAP;20\n");
+    Model model = readModelText(
+        "Node;1;;0.;0.;0.\n"
+        "IdList;20;1;2000000000\n"
+        "FreeBodyLoadSubcase;FLAP;20\n");
     INFO(readingProblems(model));
     REQUIRE(Renumbering::apply(model, RenumberSpace::Node, Renumbering::offset(500'000'000)) == 1);
     REQUIRE(model.locate(base::IdSpace::Node, 500'000'001).has_value());

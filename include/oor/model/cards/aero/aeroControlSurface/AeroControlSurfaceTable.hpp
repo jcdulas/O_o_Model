@@ -22,10 +22,11 @@ struct AeroControlSurfaceFormat
 
 // All the AeroControlSurface cards, in the category AeroControlSurface. The solver ignores the ID, but an
 // AeroControlSchedule names the surface by it (ReferenceTarget::AeroControlSurface), so it is unique among the
-// AeroControlSurface cards (IdSpace::PerCardType). CID1 and CID2 are coordinate systems (ReferenceTarget::Coordinate),
-// ALID1 and ALID2 AeroBoxList cards (ReferenceTarget::AeroList), TQLLIM and TQULIM TableDynamic1 cards
-// (ReferenceTarget::DynamicTable). An AeroTrim, an AeroTrimLink and an AeroControlVector find the surface by its label,
-// which is not a reference. The absent limits are NaN in the columns of the hinge moments.
+// AeroControlSurface cards (IdSpace::PerCardType). frameId1 and frameId2 are coordinate systems
+// (ReferenceTarget::Coordinate), boxListId1 and boxListId2 AeroBoxList cards (ReferenceTarget::AeroList),
+// lowerLimitTableId and upperLimitTableId TableDynamic cards (ReferenceTarget::DynamicTable). An AeroTrim, an
+// AeroTrimLink and an AeroControlVector find the surface by its label, which is not a reference. The absent limits are
+// NaN in the columns of the hinge moments.
 class AeroControlSurfaceTable final : public TypedTable<AeroControlSurfaceTable, AeroControlSurfaceCard>
 {
 public:

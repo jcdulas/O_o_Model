@@ -6,7 +6,7 @@
 // The hexahedron: eight corners and up to twelve mid-side nodes. The volume is the isoparametric one (mid-side nodes
 // included). The centre is the average of the eight corners.
 //
-// The element coordinate system is the one of the format reference: the vectors R, S and T join the
+// The element coordinate system is the one of the format: the vectors R, S and T join the
 // centroids of opposite faces (R: the face G4-G1-G5-G8 to the face G3-G2-G6-G7, S: G1-G2-G6-G5 to G4-G3-G7-G8, T:
 // G1-G2-G3-G4 to G5-G6-G7-G8), and the axes are the rotation closest to them (the polar decomposition of the matrix of
 // R, S and T), so that for a box with its edges along the basic axes the element system is the basic one.

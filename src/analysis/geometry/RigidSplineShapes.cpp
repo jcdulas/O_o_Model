@@ -5,17 +5,18 @@
 // The RigidBodySearched and the RigidAxisymConnection, the two element cards of the rigid element family that no other
 // file of this folder holds.
 //
-// A RigidBodySearched has no connectivity: it names the grid or point GS where the solver starts its search for the two
-// grids of the RigidBodyStar it builds (or, with GS blank, a search location that is three numbers). The grids the
-// solver picks are not on the card, and the exclusion lists name grids that may not be picked, not grids the element
-// connects. So the nodes of the element are GS alone (0 when GS is blank), which puts the element in the node to
-// element index of its search grid, and every quantity (centre, area, volume, length, normal) is left NaN: the format
-// reference gives no shape for it. The search radius R is not a length of the element either.
+// A RigidBodySearched has no connectivity: it names the grid or point spotNode where the solver starts its search for
+// the two grids of the RigidBodyStar it builds (or, with spotNode blank, a search location that is three numbers). The
+// grids the solver picks are not on the card, and the exclusion lists name grids that may not be picked, not grids the
+// element connects. So the nodes of the element are spotNode alone (0 when spotNode is blank), which puts the element
+// in the node to element index of its search grid, and every quantity (centre, area, volume, length, normal) is left
+// NaN: the format
+//  gives no shape for it. The search radius R is not a length of the element either.
 //
-// A RigidAxisymConnection connects two grid points, G3D on the axis of symmetry and GAX on an axisymmetric harmonic
-// element, like an RigidBar does: its centre is the middle of the two points and its length their distance, which is
-// the radius of GAX when both have the same axial coordinate. A point that is not a grid point leaves the quantities
-// NaN.
+// A RigidAxisymConnection connects two grid points, node3D on the axis of symmetry and axisymNode on an axisymmetric
+// harmonic element, like a RigidBar does: its centre is the middle of the two points and its length their distance,
+// which is the radius of axisymNode when both have the same axial coordinate. A point that is not a grid point leaves
+// the quantities NaN.
 
 namespace oor::analysis::detail
 {

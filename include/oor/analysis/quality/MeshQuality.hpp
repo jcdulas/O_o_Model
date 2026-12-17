@@ -11,14 +11,14 @@ namespace oor::analysis
 {
 
 // The quality of the shell elements (ShellTria3, ShellTria3Drilling, ShellTria6, ShellQuad4, ShellQuad4Drilling,
-// ShellQuad8, PlaneStrainQuad, ShearPanel4, the plane strain, plane stress and axisymmetric triangles and
+// ShellQuad8, PlaneStrainQuad9, ShearPanel4, the plane strain, plane stress and axisymmetric triangles and
 // quadrilaterals): aspect ratio, skew, warp, taper, interior angles, Jacobian, edge lengths, mid-side node position. A
 // triangle and a quadrilateral each have a function of their own (src/analysis/quality/TriangleQuality.cpp,
 // QuadQuality.cpp).
 //
-// The nodes come from the cache of positions in the basic system, so the metrics are right whatever the CP of the grid
-// points. A node that does not exist raises GeometryError naming the element. A card type that is not a shell gives NaN
-// everywhere.
+// The nodes come from the cache of positions in the basic system, so the metrics are right whatever the positionFrameId
+// of the grid points. A node that does not exist raises GeometryError naming the element. A card type that is not a
+// shell gives NaN everywhere.
 class ShellQuality
 {
 public:

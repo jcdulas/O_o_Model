@@ -77,7 +77,8 @@ void GasBagLeakageTable::visitReferences(std::uint32_t row, ReferenceVisitor& vi
 {
     GasBagLeakageCard& card = m_cards.edit(row);
     visitId(visitor, "subsurfaceId", ReferenceTarget::ContactSurface, card.subsurfaceId);
-    // The PORTYPE word is not matched against the kind of card that holds the number: any porosity card satisfies it.
+    // The porosityKind word is not matched against the kind of card that holds the number: any porosity card satisfies
+    // it.
     visitId(visitor, "porosityModelId", ReferenceTarget::Porosity, card.porosityModelId);
     visitSourcedTable(visitor, "coefficient", card.coefficient);
 }

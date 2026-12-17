@@ -40,8 +40,8 @@ struct PointColumns
     }
 };
 
-// aeroBoxesTable: the boxes of the AeroLiftingPanel1, AeroStripPanel4 and AeroPistonPanel5 panels with their geometry
-// in the basic system (the same numbers as `Caero1.panels()`). An AeroBody2 body and an AeroMachBoxPanel3
+// aeroBoxesTable: the boxes of the AeroLiftingPanel, AeroStripPanel and AeroPistonPanel panels with their geometry
+// in the basic system (the same numbers as `AeroLiftingPanelCard.panels()`). An AeroBody body and an AeroMachBoxPanel
 // Mach box surface have no boxes here, and a panel whose divisions cannot be cut (an AeroFactorList that is missing, a
 // list with fewer than two points) has none either: `aeroPanelsTable` shows its `boxCount` as null.
 class AeroBoxesTableQuery final : public QueryBase
@@ -114,7 +114,7 @@ private:
         info.name = "aeroBoxesTable";
         info.family = "T10";
         info.description =
-            "One row for each aerodynamic box of the AeroLiftingPanel1, AeroStripPanel4 and AeroPistonPanel5 panels, "
+            "One row for each aerodynamic box of the AeroLiftingPanel, AeroStripPanel and AeroPistonPanel panels, "
             "in the basic system. The "
             "corners are numbered as the panel is (1 and 2 on the inboard side, 3 and 4 on the outboard side), "
             "`center` is "
@@ -122,7 +122,7 @@ private:
             "(the "
             "Doublet-Lattice theory puts the boundary condition there). `chord` is the length of the box along the "
             "flow "
-            "at mid span and `normal` the unit normal of the box. An AeroBody2 body and an AeroMachBoxPanel3 Mach box "
+            "at mid span and `normal` the unit normal of the box. An AeroBody body and an AeroMachBoxPanel Mach box "
             "surface have no "
             "boxes here, and neither has a panel whose divisions cannot be cut.";
         info.parameters = {parameter("elementIds", ParameterKind::IdList, "None", "the panels to list")};

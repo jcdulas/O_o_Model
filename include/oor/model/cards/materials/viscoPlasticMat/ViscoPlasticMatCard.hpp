@@ -11,23 +11,28 @@ namespace oor::model
 // The creep model of a ViscoPlasticMat card.
 enum class ViscoPlasticMatModel : std::uint8_t
 {
-    PowerLaw, // the power-law creep model (the default): a rate A * stress^M * strain^N * temperature^P * time^Q
-    Anand     // ANAND: the Anand solder creep model, nine constants
+    PowerLaw, // the power-law creep model (the default): a rate rateCoefficient * stress^stressExponent *
+              // strain^strainExponent * temperature^temperatureExponent * time^timeExponent
+    Anand     // AnandModel: the Anand solder creep model, nine constants
 };
 
 // One ViscoPlasticMat card: the viscoplastic or creep properties of the material of the IsoMat, AnisoMat2D,
 // OrthoMat3DNonlinear or AnisoMat3D with the same ID (SOL 400).
 //
-// Card layout, power-law creep (the default):
-//   ViscoPlasticMat  MID  A    IT3D  M    N    P    Q    IUSER                  fields 1 to 8
-// Anand solder creep model:
-//   ViscoPlasticMat  MID  "ANAND"  PREXF  ACTEN  MULST  STNRT  SATCO  STNSA      1 to 8
-//                    HRCN STNHR    DEFRS                                                    9 to 11
-// A is the coefficient of the rate (1.0 when IT3D, the TABL3Di that carries the dependence on stress, strain,
-// temperature and time, already holds it; 0.0, or blank as in a common deck, asks for the user subroutine crplaw, and
-// then M to Q are ignored). IT3D is 0 when blank and names a TableMultiVariable0, TableMultiVariable1 or
-// TableMultiVariable2 (a reference of the target MultiDimensionalTable). M, N, P and Q are 0.0 when blank and IUSER is
-// 0 (1 asks for the user subroutine). The nine constants of the Anand model have no default.
+// Record:
+//   ViscoPlasticMat;id;model;preExponentialFactor;activationEnergy;stressMultiplier;strainRateSensitivity;
+//     saturationCoefficient;saturationRateSensitivity;hardeningConstant;hardeningSensitivity;
+//     initialDeformationResistance
+//   ViscoPlasticMat;id;rateCoefficient;rateTableId;stressExponent;strainExponent;temperatureExponent;timeExponent;
+//     userSubroutineFlag
+// The first form is the Anand solder creep model (model is AnandModel), the second the power law (the default).
+// rateCoefficient is the coefficient of the rate (1.0 when rateTableId, the TableOneVariable, TableMultiVariableOrdered
+// or TableMultiVariableByPoint that carries the dependence on stress, strain, temperature and time, already holds it;
+// 0.0, or blank as in a common deck, asks for the user subroutine crplaw, and then stressExponent to timeExponent are
+// ignored). rateTableId is 0 when blank and names a TableOneVariable, TableMultiVariableOrdered or
+// TableMultiVariableByPoint (a reference of the target MultiDimensionalTable). stressExponent, strainExponent,
+// temperatureExponent and timeExponent are 0.0 when blank and userSubroutineFlag is 0 (1 asks for the user subroutine).
+// The nine constants of the Anand model have no default.
 struct ViscoPlasticMatCard
 {
     static constexpr std::size_t ANAND_CONSTANTS = 9;
@@ -42,7 +47,8 @@ struct ViscoPlasticMatCard
     double temperatureExponent = 0.0;
     double timeExponent = 0.0;
     int userSubroutineFlag = 0;
-    // Anand: PREXF, ACTEN, MULST, STNRT, SATCO, STNSA, HRCN, STNHR, DEFRS
+    // Anand: preExponentialFactor, activationEnergy, stressMultiplier, strainRateSensitivity, saturationCoefficient,
+    // saturationRateSensitivity, hardeningConstant, hardeningSensitivity, initialDeformationResistance
     std::array<double, ANAND_CONSTANTS> anand{};
 };
 

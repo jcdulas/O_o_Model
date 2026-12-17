@@ -9,8 +9,9 @@ namespace oor::analysis
 namespace
 {
 
-// A response cannot be at least LALLOW and at most UALLOW when LALLOW is above UALLOW: no design satisfies the
-// constraint. A bound that is a table (TABLEDi, an integer in the card) is a function of frequency and is not compared.
+// A response cannot be at least lowerAllowable and at most upperAllowable when lowerAllowable is above upperAllowable:
+// no design satisfies the constraint. A bound that is a table (TableDynamic, an integer in the card) is a function of
+// frequency and is not compared.
 class ConstraintBoundsCheck final : public ValidationCheck
 {
 public:

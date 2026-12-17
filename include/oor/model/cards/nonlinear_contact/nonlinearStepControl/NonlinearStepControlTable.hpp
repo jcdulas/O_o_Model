@@ -22,15 +22,16 @@ struct NonlinearStepControlFormat
     // The names of the fields, with what each holds.
     [[nodiscard]] static std::span<const ContactParameterRule> rules();
 
-    // The CRITTID of the ADAPT line, the StepControlCriteria that holds the user criteria of the load stepping: 0 when
-    // the card has no ADAPT line, or no CRITTID on it, or a CRITTID of 0.
+    // The criterionTableId of the AdaptiveStepping line, the StepControlCriteria that holds the user criteria of the
+    // load stepping: 0 when the card has no AdaptiveStepping line, or no criterionTableId on it, or a criterionTableId
+    // of 0.
     [[nodiscard]] static base::EntityId criteriaTable(const NonlinearStepControlCard& card);
 };
 
 // All the NonlinearStepControl cards. The ID is unique among them (IdSpace::PerCardType, category NonlinearStep): the
 // NonlinearStepControl command of Case Control selects it. The cards are kept whole (CardRows); the query engine reads
-// the ID only. The CRITTID of the ADAPT line names a StepControlCriteria (`LoadStepControl`) and is the one reference
-// of the card.
+// the ID only. The criterionTableId of the AdaptiveStepping line names a StepControlCriteria (`LoadStepControl`) and is
+// the one reference of the card.
 class NonlinearStepControlTable final : public TypedTable<NonlinearStepControlTable, NonlinearStepControlCard>
 {
 public:

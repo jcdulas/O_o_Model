@@ -19,9 +19,9 @@ struct ModuleRigidJointFormat
     static void write(const ModuleRigidJointCard& card, FieldWriter& writer);
 };
 
-// All the ModuleRigidJoint cards. The EID is an element number, which the rules of the RigidJoint want unique among all
+// All the ModuleRigidJoint cards. The id is an element number, which the rules of the RigidJoint want unique among all
 // the elements; the table only keeps it unique among the ModuleRigidJoint cards (IdSpace::PerCardType, category Other)
-// and a validation check looks for a number that another kind of element shares. GA and GB are references to grid
+// and a validation check looks for a number that another kind of element shares. nodeA and nodeB are references to grid
 // points in their module: the main Bulk Data, or the part of another module. The cards are kept whole next to their
 // ID.
 class ModuleRigidJointTable final : public TypedTable<ModuleRigidJointTable, ModuleRigidJointCard>

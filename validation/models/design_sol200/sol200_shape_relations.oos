@@ -3,17 +3,17 @@
 # O_o_Model validation deck: optimisation with shape, material and connectivity relations (SOL 200)
 #
 # Validates:
-#   - a moved shape (DVGRID) and the positions the solver writes at each cycle (the
-#     punched final design, the result data geometry), DVMREL2 and DVCREL2 applied by
-#     the solver, DVPREL1 on a PSHELL with Z1 and Z2 blank and on a PCOMP ply with Z0
-#     blank
+#   - a moved shape (DesignNodeMove) and the positions the solver writes at each cycle (the punched final
+#     design, the result data geometry), DesignMatRelationEquation and DesignElemRelationEquation applied by
+#     the solver, DesignPropRelationLinear on a ShellProp with fiberDistance1 and fiberDistance2 blank and on
+#     a CompProp ply with fiberDistance0 blank
 #   - the SOL 200 result tables (DESCYC, DBCOPT, HISADD, DESTAB, R1TABRG,
 #     DSCMCOL, DSCM2) and the HDF5 optimisation datasets of the same run
-#   - the design sensitivity print (DSAPRT) and the result tables of each
+#   - the design sensitivity print (DesignSensitivityOutput) and the result tables of each
 #     design cycle
 # Run notes:
-#   - PARAM,NASPRT,1 and DSAPRT print the sensitivities; the final design is
-#     punched (.pch): bring it back
+#   - Parameter DesignPrintFrequency,1 and DesignSensitivityOutput print the sensitivities; the final design
+#     is punched (.pch): bring it back
 # Written for this project, to exercise the reader.
 # How to run it, what to bring back: validation/models/README.md.
 # ============================================================================
@@ -37,8 +37,8 @@ Parameter;PostprocessingFile;-1
 ResultFileParams;Precision;64;CompressionMethod;GzipCompression
 Parameter;DesignPrintFrequency;1
 Parameter;DesignPunchOutput;1
-# A plate of 4 x 2 CQUAD4 (PSHELL 1, Z1 and Z2 blank) and a laminate strip of
-# 2 CQUAD4 (PCOMP 2, Z0 blank), a CBAR stiffener (PBAR 3) on the free edge.
+# A plate of 4 x 2 ShellQuad4 (ShellProp 1, fiberDistance1 and fiberDistance2 blank) and a laminate strip of
+# 2 ShellQuad4 (CompProp 2, fiberDistance0 blank), a Bar2 stiffener (BarProp 3) on the free edge.
 # Units: mm, N, tonne.
 IsoMat;1;7.E+4;;0.33;2.7E-9
 OrthoMat2D;2;1.35E+5;9.E+3;0.3;5.E+3;5.E+3;3500.;1.6E-9
@@ -82,32 +82,32 @@ SinglePointConstrList;1;123456;1;6;11;21;31
 PointForceLoad;1;15;;100.;0.;0.;1.
 PointForceLoad;1;23;;50.;0.;0.;1.
 PointForceLoad;1;33;;50.;0.;0.;1.
-# Design variables: the plate thickness (1), the first ply thickness (2), a
-# shape variable (3: DVGRID moves the free edge in z), the modulus factor (4:
-# DVMREL2 on E of MAT1), the bar offset (5: DVCREL2 on X3 of CBAR 31). The
-# starting values differ from the cards so that the first cycle writes them.
+# Design variables: the plate thickness (1), the first ply thickness (2), a shape variable (3: DesignNodeMove
+# moves the free edge in z), the modulus factor (4: DesignMatRelationEquation on E of IsoMat), the bar offset
+# (5: DesignElemRelationEquation on orientation3 of Bar2 31). The starting values differ from the cards so
+# that the first cycle writes them.
 DesignVar;1;T;2.5;1.;5.
 DesignVar;2;T1;0.6;0.2;2.
 DesignVar;3;SHAPE;0.;-5.;5.
 DesignVar;4;EFAC;1.;0.8;1.2
 DesignVar;5;ORIENT;1.;0.5;2.
-DesignPropRelation1;11;ShellProp;1;thickness;;;;1;1.
-DesignPropRelation1;12;CompProp;2;plyThickness(1);;;;2;1.
+DesignPropRelationLinear;11;ShellProp;1;thickness;;;;1;1.
+DesignPropRelationLinear;12;CompProp;2;plyThickness(1);;;;2;1.
 DesignNodeMove;3;5;0;1.;0.;0.;1.
 DesignNodeMove;3;10;0;1.;0.;0.;1.
 DesignNodeMove;3;15;0;1.;0.;0.;1.
 DesignNodeMove;3;10;0;0.5;0.;0.;1.
 DesignEquation;21;E(F) = 70000.0 * F
-DesignMatRelation2;22;IsoMat;1;youngsModulus;;;21;DesignVar;1;4
+DesignMatRelationEquation;22;IsoMat;1;youngsModulus;;;21;DesignVar;1;4
 DesignEquation;23;XV(A) = A
-DesignElemRelation2;24;Bar2;31;orientation3;;;23;DesignVar;1;5
+DesignElemRelationEquation;24;Bar2;31;orientation3;;;23;DesignVar;1;5
 # Responses: the weight (objective), the tip displacement and the plate von
-# Mises stress (constraints), a DRESP2 combining two displacements.
-DesignResp1;31;WEIGHT;Weight
-DesignResp1;32;TIPDISP;Displacement;;;3;;15
-DesignResp1;33;VMS;Stress;ShellProp;;9;;1
+# Mises stress (constraints), a DesignRespCombined combining two displacements.
+DesignRespStructural;31;WEIGHT;Weight
+DesignRespStructural;32;TIPDISP;Displacement;;;3;;15
+DesignRespStructural;33;VMS;Stress;ShellProp;;9;;1
 DesignEquation;34;DAV(U1,U2) = (U1 + U2) / 2.0
-DesignResp2;35;AVGDISP;34;;;;;;;DesignResp1;2;32;32
+DesignRespCombined;35;AVGDISP;34;;;;;;;DesignRespStructural;2;32;32
 DesignConstr;41;32;-2.;;2.
 DesignConstr;41;33;;;150.
 DesignConstr;41;35;-2.;;2.

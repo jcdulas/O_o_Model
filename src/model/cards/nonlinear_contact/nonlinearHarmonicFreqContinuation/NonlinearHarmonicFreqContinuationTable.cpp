@@ -44,7 +44,7 @@ std::optional<NonlinearHarmonicFreqContinuationCard> NonlinearHarmonicFreqContin
     }
     else
     {
-        // Without the DFOUT keyword the four fields after it are not read.
+        // Without the outputRequest keyword the four fields after it are not read.
         requireUnusedBlank(reader, {18, 19, 20, 21}, 21);
     }
     if (!reader.failed())

@@ -19,7 +19,7 @@ struct AcousticSlotFluidPointFormat
 };
 
 // All the AcousticSlotFluidPoint cards of a model: points of the node ID space (IdSpace::Node, category Point), kept in
-// columns. An AcousticSlotFluidPoint names no other card; an AcousticSlotSurfacePoint may name it (its IDF).
+// columns. An AcousticSlotFluidPoint names no other card; an AcousticSlotSurfacePoint may name it (its fluidPointId).
 class AcousticSlotFluidPointTable final : public TypedTable<AcousticSlotFluidPointTable, AcousticSlotFluidPointCard>
 {
 public:

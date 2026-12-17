@@ -28,7 +28,7 @@ std::optional<CardProblem> FreqListFormat::check(const FreqListCard& card)
         return CardProblem{"card.missing-field", "the card needs at least one frequency", "frequency1"};
     for (const double frequency : card.frequencies)
     {
-        // The format reference says greater than zero; zero (the static solution) is used in practice and allowed.
+        // The format says greater than zero; zero (the static solution) is used in practice and allowed.
         if (!(frequency >= 0.0))
             return CardProblem{"card.bad-value", "a frequency must not be negative", "frequencies"};
     }

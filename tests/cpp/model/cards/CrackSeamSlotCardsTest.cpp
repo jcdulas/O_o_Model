@@ -1,6 +1,6 @@
-// Checks of the crack tip, seam, slot and spring cards: CrackTip2D, CrackTip3D, CrackTipProp2D, CrackTipProp3D, Seam,
+// Checks of the crack tip, seam, slot and spring cards: CrackTip2D, CrackTip3D, CrackTip2DProp, CrackTip3DProp, Seam,
 // SeamProp, AcousticSlot3, AcousticSlot4, SpringOffsetExplicit and ConnectorSearchParams. Per card: the fields in their
-// format reference positions, the forms and the defaults, the references the card lists, the renumbering of the ID
+// format positions, the forms and the defaults, the references the card lists, the renumbering of the ID
 // spaces it owns, the refused values and the round trip through a model file. The other cards (UserDefined8Attributes,
 // UserDefined9Attributes, AcousticSlotControl, AcousticSlotSurfacePoint, SpringOffsetProp) are not needed: a reference
 // to one is simply unresolved, and the tests that care read the references through a visitor.
@@ -10,9 +10,9 @@
 #include "oor/model/cards/elements/connectorSearchParams/ConnectorSearchParamsCatalogue.hpp"
 #include "oor/model/cards/elements/connectorSearchParams/ConnectorSearchParamsTable.hpp"
 #include "oor/model/cards/elements/crackTip2D/CrackTip2DTable.hpp"
+#include "oor/model/cards/elements/crackTip2DProp/CrackTip2DPropTable.hpp"
 #include "oor/model/cards/elements/crackTip3D/CrackTip3DTable.hpp"
-#include "oor/model/cards/elements/crackTipProp2D/CrackTipProp2DTable.hpp"
-#include "oor/model/cards/elements/crackTipProp3D/CrackTipProp3DTable.hpp"
+#include "oor/model/cards/elements/crackTip3DProp/CrackTip3DPropTable.hpp"
 #include "oor/model/cards/elements/seam/SeamTable.hpp"
 #include "oor/model/cards/elements/seamProp/SeamPropTable.hpp"
 #include "oor/model/cards/elements/springOffsetExplicit/SpringOffsetExplicitTable.hpp"
@@ -44,10 +44,10 @@ std::string freeCard(const std::string& name, std::vector<std::string> fields)
     return slotRecord(name, fields);
 }
 
-// The grid points of a crack tip element, each as (G number, ID).
+// The grid points of a crack tip element, each as (node number, ID).
 using GridPoints = std::vector<std::pair<int, int>>;
 
-// The grid points G`first` to G`last`, each with an ID that is its G number plus `shift`.
+// The grid points node`first` to node`last`, each with an ID that is its node number plus `shift`.
 GridPoints run(int first, int last, int shift = 0)
 {
     GridPoints points;
@@ -62,8 +62,8 @@ GridPoints joined(GridPoints first, const GridPoints& second)
     return first;
 }
 
-// A CrackTip2D or a CrackTip3D record: EID and PID, then the grid points by their G numbers (G1 is slot 3), blank where
-// the list does not give one. `slots` is 18 or 64.
+// A CrackTip2D or a CrackTip3D record: id and propId, then the grid points by their node numbers (node1 is slot 3),
+// blank where the list does not give one. `slots` is 18 or 64.
 std::string crackCard(const std::string& name, std::size_t slots, int eid, int pid, const GridPoints& points)
 {
     std::vector<std::string> fields(slots + 2);
@@ -74,17 +74,17 @@ std::string crackCard(const std::string& name, std::size_t slots, int eid, int p
     return freeCard(name, fields);
 }
 
-std::string crac2d(int eid, const GridPoints& points)
+std::string crackTip2D(int eid, const GridPoints& points)
 {
     return crackCard("CrackTip2D", 18, eid, 96501, points);
 }
 
-std::string crac3d(int eid, const GridPoints& points)
+std::string crackTip3D(int eid, const GridPoints& points)
 {
     return crackCard("CrackTip3D", 64, eid, 96511, points);
 }
 
-// The G numbers of a CrackTip3D that the full crack requires (G1 to G10 and G19 to G28).
+// The node numbers of a CrackTip3D that the full crack requires (node1 to node10 and node19 to node28).
 GridPoints requiredOfFullCrack3d()
 {
     return joined(run(1, 10), run(19, 28));
@@ -117,22 +117,23 @@ std::int32_t integerValue(const ConnectorSearchParamsParameter& parameter)
 
 } // namespace
 
-TEST_CASE("a CrackTip2D is the full crack with G1 to G10, or the symmetric half crack without G8 to G10",
+TEST_CASE("a CrackTip2D is the full crack with node1 to node10, or the symmetric half crack without node8 to node10",
           "[model][cards][crack]")
 {
-    // The full crack: G1 to G10 and, among the optional points, G12, G13 and G17 (field 19, on the third line).
+    // The full crack: node1 to node10 and, among the optional points, node12, node13 and node17 (field 19, on the third
+    // line).
     const GridPoints fullPoints = joined(run(1, 10), {{12, 12}, {13, 13}, {17, 17}});
-    // The half crack: G1 to G7, and the optional G11 to G14.
+    // The half crack: node1 to node7, and the optional node11 to node14.
     const GridPoints halfPoints = joined(run(1, 7), run(11, 14));
-    Model model =
-        readBulk(crac2d(96101, fullPoints) + "\n" + crac2d(96102, halfPoints) + "\n" + crac2d(96103, run(1, 18)));
+    Model model = readBulk(crackTip2D(96101, fullPoints) + "\n" + crackTip2D(96102, halfPoints) + "\n" +
+                           crackTip2D(96103, run(1, 18)));
 
     const CrackTip2DCard full = cardAt<CrackTip2DTable>(model, 0);
     REQUIRE((full.id == 96101 && full.propId == 96501));
     REQUIRE_FALSE(full.isHalfCrack());
     for (int number = 1; number <= 10; ++number)
         REQUIRE(full.nodes[static_cast<std::size_t>(number) - 1] == number);
-    REQUIRE(full.nodes[10] == 0); // G11 is blank
+    REQUIRE(full.nodes[10] == 0); // node11 is blank
     REQUIRE((full.nodes[11] == 12 && full.nodes[12] == 13));
     REQUIRE((full.nodes[16] == 17 && full.nodes[17] == 0));
 
@@ -147,15 +148,15 @@ TEST_CASE("a CrackTip2D is the full crack with G1 to G10, or the symmetric half 
     requireRoundTrip(model);
 
     // The element is an element, in the space every element shares.
-    REQUIRE_THROWS_AS(readBulk(crac2d(5, run(1, 10)) + "\nSpringOffsetExplicit;5;22;1;2"), base::DeckError);
+    REQUIRE_THROWS_AS(readBulk(crackTip2D(5, run(1, 10)) + "\nSpringOffsetExplicit;5;22;1;2"), base::DeckError);
 }
 
-TEST_CASE("a CrackTip2D names a CrackTipProp2D and its grid points, and follows their renumbering",
+TEST_CASE("a CrackTip2D names a CrackTip2DProp and its grid points, and follows their renumbering",
           "[model][cards][crack]")
 {
     const GridPoints points = joined(run(1, 10), {{12, 12}});
     Model model =
-        readBulk(gridCards(1, 12) + "IsoMat;1;2.1E+11;;0.3\nCrackTipProp2D;96501;1;0.1\n" + crac2d(96101, points));
+        readBulk(gridCards(1, 12) + "IsoMat;1;2.1E+11;;0.3\nCrackTip2DProp;96501;1;0.1\n" + crackTip2D(96101, points));
     REQUIRE(unresolvedIn(model) == 0);
 
     RecordingVisitor visitor;
@@ -167,9 +168,9 @@ TEST_CASE("a CrackTip2D names a CrackTipProp2D and its grid points, and follows 
 
     // A point that does not exist is one unresolved reference, and so is a property.
     Model missing =
-        readBulk(gridCards(1, 9) + "IsoMat;1;2.1E+11;;0.3\nCrackTipProp2D;96501;1;0.1\n" + crac2d(96101, points));
-    REQUIRE(unresolvedIn(missing) == 2); // G10 and G12
-    Model noProperty = readBulk(gridCards(1, 12) + crac2d(96101, points));
+        readBulk(gridCards(1, 9) + "IsoMat;1;2.1E+11;;0.3\nCrackTip2DProp;96501;1;0.1\n" + crackTip2D(96101, points));
+    REQUIRE(unresolvedIn(missing) == 2); // node10 and node12
+    Model noProperty = readBulk(gridCards(1, 12) + crackTip2D(96101, points));
     REQUIRE(unresolvedIn(noProperty) == 1);
 
     Renumbering::apply(model, RenumberSpace::Node, Renumbering::offset(100));
@@ -177,7 +178,7 @@ TEST_CASE("a CrackTip2D names a CrackTipProp2D and its grid points, and follows 
     REQUIRE((moved.nodes[0] == 101 && moved.nodes[9] == 110 && moved.nodes[11] == 112));
     REQUIRE(moved.nodes[10] == 0); // a blank field stays blank
     Renumbering::apply(model, RenumberSpace::Property, Renumbering::offset(1000));
-    REQUIRE((cardAt<CrackTip2DTable>(model).propId == 97501 && cardAt<CrackTipProp2DTable>(model).id == 97501));
+    REQUIRE((cardAt<CrackTip2DTable>(model).propId == 97501 && cardAt<CrackTip2DPropTable>(model).id == 97501));
     Renumbering::apply(model, RenumberSpace::Element, Renumbering::offset(1000));
     REQUIRE(cardAt<CrackTip2DTable>(model).id == 97101);
     REQUIRE(unresolvedIn(model) == 0);
@@ -186,36 +187,38 @@ TEST_CASE("a CrackTip2D names a CrackTipProp2D and its grid points, and follows 
 
 TEST_CASE("a CrackTip2D refuses what the full and the half crack forms do not allow", "[model][cards][crack]")
 {
-    expectInvalid(crac2d(0, run(1, 10)), "id");
-    expectInvalid(crac2d(100000000, run(1, 10)), "id"); // the format reference: EID below 100,000,000
+    expectInvalid(crackTip2D(0, run(1, 10)), "id");
+    expectInvalid(crackTip2D(100000000, run(1, 10)), "id"); // the format: id below 100,000,000
     expectInvalid(crackCard("CrackTip2D", 18, 1, 0, run(1, 10)), "propId");
-    expectInvalid(crac2d(1, run(2, 10)), "node1");
-    expectInvalid(crac2d(1, joined(run(1, 6), run(8, 10))), "node7");
-    // G8 to G10 are all given or all blank.
-    expectInvalid(crac2d(1, run(1, 9)), "node10");
-    expectInvalid(crac2d(1, joined(run(1, 7), {{9, 9}, {10, 10}})), "node8");
-    // The half crack (G8 to G10 blank) has no G15 to G18.
-    expectInvalid(crac2d(1, joined(run(1, 7), {{15, 15}})), "node15");
-    expectInvalid(crac2d(1, joined(run(1, 7), {{18, 18}})), "node18");
-    expectInvalid(crac2d(1, joined(run(1, 10), {{11, -5}})), "node11");
+    expectInvalid(crackTip2D(1, run(2, 10)), "node1");
+    expectInvalid(crackTip2D(1, joined(run(1, 6), run(8, 10))), "node7");
+    // node8 to node10 are all given or all blank.
+    expectInvalid(crackTip2D(1, run(1, 9)), "node10");
+    expectInvalid(crackTip2D(1, joined(run(1, 7), {{9, 9}, {10, 10}})), "node8");
+    // The half crack (node8 to node10 blank) has no node15 to node18.
+    expectInvalid(crackTip2D(1, joined(run(1, 7), {{15, 15}})), "node15");
+    expectInvalid(crackTip2D(1, joined(run(1, 7), {{18, 18}})), "node18");
+    expectInvalid(crackTip2D(1, joined(run(1, 10), {{11, -5}})), "node11");
 }
 
-TEST_CASE("a CrackTip3D is the full crack with G1 to G10 and G19 to G28, or the symmetric half crack",
+TEST_CASE("a CrackTip3D is the full crack with node1 to node10 and node19 to node28, or the symmetric half crack",
           "[model][cards][crack]")
 {
-    // The full crack: the required points, the mid-plane G37 to G46 (all given) and the surface points up to G64.
+    // The full crack: the required points, the mid-plane node37 to node46 (all given) and the surface points up to
+    // node64.
     const GridPoints fullPoints = joined(joined(requiredOfFullCrack3d(), run(37, 46)), run(47, 64));
-    // The half crack: G1 to G7 and G19 to G25, with optional points G11 to G14, G29 to G32 and G37 to G42.
+    // The half crack: node1 to node7 and node19 to node25, with optional points node11 to node14, node29 to node32 and
+    // node37 to node42.
     const GridPoints halfPoints =
         joined(joined(joined(run(1, 7), run(19, 25)), joined(run(11, 14), run(29, 32))), run(37, 42));
-    Model model = readBulk(crac3d(96111, requiredOfFullCrack3d()) + "\n" + crac3d(96112, fullPoints) + "\n" +
-                           crac3d(96113, halfPoints));
+    Model model = readBulk(crackTip3D(96111, requiredOfFullCrack3d()) + "\n" + crackTip3D(96112, fullPoints) + "\n" +
+                           crackTip3D(96113, halfPoints));
 
     const CrackTip3DCard minimal = cardAt<CrackTip3DTable>(model, 0);
     REQUIRE((minimal.id == 96111 && minimal.propId == 96511));
     REQUIRE_FALSE(minimal.isHalfCrack());
     REQUIRE((minimal.nodes[0] == 1 && minimal.nodes[9] == 10 && minimal.nodes[10] == 0 && minimal.nodes[18] == 19));
-    REQUIRE((minimal.nodes[27] == 28 && minimal.nodes[28] == 0 && minimal.nodes[36] == 0)); // G37 is blank
+    REQUIRE((minimal.nodes[27] == 28 && minimal.nodes[28] == 0 && minimal.nodes[36] == 0)); // node37 is blank
 
     const CrackTip3DCard full = cardAt<CrackTip3DTable>(model, 1);
     REQUIRE((full.nodes[36] == 37 && full.nodes[45] == 46 && full.nodes[46] == 47));
@@ -228,11 +231,11 @@ TEST_CASE("a CrackTip3D is the full crack with G1 to G10 and G19 to G28, or the 
     requireRoundTrip(model);
 }
 
-TEST_CASE("a CrackTip3D names a CrackTipProp3D and its grid points, and follows their renumbering",
+TEST_CASE("a CrackTip3D names a CrackTip3DProp and its grid points, and follows their renumbering",
           "[model][cards][crack]")
 {
-    Model model = readBulk(gridCards(1, 28) + "IsoMat;1;2.1E+11;;0.3\nCrackTipProp3D;96511;1\n" +
-                           crac3d(96111, requiredOfFullCrack3d()));
+    Model model = readBulk(gridCards(1, 28) + "IsoMat;1;2.1E+11;;0.3\nCrackTip3DProp;96511;1\n" +
+                           crackTip3D(96111, requiredOfFullCrack3d()));
     REQUIRE(unresolvedIn(model) == 0);
 
     RecordingVisitor visitor;
@@ -245,113 +248,113 @@ TEST_CASE("a CrackTip3D names a CrackTipProp3D and its grid points, and follows 
     const CrackTip3DCard moved = cardAt<CrackTip3DTable>(model);
     REQUIRE((moved.nodes[0] == 1001 && moved.nodes[18] == 1019 && moved.nodes[27] == 1028 && moved.nodes[10] == 0));
     Renumbering::apply(model, RenumberSpace::Property, Renumbering::offset(1000));
-    REQUIRE((cardAt<CrackTip3DTable>(model).propId == 97511 && cardAt<CrackTipProp3DTable>(model).id == 97511));
+    REQUIRE((cardAt<CrackTip3DTable>(model).propId == 97511 && cardAt<CrackTip3DPropTable>(model).id == 97511));
     REQUIRE(unresolvedIn(model) == 0);
     requireRoundTrip(model);
 }
 
 TEST_CASE("a CrackTip3D refuses what the full and the half crack forms do not allow", "[model][cards][crack]")
 {
-    expectInvalid(crac3d(0, requiredOfFullCrack3d()), "id");
+    expectInvalid(crackTip3D(0, requiredOfFullCrack3d()), "id");
     expectInvalid(crackCard("CrackTip3D", 64, 1, 0, requiredOfFullCrack3d()), "propId");
-    // The full crack needs G1 to G10 and G19 to G28.
-    expectInvalid(crac3d(1, joined(run(2, 10), run(19, 28))), "node1");
-    expectInvalid(crac3d(1, joined(run(1, 10), run(20, 28))), "node19");
-    expectInvalid(crac3d(1, joined(run(1, 10), joined(run(19, 25), run(27, 28)))), "node26");
-    // G37 to G46 are all given or all blank: a partial mid-plane is a fatal error of the format reference.
-    expectInvalid(crac3d(1, joined(requiredOfFullCrack3d(), run(37, 45))), "node46");
-    expectInvalid(crac3d(1, joined(requiredOfFullCrack3d(), {{40, 40}})), "node37");
-    // The half crack needs G1 to G7 and G19 to G25, and has none of the points the format reference excludes.
+    // The full crack needs node1 to node10 and node19 to node28.
+    expectInvalid(crackTip3D(1, joined(run(2, 10), run(19, 28))), "node1");
+    expectInvalid(crackTip3D(1, joined(run(1, 10), run(20, 28))), "node19");
+    expectInvalid(crackTip3D(1, joined(run(1, 10), joined(run(19, 25), run(27, 28)))), "node26");
+    // node37 to node46 are all given or all blank: a partial mid-plane is a fatal error of the format.
+    expectInvalid(crackTip3D(1, joined(requiredOfFullCrack3d(), run(37, 45))), "node46");
+    expectInvalid(crackTip3D(1, joined(requiredOfFullCrack3d(), {{40, 40}})), "node37");
+    // The half crack needs node1 to node7 and node19 to node25, and has none of the points the format excludes.
     const GridPoints halfRequired = joined(run(1, 7), run(19, 25));
-    expectInvalid(crac3d(1, joined(run(1, 7), run(19, 24))), "node25");
-    expectInvalid(crac3d(1, joined(halfRequired, {{15, 15}})), "node15");
-    expectInvalid(crac3d(1, joined(halfRequired, {{27, 27}})), "node27");
-    expectInvalid(crac3d(1, joined(halfRequired, {{44, 44}})), "node44");
-    expectInvalid(crac3d(1, joined(halfRequired, {{55, 55}})), "node55");
-    expectInvalid(crac3d(1, joined(halfRequired, {{64, 64}})), "node64");
-    expectInvalid(crac3d(1, joined(requiredOfFullCrack3d(), {{11, -1}})), "node11");
-    // G8 to G10 are all given or all blank in the full crack too.
-    expectInvalid(crac3d(1, joined(run(1, 9), run(19, 28))), "node10");
+    expectInvalid(crackTip3D(1, joined(run(1, 7), run(19, 24))), "node25");
+    expectInvalid(crackTip3D(1, joined(halfRequired, {{15, 15}})), "node15");
+    expectInvalid(crackTip3D(1, joined(halfRequired, {{27, 27}})), "node27");
+    expectInvalid(crackTip3D(1, joined(halfRequired, {{44, 44}})), "node44");
+    expectInvalid(crackTip3D(1, joined(halfRequired, {{55, 55}})), "node55");
+    expectInvalid(crackTip3D(1, joined(halfRequired, {{64, 64}})), "node64");
+    expectInvalid(crackTip3D(1, joined(requiredOfFullCrack3d(), {{11, -1}})), "node11");
+    // node8 to node10 are all given or all blank in the full crack too.
+    expectInvalid(crackTip3D(1, joined(run(1, 9), run(19, 28))), "node10");
 }
 
-TEST_CASE("a CrackTipProp2D has the defaults of the format reference and names a material", "[model][cards][crack]")
+TEST_CASE("a CrackTip2DProp has the defaults of the format and names a material", "[model][cards][crack]")
 {
     Model model = readBulk(
-        "CrackTipProp2D;96501;1;0.1\n"
-        "CrackTipProp2D;96502;2;0.2;1;0.13;0.7;165.\n"
-        "CrackTipProp2D;96503;1;0.3;;0.5\n"
+        "CrackTip2DProp;96501;1;0.1\n"
+        "CrackTip2DProp;96502;2;0.2;1;0.13;0.7;165.\n"
+        "CrackTip2DProp;96503;1;0.3;;0.5\n"
         "IsoMat;1;2.1E+11;;0.3\n"
         "IsoMat;2;1.E+5;;0.3");
-    const CrackTipProp2DCard minimal = cardAt<CrackTipProp2DTable>(model, 0);
+    const CrackTip2DPropCard minimal = cardAt<CrackTip2DPropTable>(model, 0);
     REQUIRE((minimal.id == 96501 && minimal.matId == 1 && minimal.thickness == 0.1));
     REQUIRE((minimal.planeCondition == 0 && minimal.nonStructMass == 0.0 && minimal.gammaCoefficient == 0.5 &&
              minimal.phiAngle == 180.0));
-    const CrackTipProp2DCard full = cardAt<CrackTipProp2DTable>(model, 1);
+    const CrackTip2DPropCard full = cardAt<CrackTip2DPropTable>(model, 1);
     REQUIRE((full.matId == 2 && full.thickness == 0.2 && full.planeCondition == 1 && full.nonStructMass == 0.13));
     REQUIRE((full.gammaCoefficient == 0.7 && full.phiAngle == 165.0));
-    // A blank IPLANE is 0, its format reference default.
-    const CrackTipProp2DCard blankPlane = cardAt<CrackTipProp2DTable>(model, 2);
+    // A blank planeCondition is 0, its format default.
+    const CrackTip2DPropCard blankPlane = cardAt<CrackTip2DPropTable>(model, 2);
     REQUIRE((blankPlane.planeCondition == 0 && blankPlane.nonStructMass == 0.5));
     REQUIRE(unresolvedIn(model) == 0);
 
     RecordingVisitor visitor;
-    model.table<CrackTipProp2DTable>().visitReferences(1, visitor);
+    model.table<CrackTip2DPropTable>().visitReferences(1, visitor);
     REQUIRE(visitor.fields == std::vector<std::string>{"matId"});
     REQUIRE(visitor.targets == std::vector<ReferenceTarget>{ReferenceTarget::Material});
 
-    REQUIRE_THROWS_AS(readBulk("CrackTipProp2D;7;1;0.1\nPlaneProp;7;1;1."), base::DeckError); // one ID among them
-    REQUIRE_THROWS_AS(readBulk("CrackTipProp2D;7;1;0.1\nCrackTipProp2D;7;1;0.2"), base::DeckError);
+    REQUIRE_THROWS_AS(readBulk("CrackTip2DProp;7;1;0.1\nPlaneProp;7;1;1."), base::DeckError); // one ID among them
+    REQUIRE_THROWS_AS(readBulk("CrackTip2DProp;7;1;0.1\nCrackTip2DProp;7;1;0.2"), base::DeckError);
     Renumbering::apply(model, RenumberSpace::Material, Renumbering::offset(100));
-    REQUIRE((cardAt<CrackTipProp2DTable>(model, 0).matId == 101 && cardAt<CrackTipProp2DTable>(model, 1).matId == 102));
+    REQUIRE((cardAt<CrackTip2DPropTable>(model, 0).matId == 101 && cardAt<CrackTip2DPropTable>(model, 1).matId == 102));
     Renumbering::apply(model, RenumberSpace::Property, Renumbering::offset(1000));
-    REQUIRE(cardAt<CrackTipProp2DTable>(model, 2).id == 97503);
+    REQUIRE(cardAt<CrackTip2DPropTable>(model, 2).id == 97503);
     REQUIRE(unresolvedIn(model) == 0);
     requireRoundTrip(model);
 
-    expectInvalid("CrackTipProp2D;0;1;0.1", "id");
-    expectInvalid("CrackTipProp2D;7;0;0.1", "matId");
-    expectInvalid("CrackTipProp2D;7;;0.1", "matId");
-    expectInvalid("CrackTipProp2D;7;1", "thickness"); // required
-    expectInvalid("CrackTipProp2D;7;1;0.", "thickness");
-    expectInvalid("CrackTipProp2D;7;1;-0.1", "thickness");
-    expectInvalid("CrackTipProp2D;7;1;0.1;2", "planeCondition");
-    expectInvalid("CrackTipProp2D;7;1;0.1;-1", "planeCondition");
-    expectInvalid("CrackTipProp2D;7;1;0.1;0;-0.5", "nonStructMass");
-    expectInvalid("CrackTipProp2D;7;1;0.1;0;0.;xx", "gammaCoefficient");
+    expectInvalid("CrackTip2DProp;0;1;0.1", "id");
+    expectInvalid("CrackTip2DProp;7;0;0.1", "matId");
+    expectInvalid("CrackTip2DProp;7;;0.1", "matId");
+    expectInvalid("CrackTip2DProp;7;1", "thickness"); // required
+    expectInvalid("CrackTip2DProp;7;1;0.", "thickness");
+    expectInvalid("CrackTip2DProp;7;1;-0.1", "thickness");
+    expectInvalid("CrackTip2DProp;7;1;0.1;2", "planeCondition");
+    expectInvalid("CrackTip2DProp;7;1;0.1;-1", "planeCondition");
+    expectInvalid("CrackTip2DProp;7;1;0.1;0;-0.5", "nonStructMass");
+    expectInvalid("CrackTip2DProp;7;1;0.1;0;0.;xx", "gammaCoefficient");
 }
 
-TEST_CASE("a CrackTipProp3D has the defaults of the format reference and names a material", "[model][cards][crack]")
+TEST_CASE("a CrackTip3DProp has the defaults of the format and names a material", "[model][cards][crack]")
 {
     Model model = readBulk(
-        "CrackTipProp3D;96511;2\n"
-        "CrackTipProp3D;96512;1;0.7;165.\n"
-        "CrackTipProp3D;96513;1;;90.\n"
+        "CrackTip3DProp;96511;2\n"
+        "CrackTip3DProp;96512;1;0.7;165.\n"
+        "CrackTip3DProp;96513;1;;90.\n"
         "IsoMat;1;2.1E+11;;0.3\n"
         "IsoMat;2;1.E+5;;0.3");
-    const CrackTipProp3DCard minimal = cardAt<CrackTipProp3DTable>(model, 0);
+    const CrackTip3DPropCard minimal = cardAt<CrackTip3DPropTable>(model, 0);
     REQUIRE(
         (minimal.id == 96511 && minimal.matId == 2 && minimal.gammaCoefficient == 0.5 && minimal.phiAngle == 180.0));
-    const CrackTipProp3DCard full = cardAt<CrackTipProp3DTable>(model, 1);
+    const CrackTip3DPropCard full = cardAt<CrackTip3DPropTable>(model, 1);
     REQUIRE((full.matId == 1 && full.gammaCoefficient == 0.7 && full.phiAngle == 165.0));
-    const CrackTipProp3DCard blankGamma = cardAt<CrackTipProp3DTable>(model, 2);
+    const CrackTip3DPropCard blankGamma = cardAt<CrackTip3DPropTable>(model, 2);
     REQUIRE((blankGamma.gammaCoefficient == 0.5 && blankGamma.phiAngle == 90.0));
 
     RecordingVisitor visitor;
-    model.table<CrackTipProp3DTable>().visitReferences(0, visitor);
+    model.table<CrackTip3DPropTable>().visitReferences(0, visitor);
     REQUIRE(visitor.fields == std::vector<std::string>{"matId"});
     REQUIRE(visitor.targets == std::vector<ReferenceTarget>{ReferenceTarget::Material});
 
     Renumbering::apply(model, RenumberSpace::Material, Renumbering::offset(100));
-    REQUIRE((cardAt<CrackTipProp3DTable>(model, 0).matId == 102 && cardAt<CrackTipProp3DTable>(model, 1).matId == 101));
+    REQUIRE((cardAt<CrackTip3DPropTable>(model, 0).matId == 102 && cardAt<CrackTip3DPropTable>(model, 1).matId == 101));
     requireRoundTrip(model);
 
-    expectInvalid("CrackTipProp3D;0;1", "id");
-    expectInvalid("CrackTipProp3D;7", "matId");
-    expectInvalid("CrackTipProp3D;7;0", "matId");
-    expectInvalid("CrackTipProp3D;7;1;xx", "gammaCoefficient");
+    expectInvalid("CrackTip3DProp;0;1", "id");
+    expectInvalid("CrackTip3DProp;7", "matId");
+    expectInvalid("CrackTip3DProp;7;0", "matId");
+    expectInvalid("CrackTip3DProp;7;1;xx", "gammaCoefficient");
 }
 
-TEST_CASE("the patch numbers of a Seam name properties or elements as its CTYPE says", "[model][cards][seam]")
+TEST_CASE("the patch numbers of a Seam name properties or elements as its patchKind says", "[model][cards][seam]")
 {
     Model model = readBulk("IsoMat;1;2.1E+11;;0.3\nShellProp;37;1;0.1\nShellProp;52;1;0.1\nSeamProp;96521;1;;2.\n" +
                            gridCards(1, 4) +
@@ -380,8 +383,8 @@ TEST_CASE("the patch numbers of a Seam name properties or elements as its CTYPE 
     REQUIRE(located.fields ==
             std::vector<std::string>{"propId", "patchAStart", "patchBStart"}); // no grid point: the coordinates
 
-    // The reference is of the kind the CTYPE says: properties 201 and 202 do not satisfy the elements of an ELEM seam,
-    // and elements 37 and 52 do not satisfy the ShellProp properties of the first format.
+    // The reference is of the kind the patchKind says: properties 201 and 202 do not satisfy the elements of an
+    // Elements seam, and elements 37 and 52 do not satisfy the ShellProp properties of the first format.
     const std::string common =
         "IsoMat;1;2.1E+11;;0.3\nShellProp;1;1;0.1\nSeamProp;96521;1;;2.\nNode;21450\nNode;63318\n";
     Model propertiesNamedByElements = readBulk(
@@ -393,7 +396,7 @@ TEST_CASE("the patch numbers of a Seam name properties or elements as its CTYPE 
     REQUIRE(unresolvedIn(elementsNamedByProperties) == 2);
 }
 
-TEST_CASE("a renumbering of the properties or the elements follows the patches of a Seam by its CTYPE",
+TEST_CASE("a renumbering of the properties or the elements follows the patches of a Seam by its patchKind",
           "[model][cards][seam]")
 {
     Model model = readBulk("IsoMat;1;2.1E+11;;0.3\nShellProp;37;1;0.1\nShellProp;52;1;0.1\nSeamProp;96521;1;;2.\n" +
@@ -424,7 +427,7 @@ TEST_CASE("a renumbering of the properties or the elements follows the patches o
                       base::DeckError);
 }
 
-TEST_CASE("a Seam refuses what its two formats and its CTYPE do not allow", "[model][cards][seam]")
+TEST_CASE("a Seam refuses what its two formats and its patchKind do not allow", "[model][cards][seam]")
 {
     expectInvalid("Seam;0;96521;;;37;52;;;1;;2", "id");
     expectInvalid("Seam;1;0;;;37;52;;;1;;2", "propId");
@@ -432,7 +435,7 @@ TEST_CASE("a Seam refuses what its two formats and its CTYPE do not allow", "[mo
     expectInvalid("Seam;1;2;;;37;52;-4;;1;;2", "patchAEnd");
     expectInvalid("Seam;1;2;;SOLID;37;52;;;1;;2", "patchKind");
     requireRoundTrip(readBulk("Seam;1;2;ABCDEFGHI;;37;52;;;1;;2"));
-    // CTYPE ELEM: two different elements.
+    // patchKind Elements: two different elements.
     expectInvalid("Seam;1;2;;Elements;201;;;;1;;2", "patchBStart");
     expectInvalid("Seam;1;2;;Elements;201;201;;;1;;2", "patchBStart");
     expectInvalid("Seam;1;2;;Elements;201;202;203;203;1;;2", "patchBEnd");
@@ -445,7 +448,7 @@ TEST_CASE("a Seam refuses what its two formats and its CTYPE do not allow", "[mo
 }
 
 TEST_CASE("a ConnectorSearchParams has its global parameters, then the sections of an element type",
-          "[model][cards][swldprm]")
+          "[model][cards][connectorSearchParams]")
 {
     Model model = readModelText(
         std::string(GLOBAL_PARAMETERS) + "\nConnectorSearchParams;;Fastener;4;;;GeometryCheckLevel;3\n", false);
@@ -476,7 +479,7 @@ TEST_CASE("a ConnectorSearchParams has its global parameters, then the sections 
 }
 
 TEST_CASE("a ConnectorSearchParams keeps a name the table does not list, and checks the values of the names it lists",
-          "[model][cards][swldprm]")
+          "[model][cards][connectorSearchParams]")
 {
     const Model model = readBulk(
         "ConnectorSearchParams;6;SKIN;1;FUTURE;2.5;MaxShellNormalAngle;-1.;MaxShellNormalAngle;-1;ProjectionTolerance;-"
@@ -516,16 +519,16 @@ TEST_CASE("a ConnectorSearchParams keeps a name the table does not list, and che
                   "parameterName");                                                  // CHKRUN is global
     expectInvalid("ConnectorSearchParams;1;MaxShellNormalAngle", "parameterValue1"); // a name needs its value
     expectInvalid("ConnectorSearchParams;2;MaxShellNormalAngle;15.;GeneratedDataPrint", "parameterValue2");
-    expectInvalid("ConnectorSearchParams;1;MaxShellNormalAngle;CWELD", "parameterValue1"); // a keyword is not a value
+    expectInvalid("ConnectorSearchParams;1;MaxShellNormalAngle;Other", "parameterValue1"); // a keyword is not a value
     expectInvalid("ConnectorSearchParams;1;MaxShellNormalAngle;xx", "parameterValue1");
     expectInvalid("ConnectorSearchParams;1;5;2", "parameterName"); // a name starts with a letter
     oor::testing::requireModelFileRoundTrip(readBulk("ConnectorSearchParams;1;ABCDEFGHI;1"));
 }
 
 TEST_CASE(
-    "the catalogue of the ConnectorSearchParams parameters has the table of the format reference, each default inside "
+    "the catalogue of the ConnectorSearchParams parameters has the table of the format, each default inside "
     "its own range",
-    "[model][cards][swldprm]")
+    "[model][cards][connectorSearchParams]")
 {
     const std::span<const ConnectorSearchParamsInfo> catalogue = connectorSearchParamsCatalogue();
     REQUIRE(catalogue.size() == 16);

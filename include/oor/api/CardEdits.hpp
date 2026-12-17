@@ -18,7 +18,7 @@
 //
 // Where a card is looked for (`source`): a category of cards that share an ID space ("nodes", "elements", "properties",
 // "materials", "coordinates"), or a card type ("ShellQuad4", "ShellProp", "SinglePointConstrList"). A card type whose
-// cards share an ID (the set cards: several SinglePointConstrList of SID 7) gives the first card of that ID, in the
+// cards share an ID (the set cards: several SinglePointConstrList of id 7) gives the first card of that ID, in the
 // order of the deck.
 namespace oor::api
 {
@@ -84,7 +84,7 @@ void setCardField(const Deck& deck, const std::string& source, base::EntityId id
 // UsageError, listing the named fields, when the card has no field of that name.
 void setCardValue(const Deck& deck, const std::string& source, base::EntityId id, const std::string& name,
                   const std::string& value);
-// Replace positions in each Node's input frame (CP). xyz is row-major, three finite values per unique ID.
+// Replace positions in each Node's input frame (positionFrameId). xyz is row-major, three finite values per unique ID.
 // The entire batch is validated before writing. Other card fields and previously exported buffers are preserved.
 void setNodePositions(const Deck& deck, std::span<const base::EntityId> ids, std::span<const double> xyz);
 

@@ -17,7 +17,8 @@ std::optional<DynamicLoadCombinationCard> DynamicLoadCombinationFormat::read(Fie
     DynamicLoadCombinationCard card;
     card.id = reader.requiredInteger(1, "id");
     card.scaleFactor = reader.requiredReal(2, "scaleFactor");
-    // The pairs (Si, Li) follow each other from field 3. A pair with both fields blank is padding.
+    // The pairs (termScaleFactor<i>, loadSetId<i>) follow each other from field 3. A pair with both fields blank is
+    // padding.
     const int last = reader.lastUsedField();
     for (int field = FIRST_TERM_FIELD; field <= last && !reader.failed(); field += 2)
     {
@@ -44,10 +45,10 @@ std::optional<CardProblem> DynamicLoadCombinationFormat::check(const DynamicLoad
         const base::EntityId loadSetId = card.terms[index].loadSetId;
         if (loadSetId <= 0)
             return CardProblem{"card.bad-id", "a dynamic load set ID must be a positive integer", "loadSetId1"};
-        // The SID is the ID of the set this card defines: it cannot be one of its own terms.
+        // The id is the ID of the set this card defines: it cannot be one of its own terms.
         if (loadSetId == card.id)
             return CardProblem{"card.bad-value", "the card cannot refer to its own set ID", "loadSetId1"};
-        // each Li is different from the others.
+        // each loadSetId<i> is different from the others.
         const auto first = card.terms.begin();
         const auto before = first + static_cast<std::ptrdiff_t>(index);
         if (std::any_of(first, before,

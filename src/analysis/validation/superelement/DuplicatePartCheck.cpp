@@ -10,16 +10,16 @@ namespace oor::analysis
 namespace
 {
 
-// Two parts of the deck of the same kind and number (two BEGIN SUPER=1): the solver reads the first and the second
-// would replace or clash with it. A mass increment of a superelement (BEGIN SUPER=n MASSID=m) is a part of its own,
-// told apart by its MASSID, and a module may be opened again with APPEND.
+// Two parts of the deck of the same kind and number (two [model;SuperelementPart;1]): the solver reads the first and
+// the second would replace or clash with it. A mass increment of a superelement ([model;SuperelementPart;n]
+// MassModel=m) is a part of its own, told apart by its MassModel, and a module may be opened again with AppendModule.
 class DuplicatePartCheck final : public ValidationCheck
 {
 public:
     static constexpr CheckInfo INFO{"superelement.duplicate-part",
                                     base::Severity::Error,
                                     "superelement",
-                                    "Two parts of the deck have the same BEGIN kind and number.",
+                                    "Two parts of the deck have the same kind and number.",
                                     false,
                                     CheckScope::Deck};
 

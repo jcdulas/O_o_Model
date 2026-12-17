@@ -17,8 +17,8 @@ namespace
 constexpr std::uint64_t FNV_OFFSET = 14695981039346656037ULL;
 constexpr std::uint64_t FNV_PRIME = 1099511628211ULL;
 
-// The non-structural mass card types: NonStructMass, NonStructMass1, NonStructMassLumped, NonStructMassLumped1 and
-// NonStructMassUnion.
+// The non-structural mass card types: NonStructMass, NonStructMassList, NonStructMassLumped, NonStructMassLumpedList
+// and NonStructMassUnion.
 bool isNonStructMassCard(std::string_view name) noexcept
 {
     return name.starts_with("NonStructMass");
@@ -31,8 +31,8 @@ bool isCompanionCategory(model::CardCategory category) noexcept
 }
 
 // The cards that complete another card, or add mass to it, without being referred to by anything: IsoMatTemperature and
-// IsoMatStressDependent (the same ID as their IsoMat), BushPropFreq and SpringPropFreq (the same ID as their property),
-// the NonStructMass cards. Found once per model.
+// IsoMatStressDependent (the same ID as their IsoMat), BushingPropFreq and SpringPropFreq (the same ID as their
+// property), the NonStructMass cards. Found once per model.
 std::vector<model::CardLocation> companionCandidates(const model::Model& model, const ReferenceIndex& references)
 {
     std::vector<model::CardLocation> candidates;

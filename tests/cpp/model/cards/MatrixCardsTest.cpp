@@ -95,7 +95,8 @@ TEST_CASE("the degrees of freedom of a DirectMatrixNodal matrix are numbered in 
     CHECK(coo.rowComponent == std::vector<std::int32_t>{1, 2, 1, 1});
     CHECK(coo.row == std::vector<std::int32_t>{0, 1, 2, 3});
     CHECK(coo.column == std::vector<std::int32_t>{0, 0, 2, 2});
-    // a rectangular matrix with NCOL: the columns are 1 to NCOL, the rows the degrees of freedom of the terms
+    // a rectangular matrix with columnCount: the columns are 1 to columnCount, the rows the degrees of freedom of the
+    // terms
     const CooMatrix load = directMatrixNodalCoo("LOAD", *directMatrixNodalTerms(model, "LOAD"));
     CHECK(load.rowCount == 3);
     CHECK(load.columnCount == 3);
@@ -127,7 +128,7 @@ TEST_CASE("the columns of a DirectMatrix matrix are expanded to elements", "[mod
     CHECK(real.row == std::vector<std::int32_t>{1, 2, 3, 0, 4});
     CHECK(real.column == std::vector<std::int32_t>{0, 0, 0, 1, 1});
     CHECK(real.real == std::vector<double>{7.0, 2.0, 9.0, 4.0, 11.0});
-    // THRU repeats an element down to a row: 3.0 in rows 1 to 3, then 2.5 in row 5
+    // through repeats an element down to a row: 3.0 in rows 1 to 3, then 2.5 in row 5
     const CooMatrix thru = *directMatrixCoo(model, "THR");
     CHECK(thru.row == std::vector<std::int32_t>{0, 1, 2, 4});
     CHECK(thru.real == std::vector<double>{3.0, 3.0, 3.0, 2.5});
@@ -158,7 +159,7 @@ TEST_CASE("a DirectMatrix column is one card and its rows increase", "[model][ma
                     base::UsageError);
     CHECK_THROWS_AS(directMatrixCoo(readModelText(std::string(header) + "DirectMatrix;M;1;5;1.;Through;3\n"), "M"),
                     base::UsageError);
-    // a group that starts at the next row, and a THRU that ends at the row of its element, add nothing
+    // a group that starts at the next row, and a through that ends at the row of its element, add nothing
     const CooMatrix same =
         *directMatrixCoo(readModelText(std::string(header) + "DirectMatrix;M;1;1;1.;2;2.;Through;2\n"), "M");
     CHECK(same.row == std::vector<std::int32_t>{0, 1});
@@ -189,7 +190,7 @@ TEST_CASE("every matrix of a card is read in one pass, as the matrix of its name
     CHECK(pointMatrices(model, PointMatrixCard::AeroJ).empty());
 }
 
-TEST_CASE("the matrix the format reference makes: a diagonal, an identity, both triangles", "[model][matrices]")
+TEST_CASE("the matrix the format makes: a diagonal, an identity, both triangles", "[model][matrices]")
 {
     const Model model = readModelText(
         "DirectMatrix;D;0;3;1;0;3\nDirectMatrix;D;1;1;2.;3.;4.\nDirectMatrix;I;0;8;1;0;2\n" + std::string(DECK), true);
@@ -200,7 +201,7 @@ TEST_CASE("the matrix the format reference makes: a diagonal, an identity, both 
     const CooMatrix identity = madeMatrix(*directMatrixCoo(model, "I"));
     CHECK(identity.real == std::vector<double>{1.0, 1.0});
     CHECK(identity.column == std::vector<std::int32_t>{0, 1});
-    // KAA (IFO 6): the terms given, then the mirror of those off the diagonal
+    // KAA (matrixShape 6): the terms given, then the mirror of those off the diagonal
     const CooMatrix symmetric = madeMatrix(directMatrixNodalCoo("KAA", *directMatrixNodalTerms(model, "KAA")));
     CHECK(symmetric.row == std::vector<std::int32_t>{0, 1, 2, 3, 0, 2});
     CHECK(symmetric.column == std::vector<std::int32_t>{0, 0, 2, 2, 1, 3});

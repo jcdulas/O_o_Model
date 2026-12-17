@@ -48,8 +48,8 @@ struct PartRow
     std::string kind;
     std::int32_t id = 0;
     std::int32_t massId = 0;
-    const analysis::SuperelementEntry* entry = nullptr; // the superelement the row describes (no MASSID)
-    const model::Model* section = nullptr;              // its BEGIN section, null when it has none
+    const analysis::SuperelementEntry* entry = nullptr; // the superelement the row describes (no MassModel)
+    const model::Model* section = nullptr;              // its section, null when it has none
 };
 
 // partsTable: the parts of the deck and the superelements that have no part of their own.
@@ -182,30 +182,34 @@ private:
         info.name = "partsTable";
         info.family = "T14";
         info.description =
-            "The parts of the deck (BEGIN SUPER, AUXMODEL, AFPM, ARBMODEL, MASSID, FLXBDY, TRMC, MODULE, ACTIVE, "
-            "PASSIVE; partKind the neutral name of the kind: SuperelementPart, AuxiliaryModel, ...; a part BEGIN "
-            "SUPER=n "
-            "MASSID=m is the mass increment m of superelement n, keyed by massId) and the superelements that have no "
-            "BEGIN section (list superelements of SuperelementInteriorNodes, the SEID of Node, "
-            "SuperelementElemTransfer and CSUPEXT; REPEAT and MIRROR "
+            "The parts of the deck (SuperelementPart, AuxiliaryModel, AcousticFieldPointMesh, ArbitraryModel, "
+            "MassModel, FlexibleBody, TrimComponent, ModuleSection, ActivePart, "
+            "PassivePart; partKind the neutral name of the kind: SuperelementPart, AuxiliaryModel, ...; a part "
+            "[model;SuperelementPart;n;massId=m] is the mass increment m of superelement n, keyed by massId) and the "
+            "superelements that have no "
+            "section (list superelements of SuperelementInteriorNodes, the superelementId of Node, "
+            "SuperelementElemTransfer and SuperelementExteriorPoints; Repeat and Mirror "
             "images; "
             "SuperelementCopyPoints secondaries; external superelements without a part), one row each. For a "
             "superelement: its type "
-            "(the neutral SuperelementBulkOptions TYPE word: Primary, List, Repeat, Mirror, External, "
+            "(the neutral SuperelementBulkOptions partType word: Primary, List, Repeat, Mirror, External, "
             "ExternalBinaryResults, "
             "ExternalMatrixFile, ExternalPunchFile, ExternalReducedModel, CollectorSuperelement, Secondary), the "
             "superelement downstream of it (its SuperelementTree, else 0, the residual structure), the boundary search "
             "of its "
-            "SuperelementBulkOptions (method Automatic or Manual) and its tolerance (the SuperelementBulkOptions TOL, "
-            "else PARAM ConnectionTolerance, else 1.0E-5), "
+            "SuperelementBulkOptions (method Automatic or Manual) and its tolerance (the SuperelementBulkOptions "
+            "tolerance, "
+            "else parameter ConnectionTolerance, else 1.0E-5), "
             "whether "
-            "it is external and the file the ASSIGN statement of its SuperelementBulkOptions UNITNO names (external "
+            "it is external and the file the FileAssignment statement of its SuperelementBulkOptions unitNumber names "
+            "(external "
             "binary results, "
-            "external matrix file, EXTROM), the "
-            "part an image copies (REPEAT, MIRROR: RSEID; SuperelementCopyPoints: PSID). nodeCount and elementCount "
+            "external matrix file, ExternalReducedModel), the "
+            "part an image copies (Repeat, Mirror: referenceSuperelementId; SuperelementCopyPoints: "
+            "primarySuperelementId). nodeCount and elementCount "
             "count the "
-            "points and elements of the BEGIN section (of the primary for an image, of the partition of the main Bulk "
-            "Data for a list superelement: its interior points and its elements); cardCount the cards of the BEGIN "
+            "points and elements of the section (of the primary for an image, of the partition of the main Bulk "
+            "Data for a list superelement: its interior points and its elements); cardCount the cards of the "
             "section, null without one. The superelement columns are null for the parts that are not a superelement "
             "and for the mass increments.";
         info.defaultSort =

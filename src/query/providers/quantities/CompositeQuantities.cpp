@@ -308,7 +308,8 @@ std::string theoryName(int failureTheory)
     case model::FailureTheory::MaxStrain:
         return "maxStrain";
     case model::FailureTheory::HashinFailure:
-        return "hashin"; // HFAIL: the Hashin criteria of a unidirectional ply (OrthoMat2D HFAIL)
+        return "hashin"; // hashinUnidirectional: the Hashin criteria of a unidirectional ply (OrthoMat2D
+                         // hashinUnidirectional)
     default:
         return {};
     }
@@ -411,8 +412,8 @@ PlyIndex plyFailureIndex(PlyTheory theory, double s1, double s2, double t12, con
         const double f11 = 1.0 / (m.xt * xc);
         const double f22 = 1.0 / (m.yt * yc);
         const double f66 = 1.0 / (m.s * m.s);
-        // F12 as the card gives it (an interaction term in 1 / stress^2, 0 when blank), not a fraction of
-        // sqrt(F11 F22): the term is 2 F12 s1 s2, as the solver writes its failure index table.
+        // interactionTerm12 as the card gives it (an interaction term in 1 / stress^2, 0 when blank), not a fraction of
+        // sqrt(F11 F22): the term is 2 interactionTerm12 s1 s2, as the solver writes its failure index table.
         const double f12 = m.f12;
         result.quadratic = f11 * s1 * s1 + f22 * s2 * s2 + f66 * t12 * t12 + 2.0 * f12 * s1 * s2;
         result.linear = (1.0 / m.xt - 1.0 / xc) * s1 + (1.0 / m.yt - 1.0 / yc) * s2;
@@ -558,7 +559,7 @@ public:
                 const int index = values.component("failureIndex");
                 if (index < 0 || values.isComplex())
                     continue;
-                // the solver writes it with the CompProp SB
+                // the solver writes it with the CompProp bondAllowable
                 const int bondColumn = values.component("bondFailureIndex");
                 const results::ResultText* theories = nullptr;
                 for (const results::ResultText& text : decoded->texts)
@@ -706,7 +707,7 @@ public:
                 };
                 if (theory.empty())
                 {
-                    note("the property has no failure theory (CompProp FT) and none was asked for");
+                    note("the property has no failure theory (CompProp failureTheory) and none was asked for");
                     continue;
                 }
                 const auto ply = static_cast<std::size_t>(stress.layer[row] - 1);
@@ -747,9 +748,10 @@ public:
             });
         if (outcome.rows == 0)
             outcome.reason = !reasons.empty() ? joinReasons(reasons)
-                             : anyTable ? "no stress row of the plies asked for"
-                                        : "the result file has no stress table of laminates (output of STRESS with "
-                                          "SOUT=YES was not requested)";
+                             : anyTable
+                                 ? "no stress row of the plies asked for"
+                                 : "the result file has no stress table of laminates (output of StressOutput with "
+                                   "plyStressOutput=Yes was not requested)";
         return outcome;
     }
 };

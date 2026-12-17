@@ -9,9 +9,9 @@
 namespace oor::base
 {
 
-// The bound on what one "a THRU b [BY c]" may be expanded to: a card keeps its ranges
+// The bound on what one "a Through b [By c]" may be expanded to: a card keeps its ranges
 // as written, and whatever lists the IDs of a range one by one (scalar points, the members of a set, the IDs of a
-// non-structural mass) refuses a range longer than this before it allocates anything. A hostile "1 THRU 2000000000"
+// non-structural mass) refuses a range longer than this before it allocates anything. A hostile "1 Through 2000000000"
 // would otherwise ask for 8 GB from 20 bytes of text. Ten million IDs is far more than any deck the project has seen.
 inline constexpr std::int64_t MAX_EXPANDED_IDS = 10'000'000;
 
@@ -33,7 +33,7 @@ inline void requireExpandable(std::uint64_t count, const std::string& what)
 {
     if (count > static_cast<std::uint64_t>(MAX_EXPANDED_IDS))
         throw LimitExceededError(what + " stands for " + std::to_string(count) + " IDs, more than the " +
-                                 std::to_string(MAX_EXPANDED_IDS) + " a THRU range may be expanded to");
+                                 std::to_string(MAX_EXPANDED_IDS) + " a Through range may be expanded to");
 }
 
 } // namespace oor::base

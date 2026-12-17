@@ -20,7 +20,7 @@ std::optional<AeroControlSurfaceNodesCard> AeroControlSurfaceNodesFormat::read(F
     card.label = std::string(reader.text(2));
     card.nodeSetId1 = reader.requiredInteger(4, "nodeSetId1");
     card.nodeSetId2 = reader.integer(6, "nodeSetId2", 0);
-    // Fields 3 and 5 are the blank cells of the Card layout.
+    // Fields 3 and 5 are the blank cells of the layout.
     requireBlankFields(reader, {3, 5}, LAST_FIELD);
     if (!reader.failed())
         reader.report(check(card));

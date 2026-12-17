@@ -23,7 +23,7 @@ std::optional<CardProblem> ContactBodyMoveFormat::check(const ContactBodyMoveCar
         return CardProblem{"card.bad-id", std::string(CardProblem::FIELD) + " must not be negative", "id"};
     if (auto problem = checkKeyword(card.moveKind, "moveKind", {"Approach", "Release", "Synchronous"}))
         return problem;
-    // with APPROACH and SYNCHRON the fields after MTYPE stay blank.
+    // with Approach and Synchronous the fields after moveKind stay blank.
     if (card.moveKind != "Release" && !card.bodies.empty())
         return CardProblem{"card.bad-value", "the bodies are given for Release only", "bodies"};
     if (card.moveKind == "Release" && card.bodies.empty())

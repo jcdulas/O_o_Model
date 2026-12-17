@@ -19,7 +19,7 @@ struct AeroQuad4Format
     static void write(const AeroQuad4Card& card, FieldWriter& writer);
 };
 
-// All the AeroQuad4 cards (category Aero: no card names an element of the aerodynamic mesh). The EID is unique among
+// All the AeroQuad4 cards (category Aero: no card names an element of the aerodynamic mesh). The id is unique among
 // the AeroQuad4 cards (IdSpace::PerCardType); the model shares the element numbers of the mesh between this card and
 // the AeroTria3, which a check of the model verifies. The four points are AeroNode cards (ReferenceTarget::AeroNode).
 // The card is kept whole next to its ID.

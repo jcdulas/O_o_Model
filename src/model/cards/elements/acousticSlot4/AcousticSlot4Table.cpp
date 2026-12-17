@@ -10,7 +10,7 @@ namespace
 {
 
 constexpr int LAST_FIELD = 8;
-constexpr base::EntityId ID_LIMIT = 100000000; // an element ID is below it (format reference, EID)
+constexpr base::EntityId ID_LIMIT = 100000000; // an element ID is below it (format, id)
 
 constexpr const char* NODE_NAMES[AcousticSlot4Card::NODE_COUNT] = {"slotPoint1", "slotPoint2", "slotPoint3",
                                                                        "slotPoint4"};

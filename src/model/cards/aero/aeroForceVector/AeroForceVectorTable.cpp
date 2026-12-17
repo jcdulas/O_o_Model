@@ -15,7 +15,7 @@ namespace
 constexpr int PER_UNIT_PRESSURE_FIELD = 8;
 constexpr int LAST_FIELD = PER_UNIT_PRESSURE_FIELD;
 
-// The PERQ field: the word PERQ, or blank.
+// The perUnitPressure field: the word perUnitPressure, or blank.
 bool readPerq(FieldReader& reader)
 {
     const std::string_view text = reader.text(PER_UNIT_PRESSURE_FIELD);
@@ -66,8 +66,8 @@ std::optional<CardProblem> AeroForceVectorFormat::check(const AeroForceVectorCar
     if (card.matrixName && !isMatrixName(*card.matrixName))
         return CardProblem{"card.bad-value", "{field} must be a nonempty matrix name without control characters",
                            "matrixName"};
-    // The MESH selects the fields that are used; the one that belongs to the other mesh must be blank (PERQ is only
-    // ignored for AERO, so it is allowed with both).
+    // The mesh selects the fields that are used; the one that belongs to the other mesh must be blank
+    // (perUnitPressure is only ignored for AeroUnsteadyParams, so it is allowed with both).
     switch (card.mesh)
     {
     case AeroForceVectorMesh::Aero:
@@ -126,8 +126,8 @@ void AeroForceVectorTable::keepRows(const std::vector<std::uint32_t>& rows)
 
 void AeroForceVectorTable::visitReferences(std::uint32_t row, ReferenceVisitor& visitor)
 {
-    // The DMIK is a name, not a reference. The column of the UXIDs follows the card when a renumbering changes the
-    // UXID.
+    // The matrixName is a name, not a reference. The column of the UXIDs follows the card when a renumbering
+    // changes the controlVectorId.
     AeroForceVectorCard& card = m_cards.edit(row);
     visitId(visitor, "controlVectorId", ReferenceTarget::ControlVector, card.controlVectorId);
     visitId(visitor, "loadSetId", ReferenceTarget::LoadCombinationSet, card.loadSetId);

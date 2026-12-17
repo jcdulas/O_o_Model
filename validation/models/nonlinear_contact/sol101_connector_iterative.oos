@@ -1,21 +1,21 @@
 [executive]
 # ============================================================================
-# O_o_Model test model: CONCTL override and iterative solver (SOL 101)
+# O_o_Model test model: ConnectorSearchControl override and iterative solver (SOL 101)
 #
 # Covers:
-#   - cards: CONCTL, ITER
+#   - cards: ConnectorSearchControl, IterativeSolverOptions
 #   - solution: SOL 101 (linear static, matrix-based iterative solver
-#     selected by SMETHOD)
-#   - outputs: displacements, SPC forces, element forces
+#     selected by IterativeSolverSelection)
+#   - outputs: displacements, constraint forces, element forces
 # Run notes:
-#   - CONCTL overrides the SWLDPRM search values for the two CFAST of its
-#     SET3 only; the third CFAST uses the SWLDPRM values
+#   - ConnectorSearchControl overrides the ConnectorSearchParams search values for the two Fastener of its
+#     TypedIdList only; the third Fastener uses the ConnectorSearchParams values
 # Written for this project, to exercise the reader.
 # How to run it, what to bring back: validation/models/README.md.
 # ============================================================================
 SolutionSequence;101
 [case]
-TitleText;O_o_Model test model: CONCTL and ITER (SOL 101)
+TitleText;O_o_Model test model: ConnectorSearchControl and IterativeSolverOptions (SOL 101)
 BulkEcho;None
 SinglePointConstrSelection;1
 StaticLoadSelection;1
@@ -28,7 +28,7 @@ LabelText;lap joint pulled along x
 [model]
 Parameter;PostprocessingFile;-1
 # A lap joint: plate 41 (x 0 to 30, clamped at x = 0) under plate 42 (x 20 to
-# 50, 1.5 mm higher), 3 x 2 CQUAD4 each, joined in the overlap by three CFAST.
+# 50, 1.5 mm higher), 3 x 2 ShellQuad4 each, joined in the overlap by three Fastener.
 # Units: mm, N, t.
 IsoMat;1;7.E+4;;0.33;2.7E-9
 ShellProp;41;1;1.5;1;;1
@@ -73,9 +73,9 @@ SinglePointConstrList;1;123456;1;5;9
 PointForceLoad;1;104;;100.;1.;0.;0.
 PointForceLoad;1;108;;200.;1.;0.;0.
 PointForceLoad;1;112;;100.;1.;0.;0.
-# Three fasteners in the overlap, located by GS points half way between the
+# Three fasteners in the overlap, located by spotNode points half way between the
 # plates; the global search values, then the override for fasteners 3001
-# and 3002 (SET3 71)
+# and 3002 (TypedIdList 71)
 FastenerProp;1;4.;-1;;2.E+4;1.E+4;1.E+4;100.;100.;100.
 Node;951;;25.;5.;0.75
 Node;952;;25.;15.;0.75
@@ -84,7 +84,7 @@ Fastener;3001;1;Property;41;42;951
 Fastener;3002;1;Property;41;42;952
 Fastener;3003;1;Property;41;42;953
 ConnectorSearchParams;3;MaxShellNormalAngle;20.;ProjectionTolerance;0.02;MaxEndPointMoves;2
-TypedListSet3;71;Elements;3001;3002
+TypedIdList;71;Elements;3001;3002
 ConnectorSearchControl;71;ProjectionTolerance;0.05;MaxEndPointMoves;3;GeneratedDataPrint;1
 # Matrix-based iterative solver: block incomplete Cholesky, tight tolerance
 IterativeSolverOptions;50;PreconditionerKind=BlockIncompleteCholesky;IterationTolerance=1.0E-8;IterationMessages=Yes

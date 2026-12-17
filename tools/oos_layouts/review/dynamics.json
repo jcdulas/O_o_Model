@@ -392,7 +392,7 @@
         }
       ]
     },
-    "FreqBetweenModes3": {
+    "FreqBetweenModes": {
       "fields": [
         {
           "name": "id",
@@ -430,7 +430,7 @@
         }
       ]
     },
-    "FreqLinearSteps1": {
+    "FreqLinearSteps": {
       "fields": [
         {
           "name": "id",
@@ -477,7 +477,7 @@
         ]
       }
     },
-    "FreqLogSteps2": {
+    "FreqLogSteps": {
       "fields": [
         {
           "name": "id",
@@ -502,7 +502,7 @@
         }
       ]
     },
-    "FreqModeFractions5": {
+    "FreqModeFractions": {
       "fields": [
         {
           "name": "id",
@@ -535,7 +535,7 @@
         ]
       }
     },
-    "FreqResponseLoad1": {
+    "FreqResponseLoadRealImag": {
       "fields": [
         {
           "name": "id",
@@ -599,7 +599,7 @@
         }
       ]
     },
-    "FreqResponseLoad2": {
+    "FreqResponseLoadAmplitudePhase": {
       "fields": [
         {
           "name": "id",
@@ -662,7 +662,7 @@
         }
       ]
     },
-    "FreqSpreadAroundModes4": {
+    "FreqSpreadAroundModes": {
       "fields": [
         {
           "name": "id",
@@ -1367,7 +1367,7 @@
         ]
       }
     },
-    "NonlinearNegativePowerLoad4": {
+    "NonlinearNegativePowerLoad": {
       "fields": [
         {
           "name": "id",
@@ -1408,7 +1408,7 @@
         }
       ]
     },
-    "NonlinearPositivePowerLoad3": {
+    "NonlinearPositivePowerLoad": {
       "fields": [
         {
           "name": "id",
@@ -1449,7 +1449,7 @@
         }
       ]
     },
-    "NonlinearProductLoad2": {
+    "NonlinearProductLoad": {
       "fields": [
         {
           "name": "id",
@@ -1496,7 +1496,7 @@
         }
       ]
     },
-    "NonlinearTableLoad1": {
+    "NonlinearTableLoad": {
       "fields": [
         {
           "name": "id",
@@ -1917,7 +1917,7 @@
         ]
       }
     },
-    "TransientFormulaLoad2": {
+    "TransientFormulaLoad": {
       "fields": [
         {
           "name": "id",
@@ -2028,7 +2028,7 @@
         }
       ]
     },
-    "TransientTableLoad1": {
+    "TransientTableLoad": {
       "fields": [
         {
           "name": "id",

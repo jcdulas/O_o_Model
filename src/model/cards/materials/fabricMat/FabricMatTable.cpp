@@ -12,10 +12,10 @@ namespace
 
 constexpr int FIELD_WARP_MODULUS_LINEAR = 9;
 constexpr int FIELD_WARP_ANGLE = 12;
-constexpr int FIELD_WARP = 13; // XWARP, YWARP, ZWARP
+constexpr int FIELD_WARP = 13; // warpDirectionX, warpDirectionY, warpDirectionZ
 constexpr int FIELD_WEFT_MODULUS_LINEAR = 17;
 constexpr int FIELD_WEFT_ANGLE = 20;
-constexpr int FIELD_WEFT = 21; // XWEFT, YWEFT, ZWEFT
+constexpr int FIELD_WEFT = 21; // weftDirectionX, weftDirectionY, weftDirectionZ
 constexpr int FIELD_SHEAR_FRICTION = 25;
 
 bool isFinite(const std::optional<double>& value)

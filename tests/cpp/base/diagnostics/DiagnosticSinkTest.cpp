@@ -10,7 +10,7 @@ TEST_CASE("a location prints the parts it has", "[base][diagnostics]")
     REQUIRE(SourceLocation{"plate.oos", 12, "ShellQuad4", "PID"}.toString() == "plate.oos:12 (ShellQuad4, PID)");
     REQUIRE(SourceLocation{"plate.oos", 12, "", ""}.toString() == "plate.oos:12");
     REQUIRE(SourceLocation{"plate.oos", 0, "", ""}.toString() == "plate.oos");
-    REQUIRE(SourceLocation{"", 0, "GRID", ""}.toString() == "(GRID)");
+    REQUIRE(SourceLocation{"", 0, "Node", ""}.toString() == "(Node)");
     REQUIRE(SourceLocation{}.toString().empty());
 }
 

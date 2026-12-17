@@ -1,25 +1,25 @@
 // Checks of the thermal, radiation and acoustic cards: field positions, defaults, variants, references, ID
 // spaces, renumbering and rules of HeatIsoMat, HeatAnisoMat, HeatSurfaceProp, HeatSurfaceSide, HeatSurfaceNodes,
-// HeatSurfaceProperty, FreeConvection, ForcedConvection, FreeConvectionProp, ForcedConvectionProp, TemperatureBoundary,
-// RadiationProp, RadiationToSpace, RadiationCavity, RadiationCavityList, RadiationExchangeMatrix, RadiationCavitySet,
-// ViewFactorFace, ViewFactorIntegration, HeatVolumeSourceLoad, HeatFluxSurfaceLoad1, HeatFluxNodalLoad2,
-// HeatFluxBoundaryLoad3, HeatFluxNodeSetLoad, HeatFluxVectorLoad and the acoustic cards (FluidStructureInterface,
-// FluidVirtualMass, AcousticAbsorberBrickProp, AcousticBarrierProp, AcousticAbsorberProp, AcousticAbsorber,
-// AcousticAbsorberHexa, AcousticBarrierHexa, AxisymFluid2 to AxisymFluid4, AxisymFluidFreeSurface,
+// HeatSurfacePointOrLine, FreeConvection, ForcedConvection, FreeConvectionProp, ForcedConvectionProp,
+// TemperatureBoundary, RadiationProp, RadiationToSpace, RadiationCavity, RadiationCavityElems, RadiationExchangeMatrix,
+// RadiationCavitySelection, ViewFactorFace, ViewFactorIntegration, HeatVolumeSourceLoad, HeatFluxUniformLoad,
+// HeatFluxNodalLoad, HeatFluxControlledLoad, HeatFluxNodeSetLoad, HeatFluxVectorLoad and the acoustic cards
+// (FluidStructureInterface, FluidVirtualMass, AcousticAbsorberHexaProp, AcousticBarrierProp, AcousticAbsorberProp,
+// AcousticAbsorber, AcousticAbsorberHexa, AcousticBarrierHexa, AxisymFluid2 to AxisymFluid4, AxisymFluidFreeSurface,
 // AxisymFluidBoundaryList, AxisymFluidSymmetry, FluidStructurePanels).
 
 #include "oor/model/cards/elements/acousticAbsorberProp/AcousticAbsorberPropTable.hpp"
 #include "oor/model/cards/materials/heatIsoMatTemperature/HeatIsoMatTemperatureTable.hpp"
 #include "oor/model/cards/properties/solidProp/SolidPropTable.hpp"
-#include "oor/model/cards/thermal/acousticAbsorberHexa/AcousticAbsorberHexaTable.hpp"
-#include "oor/model/cards/thermal/acousticAbsorberBrickProp/AcousticAbsorberBrickPropTable.hpp"
 #include "oor/model/cards/thermal/acousticAbsorber/AcousticAbsorberTable.hpp"
+#include "oor/model/cards/thermal/acousticAbsorberHexa/AcousticAbsorberHexaTable.hpp"
+#include "oor/model/cards/thermal/acousticAbsorberHexaProp/AcousticAbsorberHexaPropTable.hpp"
 #include "oor/model/cards/thermal/acousticBarrierHexa/AcousticBarrierHexaTable.hpp"
 #include "oor/model/cards/thermal/acousticBarrierProp/AcousticBarrierPropTable.hpp"
-#include "oor/model/cards/thermal/axisymFluidBoundaryList/AxisymFluidBoundaryListTable.hpp"
 #include "oor/model/cards/thermal/axisymFluid2/AxisymFluid2Table.hpp"
 #include "oor/model/cards/thermal/axisymFluid3/AxisymFluid3Table.hpp"
 #include "oor/model/cards/thermal/axisymFluid4/AxisymFluid4Table.hpp"
+#include "oor/model/cards/thermal/axisymFluidBoundaryList/AxisymFluidBoundaryListTable.hpp"
 #include "oor/model/cards/thermal/axisymFluidFreeSurface/AxisymFluidFreeSurfaceTable.hpp"
 #include "oor/model/cards/thermal/axisymFluidSymmetry/AxisymFluidSymmetryTable.hpp"
 #include "oor/model/cards/thermal/fluidStructureInterface/FluidStructureInterfaceTable.hpp"
@@ -30,20 +30,20 @@
 #include "oor/model/cards/thermal/freeConvection/FreeConvectionTable.hpp"
 #include "oor/model/cards/thermal/freeConvectionProp/FreeConvectionPropTable.hpp"
 #include "oor/model/cards/thermal/heatAnisoMat/HeatAnisoMatTable.hpp"
-#include "oor/model/cards/thermal/heatFluxBoundaryLoad3/HeatFluxBoundaryLoad3Table.hpp"
-#include "oor/model/cards/thermal/heatFluxNodalLoad2/HeatFluxNodalLoad2Table.hpp"
+#include "oor/model/cards/thermal/heatFluxControlledLoad/HeatFluxControlledLoadTable.hpp"
+#include "oor/model/cards/thermal/heatFluxNodalLoad/HeatFluxNodalLoadTable.hpp"
 #include "oor/model/cards/thermal/heatFluxNodeSetLoad/HeatFluxNodeSetLoadTable.hpp"
-#include "oor/model/cards/thermal/heatFluxSurfaceLoad1/HeatFluxSurfaceLoad1Table.hpp"
+#include "oor/model/cards/thermal/heatFluxUniformLoad/HeatFluxUniformLoadTable.hpp"
 #include "oor/model/cards/thermal/heatFluxVectorLoad/HeatFluxVectorLoadTable.hpp"
 #include "oor/model/cards/thermal/heatIsoMat/HeatIsoMatTable.hpp"
 #include "oor/model/cards/thermal/heatSurfaceNodes/HeatSurfaceNodesTable.hpp"
-#include "oor/model/cards/thermal/heatSurfaceProperty/HeatSurfacePropertyTable.hpp"
-#include "oor/model/cards/thermal/heatSurfaceSide/HeatSurfaceSideTable.hpp"
+#include "oor/model/cards/thermal/heatSurfacePointOrLine/HeatSurfacePointOrLineTable.hpp"
 #include "oor/model/cards/thermal/heatSurfaceProp/HeatSurfacePropTable.hpp"
+#include "oor/model/cards/thermal/heatSurfaceSide/HeatSurfaceSideTable.hpp"
 #include "oor/model/cards/thermal/heatVolumeSourceLoad/HeatVolumeSourceLoadTable.hpp"
 #include "oor/model/cards/thermal/radiationCavity/RadiationCavityTable.hpp"
-#include "oor/model/cards/thermal/radiationCavityList/RadiationCavityListTable.hpp"
-#include "oor/model/cards/thermal/radiationCavitySet/RadiationCavitySetTable.hpp"
+#include "oor/model/cards/thermal/radiationCavityElems/RadiationCavityElemsTable.hpp"
+#include "oor/model/cards/thermal/radiationCavitySelection/RadiationCavitySelectionTable.hpp"
 #include "oor/model/cards/thermal/radiationExchangeMatrix/RadiationExchangeMatrixTable.hpp"
 #include "oor/model/cards/thermal/radiationProp/RadiationPropTable.hpp"
 #include "oor/model/cards/thermal/radiationToSpace/RadiationToSpaceTable.hpp"
@@ -147,7 +147,8 @@ std::string heatBlock()
 // ------------------------------------------------------------------------------------------- heat transfer materials
 
 TEST_CASE(
-    "HeatIsoMat has its fields in the order of the format reference, defaults for CP, RHO and HGEN, and the phase "
+    "HeatIsoMat has its fields in the order of the format, defaults for specificHeat, density and "
+    "heatGenerationFactor, and the phase "
     "change "
     "group",
     "[model][cards][thermal]")
@@ -173,7 +174,7 @@ TEST_CASE(
     REQUIRE((card.phaseChangeTemperature.value() == 10.0 && card.phaseChangeRange.value() == 5.0 &&
              card.latentHeat.value() == Approx(3.3e5)));
     REQUIRE(card.hasPhaseChange());
-    // Blank values: CP is 0.0, RHO and HGEN 1.0, the others are absent.
+    // Blank values: positionFrameId is 0.0, RHO and heatGenerationFactor 1.0, the others are absent.
     card = cardAt<HeatIsoMatTable>(model, 2);
     REQUIRE((card.specificHeat == 0.0 && card.density == 1.0 && card.heatGenerationFactor == 2.0 &&
              !card.conductivity.has_value()));
@@ -192,7 +193,8 @@ TEST_CASE(
     expectInvalid("HeatIsoMat;1;1.;1.;1.;1.;1.;1.;1.;1.;-1.", "phaseChangeRange");
 }
 
-TEST_CASE("HeatAnisoMat is a conductivity matrix, with CP, RHO and HGEN on its two lines", "[model][cards][thermal]")
+TEST_CASE("HeatAnisoMat is a conductivity matrix, with specificHeat, density and heatGenerationFactor on its two lines",
+          "[model][cards][thermal]")
 {
     const Model model =
         readBulk("HeatAnisoMat;23;0.076;;;0.069;;0.18;0.3;2.4\nHeatAnisoMat;25;1.;0.1;0.2;2.;0.3;3.;900.;2700.;0.5");
@@ -227,11 +229,11 @@ TEST_CASE("HeatIsoMat and HeatAnisoMat share one ID space, apart from the struct
         "HeatAnisoMat;2;1.\n"
         "HeatIsoMatTemperature;1;5\n"
         "HeatAnisoMatTemperature;2;7\n"
-        "TableMaterial1;5;;;0.;1.;100.;2.;EndTable\n"
-        "TableMaterial1;7;;;0.;1.;100.;2.;EndTable");
+        "TableMaterial;5;;;0.;1.;100.;2.;EndTable\n"
+        "TableMaterial;7;;;0.;1.;100.;2.;EndTable");
     REQUIRE(unresolvedIn(companions) == 0);
     Model lacking =
-        readBulk("IsoMat;1;2.1E+11;;0.3\nHeatIsoMatTemperature;1;5\nTableMaterial1;5;;;0.;1.;100.;2.;EndTable");
+        readBulk("IsoMat;1;2.1E+11;;0.3\nHeatIsoMatTemperature;1;5\nTableMaterial;5;;;0.;1.;100.;2.;EndTable");
     REQUIRE(unresolvedIn(lacking) == 1); // a HeatIsoMatTemperature needs a HeatIsoMat: the IsoMat of that ID is not one
     // A thermal property names its material in the same field: the material of a SolidProp is a HeatIsoMat in a heat
     // analysis.
@@ -241,7 +243,7 @@ TEST_CASE("HeatIsoMat and HeatAnisoMat share one ID space, apart from the struct
     // the IsoMat and the property that names it alone.
     Model both = readBulk(
         "IsoMat;1;2.1E+11;;0.3\nHeatIsoMat;2;1.\nSolidProp;1;1\nSolidProp;2;2\nHeatIsoMatTemperature;2;"
-        "5\nTableMaterial1;5;;;0.;1.;100.;2.;EndTable");
+        "5\nTableMaterial;5;;;0.;1.;100.;2.;EndTable");
     Renumbering::apply(both, RenumberSpace::ThermalMaterial, Renumbering::offset(100));
     REQUIRE(cardAt<HeatIsoMatTable>(both).id == 102);
     REQUIRE(cardAt<HeatIsoMatTemperatureTable>(both).id == 102);
@@ -270,7 +272,7 @@ TEST_CASE("HeatSurfaceSide is a side of a conduction element and has no space wi
     // Surface elements of the three kinds share the surface element space.
     REQUIRE_THROWS_AS(readBulk("HeatSurfaceSide;1;1;1\nHeatSurfaceNodes;1;AreaTria3;;;;;1;2;3"),
                       base::DeckError);
-    REQUIRE_THROWS_AS(readBulk("HeatSurfaceNodes;1;AreaTria3;;;;;1;2;3\nHeatSurfaceProperty;1;1;Point;;;1"),
+    REQUIRE_THROWS_AS(readBulk("HeatSurfaceNodes;1;AreaTria3;;;;;1;2;3\nHeatSurfacePointOrLine;1;1;Point;;;1"),
                       base::DeckError);
 
     expectInvalid("HeatSurfaceSide;1;1;0", "sideCode");
@@ -311,7 +313,7 @@ TEST_CASE("HeatSurfaceNodes has a type and as many grid points as the type needs
     REQUIRE((card.frontViewId == 4 && card.backViewId == 4 && card.frontRadiationPropId == 6 &&
              card.backRadiationPropId == 6));
     REQUIRE((card.nodes[0] == 110 && card.nodes[3] == 111 && card.nodes[4] == 0));
-    REQUIRE(cardAt<HeatSurfaceNodesTable>(model, 1).nodes[4] == 5); // AREA6: a mid-side point may be left out
+    REQUIRE(cardAt<HeatSurfaceNodesTable>(model, 1).nodes[4] == 5); // AreaTria6: a mid-side point may be left out
     REQUIRE(cardAt<HeatSurfaceNodesTable>(model, 1).nodes[3] == 0);
     requireRoundTrip(model);
     // The type is a word of the list, in any case.
@@ -319,11 +321,11 @@ TEST_CASE("HeatSurfaceNodes has a type and as many grid points as the type needs
             "AreaTria3");
 
     expectInvalid("HeatSurfaceNodes;1;AREA9;;;;;1;2;3", "kind");
-    // A blank TYPE takes the one of the HeatSurfaceDefaults, checked with the grid points; with no
-    // HeatSurfaceDefaults, or a HeatSurfaceDefaults type of a HeatSurfaceProperty, it is missing.
-    const Model fromBdyor = readBulk("HeatSurfaceDefaults;AreaTria3\nHeatSurfaceNodes;8;;;;;;1;2;3");
-    REQUIRE(cardAt<HeatSurfaceNodesTable>(fromBdyor).kind == "AreaTria3");
-    REQUIRE_FALSE(fromBdyor.diagnostics().hasErrors());
+    // A blank kind takes the one of the HeatSurfaceDefaults, checked with the grid points; with no
+    // HeatSurfaceDefaults, or a HeatSurfaceDefaults type of a HeatSurfacePointOrLine, it is missing.
+    const Model fromHeatSurfaceDefaults = readBulk("HeatSurfaceDefaults;AreaTria3\nHeatSurfaceNodes;8;;;;;;1;2;3");
+    REQUIRE(cardAt<HeatSurfaceNodesTable>(fromHeatSurfaceDefaults).kind == "AreaTria3");
+    REQUIRE_FALSE(fromHeatSurfaceDefaults.diagnostics().hasErrors());
     expectInvalid("HeatSurfaceNodes;1;;;;;;1;2;3", "kind");
     expectInvalid("HeatSurfaceDefaults;Line\nHeatSurfaceNodes;1;;;;;;1;2;3", "kind");
     expectInvalid("HeatSurfaceDefaults;AreaQuad4\nHeatSurfaceNodes;1;;;;;;1;2;3", "node");
@@ -333,49 +335,52 @@ TEST_CASE("HeatSurfaceNodes has a type and as many grid points as the type needs
     expectInvalid("HeatSurfaceNodes;1;ReversedNormal;;;;;1", "node");
 }
 
-TEST_CASE("HeatSurfaceProperty has a type, two grid points (one for a POINT), a HeatSurfaceProp and an orientation",
-          "[model][cards][thermal]")
+TEST_CASE(
+    "HeatSurfacePointOrLine has a type, two grid points (one for a GeomPoint), a HeatSurfaceProp and an orientation",
+    "[model][cards][thermal]")
 {
     Model model = readBulk(
         "Node;111;;0.;0.;0.\n"
         "Node;520;;0.;0.;1.\n"
         "HeatSurfaceProp;7;0.03\n"
-        "HeatSurfaceProperty;2;7;Point;4;4;111;;520;6;6;;;0.;0.;1.\n"
-        "HeatSurfaceProperty;60;7;Line;;;111;520\n"
-        "HeatSurfaceProperty;61;7;Line;1;2;111;520;;3;4;111;10;1.;0.;0.");
-    HeatSurfacePropertyCard card = cardAt<HeatSurfacePropertyTable>(model, 0);
+        "HeatSurfacePointOrLine;2;7;Point;4;4;111;;520;6;6;;;0.;0.;1.\n"
+        "HeatSurfacePointOrLine;60;7;Line;;;111;520\n"
+        "HeatSurfacePointOrLine;61;7;Line;1;2;111;520;;3;4;111;10;1.;0.;0.");
+    HeatSurfacePointOrLineCard card = cardAt<HeatSurfacePointOrLineTable>(model, 0);
     REQUIRE((card.id == 2 && card.propId == 7 && card.kind == "Point" && card.node1 == 111 && card.node2 == 0));
     REQUIRE((card.frontViewId == 4 && card.backViewId == 4 && card.orientationNode == 520 &&
              card.frontRadiationPropId == 6 && card.backRadiationPropId == 6));
     REQUIRE((card.direction1.value() == 0.0 && card.direction3.value() == 1.0));
-    card = cardAt<HeatSurfacePropertyTable>(model, 1);
+    card = cardAt<HeatSurfacePointOrLineTable>(model, 1);
     REQUIRE((card.kind == "Line" && card.node2 == 520 && card.orientationNode == 0 && !card.direction1.has_value()));
-    card = cardAt<HeatSurfacePropertyTable>(model, 2);
+    card = cardAt<HeatSurfacePointOrLineTable>(model, 2);
     REQUIRE((card.kind == "Line" && card.midsideNode == 111 && card.directionFrameId == 10 &&
              card.direction1.value() == 1.0));
     // the ViewFactorFace 4, 1, 2 and the RadiationProp 6, 6, 3, 4 of the cards, and the CE 10
     REQUIRE(unresolvedIn(model) == 9);
     requireRoundTrip(model);
-    // The PID names a HeatSurfaceProp, and a HeatSurfaceProp of the same number as a ShellProp is not that ShellProp.
+    // The id names a HeatSurfaceProp, and a HeatSurfaceProp of the same number as a ShellProp is not that ShellProp.
     Model withShell = readBulk(
-        "IsoMat;1;2.1E+11;;0.3\nHeatSurfaceProp;5;0.02\nShellProp;5;1;0.1\nNode;1;;0.;0.;0.\nHeatSurfaceProperty;1;5;"
+        "IsoMat;1;2.1E+11;;0.3\nHeatSurfaceProp;5;0.02\nShellProp;5;1;0.1\nNode;1;;0.;0.;0.\nHeatSurfacePointOrLine;1;"
+        "5;"
         "Point;;;1");
     REQUIRE(unresolvedIn(withShell) == 0);
     RecordingVisitor visitor;
-    model.table<HeatSurfacePropertyTable>().visitReferences(1, visitor);
+    model.table<HeatSurfacePointOrLineTable>().visitReferences(1, visitor);
     REQUIRE(visitor.targets.front() == ReferenceTarget::HeatBoundaryProperty);
     Renumbering::apply(model, RenumberSpace::HeatBoundaryProperty, Renumbering::offset(50));
-    REQUIRE(cardAt<HeatSurfacePropertyTable>(model).propId == 57);
+    REQUIRE(cardAt<HeatSurfacePointOrLineTable>(model).propId == 57);
 
-    expectInvalid("HeatSurfaceProperty;1;1;Point;;;1;2", "node2");
-    expectInvalid("HeatSurfaceProperty;1;1;Line;;;1", "node2");
-    expectInvalid("HeatSurfaceProperty;1;1;Line;;;1;1", "node2");
-    expectInvalid("HeatSurfaceProperty;1;1;PLANE;;;1;2", "kind");
-    expectInvalid("HeatSurfaceProperty;1;0;Point;;;1", "propId");
-    expectInvalid("HeatSurfaceProperty;1;1;Point;;;0", "node1");
+    expectInvalid("HeatSurfacePointOrLine;1;1;Point;;;1;2", "node2");
+    expectInvalid("HeatSurfacePointOrLine;1;1;Line;;;1", "node2");
+    expectInvalid("HeatSurfacePointOrLine;1;1;Line;;;1;1", "node2");
+    expectInvalid("HeatSurfacePointOrLine;1;1;PLANE;;;1;2", "kind");
+    expectInvalid("HeatSurfacePointOrLine;1;0;Point;;;1", "propId");
+    expectInvalid("HeatSurfacePointOrLine;1;1;Point;;;0", "node1");
 }
 
-TEST_CASE("HeatSurfaceProp has an area factor and two diameters, and a blank D2 is D1", "[model][cards][thermal]")
+TEST_CASE("HeatSurfaceProp has an area factor and two diameters, and a blank diameter2 is diameter1",
+          "[model][cards][thermal]")
 {
     const Model model = readBulk(
         "HeatSurfaceProp;2;0.03;1.5;1.5\nHeatSurfaceProp;3;0.271;2.25\nHeatSurfaceProp;4\nHeatSurfaceProp;5;;3.;4.");
@@ -396,9 +401,11 @@ TEST_CASE("HeatSurfaceProp has an area factor and two diameters, and a blank D2 
 
 // ------------------------------------------------------------------------------------------------------- convection
 
-TEST_CASE("CONV resolves the ambient points of TA2 to TA8 from TA1 and refers to its surface element, "
-          "FreeConvectionProp and points",
-          "[model][cards][thermal]")
+TEST_CASE(
+    "FreeConvection resolves the ambient points of ambientNode2 to ambientNode8 from ambientNode1 and refers to its "
+    "surface element, "
+    "FreeConvectionProp and points",
+    "[model][cards][thermal]")
 {
     Model model = readBulk(heatBlock() +
                            "FreeConvection;3;1;;;1;2;6;5\nFreeConvection;4;1;;;1;0\nFreeConvection;5;1;8;9;"
@@ -407,7 +414,7 @@ TEST_CASE("CONV resolves the ambient points of TA2 to TA8 from TA1 and refers to
     REQUIRE((card.id == 1 && card.convectionPropId == 1 && card.filmNode == 0 && card.controlNode == 0 &&
              card.ambientNodes[0] == 10));
     for (std::size_t index = 1; index < FreeConvectionCard::AMBIENT_COUNT; ++index)
-        REQUIRE(card.ambientNodes[index] == 10); // a blank point is TA1
+        REQUIRE(card.ambientNodes[index] == 10); // a blank point is ambientNode1
     card = cardAt<FreeConvectionTable>(model, 2);
     REQUIRE((card.id == 3 && card.ambientNodes == std::array<base::EntityId, 8>{1, 2, 6, 5, 1, 1, 1, 1}));
     card = cardAt<FreeConvectionTable>(model, 3);
@@ -416,7 +423,7 @@ TEST_CASE("CONV resolves the ambient points of TA2 to TA8 from TA1 and refers to
     REQUIRE((card.filmNode == 8 && card.controlNode == 9 && card.ambientNodes[0] == 10));
     REQUIRE(cardAt<FreeConvectionTable>(model, 5).ambientNodes ==
             std::array<base::EntityId, 8>{3, 4, 5, 6, 7, 8, 9, 10});
-    // The points are all written, because the blank ones depend on TA1.
+    // The points are all written, because the blank ones depend on ambientNode1.
 
     requireRoundTrip(model);
     RecordingVisitor visitor;
@@ -426,7 +433,7 @@ TEST_CASE("CONV resolves the ambient points of TA2 to TA8 from TA1 and refers to
     REQUIRE(visitor.targets[1] == ReferenceTarget::ConvectionProperty);
     // A scalar point may be named without a ScalarPoint.
     Model scalar = readBulk(
-        "HeatSurfaceProperty;1;1;Point;;;1\n"
+        "HeatSurfacePointOrLine;1;1;Point;;;1\n"
         "Node;1;;0.;0.;0.\n"
         "HeatSurfaceProp;1;0.1\n"
         "FreeConvectionProp;1;1\n"
@@ -449,7 +456,8 @@ TEST_CASE("CONV resolves the ambient points of TA2 to TA8 from TA1 and refers to
     expectInvalid("FreeConvection;1;1;-1;;1", "filmNode");
 }
 
-TEST_CASE("ForcedConvection has a mass flow point or a multiplier, and a blank TA2 is TA1", "[model][cards][thermal]")
+TEST_CASE("ForcedConvection has a mass flow point or a multiplier, and a blank ambientNode2 is ambientNode1",
+          "[model][cards][thermal]")
 {
     const Model model =
         readBulk("ForcedConvection;105;1;207;309;24;25\nForcedConvection;102;2;;;5;;3.5\nForcedConvection;103;3;;7;6");
@@ -459,7 +467,7 @@ TEST_CASE("ForcedConvection has a mass flow point or a multiplier, and a blank T
     REQUIRE((card.ambientNode2 == 25 && card.massFlowFactor == 1.0));
     card = cardAt<ForcedConvectionTable>(model, 1);
     REQUIRE((card.ambientNode1 == 5 && card.ambientNode2 == 5 && card.massFlowFactor == 3.5));
-    // TA2 is always written (it depends on TA1).
+    // TA2 is always written (it depends on ambientNode1).
 
     requireRoundTrip(model);
     expectInvalid("ForcedConvection;1;1;;;5;;0.", "massFlowFactor");
@@ -467,7 +475,7 @@ TEST_CASE("ForcedConvection has a mass flow point or a multiplier, and a blank T
     expectInvalid("ForcedConvection;1;1;;;5;;-1.", "massFlowFactor");
 }
 
-TEST_CASE("FreeConvectionProp has the layout of FTYPE 0 to 2 or the alternate layout of FTYPE 3",
+TEST_CASE("FreeConvectionProp has the layout of formulaKind 0 to 2 or the alternate layout of formulaKind 3",
           "[model][cards][thermal]")
 {
     const Model model = readBulk(
@@ -499,7 +507,7 @@ TEST_CASE("FreeConvectionProp has the layout of FTYPE 0 to 2 or the alternate la
     Model references = readBulk(
         "Node;237;;0.;0.;0.\n"
         "HeatIsoMat;23;1.\n"
-        "TableHeat1;9;0.;1.;EndTable\n"
+        "TableHeat;9;0.;1.;EndTable\n"
         "TableHeatTwoVariables;58;0.;9;EndTable\n"
         "FreeConvectionProp;36;23;;;2;58;1.5;237");
     RecordingVisitor visitor;
@@ -542,44 +550,49 @@ TEST_CASE("ForcedConvectionProp has a fluid material, a formula, a flag and four
 
 // ------------------------------------------------------------------------------------------------------- heat loads
 
-TEST_CASE("HeatVolumeSourceLoad, HeatFluxSurfaceLoad1, HeatFluxBoundaryLoad3 and HeatFluxVectorLoad list their "
-          "elements with THRU and BY", "[model][cards][thermal]")
+TEST_CASE(
+    "HeatVolumeSourceLoad, HeatFluxUniformLoad, HeatFluxControlledLoad and HeatFluxVectorLoad list their "
+    "elements with Through and By",
+    "[model][cards][thermal]")
 {
     const Model model = readBulk(
         "HeatVolumeSourceLoad;5;12.5;107;10;12;11;9\n"
         "HeatVolumeSourceLoad;123;0.005;;1;Through;9\n"
         "HeatVolumeSourceLoad;124;1.5;;1;Through;50;By;2;60\n"
-        "HeatFluxSurfaceLoad1;108;2.E-5;723\n"
-        "HeatFluxSurfaceLoad1;108;2.E-5;727;Through;739\n"
-        "HeatFluxSurfaceLoad1;110;2.5;-3;4\n"
-        "HeatFluxBoundaryLoad3;2;17.5;12;1;Through;40;By;3\n"
-        "HeatFluxBoundaryLoad3;20;0.1666666;;1;2;3;4;5;6\n"
+        "HeatFluxUniformLoad;108;2.E-5;723\n"
+        "HeatFluxUniformLoad;108;2.E-5;727;Through;739\n"
+        "HeatFluxUniformLoad;110;2.5;-3;4\n"
+        "HeatFluxControlledLoad;2;17.5;12;1;Through;40;By;3\n"
+        "HeatFluxControlledLoad;20;0.1666666;;1;2;3;4;5;6\n"
         "HeatFluxVectorLoad;10;15.;800.;;1.;;1.;;1.;;103;24;25;26;27\n"
         "HeatFluxVectorLoad;11;;;0;;5;;;;7;;20;Through;30");
-    HeatVolumeSourceLoadCard qvol = cardAt<HeatVolumeSourceLoadTable>(model, 0);
-    REQUIRE((qvol.id == 5 && qvol.heatGeneration == 12.5 && qvol.controlNode == 107));
-    REQUIRE(qvol.elements == std::vector<ThermalRun>{{10, 10, 1}, {12, 12, 1}, {11, 11, 1}, {9, 9, 1}});
+    HeatVolumeSourceLoadCard heatVolumeSourceLoadCard = cardAt<HeatVolumeSourceLoadTable>(model, 0);
+    REQUIRE((heatVolumeSourceLoadCard.id == 5 && heatVolumeSourceLoadCard.heatGeneration == 12.5 &&
+             heatVolumeSourceLoadCard.controlNode == 107));
+    REQUIRE(heatVolumeSourceLoadCard.elements ==
+            std::vector<ThermalRun>{{10, 10, 1}, {12, 12, 1}, {11, 11, 1}, {9, 9, 1}});
     REQUIRE(cardAt<HeatVolumeSourceLoadTable>(model, 1).elements == std::vector<ThermalRun>{{1, 9, 1}});
     REQUIRE(cardAt<HeatVolumeSourceLoadTable>(model, 2).elements == std::vector<ThermalRun>{{1, 50, 2}, {60, 60, 1}});
-    REQUIRE(cardAt<HeatFluxSurfaceLoad1Table>(model, 1).elements == std::vector<ThermalRun>{{727, 739, 1}});
-    REQUIRE(cardAt<HeatFluxSurfaceLoad1Table>(model, 2).elements ==
+    REQUIRE(cardAt<HeatFluxUniformLoadTable>(model, 1).elements == std::vector<ThermalRun>{{727, 739, 1}});
+    REQUIRE(cardAt<HeatFluxUniformLoadTable>(model, 2).elements ==
             std::vector<ThermalRun>{{-3, -3, 1}, {4, 4, 1}}); // -3: a back face
-    const HeatFluxBoundaryLoad3Card qbdy3 = cardAt<HeatFluxBoundaryLoad3Table>(model, 0);
-    REQUIRE(
-        (qbdy3.heatFlux == 17.5 && qbdy3.controlNode == 12 && qbdy3.elements == std::vector<ThermalRun>{{1, 40, 3}}));
-    REQUIRE(cardAt<HeatFluxBoundaryLoad3Table>(model, 1).elements.size() == 6);
-    HeatFluxVectorLoadCard qvect = cardAt<HeatFluxVectorLoadTable>(model, 0);
-    REQUIRE((qvect.heatFlux.value() == 15.0 && qvect.sourceTemperature.value() == 800.0 &&
-             !qvect.directionFrameId.has_value()));
-    REQUIRE((qvect.direction == std::array<double, 3>{1.0, 1.0, 1.0} && qvect.controlNode == 103 &&
-             qvect.elements.size() == 4));
-    qvect = cardAt<HeatFluxVectorLoadTable>(model, 1);
-    REQUIRE((!qvect.heatFlux.has_value() && qvect.directionFrameId.value() == 0 &&
-             qvect.tableId == std::array<base::EntityId, 3>{5, 0, 7}));
-    REQUIRE((qvect.direction == std::array<double, 3>{0.0, 0.0, 0.0} &&
-             qvect.elements == std::vector<ThermalRun>{{20, 30, 1}}));
+    const HeatFluxControlledLoadCard heatFluxControlledLoad = cardAt<HeatFluxControlledLoadTable>(model, 0);
+    REQUIRE((heatFluxControlledLoad.heatFlux == 17.5 && heatFluxControlledLoad.controlNode == 12 &&
+             heatFluxControlledLoad.elements == std::vector<ThermalRun>{{1, 40, 3}}));
+    REQUIRE(cardAt<HeatFluxControlledLoadTable>(model, 1).elements.size() == 6);
+    HeatFluxVectorLoadCard heatFluxVectorLoadCard = cardAt<HeatFluxVectorLoadTable>(model, 0);
+    REQUIRE((heatFluxVectorLoadCard.heatFlux.value() == 15.0 &&
+             heatFluxVectorLoadCard.sourceTemperature.value() == 800.0 &&
+             !heatFluxVectorLoadCard.directionFrameId.has_value()));
+    REQUIRE((heatFluxVectorLoadCard.direction == std::array<double, 3>{1.0, 1.0, 1.0} &&
+             heatFluxVectorLoadCard.controlNode == 103 && heatFluxVectorLoadCard.elements.size() == 4));
+    heatFluxVectorLoadCard = cardAt<HeatFluxVectorLoadTable>(model, 1);
+    REQUIRE((!heatFluxVectorLoadCard.heatFlux.has_value() && heatFluxVectorLoadCard.directionFrameId.value() == 0 &&
+             heatFluxVectorLoadCard.tableId == std::array<base::EntityId, 3>{5, 0, 7}));
+    REQUIRE((heatFluxVectorLoadCard.direction == std::array<double, 3>{0.0, 0.0, 0.0} &&
+             heatFluxVectorLoadCard.elements == std::vector<ThermalRun>{{20, 30, 1}}));
     requireRoundTrip(model);
-    // A range with BY is written on one line, with its THRU: never split by the end of a line.
+    // A range with By is written on one line, with its Through: never split by the end of a line.
 
     // With compress_thru nothing changes (the lists are kept as written).
     expectInvalid("HeatVolumeSourceLoad;1;1.;;0", "elements");
@@ -591,66 +604,69 @@ TEST_CASE("HeatVolumeSourceLoad, HeatFluxSurfaceLoad1, HeatFluxBoundaryLoad3 and
     expectInvalid("HeatVolumeSourceLoad;1;1.;;1;Through;9;By;0", "By");
     expectInvalid("HeatVolumeSourceLoad;1;1.;-1;1", "controlNode");
     expectInvalid("HeatVolumeSourceLoad;0;1.;;1", "id");
-    expectInvalid("HeatFluxSurfaceLoad1;1;1.;0", "elements");
-    expectInvalid("HeatFluxSurfaceLoad1;1;1.;1;Through;9;By;2", "elements");
-    expectInvalid("HeatFluxBoundaryLoad3;1;1.;;-5;Through;9", "elements");
+    expectInvalid("HeatFluxUniformLoad;1;1.;0", "elements");
+    expectInvalid("HeatFluxUniformLoad;1;1.;1;Through;9;By;2", "elements");
+    expectInvalid("HeatFluxControlledLoad;1;1.;;-5;Through;9", "elements");
     expectInvalid("HeatFluxVectorLoad;1;1.", "elements");
     expectInvalid("HeatFluxVectorLoad;1;1.;;-2;;;;;;;;1", "directionFrameId");
     expectInvalid("HeatFluxVectorLoad;1;1.;;;;;;;;;;1;Through;5;By;2", "elements");
 }
 
-TEST_CASE("the elements of the heat loads are surface elements (QVOL: conduction elements) and renumber with them",
-          "[model][cards][thermal]")
+TEST_CASE(
+    "the elements of the heat loads are surface elements (HeatVolumeSourceLoad: conduction elements) and renumber with "
+    "them",
+    "[model][cards][thermal]")
 {
     Model model = readBulk(heatBlock() +
-                           "HeatFluxSurfaceLoad1;20;5.;1;Through;4\n"
-                           "HeatFluxSurfaceLoad1;21;5.;-5;6\n"
-                           "HeatFluxNodalLoad2;22;3;1.;2.;3.\n"
-                           "HeatFluxBoundaryLoad3;23;1.;10;1;2\n"
+                           "HeatFluxUniformLoad;20;5.;1;Through;4\n"
+                           "HeatFluxUniformLoad;21;5.;-5;6\n"
+                           "HeatFluxNodalLoad;22;3;1.;2.;3.\n"
+                           "HeatFluxControlledLoad;23;1.;10;1;2\n"
                            "HeatVolumeSourceLoad;24;1.;10;1\n"
                            "HeatFluxVectorLoad;25;1.;300.;;1.;;0.;;0.;;10;1;Through;6\n"
                            "RadiationToSpace;10;1.;10;1;Through;3");
     REQUIRE(unresolvedIn(model) == 0);
     RecordingVisitor visitor;
-    model.table<HeatFluxSurfaceLoad1Table>().visitReferences(0, visitor);
+    model.table<HeatFluxUniformLoadTable>().visitReferences(0, visitor);
     REQUIRE(visitor.targets == std::vector<ReferenceTarget>{ReferenceTarget::SurfaceElementInRange,
                                                             ReferenceTarget::SurfaceElementInRange});
     RecordingVisitor volume;
     model.table<HeatVolumeSourceLoadTable>().visitReferences(0, volume);
     REQUIRE(volume.targets ==
             std::vector<ReferenceTarget>{ReferenceTarget::ScalarOrGridPoint, ReferenceTarget::Element});
-    // A single missing surface element is reported, the middle of a THRU range may be missing.
-    Model lacking = readBulk(heatBlock() + "HeatFluxSurfaceLoad1;20;5.;1;Through;40\nHeatFluxSurfaceLoad1;21;5.;99");
+    // A single missing surface element is reported, the middle of a Through range may be missing.
+    Model lacking = readBulk(heatBlock() + "HeatFluxUniformLoad;20;5.;1;Through;40\nHeatFluxUniformLoad;21;5.;99");
     REQUIRE(unresolvedIn(lacking) == 1);
     // A renumbering of the surface elements: the single IDs (a negative one keeps its sign) and the ends of the ranges.
     Renumbering::apply(model, RenumberSpace::SurfaceElement, Renumbering::offset(1000));
-    REQUIRE(cardAt<HeatFluxSurfaceLoad1Table>(model, 0).elements == std::vector<ThermalRun>{{1001, 1004, 1}});
-    REQUIRE(cardAt<HeatFluxSurfaceLoad1Table>(model, 1).elements ==
+    REQUIRE(cardAt<HeatFluxUniformLoadTable>(model, 0).elements == std::vector<ThermalRun>{{1001, 1004, 1}});
+    REQUIRE(cardAt<HeatFluxUniformLoadTable>(model, 1).elements ==
             std::vector<ThermalRun>{{-1005, -1005, 1}, {1006, 1006, 1}});
-    REQUIRE(cardAt<HeatFluxNodalLoad2Table>(model).elemId == 1003);
+    REQUIRE(cardAt<HeatFluxNodalLoadTable>(model).elemId == 1003);
     REQUIRE(cardAt<RadiationToSpaceTable>(model).elements == std::vector<ThermalRun>{{1001, 1003, 1}});
     REQUIRE(cardAt<HeatVolumeSourceLoadTable>(model).elements ==
             std::vector<ThermalRun>{{1, 1, 1}}); // a conduction element: not moved
     REQUIRE(unresolvedIn(model) == 0);
     // The set IDs renumber with the load sets.
     Renumbering::apply(model, RenumberSpace::LoadCombinationSet, Renumbering::offset(500));
-    REQUIRE(cardAt<HeatFluxSurfaceLoad1Table>(model, 0).id == 520);
+    REQUIRE(cardAt<HeatFluxUniformLoadTable>(model, 0).id == 520);
     REQUIRE(cardAt<HeatVolumeSourceLoadTable>(model).id == 524);
     REQUIRE(cardAt<HeatFluxVectorLoadTable>(model).id == 525);
 }
 
-TEST_CASE("the heat loads are load sets: a Case Control LOAD and a TransientTableLoad1 EXCITEID find them",
-          "[model][cards][thermal]")
+TEST_CASE(
+    "the heat loads are load sets: a Case Control StaticLoadSelection and a TransientTableLoad excitationId find them",
+    "[model][cards][thermal]")
 {
     Model model = readModelText(
         "[executive]\nSolutionSequence;153\n[case]\nSubcaseStart;1\nStaticLoadSelection;20\nTemperatureSelection;21;"
         "TemperatureLoadPart\nSubcaseStart;2\nStaticLoadSelection;30\n[model]\n" +
             heatBlock() +
-            "HeatFluxSurfaceLoad1;20;5.;1;Through;4\n"
+            "HeatFluxUniformLoad;20;5.;1;Through;4\n"
             "HeatVolumeSourceLoad;30;1.;;1\n"
             "DefaultTemperatureLoad;21;100.\n"
-            "TransientTableLoad1;40;20;;;;1\n"
-            "TableDynamic1;1;;;0.;1.;1.;1.;EndTable\n",
+            "TransientTableLoad;40;20;;;;1\n"
+            "TableDynamic;1;;;0.;1.;1.;1.;EndTable\n",
         true);
     base::DiagnosticSink sink(base::ReadMode::Tolerant);
     REQUIRE(ReferenceChecker::check(model, sink) == 0);
@@ -658,7 +674,7 @@ TEST_CASE("the heat loads are load sets: a Case Control LOAD and a TransientTabl
     REQUIRE(cardsOfSet(model, CardCategory::Load, 30).size() == 1);
 }
 
-TEST_CASE("HeatFluxNodalLoad2 holds the flux at each point, HeatFluxNodeSetLoad a face of grid points of a type",
+TEST_CASE("HeatFluxNodalLoad holds the flux at each point, HeatFluxNodeSetLoad a face of grid points of a type",
           "[model][cards][thermal]")
 {
     Model model = readBulk(
@@ -666,22 +682,22 @@ TEST_CASE("HeatFluxNodalLoad2 holds the flux at each point, HeatFluxNodeSetLoad 
         "Node;102;;1.;0.;0.\n"
         "Node;103;;1.;1.;0.\n"
         "Node;104;;0.;1.;0.\n"
-        "HeatFluxNodalLoad2;108;723;3.E-5;3.E-5;4.E-5;4.E-5\n"
-        "HeatFluxNodalLoad2;110;5;1.;2.;3.;4.;5.;6.;7.;8.\n"
+        "HeatFluxNodalLoad;108;723;3.E-5;3.E-5;4.E-5;4.E-5\n"
+        "HeatFluxNodalLoad;110;5;1.;2.;3.;4.;5.;6.;7.;8.\n"
         "HeatFluxNodeSetLoad;2;AreaQuad4;17.5;;101;102;104;103\n"
         "HeatFluxNodeSetLoad;3;Point;5.;0.1;101\n"
         "HeatFluxNodeSetLoad;4;AreaTria6;1.;;101;102;103;104\n"
         "HeatFluxNodeSetLoad;5;Line;2.;;101;102");
-    HeatFluxNodalLoad2Card flux = cardAt<HeatFluxNodalLoad2Table>(model, 0);
+    HeatFluxNodalLoadCard flux = cardAt<HeatFluxNodalLoadTable>(model, 0);
     REQUIRE(
         (flux.id == 108 && flux.elemId == 723 && flux.heatFlux[0] == Approx(3e-5) && flux.heatFlux[3] == Approx(4e-5)));
     REQUIRE((flux.heatFlux[4] == 0.0 && flux.heatFlux[7] == 0.0));
-    REQUIRE(cardAt<HeatFluxNodalLoad2Table>(model, 1).heatFlux[7] == 8.0);
+    REQUIRE(cardAt<HeatFluxNodalLoadTable>(model, 1).heatFlux[7] == 8.0);
     HeatFluxNodeSetLoadCard face = cardAt<HeatFluxNodeSetLoadTable>(model, 0);
     REQUIRE((face.faceKind == "AreaQuad4" && face.heatFlux == 17.5 && !face.area.has_value() && face.nodes[3] == 103));
     REQUIRE(cardAt<HeatFluxNodeSetLoadTable>(model, 1).area.value() == Approx(0.1));
-    REQUIRE(cardAt<HeatFluxNodeSetLoadTable>(model, 2).nodes[3] == 104); // AREA6 has four to six points
-    // the elements 723 and 5 of the HeatFluxNodalLoad2 cards
+    REQUIRE(cardAt<HeatFluxNodeSetLoadTable>(model, 2).nodes[3] == 104); // AreaTria6 has four to six points
+    // the elements 723 and 5 of the HeatFluxNodalLoad cards
     REQUIRE(unresolvedIn(model) == 2);
     requireRoundTrip(model);
     Renumbering::apply(model, RenumberSpace::Node, Renumbering::offset(10));
@@ -693,14 +709,13 @@ TEST_CASE("HeatFluxNodalLoad2 holds the flux at each point, HeatFluxNodeSetLoad 
     expectInvalid("HeatFluxNodeSetLoad;1;CUBE;1.;;1", "faceKind");
     expectInvalid("HeatFluxNodeSetLoad;1;AreaQuad8;1.;;1;2;3;4", "node");
     expectInvalid("HeatFluxNodeSetLoad;1;Line;1.;-1.;1;2", "area");
-    expectInvalid("HeatFluxNodalLoad2;1;0;1.", "elemId");
+    expectInvalid("HeatFluxNodalLoad;1;0;1.", "elemId");
 }
 
 TEST_CASE("HeatFluxVectorLoad components are reals or tables of time", "[model][cards][thermal]")
 {
-    Model model =
-        readBulk("TableDynamic1;5;;;0.;1.;1.;1.;EndTable\nHeatFluxVectorLoad;11;5.;;0;;5;;;;5;;20;Through;30");
-    REQUIRE(unresolvedIn(model) == 0); // the ends of a THRU range may be missing
+    Model model = readBulk("TableDynamic;5;;;0.;1.;1.;1.;EndTable\nHeatFluxVectorLoad;11;5.;;0;;5;;;;5;;20;Through;30");
+    REQUIRE(unresolvedIn(model) == 0); // the ends of a Through range may be missing
     RecordingVisitor visitor;
     model.table<HeatFluxVectorLoadTable>().visitReferences(0, visitor);
     REQUIRE(visitor.fields == std::vector<std::string>{"tableId", "tableId", "elements", "elements"});
@@ -730,14 +745,15 @@ TEST_CASE("TemperatureBoundary has a type and pairs of a temperature and a grid 
     card = cardAt<TemperatureBoundaryTable>(model, 1);
     REQUIRE((card.groups.size() == 1 && card.groups[0].grids == ThermalRun{4, 40, 3}));
     REQUIRE(cardAt<TemperatureBoundaryTable>(model, 2).kind == "Transient");
-    REQUIRE(cardAt<TemperatureBoundaryTable>(model, 3).kind == "Static"); // a blank type is STAT
+    REQUIRE(cardAt<TemperatureBoundaryTable>(model, 3).kind == "Static"); // a blank type is Static
     card = cardAt<TemperatureBoundaryTable>(model, 4);
     REQUIRE((card.groups.size() == 2 && card.groups[0].grids == ThermalRun{1, 5, 1} &&
              card.groups[1].grids == ThermalRun{10, 20, 1}));
     requireRoundTrip(model);
-    // A group is written whole on one line; the type STAT is not written.
+    // A group is written whole on one line; the type Static is not written.
 
-    // A TemperatureBoundary STAT is the SPC set of a subcase; a TRAN one is the EXCITEID of a TLOADi.
+    // A TemperatureBoundary Static is the SinglePointConstr set of a subcase; a Transient one is the excitationId of a
+    // TransientTableLoad or TransientFormulaLoad.
     Model decks = readModelText(
         "[executive]\n"
         "SolutionSequence;153\n"
@@ -749,19 +765,19 @@ TEST_CASE("TemperatureBoundary has a type and pairs of a temperature and a grid 
         "Node;1;;0.;0.;0.\n"
         "TemperatureBoundary;10;Static;0.;1\n"
         "TemperatureBoundary;300;Transient;500.;1\n"
-        "TransientTableLoad1;12;300;;;;1\n"
-        "TableDynamic1;1;;;0.;1.;1.;1.;EndTable\n",
+        "TransientTableLoad;12;300;;;;1\n"
+        "TableDynamic;1;;;0.;1.;1.;1.;EndTable\n",
         true);
     base::DiagnosticSink sink(base::ReadMode::Tolerant);
     REQUIRE(ReferenceChecker::check(decks, sink) == 0);
     REQUIRE(cardsOfSet(decks, CardCategory::Constraint, 10).size() == 1);
     Model lacking = readBulk(
         "Node;1;;0.;0.;0.\n"
-        "TransientTableLoad1;12;301;;;;1\n"
-        "TableDynamic1;1;;;0.;1.;1.;1.;EndTable\n"
+        "TransientTableLoad;12;301;;;;1\n"
+        "TableDynamic;1;;;0.;1.;1.;1.;EndTable\n"
         "TemperatureBoundary;300;Transient;500.;1\n"
         "TemperatureBoundary;302;Static;500.;1");
-    REQUIRE(unresolvedIn(lacking) == 1); // 301 is the excitation of no card; the STAT set 302 is not one
+    REQUIRE(unresolvedIn(lacking) == 1); // 301 is the excitation of no card; the Static set 302 is not one
     Renumbering::apply(model, RenumberSpace::Node, Renumbering::offset(100));
     REQUIRE(cardAt<TemperatureBoundaryTable>(model, 0).groups[2].grids.first == 103);
     REQUIRE(cardAt<TemperatureBoundaryTable>(model, 1).groups[0].grids == ThermalRun{104, 140, 3});
@@ -810,11 +826,11 @@ TEST_CASE("the surface elements name their RadiationProp and ViewFactorFace, the
         "RadiationProp;2000;;0.9\n"
         "ViewFactorFace;10;1;None;3;3\n"
         "RadiationCavity;1;1;;;;;0.1;;3;5\n"
-        "IdListSet1;3;1;2\n"
-        "IdListSet1;5;2;3\n"
+        "IdList;3;1;2\n"
+        "IdList;5;2;3\n"
         "HeatSurfaceNodes;1;AreaTria3;10;;2000;;1;2;3\n"
-        "RadiationCavityList;1;;1\n"
-        "RadiationCavitySet;1\n"
+        "RadiationCavityElems;1;;1\n"
+        "RadiationCavitySelection;1\n"
         "ViewFactorIntegration;1\n"
         "RadiationExchangeMatrix;1;1;0.\n"
         "RadiationToSpace;1;1.;;1");
@@ -824,17 +840,17 @@ TEST_CASE("the surface elements name their RadiationProp and ViewFactorFace, the
     REQUIRE(visitor.fields.front() == "frontViewId");
     REQUIRE(visitor.targets.front() == ReferenceTarget::ViewFactorFaceFactor);
     REQUIRE(visitor.targets[1] == ReferenceTarget::RadiationMaterial);
-    // The cavity of a ViewFactorFace, a RadiationCavitySet, a RadiationCavityList, a RadiationExchangeMatrix: the cards
-    // of one cavity share its number.
-    Model lacking = readBulk("ViewFactorFace;10;4\nRadiationCavitySet;7");
+    // The cavity of a ViewFactorFace, a RadiationCavitySelection, a RadiationCavityElems, a RadiationExchangeMatrix:
+    // the cards of one cavity share its number.
+    Model lacking = readBulk("ViewFactorFace;10;4\nRadiationCavitySelection;7");
     REQUIRE(unresolvedIn(lacking) == 2);
     Renumbering::apply(model, RenumberSpace::RadiationCavity, Renumbering::offset(40));
     REQUIRE(cardAt<RadiationCavityTable>(model).id == 41);
     REQUIRE(cardAt<ViewFactorFaceTable>(model).cavityId == 41);
-    REQUIRE(cardAt<RadiationCavityListTable>(model).cavityId == 41);
+    REQUIRE(cardAt<RadiationCavityElemsTable>(model).cavityId == 41);
     REQUIRE(cardAt<RadiationExchangeMatrixTable>(model).cavityId == 41);
     REQUIRE(cardAt<ViewFactorIntegrationTable>(model).cavityId == 41);
-    REQUIRE(cardAt<RadiationCavitySetTable>(model).cavities == std::vector<base::EntityId>{41});
+    REQUIRE(cardAt<RadiationCavitySelectionTable>(model).cavities == std::vector<base::EntityId>{41});
     REQUIRE(unresolvedIn(model) == 0);
     Renumbering::apply(model, RenumberSpace::RadiationMaterial, Renumbering::offset(1));
     REQUIRE(cardAt<RadiationPropTable>(model).id == 2001);
@@ -842,7 +858,7 @@ TEST_CASE("the surface elements name their RadiationProp and ViewFactorFace, the
     Renumbering::apply(model, RenumberSpace::ViewFactorFaceFactor, Renumbering::offset(5));
     REQUIRE(cardAt<ViewFactorFaceTable>(model).id == 15);
     REQUIRE(cardAt<HeatSurfaceNodesTable>(model).frontViewId == 15);
-    // The SETs of the RadiationCavity are Bulk Data sets.
+    // The sets of the RadiationCavity are Bulk Data sets.
     Renumbering::apply(model, RenumberSpace::Set, Renumbering::offset(100));
     REQUIRE(cardAt<RadiationCavityTable>(model).sets == std::vector<base::EntityId>{103, 105});
 }
@@ -862,13 +878,16 @@ TEST_CASE("ViewFactorFace and ViewFactorIntegration have their words and ranges"
     REQUIRE(cardAt<ViewFactorFaceTable>(model, 1).shading == "CanShade");
     view = cardAt<ViewFactorFaceTable>(model, 2);
     REQUIRE((view.cavityId == 0 && view.shading == "CanBeShaded" && view.betaSubdivisions == 1));
-    ViewFactorIntegrationCard view3d = cardAt<ViewFactorIntegrationTable>(model, 0);
-    REQUIRE((view3d.blockingIntegrationOrder == 3 && view3d.shadowingIntegrationOrder == 3 &&
-             view3d.contourIntegrationLevel == 5 && view3d.errorTolerance == Approx(2e-6)));
-    REQUIRE((view3d.zeroTolerance == 1.0e-10 && view3d.warpTolerance == 0.01 && view3d.radiationCheck == 3));
-    view3d = cardAt<ViewFactorIntegrationTable>(model, 1);
-    REQUIRE((view3d.blockingIntegrationOrder == 10 && view3d.shadowingIntegrationOrder == 6 &&
-             view3d.contourIntegrationLevel == 20 && view3d.radiationCheck == 12));
+    ViewFactorIntegrationCard viewFactorIntegration = cardAt<ViewFactorIntegrationTable>(model, 0);
+    REQUIRE(
+        (viewFactorIntegration.blockingIntegrationOrder == 3 && viewFactorIntegration.shadowingIntegrationOrder == 3 &&
+         viewFactorIntegration.contourIntegrationLevel == 5 && viewFactorIntegration.errorTolerance == Approx(2e-6)));
+    REQUIRE((viewFactorIntegration.zeroTolerance == 1.0e-10 && viewFactorIntegration.warpTolerance == 0.01 &&
+             viewFactorIntegration.radiationCheck == 3));
+    viewFactorIntegration = cardAt<ViewFactorIntegrationTable>(model, 1);
+    REQUIRE((viewFactorIntegration.blockingIntegrationOrder == 10 &&
+             viewFactorIntegration.shadowingIntegrationOrder == 6 &&
+             viewFactorIntegration.contourIntegrationLevel == 20 && viewFactorIntegration.radiationCheck == 12));
     requireRoundTrip(model);
     expectInvalid("ViewFactorFace;1;1;MAYBE", "shading");
     expectInvalid("ViewFactorFace;1;1;Both;0", "betaSubdivisions");
@@ -880,19 +899,20 @@ TEST_CASE("ViewFactorFace and ViewFactorIntegration have their words and ranges"
     expectInvalid("ViewFactorIntegration;1;;;;;;1.", "warpTolerance");
 }
 
-TEST_CASE("RadiationCavity, RadiationCavityList, RadiationExchangeMatrix and RadiationCavitySet have their lists",
-          "[model][cards][thermal]")
+TEST_CASE(
+    "RadiationCavity, RadiationCavityElems, RadiationExchangeMatrix and RadiationCavitySelection have their lists",
+    "[model][cards][thermal]")
 {
     const Model model = readBulk(
         "RadiationCavity;1;1;;;;;0.95;;3;6;4;6;8;6\n"
         "RadiationCavity;2;10;No;0.5;3;FiniteDifferenceMethod;0.2;64\n"
         "RadiationCavity;3\n"
         "RadiationCavity;4;;;;0;Contour\n"
-        "RadiationCavityList;2;1;2;3;4;5;6;7\n"
-        "RadiationCavityList;3;;1;Through;10;-20;30\n"
-        "RadiationCavityList;4;-2;5;6\n"
+        "RadiationCavityElems;2;1;2;3;4;5;6;7\n"
+        "RadiationCavityElems;3;;1;Through;10;-20;30\n"
+        "RadiationCavityElems;4;-2;5;6\n"
         "RadiationExchangeMatrix;2;1;0.;0.15;0.25;0.1;0.35;0.15\n"
-        "RadiationCavitySet;1;2;3;4;5;6;7;8;9");
+        "RadiationCavitySelection;1;2;3;4;5;6;7;8;9");
     RadiationCavityCard cavity = cardAt<RadiationCavityTable>(model, 0);
     REQUIRE((cavity.id == 1 && cavity.ambientElemId == 1 && cavity.shadowing == "Yes" &&
              cavity.subdivisionAreaRatio == Approx(0.95)));
@@ -902,16 +922,17 @@ TEST_CASE("RadiationCavity, RadiationCavityList, RadiationExchangeMatrix and Rad
     REQUIRE((cavity.shadowing == "No" && cavity.scaleFactor == 0.5 && cavity.viewFactorOutput.value() == 3 &&
              cavity.viewFactorMethod == "FiniteDifferenceMethod"));
     REQUIRE((cavity.subdivisionAreaRatio == 0.2 && cavity.componentCount == 64));
-    REQUIRE(cardAt<RadiationCavityTable>(model, 2).subdivisionAreaRatio == 0.1); // the default of the format reference
-    REQUIRE(cardAt<RadiationCavityTable>(model, 3).viewFactorOutput.value() == 0); // a PRTPCH of 0 is not a blank one
-    RadiationCavityListCard list = cardAt<RadiationCavityListTable>(model, 0);
+    REQUIRE(cardAt<RadiationCavityTable>(model, 2).subdivisionAreaRatio == 0.1); // the default of the format
+    REQUIRE(cardAt<RadiationCavityTable>(model, 3).viewFactorOutput.value() ==
+            0); // a viewFactorOutput of 0 is not a blank one
+    RadiationCavityElemsCard list = cardAt<RadiationCavityElemsTable>(model, 0);
     REQUIRE((list.cavityId == 2 && list.matrixKind.value() == 1 && list.elements.size() == 6));
-    list = cardAt<RadiationCavityListTable>(model, 1);
+    list = cardAt<RadiationCavityElemsTable>(model, 1);
     REQUIRE((!list.matrixKind.has_value() &&
              list.elements == std::vector<ThermalRun>{{1, 10, 1}, {-20, -20, 1}, {30, 30, 1}}));
-    REQUIRE(cardAt<RadiationCavityListTable>(model, 2).matrixKind.value() == -2);
+    REQUIRE(cardAt<RadiationCavityElemsTable>(model, 2).matrixKind.value() == -2);
     REQUIRE(cardAt<RadiationExchangeMatrixTable>(model).factors.size() == 6);
-    REQUIRE(cardAt<RadiationCavitySetTable>(model).cavities.size() == 9);
+    REQUIRE(cardAt<RadiationCavitySelectionTable>(model).cavities.size() == 9);
     requireRoundTrip(model);
     // The columns of a matrix are cards of one cavity.
     REQUIRE_NOTHROW(readBulk("RadiationExchangeMatrix;1;1;0.\nRadiationExchangeMatrix;1;2;0.1;0.2"));
@@ -922,16 +943,16 @@ TEST_CASE("RadiationCavity, RadiationCavityList, RadiationExchangeMatrix and Rad
     expectInvalid("RadiationCavity;1;;;;;XX", "viewFactorMethod");
     expectInvalid("RadiationCavity;1;;;;;;;;3", "pairSetId");
     expectInvalid("RadiationCavity;1;;;;;;;;3;0", "pairSetId");
-    expectInvalid("RadiationCavityList;1;5;1", "matrixKind");
-    expectInvalid("RadiationCavityList;1;0;1", "matrixKind");
-    expectInvalid("RadiationCavityList;1;1", "elements");
-    expectInvalid("RadiationCavityList;1;1;5;Through;2", "elements");
-    expectInvalid("RadiationCavityList;1;1;1;Through;9;By;2", "elements");
+    expectInvalid("RadiationCavityElems;1;5;1", "matrixKind");
+    expectInvalid("RadiationCavityElems;1;0;1", "matrixKind");
+    expectInvalid("RadiationCavityElems;1;1", "elements");
+    expectInvalid("RadiationCavityElems;1;1;5;Through;2", "elements");
+    expectInvalid("RadiationCavityElems;1;1;1;Through;9;By;2", "elements");
     expectInvalid("RadiationExchangeMatrix;1;0;1.", "columnIndex");
     expectInvalid("RadiationExchangeMatrix;1;1", "exchangeFactor");
     expectInvalid("RadiationExchangeMatrix;1;1;-1.", "exchangeFactor");
-    expectInvalid("RadiationCavitySet", "cavityId");
-    expectInvalid("RadiationCavitySet;0", "cavityId");
+    expectInvalid("RadiationCavitySelection", "cavityId");
+    expectInvalid("RadiationCavitySelection;0", "cavityId");
 }
 
 TEST_CASE("RadiationToSpace applies to surface elements, with an ambient point", "[model][cards][thermal]")
@@ -952,33 +973,33 @@ TEST_CASE("RadiationToSpace applies to surface elements, with an ambient point",
 
 // ------------------------------------------------------------------------------------------------------- acoustics
 
-TEST_CASE("AcousticAbsorberBrickProp keeps field 6 and has the tables or the values", "[model][cards][acoustic]")
+TEST_CASE("AcousticAbsorberHexaProp keeps field 6 and has the tables or the values", "[model][cards][acoustic]")
 {
     Model model = readBulk(
-        "TableDynamic1;1;;;0.;1.;1.;1.;EndTable\n"
-        "TableDynamic1;2;;;0.;1.;1.;1.;EndTable\n"
-        "TableDynamic1;3;;;0.;1.;1.;1.;EndTable\n"
-        "AcousticAbsorberBrickProp;12;;1;2;3;4.5;450.\n"
-        "AcousticAbsorberBrickProp;13;No;;;;;;2.5;3.5;4.5\n"
-        "AcousticAbsorberBrickProp;14;Yes;1;2;;;500.");
-    AcousticAbsorberBrickPropCard card = cardAt<AcousticAbsorberBrickPropTable>(model, 0);
+        "TableDynamic;1;;;0.;1.;1.;1.;EndTable\n"
+        "TableDynamic;2;;;0.;1.;1.;1.;EndTable\n"
+        "TableDynamic;3;;;0.;1.;1.;1.;EndTable\n"
+        "AcousticAbsorberHexaProp;12;;1;2;3;4.5;450.\n"
+        "AcousticAbsorberHexaProp;13;No;;;;;;2.5;3.5;4.5\n"
+        "AcousticAbsorberHexaProp;14;Yes;1;2;;;500.");
+    AcousticAbsorberHexaPropCard card = cardAt<AcousticAbsorberHexaPropTable>(model, 0);
     REQUIRE((card.id == 12 && card.synthesize == "Yes" && card.resistanceTableId == 1 && card.reactanceTableId == 2 &&
              card.weightingTableId == 3));
     REQUIRE((card.reservedValue.value() == 4.5 && card.cutoffFrequency.value() == 450.0 && !card.damping.has_value()));
-    card = cardAt<AcousticAbsorberBrickPropTable>(model, 1);
+    card = cardAt<AcousticAbsorberHexaPropTable>(model, 1);
     REQUIRE((card.synthesize == "No" && card.damping.value() == 2.5 && card.stiffness.value() == 3.5 &&
              card.mass.value() == 4.5));
-    REQUIRE(cardAt<AcousticAbsorberBrickPropTable>(model, 2).weightingTableId == 0);
+    REQUIRE(cardAt<AcousticAbsorberHexaPropTable>(model, 2).weightingTableId == 0);
     REQUIRE(unresolvedIn(model) == 0);
     requireRoundTrip(model);
     Renumbering::apply(model, RenumberSpace::DynamicTable, Renumbering::offset(10));
-    REQUIRE(cardAt<AcousticAbsorberBrickPropTable>(model, 0).reactanceTableId == 12);
-    expectInvalid("AcousticAbsorberBrickProp;1;MAYBE", "synthesize");
-    expectInvalid("AcousticAbsorberBrickProp;1;Yes;;2;;;500.", "resistanceTableId");
-    expectInvalid("AcousticAbsorberBrickProp;1;Yes;1;;;;500.", "resistanceTableId");
-    expectInvalid("AcousticAbsorberBrickProp;1;Yes;1;2", "cutoffFrequency");
-    expectInvalid("AcousticAbsorberBrickProp;1;No;;;;;-5.", "cutoffFrequency");
-    expectInvalid("AcousticAbsorberBrickProp;1;No;;;;;;-1.", "damping");
+    REQUIRE(cardAt<AcousticAbsorberHexaPropTable>(model, 0).reactanceTableId == 12);
+    expectInvalid("AcousticAbsorberHexaProp;1;MAYBE", "synthesize");
+    expectInvalid("AcousticAbsorberHexaProp;1;Yes;;2;;;500.", "resistanceTableId");
+    expectInvalid("AcousticAbsorberHexaProp;1;Yes;1;;;;500.", "resistanceTableId");
+    expectInvalid("AcousticAbsorberHexaProp;1;Yes;1;2", "cutoffFrequency");
+    expectInvalid("AcousticAbsorberHexaProp;1;No;;;;;-5.", "cutoffFrequency");
+    expectInvalid("AcousticAbsorberHexaProp;1;No;;;;;;-1.", "damping");
 }
 
 TEST_CASE("AcousticBarrierProp gives the resonance as a frequency or a stiffness, AcousticAbsorberProp the impedance",
@@ -1021,7 +1042,7 @@ TEST_CASE("AcousticAbsorber has one to four fluid points, AcousticAbsorberHexa a
     AcousticAbsorberCard absorber = cardAt<AcousticAbsorberTable>(model, 0);
     REQUIRE(
         (absorber.id == 44 && absorber.propId == 36 && absorber.nodes == std::array<base::EntityId, 4>{1, 11, 21, 0}));
-    REQUIRE(cardAt<AcousticAbsorberTable>(model, 1).propId == 45); // a blank PID is the EID
+    REQUIRE(cardAt<AcousticAbsorberTable>(model, 1).propId == 45); // a blank propId is the elemId
     REQUIRE(cardAt<AcousticAbsorberTable>(model, 2).nodes[3] == 4);
     AcousticAbsorberHexaCard brick = cardAt<AcousticAbsorberHexaTable>(model, 0);
     REQUIRE(
@@ -1030,7 +1051,7 @@ TEST_CASE("AcousticAbsorber has one to four fluid points, AcousticAbsorberHexa a
     REQUIRE((brick.nodes[11] == 12 && brick.nodes[12] == 17 && brick.nodes[15] == 20));
     REQUIRE(cardAt<AcousticBarrierHexaTable>(model).propId == 22);
     requireRoundTrip(model);
-    // The acoustic elements are elements of the common space and have properties (AcousticAbsorberBrickProp,
+    // The acoustic elements are elements of the common space and have properties (AcousticAbsorberHexaProp,
     // AcousticBarrierProp, AcousticAbsorberProp) of the common space.
     REQUIRE_THROWS_AS(readBulk("AcousticAbsorber;1;1;1\nAcousticAbsorberHexa;1;1;1;2;3;4;5;6;7;8"),
                       base::DeckError);
@@ -1047,8 +1068,10 @@ TEST_CASE("AcousticAbsorber has one to four fluid points, AcousticAbsorberHexa a
     expectInvalid("AcousticAbsorberHexa;1;1;1;2;3;4;5;6;7;7", "node");
 }
 
-TEST_CASE("FluidStructureInterface has the layout of BW and BWKD or the shorter one of CP, and NORMAL depends on INTER",
-          "[model][cards][acoustic]")
+TEST_CASE(
+    "FluidStructureInterface has the layout of SurfaceCoupling and ScaledSurfaceCoupling or the shorter one of "
+    "ClosedPressure, and normalTolerance depends on interfaceKind",
+    "[model][cards][acoustic]")
 {
     const Model model = readBulk("FluidStructureInterface;IdenticalMesh;All;1212;3434;0.001");
     const FluidStructureInterfaceCard card = cardAt<FluidStructureInterfaceTable>(model);
@@ -1057,7 +1080,7 @@ TEST_CASE("FluidStructureInterface has the layout of BW and BWKD or the shorter 
     REQUIRE((card.normalTolerance == 0.001 && card.methodName == "SurfaceCoupling" && card.skinTolerance == 0.5 &&
              card.skinToleranceIncrement == 0.75));
     REQUIRE((card.interfaceTolerance == 0.5 && card.wholeStructureSet == "No" && card.searchUnit == "Relative"));
-    // A blank NORMAL is 1.0, or 0.001 for IDENT: stored resolved and always written.
+    // A blank normalTolerance is 1.0, or 0.001 for IdenticalMesh: stored resolved and always written.
     REQUIRE(cardAt<FluidStructureInterfaceTable>(readBulk("FluidStructureInterface;DifferenceForm")).normalTolerance ==
             1.0);
     REQUIRE(cardAt<FluidStructureInterfaceTable>(readBulk("FluidStructureInterface;IdenticalMesh")).normalTolerance ==
@@ -1073,8 +1096,8 @@ TEST_CASE("FluidStructureInterface has the layout of BW and BWKD or the shorter 
         cardAt<FluidStructureInterfaceTable>(readBulk("FluidStructureInterface;DifferenceForm;All;;;;ClosedPressure"));
     REQUIRE((pressure.methodName == "ClosedPressure" && pressure.interfaceInput == "All"));
     requireRoundTrip(model);
-    // The sets of the interface are IdListSet1 cards.
-    Model sets = readBulk("IdListSet1;10;1;2\nIdListSet1;20;3\nFluidStructureInterface;DifferenceForm;NodesList;10;20");
+    // The sets of the interface are IdList cards.
+    Model sets = readBulk("IdList;10;1;2\nIdList;20;3\nFluidStructureInterface;DifferenceForm;NodesList;10;20");
     REQUIRE(unresolvedIn(sets) == 0);
     Model lacking = readBulk("FluidStructureInterface;DifferenceForm;NodesList;10;20");
     REQUIRE(unresolvedIn(lacking) == 2);
@@ -1100,7 +1123,7 @@ TEST_CASE("FluidVirtualMass, AxisymFluidSymmetry and FluidStructurePanels have t
           "[model][cards][acoustic]")
 {
     Model model = readBulk(
-        "RectFrame2;2\n"
+        "RectFrameByPoints;2\n"
         "FluidVirtualMass;3;2;12.65;998.;3;4;Symmetric;NoSymmetry;;80.\n"
         "FluidVirtualMass;4;;;1.E+3;5;;NoSymmetry;NoSymmetry\n"
         "FluidMassElemList;3;1\n"
@@ -1109,12 +1132,12 @@ TEST_CASE("FluidVirtualMass, AxisymFluidSymmetry and FluidStructurePanels have t
         "AxisymFluidSymmetry;8;Symmetric;Antisymmetric\n"
         "FluidStructurePanels;REARLID;107\n"
         "FluidStructurePanels;A;1;B;2;C;3;D;4;E;5\n"
-        "IdListSet1;107;1;2\n"
-        "IdListSet1;1;1\n"
-        "IdListSet1;2;2\n"
-        "IdListSet1;3;3\n"
-        "IdListSet1;4;4\n"
-        "IdListSet1;5;5");
+        "IdList;107;1;2\n"
+        "IdList;1;1\n"
+        "IdList;2;2\n"
+        "IdList;3;3\n"
+        "IdList;4;4\n"
+        "IdList;5;5");
     FluidVirtualMassCard fluid = cardAt<FluidVirtualMassTable>(model, 0);
     REQUIRE(
         (fluid.id == 3 && fluid.frameId == 2 && fluid.freeSurfaceZ.value() == Approx(12.65) && fluid.density == 998.0));
@@ -1145,9 +1168,10 @@ TEST_CASE("FluidVirtualMass, AxisymFluidSymmetry and FluidStructurePanels have t
     expectInvalid("FluidStructurePanels", "panelName");
 }
 
-TEST_CASE("AxisymFluidFreeSurface and AxisymFluidBoundaryList list the rings of an axisymmetric fluid, with AXIS first "
-          "or LAXIS last",
-          "[model][cards][acoustic]")
+TEST_CASE(
+    "AxisymFluidFreeSurface and AxisymFluidBoundaryList list the rings of an axisymmetric fluid, with Axis first "
+    "or LocalAxis last",
+    "[model][cards][acoustic]")
 {
     const Model model = readBulk(
         "AxisymFluidFreeSurface;2.E-4;Axis;431;327;418;205;258;177\n"

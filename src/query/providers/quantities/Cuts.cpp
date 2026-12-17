@@ -57,13 +57,13 @@ public:
             request.session ? request.session : std::make_shared<CutSession>(context);
         const NodePointForceSet& forces = session->nodePointForces();
         if (forces.empty())
-            return {0, "the result file has no grid point force table (output of GPFORCE was not requested)"};
+            return {0, "the result file has no grid point force table (output of NodeForceOutput was not requested)"};
         const model::Model& model = context.requireModel("place the grid points of the cut");
         const NodePositions& positions = session->positions(model);
         Outcome outcome;
         bool anyRow = false;
-        // the connections crossing the cut, once for each MPC selection; the rows the cut sums, once for each layout of
-        // the tables (the subcases of a result set mostly share one) with those connections
+        // the connections crossing the cut, once for each MultiPointConstrSelection selection; the rows the cut sums,
+        // once for each layout of the tables (the subcases of a result set mostly share one) with those connections
         std::map<const CutConnections*, std::vector<CutConnection>> crossingOf;
         using PlanKey = std::tuple<const NodePointForceLayout*, bool, const std::vector<CutConnection>*>;
         std::map<PlanKey, CutForceSum::Plan> plans;

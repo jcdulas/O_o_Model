@@ -22,8 +22,8 @@ bool isElementItem(base::EntityId id) noexcept
     return id != 0 && id != std::numeric_limits<base::EntityId>::min();
 }
 
-// The elements of the list from `first` on: IDs with their signs, and "a THRU b" making a range. The rules of a range
-// (the signs and the order of its ends) are the card's check, which reports them with the field THRU.
+// The elements of the list from `first` on: IDs with their signs, and "a through b" making a range. The rules of a
+// range (the signs and the order of its ends) are the card's check, which reports them with the field through.
 std::vector<IdRun> readElements(FieldReader& reader, int first)
 {
     std::vector<IdRun> runs;
@@ -63,10 +63,10 @@ bool followsOnSameSide(const IdRun& previous, const IdRun& next) noexcept
     return (previous.last < 0) == (next.first < 0) && std::abs(next.first) == std::abs(previous.last) + 1;
 }
 
-// The IDs and ranges from `first` on. With `compress` (the THRU option of the writer) elements that follow each other
-// on one side become a range, but two of them stay two (a THRU would not be shorter). A range stays on one line and its
-// THRU is never the first or the last field of a line, as the format reference asks (the writers of the other lists do
-// the same). The magnitude is what the range counts, so a range of negative IDs goes from -62 to -70.
+// The IDs and ranges from `first` on. With `compress` (the through option of the writer) elements that follow each
+// other on one side become a range, but two of them stay two (a through would not be shorter). A range stays on one
+// line and its through is never the first or the last field of a line, as the format asks (the writers of the other
+// lists do the same). The magnitude is what the range counts, so a range of negative IDs goes from -62 to -70.
 void writeElements(FieldWriter& writer, int first, const std::vector<IdRun>& runs, bool compress)
 {
     std::vector<IdRun> merged;

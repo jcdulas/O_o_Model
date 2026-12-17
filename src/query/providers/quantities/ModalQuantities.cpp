@@ -263,9 +263,10 @@ public:
             }
         }
         if (outcome.rows == 0)
-            outcome.reason = anyTable ? "the modal effective mass has no row for the modes asked for"
-                                      : "the results have no modal effective mass (output of MEFFMASS was not "
-                                        "requested)";
+            outcome.reason =
+                anyTable ? "the modal effective mass has no row for the modes asked for"
+                         : "the results have no modal effective mass (output of ModalEffectiveMassOutput was not "
+                           "requested)";
         return outcome;
     }
 };

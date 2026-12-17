@@ -10,14 +10,14 @@ namespace oor::model
 namespace
 {
 
-// An entry takes two lines of eight fields, from field 9 on: SEIDi, Si and LBLTYPi on the first, the column on the
-// second.
+// An entry takes two lines of eight fields, from field 9 on: superelementId<i>, scaleFactors<i> and labelKind<i> on the
+// first, the column on the second.
 constexpr int FIRST_ENTRY_FIELD = 9;
 constexpr int FIELDS_PER_LINE = 8;
 constexpr int FIELDS_PER_ENTRY = 2 * FIELDS_PER_LINE;
 // The label runs over the eight fields of its line.
 
-// The selector a word names: the words of the format reference, and the two the descriptions of the format add.
+// The selector a word names: the words of the format, and the two the descriptions of the format add.
 std::optional<SuperelementLoadScaleSelector> selectorOf(std::string_view word)
 {
     if (word.empty() || (word == "Subcase"))

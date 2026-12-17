@@ -18,7 +18,7 @@ constexpr int FIRST_TERM_FIELD = 3;
 std::optional<AeroTrimLinkCard> AeroTrimLinkFormat::read(FieldReader& reader)
 {
     AeroTrimLinkCard card;
-    // The ID is an integer or the word ALWAYS (any case): both mean every subcase when they are 0.
+    // The ID is an integer or the word Always (any case): both mean every subcase when they are 0.
     if ((reader.text(1) == ALWAYS_WORD))
         card.always = true;
     else

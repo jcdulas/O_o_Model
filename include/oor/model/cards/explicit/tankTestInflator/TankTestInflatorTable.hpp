@@ -19,9 +19,9 @@ struct TankTestInflatorFormat
     static void write(const TankTestInflatorCard& card, FieldWriter& writer);
 };
 
-// All the TankTestInflator cards. The INFLID is unique among the TankTestInflator cards (IdSpace::PerCardType, category
+// All the TankTestInflator cards. The id is unique among the TankTestInflator cards (IdSpace::PerCardType, category
 // Inflator: ColdGasInflator, HybridInflator and StandardInflator share the category, because an InflatorInlet names one
-// of the four by number). TPTABLE and IPTABLE are TableDynamic1 cards.
+// of the four by number). tankPressureTableId and inflatorPressureTableId are TableDynamic cards.
 class TankTestInflatorTable final : public TypedTable<TankTestInflatorTable, TankTestInflatorCard>
 {
 public:

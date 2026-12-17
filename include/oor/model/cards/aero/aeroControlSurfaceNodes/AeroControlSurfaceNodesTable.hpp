@@ -20,7 +20,7 @@ struct AeroControlSurfaceNodesFormat
 };
 
 // All the AeroControlSurfaceNodes cards, in the category Aero. The ID is ignored by the solver, so the space is
-// IdSpace::Group (several cards may carry the same number). LIST1 and LIST2 are IdListSet1 cards
+// IdSpace::Group (several cards may carry the same number). nodeSetId1 and nodeSetId2 are IdList cards
 // (ReferenceTarget::Set); the label names an AeroControlSurface but is not a reference. The card is kept whole next to
 // a column of its ID.
 class AeroControlSurfaceNodesTable final : public TypedTable<AeroControlSurfaceNodesTable, AeroControlSurfaceNodesCard>

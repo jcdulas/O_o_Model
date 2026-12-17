@@ -3,13 +3,13 @@
 # O_o_Model test model: legacy surface contact sets (read-only)
 #
 # Covers:
-#   - cards: BCTSET, BCTPARM, BCTPARA, BCTADD
+#   - cards: ContactSet, ContactControlParams, ContactSurfaceParams, ContactSetUnion
 #   - solution: SOL 101 (linear static with surface contact, as the decks
 #     that carry these entries use it)
 #   - outputs: none (not run)
 # Run notes:
 #   - READ-ONLY: the four entries are not in the format
-#     reference (they are entries of another implementation, with the BCSET
+#     reference (they are entries of another implementation, with the ContactSetSelection
 #     case command); the solver would stop on them. O_o_Model
 #     reads, checks and writes them; this deck is not run
 # Written for this project, to exercise the reader.
@@ -27,8 +27,8 @@ SubcaseStart;1
 LabelText;two plates pressed on a base plate
 [model]
 Parameter;PostprocessingFile;-1
-# A base plate (PSHELL 1, 2 x 2 CQUAD4, clamped edges) and two small plates
-# resting on it (PSHELL 2 and 3, one CQUAD4 each), 1 mm thick, their mid
+# A base plate (ShellProp 1, 2 x 2 ShellQuad4, clamped edges) and two small plates
+# resting on it (ShellProp 2 and 3, one ShellQuad4 each), 1 mm thick, their mid
 # planes 1 mm apart. Units: mm, N, t.
 IsoMat;1;2.1E+5;;0.3;7.85E-9
 ShellProp;1;1;1.;1;;1
@@ -68,8 +68,8 @@ PointForceLoad;1;21;;10.;0.;0.;-1.
 PointForceLoad;1;22;;10.;0.;0.;-1.
 PointForceLoad;1;23;;10.;0.;0.;-1.
 PointForceLoad;1;24;;10.;0.;0.;-1.
-# The regions (BSURF), the two contact sets (source region on target
-# region, friction, search distances) and their union BCTADD 200
+# The regions (ContactElemSurface), the two contact sets (source region on target
+# region, friction, search distances) and their union ContactSetUnion 200
 ContactElemSurface;1;1;2;3;4
 ContactElemSurface;2;11
 ContactElemSurface;3;21

@@ -8,9 +8,10 @@
 namespace oor::model
 {
 
-// One RadiationProp card: the radiation properties of the surface elements that name it (RADMIDF and RADMIDB).
+// One RadiationProp card: the radiation properties of the surface elements that name it (frontRadiationPropId and
+// backRadiationPropId).
 //
-// Card layout: RadiationProp  RADMID  ABSORP  EMIS1  EMIS2  EMIS3  EMIS4  EMIS5 -etc.-
+// Record: RadiationProp;id;absorptivity;<emissivities: emissivity>
 // The absorptivity may be blank (a deck may give the emissivity only); the emissivities are one per
 // wavelength band of a RadiationBands card (not typed), as many as the card has. A value is a fraction (or the
 // multiplier of a temperature function curve), so it cannot be negative.

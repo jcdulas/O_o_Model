@@ -21,14 +21,15 @@ struct AcousticSlot4Format
 };
 
 // All the AcousticSlot4 elements: an element in the space every element shares (IdSpace::Element). The nodes are one
-// column of four IDs (an (N, 4) NumPy view); a blank RHO or B is a NaN and a blank M is NO_SLOT_COUNT in its column.
+// column of four IDs (an (N, 4) NumPy view); a blank density or B is a NaN and a blank slotCount is NO_SLOT_COUNT in
+// its column.
 class AcousticSlot4Table final : public TypedTable<AcousticSlot4Table, AcousticSlot4Card>
 {
 public:
     static constexpr std::string_view NAME = "AcousticSlot4";
     static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element};
     using Format = AcousticSlot4Format;
-    static constexpr std::int32_t NO_SLOT_COUNT = -1; // the column's blank M (M is zero or more)
+    static constexpr std::int32_t NO_SLOT_COUNT = -1; // the column's blank slotCount (slotCount is zero or more)
 
     AcousticSlot4Table() : m_density(BLANK_REAL), m_bulkModulus(BLANK_REAL), m_slotCount(NO_SLOT_COUNT) {}
 

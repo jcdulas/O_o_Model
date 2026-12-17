@@ -17,12 +17,13 @@ constexpr int SCALE_FIELD = 5;
 constexpr int UNIT_FIELD = 7;
 constexpr int MODULE_ID_FIELD = 8;
 
-// The groups are lines of eight fields from field 9: SUBCASEi, STEPi, MODEINCi, SETIDi, SCALEi, a blank, UNITi, MODIDi.
+// The groups are lines of eight fields from field 9: subcase<i>, step<i>, modeIncrement<i>, subcaseNodeSetId<i>,
+// subcaseScaleFactor<i>, a blank, subcaseFileUnit<i>, subcaseModuleId<i>.
 constexpr int FIRST_GROUP_FIELD = 9;
 constexpr int GROUP_FIELDS = 8;
 constexpr int GROUP_BLANK_OFFSET = 5;
 
-// Any field of a card may be beyond the last one the format reference draws (the groups repeat), so a blank cell is
+// Any field of a card may be beyond the last one the format draws (the groups repeat), so a blank cell is
 // checked alone.
 constexpr int NO_LAST_FIELD = std::numeric_limits<int>::max();
 
@@ -149,7 +150,7 @@ void ImperfectionGeometryTable::setIdAtRow(std::uint32_t row, base::EntityId id)
 void ImperfectionGeometryTable::visitReferences(std::uint32_t row, ReferenceVisitor& visitor)
 {
     ImperfectionGeometryCard& card = m_cards.edit(row);
-    // The default set of the card, then the set of each group: all name an IdListSet1 or a TypedListSet3 of grid
+    // The default set of the card, then the set of each group: all name an IdList or a TypedIdList of grid
     // points, and a zero names nothing.
     visitId(visitor, "nodeSetId", ReferenceTarget::Set, card.nodeSetId);
     for (ImperfectionGeometryGroup& group : card.groups)

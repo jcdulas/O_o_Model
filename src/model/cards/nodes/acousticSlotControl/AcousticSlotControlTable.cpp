@@ -9,7 +9,7 @@ namespace oor::model
 namespace
 {
 
-constexpr int LAST_FIELD = 5; // MD
+constexpr int LAST_FIELD = 5; // defaultSlotCount
 
 } // namespace
 

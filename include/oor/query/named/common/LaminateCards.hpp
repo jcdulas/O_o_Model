@@ -29,8 +29,9 @@ struct LaminateInfo
     std::int32_t pid = 0;
     std::string type; // the card type: "CompProp" or "CompPropGlobal"
     double z0 = 0.0;
-    std::string option;         // the LAM option as written: "", "SYM", "MEM", "BEND", "SMEAR", "SMCORE"
-    double bondAllowable = 0.0; // SB, the allowable interlaminar shear stress (0: blank)
+    std::string option; // the laminateOption option as written: "", "SYM", "MEM", "BendingOnly", "SmearedLaminate",
+                        // "SandwichCore"
+    double bondAllowable = 0.0; // bondAllowable, the allowable interlaminar shear stress (0: blank)
     std::vector<PlyInfo> plies;
     bool hasGlobalIds = false;
 
@@ -43,8 +44,8 @@ struct LaminateInfo
     }
 };
 
-// The laminate in `location`, nothing when the card is not a CompProp or CompPropGlobal. A SYM laminate gets the plies
-// of the other half after the ones given, in the opposite order (the same rule as the mass and stiffness code).
+// The laminate in `location`, nothing when the card is not a CompProp or CompPropGlobal. A Symmetry laminate gets the
+// plies of the other half after the ones given, in the opposite order (the same rule as the mass and stiffness code).
 [[nodiscard]] std::optional<LaminateInfo> readLaminate(const model::Model& model, model::CardLocation location);
 
 } // namespace oor::query

@@ -9,16 +9,16 @@ namespace oor::model
 
 // One SuperelementMirrorPlane card: the mirror plane of a part superelement, by three points.
 //
-// Card layout: SuperelementMirrorPlane  SEID  PLANE  P1  P2  P3                   fields 1 to 5
-// SEID is the partitioned superelement to mirror. The second field is the flag PLANE, the only one the format reference
-// has: the plane is defined by three noncolinear points (written as the word PLANE, which the card always writes). P1
-// to P3 are GRID or GeomPoint cards of the main Bulk Data (the grids or points are defined in the main Bulk Data,
-// not in a part). The card belongs in the main Bulk Data and is a fatal error after a BEGIN SUPER. A MIRROR
-// superelement (SuperelementBulkOptions) needs one.
+// Record: SuperelementMirrorPlane;superelementId;plane;point1;point2;point3
+// superelementId is the partitioned superelement to mirror. The second field is the flag plane, the only one the format
+// has: the plane is defined by three noncolinear points (written as the word plane, which the card always writes).
+// point1 to point3 are Node or GeomPoint cards of the main Bulk Data (the grids or points are defined in the main Bulk
+// Data, not in a part). The card belongs in the main Bulk Data and is a fatal error after a [model;SuperelementPart]. A
+// Mirror superelement (SuperelementBulkOptions) needs one.
 struct SuperelementMirrorPlaneCard
 {
     base::EntityId superelementId = 0;
-    std::array<base::EntityId, 3> points{}; // P1 to P3
+    std::array<base::EntityId, 3> points{}; // point1 to point3
 
     [[nodiscard]] bool operator==(const SuperelementMirrorPlaneCard&) const noexcept = default;
 };

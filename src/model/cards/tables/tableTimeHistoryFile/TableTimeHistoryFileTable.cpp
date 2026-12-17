@@ -14,7 +14,7 @@ namespace oor::model
 namespace
 {
 
-// The pairs start on the first continuation line, in field 2 of its format reference numbering: field 9 of the reader.
+// The pairs start on the first continuation line, in field 2 of its format numbering: field 9 of the reader.
 constexpr int FIRST_PAIR_FIELD = 9;
 
 bool isWord(std::string_view text, std::string_view word)
@@ -40,7 +40,7 @@ void writeBound(FieldWriter& writer, int field, const TableTimeHistoryFileBound&
         writer.real(field, *bound.time);
 }
 
-// PUNCH is YES or NO; blank is NO.
+// punch is Yes or No; blank is No.
 bool readPunch(FieldReader& reader)
 {
     const std::string_view word = reader.text(8);
@@ -53,7 +53,7 @@ bool readPunch(FieldReader& reader)
     return false;
 }
 
-// Reads the pairs of the continuation lines and the word ENDT that ends them.
+// Reads the pairs of the continuation lines and the word tableEnd that ends them.
 void readWindows(FieldReader& reader, TableTimeHistoryFileCard& card)
 {
     const int last = reader.lastUsedField();
@@ -214,7 +214,7 @@ void TableTimeHistoryFileTable::visitReferences(std::uint32_t row, ReferenceVisi
     TableTimeHistoryFileCard& card = m_cards.edit(row);
     if (card.externalFileId == 0)
         return;
-    // A negative UID inverts the pairs: the sign stays on the card, the UserFileName has the absolute value.
+    // A negative externalFileId inverts the pairs: the sign stays on the card, the UserFileName has the absolute value.
     const base::EntityId updated =
         visitor.visit("externalFileId", ReferenceTarget::UserDefinedName, std::abs(card.externalFileId));
     card.externalFileId = card.externalFileId < 0 ? -updated : updated;

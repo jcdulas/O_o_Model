@@ -318,7 +318,7 @@
         ]
       }
     },
-    "DesignElemRelation1": {
+    "DesignElemRelationLinear": {
       "fields": [
         {
           "name": "id",
@@ -376,7 +376,7 @@
         ]
       }
     },
-    "DesignElemRelation2": {
+    "DesignElemRelationEquation": {
       "fields": [
         {
           "name": "id",
@@ -501,7 +501,7 @@
         ]
       }
     },
-    "DesignLoadRelation1": {
+    "DesignLoadRelationLinear": {
       "fields": [
         {
           "name": "id",
@@ -585,7 +585,7 @@
         ]
       }
     },
-    "DesignMatRelation1": {
+    "DesignMatRelationLinear": {
       "fields": [
         {
           "name": "id",
@@ -643,7 +643,7 @@
         ]
       }
     },
-    "DesignMatRelation2": {
+    "DesignMatRelationEquation": {
       "fields": [
         {
           "name": "id",
@@ -788,7 +788,7 @@
         ]
       }
     },
-    "DesignPropRelation1": {
+    "DesignPropRelationLinear": {
       "fields": [
         {
           "name": "id",
@@ -846,7 +846,7 @@
         ]
       }
     },
-    "DesignPropRelation2": {
+    "DesignPropRelationEquation": {
       "fields": [
         {
           "name": "id",
@@ -927,7 +927,7 @@
         ]
       }
     },
-    "DesignResp1": {
+    "DesignRespStructural": {
       "fields": [
         {
           "name": "id",
@@ -979,7 +979,7 @@
         ]
       }
     },
-    "DesignResp2": {
+    "DesignRespCombined": {
       "fields": [
         {
           "name": "id",
@@ -1071,7 +1071,7 @@
             }
           },
           {
-            "key": "DesignResp1",
+            "key": "DesignRespStructural",
             "name": "responses",
             "list": {
               "name": "responses",
@@ -1110,7 +1110,7 @@
             }
           },
           {
-            "key": "DesignPropRelation1",
+            "key": "DesignPropRelationLinear",
             "name": "propRelations",
             "list": {
               "name": "propRelations",
@@ -1127,7 +1127,7 @@
             }
           },
           {
-            "key": "DesignElemRelation1",
+            "key": "DesignElemRelationLinear",
             "name": "elemRelations",
             "list": {
               "name": "elemRelations",
@@ -1144,7 +1144,7 @@
             }
           },
           {
-            "key": "DesignMatRelation1",
+            "key": "DesignMatRelationLinear",
             "name": "matRelations",
             "list": {
               "name": "matRelations",
@@ -1161,7 +1161,7 @@
             }
           },
           {
-            "key": "DesignPropRelation2",
+            "key": "DesignPropRelationEquation",
             "name": "propRelations2",
             "list": {
               "name": "propRelations2",
@@ -1178,7 +1178,7 @@
             }
           },
           {
-            "key": "DesignElemRelation2",
+            "key": "DesignElemRelationEquation",
             "name": "elemRelations2",
             "list": {
               "name": "elemRelations2",
@@ -1195,7 +1195,7 @@
             }
           },
           {
-            "key": "DesignMatRelation2",
+            "key": "DesignMatRelationEquation",
             "name": "matRelations2",
             "list": {
               "name": "matRelations2",
@@ -1212,7 +1212,7 @@
             }
           },
           {
-            "key": "DesignResp2",
+            "key": "DesignRespCombined",
             "name": "combinedResponses",
             "list": {
               "name": "combinedResponses",
@@ -1229,7 +1229,7 @@
             }
           },
           {
-            "key": "DesignLoadRelation1",
+            "key": "DesignLoadRelationLinear",
             "name": "loadRelations",
             "list": {
               "name": "loadRelations",
@@ -1248,7 +1248,7 @@
         ]
       }
     },
-    "DesignResp3": {
+    "DesignRespUserRoutine": {
       "fields": [
         {
           "name": "id",
@@ -1317,7 +1317,7 @@
             }
           },
           {
-            "key": "DesignResp1",
+            "key": "DesignRespStructural",
             "name": "responses",
             "list": {
               "name": "responses",
@@ -1356,7 +1356,7 @@
             }
           },
           {
-            "key": "DesignPropRelation1",
+            "key": "DesignPropRelationLinear",
             "name": "propRelations",
             "list": {
               "name": "propRelations",
@@ -1373,7 +1373,7 @@
             }
           },
           {
-            "key": "DesignElemRelation1",
+            "key": "DesignElemRelationLinear",
             "name": "elemRelations",
             "list": {
               "name": "elemRelations",
@@ -1390,7 +1390,7 @@
             }
           },
           {
-            "key": "DesignMatRelation1",
+            "key": "DesignMatRelationLinear",
             "name": "matRelations",
             "list": {
               "name": "matRelations",
@@ -1407,7 +1407,7 @@
             }
           },
           {
-            "key": "DesignPropRelation2",
+            "key": "DesignPropRelationEquation",
             "name": "propRelations2",
             "list": {
               "name": "propRelations2",
@@ -1424,7 +1424,7 @@
             }
           },
           {
-            "key": "DesignElemRelation2",
+            "key": "DesignElemRelationEquation",
             "name": "elemRelations2",
             "list": {
               "name": "elemRelations2",
@@ -1441,7 +1441,7 @@
             }
           },
           {
-            "key": "DesignMatRelation2",
+            "key": "DesignMatRelationEquation",
             "name": "matRelations2",
             "list": {
               "name": "matRelations2",
@@ -1458,7 +1458,7 @@
             }
           },
           {
-            "key": "DesignResp2",
+            "key": "DesignRespCombined",
             "name": "combinedResponses",
             "list": {
               "name": "combinedResponses",
@@ -1475,7 +1475,7 @@
             }
           },
           {
-            "key": "DesignLoadRelation1",
+            "key": "DesignLoadRelationLinear",
             "name": "loadRelations",
             "list": {
               "name": "loadRelations",

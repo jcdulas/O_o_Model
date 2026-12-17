@@ -10,7 +10,7 @@ std::vector<ScalarPointCard> ScalarPointFormat::readAll(FieldReader& reader)
 {
     std::vector<ScalarPointCard> cards;
     const int last = reader.lastUsedField();
-    bool lastIsSingle = false; // the last point read was written alone, so a THRU may follow it
+    bool lastIsSingle = false; // the last point read was written alone, so a through may follow it
     for (int field = 1; field <= last && !reader.failed(); ++field)
     {
         if (reader.isBlank(field))
@@ -39,7 +39,7 @@ std::vector<ScalarPointCard> ScalarPointFormat::readAll(FieldReader& reader)
                 reader.error("card.bad-value", "the end of a Through range must be above its start", "lastId");
                 break;
             }
-            // A hostile "1 THRU 2000000000" must not fill the memory (the bound of every THRU expansion).
+            // A hostile "1 through 2000000000" must not fill the memory (the bound of every through expansion).
             if (base::idRangeCount(first, end) > static_cast<std::uint64_t>(base::MAX_EXPANDED_IDS))
             {
                 reader.error("card.bad-value", "a Through range may not define more than 10 million points", "lastId");

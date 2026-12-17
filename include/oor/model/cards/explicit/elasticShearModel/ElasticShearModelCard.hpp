@@ -6,12 +6,12 @@ namespace oor::model
 {
 
 // One ElasticShearModel card (SOL 700): an elastic shear model with a constant shear modulus. An EulerMat names it in
-// its SID field.
+// its id field.
 //
-// Card layout: ElasticShearModel  SID  G  fields 1 and 2
-// G is the shear modulus, zero when blank; the format gives no range for it, so the card checks only that it is finite.
-// SID must be unique among all the shear model cards (ElasticShearModel, PolynomialShearModel, UserShearModel), which
-// the category of the card expresses.
+// Record: ElasticShearModel;id;shearModulus
+// shearModulus is the shear modulus, zero when blank; the format gives no range for it, so the card checks only that it
+// is finite. id must be unique among all the shear model cards (ElasticShearModel, PolynomialShearModel,
+// UserShearModel), which the category of the card expresses.
 struct ElasticShearModelCard
 {
     base::EntityId id = 0;     // unique among the shear models

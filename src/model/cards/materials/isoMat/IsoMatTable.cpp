@@ -7,7 +7,7 @@ bool IsoMatFormat::resolve(std::optional<double> youngsModulus, std::optional<do
                            std::optional<double> poissonRatio, IsoMatCard& card)
 {
     if (!youngsModulus && !shearModulus)
-        return false; // E and G may not both be blank
+        return false; // youngsModulus and shearModulus may not both be blank
     card.blankFields = static_cast<std::uint8_t>((youngsModulus ? 0 : IsoMatCard::BLANK_YOUNGS_MODULUS) |
                                                  (shearModulus ? 0 : IsoMatCard::BLANK_SHEAR_MODULUS) |
                                                  (poissonRatio ? 0 : IsoMatCard::BLANK_POISSON_RATIO));
@@ -37,7 +37,7 @@ bool IsoMatFormat::resolve(std::optional<double> youngsModulus, std::optional<do
     }
     else
     {
-        // Only one of E, G given: NU and the other are set to 0.0.
+        // Only one of youngsModulus, shearModulus given: poissonRatio and the other are set to 0.0.
         card.youngsModulus = youngsModulus.value_or(0.0);
         card.shearModulus = shearModulus.value_or(0.0);
         card.poissonRatio = 0.0;
@@ -84,9 +84,10 @@ std::optional<CardProblem> IsoMatFormat::check(const IsoMatCard& card)
 namespace
 {
 
-// The fields of E, G and NU to leave blank when the card is written: the ones the card had blank, as long as the three
-// values are still the ones the blanks give (an edit of E, G or NU through the API leaves the bits as they are, and a
-// value that no longer follows from the others is then written).
+// The fields of youngsModulus, shearModulus and poissonRatio to leave blank when the card is written: the ones the card
+// had blank, as long as the three values are still the ones the blanks give (an edit of youngsModulus, shearModulus or
+// poissonRatio through the API leaves the bits as they are, and a value that no longer follows from the others is then
+// written).
 std::uint8_t blanksToWrite(const IsoMatCard& card)
 {
     if (card.blankFields == 0)
@@ -108,8 +109,8 @@ std::uint8_t blanksToWrite(const IsoMatCard& card)
 void IsoMatFormat::write(const IsoMatCard& card, FieldWriter& writer)
 {
     writer.integer(1, card.id);
-    // E, G and NU depend on each other: written unless the card left them blank and they still hold what the blank
-    // gives.
+    // youngsModulus, shearModulus and poissonRatio depend on each other: written unless the card left them blank and
+    // they still hold what the blank gives.
     const std::uint8_t blank = blanksToWrite(card);
     if ((blank & IsoMatCard::BLANK_YOUNGS_MODULUS) == 0)
         writer.real(2, card.youngsModulus);

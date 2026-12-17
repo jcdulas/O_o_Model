@@ -38,7 +38,7 @@ std::unordered_set<std::string> componentNames(const model::Model& model)
     return names;
 }
 
-std::optional<std::size_t> aefactSize(const model::Model& model, base::EntityId list)
+std::optional<std::size_t> aeroFactorListSize(const model::Model& model, base::EntityId list)
 {
     const auto* table = model.findTable<model::AeroFactorListTable>();
     if (table == nullptr || list <= 0)
@@ -54,7 +54,7 @@ std::optional<std::int64_t> divisionElements(const model::Model& model, std::int
 {
     if (count > 0)
         return count;
-    const std::optional<std::size_t> points = aefactSize(model, list);
+    const std::optional<std::size_t> points = aeroFactorListSize(model, list);
     if (!points)
         return std::nullopt;
     return *points >= 2 ? static_cast<std::int64_t>(*points) - 1 : 0;

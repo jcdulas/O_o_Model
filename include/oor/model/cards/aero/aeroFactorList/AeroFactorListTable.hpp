@@ -21,9 +21,10 @@ struct AeroFactorListFormat
     static void write(const AeroFactorListCard& card, FieldWriter& writer);
 };
 
-// All the AeroFactorList cards, in the category AeroFactor. The SID is unique among the AeroFactorList cards
-// (IdSpace::PerCardType: an AeroFlutterFactors may have the same number); a CAERO, a PAERO, an AeroControlSchedule
-// names a list by it (ReferenceTarget::AeroFactor). The numbers of all the cards are one column of lists.
+// All the AeroFactorList cards, in the category AeroFactor. The id is unique among the AeroFactorList cards
+// (IdSpace::PerCardType: an AeroFlutterFactors may have the same number); an aerodynamic panel or body, an aerodynamic
+// property, an AeroControlSchedule names a list by it (ReferenceTarget::AeroFactor). The numbers of all the cards are
+// one column of lists.
 class AeroFactorListTable final : public TypedTable<AeroFactorListTable, AeroFactorListCard>
 {
 public:
@@ -41,7 +42,8 @@ public:
     void setIdAtRow(std::uint32_t row, base::EntityId id) { m_id.set(row, id); }
     void visitReferences(std::uint32_t row, ReferenceVisitor& visitor) override;
 
-    // The numbers of a card without copying them (the geometry of a CAERO reads its divisions from here).
+    // The numbers of a card without copying them (the geometry of an aerodynamic panel or body reads its divisions from
+    // here).
     [[nodiscard]] std::span<const double> valuesAt(std::uint32_t row) const { return m_values.get(row); }
 
     [[nodiscard]] Column<base::EntityId>& idColumn() noexcept { return m_id; }

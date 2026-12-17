@@ -121,7 +121,7 @@ void AeroUserSplineTable::visitReferences(std::uint32_t row, ReferenceVisitor& v
     AeroUserSplineCard& card = m_cards.edit(row);
     visitId(visitor, "aeroBoxListId", ReferenceTarget::AeroList, card.aeroBoxListId);
     visitId(visitor, "factorListId", ReferenceTarget::AeroFactor, card.factorListId);
-    // The component names are labels and the AELISTC a plain ID: nothing to follow in a renumbering.
+    // The component names are labels and the AeroLabelList a plain ID: nothing to follow in a renumbering.
 }
 
 } // namespace oor::model

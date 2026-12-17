@@ -184,7 +184,7 @@ TEST_CASE("an equilateral triangle is perfect, a right isosceles one has the ske
     REQUIRE(right.jacobianMin == Approx(1.0));
 }
 
-TEST_CASE("the GEOMCHECK tolerances flag the elements that fail, with the defaults of the format reference",
+TEST_CASE("the GeometryCheck tolerances flag the elements that fail, with the defaults of the format",
           "[analysis][quality]")
 {
     const GeometryCheckThresholds defaults;
@@ -197,7 +197,7 @@ TEST_CASE("the GEOMCHECK tolerances flag the elements that fail, with the defaul
     REQUIRE(defaults.hexWarp == 0.707);
     REQUIRE(defaults.penEpia == 150.0);
 
-    // A triangle with an angle of 5 degrees fails TriangleMinAngle (the format reference: the smallest vertex angle),
+    // A triangle with an angle of 5 degrees fails TriangleMinAngle (the format: the smallest vertex angle),
     // one with 170 fails TriangleMaxAngle.
     const QualityValues thin = qualityOf(triangle({{0, 0, 0}, {1, 0, 0}, {0.9, 0.0787, 0}}), 10);
     REQUIRE(thin.minAngle < 10.0);
@@ -223,7 +223,7 @@ TEST_CASE("the GEOMCHECK tolerances flag the elements that fail, with the defaul
     REQUIRE_FALSE(strict.set("MSGLIMIT", 5.0));
 }
 
-TEST_CASE("the GEOMCHECK statements of the deck change the tolerances, the last one that names a keyword counts",
+TEST_CASE("the GeometryCheck statements of the deck change the tolerances, the last one that names a keyword counts",
           "[analysis][quality]")
 {
     const Model none = readModelText("[executive]\nSolutionSequence;101\n[model]\nNode;1\n");
@@ -320,9 +320,9 @@ TEST_CASE("a warped face lowers the face warp coefficient below 1", "[analysis][
     std::vector<Point> points = UNIT_CUBE;
     points[6][2] += 0.5;
     const QualityValues q = qualityOf(hexa(points), 10);
-    // The normals at the corners of the top face are (0, 0, 1) at G5, (-1/2, -1/2, 1) at G7, (0, -1/2, 1) at G6 and
-    // (-1/2, 0, 1) at G8; the smallest cosine between diagonal corners is the one of G6 and G8: 1 / 1.25 = 0.8. The
-    // side faces stay flat.
+    // The normals at the corners of the top face are (0, 0, 1) at node5, (-1/2, -1/2, 1) at node7, (0, -1/2, 1) at
+    // node6 and (-1/2, 0, 1) at node8; the smallest cosine between diagonal corners is the one of node6 and node8: 1 /
+    // 1.25 = 0.8. The side faces stay flat.
     REQUIRE(q.faceWarp == Approx(0.8));
 }
 
@@ -480,8 +480,8 @@ TEST_CASE("mid-side nodes at the middle of their edges change nothing, others mo
     REQUIRE(q.edgePointLengthRatio == Approx(0.0).margin(1e-12));
     REQUIRE(q.edgePointAngle == Approx(180.0));
 
-    // The node of the edge G1-G2 at a tenth of the way, a little off the line: the length ratio is |2 r - 1| = 0.8 and
-    // the angle at the node is under 150 degrees, so both edge point tests fail.
+    // The node of the edge node1-node2 at a tenth of the way, a little off the line: the length ratio is |2 r - 1| =
+    // 0.8 and the angle at the node is under 150 degrees, so both edge point tests fail.
     std::vector<Point> moved = straight;
     moved[4] = {0.1, 0.1, 0};
     const QualityValues bent = qualityOf(
@@ -493,8 +493,9 @@ TEST_CASE("mid-side nodes at the middle of their edges change nothing, others mo
     REQUIRE((failed & bit(QualityCheck::EdgePointAngle)) != 0);
 }
 
-TEST_CASE("blank mid-side nodes are the straight element, and an AxisymTria6 alternates corners and mid-side nodes",
-          "[analysis][quality]")
+TEST_CASE(
+    "blank mid-side nodes are the straight element, and an AxisymTria6InlineMat alternates corners and mid-side nodes",
+    "[analysis][quality]")
 {
     // A ShellQuad8 with blank mid-side nodes is the quadrilateral on its corners.
     const std::vector<Point> square = {{0, 0, 0}, {1, 0, 0}, {1, 1, 0}, {0, 1, 0}};
@@ -504,10 +505,11 @@ TEST_CASE("blank mid-side nodes are the straight element, and an AxisymTria6 alt
     REQUIRE(q.jacobianMin == Approx(0.25));
     REQUIRE(std::isnan(q.edgePointAngle));
 
-    // AxisymTria6: G1, G3, G5 are the corners (x-z plane), G2, G4, G6 the middles of the sides between them.
+    // AxisymTria6InlineMat: node1, node3, node5 are the corners (x-z plane), node2, node4, node6 the middles of the
+    // sides between them.
     const std::vector<Point> axisymmetric = {{1, 0, 0}, {1.5, 0, 0}, {2, 0, 0}, {1.5, 0, 0.5}, {1, 0, 1}, {1, 0, 0.5}};
     const Model model =
-        readModelText(std::string(PROPERTIES) + gridsOf(axisymmetric) + "AxisymTria6;10;1;1;2;3;4;5;6\n");
+        readModelText(std::string(PROPERTIES) + gridsOf(axisymmetric) + "AxisymTria6InlineMat;10;1;1;2;3;4;5;6\n");
     const QualityValues ring = qualityOf(model, 10);
     REQUIRE(ring.minAngle == Approx(45.0));
     REQUIRE(ring.maxAngle == Approx(90.0));
@@ -531,7 +533,7 @@ TEST_CASE("the quality of a node in a coordinate system is the quality of its po
           "[analysis][quality]")
 {
     const Model model = readModelText(std::string(PROPERTIES) +
-                                      "CylindricalFrame2;1;;0.;0.;0.;0.;0.;1.;1.;0.;0.\n"
+                                      "CylindricalFrameByPoints;1;;0.;0.;0.;0.;0.;1.;1.;0.;0.\n"
                                       "Node;1;1;1.;0.;0.\n"
                                       "Node;2;1;1.;90.;0.\n"
                                       "Node;3;1;2.;90.;0.\n"

@@ -1,6 +1,6 @@
 // The multi-module cards of the first part of the family: ModuleBulkOptions, ModuleLabel, ModuleBoundaryNodes,
 // ModuleExcludedNodes, ModuleConnection, ModuleFluidSet, ModuleStructureSet, ModuleEntryExclusion, ModuleDirectMatrix,
-// ModuleBrakeSystem, ModuleBolt and ModuleBushing. Per card: the fields in their format reference positions, the
+// ModuleBrakeSystem, ModuleBolt and ModuleBushing. Per card: the fields in their format positions, the
 // defaults, the references the card lists (only what lives in module 0, the main Bulk Data, is a card of the model),
 // the renumbering of what it names, the refused values and the round trip through the three formats. The generic tests
 // of CardRoundTripTest.cpp read, write and copy every sample; this file covers what each card means.
@@ -99,9 +99,9 @@ TEST_CASE("a ModuleBulkOptions types a module and resolves its defaults", "[mode
     REQUIRE((example.sourceModuleId == 0 && example.unitNumber == 0));
 
     const ModuleBulkOptionsCard blank = cardAt<ModuleBulkOptionsTable>(model, 1);
-    REQUIRE(blank.kind == ModuleBulkOptionsType::Primary);    // the default of TYPE
-    REQUIRE(blank.method == ModuleBulkOptionsMethod::Manual); // the default of METHOD
-    REQUIRE(blank.tolerance == 0.0);                          // 0.0 takes the value of PARAM,ConnectionTolerance
+    REQUIRE(blank.kind == ModuleBulkOptionsType::Primary);    // the default of kind
+    REQUIRE(blank.method == ModuleBulkOptionsMethod::Manual); // the default of EigenMethodSelection
+    REQUIRE(blank.tolerance == 0.0);                          // 0.0 takes the value of Parameter ConnectionTolerance
 
     REQUIRE(cardAt<ModuleBulkOptionsTable>(model, 2).kind == ModuleBulkOptionsType::Repeat);
     REQUIRE(cardAt<ModuleBulkOptionsTable>(model, 2).sourceModuleId == 26);
@@ -116,10 +116,10 @@ TEST_CASE("a ModuleBulkOptions types a module and resolves its defaults", "[mode
     requireRoundTrip(model);
 }
 
-TEST_CASE("a ModuleBulkOptions with ALL is one card indexed as 0 and has no type", "[model][cards][modules]")
+TEST_CASE("a ModuleBulkOptions with All is one card indexed as 0 and has no type", "[model][cards][modules]")
 {
     const Model model = readBulk("ModuleBulkOptions;All;;;Automatic;2.E-4\nModuleBulkOptions;5");
-    // The ID index keeps 0 for ALL, which no module number has: a second ModuleBulkOptions,ALL is a duplicate.
+    // The ID index keeps 0 for All, which no module number has: a second ModuleBulkOptions,All is a duplicate.
     REQUIRE(ModuleBulkOptionsTable::INFO.idSpace == base::IdSpace::PerCardType);
     REQUIRE(cardAt<ModuleBulkOptionsTable>(model, 0).module.all);
     REQUIRE(cardAt<ModuleBulkOptionsTable>(model, 0).method == ModuleBulkOptionsMethod::Auto);
@@ -130,13 +130,13 @@ TEST_CASE("a ModuleBulkOptions with ALL is one card indexed as 0 and has no type
     REQUIRE(cardAt<ModuleBulkOptionsTable>(readBulk("ModuleBulkOptions;All")).module.all); // exact neutral keyword
     REQUIRE(ModuleOrAll::fromId(0).all);
     REQUIRE(ModuleOrAll::fromId(7) == ModuleOrAll::module(7));
-    // The two ALL cards are one ID: refused in a strict deck.
+    // The two All cards are one ID: refused in a strict deck.
     REQUIRE_THROWS_AS(readBulk("ModuleBulkOptions;All\nModuleBulkOptions;All"), base::DeckError);
     REQUIRE_THROWS_AS(readBulk("ModuleBulkOptions;5\nModuleBulkOptions;5"), base::DeckError);
     requireRoundTrip(readBulk("ModuleBulkOptions;All;;;Automatic;2.E-4\nModuleBulkOptions;5"));
 }
 
-TEST_CASE("a ModuleBulkOptions names no card: a module is a BEGIN MODULE section", "[model][cards][modules]")
+TEST_CASE("a ModuleBulkOptions names no card: a module is a [model;ModuleSection] section", "[model][cards][modules]")
 {
     Model model = readBulk("ModuleBulkOptions;28;Repeat;26\nModuleBulkOptions;26");
     REQUIRE(referencesOf<ModuleBulkOptionsTable>(model, 0).fields.empty());
@@ -153,7 +153,7 @@ TEST_CASE("a ModuleBulkOptions refuses what its format does not allow", "[model]
     expectInvalid("ModuleBulkOptions;5;;-1", "sourceModuleId");
     expectInvalid("ModuleBulkOptions;5;;;;abc", "tolerance");
     expectInvalid("ModuleBulkOptions;5;;;;;-1", "unitNumber");
-    // With ALL the TYPE and RMODID are blank.
+    // With All the kind and sourceModuleId are blank.
     expectInvalid("ModuleBulkOptions;All;Repeat", "kind");
     expectInvalid("ModuleBulkOptions;All;;3", "sourceModuleId");
     expectInvalid("ModuleBulkOptions;X", "id");
@@ -206,14 +206,14 @@ TEST_CASE("a ModuleBoundaryNodes lists the boundary points of a module and the m
     REQUIRE(all.otherModule.all);
     REQUIRE(all.nodes == std::vector<IdRun>{run(10, 10), run(20, 20), run(30, 35)});
     const ModuleBoundaryNodesCard main = cardAt<ModuleBoundaryNodesTable>(model, 2);
-    REQUIRE((main.moduleIdA == 0 && main.otherModule.all)); // a blank MIDA is 0 and a blank MIDB is ALL
-    REQUIRE(cardAt<ModuleBoundaryNodesTable>(model, 3).otherModule == ModuleOrAll::module(0)); // 0 is a module, not ALL
+    REQUIRE((main.moduleIdA == 0 && main.otherModule.all)); // a blank moduleIdA is 0 and a blank otherModule is All
+    REQUIRE(cardAt<ModuleBoundaryNodesTable>(model, 3).otherModule == ModuleOrAll::module(0)); // 0 is a module, not All
     const ModuleBoundaryNodesCard lines = cardAt<ModuleBoundaryNodesTable>(model, 4);
     REQUIRE(lines.nodes.size() == 9);
-    REQUIRE(lines.nodes.back() == run(9, 14)); // a THRU range on a continuation line
+    REQUIRE(lines.nodes.back() == run(9, 14)); // a Through range on a continuation line
     requireRoundTrip(model);
 
-    // The points are those of module MIDA: grid points of this model only when MIDA is 0.
+    // The points are those of module moduleIdA: grid points of this model only when moduleIdA is 0.
     REQUIRE(referencesOf<ModuleBoundaryNodesTable>(model, 0).fields.empty());
     REQUIRE(referencesOf<ModuleBoundaryNodesTable>(model, 1).fields.empty());
     const RecordingVisitor single = referencesOf<ModuleBoundaryNodesTable>(model, 2);
@@ -280,7 +280,7 @@ TEST_CASE("a ModuleExcludedNodes lists the points a module does not connect to a
 // --- ModuleFluidSet and ModuleStructureSet
 // ----------------------------------------------------------------------------------------------
 
-TEST_CASE("a ModuleFluidSet and a ModuleStructureSet list the points or elements of a module with THRU ranges",
+TEST_CASE("a ModuleFluidSet and a ModuleStructureSet list the points or elements of a module with Through ranges",
           "[model][cards][modules]")
 {
     Model model = readBulk(
@@ -300,7 +300,7 @@ TEST_CASE("a ModuleFluidSet and a ModuleStructureSet list the points or elements
     REQUIRE(cardAt<ModuleStructureSetTable>(model, 0).ids.size() == 8);
     REQUIRE(cardAt<ModuleStructureSetTable>(model, 1).ids ==
             std::vector<IdRun>{run(35, 35), run(38, 48), run(63, 72), run(23, 23), run(55, 55)});
-    REQUIRE(cardAt<ModuleStructureSetTable>(model, 2).moduleId == 0); // a blank MODID is the main Bulk Data
+    REQUIRE(cardAt<ModuleStructureSetTable>(model, 2).moduleId == 0); // a blank moduleId is the main Bulk Data
     REQUIRE(cardAt<ModuleStructureSetTable>(model, 2).ids == std::vector<IdRun>{run(5, 9)});
     requireRoundTrip(model);
 
@@ -375,7 +375,7 @@ TEST_CASE("a ModuleConnection has two layouts of the location and pairs of modul
         "ModuleConnection;2203;Merge;0.01;1.;;2.;3.;;5;0;0;10;7\n"
         "ModuleConnection;2204;Rigid;;;100;;;11;;0;5;11;6;12;7\n"
         "ModuleConnection;2205");
-    // A point X, Y, Z with the defaults of TYPE and CID.
+    // A point X, Y, Z with the defaults of kind and frameId.
     const ModuleConnectionCard example = cardAt<ModuleConnectionTable>(model, 0);
     REQUIRE(example.id == 2201);
     REQUIRE(example.type == ModuleConnectionType::Mrbe2);
@@ -384,7 +384,7 @@ TEST_CASE("a ModuleConnection has two layouts of the location and pairs of modul
     REQUIRE((example.frameId == 0 && example.locationNode == 0 && example.moduleId == 0));
     REQUIRE_FALSE(example.usesGrid());
     REQUIRE(example.points == std::vector<ModuleId>{{10, 3300}, {20, 3400}});
-    // An integer in field 4 is the GRID of the other layout; a pair with no GID is every grid point.
+    // An integer in field 4 is the Node of the other layout; a pair with no nodeId is every grid point.
     const ModuleConnectionCard gridCard = cardAt<ModuleConnectionTable>(model, 1);
     REQUIRE(gridCard.type == ModuleConnectionType::Rrbe2);
     REQUIRE((gridCard.locationNode == 3555 && gridCard.moduleId == 0 && gridCard.usesGrid()));
@@ -395,7 +395,7 @@ TEST_CASE("a ModuleConnection has two layouts of the location and pairs of modul
     REQUIRE(moved.type == ModuleConnectionType::Merge);
     REQUIRE((moved.xCoord == 1.0 && moved.yCoord == 2.0 && moved.zCoord == 3.0 && moved.frameId == 5));
     REQUIRE(moved.points == std::vector<ModuleId>{{0, 0}, {10, 7}});
-    // The GRID of a module and the MODID in field 7.
+    // The Node of a module and the moduleId in field 7.
     const ModuleConnectionCard inModule = cardAt<ModuleConnectionTable>(model, 3);
     REQUIRE(inModule.type == ModuleConnectionType::Rigid);
     REQUIRE((inModule.locationNode == 100 && inModule.moduleId == 11 && inModule.tolerance == 0.0));
@@ -419,11 +419,11 @@ TEST_CASE("a ModuleConnection reads every type and looks up what the main Bulk D
         "Node;5;;0.;0.;0.\n"
         "Node;7;;0.;0.;0.\n"
         "ScalarPoint;6\n"
-        "RectFrame2;3;;0.;0.;0.;0.;0.;1.;1.;0.;0.\n"
+        "RectFrameByPoints;3;;0.;0.;0.;0.;0.;1.;1.;0.;0.\n"
         "ModuleConnection;128;;;;50;;;;;0;5;0;6;7;9\n"
         "ModuleConnection;129;;0.1;0.;;0.;0.;;3;0;7;10;70\n"
         "ModuleConnection;130;;;;50;;;11;;0;5");
-    // Module 0: the GRID (with a MODID of 0) and the pairs; a coordinate system is one of module 0.
+    // Module 0: the Node (with a moduleId of 0) and the pairs; a coordinate system is one of module 0.
     const RecordingVisitor grid = referencesOf<ModuleConnectionTable>(model, 0);
     REQUIRE(grid.fields == std::vector<std::string>{"locationNode", "memberNodeId",
                                                     "memberNodeId"}); // the pair of module 7 is not looked up
@@ -435,7 +435,7 @@ TEST_CASE("a ModuleConnection reads every type and looks up what the main Bulk D
     REQUIRE(point.targets ==
             std::vector<ReferenceTarget>{ReferenceTarget::Coordinate, ReferenceTarget::ScalarOrGridPoint});
     REQUIRE(referencesOf<ModuleConnectionTable>(model, 2).fields ==
-            std::vector<std::string>{"memberNodeId"}); // GRID in module 11
+            std::vector<std::string>{"memberNodeId"}); // Node in module 11
     REQUIRE(unresolvedIn(model) == 0);
 
     Renumbering::apply(model, RenumberSpace::Node, Renumbering::offset(100));
@@ -458,8 +458,8 @@ TEST_CASE("a ModuleConnection refuses what its format does not allow", "[model][
     expectInvalid("ModuleConnection;5;;;;;;;;;-1;3", "memberModuleId");
     expectInvalid("ModuleConnection;5;;;;;;;;;10;-3", "memberNodeId");
     expectInvalid("ModuleConnection;5;;;;100;1.");   // a Node has no Y
-    expectInvalid("ModuleConnection;5;;;;100;;;;3"); // and no CID
-    expectInvalid("ModuleConnection;5;;;1.;;;;3");   // a MODID needs a Node
+    expectInvalid("ModuleConnection;5;;;;100;;;;3"); // and no frameId
+    expectInvalid("ModuleConnection;5;;;1.;;;;3");   // a moduleId needs a Node
     REQUIRE_THROWS_AS(readBulk("ModuleConnection;5\nModuleConnection;5"), base::DeckError);
     ModuleConnectionCard card;
     card.id = 5;
@@ -501,14 +501,15 @@ TEST_CASE("a ModuleDirectMatrix has a header and columns whose terms carry a mod
     // The default of the header is a symmetric, real matrix.
     REQUIRE((cardAt<ModuleDirectMatrixTable>(model, 2).matrixShape == 6 &&
              cardAt<ModuleDirectMatrixTable>(model, 2).inputType == 1));
-    // A column of module 0 has its terms (a card with MODJ 0 and none is a header); a blank module is 0.
+    // A column of module 0 has its terms (a card with columnModuleId 0 and none is a header); a blank module is 0.
     const ModuleDirectMatrixCard main = cardAt<ModuleDirectMatrixTable>(model, 3);
     REQUIRE_FALSE(main.isHeader());
     REQUIRE((main.columnModuleId == 0 && main.nodeJ == 5 && main.componentsJ == 1 && !main.imaginary));
     REQUIRE(main.terms == std::vector<ModuleDirectMatrixTerm>{{0, 5, 1, 1.5, 0.0}, {0, 6, 3, -0.5, 0.0}});
     const ModuleDirectMatrixCard rectangular = cardAt<ModuleDirectMatrixTable>(model, 4);
     REQUIRE((rectangular.matrixShape == 9 && rectangular.inputType == 2 && rectangular.columnCount == 3));
-    const ModuleDirectMatrixCard numbered = cardAt<ModuleDirectMatrixTable>(model, 5); // MODJ is a column number here
+    const ModuleDirectMatrixCard numbered =
+        cardAt<ModuleDirectMatrixTable>(model, 5); // columnModuleId is a column number here
     REQUIRE((numbered.columnModuleId == 3 && numbered.nodeJ == 0 && numbered.terms.size() == 1));
     REQUIRE(ModuleDirectMatrixTable::INFO.idSpace == base::IdSpace::None);
     REQUIRE(ModuleDirectMatrixTable::INFO.category == CardCategory::Matrix);
@@ -527,7 +528,7 @@ TEST_CASE("a ModuleDirectMatrix looks up the points of module 0 and no other", "
     REQUIRE(main.targets == std::vector<ReferenceTarget>(3, ReferenceTarget::ScalarOrGridPoint));
     REQUIRE(referencesOf<ModuleDirectMatrixTable>(model, 1).fields.empty()); // module 13: nothing
     REQUIRE(referencesOf<ModuleDirectMatrixTable>(model, 2).fields ==
-            std::vector<std::string>{"node"}); // MODJ is a column number
+            std::vector<std::string>{"node"}); // columnModuleId is a column number
     REQUIRE(unresolvedIn(model) == 0);
     Model lacking = readBulk("ModuleDirectMatrix;KMAT;0;5;1;;;;0;5;1;1.5;;;6;3;-0.5;;9;7;3;2.");
     // A point that is not there is not reported: the target may name a scalar point that no card defines (as for a
@@ -572,7 +573,7 @@ TEST_CASE("a ModuleDirectMatrix refuses what its format does not allow", "[model
     REQUIRE(fieldOf(ModuleDirectMatrixFormat::check(card)) == "matrixShape"); // the header fields stay with the header
     card = ModuleDirectMatrixCard{};
     card.entryName = "K";
-    card.nodeJ = 5; // MODJ 0 and no terms: a header, which has no GJ
+    card.nodeJ = 5; // columnModuleId 0 and no terms: a header, which has no GJ
     REQUIRE(fieldOf(ModuleDirectMatrixFormat::check(card)) == "nodeJ");
 }
 
@@ -604,8 +605,8 @@ TEST_CASE("a ModuleBrakeSystem has a header and a line for each brake system", "
     REQUIRE(ModuleBrakeSystemTable::INFO.idSpace == base::IdSpace::PerCardType);
     requireRoundTrip(model);
 
-    // The bodies are ContactBody1 cards of their module: looked up in module 0 only. BrakeMotion and BrakeSystem are
-    // plain IDs.
+    // The bodies are ContactBodyWithParams cards of their module: looked up in module 0 only. BrakeMotion and
+    // BrakeSystem are plain IDs.
     REQUIRE(referencesOf<ModuleBrakeSystemTable>(model, 0).fields.empty());
     const RecordingVisitor main = referencesOf<ModuleBrakeSystemTable>(model, 2);
     REQUIRE(main.fields == std::vector<std::string>{"body1Id", "body2Id"});
@@ -684,15 +685,16 @@ TEST_CASE("a ModuleBolt refuses what its format and the BoltConnection do not al
     expectInvalid("ModuleBolt;0;5;;;;Top;1;1;Bottom;1;2", "id");
     expectInvalid("ModuleBolt;5;0;;;;Top;1;1;Bottom;1;2", "controlNode");
     expectInvalid("ModuleBolt;5;9;-1;;;Top;1;1;Bottom;1;2", "controlModuleId");
-    expectInvalid("ModuleBolt;5;9;3;1;2;Top;1;1;Bottom;1;2", "controlModuleId"); // MODC above 0 is MODT or MODB
-    expectInvalid("ModuleBolt;5;9;;;;Top;1;1", "topList");                       // no BOTTOM list
+    expectInvalid("ModuleBolt;5;9;3;1;2;Top;1;1;Bottom;1;2",
+                  "controlModuleId");                      // orientationModuleId above 0 is topModuleId or MODB
+    expectInvalid("ModuleBolt;5;9;;;;Top;1;1", "topList"); // no bottomList list
     expectInvalid("ModuleBolt;5;9;;;;Bottom;1;1", "topList");                    // no TOP list
     expectInvalid("ModuleBolt;5;9;;;;Top;1;1;Bottom;1;2;Top;1;3", "topList");    // a list given twice
     expectInvalid("ModuleBolt;5;9;;;;Top;2;1;2;Bottom;1;3", "bottomList");       // not the same number of points
     expectInvalid("ModuleBolt;5;9;;;;Top;1;0;Bottom;1;2", "topNodes");
     expectInvalid("ModuleBolt;5;9;;;;Top;2;1;x;Bottom;2;2;3", "topNodes");
-    expectInvalid("ModuleBolt;5;9;;;;Top;1;1;Bottom;1;9", "bottomNodes"); // GRIDC is not in the BOTTOM list
-    // GRIDC may have the number of a bottom point of another module: the bottom points are in module 1 here.
+    expectInvalid("ModuleBolt;5;9;;;;Top;1;1;Bottom;1;9", "bottomNodes"); // controlNode is not in the bottomList list
+    // controlNode may have the number of a bottom point of another module: the bottom points are in module 1 here.
     const Model other = readBulk("ModuleBolt;5;9;;;1;Top;1;1;Bottom;1;9");
     REQUIRE(cardAt<ModuleBoltTable>(other).bottomNodes == std::vector<base::EntityId>{9});
     REQUIRE_THROWS_AS(readBulk("ModuleBolt;5;9;;;;Top;1;1;Bottom;1;2\nModuleBolt;5;9;;;;Top;1;1;Bottom;1;2"),
@@ -710,7 +712,7 @@ TEST_CASE("a ModuleBushing is a Bushing with the modules of its points", "[model
         "ModuleBushing;41;7;5;6;0.;;1.;0.;2;0.25;;;;;3;4;5\n"
         "ModuleBushing;42;9;1;2;;3;;;0;0.75;1;0.1;0.2;0.3;5;6;7\n"
         "ModuleBushing;43;5;10;10;;;;;;;;;;;1;2");
-    // The orientation is the grid point GO and the end points are in modules 15 and 18.
+    // The orientation is the grid point orientationNode and the end points are in modules 15 and 18.
     const ModuleBushingCard example = cardAt<ModuleBushingTable>(model, 0);
     REQUIRE((example.id == 2701 && example.propId == 2706 && example.nodeA == 1 && example.nodeB == 100 &&
              example.orientationNode == 6300));
@@ -719,7 +721,7 @@ TEST_CASE("a ModuleBushing is a Bushing with the modules of its points", "[model
     REQUIRE((example.moduleIdA == 15 && example.moduleIdB == 18 && example.orientationModuleId == 0));
     REQUIRE_FALSE(example.hasVector());
     const ModuleBushingCard minimal = cardAt<ModuleBushingTable>(model, 1);
-    REQUIRE(minimal.propId == 40); // a blank PID is the EID, stored resolved
+    REQUIRE(minimal.propId == 40); // a blank propId is the id, stored resolved
     REQUIRE((minimal.orientationNode == 0 && !minimal.hasVector()));
     REQUIRE((minimal.moduleIdA == 0 && minimal.moduleIdB == 0 && minimal.orientationModuleId == 0));
     const ModuleBushingCard vector = cardAt<ModuleBushingTable>(model, 2);
@@ -747,7 +749,8 @@ TEST_CASE("a ModuleBushing looks up what the main Bulk Data holds, in the module
         "ModuleBushing;40;;1;100\n"
         "ModuleBushing;41;7;5;6;0.;;1.;0.;2;0.25;;;;;3;4;5\n"
         "ModuleBushing;50;;1;2;;;;;3");
-    // GA and GB are looked up when their module is 0, the orientation point, CID and OCID in module MODC.
+    // nodeA and nodeB are looked up when their module is 0, the orientation point, frameId and offsetFrameId in module
+    // orientationModuleId.
     const RecordingVisitor example = referencesOf<ModuleBushingTable>(model, 0);
     REQUIRE(example.fields == std::vector<std::string>{"propId", "orientationNode"});
     REQUIRE(example.targets == std::vector<ReferenceTarget>{ReferenceTarget::Property, ReferenceTarget::Node});
@@ -763,7 +766,8 @@ TEST_CASE("a ModuleBushing looks up what the main Bulk Data holds, in the module
     REQUIRE(unresolvedFields<ModuleBushingTable>(model, 1) == std::vector<std::string>{"propId", "nodeA", "nodeB"});
 
     Model complete = readBulk(
-        "Node;1;;0.;0.;0.\nNode;100;;1.;0.;0.\nBushProp;40;Stiffness;100.\nModuleBushing;40;;1;100\nModuleBushing;41;"
+        "Node;1;;0.;0.;0.\nNode;100;;1.;0.;0.\nBushingProp;40;Stiffness;100.\nModuleBushing;40;;1;100\nModuleBushing;"
+        "41;"
         "40;1;"
         "100;;;;;;;;;;;3;4");
     REQUIRE(unresolvedIn(complete) == 0);
@@ -825,6 +829,6 @@ TEST_CASE("the multi-module cards of this group are filed as the format of the s
     // A ModuleBushing and a Bushing of the same number do not clash: the element of a module is not an element of the
     // model.
     const Model model = readBulk(
-        "Node;1;;0.;0.;0.\nNode;2;;1.;0.;0.\nBushProp;5;Stiffness;100.\nBushing;7;5;1;2\nModuleBushing;7;5;1;2");
+        "Node;1;;0.;0.;0.\nNode;2;;1.;0.;0.\nBushingProp;5;Stiffness;100.\nBushing;7;5;1;2\nModuleBushing;7;5;1;2");
     REQUIRE(model.cardCount() == 5);
 }

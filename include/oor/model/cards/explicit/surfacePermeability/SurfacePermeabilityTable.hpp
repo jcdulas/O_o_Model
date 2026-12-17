@@ -19,7 +19,7 @@ struct SurfacePermeabilityFormat
     static void write(const SurfacePermeabilityCard& card, FieldWriter& writer);
 };
 
-// All the SurfacePermeability cards: the PID is unique among the SurfacePermeability cards (IdSpace::PerCardType,
+// All the SurfacePermeability cards: the id is unique among the SurfacePermeability cards (IdSpace::PerCardType,
 // category Porosity, shared with the other porosity cards only by the check of the coordinator). A GasBagLeakage names
 // it.
 class SurfacePermeabilityTable final : public TypedTable<SurfacePermeabilityTable, SurfacePermeabilityCard>

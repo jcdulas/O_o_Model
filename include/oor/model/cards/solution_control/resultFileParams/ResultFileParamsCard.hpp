@@ -11,9 +11,11 @@ namespace oor::model
 // One ResultFileParams card: values for the parameters of the HDF5 output (the precision of the file, its compression,
 // what is written to it); the eleven that the format lists are in `Hdf5Parameters.hpp`.
 //
-// Card layout:  ResultFileParams  PARAM1  VAL1  PARAM2  VAL2  ...  PARAMi  VALi  fields 1 to 8, then the next lines
+// Record:
+//   ResultFileParams;number;<parameters: parameterName;parameterValue>
+//   ResultFileParams;<parameters: parameterName;parameterValue>
 // A pair is a name and a value in the next field, four to a line. A card may have an integer in the first field before
-// the pairs, which the layout does not have and the format does not explain (it looks like the module number of an
+// the pairs, which the layout does not have and the format does not explain (it looks like the module number of a
 // ModuleResultFileParams carried over); the card reads an integer there as `number` and puts the
 // pairs from the next field, and writes it back where it was. A name the table does not list is kept with its value as
 // written (a later release may add names); a listed name takes the values the table gives it, whose defaults apply when

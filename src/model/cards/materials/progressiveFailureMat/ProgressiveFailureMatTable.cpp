@@ -165,8 +165,8 @@ std::optional<CardProblem> ProgressiveFailureMatFormat::check(const ProgressiveF
     if (const auto problem = checkMaterialId(card.id))
         return problem;
     if (card.failure.empty())
-        return CardProblem{"card.bad-value", std::string(CardProblem::FIELD) + " must be a failure theory name (CUBO)",
-                           "failure"};
+        return CardProblem{"card.bad-value",
+                           std::string(CardProblem::FIELD) + " must be a failure theory name (CuntzeBold)", "failure"};
     if (!std::isfinite(card.density))
         return CardProblem{"card.bad-value", std::string(CardProblem::FIELD) + " must be a finite number", "density"};
     int temperature = 0;

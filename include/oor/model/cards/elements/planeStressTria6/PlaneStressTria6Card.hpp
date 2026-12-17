@@ -9,14 +9,12 @@ namespace oor::model
 {
 
 // One PlaneStressTria6 card: a plane stress triangle with three corners and up to three edge points (a card of another
-// implementation: it is not in the format reference).
+// implementation: it is not in the format).
 //
-// Layout:
-//   PlaneStressTria6  EID  PID  G1  G2  G3  G4  G5  G6
-//                     THETA
+// Record: PlaneStressTria6;id;propId;node1;node2;node3;node4;node5;node6;materialAngle
 //
-// G1 to G3 are the corners and G4 to G6 the optional points on the edges: `nodes` always has room for all six, and an
-// edge point that is blank on the card is 0.
+// node1 to node3 are the corners and node4 to node6 the optional points on the edges: `nodes` always has room for all
+// six, and an edge point that is blank on the card is 0.
 struct PlaneStressTria6Card
 {
     static constexpr std::size_t CORNER_COUNT = 3;

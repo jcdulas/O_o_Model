@@ -10,7 +10,7 @@ namespace
 {
 
 // A FluidMassElemList is the list of the quadrilateral and triangular shells that carry virtual fluid mass (format
-// reference FluidMassElemList: the list holds ShellQuad4 and ShellTria3 elements only); an element of another type in
+//  FluidMassElemList: the list holds ShellQuad4 and ShellTria3 elements only); an element of another type in
 // it has no wetted side to give.
 class FluidMassElemListElementTypeCheck final : public ValidationCheck
 {
@@ -29,8 +29,8 @@ public:
         {
             const std::optional<model::CardLocation> element = model.locate(base::IdSpace::Element, use.id);
             if (!element)
-                continue; // an element that does not exist (or is the end of a THRU range with gaps): not this check's
-                          // business
+                continue; // an element that does not exist (or is the end of a Through range with gaps): not this
+                          // check's business
             const std::string_view name = cardNameAt(model, *element);
             if (isOneOf(name, {"ShellQuad4", "ShellTria3"}))
                 continue;

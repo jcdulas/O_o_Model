@@ -47,7 +47,7 @@ std::optional<HybridInflatorFractionsCard> HybridInflatorFractionsFormat::read(F
     card.type = readKeyword(reader, 2, "basis", GAS_FRACTION_BASIS_WORDS, GasFractionBasis::Mass);
     const int last = reader.lastUsedField();
     requireBlankFields(reader, {3, 4, 5, 6, 7, 8}, last);
-    // Every line that starts with TIME begins the data of a time; a line that does not goes on with the time above.
+    // Every line that starts with time begins the data of a time; a line that does not goes on with the time above.
     bool gap = false;
     for (int lineStart = FIRST_STEP_FIELD; lineStart <= last && !reader.failed(); lineStart += LINE)
     {

@@ -20,10 +20,10 @@ std::optional<CardProblem> ViscousDamperPropNonlinearFormat::check(const Viscous
     if (card.id <= 0)
         return CardProblem{"card.bad-id", "the property ID must be a positive integer", "id"};
     if (card.tableId <= 0)
-        return CardProblem{"card.bad-id",
-                           std::string(CardProblem::FIELD) + " must be the positive ID of a " +
-                               CardProblem::cardNamed("TableDynamic1"),
-                           "tableId"};
+        return CardProblem{
+            "card.bad-id",
+            std::string(CardProblem::FIELD) + " must be the positive ID of a " + CardProblem::cardNamed("TableDynamic"),
+            "tableId"};
     return std::nullopt;
 }
 
@@ -60,7 +60,7 @@ void ViscousDamperPropNonlinearTable::keepRows(const std::vector<std::uint32_t>&
 
 void ViscousDamperPropNonlinearTable::visitReferences(std::uint32_t row, ReferenceVisitor& visitor)
 {
-    // The force-velocity curve is a TableDynamic1, the dynamic table space (the TABLEDi cards).
+    // The force-velocity curve is a TableDynamic, the dynamic table space (the TableDynamic cards).
     if (const base::EntityId tableId = m_tableId.get(row); tableId > 0)
         m_tableId.set(row, visitor.visit("tableId", ReferenceTarget::DynamicTable, tableId));
 }

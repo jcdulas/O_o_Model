@@ -8,24 +8,24 @@
 namespace oor::model
 {
 
-// The subroutine a UserYield names when its UNAME is blank: the standard user defined yield model.
+// The subroutine a UserYield names when its userRoutineName is blank: the standard user defined yield model.
 inline constexpr std::string_view USER_YIELD_DEFAULT_ROUTINE_NAME = "ExternalYield";
 
-// One UserYield card (SOL 700): a yield model that a user subroutine computes. The FMS statement CONNECT SERVICE names
-// the group of the routines; the card gives the group and the routine. The model serves Euler elements with shear
-// strength and is named by an EulerMat (the format reference adds an IsoMat). The yield strength may depend on the
-// damage a JohnsonCookFailure or a UserFailureModel (with EXFAIL2) computes, and on the VOLPLS and SOFTE element
-// variables.
+// One UserYield card (SOL 700): a yield model that a user subroutine computes. The file management statement
+// ServiceConnection SERVICE names the group of the routines; the card gives the group and the routine. The model serves
+// Euler elements with shear strength and is named by an EulerMat (the format adds an IsoMat). The yield strength may
+// depend on the damage a JohnsonCookFailure or a UserFailureModel (with ExternalFailure2) computes, and on the VOLPLS
+// and SOFTE element variables.
 //
-// Card layout: UserYield  YLD  GROUP  UNAME         fields 1 to 3
-// YLD is the number of the yield model (the field the other YLDxxx cards call YID). GROUP is required and UNAME is the
-// name of the subroutine (EXYLD when blank, the one routine the format reference lists); both are names of eight
-// characters at most (checkYieldUserWord). The card does not match UNAME against the list: a name the solver does not
-// know is its error.
+// Record: UserYield;id;groupName;userRoutineName
+// id is the number of the yield model (the field the other yield model cards call yieldModelId). groupName is required
+// and userRoutineName is the name of the subroutine (ExternalYield when blank, the one routine the format lists); both
+// are names of eight characters at most (checkYieldUserWord). The card does not match userRoutineName against the list:
+// a name the solver does not know is its error.
 struct UserYieldCard
 {
     base::EntityId id = 0; // unique among the yield models
-    std::string groupName; // the group of the CONNECT SERVICE statement
+    std::string groupName; // the group of the ServiceConnection statement
     std::string userRoutineName{USER_YIELD_DEFAULT_ROUTINE_NAME};
 };
 

@@ -14,9 +14,9 @@
 #include <string_view>
 #include <vector>
 
-// What each name of an ExplicitParam card takes, typed by hand from the 80 entries of the format reference
-// (ExplicitParamCatalogueData.cpp). The catalogue describes the entries of ONE card type, the way the PARAM catalogue
-// describes the PARAM names: it is not a table of the fields of several cards.
+// What each name of an ExplicitParam card takes, typed by hand from the 80 entries of the format
+// (ExplicitParamCatalogueData.cpp). The catalogue describes the entries of ONE card type, the way the Parameter
+// catalogue describes the Parameter names: it is not a table of the fields of several cards.
 namespace oor::model
 {
 
@@ -25,15 +25,16 @@ enum class ExplicitParamSlotKind : std::uint8_t
     Integer,       // a whole number
     Real,          // a real number; an integer is accepted and kept as the real of the same value
     Word,          // one of a list of words, compared without regard to the case
-    IntegerOrWord, // a whole number, or one word of the list (the batch size of SMP: a number or AUTOMAT)
-    Table,         // the number of a TableDynamic1
+    IntegerOrWord, // a whole number, or one word of the list (the batch size of SharedMemoryParallel: a number or
+                   // AutomaticSize)
+    Table,         // the number of a TableDynamic
     Grid,          // the number of a grid point
     RigidBody      // the name of a rigid body, RigidAssembly(id) or RigidMat(id), or one word of the list (Automatic)
 };
 
 [[nodiscard]] std::string_view explicitParamSlotKindName(ExplicitParamSlotKind kind) noexcept;
 
-// The numbers a slot accepts: the limits the format reference gives with the kind (a positive real, a real from 0.0
+// The numbers a slot accepts: the limits the format gives with the kind (a positive real, a real from 0.0
 // to 0.15).
 struct ExplicitParamRange
 {
@@ -49,14 +50,14 @@ struct ExplicitParamRange
 
 enum class ExplicitParamDefaultKind : std::uint8_t
 {
-    None,     // the field may be blank and the format reference states no value for it
+    None,     // the field may be blank and the format states no value for it
     Required, // the field must be given
     Integer,  // blank is this integer
     Real,     // blank is this real
     Word,     // blank is this word
-    SameAs,   // blank is the value of another slot of the entry (NBY is NBX)
-    Computed // blank is a value the format reference derives from other data (a fraction of another parameter, a solver
-             // choice)
+    SameAs,   // blank is the value of another slot of the entry (cubeCountY is cubeCountX)
+    Computed  // blank is a value the format derives from other data (a fraction of another parameter, a solver
+              // choice)
 };
 
 struct ExplicitParamDefault
@@ -68,22 +69,23 @@ struct ExplicitParamDefault
     std::size_t slot = 0; // SameAs: the index of the slot whose value stands in
 };
 
-// One value of an entry: what it holds, the field of the format reference (VALUE, NSUBMAX, ...) and what a blank means.
-// The format reference gives many entries the same generic field names (VALUE, OPTION1); the neutral name says what the
-// value is for its entry (outputInterval for the VALUE of ATBAOUT, transportScheme for the OPTION1 of EULTRAN).
+// One value of an entry: what it holds, the field of the format (fieldValue, NSUBMAX, ...) and what a blank means.
+// The format gives many entries the same generic field names (fieldValue, OPTION1); the neutral name says what the
+// value is for its entry (outputInterval for the fieldValue of ATBAOUT, transportScheme for the OPTION1 of EULTRAN).
 struct ExplicitParamSlot
 {
     const char* name = ""; // the neutral name, camelCase: the field a reference visitor is given
     ExplicitParamSlotKind kind = ExplicitParamSlotKind::Real;
     ExplicitParamRange range; // Integer, Real and IntegerOrWord
-    std::string_view words;   // the allowed words separated by '|' ("YES|NO"); empty: any word
+    std::string_view words;   // the allowed words separated by '|' ("Yes|No"); empty: any word
     ExplicitParamDefault defaultValue;
 
     [[nodiscard]] bool required() const noexcept { return defaultValue.kind == ExplicitParamDefaultKind::Required; }
     [[nodiscard]] std::vector<std::string_view> allowedWords() const;
 };
 
-// One layout of the values of an entry. Most names have one; CONTACT has one per option and SMP one per keyword.
+// One layout of the values of an entry. Most names have one; ContactOutput has one per option and SharedMemoryParallel
+// one per keyword.
 struct ExplicitParamForm
 {
     std::string_view selector; // the word that picks the form among those of its name; empty for the only form
@@ -92,32 +94,33 @@ struct ExplicitParamForm
     std::size_t tailMinimum = 0;           // the number of values the list needs at least
 };
 
-// A name of the format reference chapter: the sub-entry (or the sub-entries, when it has several forms).
+// A name of the format chapter: the sub-entry (or the sub-entries, when it has several forms).
 struct ExplicitParamEntry
 {
     std::string_view name; // the neutral name (OccupantAccelerationOutput for ATBAOUT)
     // An entry with several forms: the index of the value that holds the selector word (0 is field 2) and the format
-    // reference name of that value. -1 for an entry with one form.
+    //  name of that value. -1 for an entry with one form.
     int selectorIndex = -1;
     const char* selectorName = "";
-    // How many leading values, with the name, tell which setting a card gives (CONTACT: the option; SMP: the entity
-    // and the keyword). Two cards of the same setting are a repeat (see explicitParamIdentity). -1: the entry may be
-    // given any number of times (MATRMERG merges one group of rigid bodies per card).
+    // How many leading values, with the name, tell which setting a card gives (ContactOutput: the option;
+    // SharedMemoryParallel: the entity and the keyword). Two cards of the same setting are a repeat (see
+    // explicitParamIdentity). -1: the entry may be given any number of times (MatrixMergeKind merges one group of rigid
+    // bodies per card).
     int identityValues = 0;
     std::vector<ExplicitParamForm> forms;
 };
 
-// The names of the format reference and what is known of each. A name the catalogue does not know is a valid
+// The names of the format and what is known of each. A name the catalogue does not know is a valid
 // ExplicitParam all the same: the card keeps its values as written.
 class ExplicitParamCatalogue
 {
 public:
     [[nodiscard]] static const ExplicitParamCatalogue& instance();
 
-    // The entries in the order of the format reference.
+    // The entries in the order of the format.
     [[nodiscard]] std::span<const ExplicitParamEntry> entries() const noexcept { return m_entries; }
 
-    // The entry of a neutral ExplicitParam name, nullptr when the format reference has none.
+    // The entry of a neutral ExplicitParam name, nullptr when the format has none.
     [[nodiscard]] const ExplicitParamEntry* find(std::string_view name) const;
 
     // The form of `entry` that a card with these values follows: the only one, or the one whose selector is the word at
@@ -129,7 +132,7 @@ public:
     // does not know, a form that cannot be chosen and a value beyond the layout.
     [[nodiscard]] const ExplicitParamSlot* slotOf(const ExplicitParamCard& card, std::size_t index) const;
 
-    // What is wrong with the values of a card of a known name, in a sentence with the format reference name of the
+    // What is wrong with the values of a card of a known name, in a sentence with the format name of the
     // field; nullopt when they fit or the name is not in the catalogue.
     [[nodiscard]] std::optional<CardProblem> problemWith(const ExplicitParamCard& card) const;
 
@@ -153,8 +156,9 @@ void normaliseExplicitParam(ExplicitParamCard& card);
 // are returned as written.
 [[nodiscard]] std::vector<ExplicitParamValue> resolveExplicitParamValues(const ExplicitParamCard& card);
 
-// The text that says which setting of its entry a card gives ("CONTACT,FORCE", "SMP,BEAMS,BATCHSIZ", "HICGRAV");
-// nullopt for a name the catalogue does not know and for an entry that may be repeated.
+// The text that says which setting of its entry a card gives ("ContactOutput,PointForceLoad",
+// "SharedMemoryParallel,BeamEntities,BatchSize", "HICGRAV"); nullopt for a name the catalogue does not know and for an
+// entry that may be repeated.
 [[nodiscard]] std::optional<std::string> explicitParamIdentity(const ExplicitParamCard& card);
 
 // A value that names another card.
@@ -164,7 +168,7 @@ struct ExplicitParamReference
     base::EntityId id;
 };
 
-// What value `index` of the card refers to: the TableDynamic1 of a Table slot, the grid point of a Grid slot and the
+// What value `index` of the card refers to: the TableDynamic of a Table slot, the grid point of a Grid slot and the
 // rigid material of a RigidMat(id) rigid body name. An RigidAssembly(id) name is not a reference: the new assembly of a
 // RigidBodyMerge does not exist yet, and the others may be assemblies that an earlier card creates.
 [[nodiscard]] std::optional<ExplicitParamReference> explicitParamReference(const ExplicitParamCard& card,

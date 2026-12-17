@@ -19,7 +19,7 @@ struct ConnectorSearchControlFormat
 };
 
 // All the ConnectorSearchControl cards. A card has no ID (IdSpace::None, category Other) and any number of them may be
-// in a deck; its SET3ID names a TypedListSet3 (`Set`). The cards are kept whole.
+// in a deck; its elementSetId names a TypedIdList (`Set`). The cards are kept whole.
 class ConnectorSearchControlTable final : public TypedTable<ConnectorSearchControlTable, ConnectorSearchControlCard>
 {
 public:

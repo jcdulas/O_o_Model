@@ -6,14 +6,14 @@ namespace oor::model
 {
 
 // One HeatAnisoMatTemperature card: the temperature dependent properties of a HeatAnisoMat (anisotropic thermal
-// conductivity). Each field holds the ID of a TABLEMi (0 when blank: the property does not depend on the temperature)
-// whose function multiplies the property of the same name on the HeatAnisoMat with the same MID.
+// conductivity). Each field holds the ID of a TableMaterial (0 when blank: the property does not depend on the
+// temperature) whose function multiplies the property of the same name on the HeatAnisoMat with the same id.
 //
-// Card layout:
-//   HeatAnisoMatTemperature  MID  T(KXX)   T(KXY)   T(KXZ)   T(KYY)   T(KYZ)   T(KZZ)   T(CP)
-//                            (blank)  T(HGEN)
-// T(HGEN) is field 10 (the format reference grid draws the blank cell before it). This card follows the format
-// reference, whose fields are those of the HeatAnisoMat one for one.
+// Record: HeatAnisoMatTemperature;id;conductivityXxTableId;conductivityXyTableId;conductivityXzTableId;
+//     conductivityYyTableId;conductivityYzTableId;conductivityZzTableId;specificHeatTableId;
+//     heatGenerationFactorTableId
+// T(heatGenerationFactor) is field 10 (the format grid draws the blank cell before it). This card follows the format
+// , whose fields are those of the HeatAnisoMat one for one.
 //
 // The HeatAnisoMat card is not typed yet: until it is, the ID is a reference to a material
 // that the reference check cannot resolve.

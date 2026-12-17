@@ -7,14 +7,14 @@ namespace oor::analysis
 namespace
 {
 
-// A SOL statement whose number or name is not a solution sequence of the format reference.
+// A SOL statement whose number or name is not a solution sequence of the format.
 class UnknownSolutionSequenceCheck final : public ValidationCheck
 {
 public:
     static constexpr CheckInfo INFO{"solution.unknown-solution-sequence",
                                     base::Severity::Warning,
                                     "solution",
-                                    "The SOL statement names a solution sequence that is not in the format reference.",
+                                    "The SOL statement names a solution sequence that is not in the format.",
                                     false,
                                     CheckScope::Deck};
 
@@ -25,9 +25,9 @@ public:
         const model::ExecutiveControl& executive = context.root().control().executive;
         if (executive.findLast("SolutionSequence") != nullptr && !executive.solutionNumber())
             sink.reportStatement("SolutionSequence", 0,
-                                 "the solution sequence is not one of the format reference (a number such as 101, or a "
+                                 "the solution sequence is not one of the format (a number such as 101, or a "
                                  "name such as SESTATIC)",
-                                 "use a solution sequence of the format reference, or an alter for a user sequence");
+                                 "use a solution sequence of the format, or an alter for a user sequence");
     }
 };
 

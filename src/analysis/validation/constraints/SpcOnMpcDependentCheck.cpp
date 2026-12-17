@@ -10,10 +10,10 @@ namespace oor::analysis
 namespace
 {
 
-// A degree of freedom that is the dependent term of an MPC equation and is also fixed by a SinglePointConstr,
-// SinglePointConstrList or the PS field of its grid point. The two commands are taken together for each subcase
-// (constraintCombinations): the single point constraints of one subcase do not meet the multipoint constraints of
-// another. The PS field of a grid point is fixed in every subcase.
+// A degree of freedom that is the dependent term of a multipoint constraint equation and is also fixed by a
+// SinglePointConstr, SinglePointConstrList or the permanentConstraints field of its grid point. The two commands are
+// taken together for each subcase (constraintCombinations): the single point constraints of one subcase do not meet the
+// multipoint constraints of another. The permanentConstraints field of a grid point is fixed in every subcase.
 class SpcOnMpcDependentCheck final : public ValidationCheck
 {
 public:
@@ -63,7 +63,8 @@ public:
         for (const ConstraintCombination& combination : combinations)
         {
             // The combinations are sorted by their multipoint sets: the dependent terms are gathered once for the
-            // combinations that share them, and the PS fields, which every one of these has, are judged then.
+            // combinations that share them, and the permanentConstraints fields, which every one of these has, are
+            // judged then.
             if (judgedMpcSets == nullptr || *judgedMpcSets != combination.mpcSets)
             {
                 judgedMpcSets = &combination.mpcSets;

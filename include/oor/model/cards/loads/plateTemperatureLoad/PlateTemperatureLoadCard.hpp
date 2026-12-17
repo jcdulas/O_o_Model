@@ -12,12 +12,12 @@ namespace oor::model
 // One PlateTemperatureLoad card: the temperature field of plate, membrane and composite elements, as an average
 // temperature and a gradient through the thickness.
 //
-// Card layout: PlateTemperatureLoad  SID  EID1  TBAR  TPRIME  T1  T2
-//                                   EID2  EID3  EID4  EID5  EID6  EID7  -etc.-
-// or, on the continuation lines, ranges: EID2  "THRU"  EIDi  EIDj  "THRU"  EIDk
-// The elements are EID1, then the continuation lines, kept as written: single elements and THRU ranges, in order. TBAR
-// and TPRIME are 0.0 when blank. T1 and T2 (the temperatures at the stress points of the property) are
-// NaN when blank: with both blank the program computes them from TBAR and TPRIME.
+// Record: PlateTemperatureLoad;id;elemId1;meanTemperature;temperatureGradient;temperature1;temperature2;
+//     <elements: elemId>
+// The list may hold ranges (elemId2;Through;elemId3). The elements are elemId1, then the continuation lines, kept as
+// written: single elements and Through ranges, in order. meanTemperature and temperatureGradient are 0.0 when blank.
+// temperature1 and temperature2 (the temperatures at the stress points of the property) are NaN when blank: with both
+// blank the program computes them from meanTemperature and temperatureGradient.
 struct PlateTemperatureLoadCard
 {
     static constexpr double BLANK_TEMPERATURE = std::numeric_limits<double>::quiet_NaN();
@@ -27,7 +27,7 @@ struct PlateTemperatureLoadCard
     double temperatureGradient = 0.0;
     double temperature1 = BLANK_TEMPERATURE;
     double temperature2 = BLANK_TEMPERATURE;
-    std::vector<ElementRun> elements; // the first one is EID1, a single element
+    std::vector<ElementRun> elements; // the first one is elemId1, a single element
 };
 
 } // namespace oor::model

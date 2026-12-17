@@ -3,15 +3,15 @@
 # O_o_Model test model: axisymmetric acoustic cavity with radial slots
 #
 # Covers:
-#   - cards: AXSLOT, GRIDF, GRIDS, CAXIF2, CAXIF3, CAXIF4, CSLOT3, CSLOT4,
-#     SLBDY
+#   - cards: AcousticSlotControl, AcousticSlotFluidPoint, AcousticSlotSurfacePoint, AcousticAxisymFluid2, AcousticAxisymFluid3, AcousticAxisymFluid4, AcousticSlot3, AcousticSlot4,
+#     AcousticSlotBoundary
 #   - solution: SOL 103 (acoustic modes of the cavity, harmonic 0)
 #   - outputs: eigenvalues, eigenvectors (pressures)
 # Run notes:
 #   - an air cavity, radius 50 mm, length 100 mm (r, z in the basic x, y),
 #     opening at r = 50 on six radial slots 5 mm wide that reach r = 80;
 #     the slot points on the interface (r = 50) name the fluid points 11,
-#     12 and 13 (GRIDF, same place) of the central cavity elements next to
+#     12 and 13 (AcousticSlotFluidPoint, same place) of the central cavity elements next to
 #     it
 #   - units: mm, N, t, s
 # Written for this project, to exercise the reader.

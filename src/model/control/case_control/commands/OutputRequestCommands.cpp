@@ -3,11 +3,13 @@
 namespace oor::model
 {
 
-// format reference, the output requests of the physical and the solution sets: NAME(options) = ALL | NONE | set ID. A
-// deck may repeat a request with other options (DISP(PLOT) = ALL and DISP(PRINT) = 5); each is its own request.
+// format, the output requests of the physical and the solution sets: NAME(options) = All | None | set ID.
+// A deck may repeat a request with other options (DisplacementOutput(PlotOnly) = All and
+// DisplacementOutput(PrintListing) = 5); each is its own request.
 void defineOutputRequestCommands(CommandCatalogue& commands)
 {
-    // Nodal results. format reference: DISPLACEMENT, VECTOR and PRESSURE are one command under three names.
+    // Nodal results. format: DisplacementOutput, DisplacementOutput and DisplacementOutput are one command under three
+    // names.
     commands.output("DisplacementOutput");
     commands.output("VelocityOutput");
     commands.output("AccelOutput");
@@ -22,7 +24,8 @@ void defineOutputRequestCommands(CommandCatalogue& commands)
     commands.output("NormalVelocityOutput");
     commands.output("RelativeDisplacementOutput");
 
-    // Element results. format reference: FORCE is also ELFORCE, STRESS is also ELSTRESS, STRAIN is also ELSTRAIN.
+    // Element results. format: ElemForceOutput is also ElemForceOutput, StressOutput is also StressOutput, StrainOutput
+    // is also StrainOutput.
     commands.output("ElemForceOutput");
     commands.output("StressOutput");
     commands.output("StrainOutput");

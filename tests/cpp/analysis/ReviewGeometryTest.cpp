@@ -49,12 +49,11 @@ TEST_CASE("the ring of an axisymmetric trapezoid has the volume of the integral 
     //   area               = integral of (2 - z) dz         = 3/2
     //   integral of r dA   = integral of (2 - z)^2 / 2 dz   = 7/6   (the centroid is at r = 7/9)
     // The mean radius of the four corners is 3/4, which would give 9/8 instead of 7/6.
-    const Model model =
-        readModelText(std::string(PROPERTIES) + grid(1, 0, 0, 0) + grid(2, 2, 0, 0) + grid(3, 1, 0, 1) +
-                      grid(4, 0, 0, 1) + grid(5, -2, 0, 0) + grid(6, -1, 0, 1) +
-                      "AxisymQuad;10;1;1;2;3;4\n"   // counter-clockwise seen from -y
-                      "AxisymQuad;11;1;1;4;3;2\n"   // the same section, its corners the other way round
-                      "AxisymQuad;12;1;1;5;6;4\n"); // its mirror image on the negative side of x
+    const Model model = readModelText(std::string(PROPERTIES) + grid(1, 0, 0, 0) + grid(2, 2, 0, 0) + grid(3, 1, 0, 1) +
+                                      grid(4, 0, 0, 1) + grid(5, -2, 0, 0) + grid(6, -1, 0, 1) +
+                                      "AxisymQuad9;10;1;1;2;3;4\n" // counter-clockwise seen from -y
+                                      "AxisymQuad9;11;1;1;4;3;2\n" // the same section, its corners the other way round
+                                      "AxisymQuad9;12;1;1;5;6;4\n"); // its mirror image on the negative side of x
     const double expected = 2.0 * std::numbers::pi * 7.0 / 6.0;
     const ElementValues values = geometryOf(model, 10);
     REQUIRE(values.area == Approx(1.5));
@@ -72,8 +71,8 @@ TEST_CASE("the rings of an axisymmetric rectangle, of a slice of a cone and of a
     const Model model =
         readModelText(std::string(PROPERTIES) + grid(1, 1, 0, 0) + grid(2, 2, 0, 0) + grid(3, 2, 0, 1) +
                       grid(4, 1, 0, 1) + grid(5, 10, 0, 0) + grid(6, 11, 0, 0) + grid(7, 11, 0, 2) + grid(8, 10, 0, 1) +
-                      "AxisymQuad;10;1;1;2;3;4\n"
-                      "AxisymQuad;11;1;5;6;7;8\n"
+                      "AxisymQuad9;10;1;1;2;3;4\n"
+                      "AxisymQuad9;11;1;5;6;7;8\n"
                       "AxisymTria;12;1;1;2;4\n");
     // a rectangle from r = 1 to 2, one unit high: its centroid is the mean of its corners, r = 3/2
     REQUIRE(geometryOf(model, 10).area == Approx(1.0));
@@ -92,10 +91,11 @@ TEST_CASE("a panel with an absurd number of boxes is left out of the list and th
 {
     // 1000: 2 x 4 boxes. 2000: a span count no panel has. 3000: each count is plausible alone, their product is not.
     // 2147483000: a small lattice of 30 x 30 boxes whose last ID, 2147483899, is above the largest ID (2147483647).
-    const Model model = readModelText("AeroLiftingPanel1;1000;1;;2;4;;;1;0.;0.;0.;2.;1.;4.;0.;2.\n"
-                                      "AeroLiftingPanel1;2000;1;;2000000000;4;;;1;0.;0.;0.;2.;1.;4.;0.;2.\n"
-                                      "AeroLiftingPanel1;3000;1;;50000;50000;;;1;0.;0.;0.;2.;1.;4.;0.;2.\n"
-                                      "AeroLiftingPanel1;2147483000;1;;30;30;;;1;0.;0.;0.;2.;1.;4.;0.;2.\n");
+    const Model model = readModelText(
+        "AeroLiftingPanel;1000;1;;2;4;;;1;0.;0.;0.;2.;1.;4.;0.;2.\n"
+        "AeroLiftingPanel;2000;1;;2000000000;4;;;1;0.;0.;0.;2.;1.;4.;0.;2.\n"
+        "AeroLiftingPanel;3000;1;;50000;50000;;;1;0.;0.;0.;2.;1.;4.;0.;2.\n"
+        "AeroLiftingPanel;2147483000;1;;30;30;;;1;0.;0.;0.;2.;1.;4.;0.;2.\n");
     std::vector<base::EntityId> skipped;
     const std::vector<AeroPanelBoxes> panels = allAeroPanelBoxes(model, &skipped);
     REQUIRE(panels.size() == 1);
@@ -118,10 +118,10 @@ TEST_CASE("a panel with an absurd number of boxes is left out of the list and th
     }
 }
 
-TEST_CASE("a bush with an orientation node is drawn from GA to GB only", "[analysis][geometry]")
+TEST_CASE("a bush with an orientation node is drawn from nodeA to nodeB only", "[analysis][geometry]")
 {
-    // grid points 1 and 2 are the ends of the bush, grid point 3 its orientation node G0
-    const Model model = readModelText("BushProp;1;Stiffness;100.\n" + grid(1, 0, 0, 0) + grid(2, 4, 0, 0) +
+    // grid points 1 and 2 are the ends of the bush, grid point 3 its orientation node node0
+    const Model model = readModelText("BushingProp;1;Stiffness;100.\n" + grid(1, 0, 0, 0) + grid(2, 4, 0, 0) +
                                       grid(3, 0, 1, 0) + "Bushing;11;1;1;2;3\n");
     const DisplayMesh mesh = buildDisplayMesh(model, DisplayMeshOptions{});
     REQUIRE(mesh.connectionEid == std::vector<std::int32_t>{11});

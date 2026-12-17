@@ -14,17 +14,18 @@ namespace
 
 constexpr std::array<std::string_view, 4> SECTION_KEYWORDS{"ElemSet", "SpotWeld", "SeamWeld", "ExcludedElemSet"};
 
-constexpr int PAIRS_PER_LINE = 3; // ELSIDi and PFTGIDi side by side, from field 3
-constexpr int SETS_PER_LINE = 7;  // XELSIDi in fields 3 to 9
+constexpr int PAIRS_PER_LINE = 3; // elemSetIds<i> and fatiguePropIds<i> side by side, from field 3
+constexpr int SETS_PER_LINE = 7;  // excludedElemSetIds<i> in fields 3 to 9
 constexpr int FIRST_DATA_FORMAT_FIELD = 3;
 
-// The format reference field of the ELSIDi of the pair `position` (0 to 2) of a line; its PFTGIDi is the next field.
+// The format field of the elemSetIds<i> of the pair `position` (0 to 2) of a line; its fatiguePropIds<i> is the next
+// field.
 constexpr int pairFormatField(int position) noexcept
 {
     return FIRST_DATA_FORMAT_FIELD + 2 * position;
 }
 
-// An ELSET or SPOTW section: pairs of a set of elements and its properties, three to a line.
+// An ElemSet or SpotWeld section: pairs of a set of elements and its properties, three to a line.
 void readPairs(FieldReader& reader, const LineSection& section, std::vector<FatigueDefinitionPair>& pairs)
 {
     for (int line = section.firstLine; line <= section.lastLine && !reader.failed(); ++line)
@@ -51,11 +52,12 @@ void readPairs(FieldReader& reader, const LineSection& section, std::vector<Fati
         }
     }
     if (pairs.empty() && !reader.failed())
-        reader.error("card.missing-field", "an " + section.keyword + " line needs at least one set of elements, ELSID1",
-                     "elemSetIds");
+        reader.error("card.missing-field",
+                     "an " + section.keyword + " line needs at least one set of elements, elemSetIds1", "elemSetIds");
 }
 
-// A SEAMW section: one group on each line, ELSIDi PFTGIDi NDSIDi WELDi TYPEi in fields 3 to 7.
+// A SeamWeld section: one group on each line, elemSetIds<i> fatiguePropIds<i> nodeSetIds<i> weldType<i> weldLocation<i>
+// in fields 3 to 7.
 void readSeams(FieldReader& reader, const LineSection& section, std::vector<FatigueDefinitionSeam>& seams)
 {
     for (int line = section.firstLine; line <= section.lastLine && !reader.failed(); ++line)
@@ -74,10 +76,10 @@ void readSeams(FieldReader& reader, const LineSection& section, std::vector<Fati
         seams.push_back(seam);
     }
     if (seams.empty() && !reader.failed())
-        reader.error("card.missing-field", "a SeamWeld line needs at least one group, ELSID1", "elemSetIds");
+        reader.error("card.missing-field", "a SeamWeld line needs at least one group, elemSetIds1", "elemSetIds");
 }
 
-// An XELSET section: the sets of elements that are left out, seven to a line.
+// An ExcludedElemSet section: the sets of elements that are left out, seven to a line.
 void readExcluded(FieldReader& reader, const LineSection& section, std::vector<base::EntityId>& sets)
 {
     for (int line = section.firstLine; line <= section.lastLine && !reader.failed(); ++line)
@@ -90,7 +92,8 @@ void readExcluded(FieldReader& reader, const LineSection& section, std::vector<b
         }
     }
     if (sets.empty() && !reader.failed())
-        reader.error("card.missing-field", "an XELSET line needs at least one set of elements, XELSID1",
+        reader.error("card.missing-field",
+                     "an ExcludedElemSet line needs at least one set of elements, excludedElemSetIds1",
                      "excludedElemSetIds");
 }
 
@@ -130,7 +133,7 @@ void readSections(FieldReader& reader, FatigueDefinitionCard& card)
     }
 }
 
-// Writes the pairs of an ELSET or SPOTW section from line `line`; returns the line after it.
+// Writes the pairs of an ElemSet or SpotWeld section from line `line`; returns the line after it.
 int writePairs(FieldWriter& writer, int line, std::string_view keyword, const std::vector<FatigueDefinitionPair>& pairs)
 {
     if (pairs.empty())
@@ -252,7 +255,7 @@ void FatigueDefinitionFormat::write(const FatigueDefinitionCard& card, FieldWrit
         writeKeywordUnlessDefault(writer, fatigueField(seamLine, 6), FATIGUE_DEFINITION_WELD_WORDS, seam.weld,
                                   FatigueDefinitionWeld::Generic);
         writeKeyword(writer, fatigueField(seamLine, 7), FATIGUE_DEFINITION_LOCATION_WORDS,
-                     seam.location); // its default depends on WELD
+                     seam.location); // its default depends on weldType
     }
     line += static_cast<int>(card.seamWelds.size());
     if (!card.excludedElemSetIds.empty())

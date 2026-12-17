@@ -45,7 +45,7 @@ base::Vec3 nanPoint() noexcept
 // The geometry the frames of the entities are made of.
 struct Geometry
 {
-    std::vector<base::Mat3> nodeOutput; // grid points: the CD system
+    std::vector<base::Mat3> nodeOutput; // grid points: the displacementFrameId system
     std::vector<base::Mat3> element;
     std::vector<base::Mat3> material;
 };
@@ -109,8 +109,8 @@ struct EntitySet
 };
 
 // True when two frames are one within the rounding of their axes: each entry within 1e-14 (the change between them a
-// turn of less than 1e-14 radians). The material frame of a ShellQuad4 without MCID and THETA (from the line G1-G2) and
-// its element frame (from the diagonals) are one on a rectangle, to their rounding only.
+// turn of less than 1e-14 radians). The material frame of a ShellQuad4 without matFrameId and materialAngle (from the
+// line node1-node2) and its element frame (from the diagonals) are one on a rectangle, to their rounding only.
 bool sameFrames(const base::Mat3& a, const base::Mat3& b) noexcept
 {
     constexpr double ROUNDING = 1.0e-14;
@@ -279,7 +279,8 @@ EntitySet computeEntityFrames(const model::Model& model, const results::ResultAt
     const bool byProperty = solid && (!declared || stored.kind == StoredFrame::Mixed);
     if (byProperty)
     {
-        // the material system of a solid is the CORDM of its property: 0 the basic system, a rectangular system its own
+        // the material system of a solid is the MatFrameDefault of its property: 0 the basic system, a rectangular
+        // system its own
         const SystemDefinitions definitions = readSystemDefinitions(model);
         std::unordered_map<base::EntityId, base::Mat3> axes;
         for (std::size_t entity = 0; entity < count; ++entity)

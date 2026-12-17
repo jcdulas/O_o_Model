@@ -4,16 +4,16 @@
 # with every degree-of-freedom set entry, and user sets (SOL 103)
 #
 # Covers:
-#   - cards: ASET, BSET, BSET1, CSET, CSET1, QSET, QSET1, OMIT, OMIT1, USET,
-#     USET1, DEFUSET
+#   - cards: AnalysisDofSet, FixedBoundaryDofSet, FixedBoundaryDofSetList, FreeBoundaryDofSet, FreeBoundaryDofSetList, GeneralizedDofSet, GeneralizedDofSetList, OmittedDofSet, OmittedDofSetList, UserDofSet,
+#     UserDofSetList, DofSetRenames
 #   - solution: SOL 103 (normal modes of a cantilever plate reduced to a
 #     boundary set and eight generalized coordinates)
 #   - outputs: eigenvalues, eigenvectors
 # Run notes:
-#   - the q-set (SPOINT 1001 to 1008) makes the solver compute component modes of
-#     the residual structure with EIGRL 2 (PARAM,METHCMRS), b-set fixed and
-#     c-set free; the system modes use EIGRL 1
-#   - PARAM,USETPRT,0 with USETSTR1 prints the user sets U1 and U2
+#   - the q-set (ScalarPoint 1001 to 1008) makes the solver compute component modes of
+#     the residual structure with LanczosEigenMethod 2 (Parameter ResidualModeMethod), b-set fixed and
+#     c-set free; the system modes use LanczosEigenMethod 1
+#   - Parameter DofSetPrint,0 with USETSTR1 prints the user sets U1 and U2
 # Written for this project, to exercise the reader.
 # How to run it, what to bring back: validation/models/README.md.
 # ============================================================================
@@ -31,7 +31,7 @@ Parameter;PostprocessingFile;-1
 Parameter;ResidualModeMethod;2
 Parameter;DofSetPrint;0
 Parameter;DofSetPrintSets1;U1:U2
-# Units: mm, N, tonne, s. Aluminium plate 80 x 20 x 2 mm, 8 x 2 CQUAD4,
+# Units: mm, N, tonne, s. Aluminium plate 80 x 20 x 2 mm, 8 x 2 ShellQuad4,
 # clamped at x = 0.
 IsoMat;1;7.E+4;;0.33;2.7E-9
 ShellProp;1;1;2.;1;;1
@@ -80,25 +80,25 @@ ShellQuad4;15;1;17;18;28;27
 ShellQuad4;16;1;18;19;29;28
 SinglePointConstrList;1;123456;1;11;21
 # Analysis set: the tip (fixed boundary, b-set), the mid-span line (free
-# boundary in z, c-set), one more point retained by ASET (it goes to the
-# b-set, as BSET and CSET are both given) and eight generalized
-# coordinates (q-set). Every other degree of freedom is omitted; OMIT and
-# OMIT1 name a few of them explicitly.
+# boundary in z, c-set), one more point retained by AnalysisDofSet (it goes to the
+# b-set, as FixedBoundaryDofSet and FreeBoundaryDofSet are both given) and eight generalized
+# coordinates (q-set). Every other degree of freedom is omitted; OmittedDofSet and
+# OmittedDofSetList name a few of them explicitly.
 FixedBoundaryDofSet;9;12345;19;12345
-FixedBoundaryDofSet1;12345;29
+FixedBoundaryDofSetList;12345;29
 FreeBoundaryDofSet;5;3
-FreeBoundaryDofSet1;3;15;25
+FreeBoundaryDofSetList;3;15;25
 AnalysisDofSet;17;3
 ScalarPoint;1001;Through;1008
-GeneralizedDofSet1;0;1001;Through;1006
+GeneralizedDofSetList;0;1001;Through;1006
 GeneralizedDofSet;1007;0;1008;0
 OmittedDofSet;13;3;23;3
-OmittedDofSet1;3;3;Through;4
-# User sets: U1 and U2 are printed by PARAM,USETSTR1; U4 is renamed TIPS.
+OmittedDofSetList;3;3;Through;4
+# User sets: U1 and U2 are printed by Parameter USETSTR1; U4 is renamed TIPS.
 UserDofSet;U1;9;3;29;3
-UserDofSet1;U2;3;5;15;25
+UserDofSetList;U2;3;5;15;25
 DofSetRenames;U4;TIPS
-UserDofSet1;TIPS;3;9;19;29
-# EIGRL 1: system modes; EIGRL 2: component modes of the residual.
+UserDofSetList;TIPS;3;9;19;29
+# LanczosEigenMethod 1: system modes; LanczosEigenMethod 2: component modes of the residual.
 LanczosEigenMethod;1;;;5
 LanczosEigenMethod;2;;;8

@@ -20,13 +20,14 @@ struct RealEigenMethodFormat
 };
 
 // All the RealEigenMethod cards. The ID is a method ID, in the ID space that LanczosEigenMethod shares
-// (IdSpace::Method). A blank F1 or F2 is NaN in its column, a blank ND is NO_DESIRED_MODE_COUNT.
+// (IdSpace::Method). A blank frequency1 or frequency2 is NaN in its column, a blank desiredModeCount is
+// NO_DESIRED_MODE_COUNT.
 class RealEigenMethodTable final : public TypedTable<RealEigenMethodTable, RealEigenMethodCard>
 {
 public:
     static constexpr std::string_view NAME = "RealEigenMethod";
     static inline const CardTypeInfo INFO{NAME, CardCategory::Method, base::IdSpace::Method};
-    // A blank ND in its column (an ND given is 0 or more).
+    // A blank desiredModeCount in its column (a desiredModeCount given is 0 or more).
     static constexpr std::int32_t NO_DESIRED_MODE_COUNT = std::numeric_limits<std::int32_t>::min();
     using Format = RealEigenMethodFormat;
 

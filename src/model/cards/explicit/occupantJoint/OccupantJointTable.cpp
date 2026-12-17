@@ -13,7 +13,7 @@ namespace
 {
 
 // The places of the fields of the two lines of grid points and element numbers, and their names in the format
-// reference.
+// .
 constexpr int NODE_FIELDS[8] = {9, 10, 11, 12, 17, 18, 19, 20};
 constexpr int ELEM_ID_FIELDS[6] = {13, 14, 15, 21, 22, 23};
 constexpr const char* NODE_NAMES[8] = {"orientationNode", "node1", "node2", "node3",

@@ -21,9 +21,9 @@ struct RigidShellSolidConnectionFormat
     static void write(const RigidShellSolidConnectionCard& card, FieldWriter& writer);
 };
 
-// All the RigidShellSolidConnection cards. A rigid element is an element: its ID is unique among the rigid
-// elements. The six IDs of a card are one column of six values; they are element references for TYPE = ELEM and grid
-// point references for TYPE = GRID.
+// All the RigidShellSolidConnection cards. A rigid element is an element: its ID is unique among the rigid elements.
+// The six IDs of a card are one column of six values; they are element references for kind = Elements and grid point
+// references for kind = Node.
 class RigidShellSolidConnectionTable final
     : public TypedTable<RigidShellSolidConnectionTable, RigidShellSolidConnectionCard>
 {

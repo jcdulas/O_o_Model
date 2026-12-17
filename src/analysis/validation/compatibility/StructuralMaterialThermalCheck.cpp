@@ -7,7 +7,7 @@ namespace oor::analysis
 namespace
 {
 
-// The structural solutions of the format reference: the static, normal modes, buckling and response sequences. The heat
+// The structural solutions of the format: the static, normal modes, buckling and response sequences. The heat
 // transfer ones (153, 159) are left out, as they take thermal materials.
 bool isStructuralSolution(std::int64_t solution) noexcept
 {
@@ -15,7 +15,7 @@ bool isStructuralSolution(std::int64_t solution) noexcept
 }
 
 // A structural analysis whose property names a material that only exists as a heat transfer one: a HeatIsoMat or
-// HeatAnisoMat with that ID and no IsoMat, AnisoMat2D, ... The element has no stiffness (format reference: the material
+// HeatAnisoMat with that ID and no IsoMat, AnisoMat2D, ... The element has no stiffness (format: the material
 // of a structural property is an IsoMat, AnisoMat2D, OrthoMat2D, ...).
 class StructuralMaterialThermalCheck final : public ValidationCheck
 {

@@ -10,14 +10,13 @@ namespace oor::model
 
 // One PointMassMatrix card: a concentrated mass at a grid point, given as a full 6 x 6 symmetric mass matrix.
 //
-// Card layout (the values run on over the continuation lines, eight fields each):
-//   PointMassMatrix  EID  G  CID  M11  M21  M22  M31  M32
-//                    M33  M41  M42  M43  M44  M51  M52  M53
-//                    M54  M55  M61  M62  M63  M64  M65  M66
+// Record: PointMassMatrix;id;node;frameId;massTerm11;massTerm21;massTerm22;massTerm31;massTerm32;massTerm33;
+//     massTerm41;massTerm42;massTerm43;massTerm44;massTerm51;massTerm52;massTerm53;massTerm54;massTerm55;massTerm61;
+//     massTerm62;massTerm63;massTerm64;massTerm65;massTerm66
 //
-// The matrix is kept the way the card gives it: the 21 values of the lower triangle, row by row (M11, M21, M22, M31,
-// M32, M33, ..., M61 to M66). A blank value is 0. CID is the coordinate system of the matrix: 0 (or blank) is the basic
-// one.
+// The matrix is kept the way the card gives it: the 21 values of the lower triangle, row by row (massTerm11,
+// massTerm21, massTerm22, massTerm31, massTerm32, massTerm33, ..., massTerm61 to massTerm66). A blank value is 0.
+// frameId is the coordinate system of the matrix: 0 (or blank) is the basic one.
 struct PointMassMatrixCard
 {
     static constexpr std::size_t VALUE_COUNT = 21;

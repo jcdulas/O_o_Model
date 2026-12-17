@@ -19,7 +19,7 @@ struct TableFatigueHistoryFormat
     static void write(const TableFatigueHistoryCard& card, FieldWriter& writer);
 };
 
-// All the TableFatigueHistory cards, in the category FatigueTable: the TID is unique per card type
+// All the TableFatigueHistory cards, in the category FatigueTable: the id is unique per card type
 // (IdSpace::PerCardType) and is what a FatigueLoad names. The values of every table are one list in CSR form next to
 // the column of the TIDs, so the query engine sees both. A TableFatigueHistory names no other card.
 class TableFatigueHistoryTable final : public TypedTable<TableFatigueHistoryTable, TableFatigueHistoryCard>

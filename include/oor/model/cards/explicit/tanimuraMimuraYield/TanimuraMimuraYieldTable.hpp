@@ -20,8 +20,8 @@ struct TanimuraMimuraYieldFormat
 };
 
 // All the TanimuraMimuraYield cards. The ID is the number of a yield model, unique among the cards of its category
-// (IdSpace::PerCardType: the other YLDxxx cards share the category YieldModel, and a check reports an ID two of them
-// have). The cards are kept whole (CardRows) next to their ID: they are few, and the query engine reads the ID.
+// (IdSpace::PerCardType: the other yield model cards share the category YieldModel, and a check reports an ID two of
+// them have). The cards are kept whole (CardRows) next to their ID: they are few, and the query engine reads the ID.
 class TanimuraMimuraYieldTable final : public TypedTable<TanimuraMimuraYieldTable, TanimuraMimuraYieldCard>
 {
 public:

@@ -24,7 +24,8 @@ constexpr const char* ORTHO_NAMES[10] = {
     "poissonRatioYZ",           "poissonRatioZX", "shearModulusXY", "shearModulusYZ", "shearModulusZX"};
 
 // The four fields of a term of the fixed layout: the first term is in fields 5 to 8, the others (index from 1) have
-// their G and TD on the second line and their K and TV on the third.
+// their shearModulus and deviatoricRelaxationTime on the second line and their bulkModulus and volumetricRelaxationTime
+// on the third.
 void fixedTermFields(std::size_t term, int (&fields)[4])
 {
     if (term == 0)
@@ -42,7 +43,8 @@ void fixedTermFields(std::size_t term, int (&fields)[4])
     fields[3] = 18 + offset;
 }
 
-// The fields of a term of ORTHO that the term starting at `first` uses: seven on its first line, three on its second.
+// The fields of a term of OrthotropicForm that the term starting at `first` uses: seven on its first line, three on its
+// second.
 void orthoTermFields(int first, int (&fields)[10])
 {
     for (int index = 0; index < 7; ++index)
@@ -281,7 +283,8 @@ std::optional<CardProblem> ViscoElasticMatFormat::check(const ViscoElasticMatCar
                 if (!std::isfinite(term[index]))
                     return CardProblem{"card.bad-value", "the values of a term must be finite numbers",
                                        ORTHO_NAMES[index]};
-                // The Poisson ratios (VXY, VYZ, VZX) are the only values that may be negative.
+                // The Poisson ratios (poissonRatioXY, poissonRatioYZ, poissonRatioZX) are the only values that may be
+                // negative.
                 if ((index < 4 || index > 6) && term[index] < 0.0)
                     return CardProblem{"card.bad-value", std::string(CardProblem::FIELD) + " must not be negative",
                                        ORTHO_NAMES[index]};
@@ -293,10 +296,11 @@ std::optional<CardProblem> ViscoElasticMatFormat::check(const ViscoElasticMatCar
         return CardProblem{"card.bad-value", "the orthotropic terms belong to the OrthotropicForm model",
                            "youngsModulusX"};
     if (isFixedLayout(card.model) && card.terms.size() > static_cast<std::size_t>(FIXED_TERM_COUNT))
-        return CardProblem{"card.bad-value",
-                           "this model has the fixed layout of at most five terms (use ISO1, MOONEY1, "
-                           "OgdenModel1 or FoamMaterial1 for more)",
-                           "shearModulus"};
+        return CardProblem{
+            "card.bad-value",
+            "this model has the fixed layout of at most five terms (use IsotropicForm1, MooneyRivlinModel1, "
+            "OgdenModel1 or FoamMaterial1 for more)",
+            "shearModulus"};
     for (const std::array<double, 4>& term : card.terms)
     {
         if (!isFinite(term))

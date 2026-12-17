@@ -7,8 +7,8 @@ namespace oor::analysis
 namespace
 {
 
-// The splines of every kind share one number space: the format reference says the EID of each SPLINEi must be unique
-// with respect to all the SPLINEi (...). Two cards of one type with the same ID are the reader's business
+// The splines of every kind share one number space: the format says the elemId of each spline must be unique
+// with respect to all the spline (...). Two cards of one type with the same ID are the reader's business
 // (`ref.duplicate-id`); this check is for the ID that two kinds of spline have.
 class SplineIdRepeatedCheck final : public ValidationCheck
 {

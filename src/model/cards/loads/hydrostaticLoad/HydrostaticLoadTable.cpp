@@ -9,8 +9,8 @@ namespace oor::model
 namespace
 {
 
-constexpr int LAST_FIELD = 12;    // CNTL, the fourth field of the second line
-constexpr int HIGHEST_SWITCH = 1; // PLD4 and OVRD are off or on
+constexpr int LAST_FIELD = 12;    // controlNodeSetId, the fourth field of the second line
+constexpr int HIGHEST_SWITCH = 1; // punchPressureLoads and overrideOption are off or on
 
 } // namespace
 

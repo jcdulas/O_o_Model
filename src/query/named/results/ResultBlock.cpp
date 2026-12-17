@@ -64,10 +64,11 @@ struct KindRows
 // of the same step, element and ply of the failure index table of the subcase: an element and step that table has a row
 // of take none from the recomputation, as the chain's sink drops them), else recomputed from the stresses and the
 // allowables by the theory asked or the property's; the strength ratio by the theory of the index, else the
-// property's; the bonding index stored with the index, else max(|t1z|, |t2z|) / SB; the indices of the modes; and the
-// global ID of each ply. They are computed only when the block asks for one of them (with the index: its provider is
-// the source of the case, and it says the theory of the ratio). `usable()` is false when the stored failure index
-// tables do not match the stress tables one to one, table to table and step to step (the flats then make the block).
+// property's; the bonding index stored with the index, else max(|t1z|, |t2z|) / bondAllowable; the indices of the
+// modes; and the global ID of each ply. They are computed only when the block asks for one of them (with the index: its
+// provider is the source of the case, and it says the theory of the ratio). `usable()` is false when the stored failure
+// index tables do not match the stress tables one to one, table to table and step to step (the flats then make the
+// block).
 class PlyRows
 {
 public:

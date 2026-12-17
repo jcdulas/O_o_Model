@@ -7,14 +7,14 @@ namespace oor::analysis
 namespace
 {
 
-// A BEGIN SUPER (or AUXMODEL, ...) with no card in it: the part does nothing.
+// A [model;SuperelementPart] (or AuxiliaryModelSelection, ...) with no card in it: the part does nothing.
 class EmptyPartCheck final : public ValidationCheck
 {
 public:
     static constexpr CheckInfo INFO{"superelement.empty-part",
                                     base::Severity::Warning,
                                     "superelement",
-                                    "A part of the deck (BEGIN SUPER, ...) has no card.",
+                                    "A part of the deck ([model;SuperelementPart], ...) has no card.",
                                     false,
                                     CheckScope::Deck};
 

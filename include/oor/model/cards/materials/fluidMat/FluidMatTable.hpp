@@ -17,15 +17,16 @@ struct FluidMatFormat
     [[nodiscard]] static std::optional<FluidMatCard> read(FieldReader& reader);
     static void write(const FluidMatCard& card, FieldWriter& writer);
 
-    // Fills BULK, RHO and C of `card` from the ones given: the missing one comes from the other two (C^2 = BULK / RHO).
-    // Gives the problem when fewer than two are given or when the ratio BULK / RHO has no square root.
+    // Fills bulkModulus, density and soundSpeed of `card` from the ones given: the missing one comes from the other two
+    // (soundSpeed^2 = bulkModulus / density). Gives the problem when fewer than two are given or when the ratio
+    // bulkModulus / density has no square root.
     [[nodiscard]] static std::optional<CardProblem> resolve(std::optional<double> bulkModulus,
                                                             std::optional<double> density,
                                                             std::optional<double> soundSpeed, FluidMatCard& card);
 };
 
-// All the FluidMat cards. The ID is a material ID, in the space every material type shares (IdSpace::Material). ALPHA
-// is NaN for a card that has none.
+// All the FluidMat cards. The ID is a material ID, in the space every material type shares (IdSpace::Material).
+// normalizedAdmittance is NaN for a card that has none.
 class FluidMatTable final : public TypedTable<FluidMatTable, FluidMatCard>
 {
 public:

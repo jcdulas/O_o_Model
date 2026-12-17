@@ -23,7 +23,7 @@ struct ValidationFinding
     std::string family;
     std::string message;
     // The card the finding is about; a Case Control command or the Executive Control give their statement here
-    // (SUBCASE, SOL), a finding about the model as a whole leaves it empty.
+    // (SubcaseStart, SOL), a finding about the model as a whole leaves it empty.
     std::string cardName;
     base::EntityId cardId = 0; // the ID of the card (the set ID of a grouped card); 0 when it has none
     std::uint32_t cardKey = base::CardKey::INVALID_VALUE; // the card key; invalid when no card is concerned

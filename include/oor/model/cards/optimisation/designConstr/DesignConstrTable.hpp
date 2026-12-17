@@ -18,8 +18,9 @@ struct DesignConstrFormat
     static void write(const DesignConstrCard& card, FieldWriter& writer);
 };
 
-// All the DesignConstr cards. The DCID is a set ID (IdSpace::Group) shared with the DesignConstrUnion cards, which a
-// DESSUB or DESGLB selects; the RID is a response, and LID and UID are TABLEDi tables.
+// All the DesignConstr cards. The constraintSetId is a set ID (IdSpace::Group) shared with the DesignConstrUnion cards,
+// which a SubcaseDesignConstrSelection or GlobalDesignConstrSelection selects; the responseId is a response, and
+// lowerAllowableTableId and upperAllowableTableId are TableDynamic tables.
 class DesignConstrTable final : public TypedTable<DesignConstrTable, DesignConstrCard>
 {
 public:

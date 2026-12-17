@@ -19,9 +19,9 @@ struct EulerMeshBiasFormat
     static void write(const EulerMeshBiasCard& card, FieldWriter& writer);
 };
 
-// All the EulerMeshBias cards. The BID is unique among the EulerMeshBias cards (IdSpace::PerCardType) and is in the
-// category MeshBias, which the IBIDX, IBIDY and IBIDZ of an EulerMeshGenerator name. An EulerMeshBias names no other
-// card.
+// All the EulerMeshBias cards. The id is unique among the EulerMeshBias cards (IdSpace::PerCardType) and is in the
+// category MeshBias, which the biasIdX, biasIdY and biasIdZ of an EulerMeshGenerator name. An EulerMeshBias names no
+// other card.
 class EulerMeshBiasTable final : public TypedTable<EulerMeshBiasTable, EulerMeshBiasCard>
 {
 public:

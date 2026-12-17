@@ -19,7 +19,7 @@ struct UserDefined9PropFormat
 };
 
 // All the UserDefined9Prop properties. The ID is a property ID, in the space every property shares (IdSpace::Property);
-// MID names a material. The additional fields are kept as two columns, the kind and the number of each field.
+// matId names a material. The additional fields are kept as two columns, the kind and the number of each field.
 class UserDefined9PropTable final : public TypedTable<UserDefined9PropTable, UserDefined9PropCard>
 {
 public:

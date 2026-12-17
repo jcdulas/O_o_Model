@@ -16,18 +16,18 @@
 namespace oor::analysis
 {
 
-// Where the mass of an element with offsets is: the shells with a ZOFFS (ShellQuad4, ShellTria3, ShellQuad4Drilling,
-// ShellTria3Drilling, ShellQuad8, ShellTria6, ...) and the bars and beams with WA, WB (Bar2, Beam2; Beam3 with WC). The
-// amount of mass is the same either way (a bar's or a beam's that of its length between the offset ends); only where it
-// is changes.
+// Where the mass of an element with offsets is: the shells with an offset (ShellQuad4, ShellTria3, ShellQuad4Drilling,
+// ShellTria3Drilling, ShellQuad8, ShellTria6, ...) and the bars and beams with offsetA, offsetB (Bar2, Beam2; Beam3
+// with WC). The amount of mass is the same either way (a bar's or a beam's that of its length between the offset ends);
+// only where it is changes.
 //
 //   Model       as the ModelParams OffsetDefinition of the model says (MassCalculator::offsetMassOf)
-//   GridPoints  at the grid points, as the solver's default ElemOffsetsOnly: a shell's mass on
-//               the plane of its grid points, a bar's or a beam's between its grid points (the point at a fraction of
-//               the length between the offset ends goes to the same fraction between the grid points; the
-//               non-structural mass off the axis keeps its place in the element axes)
-//   Offsets     on the offsets, as the solver's LoadRecoveryOffsets and ElemOffsetZ: a shell's mass ZOFFS from its grid
-//               points along its normal, a bar's or a beam's between its offset ends
+//   GridPoints  at the grid points, as the solver's default ElemOffsetsOnly: a shell's mass on the plane of its grid
+//               points, a bar's or a beam's between its grid points (the point at a fraction of the length between the
+//               offset ends goes to the same fraction between the grid points; the non-structural mass off the axis
+//               keeps its place in the element axes)
+//   Offsets     on the offsets, as the solver's LoadRecoveryOffsets and ElemOffsetZ: a shell's mass offset from its
+//               grid points along its normal, a bar's or a beam's between its offset ends
 enum class OffsetMass : std::uint8_t
 {
     Model,
@@ -37,8 +37,9 @@ enum class OffsetMass : std::uint8_t
 
 // What the mass of the elements depends on besides the cards.
 //
-//   weightFactor   multiplies every mass and inertia (PARAM,WeightToMass; 1.0 gives the masses of the deck's unit
-//   system) nonStructural  the non-structural mass of an NSM set (NonStructuralMass::resolve), added on top of the NSM
+//   weightFactor   multiplies every mass and inertia (Parameter WeightToMass; 1.0 gives the masses of the deck's unit
+//   system) nonStructural  the non-structural mass of a NonStructMass set (NonStructuralMass::resolve), added on top
+//   of the NonStructMass
 //                          fields
 //                  of the properties; none when null
 //   offsets        where the mass of the elements with offsets is (OffsetMass; the model's ModelParams OffsetDefinition
@@ -63,10 +64,10 @@ struct OwnInertia
 // has no mass (a spring, a rigid element) has 0.
 struct ElementMasses
 {
-    // everything: the structural mass, the NSM of the property and the NonStructMass cards
+    // everything: the structural mass, the NonStructMass of the property and the NonStructMass cards
     std::vector<double> mass;
     std::vector<double> structural;        // the part that is the mass of the material
-    std::vector<double> nonStructural;     // the NSM of the property, of the element and of the NSM set
+    std::vector<double> nonStructural; // the NonStructMass of the property, of the element and of the NonStructMass set
     std::vector<base::Vec3> center;        // where the mass is (NaN for an element with no place)
     std::vector<base::EntityId> property; // the property, 0 for an element that has none
     std::vector<base::EntityId> material; // the material of the structural mass, 0 for none or for several (laminates)
@@ -108,18 +109,19 @@ struct MassGroups
 
 // The mass of every mass-bearing element of a model, in the basic system.
 //
-//   shells         ShellProp, ShearPanelProp: area times (density times thickness + NSM); CompProp, CompPropGlobal:
-//   area times (the plies' density
-//                  times thickness + NSM); PlanePropNonlinear and the axisymmetric elements: density times volume
+//   shells         ShellProp, ShearPanelProp: area times (density times thickness + NonStructMass); CompProp,
+//   CompPropGlobal: area times (the plies' density
+//                  times thickness + NonStructMass); PlanePropNonlinear and the axisymmetric elements: density times
+//                  volume
 //   solids         SolidProp, SolidPropHyperelastic: density times the isoparametric volume
-//   rods and bars  (density times area + NSM) times length, the section varying linearly between the stations of a beam
-//   Rod2InlineSection  the same with the section on the element
-//   PointMassMatrix, PointMassInertia  the concentrated mass with its centre and inertia; MassDofProperty,
+//   rods and bars  (density times area + NonStructMass) times length, the section varying linearly between the stations
+//   of a beam Rod2InlineSection  the same with the section on the element PointMassMatrix, PointMassInertia  the
+//   concentrated mass with its centre and inertia; MassDof,
 //                                      MassDofInline on grid points; Bushing and Fastener with
 //                  the mass of their property
-//   all the rest   no mass: springs, dampers, gaps, rigid elements, plot elements, MassScalarProperty and
+//   all the rest   no mass: springs, dampers, gaps, rigid elements, plot elements, MassScalar and
 //                  MassScalarInline (scalar points)
-// The NSM sets add non-structural mass; the weight factor scales everything.
+// The NonStructMass sets add non-structural mass; the weight factor scales everything.
 class MassCalculator
 {
 public:
@@ -146,7 +148,7 @@ public:
                                           MassGrouping grouping, const MassOptions& options = {},
                                           base::ThreadPool* pool = nullptr);
 
-    // The factor of PARAM,WeightToMass in the model (1.0 when the parameter is not there).
+    // The factor of Parameter WeightToMass in the model (1.0 when the parameter is not there).
     [[nodiscard]] static double weightFactorOf(const model::Model& model);
 
     // Where the model's ModelParams OffsetDefinition puts the mass of the elements with offsets (the last ModelParams

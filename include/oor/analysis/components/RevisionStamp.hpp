@@ -24,7 +24,7 @@ namespace oor::analysis
 // The cards of a component are its elements, and what they depend on, found by following every reference field: the
 // properties, the materials, the coordinate systems, the nodes (and what these refer to in turn: the grid points that
 // define a coordinate system, the tables of a material), plus the companions of those cards: the cards that complete a
-// property or a material with the same ID (IsoMatTemperature, IsoMatStressDependent, BushPropFreq, ...) and the
+// property or a material with the same ID (IsoMatTemperature, IsoMatStressDependent, BushingPropFreq, ...) and the
 // non-structural mass cards that name a property or an element of the component. A component that contact merges
 // ("merge" mode) also holds the contact cards of the pairs that join it (ContactPair::cards). Loads, constraints and
 // Case Control are not part of it: the load stamp covers loads (LoadCaseGroups).

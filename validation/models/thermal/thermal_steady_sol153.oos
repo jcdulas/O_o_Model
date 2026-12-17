@@ -3,14 +3,14 @@
 # O_o_Model validation deck: steady heat transfer (SOL 153)
 #
 # Validates:
-#   - the temperatures, the heat flux tables (gradients and fluxes) of CROD,
-#     CONROD, CTUBE, CBAR, CBEAM, CBEND, CQUAD4, CQUAD8, CTRIA3, CTRIA6,
-#     CHEXA, CPENTA, CTETRA, CTRIAX6, the heat flows of CHBDYE, CHBDYG, CHBDYP
-#     and CONV, the thermal loads and the SPC (heat) forces, SORT1
+#   - the temperatures, the heat flux tables (gradients and fluxes) of Rod2, Rod2InlineSection, Tube2, Bar2,
+#     Beam2, CurvedBeam2, ShellQuad4, ShellQuad8, ShellTria3, ShellTria6, SolidHexa, SolidPenta, SolidTetra,
+#     AxisymTria6InlineMat, the heat flows of HeatSurfaceSide, HeatSurfaceNodes, HeatSurfacePointOrLine and
+#     FreeConvection, the thermal loads and the SinglePointConstr (heat) forces, SortByPoint
 #   - the HDF5 heat transfer datasets of the same run (GRAD_FLUX, the thermal
 #     NODAL tables)
 # Run notes:
-#   - SOL 153 needs NLPARM and TEMP(INIT) even for this linear model
+#   - SOL 153 needs NonlinearStaticParams and TemperatureSelection(InitialTemperature) even for this linear model
 # Written for this project, to exercise the reader.
 # How to run it, what to bring back: validation/models/README.md.
 # ============================================================================

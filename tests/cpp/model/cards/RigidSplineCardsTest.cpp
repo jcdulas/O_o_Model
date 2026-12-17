@@ -1,6 +1,6 @@
 // Checks of the RigidBodySearched, RigidMeshConnection and the spline blending, rigid body and relaxation cards:
 // AeroSplineStripBlend, AeroSplineCurveBlend, AeroRigidSpline and AeroSplineRelaxation. Each card is read with its
-// fields in the places of the format reference, written back in the small format with its defaults left blank, and
+// fields in the places of the format, written back in the small format with its defaults left blank, and
 // shown to list the references it has and to follow their renumbering. The values the cards refuse are listed with the
 // field that reports them.
 
@@ -9,7 +9,7 @@
 #include "oor/model/cards/aero/aeroSplineCurveBlend/AeroSplineCurveBlendTable.hpp"
 #include "oor/model/cards/aero/aeroSplineRelaxation/AeroSplineRelaxationTable.hpp"
 #include "oor/model/cards/aero/aeroSplineStripBlend/AeroSplineStripBlendTable.hpp"
-#include "oor/model/cards/aero/aeroSurfaceSpline1/AeroSurfaceSpline1Table.hpp"
+#include "oor/model/cards/aero/aeroSurfaceSpline/AeroSurfaceSplineTable.hpp"
 #include "oor/model/cards/nonlinear_contact/contactElemSurface/ContactElemSurfaceTable.hpp"
 #include "oor/model/cards/rigid_elements/rigidBodySearched/RigidBodySearchedTable.hpp"
 #include "oor/model/cards/rigid_elements/rigidMeshConnection/RigidMeshConnectionTable.hpp"
@@ -40,8 +40,9 @@ using Runs = std::vector<IdRun>;
 } // namespace
 
 TEST_CASE(
-    "a RigidBodySearched has its fields in the places of the format reference, the defaults of CM, TREF and ALPHA and "
-    "the TYPE "
+    "a RigidBodySearched has its fields in the places of the format, the defaults of dependentComponents, "
+    "referenceTemperature and alphaCoefficient and "
+    "the kind "
     "words",
     "[model][cards][rigid]")
 {
@@ -53,7 +54,8 @@ TEST_CASE(
     REQUIRE((RigidBodySearchedTable::INFO.category == CardCategory::Element &&
              RigidBodySearchedTable::INFO.idSpace == base::IdSpace::Element));
 
-    // The format example: GS and a radius, the exclusion list of GN empty (the ENDL stands first) and two grids of GM.
+    // The format example: spotNode and a radius, the exclusion list of independentNode empty (the listEndMarker stands
+    // first) and two grids of GM.
     const RigidBodySearchedCard example = cardAt<RigidBodySearchedTable>(model, 0);
     REQUIRE((example.id == 3 && example.spotNode == 17 && !example.type && example.referenceTemperature == 0.0 &&
              example.radius == 1.7));
@@ -62,7 +64,7 @@ TEST_CASE(
     REQUIRE(example.independentNodes.empty());
     REQUIRE(example.dependentNodes == Runs{{52, 52}, {94, 94}});
 
-    // A search point instead of GS, a TYPE, every real and the components in any order.
+    // A search point instead of spotNode, a kind, every real and the components in any order.
     const RigidBodySearchedCard point = cardAt<RigidBodySearchedTable>(model, 1);
     REQUIRE((point.id == 4 && point.spotNode == 0 && point.type == RigidBodySearchedType::Nmflip));
     REQUIRE((point.referenceTemperature == 2.5 && point.radius == 0.3 && point.dependentComponents == 345 &&
@@ -70,7 +72,7 @@ TEST_CASE(
     REQUIRE((point.xStation == 1.0 && point.yStation == 2.0 && point.zStation == 3.0));
     REQUIRE((point.independentNodes.empty() && point.dependentNodes.empty()));
 
-    // The words are read in either case; a blank TYPE is std::nullopt (search the complete model).
+    // The words are read in either case; a blank kind is std::nullopt (search the complete model).
     const RigidBodySearchedCard lower = cardAt<RigidBodySearchedTable>(model, 2);
     REQUIRE((lower.type == RigidBodySearchedType::Iirbe2 && lower.spotNode == 18 && lower.radius == 4.0));
 
@@ -80,7 +82,7 @@ TEST_CASE(
     REQUIRE((!negative.xStation && !negative.yStation && negative.zStation == 0.0));
     requireRoundTrip(model);
 
-    // The defaults are blank, a missing coordinate stays blank, and the ENDL appears only with a list.
+    // The defaults are blank, a missing coordinate stays blank, and the listEndMarker appears only with a list.
 }
 
 TEST_CASE("a RigidBodySearched reads the exclusion lists of the alternate formats of the format",
@@ -97,7 +99,7 @@ TEST_CASE("a RigidBodySearched reads the exclusion lists of the alternate format
     REQUIRE(first.independentNodes == Runs{{84, 103}});
     REQUIRE(first.dependentNodes == Runs{{15, 15}, {72, 72}, {84, 84}});
 
-    // GS blank: the search point is on the second line, with a zero that was written.
+    // spotNode blank: the search point is on the second line, with a zero that was written.
     const RigidBodySearchedCard second = cardAt<RigidBodySearchedTable>(model, 1);
     REQUIRE((second.spotNode == 0 && second.xStation == 4.265 && second.yStation == 0.0 && second.zStation == 17.4125));
     REQUIRE(second.independentNodes == Runs{{84, 84}, {95, 95}, {104, 104}});
@@ -107,16 +109,17 @@ TEST_CASE("a RigidBodySearched reads the exclusion lists of the alternate format
     REQUIRE(third.independentNodes == Runs{{52, 98}});
     REQUIRE(third.dependentNodes == Runs{{17, 17}, {23, 190}});
 
-    // A GNi list with its ENDL at the very end: no GMj list.
+    // An independentNodes list with its listEndMarker at the very end: no dependentNodes list.
     const RigidBodySearchedCard fourth = cardAt<RigidBodySearchedTable>(model, 3);
     REQUIRE(fourth.independentNodes == Runs{{52, 98}, {1125, 1125}, {1142, 1190}});
     REQUIRE(fourth.dependentNodes.empty());
     requireRoundTrip(model);
 
-    // The writer puts the lists where the format does, and a THRU never starts a line: the range 1142 THRU 1190 would
-    // straddle the first two lines, so it starts the third one.
+    // The writer puts the lists where the format does, and a Through never starts a line: the range 1142 Through 1190
+    // would straddle the first two lines, so it starts the third one.
 
-    // A GMj list alone starts with the ENDL, and a bare ENDL is two empty lists (it is not written back).
+    // A dependentNodes list alone starts with the listEndMarker, and a bare listEndMarker is two empty lists (it is not
+    // written back).
     Model onlyGm = readBulk("RigidBodySearched;5;17;;;1.;;;;;;;40;41\nRigidBodySearched;6;17;;;1.");
     REQUIRE(cardAt<RigidBodySearchedTable>(onlyGm, 0).independentNodes.empty());
     REQUIRE(cardAt<RigidBodySearchedTable>(onlyGm, 0).dependentNodes == Runs{{40, 40}, {41, 41}});
@@ -124,7 +127,7 @@ TEST_CASE("a RigidBodySearched reads the exclusion lists of the alternate format
              cardAt<RigidBodySearchedTable>(onlyGm, 1).dependentNodes.empty()));
     requireRoundTrip(onlyGm);
 
-    // Blank fields between the entries are allowed, and a THRU may start a continuation line (the format advises
+    // Blank fields between the entries are allowed, and a Through may start a continuation line (the format advises
     // against it, the reader takes it).
     Model blanks = readBulk("RigidBodySearched;7;17;;;1.;;;;;;3;40;;41;50;Through;60");
     REQUIRE(cardAt<RigidBodySearchedTable>(blanks, 0).independentNodes == Runs{{40, 40}, {41, 41}});
@@ -139,7 +142,7 @@ TEST_CASE("a RigidBodySearched names its search point and the grids of its lists
         "58;;"
         ";1.;2.;3.");
 
-    // GS is a node, a single ID of a list is a node and the two ends of a range are nodes that may not exist.
+    // spotNode is a node, a single ID of a list is a node and the two ends of a range are nodes that may not exist.
     RecordingVisitor visitor;
     model.table<RigidBodySearchedTable>().visitReferences(0, visitor);
     REQUIRE(visitor.fields == std::vector<std::string>{"spotNode", "independentNodes", "independentNodes",
@@ -149,10 +152,10 @@ TEST_CASE("a RigidBodySearched names its search point and the grids of its lists
                                                             ReferenceTarget::Node, ReferenceTarget::Node});
     visitor = RecordingVisitor{};
     model.table<RigidBodySearchedTable>().visitReferences(1, visitor);
-    REQUIRE(visitor.fields.empty());   // GS blank, no list: nothing to look up
-    REQUIRE(unresolvedIn(model) == 3); // the three single grids of GMj; the range ends may be missing
+    REQUIRE(visitor.fields.empty());   // spotNode blank, no list: nothing to look up
+    REQUIRE(unresolvedIn(model) == 3); // the three single grids of dependentNodes; the range ends may be missing
 
-    // The grids follow a renumbering of the nodes (the column of GS too), the elements one of the elements.
+    // The grids follow a renumbering of the nodes (the column of spotNode too), the elements one of the elements.
     const std::size_t nodes = Renumbering::apply(model, RenumberSpace::Node, Renumbering::offset(1000));
     REQUIRE(nodes >= 1);
     const RigidBodySearchedCard moved = cardAt<RigidBodySearchedTable>(model, 0);
@@ -166,7 +169,7 @@ TEST_CASE("a RigidBodySearched names its search point and the grids of its lists
     REQUIRE((model.findTable<RigidBodySearchedTable>()->idAtRow(0) == 115 &&
              cardAt<RigidBodySearchedTable>(model, 1).id == 125));
 
-    // The EID is in the space of all the elements.
+    // The id is in the space of all the elements.
     REQUIRE_THROWS_AS(readBulk("RigidBodyStar;10;1;123456;2\nRigidBodySearched;10;17;;;1."), base::DeckError);
     REQUIRE_THROWS_AS(readBulk("RigidBodySearched;10;17;;;1.\nRigidBodySearched;10;18;;;1."), base::DeckError);
 }
@@ -189,13 +192,14 @@ TEST_CASE("a RigidBodySearched refuses a value, a search location given twice or
     expectInvalid("RigidBodySearched;1;;;;1.;;;;y", "yStation");
     expectInvalid("RigidBodySearched;1;;;;1.;;;;;z", "zStation");
 
-    // GS or a search point, one of them.
+    // spotNode or a search point, one of them.
     expectInvalid("RigidBodySearched;1;17;;;1.;;;1.;2.;3.", "spotNode");
     expectInvalid("RigidBodySearched;1;17;;;1.;;;;;0.", "spotNode");
     expectInvalid("RigidBodySearched;1;;;;1.", "xStation");
     expectInvalid("RigidBodySearched;1;0;;;1.", "xStation");
 
-    // The lists: a GNi list ends with ENDL, which comes once, a THRU follows a single ID and is followed by the end.
+    // The lists: an independentNodes list ends with listEndMarker, which comes once, a Through follows a single ID and
+    // is followed by the end.
     expectInvalid("RigidBodySearched;1;17;;;1.;;;;;;;40;EndList", "listEndMarker");
     expectInvalid("RigidBodySearched;1;17;;;1.;;;;;;2;Through;41", "through");
     expectInvalid("RigidBodySearched;1;17;;;1.;;;;;;;Through;41", "through");
@@ -209,7 +213,7 @@ TEST_CASE("a RigidBodySearched refuses a value, a search location given twice or
 }
 
 TEST_CASE(
-    "a RigidMeshConnection has its fields in the places of the format reference, the blank line of the format and "
+    "a RigidMeshConnection has its fields in the places of the format, the blank line of the format and "
     "static defaults",
     "[model][cards][rigid]")
 {
@@ -238,7 +242,7 @@ TEST_CASE(
              defaults.closeGaps == RigidMeshConnectionGapClosing::No));
     REQUIRE((defaults.gapMeasure == RigidMeshConnectionGapMeasure::Distance && defaults.gapValue == 1.0E20));
 
-    // CLSGAP, GAPDIS and GAPDISV are on the third line, after the blank one.
+    // closeGaps, gapMeasure and gapValue are on the third line, after the blank one.
     const RigidMeshConnectionCard full = cardAt<RigidMeshConnectionTable>(model, 2);
     REQUIRE((full.option == RigidMeshConnectionOption::Shell && full.closeGaps == RigidMeshConnectionGapClosing::Yes &&
              full.gapValue == 2.5));
@@ -264,16 +268,18 @@ TEST_CASE(
     expectInvalid("RigidMeshConnection;7;;;4;9;;;;x", "gapValue");
 }
 
-TEST_CASE("a RigidMeshConnection names a ContactElemSurface as its secondary side only when STYPE says so, and follows "
-          "their renumbering",
-          "[model][cards][rigid]")
+TEST_CASE(
+    "a RigidMeshConnection names a ContactElemSurface as its secondary side only when secondaryType says so, and "
+    "follows "
+    "their renumbering",
+    "[model][cards][rigid]")
 {
     Model model = readBulk(
         "ContactElemSurface;3;101;Through;110\nContactElemSurface;7;111;Through;120\nRigidMeshConnection;1;Surface;"
         "Surface;3;"
         "7\nRigidMeshConnection;2;Node;Surface;3;7");
 
-    // With STYPE GRID the SID is the ID of an IdListSet1 or a ContactNodeRegion: the card cannot tell which, so it
+    // With secondaryType Node the id is the ID of an IdList or a ContactNodeRegion: the card cannot tell which, so it
     // names nothing.
     RecordingVisitor visitor;
     model.table<RigidMeshConnectionTable>().visitReferences(0, visitor);
@@ -289,12 +295,12 @@ TEST_CASE("a RigidMeshConnection names a ContactElemSurface as its secondary sid
     REQUIRE((cardAt<RigidMeshConnectionTable>(model, 0).secondaryId == 103 &&
              cardAt<RigidMeshConnectionTable>(model, 0).primaryId == 107));
     REQUIRE((cardAt<RigidMeshConnectionTable>(model, 1).secondaryId == 3 &&
-             cardAt<RigidMeshConnectionTable>(model, 1).primaryId == 107)); // an IdListSet1 is not moved
+             cardAt<RigidMeshConnectionTable>(model, 1).primaryId == 107)); // an IdList is not moved
     REQUIRE(cardAt<ContactElemSurfaceTable>(model, 0).id == 103);
 }
 
 TEST_CASE(
-    "an AeroSplineStripBlend has its fields in the places of the format reference and needs the reference grid unless "
+    "an AeroSplineStripBlend has its fields in the places of the format and needs the reference grid unless "
     "it is a "
     "weighted average",
     "[model][cards][aero]")
@@ -325,7 +331,7 @@ TEST_CASE(
     const AeroSplineStripBlendCard linear = cardAt<AeroSplineStripBlendTable>(model, 3);
     REQUIRE((linear.option == AeroSplineStripBlendOption::Linear && linear.frameId == 0 && linear.directionY == 1.0));
     const AeroSplineStripBlendCard partial =
-        cardAt<AeroSplineStripBlendTable>(model, 4); // WAVG: a part of the optional values is accepted
+        cardAt<AeroSplineStripBlendTable>(model, 4); // WeightedAverage: a part of the optional values is accepted
     REQUIRE((partial.weight1 == 1.0 && partial.nodeId == 7 && partial.depth1 == 3.0 && !partial.depth2));
     requireRoundTrip(model);
 
@@ -351,7 +357,7 @@ TEST_CASE(
     expectInvalid("AeroSplineStripBlend;140;105;125;Cubic;;5;1.;2.;0.;0.;0.", "directionX");
 }
 
-TEST_CASE("an AeroSplineCurveBlend has its fields in the places of the format reference and a linear blend by default",
+TEST_CASE("an AeroSplineCurveBlend has its fields in the places of the format and a linear blend by default",
           "[model][cards][aero]")
 {
     Model model = readBulk(
@@ -401,7 +407,7 @@ TEST_CASE("an AeroRigidSpline has up to six pairs of a grid point and components
              example.usage == SplineUsage::Both));
     REQUIRE(example.dofs == std::vector<DofPair>{{1084, 123456}});
 
-    // CAERO may be blank and USAGE is BOTH when blank.
+    // aerodynamic panel or body may be blank and usage is Both when blank.
     const AeroRigidSplineCard minimal = cardAt<AeroRigidSplineTable>(model, 1);
     REQUIRE((minimal.aeroPanelId == 0 && minimal.usage == SplineUsage::Both));
 
@@ -446,7 +452,7 @@ TEST_CASE("an AeroSplineRelaxation has no ID of its own, so several cards relax 
     const AeroSplineRelaxationCard example = cardAt<AeroSplineRelaxationTable>(model, 0);
     REQUIRE((example.splineId1 == 140 && example.splineId2 == 125 && example.curvePointListId == 55 &&
              example.referenceDistance == 4.0));
-    REQUIRE(example.relaxedPointListId == 0); // the format reference default
+    REQUIRE(example.relaxedPointListId == 0); // the format default
     const AeroSplineRelaxationCard second = cardAt<AeroSplineRelaxationTable>(model, 1);
     REQUIRE((second.splineId1 == 140 && second.splineId2 == 106 && second.curvePointListId == 56 &&
              second.referenceDistance == 2.5));
@@ -467,19 +473,19 @@ TEST_CASE(
     "the splines that blend, relax and move as a rigid body name splines of any type and follow their renumbering",
     "[model][cards][aero]")
 {
-    // An AeroSplineStripBlend blends an AeroSurfaceSpline1 and an AeroSplineCurveBlend, which blends the
-    // AeroSurfaceSpline1 and an AeroRigidSpline; an AeroSplineRelaxation relaxes the blend.
+    // An AeroSplineStripBlend blends an AeroSurfaceSpline and an AeroSplineCurveBlend, which blends the
+    // AeroSurfaceSpline and an AeroRigidSpline; an AeroSplineRelaxation relaxes the blend.
     const std::string text =
-        "AeroSurfaceSpline1;105;106;117;124;14;0.\n"
+        "AeroSurfaceSpline;105;106;117;124;14;0.\n"
         "AeroRigidSpline;106;;2;;1084;123456\n"
         "AeroSplineCurveBlend;125;105;106;;4;1.5;2.5\n"
         "AeroSplineStripBlend;140;105;125;Cubic;;236;3.85;3.85;1.;0.;0.;105\n"
         "AeroSplineRelaxation;140;125;55;4.\n";
     Model model = readBulk(text);
 
-    // SID1 and SID2 are splines, whatever their card type is: the same ID space of splines for every card of the
-    // family.
-    REQUIRE(resolveReference(model, ReferenceTarget::AeroSpline, 105)->table == typeIndexOf<AeroSurfaceSpline1Table>());
+    // splineId1 and splineId2 are splines, whatever their card type is: the same ID space of splines for every card of
+    // the family.
+    REQUIRE(resolveReference(model, ReferenceTarget::AeroSpline, 105)->table == typeIndexOf<AeroSurfaceSplineTable>());
     REQUIRE(resolveReference(model, ReferenceTarget::AeroSpline, 106)->table == typeIndexOf<AeroRigidSplineTable>());
     REQUIRE(resolveReference(model, ReferenceTarget::AeroSpline, 125)->table ==
             typeIndexOf<AeroSplineCurveBlendTable>());
@@ -502,29 +508,31 @@ TEST_CASE(
     REQUIRE(visitor.targets == std::vector<ReferenceTarget>{ReferenceTarget::AeroList, ReferenceTarget::Node});
     visitor = RecordingVisitor{};
     model.table<AeroSplineRelaxationTable>().visitReferences(0, visitor);
-    REQUIRE(visitor.fields == std::vector<std::string>{"splineId1", "splineId2", "curvePointListId"}); // LIST1 is blank
+    REQUIRE(visitor.fields ==
+            std::vector<std::string>{"splineId1", "splineId2", "curvePointListId"}); // relaxedPointListId is blank
     REQUIRE(visitor.targets == std::vector<ReferenceTarget>{ReferenceTarget::AeroSpline, ReferenceTarget::AeroSpline,
                                                             ReferenceTarget::AeroList});
 
     // The two splines of a blend resolve: the cards of the deck without the blend and the relaxation have the same
     // unresolved references as the deck with them, except the grid, the system and the list that the new cards name.
     Model without = readBulk(
-        "AeroSurfaceSpline1;105;106;117;124;14;0.\nAeroRigidSpline;106;;2;;1084;123456\nAeroSplineCurveBlend;125;105;"
+        "AeroSurfaceSpline;105;106;117;124;14;0.\nAeroRigidSpline;106;;2;;1084;123456\nAeroSplineCurveBlend;125;105;"
         "106;;4;1.5;2.5\n");
     Model blended = readBulk(
-        "AeroSurfaceSpline1;105;106;117;124;14;0.\n"
+        "AeroSurfaceSpline;105;106;117;124;14;0.\n"
         "AeroRigidSpline;106;;2;;1084;123456\n"
         "AeroSplineCurveBlend;125;105;106;;4;1.5;2.5\n"
         "AeroSplineStripBlend;140;105;125");
     REQUIRE(unresolvedIn(blended) == unresolvedIn(without));
     Model dangling = readBulk("AeroSplineStripBlend;140;105;125\nAeroSplineRelaxation;150;140;55;5.");
-    REQUIRE(unresolvedIn(dangling) ==
-            4); // SID1 and SID2 of the blend, SID1 and LIST2 of the relaxation (its SID2 is the blend)
+    REQUIRE(unresolvedIn(dangling) == 4); // splineId1 and splineId2 of the blend, splineId1 and curvePointListId of the
+                                          // relaxation (its splineId2 is the blend)
 
-    // One renumbering of the splines moves the SID of every card of the family and every SID1 and SID2 that names one.
+    // One renumbering of the splines moves the splineId of every card of the family and every splineId1 and splineId2
+    // that names one.
     const std::size_t changed = Renumbering::apply(model, RenumberSpace::AeroSpline, Renumbering::offset(1000));
     REQUIRE(changed == 4);
-    REQUIRE(cardAt<AeroSurfaceSpline1Table>(model, 0).id == 1105);
+    REQUIRE(cardAt<AeroSurfaceSplineTable>(model, 0).id == 1105);
     REQUIRE(cardAt<AeroRigidSplineTable>(model, 0).id == 1106);
     const AeroSplineCurveBlendCard blend2 = cardAt<AeroSplineCurveBlendTable>(model, 0);
     REQUIRE((blend2.id == 1125 && blend2.splineId1 == 1105 && blend2.splineId2 == 1106));
@@ -535,11 +543,11 @@ TEST_CASE(
     REQUIRE(model.table<AeroSplineRelaxationTable>().splineId1Column().get(0) == 1140); // the column follows the card
     REQUIRE((blend1.nodeId == 236 && blend1.frameId == 105 && blend2.aeroBoxListId == 4)); // what is not a spline stays
 
-    // An AeroSurfaceSpline1 and an AeroRigidSpline with one ID are one selection: both get the same new ID.
-    Model shared = readBulk("AeroSurfaceSpline1;55;106;117;124;14;0.\nAeroRigidSpline;55;;2;;1;123456");
+    // An AeroSurfaceSpline and an AeroRigidSpline with one ID are one selection: both get the same new ID.
+    Model shared = readBulk("AeroSurfaceSpline;55;106;117;124;14;0.\nAeroRigidSpline;55;;2;;1;123456");
     Renumbering::apply(shared, RenumberSpace::AeroSpline, Renumbering::offset(1000));
     REQUIRE(
-        (cardAt<AeroSurfaceSpline1Table>(shared, 0).id == 1055 && cardAt<AeroRigidSplineTable>(shared, 0).id == 1055));
+        (cardAt<AeroSurfaceSplineTable>(shared, 0).id == 1055 && cardAt<AeroRigidSplineTable>(shared, 0).id == 1055));
 
     // The lists and grids follow their own spaces.
     Renumbering::apply(model, RenumberSpace::AeroList, Renumbering::offset(100));

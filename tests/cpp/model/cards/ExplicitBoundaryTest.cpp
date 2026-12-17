@@ -41,7 +41,7 @@ constexpr const char* FACE_NODES = "Node;10;;0.;0.;0.\nNode;11;;1.;0.;0.\nNode;1
 
 } // namespace
 
-TEST_CASE("an EulerBarrier has its fields in the order of the format reference and a box that is resolved",
+TEST_CASE("an EulerBarrier has its fields in the order of the format and a box that is resolved",
           "[model][cards][explicit]")
 {
     Model model = readBulk(std::string(FACE_NODES) +
@@ -72,7 +72,8 @@ TEST_CASE("an EulerBarrier has its fields in the order of the format reference a
 
     // A card with the default box has no box fields, and a box that is given is written with its six values.
 
-    // BID is a number of its own; BCID names the set of ContactSegment cards and EulerMeshGenerator an Euler mesh.
+    // boundaryId is a number of its own; contactBodyId names the set of ContactSegment cards and EulerMeshGenerator an
+    // Euler mesh.
     REQUIRE(rowCount<EulerBarrierTable>(model) == 5);
     REQUIRE(unresolvedIn(model) == 1); // the EulerMeshGenerator 5
     RecordingVisitor visitor;
@@ -84,7 +85,7 @@ TEST_CASE("an EulerBarrier has its fields in the order of the format reference a
     REQUIRE((cardAt<EulerBarrierTable>(model, 0).contactBodyId == 1020 &&
              cardAt<EulerBarrierTable>(model, 1).contactBodyId == 1021));
 
-    REQUIRE_THROWS_AS(readBulk("EulerBarrier;100\nEulerBarrier;100"), base::DeckError); // the BID is unique
+    REQUIRE_THROWS_AS(readBulk("EulerBarrier;100\nEulerBarrier;100"), base::DeckError); // the boundaryId is unique
 
     expectInvalid("EulerBarrier;0;20", "id");
     expectInvalid("EulerBarrier;1;-1", "contactBodyId");
@@ -96,8 +97,9 @@ TEST_CASE("an EulerBarrier has its fields in the order of the format reference a
 }
 
 TEST_CASE(
-    "a FLOW has its fields in the order of the format reference, up to five properties, and its LID is a set a "
-    "TransientTableLoad1 "
+    "an EulerFlowBoundary has its fields in the order of the format, up to five properties, and its setId is a "
+    "set a "
+    "TransientTableLoad "
     "excites",
     "[model][cards][explicit]")
 {
@@ -113,7 +115,7 @@ TEST_CASE(
                  "ContactSegment;1;132;10;11;12;13\n"
                  "EulerMat;25;1.E+3;1\n"
                  "GammaLawStateEquation;1\n"
-                 "TransientTableLoad1;1;130;;;;;5.");
+                 "TransientTableLoad;1;130;;;;;5.");
     const EulerFlowBoundaryCard simple = cardAt<EulerFlowBoundaryTable>(model, 0);
     REQUIRE((simple.setId == 130 && simple.contactBodyId == 132 && simple.meshId == 0 && !simple.meshFace));
     REQUIRE(simple.box == BoundaryBox{});
@@ -136,19 +138,19 @@ TEST_CASE(
     REQUIRE((others.properties[1].type == FlowPropertyType::SpecificEnergy && others.properties[1].number == 2.5E5));
     REQUIRE((others.properties[2].type == FlowPropertyType::Flow && others.properties[2].mode == FlowMode::In));
     REQUIRE((others.properties[3].type == FlowPropertyType::Hydrostatic && others.properties[3].id == 3));
-    REQUIRE(cardAt<EulerFlowBoundaryTable>(model, 3).properties[0].mode == FlowMode::Both); // a blank value is BOTH
+    REQUIRE(cardAt<EulerFlowBoundaryTable>(model, 3).properties[0].mode == FlowMode::Both); // a blank value is Both
     REQUIRE(cardAt<EulerFlowBoundaryTable>(model, 4).properties[0].mode == FlowMode::Symmetry);
     REQUIRE(cardAt<EulerFlowBoundaryTable>(model, 5).properties.empty());
     requireRoundTrip(model);
 
-    // Two cards of one set share the LID, which is the ID the table files them under.
+    // Two cards of one set share the loadSetId, which is the ID the table files them under.
     REQUIRE(rowCount<EulerFlowBoundaryTable>(model) == 6);
     REQUIRE(model.table<EulerFlowBoundaryTable>().idAtRow(0) == model.table<EulerFlowBoundaryTable>().idAtRow(1));
 
-    // The TransientTableLoad1 finds the set 130 (the table defines excitation IDs); the EulerMeshGenerator 5 and the
+    // The TransientTableLoad finds the set 130 (the table defines excitation IDs); the EulerMeshGenerator 5 and the
     // EulerHydrostaticPreset 3 are cards of the deck that no card defines.
     REQUIRE(unresolvedIn(model) == 2);
-    Model lacking = readBulk("TransientTableLoad1;1;130;;;;;5.");
+    Model lacking = readBulk("TransientTableLoad;1;130;;;;;5.");
     REQUIRE(unresolvedIn(lacking) == 1);
 
     RecordingVisitor visitor;
@@ -220,15 +222,18 @@ TEST_CASE("an EulerDefaultFlowBoundary has its properties in pairs from field 9,
                   "solverType"); // the kinds of an EulerProp that an EulerDefaultFlowBoundary does not list
     expectInvalid("EulerDefaultFlowBoundary;1;SecondOrder", "solverType");
     expectInvalid("EulerDefaultFlowBoundary;1;FAST", "solverType");
-    expectInvalid("EulerDefaultFlowBoundary;1;;Flow;Symmetry", "propertyValue1"); // SYM is a value of FLOW only
+    expectInvalid("EulerDefaultFlowBoundary;1;;Flow;Symmetry",
+                  "propertyValue1"); // Symmetry is a value of EulerFlowBoundary only
     expectInvalid("EulerDefaultFlowBoundary;1;;VelocityX", "propertyValue1");
     expectInvalid("EulerDefaultFlowBoundary;1;;;1.", "propertyKind1");
     expectInvalid("EulerDefaultFlowBoundary;1;;VelocityX;1.;TEMP;1.", "propertyKind2");
 }
 
-TEST_CASE("an EulerCyclicFlowBoundary is one of a pair, with a TYPE, a FID2 and a method, and its FID is an excitation "
-          "set",
-          "[model][cards][explicit]")
+TEST_CASE(
+    "an EulerCyclicFlowBoundary is one of a pair, with a flowType, a pairedBoundaryId and a method, and its id is an "
+    "excitation "
+    "set",
+    "[model][cards][explicit]")
 {
     Model model = readBulk(std::string(FACE_NODES) +
                            "EulerCyclicFlowBoundary;10;30;In;;;20\n"
@@ -237,8 +242,8 @@ TEST_CASE("an EulerCyclicFlowBoundary is one of a pair, with a TYPE, a FID2 and 
                            "ContactSegment;1;30;10;11;12;13\n"
                            "ContactSegment;2;40;10;11;12;13\n"
                            "ContactSegment;3;31;10;11;12;13\n"
-                           "TableDynamic1;7;;;0.;1.;1.;1.;EndTable\n"
-                           "TransientTableLoad1;1;10;;;;;5.");
+                           "TableDynamic;7;;;0.;1.;1.;1.;EndTable\n"
+                           "TransientTableLoad;1;10;;;;;5.");
     const EulerCyclicFlowBoundaryCard first = cardAt<EulerCyclicFlowBoundaryTable>(model, 0);
     REQUIRE((first.id == 10 && first.contactBodyId == 30 && first.type == FlowBoundaryType::In &&
              first.pairedBoundaryId == 20));
@@ -252,8 +257,8 @@ TEST_CASE("an EulerCyclicFlowBoundary is one of a pair, with a TYPE, a FID2 and 
     REQUIRE((full.box.minX == 0.0 && full.box.maxX == 1.0 && full.box.minY == -1.0 && full.box.maxZ == 2.0));
     requireRoundTrip(model);
 
-    // FID2 names an EulerCyclicFlowBoundary, which no category stands for: it is not visited and not looked up (the
-    // EulerCyclicFlowBoundary 21 is not there).
+    // pairedBoundaryId names an EulerCyclicFlowBoundary, which no category stands for: it is not visited and not looked
+    // up (the EulerCyclicFlowBoundary 21 is not there).
     REQUIRE(unresolvedIn(model) == 1); // the EulerMeshGenerator 5
     RecordingVisitor visitor;
     model.table<EulerCyclicFlowBoundaryTable>().visitReferences(2, visitor);
@@ -293,11 +298,11 @@ TEST_CASE("an EulerTimeFlowBoundary has a velocity, a pressure, a material, a de
         "ContactSegment;2;126;10;11;12;13\n"
         "EulerMat;91;1.E+3;1\n"
         "GammaLawStateEquation;1\n"
-        "TableDynamic1;101;;;0.;1.;1.;1.;EndTable\n"
-        "TableDynamic1;102;;;0.;1.;1.;1.;EndTable\n"
-        "TableDynamic1;104;;;0.;1.;1.;1.;EndTable\n"
-        "TableDynamic1;107;;;0.;1.;1.;1.;EndTable\n"
-        "TransientTableLoad1;1;2;;;;;5.");
+        "TableDynamic;101;;;0.;1.;1.;1.;EndTable\n"
+        "TableDynamic;102;;;0.;1.;1.;1.;EndTable\n"
+        "TableDynamic;104;;;0.;1.;1.;1.;EndTable\n"
+        "TableDynamic;107;;;0.;1.;1.;1.;EndTable\n"
+        "TransientTableLoad;1;2;;;;;5.");
     const EulerTimeFlowBoundaryCard tables = cardAt<EulerTimeFlowBoundaryTable>(model, 0);
     REQUIRE(
         (tables.id == 2 && tables.contactBodyId == 122 && tables.type == FlowBoundaryType::In && tables.matId == 91));
@@ -324,7 +329,7 @@ TEST_CASE("an EulerTimeFlowBoundary has a velocity, a pressure, a material, a de
     requireRoundTrip(model);
 
     // the EulerMeshGenerator 6 and the EulerMat 92 (the EulerTimeFlowBoundary 2 is the excitation of the
-    // TransientTableLoad1)
+    // TransientTableLoad)
     REQUIRE(unresolvedIn(model) == 2);
     RecordingVisitor visitor;
     model.table<EulerTimeFlowBoundaryTable>().visitReferences(0, visitor);
@@ -371,8 +376,10 @@ TEST_CASE("an EulerTimeFlowBoundary refuses a quantity that is not a number or a
     expectInvalid("EulerTimeFlowBoundary;1;;Both;;;;;;;;;;;;;;;;Constant;1.", "energySource");
 }
 
-TEST_CASE("an EulerUserFlowBoundary names a group and a user subroutine, which default to EXFLOW, and its LID is a set",
-          "[model][cards][explicit]")
+TEST_CASE(
+    "an EulerUserFlowBoundary names a group and a user subroutine, which default to ExternalFlow, and its setId is a "
+    "set",
+    "[model][cards][explicit]")
 {
     Model model = readBulk(std::string(FACE_NODES) +
                            "EulerUserFlowBoundary;14;JETIN;ExternalFlow;310\n"
@@ -381,7 +388,7 @@ TEST_CASE("an EulerUserFlowBoundary names a group and a user subroutine, which d
                            "EulerUserFlowBoundary;15;UDSGRP;;;;;5.\n"
                            "ContactSegment;1;310;10;11;12;13\n"
                            "ContactSegment;2;301;10;11;12;13\n"
-                           "TransientTableLoad1;1;14;;;;;5.");
+                           "TransientTableLoad;1;14;;;;;5.");
     const EulerUserFlowBoundaryCard example = cardAt<EulerUserFlowBoundaryTable>(model, 0);
     REQUIRE((example.setId == 14 && example.groupName == "JETIN" && example.userRoutineName == "ExternalFlow" &&
              example.contactBodyId == 310));
@@ -397,7 +404,7 @@ TEST_CASE("an EulerUserFlowBoundary names a group and a user subroutine, which d
     REQUIRE((plane.minX == 5.0 && plane.maxX == 5.0 && plane.maxY == BoundaryBox::HIGHEST));
     requireRoundTrip(model);
 
-    // Two cards share the LID 13, the ID of a set; the TransientTableLoad1 finds the set 14.
+    // Two cards share the loadSetId 13, the ID of a set; the TransientTableLoad finds the set 14.
     REQUIRE(model.table<EulerUserFlowBoundaryTable>().idAtRow(1) ==
             model.table<EulerUserFlowBoundaryTable>().idAtRow(2));
     REQUIRE(unresolvedIn(model) == 1); // the EulerMeshGenerator 5
@@ -407,7 +414,7 @@ TEST_CASE("an EulerUserFlowBoundary names a group and a user subroutine, which d
     REQUIRE(visitor.targets ==
             std::vector<ReferenceTarget>{ReferenceTarget::ContactSurface, ReferenceTarget::EulerMesh});
 
-    (void)0; // the default UNAME is not written
+    (void)0; // the default userRoutineName is not written
     Renumbering::apply(model, RenumberSpace::ContactSurface, Renumbering::offset(1000));
     REQUIRE((cardAt<EulerUserFlowBoundaryTable>(model, 0).contactBodyId == 1310 &&
              cardAt<EulerUserFlowBoundaryTable>(model, 2).contactBodyId == 1301));
@@ -422,8 +429,9 @@ TEST_CASE("an EulerUserFlowBoundary names a group and a user subroutine, which d
     expectInvalid("EulerUserFlowBoundary;1;GRP;;;;;2.;1.", "maxX");
 }
 
-TEST_CASE("a RigidWall has its plane, its BCGRID and its friction, and the BCGRID is a contact body",
-          "[model][cards][explicit]")
+TEST_CASE(
+    "a RigidWall has its plane, its ContactNodeRegion and its friction, and the ContactNodeRegion is a contact body",
+    "[model][cards][explicit]")
 {
     Model model = readBulk(
         "RigidWall;23;;;;;;1.;144;PenaltyMethod;0.25\n"
@@ -519,7 +527,7 @@ TEST_CASE("a HourglassSuppression resolves the method its class of elements defa
     REQUIRE((example.membraneCoefficient == 0.1 && example.solidCoefficient == 0.1 &&
              example.rotationCorrection == RotationCorrection::On));
     REQUIRE(example.stepCount == 8000);
-    // A blank HGTYPE is stored as the default of the class: FBV for shells, FBS for solids, nothing for the others.
+    // A blank method is stored as the default of the class: FBV for shells, FBS for solids, nothing for the others.
     REQUIRE(cardAt<HourglassSuppressionTable>(model, 1).method == HourglassMethod::FlanaganBelytschkoViscous);
     REQUIRE(cardAt<HourglassSuppressionTable>(model, 2).method == HourglassMethod::FlanaganBelytschkoStiffness);
     REQUIRE(!cardAt<HourglassSuppressionTable>(model, 3).method.has_value());
@@ -538,7 +546,7 @@ TEST_CASE("a HourglassSuppression resolves the method its class of elements defa
 
     // The resolved method is written, so the card does not change meaning when its class is edited.
 
-    // The PID is a property, whatever the class named by PROP.
+    // The propId is a property, whatever the class named by propKind.
     REQUIRE(unresolvedIn(model) == 5); // the properties 101 to 105: the ShellProp 100 is there
     RecordingVisitor visitor;
     model.table<HourglassSuppressionTable>().visitReferences(0, visitor);
@@ -562,9 +570,10 @@ TEST_CASE("a HourglassSuppression resolves the method its class of elements defa
     expectInvalid("HourglassSuppression;1;Shell;1;;;;;;;-5", "stepCount");
 }
 
-TEST_CASE("a SpotweldJoinPairs has its gaps in the layout, a tolerance and failure forces, and its SID is a contact "
-          "body",
-          "[model][cards][explicit]")
+TEST_CASE(
+    "a SpotweldJoinPairs has its gaps in the layout, a tolerance and failure forces, and its nodeSetId is a contact "
+    "body",
+    "[model][cards][explicit]")
 {
     Model model = readBulk(
         "SpotweldJoinPairs;1;2;;SpotWeld;2500.;1500.\n"
@@ -609,9 +618,10 @@ TEST_CASE("a SpotweldJoinPairs has its gaps in the layout, a tolerance and failu
     expectInvalid("SpotweldJoinPairs;1;2;;;;;;x", "failureTime");
 }
 
-TEST_CASE("a UserEnforcedVelocity lists grid points with THRU and BY, and its LID is a set a TransientTableLoad1 "
-          "excites",
-          "[model][cards][explicit]")
+TEST_CASE(
+    "a UserEnforcedVelocity lists grid points with Through and By, and its setId is a set a TransientTableLoad "
+    "excites",
+    "[model][cards][explicit]")
 {
     Model model = readBulk(
         "UserEnforcedVelocity;1;PISTON;;1;2;3;5\n"
@@ -621,17 +631,17 @@ TEST_CASE("a UserEnforcedVelocity lists grid points with THRU and BY, and its LI
         "Node;3;;2.;0.;0.\n"
         "Node;5;;3.;0.;0.\n"
         "Node;30;;4.;0.;0.\n"
-        "TransientTableLoad1;1;2;;;;;5.");
+        "TransientTableLoad;1;2;;;;;5.");
     const UserEnforcedVelocityCard example = cardAt<UserEnforcedVelocityTable>(model, 0);
     REQUIRE((example.setId == 1 && example.groupName == "PISTON" &&
-             example.userRoutineName == "ExternalVelocity")); // UNAME defaults to EXTVEL
+             example.userRoutineName == "ExternalVelocity")); // userRoutineName defaults to ExternalVelocity
     REQUIRE(example.grids == std::vector<ContactRun>{{1, 1, 1}, {2, 2, 1}, {3, 3, 1}, {5, 5, 1}});
     const UserEnforcedVelocityCard runs = cardAt<UserEnforcedVelocityTable>(model, 1);
     REQUIRE((runs.groupName == "mygroup" && runs.userRoutineName == "myvel")); // names keep their exact spelling
     REQUIRE(runs.grids == std::vector<ContactRun>{{10, 20, 2}, {30, 30, 1}, {40, 50, 1}});
     requireRoundTrip(model);
 
-    // A THRU range stays on one line when it is written, and a point inside a range may be missing from the model.
+    // A Through range stays on one line when it is written, and a point inside a range may be missing from the model.
 
     REQUIRE(unresolvedIn(model) == 0);
 
@@ -664,7 +674,7 @@ TEST_CASE("a UserEnforcedVelocity lists grid points with THRU and BY, and its LI
     expectInvalid("UserEnforcedVelocity;1;GRP;;1;By;2", "By");
 }
 
-TEST_CASE("a UserServiceData has the blocks INT, REAL and CHAR after its service name, and no ID",
+TEST_CASE("a UserServiceData has the blocks IntegerBlock, RealBlock and TextBlock after its service name, and no ID",
           "[model][cards][explicit]")
 {
     Model model = readBulk(
@@ -681,7 +691,7 @@ TEST_CASE("a UserServiceData has the blocks INT, REAL and CHAR after its service
     REQUIRE(full.integers == std::vector<std::int32_t>{1, 2, 3, 4, 5, 6, 7, 8, 9}); // two lines of the INT block
     REQUIRE(full.reals == std::vector<double>{1.5, 2.5});
     REQUIRE(full.words == std::vector<std::string>{"abc", "DEF"});
-    // The blocks come in any order and are written as INT, REAL and CHAR.
+    // The blocks come in any order and are written as INT, RealBlock and TextBlock.
     const UserServiceDataCard reordered = cardAt<UserServiceDataTable>(model, 3);
     REQUIRE((reordered.integers == std::vector<std::int32_t>{4} && reordered.words == std::vector<std::string>{"ON"}));
     requireRoundTrip(model);
@@ -743,17 +753,17 @@ TEST_CASE("a UserStateVariables gives the number of state variables and names so
 TEST_CASE("a FluidStructureSwitch switches the fluid-structure interaction with a table", "[model][cards][explicit]")
 {
     Model model = readBulk(
-        "FluidStructureSwitch;14;10\nFluidStructureSwitch;15\nFluidStructureSwitch;16;11;Yes\nTableDynamic1;10;;;0.;1.;"
+        "FluidStructureSwitch;14;10\nFluidStructureSwitch;15\nFluidStructureSwitch;16;11;Yes\nTableDynamic;10;;;0.;1.;"
         "1.;-1.;EndTable");
     const FluidStructureSwitchCard example = cardAt<FluidStructureSwitchTable>(model, 0);
     REQUIRE(
         (example.id == 14 && example.tableId == 10 && example.eulerInitialization == EulerInitialization::AtCycleZero));
     const FluidStructureSwitchCard bare = cardAt<FluidStructureSwitchTable>(model, 1);
-    REQUIRE((bare.tableId == 0 && bare.eulerInitialization == EulerInitialization::AtCycleZero)); // NO is the default
+    REQUIRE((bare.tableId == 0 && bare.eulerInitialization == EulerInitialization::AtCycleZero)); // No is the default
     REQUIRE(cardAt<FluidStructureSwitchTable>(model, 2).eulerInitialization == EulerInitialization::WhenActive);
     requireRoundTrip(model);
 
-    REQUIRE(unresolvedIn(model) == 1); // the TableDynamic1 11
+    REQUIRE(unresolvedIn(model) == 1); // the TableDynamic 11
     RecordingVisitor visitor;
     model.table<FluidStructureSwitchTable>().visitReferences(0, visitor);
     REQUIRE(visitor.fields == std::vector<std::string>{"tableId"});
@@ -762,7 +772,7 @@ TEST_CASE("a FluidStructureSwitch switches the fluid-structure interaction with 
     REQUIRE(cardAt<FluidStructureSwitchTable>(model, 0).tableId == 110);
 
     REQUIRE_THROWS_AS(readBulk("FluidStructureSwitch;14\nFluidStructureSwitch;14"),
-                      base::DeckError); // the SWID is unique
+                      base::DeckError); // the id is unique
 
     expectInvalid("FluidStructureSwitch;0;10", "id");
     expectInvalid("FluidStructureSwitch;1;-10", "tableId");

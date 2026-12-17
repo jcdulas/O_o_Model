@@ -19,7 +19,7 @@ struct EulerLagrangeCouplingFormat
     static void write(const EulerLagrangeCouplingCard& card, FieldWriter& writer);
 };
 
-// All the EulerLagrangeCoupling cards. The CID is unique among the EulerLagrangeCoupling cards (IdSpace::PerCardType,
+// All the EulerLagrangeCoupling cards. The id is unique among the EulerLagrangeCoupling cards (IdSpace::PerCardType,
 // category Coupling): a CouplingInteraction, a CouplingHoleToCoupling or a GasBag names a coupling surface by it.
 class EulerLagrangeCouplingTable final : public TypedTable<EulerLagrangeCouplingTable, EulerLagrangeCouplingCard>
 {

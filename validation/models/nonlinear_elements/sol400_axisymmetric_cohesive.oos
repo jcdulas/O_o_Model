@@ -3,10 +3,10 @@
 # O_o_Model test model: axisymmetric solids, cohesive interface and shell
 #
 # Covers:
-#   - cards: CQUADX, CTRIAX, CIFQDX, CAXISYM, PAXISYM (with PSHLN2, PCOHE,
-#     MCOHE, PLPLANE)
+#   - cards: AxisymQuad9, AxisymTria, CohesiveAxisymQuad, ShellAxisym, ShellAxisymProp (with PlanePropNonlinearExt, CohesiveProp,
+#     CohesiveMat, PlanePropNonlinear)
 #   - solution: SOL 400 (nonlinear static, one load step)
-#   - outputs: displacements, SPC forces, element stresses
+#   - outputs: displacements, constraint forces, element stresses
 # Run notes:
 #   - axisymmetric model: x basic is the radius, y basic the axis; every
 #     grid point lies in the x-y plane with x > 0
@@ -30,13 +30,13 @@ StressOutput;All;PlotOnly
 Parameter;PostprocessingFile;-1
 Parameter;LargeDisplacements;1
 NonlinearStaticParams;10;10
-# Units: mm, N, t. A Mooney-Rivlin rubber (the material a PLPLANE names)
+# Units: mm, N, t. A Mooney-Rivlin rubber (the material a PlanePropNonlinear names)
 # and a steel.
 HyperelasticPolynomialMat;10;0.5;0.1;50.;1.1E-9
 IsoMat;1;2.1E+5;;0.3;7.85E-9
-# Region 1: two steel rings of two CQUADX each (PLPLANE with a PSHLN2,
+# Region 1: two steel rings of two AxisymQuad9 each (PlanePropNonlinear with a PlanePropNonlinearExt,
 # axisymmetric solid, linear integration) bonded along y = 10 by two
-# zero-thickness CIFQDX (bilinear cohesive law), clamped at the bottom and
+# zero-thickness CohesiveAxisymQuad (bilinear cohesive law), clamped at the bottom and
 # pulled along the axis at the top
 PlanePropNonlinear;1;10
 PlanePropNonlinearExt;1;1;;1.;ImplicitStructural;FourNodeElems;AxisymSolid;Linear
@@ -54,18 +54,18 @@ Node;9;;70.;10.;0.;;3456
 Node;10;;50.;20.;0.;;3456
 Node;11;;60.;20.;0.;;3456
 Node;12;;70.;20.;0.;;3456
-AxisymQuad;1;1;1;2;5;4
-AxisymQuad;2;1;2;3;6;5
+AxisymQuad9;1;1;1;2;5;4
+AxisymQuad9;2;1;2;3;6;5
 CohesiveAxisymQuad;3;5;4;5;8;7
 CohesiveAxisymQuad;4;5;5;6;9;8
-AxisymQuad;5;1;7;8;11;10
-AxisymQuad;6;1;8;9;12;11
+AxisymQuad9;5;1;7;8;11;10
+AxisymQuad9;6;1;8;9;12;11
 SinglePointConstrList;1;12;1;2;3
 PointForceLoad;1;10;;100.;0.;1.;0.
 PointForceLoad;1;11;;200.;0.;1.;0.
 PointForceLoad;1;12;;100.;0.;1.;0.
-# Region 2: a hyperelastic rubber ring of two three-node CTRIAX on a
-# PLPLANE, clamped at the bottom and stretched along the axis
+# Region 2: a hyperelastic rubber ring of two three-node AxisymTria on a
+# PlanePropNonlinear, clamped at the bottom and stretched along the axis
 PlanePropNonlinear;20;10
 Node;21;;100.;0.;0.;;3456
 Node;22;;110.;0.;0.;;3456
@@ -76,10 +76,10 @@ AxisymTria;22;20;21;23;24
 SinglePointConstrList;1;12;21;22
 PointForceLoad;1;23;;1.;0.;1.;0.
 PointForceLoad;1;24;;1.;0.;1.;0.
-# Region 3: a thin steel cylinder of radius 200 (PAXISYM, 2 mm thick): a
-# two-node and a three-node CAXISYM, clamped at the bottom and pushed
+# Region 3: a thin steel cylinder of radius 200 (ShellAxisymProp, 2 mm thick): a
+# two-node and a three-node ShellAxisym, clamped at the bottom and pushed
 # outwards at the top
-AxisymShellProp;30;1;2.;;Structural
+ShellAxisymProp;30;1;2.;;Structural
 Node;301;;200.;0.;0.;;345
 Node;302;;200.;20.;0.;;345
 Node;303;;200.;30.;0.;;345

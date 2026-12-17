@@ -11,8 +11,9 @@ namespace
 {
 
 // A Case Control command that selects a set of cards that is not in the Bulk Data, of the residual structure or of a
-// part (SPC = 5 with no SinglePointConstr, SinglePointConstrList or SinglePointConstrUnion of set 5; METHOD = 3 with no
-// LanczosEigenMethod 3). A warning: the cards may be of a type the library does not read yet.
+// part (SinglePointConstrSelection = 5 with no SinglePointConstr, SinglePointConstrList or SinglePointConstrUnion of
+// set 5; EigenMethodSelection = 3 with no LanczosEigenMethod 3). A warning: the cards may be of a type the library does
+// not read yet.
 class CaseUnresolvedReferenceCheck final : public ValidationCheck
 {
 public:
@@ -27,7 +28,8 @@ public:
 
     [[nodiscard]] const CheckInfo& info() const noexcept override { return INFO; }
 
-    // The Case Control applies to every part: a set (SPC = 20) that only a superelement defines is a set that exists.
+    // The Case Control applies to every part: a set (SinglePointConstrSelection = 20) that only a superelement defines
+    // is a set that exists.
     static bool definedInAPart(const ValidationContext& context, const UnresolvedUse& use)
     {
         for (const model::Model* part : context.allModels())
@@ -38,9 +40,10 @@ public:
         return false;
     }
 
-    // With PARAM,HeatStaticAnalysis,YES (a heat transfer then a thermal stress analysis in SOL 101) the
-    // TEMPERATURE(LOAD) of the stress subcase does not name a set of NodeTemperatureLoad cards but the heat transfer
-    // subcase whose temperatures it takes: a number that is the number of a subcase of the deck is not a missing set.
+    // With Parameter HeatStaticAnalysis,Yes (a heat transfer then a thermal stress analysis in SOL 101) the
+    // TemperatureSelection(TemperatureLoadPart) of the stress subcase does not name a set of NodeTemperatureLoad cards
+    // but the heat transfer subcase whose temperatures it takes: a number that is the number of a subcase of the deck
+    // is not a missing set.
     static bool namesHeatSubcase(const ValidationContext& context, const UnresolvedUse& use)
     {
         if (use.field != "TemperatureSelection" || !isHeatThenStress(context.root()))

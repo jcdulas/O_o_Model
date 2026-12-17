@@ -20,7 +20,7 @@ struct FreeBodyLoadFormat
 };
 
 // All the FreeBodyLoad cards. A load case has no number (IdSpace::None): it is found by its name, which the format
-// reference says is unique (a repeated name is reported when the deck is read). The three fields are text columns.
+//  says is unique (a repeated name is reported when the deck is read). The three fields are text columns.
 class FreeBodyLoadTable final : public TypedTable<FreeBodyLoadTable, FreeBodyLoadCard>
 {
 public:

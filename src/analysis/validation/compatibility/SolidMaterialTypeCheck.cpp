@@ -8,7 +8,7 @@ namespace
 {
 
 // A SolidProp or SolidPropHyperelastic with a material of the shell class (AnisoMat2D, AxisymOrthoMat, OrthoMat2D): the
-// format reference gives IsoMat, HeatIsoMat, HeatAnisoMat, AnisoMat3D, FluidMat, HyperelasticPolynomialMat,
+// format gives IsoMat, HeatIsoMat, HeatAnisoMat, AnisoMat3D, FluidMat, HyperelasticPolynomialMat,
 // HyperelasticMat for a solid.
 class SolidMaterialTypeCheck final : public ValidationCheck
 {

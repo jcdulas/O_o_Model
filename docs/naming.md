@@ -15,7 +15,8 @@ Names are exact and case-sensitive.
 A message identifies a card and a field by the same names the file and API use: `ShellQuad4 12, field offset`.
 The reader uses the native model vocabulary directly, without a keyword dictionary or translated labels.
 
-See [element names](element-naming.md) for the shared physical-family vocabulary, implementation roles and compatibility.
+See [element names](element-naming.md) for the shared physical-family vocabulary, implementation roles and compatibility,
+and [former names of cards](former-names.md) for the names changed in version 0.7.0.
 
 ## Model fields and words
 
@@ -40,7 +41,7 @@ names, query columns and query values expose those names directly.
 
 ## Data contract
 
-The table-package contract is version 80. Stored columns and computed query columns use neutral field names; word
+The table-package contract is version 81. Stored columns and computed query columns use neutral field names; word
 values use neutral names too. A schema or value change that makes a consumer incompatible raises
 `DATA_CONTRACT_VERSION` once for the change. The solver verifies that version when it imports tables.
 

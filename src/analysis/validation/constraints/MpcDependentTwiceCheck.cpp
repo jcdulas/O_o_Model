@@ -11,10 +11,10 @@ namespace oor::analysis
 namespace
 {
 
-// The dependent degree of freedom of an MPC equation (its first term) that another equation of the same set, or a rigid
-// element, also makes dependent. "The same set" is one selection of the Case Control (constraintSelections): the sets a
-// subcase selects through a MultiPointConstrUnion are one set, two sets that no subcase and no union puts together are
-// alternatives.
+// The dependent degree of freedom of a multipoint constraint equation (its first term) that another equation of the
+// same set, or a rigid element, also makes dependent. "The same set" is one selection of the Case Control
+// (constraintSelections): the sets a subcase selects through a MultiPointConstrUnion are one set, two sets that no
+// subcase and no union puts together are alternatives.
 class MpcDependentTwiceCheck final : public ValidationCheck
 {
 public:

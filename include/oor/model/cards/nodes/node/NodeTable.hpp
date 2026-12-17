@@ -46,11 +46,11 @@ public:
         m_changes.noteIdChange();
     }
     void visitReferences(std::uint32_t row, ReferenceVisitor& visitor) override;
-    // Applies the NodeDefaults defaults to the CP, CD, PS and SEID that were blank (nothing when there is no
-    // NodeDefaults).
+    // Applies the NodeDefaults defaults to the positionFrameId, displacementFrameId, permanentConstraints and
+    // superelementId that were blank (nothing when there is no NodeDefaults).
     void finishRead(Model& model, const ReadContext& context) override;
-    // True when the model has a NodeDefaults: the grids then write CP, CD, PS and SEID explicitly (a zero overrides
-    // it).
+    // True when the model has a NodeDefaults: the grids then write positionFrameId, displacementFrameId,
+    // permanentConstraints and superelementId explicitly (a zero overrides it).
     [[nodiscard]] bool fieldsGovernedByDefaults(const Model& model) const override;
 
     // Field access by row.

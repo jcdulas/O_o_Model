@@ -107,7 +107,7 @@ private:
             for (const std::uint32_t member : members)
             {
                 const analysis::ModelEntity& entity = groups.entities().entity(member);
-                if (!entity.isEquation) // an MPC equation is no element
+                if (!entity.isEquation) // a multipoint constraint equation is no element
                     elements.emplace_back(entity.id, model.findTable(entity.card.table)->info().name);
             }
             std::sort(elements.begin(), elements.end());
@@ -133,16 +133,18 @@ private:
         info.description =
             "The groups the caller gives, condensed as units: {name: {\"components\": IDs}} "
             "merges components, {name: {\"elements\": IDs}} is a zone of elements (connections included). A group "
-            "holds its elements, every other element, rigid element or MPC equation whose grid points are all in it "
+            "holds its elements, every other element, rigid element or multipoint constraint equation whose grid "
+            "points are all in it "
             "(a connection between two of its components, a mass a zone encloses) and the clusters of connections "
             "that touch only it (connectionClusters), with their connection-only grid points. elementCount counts "
-            "the elements that are not connections, connectionCount the connections and MPC equations it holds, "
+            "the elements that are not connections, connectionCount the connections and multipoint constraint "
+            "equations it holds, "
             "nodeCount its grid points. revision is a content hash of its cards and of what they depend on, as a "
             "signed int64, for caching a reduction of the group: equal content gives an equal stamp, also across "
             "sessions and after a write and a read. An "
             "ID that names nothing raises QueryError. detail=\"nodes\": the grid points of each group (group, nodeId); "
             "detail=\"elements\": its member elements, those given or of the components given and those it absorbs "
-            "(group, elementId, type, by element ID; an MPC equation it absorbs is no element).";
+            "(group, elementId, type, by element ID; a multipoint constraint equation it absorbs is no element).";
         info.detailParameter = "detail";
         info.parameters = {
             parameter("groups", ParameterKind::Groups, "(required)",

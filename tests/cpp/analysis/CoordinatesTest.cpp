@@ -1,7 +1,7 @@
 #include "oor/analysis/coordinates/BasicPositionCache.hpp"
 #include "oor/analysis/coordinates/CoordinateErrors.hpp"
 #include "oor/analysis/coordinates/CoordinateTransform.hpp"
-#include "oor/model/cards/coordinate_systems/rectFrame2/RectFrame2Table.hpp"
+#include "oor/model/cards/coordinate_systems/rectFrameByPoints/RectFrameByPointsTable.hpp"
 #include "oor/model/cards/nodes/node/NodeTable.hpp"
 #include "support/ModelTestSupport.hpp"
 
@@ -58,7 +58,7 @@ TEST_CASE("a rectangular system rotated and moved places a grid point in the bas
 {
     // The system 1 has its origin at (1, 0, 0), its z axis along z and its x axis along the basic y axis.
     const Model model = readModelText(
-        "RectFrame2;1;;1.;0.;0.;1.;0.;1.;1.;1.;0.\n"
+        "RectFrameByPoints;1;;1.;0.;0.;1.;0.;1.;1.;1.;0.\n"
         "Node;10;1;1.;0.;0.\n"
         "Node;11;1;0.;2.;3.\n"
         "Node;12;;5.;6.;7.\n");
@@ -70,7 +70,7 @@ TEST_CASE("a rectangular system rotated and moved places a grid point in the bas
 TEST_CASE("a cylindrical system reads radius, angle in degrees and axial coordinate", "[analysis][coordinates]")
 {
     const Model model = readModelText(
-        "CylindricalFrame2;2;;0.;0.;0.;0.;0.;1.;1.;0.;0.\n"
+        "CylindricalFrameByPoints;2;;0.;0.;0.;0.;0.;1.;1.;0.;0.\n"
         "Node;20;2;2.;90.;3.\n"
         "Node;21;2;2.;180.;-1.\n"
         "Node;22;2;0.;45.;4.\n");
@@ -82,7 +82,7 @@ TEST_CASE("a cylindrical system reads radius, angle in degrees and axial coordin
 TEST_CASE("a spherical system reads radius, polar angle and azimuth", "[analysis][coordinates]")
 {
     const Model model = readModelText(
-        "SphericalFrame2;3;;0.;0.;0.;0.;0.;1.;1.;0.;0.\n"
+        "SphericalFrameByPoints;3;;0.;0.;0.;0.;0.;1.;1.;0.;0.\n"
         "Node;30;3;2.;90.;0.\n"
         "Node;31;3;2.;0.;0.\n"
         "Node;32;3;1.;90.;90.\n"
@@ -94,37 +94,38 @@ TEST_CASE("a spherical system reads radius, polar angle and azimuth", "[analysis
     requireNear(basicPosition(model, 33), 2.0 * root3 / 2.0 * root3 / 2.0, 2.0 * root3 / 2.0 * 0.5, 1.0);
 }
 
-TEST_CASE("systems chain through RID, and CORD1x systems through their grid points", "[analysis][coordinates]")
+TEST_CASE("systems chain through referenceFrameId, and systems by grid points through their grid points",
+          "[analysis][coordinates]")
 {
     // System 1: translated by (10, 0, 0). System 2 (cylindrical) is given in system 1. System 5 is made by grid points
     // that sit in system 1.
     const Model model = readModelText(
-        "RectFrame2;1;;10.;0.;0.;10.;0.;1.;11.;0.;0.\n"
-        "CylindricalFrame2;2;1;1.;0.;0.;1.;0.;1.;2.;0.;0.\n"
+        "RectFrameByPoints;1;;10.;0.;0.;10.;0.;1.;11.;0.;0.\n"
+        "CylindricalFrameByPoints;2;1;1.;0.;0.;1.;0.;1.;2.;0.;0.\n"
         "Node;40;2;1.;90.;5.\n"
         "Node;41;1;0.;0.;0.\n"
         "Node;42;1;0.;0.;1.\n"
         "Node;43;1;0.;1.;0.\n"
-        "RectFrame1;5;41;42;43\n"
+        "RectFrameByNodes;5;41;42;43\n"
         "Node;44;5;1.;2.;3.\n");
     // 40: system 2 has its origin at (11, 0, 0) in the basic system; (R=1, theta=90, Z=5) is (0, 1, 5) from it.
     requireNear(basicPosition(model, 40), 11.0, 1.0, 5.0);
-    // 44: system 5 has its origin at (10, 0, 0), z along z, x along the basic x axis (G3 is at +y?). G3 - G1 = (0, 1,
-    // 0): the x axis is along +y and y along -x.
+    // 44: system 5 has its origin at (10, 0, 0), z along z, x along the basic x axis (node3 is at +y?). node3 - node1 =
+    // (0, 1, 0): the x axis is along +y and y along -x.
     requireNear(basicPosition(model, 44), 10.0 - 2.0, 1.0, 3.0);
 }
 
 TEST_CASE("a loop of reference systems is refused and the cycle is named", "[analysis][coordinates]")
 {
     const Model model = readModelText(
-        "RectFrame2;1;2;0.;0.;0.;0.;0.;1.;1.;0.;0.\n"
-        "CylindricalFrame2;2;3;0.;0.;0.;0.;0.;1.;1.;0.;0.\n"
-        "SphericalFrame2;3;1;0.;0.;0.;0.;0.;1.;1.;0.;0.\n"
+        "RectFrameByPoints;1;2;0.;0.;0.;0.;0.;1.;1.;0.;0.\n"
+        "CylindricalFrameByPoints;2;3;0.;0.;0.;0.;0.;1.;1.;0.;0.\n"
+        "SphericalFrameByPoints;3;1;0.;0.;0.;0.;0.;1.;1.;0.;0.\n"
         "Node;10;1;1.;0.;0.\n");
     REQUIRE_THAT(errorMessage(model),
                  Catch::Matchers::ContainsSubstring("loop") &&
-                     Catch::Matchers::ContainsSubstring(
-                         "RectFrame2 1 -> CylindricalFrame2 2 -> SphericalFrame2 3 -> RectFrame2 1"));
+                     Catch::Matchers::ContainsSubstring("RectFrameByPoints 1 -> CylindricalFrameByPoints 2 -> "
+                                                        "SphericalFrameByPoints 3 -> RectFrameByPoints 1"));
 }
 
 TEST_CASE("a loop through the grid points that define a system is refused", "[analysis][coordinates]")
@@ -134,8 +135,9 @@ TEST_CASE("a loop through the grid points that define a system is refused", "[an
         "Node;7;5;1.;0.;0.\n"
         "Node;8;;0.;0.;1.\n"
         "Node;9;;1.;1.;0.\n"
-        "RectFrame1;5;7;8;9\n");
-    REQUIRE_THAT(errorMessage(model), Catch::Matchers::ContainsSubstring("RectFrame1 5 -> grid 7 -> RectFrame1 5"));
+        "RectFrameByNodes;5;7;8;9\n");
+    REQUIRE_THAT(errorMessage(model),
+                 Catch::Matchers::ContainsSubstring("RectFrameByNodes 5 -> grid 7 -> RectFrameByNodes 5"));
 }
 
 TEST_CASE("a missing coordinate system and degenerate points are refused with a message", "[analysis][coordinates]")
@@ -143,16 +145,16 @@ TEST_CASE("a missing coordinate system and degenerate points are refused with a 
     const Model missing = readModelText("Node;7;9;1.;0.;0.\n");
     REQUIRE_THAT(errorMessage(missing), Catch::Matchers::ContainsSubstring("coordinate system 9"));
     const Model flat = readModelText(
-        "RectFrame2;1;;0.;0.;0.;0.;0.;1.;0.;0.;2.\n"
+        "RectFrameByPoints;1;;0.;0.;0.;0.;0.;1.;0.;0.;2.\n"
         "Node;7;1;1.;0.;0.\n");
-    REQUIRE_THAT(errorMessage(flat), Catch::Matchers::ContainsSubstring("RectFrame2 1"));
+    REQUIRE_THAT(errorMessage(flat), Catch::Matchers::ContainsSubstring("RectFrameByPoints 1"));
 }
 
 TEST_CASE("the rotation of a displacement system is evaluated at the node", "[analysis][coordinates]")
 {
     const Model model = readModelText(
-        "CylindricalFrame2;2;;0.;0.;0.;0.;0.;1.;1.;0.;0.\n"
-        "SphericalFrame2;3;;0.;0.;0.;0.;0.;1.;1.;0.;0.\n"
+        "CylindricalFrameByPoints;2;;0.;0.;0.;0.;0.;1.;1.;0.;0.\n"
+        "SphericalFrameByPoints;3;;0.;0.;0.;0.;0.;1.;1.;0.;0.\n"
         "Node;20;;0.;2.;3.;2\n"
         "Node;21;;2.;0.;0.;2\n"
         "Node;22;;0.;0.;5.;3\n"
@@ -214,7 +216,7 @@ TEST_CASE("the cache tells whether its rows are the grid points in ID order", "[
 
 TEST_CASE("editing one grid point recomputes that point only", "[analysis][coordinates][cache]")
 {
-    std::string deck = "CylindricalFrame2;2;;0.;0.;0.;0.;0.;1.;1.;0.;0.\n";
+    std::string deck = "CylindricalFrameByPoints;2;;0.;0.;0.;0.;0.;1.;1.;0.;0.\n";
     for (int index = 1; index <= 100; ++index)
         deck += "Node;" + std::to_string(index) + ";2;1.;" + std::to_string(index) + ".;0.\n";
     Model model = readModelText(deck);
@@ -237,9 +239,9 @@ TEST_CASE("editing a coordinate system recomputes the grid points that depend on
           "[analysis][coordinates][cache]")
 {
     Model model = readModelText(
-        "RectFrame2;1;;0.;0.;0.;0.;0.;1.;1.;0.;0.\n"
-        "RectFrame2;2;1;0.;0.;0.;0.;0.;1.;1.;0.;0.\n"
-        "RectFrame2;3;;0.;0.;0.;0.;0.;1.;1.;0.;0.\n"
+        "RectFrameByPoints;1;;0.;0.;0.;0.;0.;1.;1.;0.;0.\n"
+        "RectFrameByPoints;2;1;0.;0.;0.;0.;0.;1.;1.;0.;0.\n"
+        "RectFrameByPoints;3;;0.;0.;0.;0.;0.;1.;1.;0.;0.\n"
         "Node;10;1;1.;0.;0.\n"
         "Node;11;2;1.;0.;0.\n"
         "Node;12;3;1.;0.;0.\n"
@@ -249,9 +251,9 @@ TEST_CASE("editing a coordinate system recomputes the grid points that depend on
 
     // Move the system 1: the grid points in 1 and in 2 (which is defined in 1) change; those in 3 and the basic one do
     // not.
-    RectFrame2Table& systems = model.table<RectFrame2Table>();
+    RectFrameByPointsTable& systems = model.table<RectFrameByPointsTable>();
     const auto location = model.locate(base::IdSpace::Coordinate, 1);
-    RectFrame2Card card = systems.card(location->row);
+    RectFrameByPointsCard card = systems.card(location->row);
     card.pointA = {5.0, 0.0, 0.0};
     card.pointB = {5.0, 0.0, 1.0};
     card.pointC = {6.0, 0.0, 0.0};
@@ -265,7 +267,7 @@ TEST_CASE("editing a coordinate system recomputes the grid points that depend on
 
     // An edit of the system 3 touches the grid points in 3 only.
     const auto third = model.locate(base::IdSpace::Coordinate, 3);
-    RectFrame2Card other = systems.card(third->row);
+    RectFrameByPointsCard other = systems.card(third->row);
     other.pointA = {0.0, 7.0, 0.0};
     other.pointB = {0.0, 7.0, 1.0};
     other.pointC = {1.0, 7.0, 0.0};
@@ -281,7 +283,7 @@ TEST_CASE("a grid point that defines a system moves the system and the points in
         "Node;41;;0.;0.;0.\n"
         "Node;42;;0.;0.;1.\n"
         "Node;43;;1.;0.;0.\n"
-        "RectFrame1;5;41;42;43\n"
+        "RectFrameByNodes;5;41;42;43\n"
         "Node;44;5;1.;2.;3.\n"
         "Node;45;;9.;9.;9.\n");
     BasicPositionCache& cache = BasicPositionCache::of(model);
@@ -301,7 +303,7 @@ TEST_CASE("added grid points are computed, deleted ones are left, and a compacti
           "[analysis][coordinates][cache]")
 {
     Model model = readModelText(
-        "RectFrame2;1;;100.;0.;0.;100.;0.;1.;101.;0.;0.\n"
+        "RectFrameByPoints;1;;100.;0.;0.;100.;0.;1.;101.;0.;0.\n"
         "Node;1;1;1.;0.;0.\n"
         "Node;2;1;2.;0.;0.\n"
         "Node;3;1;3.;0.;0.\n"
@@ -332,7 +334,7 @@ TEST_CASE("added grid points are computed, deleted ones are left, and a compacti
 TEST_CASE("a copy of a model has a cache of its own, and edits stay on their side", "[analysis][coordinates][cache]")
 {
     Model model = readModelText(
-        "RectFrame2;1;;100.;0.;0.;100.;0.;1.;101.;0.;0.\n"
+        "RectFrameByPoints;1;;100.;0.;0.;100.;0.;1.;101.;0.;0.\n"
         "Node;1;1;1.;0.;0.\n"
         "Node;2;1;2.;0.;0.\n");
     BasicPositionCache::of(model);
@@ -359,15 +361,14 @@ TEST_CASE("a refresh that failed starts again once the cause is gone", "[analysi
     requireNear(basicPosition(model, 1), 1.0, 0.0, 0.0);
 }
 
-TEST_CASE("a spherical system given in a cylindrical one is nested like the format reference says",
-          "[analysis][coordinates]")
+TEST_CASE("a spherical system given in a cylindrical one is nested like the format says", "[analysis][coordinates]")
 {
     // The system 2 has its origin at (R, theta, Z) = (2, 90, 0) of the cylindrical system 1, that is (0, 2, 0); its z
     // axis goes to (2, 90, 1) = (0, 2, 1) and its x-z plane holds (3, 90, 0) = (0, 3, 0): x along +y, z along +z, y = z
     // x x = -x.
     const Model model = readModelText(
-        "CylindricalFrame2;1;;0.;0.;0.;0.;0.;1.;1.;0.;0.\n"
-        "SphericalFrame2;2;1;2.;90.;0.;2.;90.;1.;3.;90.;0.\n"
+        "CylindricalFrameByPoints;1;;0.;0.;0.;0.;0.;1.;1.;0.;0.\n"
+        "SphericalFrameByPoints;2;1;2.;90.;0.;2.;90.;1.;3.;90.;0.\n"
         "Node;10;2;1.;90.;0.\n"
         "Node;11;2;1.;0.;0.\n"
         "Node;12;2;1.;90.;90.\n");
@@ -382,9 +383,9 @@ TEST_CASE("fromBasic is the inverse of toBasic in every kind of system, nested o
     // A rotated rectangular system, a cylindrical one in it and a spherical one in that: a query edit that gives a
     // position in the basic system writes it back in the system of the node with this.
     const Model model = readModelText(
-        "RectFrame2;1;;1.;2.;3.;1.;2.;4.;2.;2.;3.\n"
-        "CylindricalFrame2;2;1;0.;0.;1.;0.;1.;2.;1.;0.;1.\n"
-        "SphericalFrame2;3;2;0.5;0.5;0.5;0.5;0.5;1.5;1.5;0.5;0.5\n"
+        "RectFrameByPoints;1;;1.;2.;3.;1.;2.;4.;2.;2.;3.\n"
+        "CylindricalFrameByPoints;2;1;0.;0.;1.;0.;1.;2.;1.;0.;1.\n"
+        "SphericalFrameByPoints;3;2;0.5;0.5;0.5;0.5;0.5;1.5;1.5;0.5;0.5\n"
         "Node;1;;0.;0.;0.\n");
     CoordinateTransform transform(model);
     CHECK(transform.fromBasic(0, base::Vec3{1.0, 2.0, 3.0}).x == 1.0); // the basic system is the identity

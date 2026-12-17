@@ -14,7 +14,8 @@ namespace
 
 constexpr double NOT_A_NUMBER = std::numeric_limits<double>::quiet_NaN();
 
-// designConstraintsTable: the DesignConstr cards, with the subcases whose DESSUB or DESGLB selects their set.
+// designConstraintsTable: the DesignConstr cards, with the subcases whose SubcaseDesignConstrSelection or
+// GlobalDesignConstrSelection selects their set.
 class DesignConstraintsTableQuery final : public QueryBase
 {
 public:
@@ -99,12 +100,15 @@ private:
             "The design constraints (DesignConstr cards): the set, the response it bounds, the bounds (null for a "
             "bound the "
             "card "
-            "does not give, or that is a table of frequencies) and the subcases whose DESSUB or DESGLB selects the "
+            "does not give, or that is a table of frequencies) and the subcases whose SubcaseDesignConstrSelection or "
+            "GlobalDesignConstrSelection selects the "
             "set, "
-            "directly or through a DesignConstrUnion. `lowFrequency` and `highFrequency` are LOWFQ and HIGHFQ, the "
+            "directly or through a DesignConstrUnion. `lowFrequency` and `highFrequency` are lowFrequency and "
+            "highFrequency, the "
             "range of "
             "frequencies the bounds apply to (null when the card leaves the range open: 0.0 and 1.0E20); "
-            "`lowerTable` and `upperTable` are the TABLEDi that give a bound as a function of frequency (the bound "
+            "`lowerTable` and `upperTable` are the TableDynamic that give a bound as a function of frequency (the "
+            "bound "
             "is then null).";
         info.defaultSort = "constraintSet, responseId";
         ColumnListBuilder columns;

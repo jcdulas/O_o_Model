@@ -11,13 +11,12 @@ namespace oor::model
 
 // One ShellTria6 card: a curved triangular shell element with three corners and up to three edge points.
 //
-// Card layout:
-//   ShellTria6  EID     PID    G1  G2  G3  G4  G5  G6
-//               THETA/MCID  ZOFFS  T1  T2  T3  TFLAG
+// Record: ShellTria6;id;propId;node1;node2;node3;node4;node5;node6;materialAngle;matFrameId;offset;cornerThickness1;
+//     cornerThickness2;cornerThickness3;thicknessFlag
 //
-// G1 to G3 are the corners and G4 to G6 the optional points on the edges G1-G2, G2-G3 and G3-G1: `nodes` always has
-// room for all six, and an edge point that is blank on the card is 0, so that the edge a point belongs to is its
-// position.
+// node1 to node3 are the corners and node4 to node6 the optional points on the edges node1-node2, node2-node3 and
+// node3-node1: `nodes` always has room for all six, and an edge point that is blank on the card is 0, so that the edge
+// a point belongs to is its position.
 struct ShellTria6Card
 {
     static constexpr std::size_t CORNER_COUNT = 3;
@@ -29,13 +28,14 @@ struct ShellTria6Card
     base::EntityId propId = 0;
     std::array<base::EntityId, NODE_COUNT> nodes = {};
 
-    // format reference: THETA and MCID share field 9; a real is an angle in degrees, an integer a coordinate system ID.
+    // format: materialAngle and matFrameId share field 9; a real is an angle in degrees, an integer a coordinate system
+    // ID.
     double thetaInDegrees = 0.0;
-    base::EntityId matFrameId = NO_MAT_FRAME_ID; // NO_MAT_FRAME_ID: the material direction is given by THETA
+    base::EntityId matFrameId = NO_MAT_FRAME_ID; // NO_MAT_FRAME_ID: the material direction is given by materialAngle
 
     double offset = 0.0;
     std::int32_t thicknessFlag = 0;
-    // T1..T3: thicknesses at the corners; NO_THICKNESS where blank (the ShellProp thickness is used).
+    // cornerThickness1..T3: thicknesses at the corners; NO_THICKNESS where blank (the ShellProp thickness is used).
     std::array<double, CORNER_COUNT> cornerThickness = {NO_THICKNESS, NO_THICKNESS, NO_THICKNESS};
 
     [[nodiscard]] bool usesMaterialSystem() const noexcept { return matFrameId != NO_MAT_FRAME_ID; }

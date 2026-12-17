@@ -18,15 +18,15 @@ struct MassCaseCombinationTerm
 
 // One MassCaseCombination card: the linear combination of mass cases that a subcase uses as its mass.
 //
-// Card layout: MassCaseCombination  ID  S0  S1  ID1  S2  ID2  S3  ID3
-//                                  S4  ID4  -etc.-
-// The mass of a subcase is S0 times the sum of the terms Si times the mass of the case IDi, where the case 0 is the
-// base mass case and the others are the incremental mass cases of the Bulk Data sections BEGIN MASSID=n (or BEGIN
-// SUPER=m MASSID=n for a part superelement). ID is the number the Case Control MassCaseCombination names; it must be
-// unique among the mass combinations and the mass increments (a check between cards), and the card is filed under it
-// (IdSpace::PerCardType, category MassCombination). S0 and every Si are real numbers not below zero and default to 0.0;
-// the number of the case of a term has no default, so a term has both. The pairs run on from the first line to the
-// continuation lines without a break, and a blank pair is padding.
+// Record: MassCaseCombination;id;overallScale;<terms: caseScale;caseId>
+// The mass of a subcase is overallScale times the sum of the terms caseScale<i> times the mass of the case caseIds<i>,
+// where the case 0 is the base mass case and the others are the incremental mass cases of the Bulk Data sections
+// [model;MassModel;n] (or [model;SuperelementPart;m] MassModel=n for a part superelement). ID is the number the Case
+// Control MassCaseCombination names; it must be unique among the mass combinations and the mass increments (a check
+// between cards), and the card is filed under it (IdSpace::PerCardType, category MassCombination). overallScale and
+// every caseScale<i> are real numbers not below zero and default to 0.0; the number of the case of a term has no
+// default, so a term has both. The pairs run on from the first line to the continuation lines without a break, and a
+// blank pair is padding.
 struct MassCaseCombinationCard
 {
     base::EntityId id = 0;

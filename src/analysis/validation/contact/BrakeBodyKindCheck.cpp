@@ -11,10 +11,10 @@ namespace oor::analysis
 namespace
 {
 
-// A body of a brake system that is not a ContactBody1. The format reference takes BD1_ID and BD2_ID as the ContactBody1
-// IDs of the two bodies of the system. The reference resolves to any contact body (ContactBody, ContactBody1,
-// ContactFaceRegion, ContactNodeRegion), so the kind of the card it finds is looked at here; a body that no card
-// defines is `ref.unresolved`.
+// A body of a brake system that is not a ContactBodyWithParams. The format takes firstBodyId and secondBodyId as the
+// ContactBodyWithParams IDs of the two bodies of the system. The reference resolves to any contact body (ContactBody,
+// ContactBodyWithParams, ContactFaceRegion, ContactNodeRegion), so the kind of the card it finds is looked at here; a
+// body that no card defines is `ref.unresolved`.
 class BrakeBodyKindCheck final : public ValidationCheck
 {
 public:
@@ -46,12 +46,13 @@ private:
         if (!found)
             return;
         const std::string_view name = cardNameAt(context.model(), *found);
-        if (name != "ContactBody1")
-            sink.reportCard(where, field,
-                            "the disk " + disk + " names the body " + std::to_string(body) + ", a " +
-                                std::string(name) + ", where a brake system needs a " + std::string("ContactBody1"),
-                            "name a " + std::string("ContactBody1") +
-                                " of the brake system, or define the body with a " + std::string("ContactBody1"));
+        if (name != "ContactBodyWithParams")
+            sink.reportCard(
+                where, field,
+                "the disk " + disk + " names the body " + std::to_string(body) + ", a " + std::string(name) +
+                    ", where a brake system needs a " + std::string("ContactBodyWithParams"),
+                "name a " + std::string("ContactBodyWithParams") + " of the brake system, or define the body with a " +
+                    std::string("ContactBodyWithParams"));
     }
 };
 

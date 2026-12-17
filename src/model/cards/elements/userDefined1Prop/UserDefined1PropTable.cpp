@@ -8,7 +8,7 @@ namespace oor::model
 namespace
 {
 
-constexpr int FIRST_LIST_FIELD = 3; // A1: the fields before it are PID and MID
+constexpr int FIRST_LIST_FIELD = 3; // A1: the fields before it are id and matId
 
 } // namespace
 

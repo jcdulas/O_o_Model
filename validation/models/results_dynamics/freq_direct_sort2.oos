@@ -1,18 +1,18 @@
 [executive]
 # ============================================================================
-# O_o_Model validation deck: direct frequency response (SOL 108), SORT2
+# O_o_Model validation deck: direct frequency response (SOL 108), SortByTime
 #
 # Validates:
-#   - the complex SORT2 tables, real/imaginary (subcase 1) and magnitude/phase
+#   - the complex SortByTime tables, real/imaginary (subcase 1) and magnitude/phase
 #     (subcase 2), of every family of the shared model: nodal (displacement,
-#     velocity, acceleration, SPC, MPC, applied loads) and element (stress,
+#     velocity, acceleration, SinglePointConstr, MultiPointConstr, applied loads) and element (stress,
 #     strain, force of springs, dampers, rods, bars, beams, bends, shells,
 #     laminates, solids, bushes, fasteners, welds)
 #   - complex grid point forces (the complex cuts of section_cut)
 #   - the HDF5 *_CPLX datasets of the same run (matching result data)
 # Run notes:
-#   - direct frequency response: structural damping from MAT1 GE and PARAM,G;
-#     dampers, CVISC and CBUSH B
+#   - direct frequency response: structural damping from IsoMat structuralDamping and Parameter
+#     UniformStructuralDamping; dampers, ViscousDamper2 and Bushing B
 # Written for this project, to exercise the reader.
 # How to run it, what to bring back: validation/models/README.md.
 # ============================================================================
@@ -51,7 +51,7 @@ ElemForceOutput;All;PlotOnly;SortByTime;MagnitudePhase;CornerResults
 Parameter;PostprocessingFile;-1
 ResultFileParams;Precision;64;CompressionMethod;GzipCompression
 Parameter;UniformStructuralDamping;0.02
-FreqLinearSteps1;41;5.;5.;40
-TableDynamic1;31;;;0.;1.;2.E+3;1.;EndTable
-FreqResponseLoad1;21;1;;;;;31
+FreqLinearSteps;41;5.;5.;40
+TableDynamic;31;;;0.;1.;2.E+3;1.;EndTable
+FreqResponseLoadRealImag;21;1;;;;;31
 Include;../common/elements_model.oos

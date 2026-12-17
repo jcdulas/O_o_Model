@@ -5,11 +5,11 @@
 # Covers:
 #   - solution: SOL 108 (direct frequency response) of the coupled
 #     fluid-structure model of acoustic_model.inc, with a random analysis
-#     (RANDPS, TABRND1) of the same subcase
-#   - outputs: the complex pressure tables of the fluid CHEXA, CPENTA, CTETRA
-#     and CPYRAM (element types 76 to 79) in magnitude/phase, and their random
-#     tables (PSDF, ATOC, CRMS, RMS, number of zero crossings) in SORT1 and
-#     SORT2
+#     (RandomSpectralDensity, TableRandomSpectrum) of the same subcase
+#   - outputs: the complex pressure tables of the fluid SolidHexa, SolidPenta, SolidTetra and SolidPyramid
+#     (element types 76 to 79) in magnitude/phase, and their random tables (SpectralDensityFunction,
+#     AutocorrelationFunction, CumulativeRootMeanSquare, RootMeanSquare, number of zero crossings) in
+#     SortByPoint and SortByTime
 # Run notes:
 #   - results_dynamics/acoustic_fluid_frequency.oos asks for the real and
 #     imaginary form of the same tables
@@ -30,9 +30,9 @@ SubcaseStart;1
 LabelText;plate-driven cavity
 [model]
 Parameter;PostprocessingFile;-1
-FreqResponseLoad1;21;1;;;;;31
-TableDynamic1;31;;;0.;1.;5.E+3;1.;EndTable
-FreqLinearSteps1;41;100.;100.;20
+FreqResponseLoadRealImag;21;1;;;;;31
+TableDynamic;31;;;0.;1.;5.E+3;1.;EndTable
+FreqLinearSteps;41;100.;100.;20
 RandomSpectralDensity;91;1;1;1.;0.;92
-TableRandomSpectrum1;92;;;1.;1.;5.E+3;1.;EndTable
+TableRandomSpectrum;92;;;1.;1.;5.E+3;1.;EndTable
 Include;acoustic_model.oos

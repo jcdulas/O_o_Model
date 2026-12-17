@@ -117,7 +117,7 @@ MonitorSumBody readMonitorSumTerms(FieldReader& reader, int firstLine, std::uint
     MonitorSumBody body;
     const int last = reader.lastUsedField();
     bool started = false;
-    bool inBlock = false;      // a NEWAXISj was read
+    bool inBlock = false;      // a newAxes<j> was read
     bool blockHasTerms = true; // the block that was started has at least one term
     std::int32_t blockAxes = 0;
     std::optional<MonitorResultType> sectionType; // the type of the terms being read: it carries over from line to line
@@ -132,7 +132,7 @@ MonitorSumBody readMonitorSumTerms(FieldReader& reader, int firstLine, std::uint
         if (firstLineOfCard)
         {
             started = true;
-            // The first field of the first line is a number (a NEWAXISj) in the first layout and a word (an MTYPE) in
+            // The first field of the first line is a number (a newAxes<j>) in the first layout and a word (an MTYPE) in
             // the alternate one, which has the two fields the other way round.
             body.alternate =
                 !reader.isBlank(firstField) && !base::NumberParser::parseInteger(reader.text(firstField)).has_value();
@@ -202,7 +202,7 @@ MonitorSumBody readMonitorSumTerms(FieldReader& reader, int firstLine, std::uint
             term.newAxes = blockAxes;
             term.type = *sectionType;
             term.name = std::string(reader.text(nameField));
-            // A blank AXES is the components of the NEWAXISj, kept resolved so that editing the NEWAXISj
+            // A blank AXES is the components of the newAxes<j>, kept resolved so that editing the newAxes<j>
             // does not move it.
             term.axes = reader.isBlank(axesField)
                             ? blockAxes
@@ -225,7 +225,7 @@ void writeMonitorSumTerms(FieldWriter& writer, int firstLine, const MonitorSumBo
     std::size_t index = 0;
     while (index < terms.size())
     {
-        // A block: the terms of one NEWAXISj in a row.
+        // A block: the terms of one newAxes<j> in a row.
         const std::int32_t blockAxes = terms[index].newAxes;
         std::size_t blockEnd = index;
         while (blockEnd < terms.size() && terms[blockEnd].newAxes == blockAxes)
@@ -262,7 +262,7 @@ void writeMonitorSumTerms(FieldWriter& writer, int firstLine, const MonitorSumBo
                     const MonitorSumTerm& term = terms[index];
                     const int nameField = lineBase + FIRST_NAME_OFFSET + slot * FIELDS_PER_TRIPLE;
                     writer.text(nameField, term.name);
-                    writer.integer(nameField + 1, term.axes); // resolved: its default is the NEWAXISj
+                    writer.integer(nameField + 1, term.axes); // resolved: its default is the newAxes<j>
                     writer.realUnlessDefault(nameField + 2, term.coefficient, 1.0);
                 }
                 lastType = type;

@@ -31,9 +31,9 @@ std::string describe(const model::DesignShapeTerm& term)
            " on grid point " + std::to_string(term.grid);
 }
 
-// The coordinate systems whose axes depend on the grid points that move: a CORD1x that names one, and the systems
-// defined in those (a CORD2x whose RID is one, a CORD1x whose grid points are located in one), to the end of the
-// chains.
+// The coordinate systems whose axes depend on the grid points that move: a system by nodes that names one, and the
+// systems defined in those (a system by points whose referenceFrameId is one, a system by nodes whose grid points are
+// located in one), to the end of the chains.
 std::set<base::EntityId> systemsMovedBy(const SystemDefinitions& systems, const model::NodeTable& grids,
                                         const model::Model& model, const std::set<base::EntityId>& movedGrids)
 {
@@ -94,7 +94,7 @@ model::DesignShapeUpdate DesignShapeChange::compute(const model::Model& model, c
         result.problems.push_back(describe(terms[index]) + ": " + std::move(reason));
     };
 
-    // The move of each grid point in the basic system, by row of the GRID table.
+    // The move of each grid point in the basic system, by row of the Node table.
     std::map<std::uint32_t, base::Vec3> displacements;
     for (std::size_t index = 0; index < terms.size(); ++index)
     {
@@ -183,7 +183,7 @@ model::DesignShapeUpdate DesignShapeChange::compute(const model::Model& model, c
             continue;
         result.moves.push_back(move);
     }
-    // The variables of the cards applied: their XINIT becomes the value of the point.
+    // The variables of the cards applied: their initialValue becomes the value of the point.
     std::set<std::size_t> movingVariables;
     for (std::size_t index = 0; index < terms.size(); ++index)
     {

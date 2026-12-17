@@ -40,7 +40,7 @@ public:
 
     [[nodiscard]] base::EntityId idAtRow(std::uint32_t row) const { return m_superelementId.get(row); }
     void setIdAtRow(std::uint32_t row, base::EntityId id);
-    // A single point must exist; the ends of a THRU range may not.
+    // A single point must exist; the ends of a Through range may not.
     void visitReferences(std::uint32_t row, ReferenceVisitor& visitor) override;
 
     [[nodiscard]] Column<base::EntityId>& superelementIdColumn() noexcept { return m_superelementId; }

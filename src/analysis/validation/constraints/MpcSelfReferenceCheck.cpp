@@ -8,7 +8,8 @@ namespace oor::analysis
 namespace
 {
 
-// An MPC equation whose dependent degree of freedom (the first term) appears again among its independent terms.
+// A multipoint constraint equation whose dependent degree of freedom (the first term) appears again among its
+// independent terms.
 class MpcSelfReferenceCheck final : public ValidationCheck
 {
 public:

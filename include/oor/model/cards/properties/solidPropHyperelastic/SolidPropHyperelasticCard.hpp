@@ -7,15 +7,14 @@ namespace oor::model
 
 // One SolidPropHyperelastic card: the property of a fully nonlinear hyperelastic solid element.
 //
-// Card layout:
-//   SolidPropHyperelastic  PID  MID  STR
+// Record: SolidPropHyperelastic;id;matId;stressLocation
 //
-// STR is the location of the stress and strain output, GRID (the default) or GAUS.
+// stressLocation is the location of the stress and strain output, Node (the default) or Gauss.
 struct SolidPropHyperelasticCard
 {
     base::EntityId id = 0;
     base::EntityId matId = 0;
-    bool gaussOutput = false; // STR = GAUS (true) or GRID (false)
+    bool gaussOutput = false; // stressLocation = Gauss (true) or Node (false)
 };
 
 } // namespace oor::model

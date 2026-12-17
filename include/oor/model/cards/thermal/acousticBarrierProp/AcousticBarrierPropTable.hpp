@@ -19,7 +19,7 @@ struct AcousticBarrierPropFormat
 };
 
 // All the AcousticBarrierProp cards. The ID is a property ID, in the space every property shares (IdSpace::Property: an
-// AcousticBarrierHexa names it as its PID). The absent values are NaN.
+// AcousticBarrierHexa names it as its id). The absent values are NaN.
 class AcousticBarrierPropTable final : public TypedTable<AcousticBarrierPropTable, AcousticBarrierPropCard>
 {
 public:

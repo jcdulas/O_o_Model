@@ -11,9 +11,9 @@ namespace
 
 // A static solution (101, 105, 106, 144) of a model with no constraint at all: no SinglePointConstr,
 // SinglePointConstrList, FreeBodySupport, GeomSinglePointConstr, SinglePointConstrAxisym card, no ring or point of a
-// conical shell (AxisymConeRing and AxisymConePoint: the PS of a ring and the harmonics are constraints the check does
-// not judge) and no PS on any grid point, and no inertia relief (PARAM,InertiaRelief). The stiffness matrix is
-// singular.
+// conical shell (AxisymConeRing and AxisymConePoint: the permanentConstraints of a ring and the harmonics are
+// constraints the check does not judge) and no permanentConstraints on any grid point, and no inertia relief (Parameter
+// InertiaRelief). The stiffness matrix is singular.
 class NoConstraintCheck final : public ValidationCheck
 {
 public:
@@ -34,7 +34,7 @@ public:
         const model::Model& model = context.model();
         if (isHeatTransfer(model))
             return; // the constraints of a thermal analysis are temperatures: nothing is singular without them
-        // PARAM,InertiaRelief (inertia relief): a negative value, else the format reference default (0).
+        // Parameter InertiaRelief (inertia relief): a negative value, else the format default (0).
         if (const std::optional<std::int32_t> relief = model::integerParameter(model, "InertiaRelief");
             relief && *relief < 0)
             return;
@@ -50,8 +50,8 @@ public:
             for (const std::string& name : unknownCardNames(*each))
             {
                 if (isConstraintCard(name) ||
-                    isOneOf(name, {"FixedBoundaryDofs", "FixedBoundaryDofs1", "FreeBoundaryDofs", "FreeBoundaryDofs1",
-                                   "AutoConstrExclusion", "AutoConstrExclusionList"}))
+                    isOneOf(name, {"ReductionFixedDofs", "ReductionFixedDofList", "ReductionFreeDofs",
+                                   "ReductionFreeDofList", "AutoConstrExclusion", "AutoConstrExclusionList"}))
                     return;
             }
         }

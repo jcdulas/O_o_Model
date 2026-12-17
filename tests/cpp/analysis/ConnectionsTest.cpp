@@ -29,7 +29,7 @@ namespace
 {
 
 // Two plates of 2 by 2 unit squares, at z = 0 (nodes 1 to 9, elements 1 to 4) and z = 0.5 (nodes 101 to 109, elements
-// 101 to 104), and a Weld ELPAT between elements 1 and 101 located by GS 600 at (0.5, 0.4, 0.3).
+// 101 to 104), and a Weld ElemPatch between elements 1 and 101 located by spotNode 600 at (0.5, 0.4, 0.3).
 std::string weldedPlates(const std::string& extra = "")
 {
     std::string text = "IsoMat;1;2.E+5;7.5E+4;0.3;0.001\nShellProp;1;1;0.1\nShellProp;2;1;0.1\n";
@@ -88,7 +88,7 @@ TEST_CASE("a weld acts on the grid points of the elements it pierces, not on GS"
     CHECK(components->interfaceNodes(1)[0].node == 1);
 }
 
-TEST_CASE("an ALIGN weld joins its GA and GB, a point-to-patch weld its GS and the element it pierces",
+TEST_CASE("an AlignedNodes weld joins its nodeA and nodeB, a point-to-patch weld its GS and the element it pierces",
           "[analysis][connections]")
 {
     const model::Model model = readModelText(weldedPlates(
@@ -141,7 +141,7 @@ TEST_CASE("connection sharing, spiders and clusters on a plate", "[analysis][con
     CHECK(spiders[0].isSpider);
     CHECK_FALSE(spiders[0].isEligible);
     CHECK(spiders[0].blockingNodes == std::vector<base::EntityId>{2, 5, 6});
-    CHECK(spiders[2].eid == 721); // GN 9 on the plate, the leg 720 on no component
+    CHECK(spiders[2].eid == 721); // independentNode 9 on the plate, the leg 720 on no component
     CHECK(spiders[2].reason == analysis::SpiderReason::LegsOnSeveralUnits);
     const analysis::ConnectionClusters clusters = analysis::ConnectionClusters::build(model, *components);
     REQUIRE(clusters.clusters().size() == 3);

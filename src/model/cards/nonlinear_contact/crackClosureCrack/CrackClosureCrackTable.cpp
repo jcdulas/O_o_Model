@@ -16,7 +16,7 @@ namespace
 
 constexpr int FIRST_GRID_FIELD = 25;
 
-// The crack front is a list in the order of the crack, so a range may go down as well as up, and BY gives the step.
+// The crack front is a list in the order of the crack, so a range may go down as well as up, and By gives the step.
 constexpr ContactRunRules GRID_RULES{true, true};
 
 // The fields the layout leaves blank in lines 2 and 3 (the first line has two, which are not looked at: see the card).
@@ -28,9 +28,9 @@ bool looksNegative(std::string_view text) noexcept
     return !text.empty() && text.front() == '-';
 }
 
-// The problem with an integer option (ITYPE, IGROW, INCM, METHOD), if there is one: it is not negative. The format
-// gives a meaning to a few numbers only, but it is not consistent about them (an INCM of 2 also appears), so they are
-// not taken as the complete set of values.
+// The problem with an integer option (propagationKind, growthMethod, incrementMethod, growthCriterion), if there is
+// one: it is not negative. The format gives a meaning to a few numbers only, but it is not consistent about them (an
+// incrementMethod of 2 also appears), so they are not taken as the complete set of values.
 std::optional<CardProblem> checkOptionNumber(std::int32_t value, const char* field)
 {
     if (value < 0)
@@ -67,7 +67,7 @@ std::optional<CrackClosureCrackCard> CrackClosureCrackFormat::read(FieldReader& 
     }
     else if (looksNegative(reader.text(FIRST_GRID_FIELD)))
     {
-        // A negative G1 is the ID of a TypedListSet3, and then it is the only thing in the list.
+        // A negative node1 is the ID of a TypedIdList, and then it is the only thing in the list.
         card.nodeSetId = -reader.requiredInteger(FIRST_GRID_FIELD, "node1");
         for (int field = FIRST_GRID_FIELD + 1; field <= last; ++field)
         {
@@ -75,7 +75,7 @@ std::optional<CrackClosureCrackCard> CrackClosureCrackFormat::read(FieldReader& 
             {
                 reader.error("card.bad-value",
                              std::string("node2") + ", ... must be blank when " + std::string("node1") +
-                                 " is the negative ID of a " + std::string("TypedListSet3"),
+                                 " is the negative ID of a " + std::string("TypedIdList"),
                              "node2");
                 break;
             }
@@ -122,13 +122,13 @@ std::optional<CardProblem> CrackClosureCrackFormat::check(const CrackClosureCrac
         return problem;
     if (card.nodeSetId < 0)
         return CardProblem{"card.bad-id",
-                           "the " + std::string("TypedListSet3") + " of the crack front must be a positive ID (" +
+                           "the " + std::string("TypedIdList") + " of the crack front must be a positive ID (" +
                                std::string(CardProblem::FIELD) + " is its negative)",
                            "node1"};
     if (card.nodeSetId > 0 && !card.nodes.empty())
-        return CardProblem{
-            "card.bad-value",
-            "the crack front is a " + std::string("TypedListSet3") + " or a list of grid points, not both", "node2"};
+        return CardProblem{"card.bad-value",
+                           "the crack front is a " + std::string("TypedIdList") + " or a list of grid points, not both",
+                           "node2"};
     if (card.nodeSetId == 0 && card.nodes.empty())
         return CardProblem{"card.missing-field",
                            "the crack front needs at least one grid point, " + std::string(CardProblem::FIELD),

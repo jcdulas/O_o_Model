@@ -10,7 +10,7 @@
 #include <string_view>
 #include <vector>
 
-// The parameter lists of the legacy contact cards that no format reference describes (ContactControlParams,
+// The parameter lists of the legacy contact cards that no format describes (ContactControlParams,
 // ContactSurfaceParams): a NAME and a value, pair after pair. One kind of value used by two cards. Unlike the lists of
 // ContactParams and its relatives, the list of names is open: a card checks the names it knows and reads any other name
 // as a number, because the decks of the older contact use many more names (FRICMOD, FPARA1 to FPARA5, EPSN, EPST,

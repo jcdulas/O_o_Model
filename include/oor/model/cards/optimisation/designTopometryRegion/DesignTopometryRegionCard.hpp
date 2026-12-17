@@ -13,7 +13,7 @@ namespace oor::model
 {
 
 // The DesignVarLink line of a DesignTopometryRegion: the thickness of a ply as a linear function of the thickness of a
-// ply of another DesignTopometryRegion (the DesignTopometryRegion `tableId`, of the same PID): this variable =
+// ply of another DesignTopometryRegion (the DesignTopometryRegion `tableId`, of the same propId): this variable =
 // constant0 + coefficient1 * (that one).
 struct DesignTopometryRegionLink
 {
@@ -24,15 +24,16 @@ struct DesignTopometryRegionLink
     [[nodiscard]] bool operator==(const DesignTopometryRegionLink&) const noexcept = default;
 };
 
-// The SYM line of a DesignTopometryRegion: the planes of mirror symmetry (MS1 to MS3: XY, YZ or ZX), the axis of cyclic
-// symmetry (CS: X, Y or Z) with its number of segments in 360 degrees (NCS), all in the coordinate system CID, and the
-// other properties that are symmetric to the PID (SYMPIDn, which go on over the lines after the first).
+// The Symmetry line of a DesignTopometryRegion: the planes of mirror symmetry (mirrorPlane1 to mirrorPlane3: PlaneXy,
+// PlaneYz or PlaneZx), the axis of cyclic symmetry (cyclicAxis: XDirection, YDirection or ZDirection) with its number
+// of segments in 360 degrees (cyclicSegments), all in the coordinate system frameId, and the other properties that are
+// symmetric to the propId (symmetryPropId<n>, which go on over the lines after the first).
 struct DesignTopometryRegionSymmetry
 {
     base::EntityId frameId = 0;              // blank: 0, the basic system
-    std::array<std::string, 3> mirrorPlanes; // MS1, MS2, MS3; empty when blank
-    std::string cyclicAxis;                  // CS; empty when blank
-    std::int32_t cyclicSegments = 0;         // NCS; 0 when blank
+    std::array<std::string, 3> mirrorPlanes; // mirrorPlane1, mirrorPlane2, mirrorPlane3; empty when blank
+    std::string cyclicAxis;                  // cyclicAxis; empty when blank
+    std::int32_t cyclicSegments = 0;         // cyclicSegments; 0 when blank
     std::vector<base::EntityId> symmetricProperties;
 
     [[nodiscard]] bool operator==(const DesignTopometryRegionSymmetry&) const noexcept = default;
@@ -41,20 +42,24 @@ struct DesignTopometryRegionSymmetry
 // One DesignTopometryRegion card: a design region of a topometry optimisation, in which the thickness or another
 // property value of every element of one property is a design variable of its own.
 //
-// Card layout: DesignTopometryRegion  ID  TYPE  PID  PNAME/FID  XINIT  XLB  XUB  DELXV  fields 1 to 8
-//                                    DesignVarLink  TID  C0  C1                        each of these lines is optional,
-//                                    DesignDiscreteValues  DSVID                       once, and starts with its
-//                                    keyword STRESS  STLIM                                     (the first field of the
-//                                    line: SYM  CID  MS1  MS2  MS3  CS  NCS  SYMPID1  SYMPID2  ...  field 9, 17, ...)
-// TYPE is the property card (BarProp, ShellProp, SolidProp, CompProp, ...), PID the property, which no other
-// DesignTopometryRegion, DesignTopologyRegion or DVPREL may name. The target field is an exact neutral descriptor, such
-// as "thickness"; numeric source-slot selectors are not accepted. XINIT, the initial value, has no default (it
-// may be the value the model has: the card does not know it). A blank XLB is 0.5 times XINIT and a blank XUB 1.5 times
-// XINIT, defaults that depend on another field: they are stored resolved when XINIT is given (`resolveDefaultBounds`)
-// and always written, and stay blank when XINIT is blank. DELXV is 0.5 when blank, a default that does not depend on
+// Record: DesignTopometryRegion;id;kind;propId;fieldName;initialValue;lowerBound;upperBound;designVarMoveLimit;
+//     <keyed sections>
+//   DesignVarLink;tableId;constant0;coefficient1
+//   DesignDiscreteValues;discreteValuesId
+//   Stress;stressLimit
+//   Symmetry;frameId;mirrorPlane1;mirrorPlane2;mirrorPlane3;cyclicAxis;cyclicSegments;firstSymmetryPropId
+//   (blank key);<symmetryProps: symmetryPropId>
+// kind is the property card (BarProp, ShellProp, SolidProp, CompProp, ...), propId the property, which no other
+// DesignTopometryRegion, DesignTopologyRegion or DesignPropRelationLinear or DesignPropRelationEquation may name. The
+// target field is an exact neutral descriptor, such as "thickness"; numeric source-slot selectors are not accepted.
+// initialValue, the initial value, has no default (it may be the value the model has: the card does not know it). A
+// blank lowerBound is 0.5 times initialValue and a blank upperBound 1.5 times initialValue, defaults that depend on
+// another field: they are stored resolved when initialValue is given (`resolveDefaultBounds`) and always written, and
+// stay blank when initialValue is blank. designVarMoveLimit is 0.5 when blank, a default that does not depend on
 // another field: stored as it is and written as a blank. The lines are read in any order and written in the order
-// DesignVarLink, DesignDiscreteValues, STRESS, SYM. What the format asks of a line (DesignVarLink only for TYPE
-// CompProp, STRESS only for ShellProp and T, SYM only for ShellProp and SolidProp) is not checked by the card.
+// DesignVarLink, DesignDiscreteValues, Stress, Symmetry. What the format asks of a line (DesignVarLink only for kind
+// CompProp, Stress only for ShellProp and thickness, Symmetry only for ShellProp and SolidProp) is not checked by the
+// card.
 struct DesignTopometryRegionCard
 {
     static constexpr double DEFAULT_MOVE_LIMIT = 0.5;
@@ -72,10 +77,11 @@ struct DesignTopometryRegionCard
         // the DesignDiscreteValues line: the DesignDiscreteValues of the discrete values; 0 when the card has no such
         // line
         0;
-    std::optional<double> stressLimit; // STLIM of the STRESS line
+    std::optional<double> stressLimit; // stressLimit of the Stress line
     std::optional<DesignTopometryRegionSymmetry> symmetry;
 
-    // Gives a blank XLB and XUB the values the format says: 0.5 and 1.5 times XINIT. Nothing changes without an XINIT.
+    // Gives a blank lowerBound and upperBound the values the format says: 0.5 and 1.5 times initialValue. Nothing
+    // changes without an initialValue.
     void resolveDefaultBounds() noexcept
     {
         if (!initialValue)

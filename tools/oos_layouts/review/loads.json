@@ -382,14 +382,14 @@
     {"name": "directionY", "slot": 6, "kind": "real", "default": "0.0"},
     {"name": "directionZ", "slot": 7, "kind": "real", "default": "0.0"}
   ]},
-  "PointForceLoad1": {"fields": [
+  "PointForceLoadAlongLine": {"fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "node", "slot": 2, "kind": "integer"},
     {"name": "magnitude", "slot": 3, "kind": "real"},
     {"name": "node1", "slot": 4, "kind": "integer"},
     {"name": "node2", "slot": 5, "kind": "integer"}
   ]},
-  "PointForceLoad2": {"fields": [
+  "PointForceLoadNormal": {"fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "node", "slot": 2, "kind": "integer"},
     {"name": "magnitude", "slot": 3, "kind": "real"},
@@ -407,14 +407,14 @@
     {"name": "directionY", "slot": 6, "kind": "real", "default": "0.0"},
     {"name": "directionZ", "slot": 7, "kind": "real", "default": "0.0"}
   ]},
-  "PointMomentLoad1": {"fields": [
+  "PointMomentLoadAlongLine": {"fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "node", "slot": 2, "kind": "integer"},
     {"name": "magnitude", "slot": 3, "kind": "real"},
     {"name": "node1", "slot": 4, "kind": "integer"},
     {"name": "node2", "slot": 5, "kind": "integer"}
   ]},
-  "PointMomentLoad2": {"fields": [
+  "PointMomentLoadNormal": {"fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "node", "slot": 2, "kind": "integer"},
     {"name": "magnitude", "slot": 3, "kind": "real"},

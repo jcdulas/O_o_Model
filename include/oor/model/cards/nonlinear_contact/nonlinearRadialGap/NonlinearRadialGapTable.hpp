@@ -19,9 +19,10 @@ struct NonlinearRadialGapFormat
     static void write(const NonlinearRadialGapCard& card, FieldWriter& writer);
 };
 
-// All the NonlinearRadialGap cards. The SID is a nonlinear load set ID shared by the NOLIN cards and the other
-// nonlinear loads (IdSpace::Group, category DynamicLoad): the NONLINEAR Case Control command selects it. GA and GB are
-// grid points; the three tables are TABLEDi cards (the table of TABK is the absolute value of the field).
+// All the NonlinearRadialGap cards. The setId is a nonlinear load set ID shared by the nonlinear load cards and the
+// other nonlinear loads (IdSpace::Group, category DynamicLoad): the NonlinearLoadSelection Case Control command selects
+// it. nodeA and nodeB are grid points; the three tables are TableDynamic cards (the table of stiffnessTableId is the
+// absolute value of the field).
 class NonlinearRadialGapTable final : public TypedTable<NonlinearRadialGapTable, NonlinearRadialGapCard>
 {
 public:

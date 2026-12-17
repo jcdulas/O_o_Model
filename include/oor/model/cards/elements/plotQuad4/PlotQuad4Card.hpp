@@ -7,12 +7,11 @@ namespace oor::model
 
 // One PlotQuad4 card: a dummy quadrilateral that is only drawn on plots.
 //
-// Layout: PlotQuad4  EID  G1  G2  G3  G4
+// Record: PlotQuad4;id;node1;node2;node3;node4
 //
-// The layout is that of another implementation of the format (PlotQuad4,20,2356,7996,20032,10342); it is not in the
-// format reference list and the format reference says no more. Like its two-noded sibling PlotLine2, the element
-// takes no part in any solution: it is a quadrilateral drawn through four different grid points, in the order G1 to G4
-// around its edge. A card holds one element.
+// format list and the format says no more. Like its two-noded sibling PlotLine2, the element takes no part in any
+// solution: it is a quadrilateral drawn through four different grid points, in the order node1 to node4 around its
+// edge. A card holds one element.
 struct PlotQuad4Card
 {
     base::EntityId id = 0;

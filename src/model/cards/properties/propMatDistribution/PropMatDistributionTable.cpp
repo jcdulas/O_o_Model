@@ -10,7 +10,7 @@ namespace oor::model
 namespace
 {
 
-constexpr int FIRST_PAIR_FIELD = 9; // the pairs of (EID, MIDV) begin on the second line
+constexpr int FIRST_PAIR_FIELD = 9; // the pairs of (elemId, elemMatId) begin on the second line
 
 } // namespace
 

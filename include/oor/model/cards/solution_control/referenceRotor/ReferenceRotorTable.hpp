@@ -20,8 +20,8 @@ struct ReferenceRotorFormat
 };
 
 // All the ReferenceRotor cards. The ID is the RotordynamicParams set the card belongs to (IdSpace::Group, category
-// Other like RotordynamicParams: the ReferenceRotor cards and the RotordynamicParams cards of one RID are all invoked
-// by a subcase that has RotordynamicParams=RID). REFROTID and the non-reference rotors (the ends of a THRU range
+// Other like RotordynamicParams: the ReferenceRotor cards and the RotordynamicParams cards of one id are all invoked by
+// a subcase that has RotordynamicParams=id). referenceRotorId and the non-reference rotors (the ends of a Through range
 // included) are Rotor references.
 class ReferenceRotorTable final : public TypedTable<ReferenceRotorTable, ReferenceRotorCard>
 {

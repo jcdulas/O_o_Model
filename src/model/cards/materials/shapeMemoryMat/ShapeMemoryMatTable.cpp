@@ -12,8 +12,8 @@ namespace
 
 constexpr int FIELD_AUSTENITE = 9;
 constexpr int FIELD_MARTENSITE = 17;
-// The thermo-mechanical values: VT, MFRAC, SIGMA-EFF and SIGMA-MAX on the line that starts at field 25, then the g
-// function on the line that starts at field 33.
+// The thermo-mechanical values: transformationVolumeChange, martensiteFraction, SIGMA-effectiveness and SIGMA-MAX on
+// the line that starts at field 25, then the g function on the line that starts at field 33.
 constexpr int THERMO_FIELDS[ShapeMemoryMatCard::THERMO_VALUES] = {25, 26, 27, 28, 33, 34, 35, 36, 37, 38, 39, 40};
 
 constexpr const char* AUSTENITE_NAMES[ShapeMemoryMatCard::PHASE_VALUES] = {

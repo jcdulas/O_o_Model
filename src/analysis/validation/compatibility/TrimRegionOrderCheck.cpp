@@ -11,10 +11,10 @@ namespace oor::analysis
 namespace
 {
 
-// A TrimComponentCoupling of a region of a trim component (RID not blank) that comes before the TrimComponentCoupling
-// of the component with a blank RID, or that has none to come after: the format reference says a trim component may
-// have many TrimComponentCoupling cards but the one with a blank RID is a must, and it comes before the ones that give
-// a region. The cards are looked at in the order of the deck.
+// A TrimComponentCoupling of a region of a trim component (regionId not blank) that comes before the
+// TrimComponentCoupling of the component with a blank regionId, or that has none to come after: the format says a trim
+// component may have many TrimComponentCoupling cards but the one with a blank regionId is a must, and it comes before
+// the ones that give a region. The cards are looked at in the order of the deck.
 class TrimRegionOrderCheck final : public ValidationCheck
 {
 public:
@@ -27,7 +27,8 @@ public:
 
     void run(const ValidationContext& context, FindingSink& sink) const override
     {
-        std::unordered_set<base::EntityId> opened; // the trim components that have their card with a blank RID
+        std::unordered_set<base::EntityId>
+            opened; // the trim components that have their card with a blank referenceFrameId
         forEachCard<model::TrimComponentCouplingTable>(
             context.model(),
             [&](const model::TrimComponentCouplingCard& card, model::CardLocation where)

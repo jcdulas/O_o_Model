@@ -9,7 +9,7 @@ namespace oor::analysis
 namespace
 {
 
-// The same SET number defined twice in one section: the later definition replaces the earlier.
+// The same SetDefinition number defined twice in one section: the later definition replaces the earlier.
 class CaseDuplicateSetCheck final : public ValidationCheck
 {
 public:

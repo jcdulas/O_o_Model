@@ -15,7 +15,7 @@ namespace
 enum ShellQuad4Kind : std::int32_t
 {
     Offset,
-    CornerThickness, // T1 to T4: `index` 0 to 3
+    CornerThickness, // cornerThickness1 to cornerThickness4: `index` 0 to 3
 };
 
 // The neutral field descriptors a relation can drive.
@@ -57,7 +57,7 @@ void writeFields(ShellQuad4Card& card, std::span<const DesignFieldValue> values)
     }
 }
 
-// The contract columns: offset (ZOFFS), and the vector cornerThickness (T1 to T4).
+// The contract columns: offset (offset), and the vector cornerThickness (cornerThickness1 to cornerThickness4).
 DesignColumn columnOf(const ShellQuad4Card&, const DesignFieldFacts& facts)
 {
     if (facts.kind == Offset)

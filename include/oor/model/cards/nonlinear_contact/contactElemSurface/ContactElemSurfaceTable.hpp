@@ -21,8 +21,8 @@ struct ContactElemSurfaceFormat
 };
 
 // All the ContactElemSurface cards. The ID is unique among the cards that make a contact surface (category
-// ContactSurface), which is what the BSID of a ContactBody or ContactBody1 names. The element lists are one CSR column
-// of (first, last, by) runs.
+// ContactSurface), which is what the surfaceId of a ContactBody or ContactBodyWithParams names. The element lists are
+// one CSR column of (first, last, by) runs.
 class ContactElemSurfaceTable final : public TypedTable<ContactElemSurfaceTable, ContactElemSurfaceCard>
 {
 public:

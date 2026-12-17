@@ -12,9 +12,9 @@
 #include <unordered_map>
 #include <vector>
 
-// What the aeroelastic result queries take from the model a result set is attached to: the CAERO that owns a box and
-// the AeroControlSurface that has a label. A result set that has no model, a box no panel owns and a
-// label no surface has give a null, never a guess; the queries record which in the provenance of their table.
+// What the aeroelastic result queries take from the model a result set is attached to: the aerodynamic panel or body
+// that owns a box and the AeroControlSurface that has a label. A result set that has no model, a box no panel owns and
+// a label no surface has give a null, never a guess; the queries record which in the provenance of their table.
 //
 // The IDs of a result file are the IDs of the deck the analysis ran. The attachment follows nodes and elements by card
 // key through a renumbering, but not boxes: the boxes are looked up in the model as it is now.
@@ -42,7 +42,8 @@ public:
     // takes so that the provenance says the lookup is made in a model that may not be the one that was analysed.
     [[nodiscard]] std::string editedNote(std::size_t set) const;
 
-    // The AeroLiftingPanel1 to AeroPistonPanel5 that owns each box (`AeroBoxRanges`).
+    // The AeroLiftingPanel, AeroBody, AeroMachBoxPanel, AeroStripPanel, AeroPistonPanel that owns each box
+    // (`AeroBoxRanges`).
     [[nodiscard]] IdLookup panelsOfBoxes(std::size_t set, std::span<const std::int32_t> boxes);
     // The AeroControlSurface that has each label (compared without regard to the case and to the blanks around it).
     [[nodiscard]] IdLookup surfacesOfLabels(std::size_t set, const std::vector<std::string>& labels);
@@ -76,11 +77,11 @@ struct LookupWords
 void noteLookup(RowAccumulator& accumulator, const AeroModelLinks& links, std::size_t set, const IdLookup& lookup,
                 std::size_t rows, const LookupWords& words);
 
-// The ID of the CAERO that owns each element of the pressure table of a subcase when the force table of the same
-// subcase lists the same elements in the same order (the forces of a result file are on an internal number that follows
-// the order of the pressure table).
-// `pressureBoxes` and `pressureKinds` are the element IDs and the element kinds (LS, ZIB, ...) of the pressure table,
-// `forceKinds` the kinds of the force table. Empty when the two tables cannot be paired.
+// The ID of the aerodynamic panel or body that owns each element of the pressure table of a subcase when the force
+// table of the same subcase lists the same elements in the same order (the forces of a result file are on an internal
+// number that follows the order of the pressure table). `pressureBoxes` and `pressureKinds` are the element IDs and the
+// element kinds (LS, ZIB, ...) of the pressure table, `forceKinds` the kinds of the force table. Empty when the two
+// tables cannot be paired.
 [[nodiscard]] std::vector<std::int32_t> boxesOfForces(std::span<const std::int32_t> pressureBoxes,
                                                       const std::vector<std::string>& pressureKinds,
                                                       const std::vector<std::string>& forceKinds);

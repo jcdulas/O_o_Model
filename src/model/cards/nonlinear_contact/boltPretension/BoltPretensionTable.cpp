@@ -13,9 +13,9 @@ namespace
 {
 
 constexpr std::string_view ELEM = "Elems";
-constexpr std::string_view GRID = "Nodes";
+constexpr std::string_view NODES = "Nodes";
 
-// The names of the fields of the axis, N1 to N3.
+// The names of the fields of the axis, directionX to directionZ.
 constexpr std::array<const char*, 3> AXIS_NAMES{"directionX", "directionY", "directionZ"};
 
 } // namespace
@@ -30,7 +30,7 @@ std::optional<BoltPretensionCard> BoltPretensionFormat::read(FieldReader& reader
         card.axis[axis] = reader.real(4 + static_cast<int>(axis), AXIS_NAMES[axis], 0.0);
     card.offset = reader.real(7, "offset", 0.0);
     card.idType = readKeyword(reader, 8, "idType", {"List", "Set"}, "List");
-    const std::vector<ContactSection> sections = splitContactSections(reader, {ELEM, GRID});
+    const std::vector<ContactSection> sections = splitContactSections(reader, {ELEM, NODES});
     for (const ContactSection& section : sections)
     {
         if (section.keyword.empty())
@@ -81,18 +81,18 @@ std::optional<CardProblem> BoltPretensionFormat::check(const BoltPretensionCard&
     if (bySet && (card.elements.size() != 1 || card.nodes.size() > 1))
         return CardProblem{"card.bad-value",
                            "with " + CardProblem::fieldNamed("idType") + " Set the Elems and Nodes lists are one " +
-                               std::string("TypedListSet3") + " ID each",
+                               std::string("TypedIdList") + " ID each",
                            "elements"};
     if (card.form == 0)
     {
-        // the axis comes from the elements, so there must be at least two (or one TypedListSet3 of them).
+        // the axis comes from the elements, so there must be at least two (or one TypedIdList of them).
         if (!bySet && card.elements.size() < 2)
             return CardProblem{"card.bad-value",
                                "with " + CardProblem::fieldNamed("form") + " 0 the bolt needs at least two elements",
                                "elements"};
         return std::nullopt;
     }
-    // the axis of FORM 1 is not of zero length; the cross-section is given by grid points.
+    // the axis of form 1 is not of zero length; the cross-section is given by grid points.
     if (card.axis[0] == 0.0 && card.axis[1] == 0.0 && card.axis[2] == 0.0)
         return CardProblem{"card.bad-value",
                            "with " + CardProblem::fieldNamed("form") + " 1 the axis " +
@@ -118,7 +118,7 @@ void BoltPretensionFormat::write(const BoltPretensionCard& card, FieldWriter& wr
     writer.textUnlessDefault(8, card.idType, "List");
     int line = writeContactIdList(writer, firstFieldOfLine(1), ELEM, card.elements);
     if (!card.nodes.empty())
-        writeContactIdList(writer, line, GRID, card.nodes);
+        writeContactIdList(writer, line, NODES, card.nodes);
 }
 
 std::uint32_t BoltPretensionTable::append(const BoltPretensionCard& card, base::CardKey key)

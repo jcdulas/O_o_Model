@@ -16,20 +16,20 @@
 namespace oor::query
 {
 
-// The effective extensional rods of a shear panel. A ShearPanel4 whose ShearPanelProp has an effectiveness F1
-// (F2) above zero carries its extension along edges 1-2 and 3-4 (2-3 and 1-4) in rods of area F T PA / (L12 + L34)
-// for F up to 1.01, else 0.5 F T^2 each (PA the area of the panel, half the cross product of its
-// diagonals). A rod is a two-node rod of the Young's modulus of the IsoMat: its axial force, the same at both ends, is
-// E A / L times the elongation of its edge. The force table of the panel gives its shear flows, not the forces of these
-// rods: they are recovered here from the translations of its grid points. The edges are taken in the mean plane of the
-// panel (the plane through the centroid normal to the cross product of the diagonals), as the element frame is (x from
-// G1 to G2, format reference Figure 9-65).
+// The effective extensional rods of a shear panel. A ShearPanel4 whose ShearPanelProp has an effectiveness
+// extensionalFactor1 (extensionalFactor2) above zero carries its extension along edges 1-2 and 3-4 (2-3 and 1-4) in
+// rods of area F T PA / (L12 + L34) for F up to 1.01, else 0.5 F T^2 each (PA the area of the panel, half the cross
+// product of its diagonals). A rod is a two-node rod of the Young's modulus of the IsoMat: its axial force, the same at
+// both ends, is E A / L times the elongation of its edge. The force table of the panel gives its shear flows, not the
+// forces of these rods: they are recovered here from the translations of its grid points. The edges are taken in the
+// mean plane of the panel (the plane through the centroid normal to the cross product of the diagonals), as the element
+// frame is (x from node1 to node2).
 struct PanelRods
 {
     bool ok = false;                     // the model describes the panel and its rods
     std::string why;                     // why not
     bool any = false;                    // some edge has a rod
-    std::array<std::int32_t, 4> nodes{}; // the grid points G1 to G4 (IDs of the model)
+    std::array<std::int32_t, 4> nodes{}; // the grid points node1 to node4 (IDs of the model)
     // per edge 1-2, 2-3, 3-4, 4-1: the unit vector of the edge (basic), its length, the axial stiffness E A / L of its
     // rod (0 without one), and the weights that turn the rod's force into the panel's in-plane resultants in its
     // element frame (the mean over the panel of the stress the rod carries: N = sum of P L d d^T / PA): nx, ny, nxy

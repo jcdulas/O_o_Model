@@ -19,7 +19,7 @@ struct SphereShapeFormat
     static void write(const SphereShapeCard& card, FieldWriter& writer);
 };
 
-// All the SphereShape cards. The VID is unique among the SphereShape cards (IdSpace::PerCardType) and is in the
+// All the SphereShape cards. The id is unique among the SphereShape cards (IdSpace::PerCardType) and is in the
 // category EulerRegionShape, with the InitialSurfaceVolume and CylinderShape shapes. A SphereShape names no other card.
 class SphereShapeTable final : public TypedTable<SphereShapeTable, SphereShapeCard>
 {

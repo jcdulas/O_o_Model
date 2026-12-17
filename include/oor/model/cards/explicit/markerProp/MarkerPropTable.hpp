@@ -19,7 +19,7 @@ struct MarkerPropFormat
     static void write(const MarkerPropCard& card, FieldWriter& writer);
 };
 
-// All the MarkerProp cards: properties (IdSpace::Property), so the PID of a marker element finds them. A MarkerProp
+// All the MarkerProp cards: properties (IdSpace::Property), so the propId of a marker element finds them. A MarkerProp
 // names no other card.
 class MarkerPropTable final : public TypedTable<MarkerPropTable, MarkerPropCard>
 {

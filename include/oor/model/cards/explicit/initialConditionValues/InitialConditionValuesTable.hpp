@@ -19,9 +19,9 @@ struct InitialConditionValuesFormat
     static void write(const InitialConditionValuesCard& card, FieldWriter& writer);
 };
 
-// All the InitialConditionValues cards. The TSID is the ID of the table (IdSpace::PerCardType, category
+// All the InitialConditionValues cards. The id is the ID of the table (IdSpace::PerCardType, category
 // InitialValueSet): an InitialConditionRegion names it. In a radial list the values of the variables that have a
-// profile are TableDynamic1 IDs and are visited as such.
+// profile are TableDynamic IDs and are visited as such.
 class InitialConditionValuesTable final : public TypedTable<InitialConditionValuesTable, InitialConditionValuesCard>
 {
 public:

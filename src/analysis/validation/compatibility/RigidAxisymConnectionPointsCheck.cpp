@@ -1,6 +1,6 @@
 #include "oor/analysis/validation/compatibility/CompatibilityChecks.hpp"
 #include "oor/analysis/validation/engine/ValidationSupport.hpp"
-#include "oor/model/cards/elements/axisymQuad/AxisymQuadTable.hpp"
+#include "oor/model/cards/elements/axisymQuad9/AxisymQuad9Table.hpp"
 #include "oor/model/cards/elements/axisymTria/AxisymTriaTable.hpp"
 #include "oor/model/cards/properties/axisymHarmonicProp/AxisymHarmonicPropTable.hpp"
 #include "oor/model/cards/rigid_elements/rigidAxisymConnection/RigidAxisymConnectionTable.hpp"
@@ -14,7 +14,7 @@ namespace oor::analysis
 namespace
 {
 
-// What the axisymmetric harmonic elements (AxisymQuad and AxisymTria) do with a point that a RigidAxisymConnection
+// What the axisymmetric harmonic elements (AxisymQuad9 and AxisymTria) do with a point that a RigidAxisymConnection
 // names.
 struct PointUse
 {
@@ -22,11 +22,11 @@ struct PointUse
     // an element of an AxisymHarmonicProp with a harmonic index other than 1, 0 when none
     base::EntityId wrongElement = 0;
     base::EntityId wrongProperty = 0; // the AxisymHarmonicProp of that element
-    base::EntityId wrongHarmonic = 0; // its NHARM
+    base::EntityId wrongHarmonic = 0; // its harmonicIndex
 };
 
-// The harmonic index NHARM of the AxisymHarmonicProp with this ID, or -1 when the property is not an AxisymHarmonicProp
-// (it is then another check's business: an unresolved reference, or a property of the wrong kind).
+// The harmonic index harmonicIndex of the AxisymHarmonicProp with this ID, or -1 when the property is not an
+// AxisymHarmonicProp (it is then another check's business: an unresolved reference, or a property of the wrong kind).
 base::EntityId harmonicIndexOf(const model::Model& model, base::EntityId pid)
 {
     const std::optional<model::CardLocation> property = model.locate(base::IdSpace::Property, pid);
@@ -64,10 +64,10 @@ void scanElements(const model::Model& model, std::unordered_map<base::EntityId, 
         });
 }
 
-// the point G3D, on the axis of symmetry, may not belong to an axisymmetric
-// harmonic element (an AxisymQuad or an AxisymTria), and the point GAX must belong to one, whose AxisymHarmonicProp has
-// harmonic index 1. The solver stops with a fatal message when it does not. A point that no card defines is reported by
-// `ref.unresolved`, and a property that is not an AxisymHarmonicProp is not judged here.
+// the point node3D, on the axis of symmetry, may not belong to an axisymmetric harmonic element (an AxisymQuad9 or an
+// AxisymTria), and the point axisymNode must belong to one, whose AxisymHarmonicProp has harmonic index 1. The solver
+// stops with a fatal message when it does not. A point that no card defines is reported by `ref.unresolved`, and a
+// property that is not an AxisymHarmonicProp is not judged here.
 class RigidAxisymConnectionPointsCheck final : public ValidationCheck
 {
 public:
@@ -91,7 +91,7 @@ public:
             });
         if (uses.empty())
             return;
-        scanElements<model::AxisymQuadTable>(model, uses);
+        scanElements<model::AxisymQuad9Table>(model, uses);
         scanElements<model::AxisymTriaTable>(model, uses);
 
         forEachCard<model::RigidAxisymConnectionTable>(
@@ -107,20 +107,19 @@ public:
                                         " is a point of the axisymmetric harmonic element " +
                                         std::to_string(independent.element) + ": " + g3d +
                                         " must be a point of the 3-D model on the axis of symmetry",
-                                    "name a point on the axis that no " + std::string("AxisymQuad") + " or " +
+                                    "name a point on the axis that no " + std::string("AxisymQuad9") + " or " +
                                         std::string("AxisymTria") + " uses");
                 const PointUse& dependent = uses.at(card.axisymNode);
                 if (!model.locate(base::IdSpace::Node, card.axisymNode))
                     return; // ref.unresolved reports it
                 if (dependent.element == 0)
-                    sink.reportCard(where, "axisymNode",
-                                    "the point " + gax + " " + std::to_string(card.axisymNode) + " is a point of no " +
-                                        std::string("AxisymQuad") + " or " + std::string("AxisymTria") + ": " +
-                                        gax +
-                                        " must belong to an axisymmetric "
-                                        "harmonic element",
-                                    "name a point of a " + std::string("AxisymQuad") + " or a " +
-                                        std::string("AxisymTria"));
+                    sink.reportCard(
+                        where, "axisymNode",
+                        "the point " + gax + " " + std::to_string(card.axisymNode) + " is a point of no " +
+                            std::string("AxisymQuad9") + " or " + std::string("AxisymTria") + ": " + gax +
+                            " must belong to an axisymmetric "
+                            "harmonic element",
+                        "name a point of a " + std::string("AxisymQuad9") + " or a " + std::string("AxisymTria"));
                 else if (dependent.wrongElement != 0)
                     sink.reportCard(where, "axisymNode",
                                     "the element " + std::to_string(dependent.wrongElement) + " that has the point " +

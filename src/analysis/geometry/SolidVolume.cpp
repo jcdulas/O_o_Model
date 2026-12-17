@@ -304,7 +304,7 @@ constexpr std::size_t TETRAHEDRON_EDGES[6][2] = {{0, 1}, {1, 2}, {2, 0}, {0, 3},
 
 // The Jacobian determinant of the ten-node tetrahedron at the point with barycentric coordinates `l`, for the reference
 // coordinates (L2, L3, L4): the determinant of the three edges at G1 for a straight-edged element, positive for the
-// orientation of the format reference.
+// orientation of the format.
 double tetrahedron10Determinant(const Vec3 (&points)[10], const double (&l)[4]) noexcept
 {
     Vec3 d[4]; // dx / dL_k with the four coordinates independent
@@ -415,7 +415,8 @@ double pyramidVolume(std::span<const Vec3> points)
         full[node] = points[node];
     for (std::size_t node = 4; node < 8; ++node)
         full[node] = apex;
-    // G6..G9 on the base edges, G10..G13 on the edges to the apex; the edges of the collapsed face are the apex itself.
+    // G6..G9 on the base edges, node10..G13 on the edges to the apex; the edges of the collapsed face are the apex
+    // itself.
     for (std::size_t edge = 0; edge < 4; ++edge)
     {
         const Vec3& base = points[5 + edge];

@@ -19,7 +19,7 @@ struct UserDefined2PropFormat
 };
 
 // All the UserDefined2Prop properties. The ID is a property ID, in the space every property shares (IdSpace::Property);
-// MID names a material. The additional fields are kept as two columns, the kind and the number of each field.
+// matId names a material. The additional fields are kept as two columns, the kind and the number of each field.
 class UserDefined2PropTable final : public TypedTable<UserDefined2PropTable, UserDefined2PropCard>
 {
 public:

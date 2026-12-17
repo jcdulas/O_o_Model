@@ -10,8 +10,8 @@ namespace oor::analysis
 namespace
 {
 
-// An axisymmetric rotor that has no RotorAxisym list of grid points: the format reference asks every rotor defined by
-// RotorAxisym cards to have at least one with LTYPE GRID, which gives the axis of symmetry. The RotorRelativeSpin,
+// An axisymmetric rotor that has no RotorAxisym list of grid points: the format asks every rotor defined by
+// RotorAxisym cards to have at least one with listType Node, which gives the axis of symmetry. The RotorRelativeSpin,
 // RotorTransientSpin and RotorUnbalanceLoad cards may only name those grid points.
 class RotorAxisymAxisCheck final : public ValidationCheck
 {
@@ -37,8 +37,8 @@ public:
                 Rotor& rotor = rotors.try_emplace(card.id, Rotor{where, false}).first->second;
                 rotor.hasAxis = rotor.hasAxis || card.listType == model::RotorAxisymListType::Grid;
             });
-        // GRID is a value of the field, written as the deck writes it.
-        const std::string listType = std::string("listType") + " GRID";
+        // Node is a value of the field, written as the deck writes it.
+        const std::string listType = std::string("listType") + " Node";
         for (const auto& [rotorid, rotor] : rotors)
         {
             if (!rotor.hasAxis)

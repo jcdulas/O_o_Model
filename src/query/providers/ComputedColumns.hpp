@@ -30,7 +30,7 @@ enum class Family : std::uint8_t
 [[nodiscard]] std::optional<Family> familyOf(std::string_view column);
 
 // The computed columns offered for cards of these types: the element families when every type is an element, the grid
-// families when the only type is GRID, none otherwise. `hasStored(type, name)` says whether a type has a stored column
+// families when the only type is Node, none otherwise. `hasStored(type, name)` says whether a type has a stored column
 // (the resolved rows need `nodes`, `propId` and the single grid point fields).
 [[nodiscard]] std::vector<std::string> computedNamesFor(
     std::span<const std::uint16_t> types, const std::function<bool(std::uint16_t, std::string_view)>& hasStored);

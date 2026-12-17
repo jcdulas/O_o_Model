@@ -20,9 +20,9 @@ struct HybridDampingFormat
 };
 
 // All the HybridDamping cards, in the category HybridDamping: the ID is unique per card type (IdSpace::PerCardType) and
-// is what the HYBRID of a HybridDampingRotorOptions and the HYBDAMPi of a RotorHybridDamping name. METHOD is the
-// eigenvalue method of the modes and SDAMP the TableModalDamping1 of the modal damping. The cards are kept whole next
-// to a column of their IDs.
+// is what the hybridDampingId of a HybridDampingRotorOptions and the HybridDamping of a RotorHybridDamping name.
+// methodId is the eigenvalue method of the modes and modalDampingTableId the TableModalDamping of the modal damping.
+// The cards are kept whole next to a column of their IDs.
 class HybridDampingTable final : public TypedTable<HybridDampingTable, HybridDampingCard>
 {
 public:

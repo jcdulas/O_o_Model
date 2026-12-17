@@ -13,7 +13,8 @@ namespace oor::query
 namespace
 {
 
-// The effective DESOBJ of a section: its set and whether it maximises (DESOBJ(MAX)); DESOBJ and DESOBJ(MIN) minimise.
+// The effective DesignObjectiveSelection of a section: its set and whether it maximises
+// (DesignObjectiveSelection(MAX)); DesignObjectiveSelection and DesignObjectiveSelection(MIN) minimise.
 struct Objective
 {
     std::int32_t response = 0; // 0: none
@@ -119,8 +120,11 @@ private:
         info.description =
             "The design selections of the Case Control: one row for the global section (`subcase` 0), then one for "
             "each analysis subcase, with the value in force there (a subcase inherits from the global section): "
-            "ANALYSIS, DESOBJ with its `objectiveSense` (`max` for DESOBJ(MAX), else `min`), DESSUB and DESGLB, and "
-            "`constraintSets`: the DesignConstr sets that the DESSUB and DESGLB of the row select, a DesignConstrUnion "
+            "AnalysisKind, DesignObjectiveSelection with its `objectiveSense` (`max` for "
+            "DesignObjectiveSelection(MAX), else `min`), SubcaseDesignConstrSelection and GlobalDesignConstrSelection, "
+            "and "
+            "`constraintSets`: the DesignConstr sets that the SubcaseDesignConstrSelection and "
+            "GlobalDesignConstrSelection of the row select, a DesignConstrUnion "
             "replaced by "
             "the sets it adds, ascending.";
         info.defaultSort = "subcase 0, then the order of the Case Control";

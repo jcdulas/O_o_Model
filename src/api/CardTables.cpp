@@ -61,7 +61,8 @@ std::vector<std::uint16_t> typesOfSource(const std::string& source)
     const std::optional<std::uint16_t> type = model::CardRegistry::instance().typeIndexOf(source);
     if (!type || *type == model::CardRegistry::UNKNOWN_TYPE)
         throw query::QueryError("unknown card type '" + source +
-                                "': expected a card type such as ShellQuad4 or ShellProp, \"nodes\" or \"points\"");
+                                "': expected a card type such as ShellQuad4 or ShellProp, "
+                                "\"nodes\" or \"points\"");
     return {*type};
 }
 
@@ -231,8 +232,8 @@ bool hasDisplacementFrames(const Deck& deck)
 
 std::vector<double> displacementRotations(const Deck& deck)
 {
-    // The grid points in the rows of the "nodes" table: their CD and their position in the basic system, from which
-    // the directions of a curvilinear CD system are taken.
+    // The grid points in the rows of the "nodes" table: their displacementFrameId and their position in the basic
+    // system, from which the directions of a curvilinear displacementFrameId system are taken.
     const std::shared_ptr<const query::QueryTable> nodes =
         cardTable(deck, "nodes", {"displacementFrameId", "xyzGlobal"});
     const auto& frames = nodes->column("displacementFrameId");
@@ -242,7 +243,7 @@ std::vector<double> displacementRotations(const Deck& deck)
     std::vector<double> rotations(cds.size() * ROTATION_VALUES);
     for (std::size_t row = 0; row < cds.size(); ++row)
     {
-        // A blank CD is the basic system.
+        // A blank displacementFrameId is the basic system.
         const auto cd = frames.isNull(row) ? base::EntityId{0} : cds[row];
         const base::Vec3 position{positions[POSITION_VALUES * row], positions[POSITION_VALUES * row + 1],
                                   positions[POSITION_VALUES * row + 2]};

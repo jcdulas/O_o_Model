@@ -9,10 +9,11 @@ std::optional<BushingCard> BushingFormat::read(FieldReader& reader)
 {
     BushingCard card;
     card.id = reader.requiredInteger(1, "id");
-    card.propId = reader.integer(2, "propId", card.id); // format reference: PID defaults to EID
+    card.propId = reader.integer(2, "propId", card.id); // format: propId defaults to id
     card.nodeA = reader.requiredInteger(3, "nodeA");
     card.nodeB = reader.integer(4, "nodeB", 0); // blank: grounded
-    // Field 5 is GO (an integer) or X1 (a real); X2 and X3 only count when X1 is there.
+    // Field 5 is orientationNode (an integer) or orientation1 (a real); orientation2 and orientation3 only count when
+    // orientation1 is there.
     if (const auto orientation = reader.integerOrReal(5, "orientationNode/orientation1"))
     {
         if (std::holds_alternative<std::int32_t>(*orientation))
@@ -80,14 +81,14 @@ void BushingFormat::write(const BushingCard& card, FieldWriter& writer)
     }
     else if (card.hasVector())
     {
-        // X2 and X3 are only read when X1 is there: the three are written together.
+        // orientation2 and orientation3 are only read when orientation1 is there: the three are written together.
         writer.real(5, card.orientation[0]);
         writer.real(6, card.orientation[1]);
         writer.real(7, card.orientation[2]);
     }
     if (card.frameId != BushingCard::NO_FRAME_ID)
         writer.integer(8, card.frameId);
-    // S is a static default (0.5): a blank is 0.5, and a written 0.0 must stay 0.0.
+    // offsetFraction is a static default (0.5): a blank is 0.5, and a written 0.0 must stay 0.0.
     writer.realUnlessDefault(9, card.offsetFraction, BushingCard::DEFAULT_S);
     writer.integerUnlessDefault(10, card.offsetFrameId, BushingCard::NO_OFFSET_FRAME_ID);
     for (int index = 0; index < 3; ++index)
@@ -155,7 +156,7 @@ void BushingTable::visitReferences(std::uint32_t row, ReferenceVisitor& visitor)
         m_nodeB.set(row, visitor.visit("nodeB", ReferenceTarget::Node, nodeB));
     if (const base::EntityId orientationNode = m_orientationNode.get(row); orientationNode > 0)
         m_orientationNode.set(row, visitor.visit("orientationNode", ReferenceTarget::Node, orientationNode));
-    // CID 0 is the basic system and NO_FRAME_ID is blank: neither refers to a card; the same for OCID.
+    // frameId 0 is the basic system and NO_FRAME_ID is blank: neither refers to a card; the same for offsetFrameId.
     if (const base::EntityId frameId = m_frameId.get(row); frameId > 0)
         m_frameId.set(row, visitor.visit("frameId", ReferenceTarget::Coordinate, frameId));
     if (const base::EntityId offsetFrameId = m_offsetFrameId.get(row); offsetFrameId > 0)

@@ -16,8 +16,8 @@
 namespace oor::model
 {
 
-// What the members of a set are. A set is a plain list of IDs: an IdListSet1 card of the Bulk Data, or a SET of the
-// Case Control. Nothing in the set says whether the IDs are grid points or elements; the card field or the output
+// What the members of a set are. A set is a plain list of IDs: an IdList card of the Bulk Data, or a SetDefinition of
+// the Case Control. Nothing in the set says whether the IDs are grid points or elements; the card field or the output
 // request that names the set does. The renumbering and the reference check need to know, to follow or to look up the
 // members.
 enum class SetMemberKind : std::uint8_t
@@ -42,22 +42,22 @@ struct SetMemberTargets
 [[nodiscard]] std::string_view setMemberWords(SetMemberKind kind) noexcept;
 
 // What the members of the set named by the field `field` of a card of type `cardType` are (neutral names, as the card
-// registry and the reference visitors give them: "AeroSurfaceSpline1", "nodeSetId"). This is the table of the users of
+// registry and the reference visitors give them: "AeroSurfaceSpline", "nodeSetId"). This is the table of the users of
 // the Bulk Data sets, written from the header of each card; Unknown for a field that is not in it: a field that names
-// a TypedListSet3 only (which says its own type), a set whose content depends on other data of the card, or a set of
+// a TypedIdList only (which says its own type), a set whose content depends on other data of the card, or a set of
 // something else than grid points and elements.
 [[nodiscard]] SetMemberKind memberKindOfSetField(std::string_view cardType, std::string_view field) noexcept;
 
-// What the members of the SET that an output request of the Case Control names are, by the neutral name of the
-// request ("DisplacementOutput": grid points, "StressOutput": elements). Unknown for the requests the table does not
-// list.
+// What the members of the SetDefinition that an output request of the Case Control names are, by the neutral name of
+// the request ("DisplacementOutput": grid points, "StressOutput": elements). Unknown for the requests the table does
+// not list.
 [[nodiscard]] SetMemberKind memberKindOfOutputSet(std::string_view command) noexcept;
 
 // How one set is used: the first user that names it as a set of grid points and the first that names it as a set of
-// elements (each as a text for a message: "nodeSetId of AeroSurfaceSpline1 60"), empty when there is none.
+// elements (each as a text for a message: "nodeSetId of AeroSurfaceSpline 60"), empty when there is none.
 struct SetMemberUse
 {
-    std::string set; // the set, for a message: "IdListSet1 17", "SetDefinition 5"
+    std::string set; // the set, for a message: "IdList 17", "SetDefinition 5"
     std::string nodeUser;
     std::string elementUser;
 
@@ -66,20 +66,21 @@ struct SetMemberUse
     [[nodiscard]] const std::string& user() const noexcept { return nodeUser.empty() ? elementUser : nodeUser; }
 };
 
-// The uses of the IdListSet1 sets of a model, by set ID: only the sets that a field of the table
+// The uses of the IdList sets of a model, by set ID: only the sets that a field of the table
 // (memberKindOfSetField) of a live card of this model names. A set that no such field names is not in the map: its
 // members are left alone. One pass over the cards of the card types of the table, and none when the model has no
-// IdListSet1. The model is not changed (the visit gives back every ID as found), but it must not be read by another
+// IdList. The model is not changed (the visit gives back every ID as found), but it must not be read by another
 // thread meanwhile, as for ReferenceChecker::scan.
 using BulkSetUses = std::map<base::EntityId, SetMemberUse>;
 [[nodiscard]] BulkSetUses bulkSetUses(Model& model);
 
-// The uses of the SETs of a Case Control, by the key of the SET entry (CaseEntry::key): only the sets of integers
-// that an output request of the table (memberKindOfOutputSet) names. A request names the SET that its section sees:
-// the one of the section itself, else of the section it is in, else of the global section (a SET written again in a
-// subcase replaces the global one there); the requests are the effective ones of each section (a subcase with no
-// request of a kind inherits the ones above it). The SETs written in an OUTPUT(PLOT), OUTPUT(XYPLOT) or OUTPUT(POST)
-// block are those of the plotter, which no output request names: they are never in the map.
+// The uses of the sets of a Case Control, by the key of the SetDefinition entry (CaseEntry::key): only the sets of
+// integers that an output request of the table (memberKindOfOutputSet) names. A request names the SetDefinition that
+// its section sees: the one of the section itself, else of the section it is in, else of the global section (a
+// SetDefinition written again in a subcase replaces the global one there); the requests are the effective ones of each
+// section (a subcase with no request of a kind inherits the ones above it). The sets written in an
+// OutputBlock(PlotOnly), OutputBlock(XyPlotRequest) or OutputBlock(PostprocessingOutput) block are those of the
+// plotter, which no output request names: they are never in the map.
 using CaseSetUses = std::map<std::uint32_t, SetMemberUse>;
 [[nodiscard]] CaseSetUses caseSetUses(const CaseControl& caseControl);
 
@@ -87,9 +88,9 @@ using CaseSetUses = std::map<std::uint32_t, SetMemberUse>;
 void forEachCaseSection(const CaseControl& caseControl, const std::function<void(const Subcase&)>& visit);
 void forEachCaseSection(CaseControl& caseControl, const std::function<void(Subcase&)>& visit);
 
-// The members of a Case Control SET of integers that are written alone. The set is stored expanded and written with
-// a run of three or more consecutive IDs as "first Through last" (CaseSet::items): such a run is a range, whose IDs
-// may name nothing, and the other members are single IDs, which should each name something.
+// The members of a Case Control SetDefinition of integers that are written alone. The set is stored expanded and
+// written with a run of three or more consecutive IDs as "first Through last" (CaseSet::items): such a run is a range,
+// whose IDs may name nothing, and the other members are single IDs, which should each name something.
 [[nodiscard]] std::vector<std::int64_t> singleMembers(const CaseSet& set);
 
 // Shows the parameters of the Case Control that hold the ID of a card (ParameterReferences.hpp, a positive integer

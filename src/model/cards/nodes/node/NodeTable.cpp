@@ -10,7 +10,7 @@ namespace oor::model
 namespace
 {
 
-// PS is a list of the digits 1 to 6 with no repeat ("123456", "3", "246").
+// permanentConstraints is a list of the digits 1 to 6 with no repeat ("123456", "3", "246").
 bool isValidPermanentConstraint(std::int32_t digits)
 {
     if (digits == 0)
@@ -71,7 +71,7 @@ void NodeFormat::write(const NodeCard& card, FieldWriter& writer)
 {
     writer.integer(1, card.id);
     // With a NodeDefaults in the model, a blank field would take its default when the deck is read again, so a field
-    // that is zero is written as 0 (the format reference: zero overrides the default).
+    // that is zero is written as 0 (the format: zero overrides the default).
     const bool explicitFields = writer.governedFieldsExplicit();
     if (explicitFields)
         writer.integer(2, card.positionFrameId);
@@ -168,7 +168,8 @@ void NodeTable::visitReferences(std::uint32_t row, ReferenceVisitor& visitor)
     if (const base::EntityId displacementFrame = m_displacementFrameId.get(row); displacementFrame > 0)
         m_displacementFrameId.set(row,
                                   visitor.visit("displacementFrameId", ReferenceTarget::Coordinate, displacementFrame));
-    // The superelement the grid point is interior to (a deck may define a list superelement by the SEID of its grids).
+    // The superelement the grid point is interior to (a deck may define a list superelement by the superelementId of
+    // its grids).
     if (const base::EntityId superelement = m_superelementId.get(row); superelement > 0)
         m_superelementId.set(row, visitor.visit("superelementId", ReferenceTarget::Superelement, superelement));
 }
@@ -183,7 +184,7 @@ void NodeTable::finishRead(Model& model, const ReadContext&)
 {
     if (!m_blankFields.isMaterialised())
         return;
-    // The defaults of the (only) NodeDefaults, for the fields that were blank on the GRID. Without a NodeDefaults the
+    // The defaults of the (only) NodeDefaults, for the fields that were blank on the Node. Without a NodeDefaults the
     // blank fields stay noted: one added later (and Model::applyDefaults) gives them their defaults.
     const NodeDefaultsTable* defaults = model.findTable<NodeDefaultsTable>();
     if (defaults == nullptr || defaults->rows().aliveCount() == 0)

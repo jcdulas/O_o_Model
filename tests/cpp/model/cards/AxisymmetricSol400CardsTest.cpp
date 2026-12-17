@@ -1,16 +1,16 @@
-// Checks of the axisymmetric and SOL 400 cards: AxisymShellProp, AxisymHarmonicProp, BushProp2DFreq and
-// SpringOffsetProp (properties), RigidAxisymConnection (a rigid element), NonlinearBushForceTables and
-// NonlinearBushLoad3D (the rotor bushing loads of SOL 400) and PlotSurface (a plot surface). Per card: the fields in
-// their format reference positions, the defaults and the variants, the references it lists and what each one points to,
+// Checks of the axisymmetric and SOL 400 cards: ShellAxisymProp, AxisymHarmonicProp, Bushing2DPropFreq and
+// SpringOffsetProp (properties), RigidAxisymConnection (a rigid element), NonlinearBushingForceTables and
+// NonlinearBushingLoad3D (the rotor bushing loads of SOL 400) and PlotSurface (a plot surface). Per card: the fields in
+// their format positions, the defaults and the variants, the references it lists and what each one points to,
 // the renumbering of the spaces it owns or names, the refused values and the round trip through a model file. The
 // generic tests of CardRoundTripTest.cpp read, write and copy every sample; this file covers what each card means.
 
 #include "oor/model/cards/elements/plotSurface/PlotSurfaceTable.hpp"
-#include "oor/model/cards/nonlinear_contact/nonlinearBushForceTables/NonlinearBushForceTablesTable.hpp"
-#include "oor/model/cards/nonlinear_contact/nonlinearBushLoad3D/NonlinearBushLoad3DTable.hpp"
+#include "oor/model/cards/nonlinear_contact/nonlinearBushingForceTables/NonlinearBushingForceTablesTable.hpp"
+#include "oor/model/cards/nonlinear_contact/nonlinearBushingLoad3D/NonlinearBushingLoad3DTable.hpp"
 #include "oor/model/cards/properties/axisymHarmonicProp/AxisymHarmonicPropTable.hpp"
-#include "oor/model/cards/properties/axisymShellProp/AxisymShellPropTable.hpp"
-#include "oor/model/cards/properties/bushProp2DFreq/BushProp2DFreqTable.hpp"
+#include "oor/model/cards/properties/bushing2DPropFreq/Bushing2DPropFreqTable.hpp"
+#include "oor/model/cards/properties/shellAxisymProp/ShellAxisymPropTable.hpp"
 #include "oor/model/cards/properties/springOffsetProp/SpringOffsetPropTable.hpp"
 #include "oor/model/cards/rigid_elements/rigidAxisymConnection/RigidAxisymConnectionTable.hpp"
 #include "support/ExplicitTestSupport.hpp"
@@ -50,29 +50,32 @@ bool contains(const std::string& text, const std::string& part)
     return text.find(part) != std::string::npos;
 }
 
-// A TableDynamic1 of two points, which is all a card needs of the table it names.
-std::string tabled1(int id)
+// A TableDynamic of two points, which is all a card needs of the table it names.
+std::string tableDynamic(int id)
 {
-    return "TableDynamic1;" + std::to_string(id) + ";;;0.;0.;1.;1.;EndTable\n";
+    return "TableDynamic;" + std::to_string(id) + ";;;0.;0.;1.;1.;EndTable\n";
 }
 
-// A TableDynamic5, the table of a NonlinearBushForceTables term: one TableDynamic1 for each of two rotor speeds.
-std::string tabled5(int id, int first, int second)
+// A TableDynamicTwoVariables, the table of a NonlinearBushingForceTables term: one TableDynamic for each of two rotor
+// speeds.
+std::string tableDynamicTwoVariables(int id, int first, int second)
 {
-    return "TableDynamic5;" + std::to_string(id) + ";0.;" + std::to_string(first) + ";10.;" + std::to_string(second) +
-           ";EndTable\n";
+    return "TableDynamicTwoVariables;" + std::to_string(id) + ";0.;" + std::to_string(first) + ";10.;" +
+           std::to_string(second) + ";EndTable\n";
 }
 
-// The ID that the tests give to the term of row `row` and column `column` (both from 1): 511 for P11, 566 for P66.
+// The ID that the tests give to the term of row `row` and column `column` (both from 1): 511 for termTable11, 566 for
+// termTable66.
 int termId(int row, int column)
 {
     return 500 + 10 * row + column;
 }
 
-// The record of a NonlinearBushForceTables of the form ASYM with all its 36 terms, row after row of the matrix.
+// The record of a NonlinearBushingForceTables of the form AsymmetricForm with all its 36 terms, row after row of the
+// matrix.
 std::string asymmetricText(int lid)
 {
-    std::string text = "NonlinearBushForceTables;" + std::to_string(lid) + ";AsymmetricForm;10.;7000.";
+    std::string text = "NonlinearBushingForceTables;" + std::to_string(lid) + ";AsymmetricForm;10.;7000.";
     for (int row = 1; row <= 6; ++row)
     {
         for (int column = 1; column <= 6; ++column)
@@ -81,11 +84,11 @@ std::string asymmetricText(int lid)
     return text + "\n";
 }
 
-// The record of a NonlinearBushForceTables of the form SYM (the form is left blank) with the 21 terms of the lower
-// triangle (the terms above the diagonal are blank).
+// The record of a NonlinearBushingForceTables of the form SymmetricForm (the form is left blank) with the 21 terms of
+// the lower triangle (the terms above the diagonal are blank).
 std::string symmetricText(int lid)
 {
-    std::string text = "NonlinearBushForceTables;" + std::to_string(lid) + ";;100.;6000.";
+    std::string text = "NonlinearBushingForceTables;" + std::to_string(lid) + ";;100.;6000.";
     for (int row = 1; row <= 6; ++row)
     {
         for (int column = 1; column <= 6; ++column)
@@ -94,112 +97,113 @@ std::string symmetricText(int lid)
     return text + "\n";
 }
 
-// The TableDynamic1 and TableDynamic5 cards that give the 21 terms of the lower triangle their tables, so that no
-// reference is left unresolved.
+// The TableDynamic and TableDynamicTwoVariables cards that give the 21 terms of the lower triangle their tables, so
+// that no reference is left unresolved.
 std::string triangleTables()
 {
-    std::string text = tabled1(101);
+    std::string text = tableDynamic(101);
     for (int row = 1; row <= 6; ++row)
     {
         for (int column = 1; column <= row; ++column)
-            text += tabled5(termId(row, column), 101, 101);
+            text += tableDynamicTwoVariables(termId(row, column), 101, 101);
     }
     return text;
 }
 
 } // namespace
 
-// --- AxisymShellProp
+// --- ShellAxisymProp
 // --------------------------------------------------------------------------------------------------------
 
-TEST_CASE("an AxisymShellProp is a primary property with a material, two thicknesses and an analysis type",
-          "[model][cards][paxisym]")
+TEST_CASE("a ShellAxisymProp is a primary property with a material, two thicknesses and an analysis type",
+          "[model][cards][shellAxisymProp]")
 {
-    REQUIRE((AxisymShellPropTable::INFO.category == CardCategory::Property &&
-             AxisymShellPropTable::INFO.idSpace == base::IdSpace::Property));
+    REQUIRE((ShellAxisymPropTable::INFO.category == CardCategory::Property &&
+             ShellAxisymPropTable::INFO.idSpace == base::IdSpace::Property));
     Model model = readBulk(
         "IsoMat;2017;2.1E+11;;0.3\n"
         "HeatIsoMat;2005;1.\n"
-        "AxisymShellProp;2098;2017;0.125\n"
-        "AxisymShellProp;2099;2017;0.125;0.25;Structural\n"
-        "AxisymShellProp;2100;2005;0.125;;Heat\n"
-        "AxisymShellProp;2101;2017;0.125;0.;StructuralAndHeat\n");
+        "ShellAxisymProp;2098;2017;0.125\n"
+        "ShellAxisymProp;2099;2017;0.125;0.25;Structural\n"
+        "ShellAxisymProp;2100;2005;0.125;;Heat\n"
+        "ShellAxisymProp;2101;2017;0.125;0.;StructuralAndHeat\n");
 
     // T1 alone: the third field is a blank cell and T1 is in the fourth.
-    const AxisymShellPropCard example = cardAt<AxisymShellPropTable>(model, 0);
+    const ShellAxisymPropCard example = cardAt<ShellAxisymPropTable>(model, 0);
     REQUIRE((example.id == 2098 && example.matId == 2017 && example.thickness1 == 0.125));
     REQUIRE(
-        (example.thickness2 == 0.0 && example.analysisType == AxisymShellPropAnalysis::StructuralHeat)); // the defaults
-    const AxisymShellPropCard structural = cardAt<AxisymShellPropTable>(model, 1);
-    REQUIRE((structural.thickness2 == 0.25 && structural.analysisType == AxisymShellPropAnalysis::Structural));
-    const AxisymShellPropCard heat = cardAt<AxisymShellPropTable>(model, 2);
+        (example.thickness2 == 0.0 && example.analysisType == ShellAxisymPropAnalysis::StructuralHeat)); // the defaults
+    const ShellAxisymPropCard structural = cardAt<ShellAxisymPropTable>(model, 1);
+    REQUIRE((structural.thickness2 == 0.25 && structural.analysisType == ShellAxisymPropAnalysis::Structural));
+    const ShellAxisymPropCard heat = cardAt<ShellAxisymPropTable>(model, 2);
     REQUIRE((heat.matId == 2005 &&
-             heat.analysisType == AxisymShellPropAnalysis::Heat)); // any case; a HeatIsoMat for heat transfer
-    REQUIRE(cardAt<AxisymShellPropTable>(model, 3).analysisType == AxisymShellPropAnalysis::StructuralHeat);
+             heat.analysisType == ShellAxisymPropAnalysis::Heat)); // any case; a HeatIsoMat for heat transfer
+    REQUIRE(cardAt<ShellAxisymPropTable>(model, 3).analysisType == ShellAxisymPropAnalysis::StructuralHeat);
 
     // The defaults are blank in the text, and written when asked for.
-    const Model plain = readBulk("AxisymShellProp;2101;2017;0.125;0.;StructuralAndHeat\n");
+    const Model plain = readBulk("ShellAxisymProp;2101;2017;0.125;0.;StructuralAndHeat\n");
     REQUIRE_FALSE(contains(writeModelText(plain), "StructuralAndHeat"));
     REQUIRE(contains(writeModelText(plain, false), "StructuralAndHeat"));
     requireRoundTrip(model);
 
-    // The material is an IsoMat or, for heat transfer, a HeatIsoMat: both exist here, and the PID is one of the
+    // The material is an IsoMat or, for heat transfer, a HeatIsoMat: both exist here, and the id is one of the
     // properties.
     REQUIRE(unresolvedIn(model) == 0);
-    const Visited visited = visitedBy<AxisymShellPropTable>(model, 0);
+    const Visited visited = visitedBy<ShellAxisymPropTable>(model, 0);
     REQUIRE(visited.fields == std::vector<std::string>{"matId"});
     REQUIRE(visited.targets == std::vector<ReferenceTarget>{ReferenceTarget::Material});
-    Model missing = readBulk("AxisymShellProp;2098;2017;0.125\n");
+    Model missing = readBulk("ShellAxisymProp;2098;2017;0.125\n");
     REQUIRE(unresolvedIn(missing) == 1);
 
-    // An AxisymShellProp is in no family of properties: its ID is shared with the others that are in none.
-    REQUIRE_THROWS_AS(readBulk("AxisymShellProp;2098;2017;0.125\nPlaneProp;2098;2017;1."), base::DeckError);
+    // A ShellAxisymProp is in no family of properties: its ID is shared with the others that are in none.
+    REQUIRE_THROWS_AS(readBulk("ShellAxisymProp;2098;2017;0.125\nPlaneProp;2098;2017;1."), base::DeckError);
 
-    expectInvalid("AxisymShellProp;0;2017;0.125", "id");
-    expectInvalid("AxisymShellProp;2098", "matId"); // required
-    expectInvalid("AxisymShellProp;2098;0;0.125", "matId");
-    expectInvalid("AxisymShellProp;2098;2017", "thickness1"); // required
-    expectInvalid("AxisymShellProp;2098;2017;0.", "thickness1");
-    expectInvalid("AxisymShellProp;2098;2017;-0.125", "thickness1");
-    expectInvalid("AxisymShellProp;2098;2017;abc", "thickness1");
-    expectInvalid("AxisymShellProp;2098;2017;0.125;-0.25", "thickness2");
-    expectInvalid("AxisymShellProp;2098;2017;0.125;0.25;XX", "analysisType");
+    expectInvalid("ShellAxisymProp;0;2017;0.125", "id");
+    expectInvalid("ShellAxisymProp;2098", "matId"); // required
+    expectInvalid("ShellAxisymProp;2098;0;0.125", "matId");
+    expectInvalid("ShellAxisymProp;2098;2017", "thickness1"); // required
+    expectInvalid("ShellAxisymProp;2098;2017;0.", "thickness1");
+    expectInvalid("ShellAxisymProp;2098;2017;-0.125", "thickness1");
+    expectInvalid("ShellAxisymProp;2098;2017;abc", "thickness1");
+    expectInvalid("ShellAxisymProp;2098;2017;0.125;-0.25", "thickness2");
+    expectInvalid("ShellAxisymProp;2098;2017;0.125;0.25;XX", "analysisType");
 }
 
-TEST_CASE("an AxisymShellProp is named by a ShellAxisym and follows the renumbering of the materials and of the "
-          "properties",
-          "[model][cards][paxisym]")
+TEST_CASE(
+    "a ShellAxisymProp is named by a ShellAxisym and follows the renumbering of the materials and of the "
+    "properties",
+    "[model][cards][shellAxisymProp]")
 {
     Model model = readBulk(
         "IsoMat;2017;2.1E+11;;0.3\n"
         "Node;1;;1.;0.;0.\n"
         "Node;2;;2.;0.;0.\n"
-        "AxisymShellProp;2098;2017;0.125\n"
-        "AxisymShellProp;2099;2017;0.125;0.25;Structural\n"
+        "ShellAxisymProp;2098;2017;0.125\n"
+        "ShellAxisymProp;2099;2017;0.125;0.25;Structural\n"
         "ShellAxisym;5;2098;1;2\n");
     REQUIRE(unresolvedIn(model) == 0); // the ShellAxisym finds its property now that the card is typed
 
     Renumbering::apply(model, RenumberSpace::Material, Renumbering::offset(1000));
     REQUIRE(
-        (cardAt<AxisymShellPropTable>(model, 0).matId == 3017 && cardAt<AxisymShellPropTable>(model, 1).matId == 3017));
+        (cardAt<ShellAxisymPropTable>(model, 0).matId == 3017 && cardAt<ShellAxisymPropTable>(model, 1).matId == 3017));
     Renumbering::apply(model, RenumberSpace::Property, Renumbering::offset(1000));
-    REQUIRE((cardAt<AxisymShellPropTable>(model, 0).id == 3098 && cardAt<AxisymShellPropTable>(model, 1).id == 3099));
+    REQUIRE((cardAt<ShellAxisymPropTable>(model, 0).id == 3098 && cardAt<ShellAxisymPropTable>(model, 1).id == 3099));
     REQUIRE(model.locate(base::IdSpace::Property, 3098).has_value());
     REQUIRE_FALSE(model.locate(base::IdSpace::Property, 2098).has_value());
-    REQUIRE(unresolvedIn(model) == 0); // the PID of the ShellAxisym followed
+    REQUIRE(unresolvedIn(model) == 0); // the propId of the ShellAxisym followed
     requireRoundTrip(model);
 
     // What the Python layer does when it edits a card: the values are checked, then stored in the row.
-    AxisymShellPropTable& table = model.table<AxisymShellPropTable>();
-    AxisymShellPropCard edited = table.card(1);
+    ShellAxisymPropTable& table = model.table<ShellAxisymPropTable>();
+    ShellAxisymPropCard edited = table.card(1);
     edited.thickness2 = 0.3;
-    edited.analysisType = AxisymShellPropAnalysis::Heat;
-    REQUIRE_FALSE(AxisymShellPropFormat::check(edited).has_value());
+    edited.analysisType = ShellAxisymPropAnalysis::Heat;
+    REQUIRE_FALSE(ShellAxisymPropFormat::check(edited).has_value());
     table.store(1, edited);
-    REQUIRE((cardAt<AxisymShellPropTable>(model, 1).thickness2 == 0.3 &&
-             cardAt<AxisymShellPropTable>(model, 1).analysisType == AxisymShellPropAnalysis::Heat));
+    REQUIRE((cardAt<ShellAxisymPropTable>(model, 1).thickness2 == 0.3 &&
+             cardAt<ShellAxisymPropTable>(model, 1).analysisType == ShellAxisymPropAnalysis::Heat));
     edited.thickness1 = -1.0;
-    REQUIRE(AxisymShellPropFormat::check(edited).has_value());
+    REQUIRE(ShellAxisymPropFormat::check(edited).has_value());
 
     // A deleted card leaves its ID free.
     const std::size_t before = model.cardCount();
@@ -211,15 +215,16 @@ TEST_CASE("an AxisymShellProp is named by a ShellAxisym and follows the renumber
 // --- AxisymHarmonicProp
 // --------------------------------------------------------------------------------------------------------
 
-TEST_CASE("an AxisymHarmonicProp has the format reference defaults and is the property that an AxisymQuad and an "
-          "AxisymTria name",
-          "[model][cards][paxsymh]")
+TEST_CASE(
+    "an AxisymHarmonicProp has the format defaults and is the property that an AxisymQuad9 and an "
+    "AxisymTria name",
+    "[model][cards][axisymHarmonicProp]")
 {
     REQUIRE((AxisymHarmonicPropTable::INFO.category == CardCategory::Property &&
              AxisymHarmonicPropTable::INFO.idSpace == base::IdSpace::Property));
     Model model = readBulk(
         "IsoMat;3010;2.1E+11;;0.3\n"
-        "RectFrame2;3005\n"
+        "RectFrameByPoints;3005\n"
         "Node;1;;1.;0.;0.\n"
         "Node;2;;2.;0.;0.\n"
         "Node;3;;2.;1.;0.\n"
@@ -228,27 +233,27 @@ TEST_CASE("an AxisymHarmonicProp has the format reference defaults and is the pr
         "AxisymHarmonicProp;3101;3010\n"
         "AxisymHarmonicProp;3102;3010;3005;2;3\n"
         "AxisymHarmonicProp;3103;3010;;0;1\n"
-        "AxisymQuad;7;3100;1;2;3;4\n"
+        "AxisymQuad9;7;3100;1;2;3;4\n"
         "AxisymTria;8;3101;1;2;3\n");
 
     const AxisymHarmonicPropCard example = cardAt<AxisymHarmonicPropTable>(model, 0);
-    REQUIRE((example.id == 3100 && example.matId == 3010 && example.frameId == 3005)); // NHARM, INT blank
+    REQUIRE((example.id == 3100 && example.matId == 3010 && example.frameId == 3005)); // harmonicIndex, INT blank
     REQUIRE((example.harmonicIndex == 1 && example.integration == 0));                 // the defaults
     const AxisymHarmonicPropCard minimal = cardAt<AxisymHarmonicPropTable>(model, 1);
     REQUIRE((minimal.frameId == 0 && minimal.harmonicIndex == 1 && minimal.integration == 0));
     const AxisymHarmonicPropCard full = cardAt<AxisymHarmonicPropTable>(model, 2);
     REQUIRE((full.frameId == 3005 && full.harmonicIndex == 2 && full.integration == 3));
-    // NHARM may be 0 (the image of the format says 0 or more) and INT 1 is the experimental scheme.
+    // harmonicIndex may be 0 (the image of the format says 0 or more) and INT 1 is the experimental scheme.
     const AxisymHarmonicPropCard zero = cardAt<AxisymHarmonicPropTable>(model, 3);
     REQUIRE((zero.frameId == 0 && zero.harmonicIndex == 0 && zero.integration == 1));
     requireRoundTrip(model);
 
     REQUIRE(unresolvedIn(model) ==
-            0); // the AxisymQuad and the AxisymTria find their property, the material and the system exist
+            0); // the AxisymQuad9 and the AxisymTria find their property, the material and the system exist
     const Visited withSystem = visitedBy<AxisymHarmonicPropTable>(model, 0);
     REQUIRE(withSystem.fields == std::vector<std::string>{"matId", "frameId"});
     REQUIRE(withSystem.targets == std::vector<ReferenceTarget>{ReferenceTarget::Material, ReferenceTarget::Coordinate});
-    // A blank CID is the basic system: nothing to look up.
+    // A blank frameId is the basic system: nothing to look up.
     REQUIRE(visitedBy<AxisymHarmonicPropTable>(model, 1).fields == std::vector<std::string>{"matId"});
 
     Renumbering::apply(model, RenumberSpace::Coordinate, Renumbering::offset(10));
@@ -265,8 +270,8 @@ TEST_CASE("an AxisymHarmonicProp has the format reference defaults and is the pr
     Model missing = readBulk("AxisymHarmonicProp;3100;3010;3005\n");
     REQUIRE(unresolvedIn(missing) == 2); // no material and no coordinate system
 
-    // The property space is shared with the AxisymShellProp.
-    REQUIRE_THROWS_AS(readBulk("AxisymHarmonicProp;3100;3010\nAxisymShellProp;3100;3010;0.1"), base::DeckError);
+    // The property space is shared with the ShellAxisymProp.
+    REQUIRE_THROWS_AS(readBulk("AxisymHarmonicProp;3100;3010\nShellAxisymProp;3100;3010;0.1"), base::DeckError);
 
     expectInvalid("AxisymHarmonicProp;0;3010", "id");
     expectInvalid("AxisymHarmonicProp;3100", "matId"); // required
@@ -279,56 +284,57 @@ TEST_CASE("an AxisymHarmonicProp has the format reference defaults and is the pr
     expectInvalid("AxisymHarmonicProp;3100;3010;;;x", "integration");
 }
 
-// --- BushProp2DFreq
+// --- Bushing2DPropFreq
 // --------------------------------------------------------------------------------------------------------
 
-TEST_CASE("a BushProp2DFreq has three groups of four tables, each led by a flag, in any order",
-          "[model][cards][pbsh2dt]")
+TEST_CASE("a Bushing2DPropFreq has three groups of four tables, each led by a flag, in any order",
+          "[model][cards][bushing2DPropFreq]")
 {
-    REQUIRE((BushProp2DFreqTable::INFO.category == CardCategory::Property &&
-             BushProp2DFreqTable::INFO.idSpace == base::IdSpace::PerCardType));
+    REQUIRE((Bushing2DPropFreqTable::INFO.category == CardCategory::Property &&
+             Bushing2DPropFreqTable::INFO.idSpace == base::IdSpace::PerCardType));
     Model model = readBulk(
-        "BushProp2D;20;1.;1.\n"
-        "BushProp2D;21;1.;1.\n"
-        "BushProp2D;22;1.;1.\n"
-        "BushProp2D;23;1.;1.\n"
-        "BushProp2DFreq;20;Stiffness;101;102;103;104;Damping;201;202;;;Mass;;;301\n"
-        "BushProp2DFreq;21\n"
-        "BushProp2DFreq;22;Mass;301;302;;;Stiffness;101\n"
-        "BushProp2DFreq;23;Damping;;;;204\n");
+        "Bushing2DProp;20;1.;1.\n"
+        "Bushing2DProp;21;1.;1.\n"
+        "Bushing2DProp;22;1.;1.\n"
+        "Bushing2DProp;23;1.;1.\n"
+        "Bushing2DPropFreq;20;Stiffness;101;102;103;104;Damping;201;202;;;Mass;;;301\n"
+        "Bushing2DPropFreq;21\n"
+        "Bushing2DPropFreq;22;Mass;301;302;;;Stiffness;101\n"
+        "Bushing2DPropFreq;23;Damping;;;;204\n");
 
-    const BushProp2DFreqCard full = cardAt<BushProp2DFreqTable>(model, 0);
+    const Bushing2DPropFreqCard full = cardAt<Bushing2DPropFreqTable>(model, 0);
     REQUIRE(full.id == 20);
     REQUIRE(full.stiffnessTableIds == std::array<base::EntityId, 4>{101, 102, 103, 104}); // K11, K22, K12, K21
     REQUIRE(full.dampingTableIds == std::array<base::EntityId, 4>{201, 202, 0, 0});
     REQUIRE(full.massTableIds == std::array<base::EntityId, 4>{0, 0, 301, 0}); // M12 alone
-    const BushProp2DFreqCard bare = cardAt<BushProp2DFreqTable>(model, 1);
+    const Bushing2DPropFreqCard bare = cardAt<Bushing2DPropFreqTable>(model, 1);
     REQUIRE((bare.stiffnessTableIds == std::array<base::EntityId, 4>{} &&
              bare.dampingTableIds == bare.stiffnessTableIds && bare.massTableIds == bare.stiffnessTableIds));
     // The groups are read in any order: M before K.
-    const BushProp2DFreqCard reversed = cardAt<BushProp2DFreqTable>(model, 2);
+    const Bushing2DPropFreqCard reversed = cardAt<Bushing2DPropFreqTable>(model, 2);
     REQUIRE(reversed.stiffnessTableIds == std::array<base::EntityId, 4>{101, 0, 0, 0});
     REQUIRE(reversed.massTableIds == std::array<base::EntityId, 4>{301, 302, 0, 0});
-    // A group on the line of the PID only: the flag is in the second field.
-    REQUIRE(cardAt<BushProp2DFreqTable>(model, 3).dampingTableIds == std::array<base::EntityId, 4>{0, 0, 0, 204});
+    // A group on the line of the id only: the flag is in the second field.
+    REQUIRE(cardAt<Bushing2DPropFreqTable>(model, 3).dampingTableIds == std::array<base::EntityId, 4>{0, 0, 0, 204});
     requireRoundTrip(model);
 
     // The card is written with the groups in the order K, B, M.
-    const Model order = readBulk("BushProp2DFreq;22;Mass;301;302;;;Stiffness;101\n");
+    const Model order = readBulk("Bushing2DPropFreq;22;Mass;301;302;;;Stiffness;101\n");
 
     oor::testing::requireModelFileRoundTrip(order);
 }
 
-TEST_CASE("a BushProp2DFreq extends the BushProp2D of its ID and names its tables as TableDynamic1 entries",
-          "[model][cards][pbsh2dt]")
+TEST_CASE("a Bushing2DPropFreq extends the Bushing2DProp of its ID and names its tables as TableDynamic entries",
+          "[model][cards][bushing2DPropFreq]")
 {
     Model model = readBulk(
-        "BushProp2D;20;1.;1.\nBushProp2DFreq;20;Stiffness;101;102;103;104;Damping;201;202;;;Mass;;;301\n" +
-        tabled1(101) + tabled1(102) + tabled1(103) + tabled1(104) + tabled1(201) + tabled1(202) + tabled1(301));
+        "Bushing2DProp;20;1.;1.\nBushing2DPropFreq;20;Stiffness;101;102;103;104;Damping;201;202;;;Mass;;;301\n" +
+        tableDynamic(101) + tableDynamic(102) + tableDynamic(103) + tableDynamic(104) + tableDynamic(201) +
+        tableDynamic(202) + tableDynamic(301));
     REQUIRE(unresolvedIn(model) == 0);
 
     // The ID, then the tables of K, B and M in the order of the format, the blank ones skipped.
-    const Visited visited = visitedBy<BushProp2DFreqTable>(model, 0);
+    const Visited visited = visitedBy<Bushing2DPropFreqTable>(model, 0);
     REQUIRE(visited.fields == std::vector<std::string>{"id", "stiffnessTableId11", "stiffnessTableId22",
                                                        "stiffnessTableId12", "stiffnessTableId21", "dampingTableId11",
                                                        "dampingTableId22", "massTableId12"});
@@ -336,54 +342,57 @@ TEST_CASE("a BushProp2DFreq extends the BushProp2D of its ID and names its table
     for (std::size_t index = 1; index < visited.targets.size(); ++index)
         REQUIRE(visited.targets[index] == ReferenceTarget::DynamicTable);
 
-    // A BushProp2D that is missing and a table that is missing are two unresolved references.
-    Model missing = readBulk("BushProp2DFreq;20;Stiffness;101\n");
+    // A Bushing2DProp that is missing and a table that is missing are two unresolved references.
+    Model missing = readBulk("Bushing2DPropFreq;20;Stiffness;101\n");
     REQUIRE(unresolvedIn(missing) == 2);
 
-    // The ID of the card is the one of the property: it follows, and is in a space of its own (a BushProp2D and its
-    // BushProp2DFreq have the same ID, two BushProp2DFreq may not).
+    // The ID of the card is the one of the property: it follows, and is in a space of its own (a Bushing2DProp and its
+    // Bushing2DPropFreq have the same ID, two Bushing2DPropFreq may not).
     Renumbering::apply(model, RenumberSpace::Property, Renumbering::offset(100));
-    REQUIRE(cardAt<BushProp2DFreqTable>(model).id == 120);
-    REQUIRE(model.locateInType(typeIndexOf<BushProp2DFreqTable>(), 120).has_value());
+    REQUIRE(cardAt<Bushing2DPropFreqTable>(model).id == 120);
+    REQUIRE(model.locateInType(typeIndexOf<Bushing2DPropFreqTable>(), 120).has_value());
     Renumbering::apply(model, RenumberSpace::DynamicTable, Renumbering::offset(1000));
-    const BushProp2DFreqCard moved = cardAt<BushProp2DFreqTable>(model);
+    const Bushing2DPropFreqCard moved = cardAt<Bushing2DPropFreqTable>(model);
     REQUIRE(moved.stiffnessTableIds == std::array<base::EntityId, 4>{1101, 1102, 1103, 1104});
     REQUIRE(moved.dampingTableIds == std::array<base::EntityId, 4>{1201, 1202, 0, 0});
     REQUIRE(moved.massTableIds == std::array<base::EntityId, 4>{0, 0, 1301, 0});
     REQUIRE(unresolvedIn(model) == 0);
-    REQUIRE_THROWS_AS(readBulk("BushProp2DFreq;20;Stiffness;101\nBushProp2DFreq;20;Damping;201"), base::DeckError);
+    REQUIRE_THROWS_AS(readBulk("Bushing2DPropFreq;20;Stiffness;101\nBushing2DPropFreq;20;Damping;201"),
+                      base::DeckError);
 
     // Editing, as the Python layer does: a table of another group, checked and stored.
-    BushProp2DFreqTable& table = model.table<BushProp2DFreqTable>();
-    BushProp2DFreqCard edited = table.card(0);
+    Bushing2DPropFreqTable& table = model.table<Bushing2DPropFreqTable>();
+    Bushing2DPropFreqCard edited = table.card(0);
     edited.dampingTableIds = {1201, 0, 1203, 0};
-    REQUIRE_FALSE(BushProp2DFreqFormat::check(edited).has_value());
+    REQUIRE_FALSE(Bushing2DPropFreqFormat::check(edited).has_value());
     table.store(0, edited);
-    REQUIRE(cardAt<BushProp2DFreqTable>(model).dampingTableIds == std::array<base::EntityId, 4>{1201, 0, 1203, 0});
+    REQUIRE(cardAt<Bushing2DPropFreqTable>(model).dampingTableIds == std::array<base::EntityId, 4>{1201, 0, 1203, 0});
     edited.dampingTableIds[3] = -4;
-    REQUIRE(BushProp2DFreqFormat::check(edited).has_value());
+    REQUIRE(Bushing2DPropFreqFormat::check(edited).has_value());
     requireRoundTrip(model);
 }
 
-TEST_CASE("a BushProp2DFreq refuses a bad flag, a group twice, a negative table and a field outside the grid",
-          "[model][cards][pbsh2dt]")
+TEST_CASE("a Bushing2DPropFreq refuses a bad flag, a group twice, a negative table and a field outside the grid",
+          "[model][cards][bushing2DPropFreq]")
 {
-    expectInvalid("BushProp2DFreq;0;Stiffness;101", "id");
-    expectInvalid("BushProp2DFreq", "id");
-    expectInvalid("BushProp2DFreq;20;Stiffness;101;;;;Stiffness;102", "id"); // a group once only
-    expectInvalid("BushProp2DFreq;20;Stiffness;101;;;;Damping;201;;;;Mass;301;;;;Damping;202", "id");
-    expectInvalid("BushProp2DFreq;20;Stiffness;-101", "stiffnessTableId11");
-    expectInvalid("BushProp2DFreq;20;Stiffness;;;;-1", "stiffnessTableId21");
-    expectInvalid("BushProp2DFreq;20;Stiffness;101;;;;Damping;;;;-2", "dampingTableId21");
-    expectInvalid("BushProp2DFreq;20;Stiffness;101;;;;Damping;201;;;;Mass;;-3", "massTableId22");
-    expectInvalid("BushProp2DFreq;20;Stiffness;abc", "stiffnessTableId11");
+    expectInvalid("Bushing2DPropFreq;0;Stiffness;101", "id");
+    expectInvalid("Bushing2DPropFreq", "id");
+    expectInvalid("Bushing2DPropFreq;20;Stiffness;101;;;;Stiffness;102", "id"); // a group once only
+    expectInvalid("Bushing2DPropFreq;20;Stiffness;101;;;;Damping;201;;;;Mass;301;;;;Damping;202", "id");
+    expectInvalid("Bushing2DPropFreq;20;Stiffness;-101", "stiffnessTableId11");
+    expectInvalid("Bushing2DPropFreq;20;Stiffness;;;;-1", "stiffnessTableId21");
+    expectInvalid("Bushing2DPropFreq;20;Stiffness;101;;;;Damping;;;;-2", "dampingTableId21");
+    expectInvalid("Bushing2DPropFreq;20;Stiffness;101;;;;Damping;201;;;;Mass;;-3", "massTableId22");
+    expectInvalid("Bushing2DPropFreq;20;Stiffness;abc", "stiffnessTableId11");
 }
 
 // --- SpringOffsetProp
 // --------------------------------------------------------------------------------------------------------
 
-TEST_CASE("a SpringOffsetProp is a linear spring (K) or a nonlinear one (LOAD) and has its values on the third line",
-          "[model][cards][psprmat]")
+TEST_CASE(
+    "a SpringOffsetProp is a linear spring (K) or a nonlinear one (LoadCombination) and has its values on the third "
+    "line",
+    "[model][cards][springOffsetProp]")
 {
     REQUIRE((SpringOffsetPropTable::INFO.category == CardCategory::Property &&
              SpringOffsetPropTable::INFO.idSpace == base::IdSpace::Property));
@@ -410,7 +419,7 @@ TEST_CASE("a SpringOffsetProp is a linear spring (K) or a nonlinear one (LOAD) a
              cardAt<SpringOffsetPropTable>(model, 4).unloadingTableId == 202));
     requireRoundTrip(model);
 
-    // The two tables are TableDynamic1 entries (the unloading one is a TABLExx on the format: see the comment of the
+    // The two tables are TableDynamic entries (the unloading one is a TABLExx on the format: see the comment of the
     // card).
     const Visited visited = visitedBy<SpringOffsetPropTable>(model, 4);
     REQUIRE(visited.fields == std::vector<std::string>{"loadingTableId", "unloadingTableId"});
@@ -420,7 +429,7 @@ TEST_CASE("a SpringOffsetProp is a linear spring (K) or a nonlinear one (LOAD) a
 }
 
 TEST_CASE("a SpringOffsetProp is named by a SpringOffsetExplicit, names its curves and follows the renumbering",
-          "[model][cards][psprmat]")
+          "[model][cards][springOffsetProp]")
 {
     Model model = readBulk(
         "Node;1;;0.;0.;0.\n"
@@ -429,7 +438,7 @@ TEST_CASE("a SpringOffsetProp is named by a SpringOffsetExplicit, names its curv
         "SpringOffsetExplicit;11;1;1;2\n"
         "SpringOffsetProp;1;12500.\n"
         "SpringOffsetProp;3;;;;201;202\n" +
-        tabled1(201) + tabled1(202));
+        tableDynamic(201) + tableDynamic(202));
     REQUIRE(unresolvedIn(model) == 0); // the SpringOffsetExplicit cards find their property now that the card is typed
 
     Model missing = readBulk("SpringOffsetProp;3;;;;201;202\n");
@@ -443,11 +452,11 @@ TEST_CASE("a SpringOffsetProp is named by a SpringOffsetExplicit, names its curv
     REQUIRE(unresolvedIn(model) == 0);
     requireRoundTrip(model);
 
-    // Editing as the Python layer does: a linear spring becomes nonlinear by changing K and LOAD together.
+    // Editing as the Python layer does: a linear spring becomes nonlinear by changing K and LoadCombination together.
     SpringOffsetPropTable& table = model.table<SpringOffsetPropTable>();
     SpringOffsetPropCard edited = table.card(0);
     edited.loadingTableId = 1201;
-    REQUIRE(SpringOffsetPropFormat::check(edited).has_value()); // K and LOAD together
+    REQUIRE(SpringOffsetPropFormat::check(edited).has_value()); // K and LoadCombination together
     edited.stiffness.reset();
     REQUIRE_FALSE(SpringOffsetPropFormat::check(edited).has_value());
     table.store(0, edited);
@@ -458,31 +467,34 @@ TEST_CASE("a SpringOffsetProp is named by a SpringOffsetExplicit, names its curv
     REQUIRE_THROWS_AS(readBulk("SpringOffsetProp;1;12500.\nPlaneProp;1;1;1.\n"), base::DeckError); // in no family
 }
 
-TEST_CASE("a SpringOffsetProp refuses a mix of the two forms, a missing K or LOAD and a K in the wrong field",
-          "[model][cards][psprmat]")
+TEST_CASE(
+    "a SpringOffsetProp refuses a mix of the two forms, a missing K or LoadCombination and a K in the wrong field",
+    "[model][cards][springOffsetProp]")
 {
     expectInvalid("SpringOffsetProp;0;12500.", "id");
-    expectInvalid("SpringOffsetProp;1", "stiffness");       // neither K nor LOAD
-    expectInvalid("SpringOffsetProp;1;;300.", "stiffness"); // a failure force needs K, and LOAD alone is not given
+    expectInvalid("SpringOffsetProp;1", "stiffness"); // neither K nor loadingTableId
+    expectInvalid("SpringOffsetProp;1;;300.",
+                  "stiffness"); // a failure force needs K, and LoadCombination alone is not given
     expectInvalid("SpringOffsetProp;1;0.", "stiffness");
     expectInvalid("SpringOffsetProp;1;-5.", "stiffness");
     expectInvalid("SpringOffsetProp;1;abc", "stiffness");
     expectInvalid("SpringOffsetProp;1;12500.;0.", "tensileFailureForce");
     expectInvalid("SpringOffsetProp;1;12500.;;-1.", "compressiveFailureForce");
-    expectInvalid("SpringOffsetProp;1;12500.;;;201", "loadingTableId"); // K excludes LOAD
+    expectInvalid("SpringOffsetProp;1;12500.;;;201", "loadingTableId"); // K excludes loadingTableId
     expectInvalid("SpringOffsetProp;1;12500.;;;;202", "unloadingTableId");
     expectInvalid("SpringOffsetProp;1;;;;-201", "loadingTableId");
     expectInvalid("SpringOffsetProp;1;;;;201;-202", "unloadingTableId");
-    expectInvalid("SpringOffsetProp;1;;;;;202", "stiffness"); // an UNLOAD with no LoadCombination
+    expectInvalid("SpringOffsetProp;1;;;;;202", "stiffness"); // an unloadingTableId with no LoadCombination
     // The values are on the third line: a K on the second one is a field of the grid that must stay empty.
 }
 
 // --- RigidAxisymConnection
 // ---------------------------------------------------------------------------------------------------------
 
-TEST_CASE("a RigidAxisymConnection is a rigid element between a point on the axis and a point of an axisymmetric "
-          "element",
-          "[model][cards][rbax3d]")
+TEST_CASE(
+    "a RigidAxisymConnection is a rigid element between a point on the axis and a point of an axisymmetric "
+    "element",
+    "[model][cards][rigidAxisymConnection]")
 {
     REQUIRE((RigidAxisymConnectionTable::INFO.category == CardCategory::Element &&
              RigidAxisymConnectionTable::INFO.idSpace == base::IdSpace::Element));
@@ -494,7 +506,7 @@ TEST_CASE("a RigidAxisymConnection is a rigid element between a point on the axi
         "RigidAxisymConnection;4100;4010;4020\n"
         "RigidAxisymConnection;4101;100000012;4021\n");
 
-    // A G3D below the describer's lower limit of 100,000,000 is read all the same.
+    // A node3D below the describer's lower limit of 100,000,000 is read all the same.
     const RigidAxisymConnectionCard example = cardAt<RigidAxisymConnectionTable>(model, 0);
     REQUIRE((example.id == 4100 && example.node3D == 4010 && example.axisymNode == 4020));
     const RigidAxisymConnectionCard large = cardAt<RigidAxisymConnectionTable>(model, 1);
@@ -545,17 +557,18 @@ TEST_CASE("a RigidAxisymConnection is a rigid element between a point on the axi
     expectInvalid("RigidAxisymConnection;4100;4010;abc", "axisymNode");
 }
 
-// --- NonlinearBushForceTables
+// --- NonlinearBushingForceTables
 // --------------------------------------------------------------------------------------------------------
 
-TEST_CASE("a NonlinearBushForceTables of the form SYM has the lower triangle of the matrix, one row to a line",
-          "[model][cards][lbsh3dg]")
+TEST_CASE(
+    "a NonlinearBushingForceTables of the form SymmetricForm has the lower triangle of the matrix, one row to a line",
+    "[model][cards][nonlinearBushingForceTables]")
 {
-    REQUIRE((NonlinearBushForceTablesTable::INFO.category == CardCategory::BushingForceSet &&
-             NonlinearBushForceTablesTable::INFO.idSpace == base::IdSpace::PerCardType));
+    REQUIRE((NonlinearBushingForceTablesTable::INFO.category == CardCategory::BushingForceSet &&
+             NonlinearBushingForceTablesTable::INFO.idSpace == base::IdSpace::PerCardType));
     Model model = readBulk(symmetricText(1));
-    const NonlinearBushForceTablesCard card = cardAt<NonlinearBushForceTablesTable>(model);
-    REQUIRE((card.id == 1 && card.form == BushingForm::Symmetric)); // a blank FORM is SYM
+    const NonlinearBushingForceTablesCard card = cardAt<NonlinearBushingForceTablesTable>(model);
+    REQUIRE((card.id == 1 && card.form == BushingForm::Symmetric)); // a blank form is SYM
     REQUIRE((card.minimumFreq == 100.0 && card.maximumFreq == 6000.0));
     REQUIRE((card.tables[0][0] == 511 && card.tables[1][0] == 521 && card.tables[1][1] == 522));
     REQUIRE((card.tables[2][1] == 532 && card.tables[5][0] == 561 && card.tables[5][5] == 566));
@@ -569,20 +582,20 @@ TEST_CASE("a NonlinearBushForceTables of the form SYM has the lower triangle of 
     REQUIRE(contains(writeModelText(model, false), "SymmetricForm"));
 
     // SYM may be given as a word, in any case, and a card may have no table at all (a term is blank, not required).
-    const Model word = readBulk("NonlinearBushForceTables;2;SymmetricForm;;5.E+3;511\n");
-    REQUIRE(cardAt<NonlinearBushForceTablesTable>(word).form == BushingForm::Symmetric);
-    const Model empty = readBulk("NonlinearBushForceTables;3;;;5.E+3");
-    REQUIRE((cardAt<NonlinearBushForceTablesTable>(empty).minimumFreq == 0.0 &&
-             cardAt<NonlinearBushForceTablesTable>(empty).tables[0][0] == 0)); // MIN_FREQ blank: 0.0
+    const Model word = readBulk("NonlinearBushingForceTables;2;SymmetricForm;;5.E+3;511\n");
+    REQUIRE(cardAt<NonlinearBushingForceTablesTable>(word).form == BushingForm::Symmetric);
+    const Model empty = readBulk("NonlinearBushingForceTables;3;;;5.E+3");
+    REQUIRE((cardAt<NonlinearBushingForceTablesTable>(empty).minimumFreq == 0.0 &&
+             cardAt<NonlinearBushingForceTablesTable>(empty).tables[0][0] == 0)); // minimumFreq blank: 0.0
     requireRoundTrip(word);
     requireRoundTrip(empty);
 }
 
-TEST_CASE("a NonlinearBushForceTables of the form DIAG has the six diagonal terms on one line",
-          "[model][cards][lbsh3dg]")
+TEST_CASE("a NonlinearBushingForceTables of the form DiagonalForm has the six diagonal terms on one line",
+          "[model][cards][nonlinearBushingForceTables]")
 {
-    Model model = readBulk("NonlinearBushForceTables;2;DiagonalForm;;5.E+3;511;522;533;544;555;566\n");
-    const NonlinearBushForceTablesCard card = cardAt<NonlinearBushForceTablesTable>(model);
+    Model model = readBulk("NonlinearBushingForceTables;2;DiagonalForm;;5.E+3;511;522;533;544;555;566\n");
+    const NonlinearBushingForceTablesCard card = cardAt<NonlinearBushingForceTablesTable>(model);
     REQUIRE((card.form == BushingForm::Diagonal && card.minimumFreq == 0.0 && card.maximumFreq == 5000.0));
     for (std::size_t index = 0; index < 6; ++index)
         REQUIRE(card.tables[index][index] == static_cast<base::EntityId>(511 + 11 * index));
@@ -590,13 +603,14 @@ TEST_CASE("a NonlinearBushForceTables of the form DIAG has the six diagonal term
     requireRoundTrip(model);
 
     // The off-diagonal fields of the grid are not in the form: a term on the next line is an error, and so is one more.
-    expectInvalid("NonlinearBushForceTables;2;DiagonalForm;;5.E+3;511;522;;;;;521", "");
+    expectInvalid("NonlinearBushingForceTables;2;DiagonalForm;;5.E+3;511;522;;;;;521", "");
 }
 
-TEST_CASE("a NonlinearBushForceTables of the form ASYM has the 36 terms, six to a line", "[model][cards][lbsh3dg]")
+TEST_CASE("a NonlinearBushingForceTables of the form AsymmetricForm has the 36 terms, six to a line",
+          "[model][cards][nonlinearBushingForceTables]")
 {
     Model model = readBulk(asymmetricText(3));
-    const NonlinearBushForceTablesCard card = cardAt<NonlinearBushForceTablesTable>(model);
+    const NonlinearBushingForceTablesCard card = cardAt<NonlinearBushingForceTablesTable>(model);
     REQUIRE((card.form == BushingForm::Asymmetric && card.minimumFreq == 10.0 && card.maximumFreq == 7000.0));
     for (int row = 1; row <= 6; ++row)
     {
@@ -606,71 +620,74 @@ TEST_CASE("a NonlinearBushForceTables of the form ASYM has the 36 terms, six to 
     requireRoundTrip(model);
 
     // Terms may be left blank: the rest of the grid is where the format puts it.
-    const Model sparse = readBulk("NonlinearBushForceTables;4;AsymmetricForm;;2500.;611;;;;;616;;622\n");
-    const NonlinearBushForceTablesCard few = cardAt<NonlinearBushForceTablesTable>(sparse);
+    const Model sparse = readBulk("NonlinearBushingForceTables;4;AsymmetricForm;;2500.;611;;;;;616;;622\n");
+    const NonlinearBushingForceTablesCard few = cardAt<NonlinearBushingForceTablesTable>(sparse);
     REQUIRE((few.tables[0][0] == 611 && few.tables[0][5] == 616 && few.tables[1][1] == 622));
     REQUIRE((few.tables[0][1] == 0 && few.tables[1][0] == 0));
     requireRoundTrip(sparse);
 }
 
-TEST_CASE("a NonlinearBushForceTables names a TableDynamic5 for each term and follows the renumbering of the tables "
-          "and of its own ID",
-          "[model][cards][lbsh3dg]")
+TEST_CASE(
+    "a NonlinearBushingForceTables names a TableDynamicTwoVariables for each term and follows the renumbering of the "
+    "tables "
+    "and of its own ID",
+    "[model][cards][nonlinearBushingForceTables]")
 {
     Model model = readBulk(symmetricText(1) + triangleTables());
     REQUIRE(unresolvedIn(model) == 0);
-    const Visited visited = visitedBy<NonlinearBushForceTablesTable>(model, 0);
+    const Visited visited = visitedBy<NonlinearBushingForceTablesTable>(model, 0);
     REQUIRE(visited.fields.size() == 21);
     REQUIRE((visited.fields.front() == "termTable11" && visited.fields[1] == "termTable21" &&
              visited.fields[2] == "termTable22"));
     REQUIRE(visited.fields.back() == "termTable66");
     REQUIRE(visited.targets == std::vector<ReferenceTarget>(21, ReferenceTarget::DynamicTable));
-    // A DIAG card names six, an ASYM card 36.
-    Model diagonal = readBulk("NonlinearBushForceTables;2;DiagonalForm;;5.E+3;511;522;533;544;555;566\n");
-    REQUIRE(visitedBy<NonlinearBushForceTablesTable>(diagonal, 0).fields.size() == 6);
+    // A DiagonalForm card names six, an AsymmetricForm card 36.
+    Model diagonal = readBulk("NonlinearBushingForceTables;2;DiagonalForm;;5.E+3;511;522;533;544;555;566\n");
+    REQUIRE(visitedBy<NonlinearBushingForceTablesTable>(diagonal, 0).fields.size() == 6);
     Model asymmetric = readBulk(asymmetricText(3));
-    REQUIRE(visitedBy<NonlinearBushForceTablesTable>(asymmetric, 0).fields.size() == 36);
+    REQUIRE(visitedBy<NonlinearBushingForceTablesTable>(asymmetric, 0).fields.size() == 36);
     // The tables are not there: every term is an unresolved reference.
     REQUIRE(unresolvedIn(diagonal) == 6);
 
     Renumbering::apply(model, RenumberSpace::DynamicTable, Renumbering::offset(1000));
-    const NonlinearBushForceTablesCard moved = cardAt<NonlinearBushForceTablesTable>(model);
+    const NonlinearBushingForceTablesCard moved = cardAt<NonlinearBushingForceTablesTable>(model);
     REQUIRE((moved.tables[0][0] == 1511 && moved.tables[5][5] == 1566 && moved.tables[0][1] == 0));
     REQUIRE(unresolvedIn(model) == 0);
     Renumbering::apply(model, RenumberSpace::BushingForceSet, Renumbering::offset(100));
-    REQUIRE(cardAt<NonlinearBushForceTablesTable>(model).id == 101);
-    REQUIRE(model.locateInType(typeIndexOf<NonlinearBushForceTablesTable>(), 101).has_value());
+    REQUIRE(cardAt<NonlinearBushingForceTablesTable>(model).id == 101);
+    REQUIRE(model.locateInType(typeIndexOf<NonlinearBushingForceTablesTable>(), 101).has_value());
     requireRoundTrip(model);
 
-    // The ID space is the card type's own: a second NonlinearBushForceTables with the ID is a duplicate.
-    REQUIRE_THROWS_AS(readBulk("NonlinearBushForceTables;1;;;5.E+3\nNonlinearBushForceTables;1;DiagonalForm;;6.E+3"),
-                      base::DeckError);
+    // The ID space is the card type's own: a second NonlinearBushingForceTables with the ID is a duplicate.
+    REQUIRE_THROWS_AS(
+        readBulk("NonlinearBushingForceTables;1;;;5.E+3\nNonlinearBushingForceTables;1;DiagonalForm;;6.E+3"),
+        base::DeckError);
 }
 
-TEST_CASE("a NonlinearBushForceTables is edited with the tables that have a place in its form",
-          "[model][cards][lbsh3dg]")
+TEST_CASE("a NonlinearBushingForceTables is edited with the tables that have a place in its form",
+          "[model][cards][nonlinearBushingForceTables]")
 {
     Model model = readBulk(symmetricText(1));
-    NonlinearBushForceTablesTable& table = model.table<NonlinearBushForceTablesTable>();
-    NonlinearBushForceTablesCard edited = table.card(0);
+    NonlinearBushingForceTablesTable& table = model.table<NonlinearBushingForceTablesTable>();
+    NonlinearBushingForceTablesCard edited = table.card(0);
     // A term over the diagonal has no place in the form SYM.
     edited.tables[0][1] = 512;
-    const auto problem = NonlinearBushForceTablesFormat::check(edited);
+    const auto problem = NonlinearBushingForceTablesFormat::check(edited);
     REQUIRE(problem.has_value());
     REQUIRE(std::string(problem->field) == "termTable12");
-    // The form ASYM has it.
+    // The form AsymmetricForm has it.
     edited.form = BushingForm::Asymmetric;
-    REQUIRE_FALSE(NonlinearBushForceTablesFormat::check(edited).has_value());
+    REQUIRE_FALSE(NonlinearBushingForceTablesFormat::check(edited).has_value());
     table.store(0, edited);
-    REQUIRE(cardAt<NonlinearBushForceTablesTable>(model).tables[0][1] == 512);
+    REQUIRE(cardAt<NonlinearBushingForceTablesTable>(model).tables[0][1] == 512);
     requireRoundTrip(model);
-    // And the form DIAG has not the terms under the diagonal either.
+    // And the form DiagonalForm has not the terms under the diagonal either.
     edited.form = BushingForm::Diagonal;
-    const auto diagonal = NonlinearBushForceTablesFormat::check(edited);
+    const auto diagonal = NonlinearBushingForceTablesFormat::check(edited);
     REQUIRE(diagonal.has_value());
     REQUIRE(std::string(diagonal->field) == "termTable12");
 
-    // The positions of the terms: row i is on the line of its number, the diagonal of DIAG on the first line.
+    // The positions of the terms: row i is on the line of its number, the diagonal of DiagonalForm on the first line.
     REQUIRE(bushingTermField(BushingForm::Symmetric, 0, 0) == 9);
     REQUIRE(bushingTermField(BushingForm::Symmetric, 1, 0) == 17);
     REQUIRE(bushingTermField(BushingForm::Asymmetric, 0, 5) == 14);
@@ -679,104 +696,106 @@ TEST_CASE("a NonlinearBushForceTables is edited with the tables that have a plac
     REQUIRE(bushingTermField(BushingForm::Diagonal, 5, 5) == 14);
 }
 
-TEST_CASE("a NonlinearBushForceTables refuses a bad FORM, a rotor speed range that is empty, a negative table and a "
-          "stray field",
-          "[model][cards][lbsh3dg]")
+TEST_CASE(
+    "a NonlinearBushingForceTables refuses a bad form, a rotor speed range that is empty, a negative table and a "
+    "stray field",
+    "[model][cards][nonlinearBushingForceTables]")
 {
-    expectInvalid("NonlinearBushForceTables;0;;;5.E+3", "id");
-    expectInvalid("NonlinearBushForceTables;1", "maximumFreq"); // required
-    expectInvalid("NonlinearBushForceTables;1;;;0.", "maximumFreq");
-    expectInvalid("NonlinearBushForceTables;1;;;-5.", "maximumFreq");
-    expectInvalid("NonlinearBushForceTables;1;;7.E+3;6.E+3", "minimumFreq");
-    expectInvalid("NonlinearBushForceTables;1;;abc;6.E+3", "minimumFreq");
-    expectInvalid("NonlinearBushForceTables;1;BAD;;5.E+3", "form");
-    expectInvalid("NonlinearBushForceTables;1;;;5.E+3;-5", "termTable11");
-    expectInvalid("NonlinearBushForceTables;1;;;5.E+3;511;512", "");              // the form SYM has no P12
-    expectInvalid("NonlinearBushForceTables;1;;;5.E+3;511;;;;;;521;522;523", ""); // nor P23
-    expectInvalid("NonlinearBushForceTables;1;AsymmetricForm;;5.E+3;x", "termTable11");
+    expectInvalid("NonlinearBushingForceTables;0;;;5.E+3", "id");
+    expectInvalid("NonlinearBushingForceTables;1", "maximumFreq"); // required
+    expectInvalid("NonlinearBushingForceTables;1;;;0.", "maximumFreq");
+    expectInvalid("NonlinearBushingForceTables;1;;;-5.", "maximumFreq");
+    expectInvalid("NonlinearBushingForceTables;1;;7.E+3;6.E+3", "minimumFreq");
+    expectInvalid("NonlinearBushingForceTables;1;;abc;6.E+3", "minimumFreq");
+    expectInvalid("NonlinearBushingForceTables;1;BAD;;5.E+3", "form");
+    expectInvalid("NonlinearBushingForceTables;1;;;5.E+3;-5", "termTable11");
+    expectInvalid("NonlinearBushingForceTables;1;;;5.E+3;511;512", "");              // the form SYM has no termTable12
+    expectInvalid("NonlinearBushingForceTables;1;;;5.E+3;511;;;;;;521;522;523", ""); // nor termTable23
+    expectInvalid("NonlinearBushingForceTables;1;AsymmetricForm;;5.E+3;x", "termTable11");
 }
 
-// --- NonlinearBushLoad3D
+// --- NonlinearBushingLoad3D
 // --------------------------------------------------------------------------------------------------------
 
-TEST_CASE("a NonlinearBushLoad3D is a nonlinear load between two grid points that names two NonlinearBushForceTables",
-          "[model][cards][nlbsh3d]")
+TEST_CASE(
+    "a NonlinearBushingLoad3D is a nonlinear load between two grid points that names two NonlinearBushingForceTables",
+    "[model][cards][nonlinearBushingLoad3D]")
 {
-    REQUIRE((NonlinearBushLoad3DTable::INFO.category == CardCategory::DynamicLoad &&
-             NonlinearBushLoad3DTable::INFO.idSpace == base::IdSpace::Group));
+    REQUIRE((NonlinearBushingLoad3DTable::INFO.category == CardCategory::DynamicLoad &&
+             NonlinearBushingLoad3DTable::INFO.idSpace == base::IdSpace::Group));
     Model model = readBulk(
         "Node;1;;0.;0.;0.\n"
         "Node;2;;0.;0.;0.\n"
         "Node;3;;1.;0.;0.\n"
         "Node;4;;1.;0.;0.\n"
-        "NonlinearBushForceTables;10;DiagonalForm;;5.E+3\n"
-        "NonlinearBushForceTables;11;;;5.E+3\n"
-        "NonlinearBushForceTables;12;AsymmetricForm;;5.E+3\n"
-        "NonlinearBushLoad3D;7;1;2;10;11\n"
-        "NonlinearBushLoad3D;7;3;4;12;12\n"
-        "NonlinearBushLoad3D;8;1;2;10;10\n");
+        "NonlinearBushingForceTables;10;DiagonalForm;;5.E+3\n"
+        "NonlinearBushingForceTables;11;;;5.E+3\n"
+        "NonlinearBushingForceTables;12;AsymmetricForm;;5.E+3\n"
+        "NonlinearBushingLoad3D;7;1;2;10;11\n"
+        "NonlinearBushingLoad3D;7;3;4;12;12\n"
+        "NonlinearBushingLoad3D;8;1;2;10;10\n");
 
-    const NonlinearBushLoad3DCard card = cardAt<NonlinearBushLoad3DTable>(model, 0);
+    const NonlinearBushingLoad3DCard card = cardAt<NonlinearBushingLoad3DTable>(model, 0);
     REQUIRE((card.setId == 7 && card.nodeA == 1 && card.nodeB == 2 && card.loadId1 == 10 && card.loadId2 == 11));
-    // Several cards share a SID, with other grid pairs, and several may name one NonlinearBushForceTables.
-    REQUIRE((cardAt<NonlinearBushLoad3DTable>(model, 1).setId == 7 &&
-             cardAt<NonlinearBushLoad3DTable>(model, 1).nodeA == 3));
-    REQUIRE((cardAt<NonlinearBushLoad3DTable>(model, 1).loadId1 == 12 &&
-             cardAt<NonlinearBushLoad3DTable>(model, 1).loadId2 == 12));
-    REQUIRE((cardAt<NonlinearBushLoad3DTable>(model, 2).setId == 8 &&
-             cardAt<NonlinearBushLoad3DTable>(model, 2).loadId2 == 10));
+    // Several cards share an id, with other grid pairs, and several may name one NonlinearBushingForceTables.
+    REQUIRE((cardAt<NonlinearBushingLoad3DTable>(model, 1).setId == 7 &&
+             cardAt<NonlinearBushingLoad3DTable>(model, 1).nodeA == 3));
+    REQUIRE((cardAt<NonlinearBushingLoad3DTable>(model, 1).loadId1 == 12 &&
+             cardAt<NonlinearBushingLoad3DTable>(model, 1).loadId2 == 12));
+    REQUIRE((cardAt<NonlinearBushingLoad3DTable>(model, 2).setId == 8 &&
+             cardAt<NonlinearBushingLoad3DTable>(model, 2).loadId2 == 10));
     requireRoundTrip(model);
 
     REQUIRE(unresolvedIn(model) == 0);
-    const Visited visited = visitedBy<NonlinearBushLoad3DTable>(model, 0);
+    const Visited visited = visitedBy<NonlinearBushingLoad3DTable>(model, 0);
     REQUIRE(visited.fields == std::vector<std::string>{"nodeA", "nodeB", "loadId1", "loadId2"});
     REQUIRE(visited.targets == std::vector<ReferenceTarget>{ReferenceTarget::Node, ReferenceTarget::Node,
                                                             ReferenceTarget::BushingForceSet,
                                                             ReferenceTarget::BushingForceSet});
-    // The two NonlinearBushForceTables and the two grids that no card defines are four unresolved references.
-    Model missing = readBulk("NonlinearBushLoad3D;7;1;2;10;11\n");
+    // The two NonlinearBushingForceTables and the two grids that no card defines are four unresolved references.
+    Model missing = readBulk("NonlinearBushingLoad3D;7;1;2;10;11\n");
     REQUIRE(unresolvedIn(missing) == 4);
 
     Renumbering::apply(model, RenumberSpace::BushingForceSet, Renumbering::offset(100));
-    REQUIRE((cardAt<NonlinearBushLoad3DTable>(model, 0).loadId1 == 110 &&
-             cardAt<NonlinearBushLoad3DTable>(model, 0).loadId2 == 111));
-    REQUIRE(cardAt<NonlinearBushLoad3DTable>(model, 1).loadId1 == 112);
-    REQUIRE((cardAt<NonlinearBushForceTablesTable>(model, 0).id == 110 &&
-             cardAt<NonlinearBushForceTablesTable>(model, 2).id == 112));
+    REQUIRE((cardAt<NonlinearBushingLoad3DTable>(model, 0).loadId1 == 110 &&
+             cardAt<NonlinearBushingLoad3DTable>(model, 0).loadId2 == 111));
+    REQUIRE(cardAt<NonlinearBushingLoad3DTable>(model, 1).loadId1 == 112);
+    REQUIRE((cardAt<NonlinearBushingForceTablesTable>(model, 0).id == 110 &&
+             cardAt<NonlinearBushingForceTablesTable>(model, 2).id == 112));
     Renumbering::apply(model, RenumberSpace::Node, Renumbering::offset(1000));
-    REQUIRE((cardAt<NonlinearBushLoad3DTable>(model, 0).nodeA == 1001 &&
-             cardAt<NonlinearBushLoad3DTable>(model, 1).nodeB == 1004));
+    REQUIRE((cardAt<NonlinearBushingLoad3DTable>(model, 0).nodeA == 1001 &&
+             cardAt<NonlinearBushingLoad3DTable>(model, 1).nodeB == 1004));
     REQUIRE(unresolvedIn(model) == 0);
     requireRoundTrip(model);
 
     // Editing as the Python layer does.
-    NonlinearBushLoad3DTable& table = model.table<NonlinearBushLoad3DTable>();
-    NonlinearBushLoad3DCard edited = table.card(0);
+    NonlinearBushingLoad3DTable& table = model.table<NonlinearBushingLoad3DTable>();
+    NonlinearBushingLoad3DCard edited = table.card(0);
     edited.nodeB = edited.nodeA;
-    REQUIRE(NonlinearBushLoad3DFormat::check(edited).has_value());
+    REQUIRE(NonlinearBushingLoad3DFormat::check(edited).has_value());
     edited.nodeB = 1003;
-    REQUIRE_FALSE(NonlinearBushLoad3DFormat::check(edited).has_value());
+    REQUIRE_FALSE(NonlinearBushingLoad3DFormat::check(edited).has_value());
     table.store(0, edited);
-    REQUIRE(cardAt<NonlinearBushLoad3DTable>(model, 0).nodeB == 1003);
+    REQUIRE(cardAt<NonlinearBushingLoad3DTable>(model, 0).nodeB == 1003);
 }
 
-TEST_CASE("a NonlinearBushLoad3D refuses a missing field, equal grid points and a field outside the layout",
-          "[model][cards][nlbsh3d]")
+TEST_CASE("a NonlinearBushingLoad3D refuses a missing field, equal grid points and a field outside the layout",
+          "[model][cards][nonlinearBushingLoad3D]")
 {
-    expectInvalid("NonlinearBushLoad3D;0;1;2;10;11", "setId");
-    expectInvalid("NonlinearBushLoad3D;7;0;2;10;11", "nodeA");
-    expectInvalid("NonlinearBushLoad3D;7;1;0;10;11", "nodeB");
-    expectInvalid("NonlinearBushLoad3D;7;1;1;10;11", "nodeB"); // two different points
-    expectInvalid("NonlinearBushLoad3D;7;1;2;0;11", "loadId1");
-    expectInvalid("NonlinearBushLoad3D;7;1;2;10", "loadId2"); // required
-    expectInvalid("NonlinearBushLoad3D;7;1;2;10;0", "loadId2");
-    expectInvalid("NonlinearBushLoad3D;7;1;2;10;x", "loadId2");
+    expectInvalid("NonlinearBushingLoad3D;0;1;2;10;11", "setId");
+    expectInvalid("NonlinearBushingLoad3D;7;0;2;10;11", "nodeA");
+    expectInvalid("NonlinearBushingLoad3D;7;1;0;10;11", "nodeB");
+    expectInvalid("NonlinearBushingLoad3D;7;1;1;10;11", "nodeB"); // two different points
+    expectInvalid("NonlinearBushingLoad3D;7;1;2;0;11", "loadId1");
+    expectInvalid("NonlinearBushingLoad3D;7;1;2;10", "loadId2"); // required
+    expectInvalid("NonlinearBushingLoad3D;7;1;2;10;0", "loadId2");
+    expectInvalid("NonlinearBushingLoad3D;7;1;2;10;x", "loadId2");
 }
 
 // --- PlotSurface
 // --------------------------------------------------------------------------------------------------------
 
-TEST_CASE("a PlotSurface has 3, 4, 6 or 8 grid points in the order of the shells", "[model][cards][pltsurf]")
+TEST_CASE("a PlotSurface has 3, 4, 6 or 8 grid points in the order of the shells", "[model][cards][plotSurface]")
 {
     REQUIRE((PlotSurfaceTable::INFO.category == CardCategory::Element &&
              PlotSurfaceTable::INFO.idSpace == base::IdSpace::PerCardType));
@@ -804,9 +823,9 @@ TEST_CASE("a PlotSurface has 3, 4, 6 or 8 grid points in the order of the shells
 }
 
 TEST_CASE("a PlotSurface is a plot element with an ID space of its own that names its grid points",
-          "[model][cards][pltsurf]")
+          "[model][cards][plotSurface]")
 {
-    // A structural element may have the ID of a plot element (a TypedListSet3 names the plot surface by ID: the
+    // A structural element may have the ID of a plot element (a TypedIdList names the plot surface by ID: the
     // PlotLine2 case).
     Model model = readBulk(
         "Node;1;;0.;0.;0.\n"
@@ -851,7 +870,7 @@ TEST_CASE("a PlotSurface is a plot element with an ID space of its own that name
 }
 
 TEST_CASE("a PlotSurface refuses a number of points the format does not give, a hole and a repeated point",
-          "[model][cards][pltsurf]")
+          "[model][cards][plotSurface]")
 {
     expectInvalid("PlotSurface;0;1;2;3", "id");
     expectInvalid("PlotSurface;10", "nodeId1");

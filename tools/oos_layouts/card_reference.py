@@ -104,11 +104,11 @@ def read_cards(layouts):
         diagnostics = []
         for msg, f in dict.fromkeys(messages):
             msg = re.sub(r"\{field:(\w+)\}", r"`\1`", msg.replace("{field}", f"`{f}`"))
-            if not re.search(r'\b[A-Z]{3,}\d*\b|format reference|implementation|[<>]\w|[{}]', msg):
+            if not re.search(r'\b[A-Z]{3,}\d*\b|the format|implementation|[<>]\w|[{}]', msg):
                 diagnostics.append((f, msg))
         notes = {}
         for field, note in re.findall(r'\b(\w+)\s*(?:=\s*[^;\n]*)?;\s*//\s*([^\n]+)', header.read_text(encoding="utf-8")):
-            if (len(note) > 14 and not re.search(r'\b[A-Z][A-Z0-9_]+\b|\b(?:format|blank|member|column|solver|layout)\b|[;{}\x60]|:\s*$',
+            if (len(note) > 14 and not re.search(r'\b[A-Z][A-Z0-9_]+\b|\b(?:format|blank|member|column|solver|layout)\b|[;{}<\x60]|\b[Ff]ields? \d|:\s*$',
                                                   note)
                     and not note.endswith((",", " and", " or", " the"))):
                 notes[field] = note.strip().rstrip(".")

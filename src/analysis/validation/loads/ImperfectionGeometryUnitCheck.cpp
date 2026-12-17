@@ -10,9 +10,9 @@ namespace oor::analysis
 namespace
 {
 
-// A group of an ImperfectionGeometry reads its imperfection from a file, and the file is named by a unit that an ASSIGN
-// statement gives (a zero or blank UNIT needs the UNITi). The card keeps
-// the groups resolved, so a group whose unit is 0 has neither a UNITi nor a UNIT to read its file from.
+// A group of an ImperfectionGeometry reads its imperfection from a file, and the file is named by a unit that an
+// FileAssignment statement gives (a zero or blank fileUnit needs the subcaseFileUnit<i>). The card keeps the groups
+// resolved, so a group whose unit is 0 has neither a subcaseFileUnit<i> nor a fileUnit to read its file from.
 class ImperfectionGeometryUnitCheck final : public ValidationCheck
 {
 public:
@@ -25,7 +25,8 @@ public:
     void run(const ValidationContext& context, FindingSink& sink) const override
     {
         const model::Model& model = context.model();
-        // The unit of group i is UNITi: the keyword of the unit of the card followed by the number of the group.
+        // The unit of group i is subcaseFileUnit<i>: the keyword of the unit of the card followed by the number of the
+        // group.
         const std::string unit = std::string("fileUnit");
         forEachCard<model::ImperfectionGeometryTable>(
             model,
@@ -35,11 +36,12 @@ public:
                 {
                     if (card.groups[index].fileUnit != 0)
                         continue;
-                    sink.reportCard(where, "fileUnit",
-                                    "group " + std::to_string(index + 1) + " has no file unit: " + unit +
-                                        std::to_string(index + 1) + " and " + unit + " are both 0",
-                                    "give the unit of the imperfection file (the number of its ASSIGN statement) in "
-                                    "the group or in the card");
+                    sink.reportCard(
+                        where, "fileUnit",
+                        "group " + std::to_string(index + 1) + " has no file unit: " + unit +
+                            std::to_string(index + 1) + " and " + unit + " are both 0",
+                        "give the unit of the imperfection file (the number of its FileAssignment statement) in "
+                        "the group or in the card");
                 }
             });
     }

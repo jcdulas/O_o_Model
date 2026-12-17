@@ -14,7 +14,7 @@ constexpr int FIRST_ITEM_FIELD = 9;
 constexpr std::int32_t FIRST_FACE = 1; // the sides of an element are numbered as those of a HeatSurfaceSide (1 to 6)
 constexpr std::int32_t LAST_FACE = 6;
 
-// A list of grid points or elements goes upwards and has no increment: the format draws neither BY nor a descending
+// A list of grid points or elements goes upwards and has no increment: the format draws neither By nor a descending
 // list.
 constexpr ContactRunRules RUN_RULES{false, false};
 
@@ -87,7 +87,7 @@ std::optional<CardProblem> CosimulationAreaFormat::check(const CosimulationAreaC
     {
         if (isPoint)
             return CardProblem{"card.missing-field", "a Point area needs at least one grid point", "nodeIds"};
-        return CardProblem{"card.missing-field", "a VOLUME area needs at least one element", "elemIds"};
+        return CardProblem{"card.missing-field", "a Volume area needs at least one element", "elemIds"};
     }
     return checkContactRuns(card.runs, itemName(card.kind), RUN_RULES);
 }

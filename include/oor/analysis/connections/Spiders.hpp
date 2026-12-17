@@ -19,18 +19,19 @@ namespace oor::analysis
 enum class SpiderReason : std::uint8_t
 {
     None,
-    // a RigidInterpolation with UM: its dependent degrees of freedom are not those of the reference
+    // a RigidInterpolation with dependentMarker: its dependent degrees of freedom are not those of the reference
     Um,
     ReferenceIsLeg,              // the reference point is one of its legs
-    ReferenceDependentElsewhere, // the reference point is a dependent point of another rigid element or MPC equation
+    ReferenceDependentElsewhere, // the reference point is a dependent point of another rigid element or multipoint
+                                 // constraint equation
     LegsOnSeveralUnits           // the legs are not all on one unit (on several, or a leg on none)
 };
 
 // The word of a reason in the tables ("um", "referenceIsLeg", ...; empty for None).
 [[nodiscard]] std::string_view spiderReasonName(SpiderReason reason) noexcept;
 
-// A leg of a spider: a grid point Gi of a RigidInterpolation with its components Ci and weight WTi, or a dependent grid
-// point of an RigidBodyStar with its components CM (no weight).
+// A leg of a spider: a grid point node<i> of a RigidInterpolation with its components Ci and weight<i>, or a
+// dependent grid point of a RigidBodyStar with its components dependentComponents (no weight).
 struct SpiderLeg
 {
     base::EntityId node = 0;
@@ -45,8 +46,8 @@ struct Spider
     base::EntityId eid = 0;
     bool isInterpolation = false;         // a RigidInterpolation; else a RigidBodyStar
     std::uint32_t connection = 0;         // its index in ComponentModel::connections()
-    base::EntityId reference = 0;         // GN of a RigidBodyStar, REFGRID of a RigidInterpolation
-    std::int32_t referenceComponents = 0; // 123456 for a RigidBodyStar, REFC for a RigidInterpolation
+    base::EntityId reference = 0;         // independentNode of a RigidBodyStar, referenceNode of a RigidInterpolation
+    std::int32_t referenceComponents = 0; // 123456 for a RigidBodyStar, referenceComponents for a RigidInterpolation
     std::vector<SpiderLeg> legs;          // in the order of the card
     std::int32_t unit = 0;                // the unit that holds every leg; 0 when none does
     bool isSpider = false;

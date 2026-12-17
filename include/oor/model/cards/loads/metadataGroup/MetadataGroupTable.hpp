@@ -20,10 +20,10 @@ struct MetadataGroupFormat
     static void write(const MetadataGroupCard& card, FieldWriter& writer);
 };
 
-// All the MetadataGroup cards. The ID is the ID of the group (ABSTID), shared by the cards that add entities to it
-// (IdSpace::Group). The format reference lists the card with the loads, but it is meta data: its category is
+// All the MetadataGroup cards. The ID is the ID of the group (id), shared by the cards that add entities to it
+// (IdSpace::Group). The format lists the card with the loads, but it is meta data: its category is
 // MetadataGroup (its own kind of ID, not a load set), which the MetadataBooleanPairs, MetadataIntegerPairs,
-// MetadataRealPairs and MetadataTextPairs cards name by their ABSTID
+// MetadataRealPairs and MetadataTextPairs cards name by their id
 // (`ReferenceTarget::MetadataGroup`, `Model.renumber("metadata_group")`).
 class MetadataGroupTable final : public TypedTable<MetadataGroupTable, MetadataGroupCard>
 {

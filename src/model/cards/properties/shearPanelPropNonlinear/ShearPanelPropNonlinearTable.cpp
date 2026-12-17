@@ -6,7 +6,7 @@ namespace oor::model
 namespace
 {
 
-constexpr int FIRST_KEYWORD_FIELD = 9; // the C4 line is a continuation line
+constexpr int FIRST_KEYWORD_FIELD = 9; // the FourNodeElems line is a continuation line
 
 } // namespace
 
@@ -29,7 +29,7 @@ std::optional<CardProblem> ShearPanelPropNonlinearFormat::check(const ShearPanel
         return problem;
     if (const auto problem = checkOptionalId(card.matId, "matId"))
         return problem;
-    // A shear panel has no heat behaviour: the format reference gives IS only.
+    // A shear panel has no heat behaviour: the format gives ImplicitStructural only.
     if (card.analysisType != PropertyAnalysis::Structural)
         return CardProblem{"card.bad-value", std::string(CardProblem::FIELD) + " must be ImplicitStructural",
                            "analysisType"};

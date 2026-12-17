@@ -66,11 +66,11 @@ struct ExplicitParamValue
 };
 
 // One ExplicitParam card (SOL 700): a named parameter of the explicit solver. It is the entry of the Bulk Data that
-// sets what the format reference documents as 80 separate entries (ExplicitParam,ATBAOUT; ExplicitParam,CONTACT;
-// ExplicitParam,SMP,BATCHSIZ ...), each with its own values. The card keeps the fields as they were given and
-// ExplicitParamCatalogue knows what each name takes.
+// sets what the format documents as 80 separate entries (ExplicitParam,ATBAOUT; ExplicitParam,ContactOutput;
+// ExplicitParam,SharedMemoryParallel,BatchSize ...), each with its own values. The card keeps the fields as they were
+// given and ExplicitParamCatalogue knows what each name takes.
 //
-// Card layout: ExplicitParam  NAME  VALUE1  VALUE2  ...  field 1 is the name, the values follow in fields 2, 3, ...
+// Record: ExplicitParam;entryName;<fieldValues: fieldValue>
 // A name the catalogue lists must have the values of its entry (kinds, words, ranges, the number of values); a name it
 // does not list is kept as written, whatever it holds. A blank field between two values is kept as a blank value (the
 // value there is the default of the entry); blank fields after the last value are not kept.

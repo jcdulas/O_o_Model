@@ -19,12 +19,12 @@ struct ModuleFastenerFormat
     static void write(const ModuleFastenerCard& card, FieldWriter& writer);
 };
 
-// All the ModuleFastener cards. The EID is an element number, which the rules of the Fastener want unique among all the
+// All the ModuleFastener cards. The id is an element number, which the rules of the Fastener want unique among all the
 // elements; the table only keeps it unique among the ModuleFastener cards (IdSpace::PerCardType, category Other) and a
-// validation check looks for a number that another kind of element shares. PID is a reference to a FastenerProp of the
-// main Bulk Data; IDA and IDB are references to properties or elements (TYPE) in their module (the main Bulk Data, or
-// the part of another module); GS, GA and GB are grid points of the main Bulk Data. The cards are kept whole
-// next to their ID.
+// validation check looks for a number that another kind of element shares. propId is a reference to a FastenerProp of
+// the main Bulk Data; patchIdA and patchIdB are references to properties or elements (kind) in their module (the main
+// Bulk Data, or the part of another module); spotNode, nodeA and nodeB are grid points of the main Bulk Data. The cards
+// are kept whole next to their ID.
 class ModuleFastenerTable final : public TypedTable<ModuleFastenerTable, ModuleFastenerCard>
 {
 public:

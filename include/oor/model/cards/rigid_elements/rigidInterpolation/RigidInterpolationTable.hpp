@@ -22,7 +22,7 @@ struct RigidInterpolationFormat
 
 // All the RigidInterpolation cards. A rigid element is an element: its ID is unique among the rigid
 // elements. The groups of every card are four lists in CSR form (weights, components, number of nodes, and all the
-// nodes one group after the other); the UM list is two more.
+// nodes one group after the other); the dependentMarker list is two more.
 class RigidInterpolationTable final : public TypedTable<RigidInterpolationTable, RigidInterpolationCard>
 {
 public:

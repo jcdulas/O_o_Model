@@ -24,7 +24,7 @@ using namespace oor;
 using namespace oor::model;
 using namespace oor::testing;
 
-TEST_CASE("an AeroNodeScale has three factors that default to 1.0 and is named by the ASID of an AeroNode",
+TEST_CASE("an AeroNodeScale has three factors that default to 1.0 and is named by the id of an AeroNode",
           "[model][cards][aero]")
 {
     Model model = readBulk(
@@ -45,7 +45,7 @@ TEST_CASE("an AeroNodeScale has three factors that default to 1.0 and is named b
 
     // A factor that is 1.0 is a blank field, and a blank in the middle is kept as one (the third factor is in field 4).
 
-    // The card names nothing; the ASID of an AeroNode names it (103 is not in the deck).
+    // The card names nothing; the scaleId of an AeroNode names it (103 is not in the deck).
     RecordingVisitor visitor;
     model.table<AeroNodeScaleTable>().visitReferences(0, visitor);
     REQUIRE(visitor.fields.empty());
@@ -72,8 +72,8 @@ TEST_CASE("an AeroNode is a point of the aerodynamic mesh with its own ID space 
           "[model][cards][aero]")
 {
     Model model = readBulk(
-        "RectFrame2;1;;0.;0.;0.;0.;0.;1.;1.;0.;0.\n"
-        "RectFrame2;3;;0.;0.;0.;0.;0.;1.;1.;0.;0.\n"
+        "RectFrameByPoints;1;;0.;0.;0.;0.;0.;1.;1.;0.;0.\n"
+        "RectFrameByPoints;3;;0.;0.;0.;0.;0.;1.;1.;0.;0.\n"
         "AeroNodeScale;4;2.;2.;2.\n"
         "AeroNode;1;1;1.4;2.7;3.5;3;4\n"
         "AeroNode;2\n"
@@ -93,7 +93,7 @@ TEST_CASE("an AeroNode is a point of the aerodynamic mesh with its own ID space 
 
     // The three coordinates are always written; the blank systems and the missing scale are not.
 
-    // The aerodynamic points are not the structural ones: a GRID 1 and an AeroNode 1 coexist, two AeroNode 1 do not.
+    // The aerodynamic points are not the structural ones: a Node 1 and an AeroNode 1 coexist, two AeroNode 1 do not.
     REQUIRE_NOTHROW(readBulk("Node;1;;0.;0.;0.\nAeroNode;1"));
     REQUIRE_THROWS_AS(readBulk("AeroNode;1\nAeroNode;1;;1.;1.;1."), base::DeckError);
 
@@ -217,9 +217,10 @@ TEST_CASE("a TrimmedMaterialMatrices is found by its name, has a complex factor 
              TrimmedMaterialMatricesTable::INFO.idSpace == base::IdSpace::None));
     requireRoundTrip(model);
 
-    // A factor that is the default is a blank field; a blank in front of a real part is kept (SCLI is field 5).
+    // A factor that is the default is a blank field; a blank in front of a real part is kept (scaleImaginary is field
+    // 5).
 
-    // The unit numbers belong to the FMS section, the name to the Case Control: nothing to follow.
+    // The unit numbers belong to the file management section, the name to the Case Control: nothing to follow.
     RecordingVisitor visitor;
     for (std::uint32_t row = 0; row < 4; ++row)
         model.table<TrimmedMaterialMatricesTable>().visitReferences(row, visitor);
@@ -247,7 +248,7 @@ TEST_CASE("an AeroDownwash has a Mach number, two symmetry words, a control vect
     REQUIRE((first.machNumber == 0.85 && first.symmetricXz == ForceSymmetry::Symmetric &&
              first.symmetricXy == ForceSymmetry::Asymmetric));
     REQUIRE((first.controlVectorId == 105 && first.matrixName == "WSH1" && !first.interpolationMatrixName.has_value()));
-    // The words are read in either case and written as the format reference writes them; the matrix names are kept as
+    // The words are read in either case and written as the format writes them; the matrix names are kept as
     // written.
     const AeroDownwashCard second = cardAt<AeroDownwashTable>(model, 1);
     REQUIRE((second.machNumber == 1.5 && second.symmetricXz == ForceSymmetry::Antisymmetric &&
@@ -258,7 +259,8 @@ TEST_CASE("an AeroDownwash has a Mach number, two symmetry words, a control vect
              AeroDownwashTable::INFO.idSpace == base::IdSpace::None));
     requireRoundTrip(model);
 
-    // The UXID is the only reference (the control vector); the matrix names are looked up by a check of the model.
+    // The controlVectorId is the only reference (the control vector); the matrix names are looked up by a check of the
+    // model.
     RecordingVisitor visitor;
     model.table<AeroDownwashTable>().visitReferences(1, visitor);
     REQUIRE(visitor.fields == std::vector<std::string>{"controlVectorId"});
@@ -346,7 +348,7 @@ TEST_CASE("an AeroForceVector is given on the aerodynamic mesh by a DirectMatrix
     const AeroForceVectorCard perUnit = cardAt<AeroForceVectorTable>(model, 2);
     REQUIRE(
         (perUnit.symmetricXz == ForceSymmetry::Antisymmetric && perUnit.loadSetId == 26 && perUnit.perUnitPressure));
-    // PERQ is ignored for an AERO mesh but kept as written.
+    // perUnitPressure is ignored for an AeroUnsteadyParams mesh but kept as written.
     const AeroForceVectorCard ignored = cardAt<AeroForceVectorTable>(model, 3);
     REQUIRE((ignored.mesh == AeroForceVectorMesh::Aero && ignored.matrixName == std::optional<std::string>("GAMMA") &&
              ignored.perUnitPressure));
@@ -354,9 +356,11 @@ TEST_CASE("an AeroForceVector is given on the aerodynamic mesh by a DirectMatrix
              AeroForceVectorTable::INFO.idSpace == base::IdSpace::None));
     requireRoundTrip(model);
 
-    // The fields of the layout: LSET is field 6, DMIK field 7 and PERQ field 8, so the blanks are kept in between.
+    // The fields of the layout: loadSetId is field 6, DirectMatrixAeroK field 7 and perUnitPressure field 8, so the
+    // blanks are kept in between.
 
-    // The UXID names a control vector and the LSET a load set (the STRUCT mesh only); the DirectMatrixAeroK is a name.
+    // The controlVectorId names a control vector and the loadSetId a load set (the Structure mesh only); the
+    // DirectMatrixAeroK is a name.
     RecordingVisitor visitor;
     model.table<AeroForceVectorTable>().visitReferences(0, visitor);
     REQUIRE(visitor.fields == std::vector<std::string>{"controlVectorId"});
@@ -383,12 +387,15 @@ TEST_CASE("an AeroForceVector is given on the aerodynamic mesh by a DirectMatrix
     expectInvalid("AeroForceVector;0.9;Symmetric;Symmetric;0;AeroMesh;;B", "controlVectorId");
     expectInvalid("AeroForceVector;0.9;Symmetric;Symmetric;1;;;B", "mesh"); // no default for the mesh
     expectInvalid("AeroForceVector;0.9;Symmetric;Symmetric;1;Both;5", "mesh");
-    expectInvalid("AeroForceVector;0.9;Symmetric;Symmetric;1;AeroMesh", "matrixName"); // an AERO mesh needs its matrix
+    expectInvalid("AeroForceVector;0.9;Symmetric;Symmetric;1;AeroMesh",
+                  "matrixName"); // an AeroUnsteadyParams mesh needs its matrix
     requireLiteralRoundTrip("AeroForceVector;0.9;Symmetric;Symmetric;1;AeroMesh;;1B", "1B");
-    expectInvalid("AeroForceVector;0.9;Symmetric;Symmetric;1;AeroMesh;5;B", "loadSetId"); // the load set is for STRUCT
+    expectInvalid("AeroForceVector;0.9;Symmetric;Symmetric;1;AeroMesh;5;B",
+                  "loadSetId"); // the load set is for Structure
     expectInvalid("AeroForceVector;0.9;Symmetric;Symmetric;1;Structure",
-                  "loadSetId"); // a STRUCT mesh needs its load set
+                  "loadSetId"); // a Structure mesh needs its load set
     expectInvalid("AeroForceVector;0.9;Symmetric;Symmetric;1;Structure;-5", "loadSetId");
-    expectInvalid("AeroForceVector;0.9;Symmetric;Symmetric;1;Structure;5;B", "matrixName"); // the matrix is for AERO
+    expectInvalid("AeroForceVector;0.9;Symmetric;Symmetric;1;Structure;5;B",
+                  "matrixName"); // the matrix is for AeroUnsteadyParams
     expectInvalid("AeroForceVector;0.9;Symmetric;Symmetric;1;AeroMesh;;B;NOPE", "perUnitPressure");
 }

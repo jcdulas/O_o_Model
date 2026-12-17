@@ -10,7 +10,7 @@ namespace
 {
 
 // A superelement that two SuperelementTree entries put upstream: it is reduced into one superelement only, so it
-// appears once in the SEUPi of all the SuperelementTree cards. The finding is on the second entry.
+// appears once in the upstreamSuperelementId<i> of all the SuperelementTree cards. The finding is on the second entry.
 class TreeUpstreamTwiceCheck final : public ValidationCheck
 {
 public:

@@ -17,13 +17,13 @@
 // What the interface elements share (the acoustic infinite elements AcousticInfiniteTria3 and AcousticInfiniteQuad4,
 // the axisymmetric line ShellAxisym, the 2-D bush Bushing2D and the cohesive elements CohesiveHexa, CohesivePenta,
 // CohesiveAxisymQuad and CohesiveQuad): the rule of an element ID and ONE kind of value, a row of connection points
-// that starts at field 3 (after EID and PID), whose first `required` points must be given and whose others may be
+// that starts at field 3 (after id and propId), whose first `required` points must be given and whose others may be
 // blank. No helper describes the fields of a card: each card still says how many points it has, which of them are
 // required and what its other fields are.
 namespace oor::model
 {
 
-// The format reference gives every one of these elements an ID of 1 to 99,999,999.
+// The format gives every one of these elements an ID of 1 to 99,999,999.
 inline constexpr base::EntityId INTERFACE_ELEMENT_ID_LIMIT = 100000000;
 
 // The field names of the connection points, in the order of the cards (the names of a diagnostic are literals).
@@ -39,12 +39,12 @@ inline constexpr std::array<const char*, 20> INTERFACE_NODE_NAMES{
     return std::nullopt;
 }
 
-// The names of the points of a card that does not call them G1, G2, ... (the GA and GB of a Bushing2D): at least as
-// many literals as the card has points.
+// The names of the points of a card that does not call them node1, node2, ... (the nodeA and nodeB of a Bushing2D): at
+// least as many literals as the card has points.
 using InterfaceNodeNames = std::span<const char* const>;
 
 // The problem with the connection points of an element, if there is one: the first `required` are positive IDs, the
-// others are positive or 0 (absent), and with `distinct` no ID occurs twice (format reference: "Unique"). A problem
+// others are positive or 0 (absent), and with `distinct` no ID occurs twice (format: "Unique"). A problem
 // names the field of the point in `names`.
 template <std::size_t N>
 [[nodiscard]] std::optional<CardProblem> checkInterfaceNodes(const std::array<base::EntityId, N>& nodes,

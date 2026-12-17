@@ -1,15 +1,15 @@
 // Checks of what the aeroelastic cards share, on the four cards that show it: AeroFactorList (a list of reals),
-// AeroBoxList (a list of boxes with THRU), AeroLiftingPanel1 (a panel: the aerodynamic element ID space, resolved
-// references, the boxes it owns) and TRIM (a card kept whole, labels, the Case Control command that selects it). The
-// new ID spaces, the reference kinds and the renumbering of the boxes are tested here once; the cards of the groups
+// AeroBoxList (a list of boxes with Through), AeroLiftingPanel (a panel: the aerodynamic element ID space, resolved
+// references, the boxes it owns) and AeroTrim (a card kept whole, labels, the Case Control command that selects it).
+// The new ID spaces, the reference kinds and the renumbering of the boxes are tested here once; the cards of the groups
 // have their own files.
 
 #include "oor/model/cards/aero/AeroBoxRanges.hpp"
 #include "oor/model/cards/aero/aeroBoxList/AeroBoxListTable.hpp"
 #include "oor/model/cards/aero/aeroFactorList/AeroFactorListTable.hpp"
-#include "oor/model/cards/aero/aeroLiftingPanel1/AeroLiftingPanel1Table.hpp"
+#include "oor/model/cards/aero/aeroLiftingPanel/AeroLiftingPanelTable.hpp"
 #include "oor/model/cards/aero/aeroTrim/AeroTrimTable.hpp"
-#include "oor/model/cards/coordinate_systems/rectFrame2/RectFrame2Table.hpp"
+#include "oor/model/cards/coordinate_systems/rectFrameByPoints/RectFrameByPointsTable.hpp"
 #include "oor/model/cards/elements/shellQuad4/ShellQuad4Table.hpp"
 #include "oor/model/control/case_control/CaseControl.hpp"
 #include "support/ExplicitTestSupport.hpp"
@@ -55,7 +55,7 @@ TEST_CASE("an AeroFactorList is a list of reals with no blank inside", "[model][
     REQUIRE_THROWS_AS(readBulk("AeroFactorList;5;0.3\nAeroFactorList;5;0.4"), base::DeckError);
 }
 
-TEST_CASE("an AeroBoxList keeps its single boxes and its THRU ranges", "[model][cards][aero]")
+TEST_CASE("an AeroBoxList keeps its single boxes and its Through ranges", "[model][cards][aero]")
 {
     Model model = readBulk("AeroBoxList;72;1001;Through;1064;1121;Through;1128;1301;1302\nAeroBoxList;76;5");
     const AeroBoxListCard card = cardAt<AeroBoxListTable>(model, 0);
@@ -73,36 +73,36 @@ TEST_CASE("an AeroBoxList keeps its single boxes and its THRU ranges", "[model][
     expectInvalid("AeroBoxList;10;9;Through;3", "entries"); // a range goes up
 }
 
-TEST_CASE("an AeroLiftingPanel1 is an aerodynamic element: its own ID space, its references and the boxes it owns",
+TEST_CASE("an AeroLiftingPanel is an aerodynamic element: its own ID space, its references and the boxes it owns",
           "[model][cards][aero]")
 {
     Model model = readBulk(
-        "AeroLiftingPanel1;1000;1;3;2;1;;;1;0.;0.;0.;1.5;0.3;2.;0.;0.9\n"
-        "AeroLiftingPanel1;2000;2;;;;10;20;2;1.;2.;3.;2.;1.;5.;0.;1.\n"
+        "AeroLiftingPanel;1000;1;3;2;1;;;1;0.;0.;0.;1.5;0.3;2.;0.;0.9\n"
+        "AeroLiftingPanel;2000;2;;;;10;20;2;1.;2.;3.;2.;1.;5.;0.;1.\n"
         "AeroFactorList;10;0.;0.25;0.5;1.\n"
         "AeroFactorList;20;0.;0.5;1.\n"
-        "RectFrame2;3;;0.;0.;0.;0.;0.;1.;1.;0.;0.\n"
+        "RectFrameByPoints;3;;0.;0.;0.;0.;0.;1.;1.;0.;0.\n"
         "ShellQuad4;1000;1;1;2;3;4\n");
-    const AeroLiftingPanel1Card first = cardAt<AeroLiftingPanel1Table>(model, 0);
+    const AeroLiftingPanelCard first = cardAt<AeroLiftingPanelTable>(model, 0);
     REQUIRE((first.id == 1000 && first.propId == 1 && first.positionFrameId == 3 && first.spanBoxCount == 2 &&
              first.chordBoxCount == 1));
     REQUIRE((first.spanDivisionListId == 0 && first.chordDivisionListId == 0 && first.interferenceGroupId == 1));
     REQUIRE((first.point1 == std::array<double, 3>{0., 0., 0.} && first.rootChord == 1.5));
     REQUIRE((first.point4 == std::array<double, 3>{0.3, 2., 0.} && first.tipChord == 0.9));
-    const AeroLiftingPanel1Card lists = cardAt<AeroLiftingPanel1Table>(model, 1);
+    const AeroLiftingPanelCard lists = cardAt<AeroLiftingPanelTable>(model, 1);
     REQUIRE((lists.spanDivisionListId == 10 && lists.chordDivisionListId == 20 && lists.spanBoxCount == 0 &&
              lists.point1[2] == 3.0));
     requireRoundTrip(model);
 
-    // The element space of the aerodynamic panels is not the structural one: a ShellQuad4 1000 and an AeroLiftingPanel1
+    // The element space of the aerodynamic panels is not the structural one: a ShellQuad4 1000 and an AeroLiftingPanel
     // 1000 coexist.
     REQUIRE(model.locate(base::IdSpace::AeroElement, 1000).has_value());
     REQUIRE(model.locate(base::IdSpace::Element, 1000).has_value());
-    REQUIRE_THROWS_AS(readBulk("AeroLiftingPanel1;1;1;;2;1;;;1;0.;0.;0.;1.;0.;1.;0.;1.\nAeroLiftingPanel1;1;1;;2;1;;;1;"
+    REQUIRE_THROWS_AS(readBulk("AeroLiftingPanel;1;1;;2;1;;;1;0.;0.;0.;1.;0.;1.;0.;1.\nAeroLiftingPanel;1;1;;2;1;;;1;"
                                "0.;0.;0.;1.;0.;1.;0.;1."),
                       base::DeckError);
 
-    // The boxes: 2 x 1 for the first panel, 3 x 2 from the lists for the second. A panel owns at least its EID.
+    // The boxes: 2 x 1 for the first panel, 3 x 2 from the lists for the second. A panel owns at least its id.
     const AeroBoxRanges ranges(model);
     REQUIRE(ranges.ranges().size() == 2);
     REQUIRE((ranges.ranges()[0].panelId == 1000 && ranges.ranges()[0].boxCount == 2));
@@ -113,68 +113,68 @@ TEST_CASE("an AeroLiftingPanel1 is an aerodynamic element: its own ID space, its
     REQUIRE(ranges.owner(2006) == nullptr);
     REQUIRE((ranges.ranges()[0].countKnown && ranges.ranges()[1].countKnown));
 
-    // Its references: the property, the coordinate system, the two division lists. AeroLiftingPanelProp1 is not in this
+    // Its references: the property, the coordinate system, the two division lists. AeroLiftingPanelProp is not in this
     // deck.
     RecordingVisitor visitor;
-    model.table<AeroLiftingPanel1Table>().visitReferences(1, visitor);
+    model.table<AeroLiftingPanelTable>().visitReferences(1, visitor);
     REQUIRE(visitor.fields == std::vector<std::string>{"propId", "spanDivisionListId", "chordDivisionListId"});
     REQUIRE(visitor.targets == std::vector<ReferenceTarget>{ReferenceTarget::AeroProperty, ReferenceTarget::AeroFactor,
                                                             ReferenceTarget::AeroFactor});
     visitor = RecordingVisitor{};
-    model.table<AeroLiftingPanel1Table>().visitReferences(0, visitor);
+    model.table<AeroLiftingPanelTable>().visitReferences(0, visitor);
     REQUIRE(visitor.fields == std::vector<std::string>{"propId", "positionFrameId"});
-    // The two AeroLiftingPanelProp1 cards that nothing defines yet, and the property and four grid points of the
+    // The two AeroLiftingPanelProp cards that nothing defines yet, and the property and four grid points of the
     // ShellQuad4.
     REQUIRE(unresolvedIn(model) == 7);
 
     Renumbering::apply(model, RenumberSpace::AeroFactor, Renumbering::offset(100));
-    REQUIRE((cardAt<AeroLiftingPanel1Table>(model, 1).spanDivisionListId == 110 &&
-             cardAt<AeroLiftingPanel1Table>(model, 1).chordDivisionListId == 120));
+    REQUIRE((cardAt<AeroLiftingPanelTable>(model, 1).spanDivisionListId == 110 &&
+             cardAt<AeroLiftingPanelTable>(model, 1).chordDivisionListId == 120));
     Renumbering::apply(model, RenumberSpace::Coordinate, Renumbering::offset(10));
-    REQUIRE(cardAt<AeroLiftingPanel1Table>(model, 0).positionFrameId == 13);
+    REQUIRE(cardAt<AeroLiftingPanelTable>(model, 0).positionFrameId == 13);
 
-    expectInvalid("AeroLiftingPanel1;0;1;;2;1;;;1;0.;0.;0.;1.;0.;1.;0.;1.", "id");
-    expectInvalid("AeroLiftingPanel1;1;0;;2;1;;;1;0.;0.;0.;1.;0.;1.;0.;1.", "propId");
-    expectInvalid("AeroLiftingPanel1;1;1;;;1;;;1;0.;0.;0.;1.;0.;1.;0.;1.",
+    expectInvalid("AeroLiftingPanel;0;1;;2;1;;;1;0.;0.;0.;1.;0.;1.;0.;1.", "id");
+    expectInvalid("AeroLiftingPanel;1;0;;2;1;;;1;0.;0.;0.;1.;0.;1.;0.;1.", "propId");
+    expectInvalid("AeroLiftingPanel;1;1;;;1;;;1;0.;0.;0.;1.;0.;1.;0.;1.",
                   "spanBoxCount"); // no number and no list of spans
-    expectInvalid("AeroLiftingPanel1;1;1;;2;;;;1;0.;0.;0.;1.;0.;1.;0.;1.", "chordBoxCount");
-    expectInvalid("AeroLiftingPanel1;1;1;;2;1;;;;0.;0.;0.;1.;0.;1.;0.;1.", "interferenceGroupId");
-    expectInvalid("AeroLiftingPanel1;1;1;;2;1;;;1;0.;0.;0.;0.;0.;1.;0.;0.", "rootChord"); // both chords zero: no area
-    expectInvalid("AeroLiftingPanel1;1;1;;2;1;;;1;0.;0.;0.;-1.;0.;1.;0.;1.", "rootChord");
-    expectInvalid("AeroLiftingPanel1;1;1;-1;2;1;;;1;0.;0.;0.;1.;0.;1.;0.;1.", "positionFrameId");
-    expectInvalid("AeroLiftingPanel1;1;1;;-2;1;;;1;0.;0.;0.;1.;0.;1.;0.;1.", "spanBoxCount");
+    expectInvalid("AeroLiftingPanel;1;1;;2;;;;1;0.;0.;0.;1.;0.;1.;0.;1.", "chordBoxCount");
+    expectInvalid("AeroLiftingPanel;1;1;;2;1;;;;0.;0.;0.;1.;0.;1.;0.;1.", "interferenceGroupId");
+    expectInvalid("AeroLiftingPanel;1;1;;2;1;;;1;0.;0.;0.;0.;0.;1.;0.;0.", "rootChord"); // both chords zero: no area
+    expectInvalid("AeroLiftingPanel;1;1;;2;1;;;1;0.;0.;0.;-1.;0.;1.;0.;1.", "rootChord");
+    expectInvalid("AeroLiftingPanel;1;1;-1;2;1;;;1;0.;0.;0.;1.;0.;1.;0.;1.", "positionFrameId");
+    expectInvalid("AeroLiftingPanel;1;1;;-2;1;;;1;0.;0.;0.;1.;0.;1.;0.;1.", "spanBoxCount");
 }
 
-TEST_CASE("a panel whose division list is missing owns its EID only and says it does not know its boxes",
+TEST_CASE("a panel whose division list is missing owns its id only and says it does not know its boxes",
           "[model][cards][aero]")
 {
     const Model model = readBulk(
-        "AeroLiftingPanel1;1000;1;;2;;;99;1;0.;0.;0.;1.;0.;1.;0.;1.\n"
+        "AeroLiftingPanel;1000;1;;2;;;99;1;0.;0.;0.;1.;0.;1.;0.;1.\n"
         "AeroFactorList;10;0.;1.\n"
-        "AeroLiftingPanel1;2000;1;;2;;;10;1;0.;0.;0.;1.;0.;1.;0.;1.");
+        "AeroLiftingPanel;2000;1;;2;;;10;1;0.;0.;0.;1.;0.;1.;0.;1.");
     const AeroBoxRanges ranges(model);
     REQUIRE(ranges.ranges().size() == 2);
     REQUIRE((ranges.ranges()[0].panelId == 1000 && ranges.ranges()[0].boxCount == 1 && !ranges.ranges()[0].countKnown));
     REQUIRE((ranges.ranges()[1].panelId == 2000 && ranges.ranges()[1].boxCount == 2 && ranges.ranges()[1].countKnown));
 }
 
-TEST_CASE("the boxes of an AeroBoxList and an AeroLiftingPanel1 move together when the aerodynamic elements are "
-          "renumbered",
-          "[model][cards][aero]")
+TEST_CASE(
+    "the boxes of an AeroBoxList and an AeroLiftingPanel move together when the aerodynamic elements are "
+    "renumbered",
+    "[model][cards][aero]")
 {
     Model model = readBulk(
-        "AeroLiftingPanel1;1000;1;;2;3;;;1;0.;0.;0.;1.;0.;1.;0.;1.\n"
-        "AeroLiftingPanel1;2000;1;;2;3;;;1;0.;2.;0.;1.;0.;3.;0.;1.\n"
+        "AeroLiftingPanel;1000;1;;2;3;;;1;0.;0.;0.;1.;0.;1.;0.;1.\n"
+        "AeroLiftingPanel;2000;1;;2;3;;;1;0.;2.;0.;1.;0.;3.;0.;1.\n"
         "AeroBoxList;1;1000;Through;1005\n"
         "AeroBoxList;2;2003;5001\n"
         "AeroBoxList;3;2000;Through;2005;1003");
-    // the AeroLiftingPanelProp1 only: a box that no panel has is not reported (it may be a grid)
+    // the AeroLiftingPanelProp only: a box that no panel has is not reported (it may be a grid)
     REQUIRE(unresolvedIn(model) == 2);
 
     const std::size_t changed = Renumbering::apply(model, RenumberSpace::AeroElement, Renumbering::offset(500));
     REQUIRE(changed == 2);
-    REQUIRE(
-        (cardAt<AeroLiftingPanel1Table>(model, 0).id == 1500 && cardAt<AeroLiftingPanel1Table>(model, 1).id == 2500));
+    REQUIRE((cardAt<AeroLiftingPanelTable>(model, 0).id == 1500 && cardAt<AeroLiftingPanelTable>(model, 1).id == 2500));
     REQUIRE(cardAt<AeroBoxListTable>(model, 0).ids == std::vector<IdRun>{{1500, 1505}});
     // 2003 is the fourth box of the second panel: it follows it. 5001 belongs to no panel and stays.
     REQUIRE(cardAt<AeroBoxListTable>(model, 1).ids == std::vector<IdRun>{{2503, 2503}, {5001, 5001}});
@@ -182,8 +182,10 @@ TEST_CASE("the boxes of an AeroBoxList and an AeroLiftingPanel1 move together wh
     REQUIRE(cardAt<AeroBoxListTable>(model, 2).ids == std::vector<IdRun>{{2500, 2505}, {1503, 1503}});
 }
 
-TEST_CASE("a TRIM has its labels in the fields of the format reference and is selected by the Case Control TRIM",
-          "[model][cards][aero]")
+TEST_CASE(
+    "an AeroTrim has its labels in the fields of the format and is selected by the Case Control "
+    "TrimSelection",
+    "[model][cards][aero]")
 {
     Model model = readModelText(
         "[case]\n"
@@ -206,7 +208,7 @@ TEST_CASE("a TRIM has its labels in the fields of the format reference and is se
     REQUIRE(cardAt<AeroTrimTable>(model, 2).variables.empty());
     requireRoundTrip(model);
 
-    // The field of each pair: AEQR has field 8 and the pairs after it start the continuation line.
+    // The field of each pair: equivalentAspectRatio has field 8 and the pairs after it start the continuation line.
 
     REQUIRE(unresolvedIn(model) == 0);
     Model dangling = readModelText("[case]\nTrimSelection;9\n[model]\nAeroTrim;1;0.5;10.\n", true);
@@ -223,5 +225,6 @@ TEST_CASE("a TRIM has its labels in the fields of the format reference and is se
     expectInvalid("AeroTrim;1;0.9;100.;;2.", "label1");
     expectInvalid("AeroTrim;1;0.9;100.;RigidAccelZ;1.;RigidAccelZ;2.",
                   "labels"); // a variable is fixed once, whatever the case
-    expectInvalid("AeroTrim;1;0.9;100.;RigidAccelZ;1.;;;2.", "equivalentAspectRatio"); // AEQR is a number from 0 to 1
+    expectInvalid("AeroTrim;1;0.9;100.;RigidAccelZ;1.;;;2.",
+                  "equivalentAspectRatio"); // equivalentAspectRatio is a number from 0 to 1
 }

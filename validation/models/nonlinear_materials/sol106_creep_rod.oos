@@ -3,12 +3,12 @@
 # O_o_Model test model: creep of a rod from an empirical creep law (SOL 106)
 #
 # Covers:
-#   - cards: CREEP (with MAT1 CROD PROD NLPARM)
+#   - cards: CreepMat (with IsoMat Rod2 RodProp NonlinearStaticParams)
 #   - solution: SOL 106 (nonlinear static: the static solution at t = 0,
 #     then 100 hours of creep under the same load)
-#   - outputs: displacements, SPC forces, nonlinear rod stresses
+#   - outputs: displacements, constraint forces, nonlinear rod stresses
 # Run notes:
-#   - the creep law is of type 112 (CRLAW); times are in hours
+#   - the creep law is of type 112 (CreepLaw); times are in hours
 # Written for this project, to exercise the reader.
 # How to run it, what to bring back: validation/models/README.md.
 # ============================================================================
@@ -29,7 +29,7 @@ LabelText;creep over 100 hours
 NonlinearStaticParamsSelection;2
 [model]
 Parameter;PostprocessingFile;-1
-# Units: mm, N, tonne, hour, MPa. A steel rod of two CROD, 10 mm2, clamped at
+# Units: mm, N, tonne, hour, MPa. A steel rod of two Rod2, 10 mm2, clamped at
 # one end and pulled along its axis (100 MPa).
 IsoMat;1;2.1E+5;;0.3;7.85E-9
 # Creep law of type 112: A = a*s**b, R = c*s**d, K = e*exp(f*s).

@@ -1,11 +1,11 @@
 #include "oor/analysis/frames/FrameMath.hpp"
 #include "oor/analysis/geometry/ElementGeometry.hpp"
-#include "oor/model/cards/elements/solidHexa/SolidHexaTable.hpp"
 #include "oor/model/cards/elements/shellQuad4/ShellQuad4Table.hpp"
-#include "oor/model/cards/elements/springScalarProperty/SpringScalarPropertyTable.hpp"
+#include "oor/model/cards/elements/solidHexa/SolidHexaTable.hpp"
+#include "oor/model/cards/elements/springScalar/SpringScalarTable.hpp"
 #include "oor/model/cards/rigid_elements/rigidBodyStar/RigidBodyStarTable.hpp"
 #include "oor/model/cards/thermal/heatSurfaceNodes/HeatSurfaceNodesTable.hpp"
-#include "oor/model/cards/thermal/heatSurfaceProperty/HeatSurfacePropertyTable.hpp"
+#include "oor/model/cards/thermal/heatSurfacePointOrLine/HeatSurfacePointOrLineTable.hpp"
 #include "oor/model/cards/thermal/heatSurfaceSide/HeatSurfaceSideTable.hpp"
 #include "support/ModelRecord.hpp"
 #include "support/ModelTestSupport.hpp"
@@ -32,7 +32,7 @@ constexpr double EPS = 1.0e-12;
 
 ElementValues geometryOf(const Model& model, base::EntityId eid)
 {
-    // The surface elements (HeatSurfaceSide, HeatSurfaceNodes, HeatSurfaceProperty) are an ID space of their own.
+    // The surface elements (HeatSurfaceSide, HeatSurfaceNodes, HeatSurfacePointOrLine) are an ID space of their own.
     auto location = model.locate(base::IdSpace::Element, eid);
     if (!location)
         location = model.locate(base::IdSpace::SurfaceElement, eid);
@@ -114,11 +114,11 @@ TEST_CASE("a unit square quadrilateral", "[analysis][geometry]")
     requireFrame(values.frame, {1, 0, 0}, {0, 1, 0}, {0, 0, 1});
 }
 
-TEST_CASE("the element axis of a skewed quadrilateral bisects its diagonals, the material angle starts at G1-G2",
+TEST_CASE("the element axis of a skewed quadrilateral bisects its diagonals, the material angle starts at node1-node2",
           "[analysis][geometry]")
 {
     // A parallelogram with the diagonals (3, 1) and (-1, 1): the unit vectors differ, so the bisector is not the edge
-    // G1-G2.
+    // node1-node2.
     const Model model = readModelText(std::string(PROPERTIES) + grid(1, 0, 0, 0) + grid(2, 2, 0, 0) + grid(3, 3, 1, 0) +
                                       grid(4, 1, 1, 0) + "ShellQuad4;10;1;1;2;3;4\nShellQuad4;11;1;1;2;3;4;30.\n");
     const ElementValues values = geometryOf(model, 10);
@@ -127,7 +127,7 @@ TEST_CASE("the element axis of a skewed quadrilateral bisects its diagonals, the
     const base::Vec3 diagonal24{-1.0, 1.0, 0.0};
     const base::Vec3 expectedX = base::normalized(base::normalized(diagonal13) - base::normalized(diagonal24));
     requireVec(values.frame.column(0), expectedX.x, expectedX.y, 0.0);
-    // The material x axis with THETA = 0 is G1-G2, with THETA = 30 degrees it is turned about z.
+    // The material x axis with materialAngle = 0 is node1-node2, with materialAngle = 30 degrees it is turned about z.
     requireVec(values.materialFrame.column(0), 1.0, 0.0, 0.0);
     const double angle = 30.0 * std::numbers::pi / 180.0;
     requireVec(geometryOf(model, 11).materialFrame.column(0), std::cos(angle), std::sin(angle), 0.0);
@@ -151,8 +151,8 @@ TEST_CASE("the corner thicknesses, the thickness flag and the laminates give the
                       "ShellQuad4;10;1;1;2;3;4;;;;0;0.2;0.2;0.4;0.4\n" + "ShellQuad4;11;1;1;2;3;4;;;;1;0.5;2.\n" +
                       "ShellQuad4;12;2;1;2;3;4;;;;0;0.9;0.9;0.9;0.9\n" + "ShellQuad4;13;1;1;2;3;4\n");
     REQUIRE(geometryOf(model, 10).thickness == Approx(0.3));
-    // TFLAG 1: the values are fractions of 0.1 and a blank corner has the thickness of the property: (0.05 + 0.2 + 0.1
-    // + 0.1) / 4.
+    // thicknessFlag 1: the values are fractions of 0.1 and a blank corner has the thickness of the property: (0.05 +
+    // 0.2 + 0.1 + 0.1) / 4.
     REQUIRE(geometryOf(model, 11).thickness == Approx(0.1125));
     // A symmetric laminate of two plies of 0.1 and 0.2 has the thickness 0.6 whatever the corners say.
     REQUIRE(geometryOf(model, 12).thickness == Approx(0.6));
@@ -177,11 +177,11 @@ TEST_CASE("a material coordinate system projects its axis on the element, r thro
           "[analysis][geometry]")
 {
     // A quadrilateral around the point (0, 5, 0) in the x-y plane; the cylindrical system has its axis along z.
-    const Model model =
-        readModelText(std::string(PROPERTIES) +
-                      "CylindricalFrame2;3;;0.;0.;0.;0.;0.;1.;1.;0.;0.\nRectFrame2;4;;0.;0.;0.;1.;0.;1.;1.;1.;0.\n" +
-                      grid(1, -1, 4, 0) + grid(2, 1, 4, 0) + grid(3, 1, 6, 0) + grid(4, -1, 6, 0) +
-                      "ShellQuad4;10;1;1;2;3;4;;3\nShellQuad4;11;1;1;2;3;4;;4\n");
+    const Model model = readModelText(
+        std::string(PROPERTIES) +
+        "CylindricalFrameByPoints;3;;0.;0.;0.;0.;0.;1.;1.;0.;0.\nRectFrameByPoints;4;;0.;0.;0.;1.;0.;1.;1.;1.;0.\n" +
+        grid(1, -1, 4, 0) + grid(2, 1, 4, 0) + grid(3, 1, 6, 0) + grid(4, -1, 6, 0) +
+        "ShellQuad4;10;1;1;2;3;4;;3\nShellQuad4;11;1;1;2;3;4;;4\n");
     // The r axis at the centre (0, 5, 0) is +y: the material x axis is +y, the material y axis is -x.
     requireFrame(geometryOf(model, 10).materialFrame, {0, 1, 0}, {-1, 0, 0}, {0, 0, 1});
     // The rectangular system 4 has its x axis along (1, 1, 0) / sqrt 2 in the basic system... its x axis projected: the
@@ -193,18 +193,17 @@ TEST_CASE("a material coordinate system projects its axis on the element, r thro
 TEST_CASE("an axisymmetric ring has the volume its cross-section sweeps", "[analysis][geometry]")
 {
     const Model model = readModelText(std::string(PROPERTIES) + grid(1, 1, 0, 0) + grid(2, 2, 0, 0) + grid(3, 2, 0, 1) +
-                                      grid(4, 1, 0, 1) + "AxisymQuad;10;1;1;2;3;4\n");
+                                      grid(4, 1, 0, 1) + "AxisymQuad9;10;1;1;2;3;4\n");
     const ElementValues values = geometryOf(model, 10);
     REQUIRE(values.area == Approx(1.0));
     REQUIRE(values.volume == Approx(2.0 * std::numbers::pi * 1.5));
     REQUIRE(std::isnan(values.thickness));
 }
 
-TEST_CASE(
-    "solid elements have the isoparametric volume, the centre of their corners and the format reference element system",
-    "[analysis][geometry]")
+TEST_CASE("solid elements have the isoparametric volume, the centre of their corners and the format element system",
+          "[analysis][geometry]")
 {
-    // A unit cube: nodes 1-8, the face G1-G4 at z = 0.
+    // A unit cube: nodes 1-8, the face node1-node4 at z = 0.
     std::string deck = "IsoMat;1;2.1E+5;;0.3\nSolidProp;1;1\n";
     const double cube[8][3] = {{0, 0, 0}, {1, 0, 0}, {1, 1, 0}, {0, 1, 0}, {0, 0, 1}, {1, 0, 1}, {1, 1, 1}, {0, 1, 1}};
     for (int node = 0; node < 8; ++node)
@@ -280,7 +279,7 @@ TEST_CASE("a rod has its length, centre, area and volume; a spring has its lengt
                                       "Rod2InlineSection;12;1;2;1;0.25\n"
                                       "SpringDofInline;13;100.;1;1;2;1\n"
                                       "ScalarPoint;50\n"
-                                      "SpringDofProperty;14;5;1;1;50\n"
+                                      "SpringDof;14;5;1;1;50\n"
                                       "SpringProp;5;100.\n");
     const ElementValues rod = geometryOf(model, 10);
     REQUIRE(rod.length == Approx(5.0));
@@ -322,7 +321,8 @@ TEST_CASE("a bar has its element system from the orientation vector and its offs
     REQUIRE(shifted.length == Approx(std::sqrt(5.0)));
     requireVec(shifted.center, 1.0, 0.0, 0.5);
     requireVec(shifted.frame.column(0), 2.0 / std::sqrt(5.0), 0.0, -1.0 / std::sqrt(5.0));
-    // The offset system has x from GA to GB, z = x cross v (v along +z gives -y)... the offsets are along its y axis.
+    // The offset system has x from nodeA to nodeB, z = x cross v (v along +z gives -y)... the offsets are along its y
+    // axis.
     const ElementValues offsetSystem = geometryOf(model, 13);
     REQUIRE(offsetSystem.length == Approx(2.0));
     requireVec(offsetSystem.center, 1.0, 0.0, 1.0);
@@ -330,7 +330,7 @@ TEST_CASE("a bar has its element system from the orientation vector and its offs
 
 TEST_CASE("a concentrated mass is where its offset puts it", "[analysis][geometry]")
 {
-    const Model model = readModelText("CylindricalFrame2;2;;0.;0.;0.;0.;0.;1.;1.;0.;0.\n" + grid(1, 0, 3, 0) +
+    const Model model = readModelText("CylindricalFrameByPoints;2;;0.;0.;0.;0.;0.;1.;1.;0.;0.\n" + grid(1, 0, 3, 0) +
                                       "PointMassInertia;10;1;;5.;1.;2.;3.\n"
                                       "PointMassInertia;11;1;0;5.;1.;2.;3.\n"
                                       "PointMassInertia;12;1;2;5.;1.;2.;3.\n"
@@ -338,21 +338,22 @@ TEST_CASE("a concentrated mass is where its offset puts it", "[analysis][geometr
                                       "PointMassMatrix;14;1\n");
     requireVec(geometryOf(model, 10).center, 1.0, 5.0, 3.0);
     requireVec(geometryOf(model, 11).center, 1.0, 5.0, 3.0);
-    // CID 2 is cylindrical: at the point (0, 3, 0) the radial direction is y, the tangential one -x: (1, 2, 3) is
+    // frameId 2 is cylindrical: at the point (0, 3, 0) the radial direction is y, the tangential one -x: (1, 2, 3) is
     // 1 along r (y), 2 along theta (-x), 3 along z.
     requireVec(geometryOf(model, 12).center, -2.0, 4.0, 3.0);
     requireVec(geometryOf(model, 13).center, 1.0, 2.0, 3.0);
     requireVec(geometryOf(model, 14).center, 0.0, 3.0, 0.0);
 }
 
-TEST_CASE("a bush is at S of the way from GA to GB, in the system CID, or at the point of OCID", "[analysis][geometry]")
+TEST_CASE("a bush is at S of the way from nodeA to nodeB, in the system CID, or at the point of offsetFrameId",
+          "[analysis][geometry]")
 {
     const Model model =
-        readModelText("BushProp;1;Stiffness;100.\n" + grid(1, 0, 0, 0) + grid(2, 4, 0, 0) + grid(3, 0, 1, 0) +
+        readModelText("BushingProp;1;Stiffness;100.\n" + grid(1, 0, 0, 0) + grid(2, 4, 0, 0) + grid(3, 0, 1, 0) +
                       "Bushing;10;1;1;2;;0.;1.;0.\n"
                       "Bushing;11;1;1;2;3;;;;;0.25\n"
                       "Bushing;12;1;1;2;;;;;0\n"
-                      "Bushing;13;1;1;2;;;;;;;0;1.;2.;3.\n"); // OCID 0: the point (1, 2, 3)
+                      "Bushing;13;1;1;2;;;;;;;0;1.;2.;3.\n"); // offsetFrameId 0: the point (1, 2, 3)
     const ElementValues first = geometryOf(model, 10);
     requireVec(first.center, 2.0, 0.0, 0.0);
     REQUIRE(first.length == Approx(4.0));
@@ -440,8 +441,8 @@ TEST_CASE("the geometry of many elements equals the geometry one by one, with an
 TEST_CASE("a card type with no geometry gives NaN, and the card types with geometry are the elements",
           "[analysis][geometry]")
 {
-    const Model model = readModelText("ScalarPoint;1;2\nSpringScalarProperty;10;5;1;2\nSpringProp;5;100.\n");
-    const std::uint16_t type = typeIndexOf<SpringScalarPropertyTable>();
+    const Model model = readModelText("ScalarPoint;1;2\nSpringScalar;10;5;1;2\nSpringProp;5;100.\n");
+    const std::uint16_t type = typeIndexOf<SpringScalarTable>();
     REQUIRE_FALSE(ElementGeometry::supports(type));
     const std::uint32_t rows[1] = {0};
     const ElementArrays arrays = ElementGeometry::compute(model, type, rows, ALL_QUANTITIES);
@@ -567,12 +568,12 @@ TEST_CASE("a HeatSurfaceSide on a shell has the shell as top and bottom, and its
     values = geometryOf(model, 406);
     REQUIRE(values.area == Approx(1.0));
     requireVec(values.normal, 0, 0, -1);
-    values = geometryOf(model, 402); // the edge G1-G2, on y = 0
+    values = geometryOf(model, 402); // the edge node1-node2, on y = 0
     REQUIRE(values.length == Approx(1.0));
     REQUIRE(values.area == Approx(0.1));
     requireVec(values.center, 0.5, 0.0, 0.0);
     requireVec(values.normal, 0, -1, 0);
-    values = geometryOf(model, 403); // the edge G2-G3, on x = 1
+    values = geometryOf(model, 403); // the edge node2-node3, on x = 1
     requireVec(values.normal, 1, 0, 0);
 }
 
@@ -642,17 +643,18 @@ TEST_CASE("a HeatSurfaceNodes has the geometry of its type: triangle, quadrilate
     requireVec(values.normal, ROOT_HALF, -ROOT_HALF, 0);
 }
 
-TEST_CASE("a HeatSurfaceProperty has the area its HeatSurfaceProp gives: AF for a point, AF by length for a line, the "
-          "cone for a tube",
-          "[analysis][geometry][thermal]")
+TEST_CASE(
+    "a HeatSurfacePointOrLine has the area its HeatSurfaceProp gives: area for a point, area by length for a line, the "
+    "cone for a tube",
+    "[analysis][geometry][thermal]")
 {
     const Model model = readModelText(surfaceBase() +
-                                      "HeatSurfaceProperty;701;1;Point;;;51;;52\n"
-                                      "HeatSurfaceProperty;702;1;Line;;;51;53;52\n"
-                                      "HeatSurfaceProperty;703;1;Line;;;51;53;;;;;0;1.;0.;1.\n"
-                                      "HeatSurfaceProperty;704;2;ForcedConvectionTube;;;51;53\n"
-                                      "HeatSurfaceProperty;705;1;EllipticCylinder;;;51;53;52\n"
-                                      "HeatSurfaceProperty;706;9;Line;;;51;53;52\n");
+                                      "HeatSurfacePointOrLine;701;1;Point;;;51;;52\n"
+                                      "HeatSurfacePointOrLine;702;1;Line;;;51;53;52\n"
+                                      "HeatSurfacePointOrLine;703;1;Line;;;51;53;;;;;0;1.;0.;1.\n"
+                                      "HeatSurfacePointOrLine;704;2;ForcedConvectionTube;;;51;53\n"
+                                      "HeatSurfacePointOrLine;705;1;EllipticCylinder;;;51;53;52\n"
+                                      "HeatSurfacePointOrLine;706;9;Line;;;51;53;52\n");
     ElementValues values = geometryOf(model, 701);
     REQUIRE(values.area == Approx(0.5));
     requireVec(values.normal, 0, 0, 1);
@@ -679,7 +681,7 @@ TEST_CASE("the surface element card types have geometry", "[analysis][geometry][
 {
     REQUIRE(ElementGeometry::supports(typeIndexOf<HeatSurfaceSideTable>()));
     REQUIRE(ElementGeometry::supports(typeIndexOf<HeatSurfaceNodesTable>()));
-    REQUIRE(ElementGeometry::supports(typeIndexOf<HeatSurfacePropertyTable>()));
+    REQUIRE(ElementGeometry::supports(typeIndexOf<HeatSurfacePointOrLineTable>()));
 }
 
 TEST_CASE("the acoustic absorber is a surface with an area and the cavity elements are solids with a volume",

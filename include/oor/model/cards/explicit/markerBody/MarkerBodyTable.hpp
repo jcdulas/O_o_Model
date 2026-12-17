@@ -21,7 +21,7 @@ struct MarkerBodyFormat
 };
 
 // All the MarkerBody cards. A marker element is an element (IdSpace::Element, CardCategory::Element): its ID is unique
-// among all the elements. Its PID names a MarkerProp and its grid points are nodes.
+// among all the elements. Its propId names a MarkerProp and its grid points are nodes.
 class MarkerBodyTable final : public TypedTable<MarkerBodyTable, MarkerBodyCard>
 {
 public:

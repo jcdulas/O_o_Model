@@ -9,7 +9,7 @@ namespace oor::model
 namespace
 {
 
-constexpr int LAST_FIELD = 6; // SECANT
+constexpr int LAST_FIELD = 6; // tangentStiffness
 
 } // namespace
 

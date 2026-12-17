@@ -11,7 +11,7 @@ std::optional<PointsPressureLoadCard> PointsPressureLoadFormat::read(FieldReader
     card.nodes[0] = reader.requiredInteger(3, "node1");
     card.nodes[1] = reader.requiredInteger(4, "node2");
     card.nodes[2] = reader.requiredInteger(5, "node3");
-    card.nodes[3] = reader.integer(6, "node4", 0); // format reference: G4 may be zero or blank
+    card.nodes[3] = reader.integer(6, "node4", 0); // format: node4 may be zero or blank
     if (!reader.failed())
         reader.report(check(card));
     return card;

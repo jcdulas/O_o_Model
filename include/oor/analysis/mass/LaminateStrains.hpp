@@ -27,7 +27,7 @@ struct MidPlaneStrains
 
 // The inverse of an ABD matrix, as the strains need it. A matrix that cannot be inverted whole (a membrane-only
 // property: B and D zero, or a bending-only one) is inverted by its blocks when B is zero: the part whose block is
-// singular is NaN. All NaN when nothing can be inverted, or when the matrix holds a NaN (a SMEAR laminate).
+// singular is NaN. All NaN when nothing can be inverted, or when the matrix holds a NaN (a SmearedLaminate laminate).
 [[nodiscard]] AbdMatrix invertAbd(const AbdMatrix& abd) noexcept;
 
 // The strains of resultants by an inverse of ABD (invertAbd): [e0; k] = inverse [N; M].
@@ -35,7 +35,7 @@ struct MidPlaneStrains
                                         const std::array<double, 3>& m) noexcept;
 
 // The stiffness of a shell property as a laminate, about its reference plane: a CompProp or a CompPropGlobal
-// (Laminate::of), or a ShellProp from the laws of its materials, as the the solver reference manual writes them, in the
+// (Laminate::of), or a ShellProp from the laws of its materials, as the solver reference manual writes them, in the
 // moments of the lamination theory (+int sigma z dz, as the laminates): A = T G1, B = -T^2 G4 (the solver's plate
 // moments are the opposite, so the coupling of the card turns sign: a companion package D-319, D-597), D = (12I/T^3)
 // T^3 / 12 G2, G = (TS/T) T G3 (a part whose material is blank, or not positive, is zero). nullopt for another property
@@ -66,10 +66,10 @@ struct SandwichFace
     std::array<double, 9> b = {};
 };
 
-// A laminate seen as a sandwich: its core ply (numbered from 1 in the stack), the core's material,
-// thickness and place, its transverse shear moduli (G1Z, G2Z of an OrthoMat2D, G of an IsoMat; infinite for an
-// OrthoMat2D whose G1Z or G2Z is blank), and the two faces. The distance between the middles of the faces is the lever
-// arm of the bending.
+// A laminate seen as a sandwich: its core ply (numbered from 1 in the stack), the core's material, thickness and place,
+// its transverse shear moduli (shearModulus1Z, shearModulus2Z of an OrthoMat2D, shearModulus of an IsoMat; infinite for
+// an OrthoMat2D whose shearModulus1Z or shearModulus2Z is blank), and the two faces. The distance between the middles
+// of the faces is the lever arm of the bending.
 struct SandwichLayup
 {
     std::size_t corePly = 0;
@@ -87,9 +87,9 @@ struct SandwichLayup
 };
 
 // The sandwich of a CompProp or CompPropGlobal: the core is the ply `corePly` (from 1, in the stack of the laminate:
-// both halves of a SYM laminate), else the thickest ply (the first of the thickest). nullopt for another property, or a
-// ply number outside the stack. A face with no ply (a core at the bottom or the top of the stack) has no plies and zero
-// matrices. Throws MassError for a ply whose material has no plane stress law.
+// both halves of a Symmetry laminate), else the thickest ply (the first of the thickest). nullopt for another property,
+// or a ply number outside the stack. A face with no ply (a core at the bottom or the top of the stack) has no plies and
+// zero matrices. Throws MassError for a ply whose material has no plane stress law.
 [[nodiscard]] std::optional<SandwichLayup> sandwichLayup(const model::Model& model, model::CardLocation property,
                                                          std::optional<std::size_t> corePly = std::nullopt);
 

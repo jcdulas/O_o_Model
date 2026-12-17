@@ -2,24 +2,24 @@
 #include "oor/analysis/geometry/SurfaceSides.hpp"
 #include "oor/model/cards/elements/bar2/Bar2Table.hpp"
 #include "oor/model/cards/elements/beam2/Beam2Table.hpp"
+#include "oor/model/cards/elements/rod2/Rod2Table.hpp"
+#include "oor/model/cards/elements/rod2InlineSection/Rod2InlineSectionTable.hpp"
+#include "oor/model/cards/elements/shellQuad4/ShellQuad4Table.hpp"
+#include "oor/model/cards/elements/shellQuad4Drilling/ShellQuad4DrillingTable.hpp"
+#include "oor/model/cards/elements/shellQuad8/ShellQuad8Table.hpp"
+#include "oor/model/cards/elements/shellTria3/ShellTria3Table.hpp"
+#include "oor/model/cards/elements/shellTria3Drilling/ShellTria3DrillingTable.hpp"
+#include "oor/model/cards/elements/shellTria6/ShellTria6Table.hpp"
 #include "oor/model/cards/elements/solidHexa/SolidHexaTable.hpp"
 #include "oor/model/cards/elements/solidPenta/SolidPentaTable.hpp"
 #include "oor/model/cards/elements/solidPyramid/SolidPyramidTable.hpp"
-#include "oor/model/cards/elements/shellQuad4/ShellQuad4Table.hpp"
-#include "oor/model/cards/elements/shellQuad8/ShellQuad8Table.hpp"
-#include "oor/model/cards/elements/shellQuad4Drilling/ShellQuad4DrillingTable.hpp"
-#include "oor/model/cards/elements/rod2/Rod2Table.hpp"
-#include "oor/model/cards/elements/rod2InlineSection/Rod2InlineSectionTable.hpp"
 #include "oor/model/cards/elements/solidTetra/SolidTetraTable.hpp"
-#include "oor/model/cards/elements/shellTria3/ShellTria3Table.hpp"
-#include "oor/model/cards/elements/shellTria6/ShellTria6Table.hpp"
-#include "oor/model/cards/elements/shellTria3Drilling/ShellTria3DrillingTable.hpp"
 #include "oor/model/cards/elements/tube2/Tube2Table.hpp"
 #include "oor/model/cards/nodes/node/NodeTable.hpp"
 #include "oor/model/cards/thermal/heatSurfaceNodes/HeatSurfaceNodesTable.hpp"
-#include "oor/model/cards/thermal/heatSurfaceProperty/HeatSurfacePropertyTable.hpp"
-#include "oor/model/cards/thermal/heatSurfaceSide/HeatSurfaceSideTable.hpp"
+#include "oor/model/cards/thermal/heatSurfacePointOrLine/HeatSurfacePointOrLineTable.hpp"
 #include "oor/model/cards/thermal/heatSurfaceProp/HeatSurfacePropTable.hpp"
+#include "oor/model/cards/thermal/heatSurfaceSide/HeatSurfaceSideTable.hpp"
 
 #include <array>
 #include <cmath>
@@ -28,33 +28,36 @@
 #include <vector>
 
 // The heat transfer surface elements: HeatSurfaceNodes (a surface of grid points), HeatSurfaceSide (a side of a
-// conduction element) and HeatSurfaceProperty (a point, a line or a tube of grid points with a HeatSurfaceProp).
+// conduction element) and HeatSurfacePointOrLine (a point, a line or a tube of grid points with a HeatSurfaceProp).
 //
 // What each gives (with the data of its HeatSurfaceProp):
-//   * an area surface (AREA3, AREA4, AREA6, AREA8, a face of a solid, the top and the bottom of a shell): its area,
-//     centre (the average of the corners) and unit normal; the mid-side points are not used, as for the shells, and the
-//     area of a quadrilateral is half the cross product of its diagonals. The normal of a HeatSurfaceNodes follows the
-//     right-hand rule on its points; that of a face of a solid points out of the element (the front face of the format
-//     reference); that of the top of a shell is the shell's own and that of its bottom the opposite one;
-//   * a surface of revolution (HeatSurfaceNodes REV, REV1): the lateral area of the cone the segment G1-G2 describes
-//     about the z axis (REV, in the x-z plane) or the y axis (REV1, in the x-y plane), pi (r1 + r2) times the slant
-//     length; the normal is (ey x T) for REV (figure 9-28) and, the format reference giving none for REV1, the same
-//     rule with the axis turned from z to y: (T x ez), T being the unit vector from G1 to G2 (outward when the segment
-//     runs along the axis);
-//   * a line (a HeatSurfaceProperty LINE, ELCYL, FTUBE or TUBE, an edge of a shell, the linear side of a line element):
-//   its length and
-//     centre. The area of a LINE or an ELCYL is the area factor AF of the HeatSurfaceProp times the length; that
-//     of a FTUBE or an outer TUBE is the lateral area of the truncated cone of the diameters D1 and D2, pi (D1 + D2) /
-//     2 times the slant length (the inner side of a TUBE is not told apart: the area is the outer one); the area of an
-//     edge of a shell is its length times the thickness of the shell. The normal of a LINE or an ELCYL lies in the
-//     plane of the line and its orientation vector V (G0 - G1, or E1 E2 E3 in the system CE), perpendicular to the
-//     line: T x (V x T) / |T x (V x T)| (figure 9-32); that of a FTUBE or a TUBE is not defined; that of an edge of a
-//     shell lies in the plane of the shell, away from it;
-//   * a point (a HeatSurfaceProperty POINT, the end of a line element): the area factor AF of the HeatSurfaceProp, or
-//     the cross-section of the line element, and the normal (G1 to G0 or the vector E1 E2 E3; the axis of the element,
-//     pointing away from it, for the end of a line element).
+//   * an area surface (AreaTria3, AreaQuad4, AreaTria6, AreaQuad8, a face of a solid, the top and the bottom of a
+//     shell): its area, centre (the average of the corners) and unit normal; the mid-side points are not used, as for
+//     the shells, and the area of a quadrilateral is half the cross product of its diagonals. The normal of a
+//     HeatSurfaceNodes follows the right-hand rule on its points; that of a face of a solid points out of the element
+//     (the front face of the format); that of the top of a shell is the shell's own and that of its bottom
+//     the opposite one;
+//   * a surface of revolution (HeatSurfaceNodes ReversedNormal, ReversedNormal1): the lateral area of the cone the
+//     segment node1-node2 describes about the z axis (ReversedNormal, in the x-z plane) or the y axis (ReversedNormal1,
+//     in the x-y plane), pi (r1 + r2) times the slant length; the normal is (ey x T) for ReversedNormal (figure 9-28)
+//     and, the format giving none for ReversedNormal1, the same rule with the axis turned from z to y: (T x ez), T
+//     being the unit vector from node1 to node2 (outward when the segment runs along the axis);
+//   * a line (a HeatSurfacePointOrLine Line, EllipticCylinder, ForcedConvectionTube or Tube, an edge of a shell, the
+//     linear side of a line
+//   element): its length and centre. The area of a Line or an EllipticCylinder is the area factor area of the
+//     HeatSurfaceProp times the length; that of a ForcedConvectionTube or an outer Tube is the lateral area of the
+//     truncated cone of the diameters diameter1 and diameter2, pi (diameter1 + diameter2) / 2 times the slant length
+//     (the inner side of a Tube is not told apart: the area is the outer one); the area of an edge of a shell is its
+//     length times the thickness of the shell. The normal of a Line or an EllipticCylinder lies in the plane of the
+//     line and its orientation vector V (node0 - node1, or direction1 direction2 direction3 in the system
+//     directionFrameId), perpendicular to the line: T x (V x T) / |T x (V x T)| (figure 9-32); that of a
+//     ForcedConvectionTube or a Tube is not defined; that of an edge of a shell lies in the plane of the shell, away
+//     from it;
+//   * a point (a HeatSurfacePointOrLine Point, the end of a line element): the area factor area of the HeatSurfaceProp,
+//   or the cross-section of the line element, and the normal (node1 to node0 or the vector direction1 direction2
+//     direction3; the axis of the element, pointing away from it, for the end of a line element).
 // A side of an element this library has no side numbering for (the axisymmetric elements, and the elements the format
-// reference gives none for) gives nothing (NaN).
+//  gives none for) gives nothing (NaN).
 
 namespace oor::analysis::detail
 {
@@ -112,7 +115,8 @@ void setAreaSurface(const Evaluation& evaluation, std::span<const Vec3> corners,
 }
 
 // The cone the segment `first`-`second` describes about an axis in the direction `axis`; the distance of each end to
-// the axis is the x coordinate (the grid points are in the x-z plane for REV, the x-y plane for REV1).
+// the axis is the x coordinate (the grid points are in the x-z plane for ReversedNormal, the x-y plane for
+// ReversedNormal1).
 void setRevolution(const Evaluation& evaluation, const Vec3& first, const Vec3& second, const Vec3& axis,
                    ElementValues& values)
 {
@@ -158,12 +162,12 @@ struct HeatSurfaceNodesShape
     }
 };
 
-// ----- HeatSurfaceProperty
+// ----- HeatSurfacePointOrLine
 // -----------------------------------------------------------------------------------------------------
 
-// The orientation vector of a HeatSurfaceProperty, from G1: the line to G0 when there is one, else E1 E2 E3 in the
-// system CE.
-Vec3 orientationOf(const Evaluation& evaluation, const model::HeatSurfacePropertyCard& card)
+// The orientation vector of a HeatSurfacePointOrLine, from node1: the line to orientationNode when there is one, else
+// direction1 direction2 direction3 in the system directionFrameId.
+Vec3 orientationOf(const Evaluation& evaluation, const model::HeatSurfacePointOrLineCard& card)
 {
     const Vec3& first = evaluation.points[0];
     if (!isFinite(first))
@@ -176,19 +180,20 @@ Vec3 orientationOf(const Evaluation& evaluation, const model::HeatSurfacePropert
     return evaluation.context.systemAxesAt(card.directionFrameId, first) * components;
 }
 
-struct HeatSurfacePropertyShape
+struct HeatSurfacePointOrLineShape
 {
-    static void nodes(const model::HeatSurfacePropertyTable& table, std::uint32_t row, std::vector<base::EntityId>& ids)
+    static void nodes(const model::HeatSurfacePointOrLineTable& table, std::uint32_t row,
+                      std::vector<base::EntityId>& ids)
     {
-        const model::HeatSurfacePropertyCard card = table.card(row);
+        const model::HeatSurfacePointOrLineCard card = table.card(row);
         ids.push_back(card.node1);
         ids.push_back(card.node2);
         ids.push_back(card.orientationNode);
     }
-    static void evaluate(const model::HeatSurfacePropertyTable& table, const Evaluation& evaluation,
+    static void evaluate(const model::HeatSurfacePointOrLineTable& table, const Evaluation& evaluation,
                          ElementValues& values)
     {
-        const model::HeatSurfacePropertyCard card = table.card(evaluation.row);
+        const model::HeatSurfacePointOrLineCard card = table.card(evaluation.row);
         const Vec3& first = evaluation.points[0];
         const Vec3& second = evaluation.points[1];
         // The HeatSurfaceProp of the surface (a property of its own: its IDs are not those of the structural
@@ -197,9 +202,9 @@ struct HeatSurfacePropertyShape
         const model::Model& model = evaluation.context.model();
         if (const auto location = model.locateInType(model::typeIndexOf<model::HeatSurfacePropTable>(), card.propId))
         {
-            const model::CardTable* phbdys = model.findTable(location->table);
-            if (phbdys != nullptr)
-                property = static_cast<const model::HeatSurfacePropTable&>(*phbdys).card(location->row);
+            const model::CardTable* heatSurfacePropCards = model.findTable(location->table);
+            if (heatSurfacePropCards != nullptr)
+                property = static_cast<const model::HeatSurfacePropTable&>(*heatSurfacePropCards).card(location->row);
         }
         if (card.kind == "Point")
         {
@@ -230,7 +235,7 @@ struct HeatSurfacePropertyShape
             }
             else if (property->diameter1 && property->diameter2)
             {
-                // FTUBE and TUBE: the cone of the diameters D1 at G1 and D2 at G2.
+                // ForcedConvectionTube and Tube: the cone of the diameters D1 at node1 and D2 at node2.
                 const double mean = 0.5 * (*property->diameter1 + *property->diameter2);
                 const double radialStep = 0.5 * (*property->diameter1 - *property->diameter2);
                 values.area = std::numbers::pi * mean * std::sqrt(length * length + radialStep * radialStep);
@@ -384,8 +389,8 @@ Side sideOfElement(const model::Model& model, const model::CardLocation& element
         takeCorners(cardAt<model::SolidPyramidTable>(model, element), 5, underlying);
         return solidSide(number, PYRAMID_SIDES, 5, 0b01111);
     }
-    // The shells: side 1 is the top (an area), 2 to the number of corners plus 1 are the edges G1-G2, G2-G3, ...
-    // (lines), 6 is the bottom.
+    // The shells: side 1 is the top (an area), 2 to the number of corners plus 1 are the edges node1-node2,
+    // node2-node3, ... (lines), 6 is the bottom.
     if (type == model::typeIndexOf<model::ShellQuad4Table>())
     {
         const auto card = cardAt<model::ShellQuad4Table>(model, element);
@@ -579,7 +584,7 @@ struct HeatSurfaceSideShape
 void registerSurfaceProviders(ProviderRegistry& registry)
 {
     registry.add<model::HeatSurfaceNodesTable, HeatSurfaceNodesShape>();
-    registry.add<model::HeatSurfacePropertyTable, HeatSurfacePropertyShape>();
+    registry.add<model::HeatSurfacePointOrLineTable, HeatSurfacePointOrLineShape>();
     registry.add<model::HeatSurfaceSideTable, HeatSurfaceSideShape>();
 }
 
@@ -620,9 +625,9 @@ SurfaceDescription describeSurface(const model::Model& model, model::CardLocatio
                 description.nodes.push_back(node);
         }
     }
-    else if (type == model::typeIndexOf<model::HeatSurfacePropertyTable>())
+    else if (type == model::typeIndexOf<model::HeatSurfacePointOrLineTable>())
     {
-        const auto card = detail::cardAt<model::HeatSurfacePropertyTable>(model, surface);
+        const auto card = detail::cardAt<model::HeatSurfacePointOrLineTable>(model, surface);
         const bool point = card.kind == "Point";
         description.kind = point ? SurfaceKind::Point : SurfaceKind::Line;
         description.corners = point ? 1 : 2;

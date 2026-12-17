@@ -14,7 +14,7 @@ enum class ElementRole : std::uint8_t
     Shell,     // two-dimensional elements: shells, plane and axisymmetric elements, shear panels
     Solid,     // three-dimensional elements
     Line,      // structural 1D elements: rods, tubes, bars, beams, bends
-    Mass,      // concentrated masses (PointMassMatrix, PointMassInertia, MassDofProperty to MassScalarInline)
+    Mass,      // concentrated masses (PointMassMatrix, PointMassInertia, MassDof to MassScalarInline)
     Connector, // springs, dampers, bushes, gaps, fasteners, welds, general elements: connections
     Rigid      // rigid elements (RigidBodyMulti, RigidBodyStar, RigidInterpolation, RigidBar, ...): connections
 };

@@ -188,7 +188,7 @@ TEST_CASE("the findings are stamped by the check, sorted errors first, and carry
         std::find_if(report.findings.begin(), report.findings.end(),
                      [](const ValidationFinding& finding) { return finding.code == "case.unresolved-reference"; });
     REQUIRE(caseFinding != report.findings.end());
-    REQUIRE(caseFinding->cardName == "global"); // the LOAD command is above the first SUBCASE
+    REQUIRE(caseFinding->cardName == "global"); // the StaticLoadSelection command is above the first SubcaseStart
     REQUIRE_FALSE(caseFinding->hasCardKey());
 
     options.minSeverity = base::Severity::Error;
@@ -280,8 +280,8 @@ TEST_CASE("ReferenceChecker::scan shows every reference field, with whether it r
                                       }
                                   });
     REQUIRE(sawPid);
-    REQUIRE(unresolved == 2);  // the property 9 and the LOAD 77
-    REQUIRE(caseControl == 2); // SPC = 1 and LOAD = 77
+    REQUIRE(unresolved == 2);  // the property 9 and the LoadCombination 77
+    REQUIRE(caseControl == 2); // SinglePointConstrSelection = 1 and StaticLoadSelection = 77
     REQUIRE(references > caseControl);
     REQUIRE(model.cardCount() > 0);
 }

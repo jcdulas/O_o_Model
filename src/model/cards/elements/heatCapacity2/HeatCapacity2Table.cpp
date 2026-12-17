@@ -7,7 +7,7 @@ std::optional<HeatCapacity2Card> HeatCapacity2Format::read(FieldReader& reader)
 {
     HeatCapacity2Card card;
     card.id = reader.requiredInteger(1, "id");
-    card.propId = reader.integer(2, "propId", card.id); // format reference: PID defaults to EID
+    card.propId = reader.integer(2, "propId", card.id); // format: propId defaults to id
     card.node1 = reader.integer(3, "node1", 0);         // blank: grounded
     card.node2 = reader.integer(4, "node2", 0);
     if (!reader.failed())
@@ -71,7 +71,7 @@ void HeatCapacity2Table::visitReferences(std::uint32_t row, ReferenceVisitor& vi
 {
     if (const base::EntityId propId = m_propId.get(row); propId > 0)
         m_propId.set(row, visitor.visit("propId", ReferenceTarget::Property, propId));
-    // G1 and G2 are grid points or scalar points (a scalar point may be one no ScalarPoint defines).
+    // node1 and node2 are grid points or scalar points (a scalar point may be one no ScalarPoint defines).
     if (const base::EntityId node1 = m_node1.get(row); node1 > 0)
         m_node1.set(row, visitor.visit("node1", ReferenceTarget::ScalarOrGridPoint, node1));
     if (const base::EntityId node2 = m_node2.get(row); node2 > 0)

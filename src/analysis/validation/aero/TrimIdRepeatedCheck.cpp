@@ -7,8 +7,8 @@ namespace oor::analysis
 namespace
 {
 
-// The Case Control TRIM names a trim set by its SID, whether the card is an AeroTrim or an AeroTrim2, and the format
-// reference wants the SID unique among both.
+// The Case Control TrimSelection names a trim set by its id, whether the card is an AeroTrim or an AeroTrim2, and the
+// format wants the id unique among both.
 class TrimIdRepeatedCheck final : public ValidationCheck
 {
 public:

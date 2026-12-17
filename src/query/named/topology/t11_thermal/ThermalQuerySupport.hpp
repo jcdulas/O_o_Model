@@ -15,8 +15,8 @@
 namespace oor::query::thermal
 {
 
-// A HeatSurfaceSide, HeatSurfaceNodes or HeatSurfaceProperty with the geometry the analysis gives it (NaN where it has
-// none).
+// A HeatSurfaceSide, HeatSurfaceNodes or HeatSurfacePointOrLine with the geometry the analysis gives it (NaN where it
+// has none).
 struct SurfaceElement
 {
     model::CardLocation location;
@@ -41,7 +41,7 @@ private:
 };
 
 // The IDs among `existing` (ascending) that the runs stand for, in the order of the card. A range takes the elements
-// that exist in it (a step BY n keeps the ones n apart from the first); a single ID is kept when it exists, a negative
+// that exist in it (a step By n keeps the ones n apart from the first); a single ID is kept when it exists, a negative
 // one (the back face of a surface element) by its absolute value. An ID that does not exist is left out.
 [[nodiscard]] std::vector<base::EntityId> existingIdsOfRuns(const std::vector<model::ThermalRun>& runs,
                                                              std::span<const base::EntityId> existing);

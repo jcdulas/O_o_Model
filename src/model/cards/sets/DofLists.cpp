@@ -58,8 +58,8 @@ std::vector<IdRun> readIdRuns(FieldReader& reader, int first, const char* name)
 
 int writeIdRuns(FieldWriter& writer, int first, const std::vector<IdRun>& runs, bool compress)
 {
-    // With compression, IDs that follow each other are one run: 1, 2, 3, 4 is "1 THRU 4". Two IDs stay two IDs (a THRU
-    // would not be shorter).
+    // With compression, IDs that follow each other are one run: 1, 2, 3, 4 is "1 Through 4". Two IDs stay two IDs (a
+    // Through would not be shorter).
     std::vector<IdRun> merged;
     for (const IdRun& run : runs)
     {
@@ -80,7 +80,7 @@ int writeIdRuns(FieldWriter& writer, int first, const std::vector<IdRun>& runs, 
         }
         if (asRange)
         {
-            // "first THRU last" stays on one line, and its THRU is never the first field of a line.
+            // "first Through last" stays on one line, and its Through is never the first field of a line.
             const int position = (field - 1) % FIELDS_PER_LINE;
             if (position + 3 > FIELDS_PER_LINE)
                 field += FIELDS_PER_LINE - position;

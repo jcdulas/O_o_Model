@@ -3,13 +3,12 @@
 # O_o_Model test model: glued contact outputs of SOL 400
 #
 # Covers:
-#   - cards: BCPROP, BCBODY1, BCONECT, BCONPRG (IGLUE 1), BCPARA (NLGLUE 1:
-#     general glued contact rather than the permanent glue of the first
-#     step)
+#   - cards: ContactPropertyRegion, ContactBodyWithParams, ContactPair, ContactPairGeomParams (glueOption 1),
+#     ContactParams (NLGLUE 1: general glued contact rather than the permanent glue of the first step)
 #   - solution: SOL 400 (non-linear statics), one step
-#   - outputs: the contact check of the start (BCONCHK: initial and final
+#   - outputs: the contact check of the start (ContactCheck: initial and final
 #     separation distances), the glue forces and the glue slide distances
-#     (BOUTPUT), the contact forces, the non-linear load vector (NLLOAD)
+#     (SlidelineOutput), the contact forces, the non-linear load vector (NonlinearLoadOutput)
 # Run notes:
 #   - an upper block glued on a clamped lower block (separate grid points on
 #     the interface), sheared and pulled on its top face
@@ -39,7 +38,7 @@ NonlinearStaticParams;10;4
 IsoMat;1;7.E+4;;0.33;2.7E-9
 SolidProp;1;1
 SolidProp;2;1
-# Lower block: 2 x 2 x 1 CHEXA, clamped at z = 0
+# Lower block: 2 x 2 x 1 SolidHexa, clamped at z = 0
 Node;101;;0.;0.;0.;;456
 Node;102;;10.;0.;0.;;456
 Node;103;;20.;0.;0.;;456
@@ -63,7 +62,7 @@ SolidHexa;102;1;102;103;106;105;111;112;115;114
 SolidHexa;103;1;104;105;108;107;113;114;117;116
 SolidHexa;104;1;105;106;109;108;114;115;118;117
 SinglePointConstrList;1;123;101;102;103;104;105;106;107;108;109
-# Upper block: 2 x 2 x 1 CHEXA on its own grid points at z = 10 to 20
+# Upper block: 2 x 2 x 1 SolidHexa on its own grid points at z = 10 to 20
 Node;201;;0.;0.;10.;;456
 Node;202;;10.;0.;10.;;456
 Node;203;;20.;0.;10.;;456
@@ -99,8 +98,8 @@ PointForceLoad;1;218;;100.;1.;0.;0.5
 # The two blocks as deformable contact bodies, glued (general glue)
 ContactPropertyRegion;11;1
 ContactPropertyRegion;12;2
-ContactBody1;1;;ThreeDimensional;Deformable;11
-ContactBody1;2;;ThreeDimensional;Deformable;12
+ContactBodyWithParams;1;;ThreeDimensional;Deformable;11
+ContactBodyWithParams;2;;ThreeDimensional;Deformable;12
 ContactPairGeomParams;31;GlueOption;1
 ContactPair;21;31;;2;1
 ContactParams;0;NonlinearGlue;1

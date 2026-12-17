@@ -115,8 +115,8 @@ public:
         { return !wanted || std::binary_search(wanted->begin(), wanted->end(), id); };
         const model::CardRegistry& registry = model::CardRegistry::instance();
 
-        // the sides of the fasteners: the grid points of the shell each side of a Fastener or Weld pierces (GA and GB
-        // of an ALIGN Weld), the grid point of a Bushing
+        // the sides of the fasteners: the grid points of the shell each side of a Fastener or Weld pierces (nodeA and
+        // nodeB of an AlignedNodes Weld), the grid point of a Bushing
         std::vector<FastenerSide> sides;
         const auto piercings = analysis::FastenerPiercings::of(model, run.context.pool());
         for (const analysis::PiercedFastener& fastener : piercings->fasteners())
@@ -167,9 +167,9 @@ public:
         for (const FastenerSide& entry : sides)
         {
             // ring 1: the shells whose grid points are all grid points of the side (the shell pierced, or the shell on
-            // the face of grid points of a GRIDID side), else (a grid point of a Bushing or an ALIGN Weld) the shells
-            // at the grid points of the side; each ring after adds the shells that share a grid point with the ring
-            // before
+            // the face of grid points of a NodeIdPatch side), else (a grid point of a Bushing or an AlignedNodes Weld)
+            // the shells at the grid points of the side; each ring after adds the shells that share a grid point with
+            // the ring before
             const std::set<base::EntityId> tied(entry.nodes.begin(), entry.nodes.end());
             std::set<std::uint32_t> touching;
             for (const base::EntityId node : tied)
@@ -236,8 +236,9 @@ private:
         info.description =
             "The shells around each side of each fastener, with their area fractions: ring 1 is the shells whose "
             "grid points are all grid points the side is tied to (for a Fastener or Weld the grid points of the shell "
-            "the side pierces, fastenerPiercings: that shell, or the shell on the face of grid points of a GRIDID "
-            "side), or, when none is (the grid point GA or GB of a Bushing or of an ALIGN Weld), the shells at those "
+            "the side pierces, fastenerPiercings: that shell, or the shell on the face of grid points of a NodeIdPatch "
+            "side), or, when none is (the grid point nodeA or nodeB of a Bushing or of an AlignedNodes Weld), the "
+            "shells at those "
             "grid points; each ring after adds the shells that share a grid point with "
             "the ring before, up to `rings`. `weight` is the area fraction of the shell: its area over the area of "
             "all the shells of the side (the weights of a side sum to 1), the weights of an area-weighted "

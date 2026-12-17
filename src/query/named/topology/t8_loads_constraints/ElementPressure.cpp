@@ -129,8 +129,8 @@ struct Loaded
     double mean = 0.0;               // the normal component, mean over the surface
     base::Vec3 tangential;           // the tangential component of the mean, basic system
     std::int32_t cards = 0;
-    bool directed = false; // a FacePressureLoad along a direction (CID, N1 to N3)
-    bool edges = false;    // a FacePressureLoad along an edge (SORL = LINE), left out
+    bool directed = false; // a FacePressureLoad along a direction (frameId, directionX to directionZ)
+    bool edges = false;    // a FacePressureLoad along an edge (surfaceOrLine = Line), left out
     void add(const Loaded& other, double factor)
     {
         for (std::size_t corner = 0; corner < 4; ++corner)
@@ -277,11 +277,11 @@ public:
         };
 
         // PERFORMANCE: what a pressure card puts on each of its shells (at the scale 1) is made once
-        // per card, then each load set adds them with the factors of its LOAD entries, the load sets on the threads of
-        // the call. A complete base has thousands of subcases, each a LOAD combination of the same few unit sets: the
-        // geometry of a shell (its mean pressure over the surface, its normal) was made again for every subcase. The
-        // sums are made in the same order as before (the cards in the order of the set, the shells in the order of a
-        // card), so the values are the same to the bit.
+        // per card, then each load set adds them with the factors of its LoadCombination entries, the load sets on the
+        // threads of the call. A complete base has thousands of subcases, each a LoadCombination of the
+        // same few unit sets: the geometry of a shell (its mean pressure over the surface, its normal) was made again
+        // for every subcase. The sums are made in the same order as before (the cards in the order of the set, the
+        // shells in the order of a card), so the values are the same to the bit.
         struct Contribution
         {
             std::int32_t eid = 0;
@@ -389,7 +389,8 @@ public:
             }
             return true;
         };
-        // the cards of the subcases, each made once (a set of a LOAD combination is reached by many subcases)
+        // the cards of the subcases, each made once (a set of a LoadCombination is reached by many
+        // subcases)
         std::map<std::pair<std::uint16_t, std::uint32_t>, std::vector<Contribution>> byCard;
         const auto contributionsOf = [&](const analysis::ElementaryLoad& load) -> std::vector<Contribution>&
         {
@@ -418,9 +419,9 @@ public:
         base::ThreadPool* const threads = run.context.pool();
         if (bySet)
         {
-            // a companion package: each load set once, its own cards (a LOAD combination replaced by the sets it
-            // reaches, as pressureTable(expandCombinations=False)); the sets of the subcases asked for, or of sids,
-            // or every set.
+            // a companion package: each load set once, its own cards (a LoadCombination replaced by the
+            // sets it reaches, as pressureTable(expandCombinations=False)); the sets of the subcases asked for, or of
+            // sids, or every set.
             std::vector<base::EntityId> asked =
                 askedSets(model, run.arguments, model::LOAD_SELECTION).value_or(allLoadSets(model));
             const LoadSetListing listing(model, loadSets, std::move(asked), false);
@@ -430,14 +431,15 @@ public:
             setIds = listing.sets();
             termsOfSet.resize(setIds.size());
             std::vector<std::vector<analysis::ElementaryLoad>> loadsOfSet(setIds.size());
-            bool anyPload = false;
+            bool anyPointsPressureLoad = false;
             for (std::size_t at = 0; at < setIds.size(); ++at)
             {
                 run.context.checkCancelled();
                 for (analysis::ElementaryLoad& load : listing.loadsOf(setIds[at], types))
                     if (load.kind == analysis::LoadKind::Pressure)
                     {
-                        anyPload = anyPload || load.card.table == model::typeIndexOf<model::PointsPressureLoadTable>();
+                        anyPointsPressureLoad = anyPointsPressureLoad ||
+                                                load.card.table == model::typeIndexOf<model::PointsPressureLoadTable>();
                         loadsOfSet[at].push_back(std::move(load));
                     }
             }
@@ -449,7 +451,7 @@ public:
                 if (wanted(elementList.ids[at]))
                     every.push_back(at);
             makeShells(std::move(every));
-            if (anyPload)
+            if (anyPointsPressureLoad)
                 (void)shellOnPoints({0, 0, 0, 0}); // the map of the shells by their corners, made once here
             ofSet.resize(setIds.size());
             std::vector<std::vector<std::size_t>> countsOfSet(setIds.size());
@@ -796,7 +798,9 @@ private:
             "The pressure on each shell in each subcase: one row per subcase and shell loaded, the "
             "sum of every PointsPressureLoad, ShellPressureLoad and FacePressureLoad that loads its face in the load "
             "set of the subcase, the factors of "
-            "the LOAD entries applied; a combination subcase (SUBCOM with SUBSEQ or SUBSEQ1, SYMCOM) gives the sum of "
+            "the LoadCombination entries applied; a combination subcase (SubcaseCombination with "
+            "SubcaseCombinationFactors or SubcaseCombinationFactors1, SymmetryCombination) gives "
+            "the sum of "
             "the pressures of the subcases it combines times their coefficients, so the pressure of a combined case "
             "is the combination of those of its unit subcases. Positive along the normal of the shell (the sense of "
             "the order of its grid points, as ShellPressureLoad and FacePressureLoad load it). `p1` to `p4` are the "
@@ -805,7 +809,8 @@ private:
             "of the pressure interpolated over the face, over its area: the mean of the corners on a parallelogram or "
             "a triangle; over the projection of the face on its mean plane for a warped ShellQuad4 or "
             "ShellQuad4Drilling, on which a "
-            "FacePressureLoad acts). A FacePressureLoad along a direction (CID, N1 to N3) gives its normal component, "
+            "FacePressureLoad acts). A FacePressureLoad along a direction (frameId, directionX to directionZ) gives "
+            "its normal component, "
             "the pressure times "
             "the cosine between the direction (at the centre of the shell, in the basic system) and the normal, in "
             "these columns, and its tangential component, the mean pressure times the part of the unit direction in "
@@ -813,15 +818,19 @@ private:
             "loads the "
             "shell whose corners are its grid points (the lowest element ID of a stack), with the sign of its order "
             "against the normal of the shell; a PointsPressureLoad on no shell is left out. A FacePressureLoad along "
-            "an edge (SORL = LINE) "
+            "an edge (surfaceOrLine = Line) "
             "is no pressure on the face: left out, `edgeLoads` says so. `cardCount` the cards summed. The faces of "
             "solids are not listed. Linear in the cards. by=\"loadSet\": one row per load set and "
-            "shell instead, the sum of the set's own cards (loadSet in place of subcase; a LOAD combination replaced "
+            "shell instead, the sum of the set's own cards (loadSet in place of subcase; a LoadCombination "
+            "replaced "
             "by the sets it reaches, as pressureTable(expandCombinations=False)): the sets of the subcases asked "
-            "for (their LOAD; a SUBCOM has none), of setIds, or every set; the pressure of a subcase is then the sum "
+            "for (their StaticLoadSelection; a SubcaseCombination has none), of setIds, or every set; the pressure of "
+            "a subcase is "
+            "then the sum "
             "over "
-            "the terms of its LOAD in loadCombinationsTable of combinedFactor times the rows of the set (within a "
-            "rounding of the sum by subcase; to the bit for a subcase whose LOAD is the set itself).";
+            "the terms of its LoadCombination in loadCombinationsTable of combinedFactor times the rows of the set "
+            "(within a "
+            "rounding of the sum by subcase; to the bit for a subcase whose StaticLoadSelection is the set itself).";
         info.detailParameter = "by";
         info.parameters = {parameter("subcases", ParameterKind::IdList, "None", "the subcases (all by default)"),
                            parameter("elementIds", ParameterKind::IdList, "None", "keep these elements"),
@@ -829,7 +838,7 @@ private:
                                      "\"subcase\" (a row per subcase and shell) or \"loadSet\" (a row per load set and "
                                      "shell, the set's own cards)"),
                            parameter("setIds", ParameterKind::IdList, "None",
-                                     "by=\"loadSet\": the load sets (a LOAD combination: the sets it reaches)")};
+                                     "by=\"loadSet\": the load sets (a LoadCombination: the sets it reaches)")};
         info.defaultSort = "subcase, elementId";
         ColumnListBuilder columns;
         columns.int32("subcase").int32("elementId").dictionary("type").reals("pressure p1 p2 p3 p4");

@@ -1,7 +1,7 @@
-# Shared model of acoustics/ (INCLUDEd): a steel plate of 4 x 4 CQUAD4,
-# 200 x 200 x 1 mm at z = 0, clamped on its edges (SPC set 1) and loaded
-# at (50, 50) (load set 1), under an air cavity of 4 x 4 x 2 CHEXA on
-# PSOLID PFLUID (MAT10 2, GE .01), x and y 0 to 200, z 10 to 110. The
+# Shared model of acoustics/ (INCLUDEd): a steel plate of 4 x 4 ShellQuad4,
+# 200 x 200 x 1 mm at z = 0, clamped on its edges (SinglePointConstr set 1) and loaded
+# at (50, 50) (load set 1), under an air cavity of 4 x 4 x 2 SolidHexa on
+# SolidProp PressureFluid (FluidMat 2, structuralDamping .01), x and y 0 to 200, z 10 to 110. The
 # 10 mm gap between the plate and the cavity floor is filled by each deck
 # (acoustic absorber and barrier elements, or a trim component). Units: mm,
 # N, t, s.
@@ -54,7 +54,7 @@ SinglePointConstrList;1;123456;101;Through;106
 SinglePointConstrList;1;123456;110;111;115;116;120;121
 SinglePointConstrList;1;123456;122;Through;125
 PointForceLoad;1;107;;1.;0.;0.;1.
-# Air, grid points 1001 to 1225 (fluid, CD = -1), elements 2001 to 2116.
+# Air, grid points 1001 to 1225 (fluid, displacementFrameId = -1), elements 2001 to 2116.
 FluidMat;2;0.142;1.2E-12;;0.01
 SolidProp;2;2;;;;;PressureFluid
 Node;1001;;0.;0.;10.;-1

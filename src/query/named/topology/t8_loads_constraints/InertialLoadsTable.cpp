@@ -55,7 +55,7 @@ std::pair<base::Vec3, double> unitInBasic(LoadVectors& vectors, std::int32_t cid
 }
 
 // inertialLoadsTable: the GravityLoad, AccelFieldLoad, AccelNodeLoad and RotationalForceLoad cards of the load sets,
-// LOAD factors applied.
+// LoadCombination factors applied.
 class InertialLoadsTableQuery final : public QueryBase
 {
 public:
@@ -87,7 +87,8 @@ public:
                 const std::uint32_t at = load.card.row;
                 if (type == model::typeIndexOf<model::GravityLoadTable>())
                 {
-                    // format reference GravityLoad: the acceleration is A times the vector (N1, N2, N3) of CID.
+                    // the format of GravityLoad: the acceleration is A times the vector (directionX, directionY,
+                    // directionZ) of frameId.
                     const model::GravityLoadCard card = model.findTable<model::GravityLoadTable>()->card(at);
                     const auto [direction, length] = unitInBasic(vectors, card.frameId, base::Vec3{}, card.direction);
                     row.card = "GravityLoad";
@@ -98,8 +99,9 @@ public:
                 }
                 else if (type == model::typeIndexOf<model::AccelFieldLoadTable>())
                 {
-                    // format reference ACCEL: the acceleration (N1, N2, N3) of CID times a factor that varies along the
-                    // DIR axis of CID, interpolated in the (LOCi, VALi) table.
+                    // format, AccelFieldLoad: the acceleration (directionX, directionY, directionZ) of frameId times a
+                    // factor that varies along the direction axis of frameId, interpolated in the (location<i>,
+                    // acceleration<i>) table.
                     const model::AccelFieldLoadCard card = model.findTable<model::AccelFieldLoadTable>()->card(at);
                     const auto [direction, length] = unitInBasic(vectors, card.frameId, base::Vec3{},
                                                                  {card.directionX, card.directionY, card.directionZ});
@@ -119,8 +121,8 @@ public:
                 }
                 else if (type == model::typeIndexOf<model::AccelNodeLoadTable>())
                 {
-                    // format reference AccelNodeLoad: the acceleration A times the vector (N1, N2, N3) of CID on the
-                    // grid points listed.
+                    // the format of AccelNodeLoad: the acceleration A times the vector (directionX, directionY,
+                    // directionZ) of frameId on the grid points listed.
                     const model::AccelNodeLoadCard card = model.findTable<model::AccelNodeLoadTable>()->card(at);
                     const auto [direction, length] = unitInBasic(vectors, card.frameId, base::Vec3{},
                                                                  {card.directionX, card.directionY, card.directionZ});
@@ -132,9 +134,9 @@ public:
                 }
                 else if (type == model::typeIndexOf<model::RotationalForceLoadTable>())
                 {
-                    // format reference RotationalForceLoad: the rotation about the axis (R1, R2, R3) of CID through
-                    // grid point G (the origin of the basic system when G is blank), A revolutions per unit time and
-                    // RACC per unit time squared.
+                    // the format of RotationalForceLoad: the rotation about the axis (radius1, radius2, radius3) of
+                    // frameId through grid point node (the origin of the basic system when node is blank), A
+                    // revolutions per unit time and angularAcceleration per unit time squared.
                     const model::RotationalForceLoadCard card =
                         model.findTable<model::RotationalForceLoadTable>()->card(at);
                     const base::Vec3 point = card.node != 0 ? vectors.positionOf(card.node) : base::Vec3{};
@@ -266,31 +268,39 @@ private:
         info.description =
             "The inertial loads of the load sets asked for, one row for each GravityLoad, AccelFieldLoad, "
             "AccelNodeLoad and RotationalForceLoad card a set "
-            "reaches, LOAD combinations expanded: setId is the set asked for, sourceSetId the set of the card, scale "
-            "the product of the factors of the LOAD cards it was reached through. directionX/y/z is a unit vector in "
+            "reaches, LoadCombination cards expanded: setId is the set asked for, sourceSetId the set of the "
+            "card, scale "
+            "the product of the factors of the LoadCombination cards it was reached through. directionX/y/z is a unit "
+            "vector in "
             "the basic system: the acceleration of a GravityLoad, AccelFieldLoad or AccelNodeLoad, the axis of a "
             "RotationalForceLoad (a vector of a "
-            "cylindrical or spherical CID is taken at the origin, or at G for a RotationalForceLoad). acceleration is "
+            "cylindrical or spherical frameId is taken at the origin, or at node for a RotationalForceLoad). "
+            "acceleration is "
             "the "
-            "magnitude of the acceleration, scaled: A |N| of a GravityLoad and of an AccelNodeLoad, |N| of an ACCEL "
+            "magnitude of the acceleration, scaled: A |N| of a GravityLoad and of an AccelNodeLoad, |N| of an "
+            "AccelFieldLoad "
             "(whose factor "
-            "then varies along the locationDirection axis of CID as the table of locations and values says, format "
+            "then varies along the locationDirection axis of frameId as the table of locations and values says, format "
             "reference "
-            "ACCEL). A RotationalForceLoad gives centerNodeId (its G, null when blank), centerX/y/z (the point of the "
+            "AccelFieldLoad). A RotationalForceLoad gives centerNodeId (its node, null when blank), centerX/y/z (the "
+            "point of the "
             "axis in the "
-            "basic system: G, or the origin), angularVelocity and angularAcceleration (A and RACC as given, in "
+            "basic system: node, or the origin), angularVelocity and angularAcceleration (A and angularAcceleration as "
+            "given, in "
             "revolutions per unit time: the load they make grows with A squared, so `scale` multiplies the load, not "
             "them) and method. nodeIds are the grid points of an AccelNodeLoad that the model "
-            "has (a THRU "
-            "range gives those in it, format reference AccelNodeLoad). mb is the MB of a GravityLoad or a "
+            "has (a Through "
+            "range gives those in it, the format of AccelNodeLoad). mb is the mainBulkFlag of a GravityLoad or a "
             "RotationalForceLoad. A column that "
             "does not apply "
             "to a card is null. "
-            "expandCombinations=False leaves the LOAD combinations unexpanded: each load set once, "
+            "expandCombinations=False leaves the LoadCombination cards unexpanded: each load set once, "
             "its own cards (setId and sourceSetId the set of the card, scale 1, the values as the card gives them), a "
             "combination asked for replaced by the sets it reaches; loadCombinationsTable gives its factors, and "
-            "the rows of a set times its combinedFactor are the expanded rows of a LOAD of sets: to the bit for "
-            "the scale and an ACCEL, within a rounding for the acceleration of a GravityLoad or an AccelNodeLoad (the "
+            "the rows of a set times its combinedFactor are the expanded rows of a LoadCombination of sets: to the bit "
+            "for "
+            "the scale and an AccelFieldLoad, within a rounding for the acceleration of a GravityLoad or an "
+            "AccelNodeLoad (the "
             "expansion "
             "multiplies A by the factors before |N|).";
         info.parameters = {parameter("setIds", ParameterKind::IdList, "None", "the load sets"),

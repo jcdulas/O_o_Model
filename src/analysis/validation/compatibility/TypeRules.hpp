@@ -27,9 +27,10 @@ void reportRefusedMaterial(const ValidationContext& context, FindingSink& sink,
                            std::initializer_list<std::string_view> refused,
                            std::initializer_list<std::string_view> needs);
 
-// True for the material field of a property that a heat conduction analysis reads: the ShellProp membrane material MID1
-// (MID2 to MID4 are the bending, transverse shear and coupling materials, which conduction does not use), the plies of
-// a laminate, and the single material of a solid, rod, tube, bar or beam property.
+// True for the material field of a property that a heat conduction analysis reads: the ShellProp membrane material
+// membraneMatId (bendingMatId to couplingMatId are the bending, transverse shear and coupling materials, which
+// conduction does not use), the plies of a laminate, and the single material of a solid, rod, tube, bar or beam
+// property.
 [[nodiscard]] bool isConductionMaterialField(std::string_view property, std::string_view field) noexcept;
 
 // Reports each material of the property card types `properties` whose card type is not in `allowed`.

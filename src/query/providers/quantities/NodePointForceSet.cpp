@@ -91,7 +91,7 @@ DecodedTable decodeTable(const ResultQueryContext& context, const TableRef& ref)
         result.ids.assign(decoded->ids.begin(), decoded->ids.begin() + static_cast<std::ptrdiff_t>(table.rowCount));
         result.elementIds.resize(table.rowCount);
         result.kinds.resize(table.rowCount);
-        // an F-OF-MPC row that gives an ID is the row of one relation, not the row of an element: the
+        // a multipoint constraint row that gives an ID is the row of one relation, not the row of an element: the
         // kind of each text of the dictionary, once
         std::vector<NodePointForceKind> kindOfCode;
         if (labels != nullptr)

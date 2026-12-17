@@ -9,16 +9,15 @@ namespace oor::model
 {
 
 // One ContactPairPhysicalParams card: the physical contact parameters of touching bodies (SOLs 101 and 400: friction,
-// breaking glue, thermal contact; SOL 700 has its own names, FK, EXP, FACT, TSTART, TEND, IADJ,
-// HybridDampingRotorOptions, which the card reads too), as (name, value) pairs. The format lists the names. A
-// ContactPair names the card by its BCPPID.
+// breaking glue, thermal contact; SOL 700 has its own names, FK, EXP, penaltyScaleFactor, TSTART, contactEndTime,
+// initialPenetrationAdjustment, HybridDampingRotorOptions, which the card reads too), as (name, value) pairs. The
+// format lists the names. A ContactPair names the card by its physicalParamsId.
 //
-// Card layout: ContactPairPhysicalParams  PID  (blank)  PARAM1  VAL1  PARAM2  VAL2  PARAM3  VAL3  / PARAM4  VAL4
-//                                         PARAM5  VAL5 ...
+// Record: ContactPairPhysicalParams;id;<parameters: parameterName;parameterValue>
 // (the pairs go on in the continuation lines).
 struct ContactPairPhysicalParamsCard
 {
-    base::EntityId id = 0;                // PID
+    base::EntityId id = 0;                // id
     std::vector<ContactParameter> params; // in the order of the card
 };
 

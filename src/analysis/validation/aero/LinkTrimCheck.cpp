@@ -13,8 +13,8 @@ namespace oor::analysis
 namespace
 {
 
-// A positive ID on an AeroTrimLink is the set of the TRIM (or AeroTrim2) that the Case Control command TRIM selects,
-// and the link holds for that subcase only; 0 and ALWAYS hold for every one. An ID that no AeroTrim
+// A positive ID on an AeroTrimLink is the set of the AeroTrim (or AeroTrim2) that the Case Control command that selects
+// the trim selects, and the link holds for that subcase only; 0 and Always hold for every one. An ID that no AeroTrim
 // or AeroTrim2 has is a link no subcase can select: a warning, since the deck still runs, without the link.
 class LinkTrimCheck final : public ValidationCheck
 {

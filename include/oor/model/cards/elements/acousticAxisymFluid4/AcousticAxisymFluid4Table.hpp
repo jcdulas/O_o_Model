@@ -19,7 +19,7 @@ struct AcousticAxisymFluid4Format
     static void write(const AcousticAxisymFluid4Card& card, FieldWriter& writer);
 };
 
-// All the AcousticAxisymFluid4 cards. A fluid element is an element (IdSpace::Element, CardCategory::Element): its EID
+// All the AcousticAxisymFluid4 cards. A fluid element is an element (IdSpace::Element, CardCategory::Element): its id
 // is unique among all the structural and fluid elements. Its points are AcousticSlotFluidPoint fluid points that no
 // card defines: nothing is visited.
 class AcousticAxisymFluid4Table final

@@ -14,7 +14,8 @@ namespace
 
 constexpr int NODE_SET_FIELD = 2;
 constexpr int UNIT_FIELD = 3;
-constexpr int FIRST_RESPONSE_FIELD = 9; // RESPTYP1, then OUTSET1 in the next field, and so on, four pairs to a line
+constexpr int FIRST_RESPONSE_FIELD =
+    9; // responseKind1, then outputSet1 in the next field, and so on, four pairs to a line
 constexpr int PAIR_FIELDS = 2;
 constexpr int NO_LAST_FIELD = std::numeric_limits<int>::max();
 
@@ -53,7 +54,7 @@ std::optional<CardProblem> TransferPathSetupFormat::check(const TransferPathSetu
     if (const auto problem = checkRequiredId(card.unit, "unit"))
         return problem;
     if (card.responses.empty())
-        return CardProblem{"card.missing-field", "the card needs at least one response (RESPTYP1 and OUTSET1)",
+        return CardProblem{"card.missing-field", "the card needs at least one response (responseKind1 and outputSet1)",
                            "outputSet"};
     for (const TransferPathSetupResponse& response : card.responses)
     {
@@ -117,7 +118,7 @@ void TransferPathSetupTable::setIdAtRow(std::uint32_t row, base::EntityId id)
 void TransferPathSetupTable::visitReferences(std::uint32_t row, ReferenceVisitor& visitor)
 {
     TransferPathSetupCard& card = m_cards.edit(row);
-    // The interface grid points, then the response grid points of each pair: all TypedListSet3 entries.
+    // The interface grid points, then the response grid points of each pair: all TypedIdList entries.
     visitId(visitor, "nodeSetId", ReferenceTarget::Set, card.nodeSetId);
     for (TransferPathSetupResponse& response : card.responses)
         visitId(visitor, "outputSet", ReferenceTarget::Set, response.outputSet);

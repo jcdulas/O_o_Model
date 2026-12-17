@@ -9,21 +9,21 @@ namespace oor::model
 {
 
 // One PlaneStressQuad4 card: a four-node plane stress element (a card of another implementation: it is not in the
-// format reference).
+// format).
 //
-// Layout:
-//   PlaneStressQuad4  EID  PID  G1  G2  G3  G4  THETA
-//                                 TFLAG  T1  T2  T3  T4  (fields 12 to 16)
+// Record: PlaneStressQuad4;id;propId;node1;node2;node3;node4;materialAngle;thicknessFlag;thickness1;thickness2;
+//     thickness3;thickness4
 struct PlaneStressQuad4Card
 {
     static constexpr double NO_THICKNESS = -1.0;
 
     base::EntityId id = 0;
-    base::EntityId propId = 0; // stored resolved: a blank PID is EID
+    base::EntityId propId = 0; // stored resolved: a blank propId is id
     std::array<base::EntityId, 4> nodes = {};
     double thetaInDegrees = 0.0;    // material property orientation angle
-    std::int32_t thicknessFlag = 0; // 0: Ti are thicknesses, 1: Ti are fractions of the property thickness
-    // T1..T4: thicknesses at the corners; NO_THICKNESS where blank (the property thickness is used).
+    std::int32_t thicknessFlag =
+        0; // 0: thickness<i> are thicknesses, 1: thickness<i> are fractions of the property thickness
+    // thickness1..T4: thicknesses at the corners; NO_THICKNESS where blank (the property thickness is used).
     std::array<double, 4> cornerThickness = {NO_THICKNESS, NO_THICKNESS, NO_THICKNESS, NO_THICKNESS};
 };
 

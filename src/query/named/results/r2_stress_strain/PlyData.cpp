@@ -449,7 +449,8 @@ PlyData buildPlyDataBy(const ResultQueryContext& context, const ElementRequest& 
                 if (whole)
                     theory[row] = *rowTheory;
             }
-            // the bonding index: stored by the solver with the SB of the property, else from the interlaminar shears
+            // the bonding index: stored by the solver with the bondAllowable of the property, else from the
+            // interlaminar shears
             if (std::isnan(bond[row]) && t1z != nullptr)
                 bond[row] = bondIndex((*t1z)[row], (*t2z)[row], laminate->bondAllowable, false);
             const auto ply = static_cast<std::size_t>(flat.layer[row] - 1);

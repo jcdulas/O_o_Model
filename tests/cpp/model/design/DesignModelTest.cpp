@@ -37,12 +37,13 @@ namespace
 {
 
 // A deck with a plate, a bar, a rod and a material, and the design cards that drive them:
-//   T of the ShellProp 10     = 0.1 + 2 x1 + 0.5 x2              (DesignPropRelation1 11, two variables and a constant)
-//   A of the BarProp 20       = SCALE * x3**2, SCALE = 2 from a DesignConstants  (DesignPropRelation2 12, an equation)
-//   RHO of the IsoMat 3      = 1000 x4, x4 = 0.5 + 2 (x1 + 3 x2) (DesignMatRelation1 13, x4 depends on x1 and x2 by a
-//                            DesignVarLink) A of the RodProp 30 = 1.0E-4 x3 (DesignPropRelation1 15, one variable and
-//                            no constant)
-// x1 = 0.05 and x2 = 0.2 give T = 0.1 + 0.1 + 0.1 = 0.3, x4 = 0.5 + 2 (0.05 + 0.6) = 1.8 and RHO = 1800.
+//   T of the ShellProp 10     = 0.1 + 2 x1 + 0.5 x2              (DesignPropRelationLinear 11, two variables and a
+//   constant) A of the BarProp 20       = SCALE * x3**2, SCALE = 2 from a DesignConstants  (DesignPropRelationEquation
+//   12, an equation) density of the IsoMat 3      = 1000 x4, x4 = 0.5 + 2 (x1 + 3 x2) (DesignMatRelationLinear 13, x4
+//   depends on x1 and x2 by a
+//                            DesignVarLink) A of the RodProp 30 = 1.0E-4 x3 (DesignPropRelationLinear 15, one variable
+//                            and no constant)
+// x1 = 0.05 and x2 = 0.2 give T = 0.1 + 0.1 + 0.1 = 0.3, x4 = 0.5 + 2 (0.05 + 0.6) = 1.8 and density = 1800.
 const std::string DECK =
     "IsoMat;3;2.1E+11;;0.3;7850.\n"
     "ShellProp;10;3;0.01\n"
@@ -53,12 +54,12 @@ const std::string DECK =
     "DesignVar;3;AREA;3.;1.;10.\n"
     "DesignVar;4;DEP;0.;-100.;100.\n"
     "DesignVarLink;1;4;0.5;2.;1;1.;2;3.\n"
-    "DesignPropRelation1;11;ShellProp;10;thickness;;;0.1;1;2.;2;0.5\n"
-    "DesignPropRelation2;12;BarProp;20;area;;;1;DesignVar;1;3;DesignConstants;1;SCALE\n"
+    "DesignPropRelationLinear;11;ShellProp;10;thickness;;;0.1;1;2.;2;0.5\n"
+    "DesignPropRelationEquation;12;BarProp;20;area;;;1;DesignVar;1;3;DesignConstants;1;SCALE\n"
     "DesignEquation;1;F(X,S)=S*X**2\n"
     "DesignConstants;SCALE;2.\n"
-    "DesignMatRelation1;13;IsoMat;3;density;;;0.;4;1.E+3\n"
-    "DesignPropRelation1;15;RodProp;30;area;;;;3;1.E-4\n";
+    "DesignMatRelationLinear;13;IsoMat;3;density;;;0.;4;1.E+3\n"
+    "DesignPropRelationLinear;15;RodProp;30;area;;;;3;1.E-4\n";
 
 const std::string GRIDS = "Node;1;;0.;0.;0.\nNode;2;;1.;0.;0.\nNode;3;;1.;1.;0.\nNode;4;;0.;1.;0.\n";
 
@@ -96,7 +97,7 @@ TEST_CASE("the design model lists the variables with their bounds, the move limi
     REQUIRE(thickness.initial == 0.05);
     REQUIRE(thickness.lower == 0.01);
     REQUIRE(thickness.upper == 0.1);
-    REQUIRE(thickness.moveLimit == 0.25); // no DELXV: the DELX of the DesignOptimParams
+    REQUIRE(thickness.moveLimit == 0.25); // no designVarMoveLimit: the DELX of the DesignOptimParams
     REQUIRE(thickness.link == 0);
     REQUIRE(design.variables()[3].link == 1); // the variable 4 is given by the DesignVarLink 1
     REQUIRE(*design.findVariable("AREA") == 2);
@@ -121,16 +122,16 @@ TEST_CASE(
     // x4 = 0.5 + 2 (1 x1 + 3 x2) = 0.5 + 2 (0.05 + 0.6) = 1.8; the value given for it (0.0) is ignored
     REQUIRE(evaluation.variables[3] == Approx(1.8));
     // T = 0.1 + 2 x1 + 0.5 x2 = 0.1 + 0.1 + 0.1
-    REQUIRE(evaluation.relations[relationIndex(design, "DesignPropRelation1", 11)].requested == Approx(0.3));
+    REQUIRE(evaluation.relations[relationIndex(design, "DesignPropRelationLinear", 11)].requested == Approx(0.3));
     // A = SCALE x3**2 = 2 * 9
-    REQUIRE(evaluation.relations[relationIndex(design, "DesignPropRelation2", 12)].requested == Approx(18.0));
+    REQUIRE(evaluation.relations[relationIndex(design, "DesignPropRelationEquation", 12)].requested == Approx(18.0));
     // RHO = 1000 x4
-    REQUIRE(evaluation.relations[relationIndex(design, "DesignMatRelation1", 13)].requested == Approx(1800.0));
+    REQUIRE(evaluation.relations[relationIndex(design, "DesignMatRelationLinear", 13)].requested == Approx(1800.0));
     // A of the rod = 1.0E-4 x3
-    REQUIRE(evaluation.relations[relationIndex(design, "DesignPropRelation1", 15)].requested == Approx(3.0e-4));
+    REQUIRE(evaluation.relations[relationIndex(design, "DesignPropRelationLinear", 15)].requested == Approx(3.0e-4));
     // what the model holds now
-    REQUIRE(evaluation.relations[relationIndex(design, "DesignPropRelation1", 11)].current == 0.01);
-    REQUIRE(evaluation.relations[relationIndex(design, "DesignMatRelation1", 13)].current == 7850.0);
+    REQUIRE(evaluation.relations[relationIndex(design, "DesignPropRelationLinear", 11)].current == 0.01);
+    REQUIRE(evaluation.relations[relationIndex(design, "DesignMatRelationLinear", 13)].current == 7850.0);
 }
 
 TEST_CASE("apply writes every field in one operation and the thickness takes the default fibre distances along",
@@ -144,7 +145,7 @@ TEST_CASE("apply writes every field in one operation and the thickness takes the
     REQUIRE(model.contentVersion() != before);
     const ShellPropCard shell = cardAt<ShellPropTable>(model);
     REQUIRE(shell.thickness == Approx(0.3));
-    // Z1 and Z2 were blank: they stay blank, and so follow the new thickness
+    // fiberDistance1 and fiberDistance2 were blank: they stay blank, and so follow the new thickness
     REQUIRE_FALSE(shell.fiberDistance1.has_value());
     REQUIRE_FALSE(shell.fiberDistance2.has_value());
     REQUIRE(cardAt<BarPropTable>(model).area == Approx(18.0));
@@ -160,7 +161,7 @@ TEST_CASE("a Z1 that was written is not moved by the thickness", "[model][design
         "ShellProp;10;3;0.01;;;;;;-0.002;0.004\n"
         "IsoMat;3;2.1E+11;;0.3\n"
         "DesignVar;1;T;0.01;0.001;1.\n"
-        "DesignPropRelation1;11;ShellProp;10;thickness;;;;1;1.\n");
+        "DesignPropRelationLinear;11;ShellProp;10;thickness;;;;1;1.\n");
     const DesignModel design = DesignModel::read(model);
     (void)applyDesign(model, design, pointOf(design, {{1, 0.3}}));
     const ShellPropCard shell = cardAt<ShellPropTable>(model);
@@ -177,7 +178,7 @@ TEST_CASE("the initial values leave a model whose relations are consistent exact
         "ShellProp;10;3;0.3\n"
         "DesignVar;1;T1;0.05;0.01;0.1\n"
         "DesignVar;2;T2;0.2\n"
-        "DesignPropRelation1;11;ShellProp;10;thickness;;;0.1;1;2.;2;0.5\n");
+        "DesignPropRelationLinear;11;ShellProp;10;thickness;;;0.1;1;2.;2;0.5\n");
     const DesignModel design = DesignModel::read(model);
     const std::uint64_t before = model.contentVersion();
     const DesignUpdate update = applyDesign(model, design, design.initialPoint());
@@ -190,9 +191,9 @@ TEST_CASE("the initial values leave a model whose relations are consistent exact
 TEST_CASE("a relation that drives a field the card does not have refuses the whole point and writes nothing",
           "[model][design]")
 {
-    Model model = readBulk(DECK + "DesignPropRelation1;16;RodProp;30;t;;;;3;1.\n");
+    Model model = readBulk(DECK + "DesignPropRelationLinear;16;RodProp;30;t;;;;3;1.\n");
     const DesignModel design = DesignModel::read(model);
-    const std::size_t bad = relationIndex(design, "DesignPropRelation1", 16);
+    const std::size_t bad = relationIndex(design, "DesignPropRelationLinear", 16);
     REQUIRE_FALSE(design.relations()[bad].applicable);
     REQUIRE_THAT(design.relations()[bad].problem, ContainsSubstring("RodProp"));
     REQUIRE_THAT(design.relations()[bad].problem, ContainsSubstring("named t"));
@@ -217,9 +218,9 @@ TEST_CASE(
         "IsoMat;3;2.1E+11;;0.3\n"
         "ShellProp;10;3;0.01\n"
         "DesignVar;1;T;0.01\n"
-        "DesignPropRelation1;11;BarProp;10;area;;;;1;1.\n"
-        "DesignPropRelation1;12;ShellProp;99;thickness;;;;1;1.\n"
-        "DesignPropRelation1;13;ShellProp;10;thickness;;;;7;1.\n");
+        "DesignPropRelationLinear;11;BarProp;10;area;;;;1;1.\n"
+        "DesignPropRelationLinear;12;ShellProp;99;thickness;;;;1;1.\n"
+        "DesignPropRelationLinear;13;ShellProp;10;thickness;;;;7;1.\n");
     const DesignModel design = DesignModel::read(model);
     REQUIRE_THAT(design.relations()[0].problem, ContainsSubstring("is a ShellProp, not a BarProp"));
     REQUIRE_THAT(design.relations()[1].problem, ContainsSubstring("property 99 does not exist"));
@@ -230,13 +231,13 @@ TEST_CASE(
 TEST_CASE("the limits of a relation clip the value, refuse it or are ignored, and the report says which was crossed",
           "[model][design]")
 {
-    // PMIN 0.5 on the thickness: x1 = 0.05 and x2 = 0.2 give 0.3
+    // minValue 0.5 on the thickness: x1 = 0.05 and x2 = 0.2 give 0.3
     const std::string deck =
         "IsoMat;3;2.1E+11;;0.3\n"
         "ShellProp;10;3;0.01\n"
         "DesignVar;1;T1;0.05\n"
         "DesignVar;2;T2;0.2\n"
-        "DesignPropRelation1;11;ShellProp;10;thickness;0.5;;0.1;1;2.;2;0.5\n";
+        "DesignPropRelationLinear;11;ShellProp;10;thickness;0.5;;0.1;1;2.;2;0.5\n";
     {
         Model model = readBulk(deck);
         const DesignModel design = DesignModel::read(model);
@@ -252,7 +253,7 @@ TEST_CASE("the limits of a relation clip the value, refuse it or are ignored, an
         DesignApplyOptions options;
         options.limits = DesignLimitMode::Error;
         REQUIRE_THROWS_WITH(applyDesign(model, design, design.initialPoint(), options),
-                            ContainsSubstring("DesignPropRelation1 11 gives ShellProp 10 thickness"));
+                            ContainsSubstring("DesignPropRelationLinear 11 gives ShellProp 10 thickness"));
         REQUIRE(cardAt<ShellPropTable>(model).thickness == 0.01);
     }
     {
@@ -267,7 +268,7 @@ TEST_CASE("the limits of a relation clip the value, refuse it or are ignored, an
 }
 
 TEST_CASE(
-    "the default PMIN follows the field: 1.0E-15 for a thickness, none for an offset, and none for a relation of "
+    "the default minValue follows the field: 1.0E-15 for a thickness, none for an offset, and none for a relation of "
     "one variable with no constant",
     "[model][design]")
 {
@@ -276,25 +277,26 @@ TEST_CASE(
                            "ShellProp;10;3;0.01\n"
                            "ShellQuad4;1;10;1;2;3;4\n"
                            "DesignVar;1;X;1.\n"
-                           "DesignPropRelation1;11;ShellProp;10;thickness;;;0.5;1;1.\n"
-                           "DesignElemRelation1;12;ShellQuad4;1;offset;;;0.5;1;1.\n"
-                           "DesignPropRelation1;13;ShellProp;10;nonStructMass;;;;1;1.\n"
-                           "DesignPropRelation2;14;ShellProp;10;fiberDistance1;;;1;DesignVar;1;1\n"
-                           "DesignPropRelation2;15;ShellProp;10;shearThicknessRatio;;;1;DesignVar;1;1\n"
+                           "DesignPropRelationLinear;11;ShellProp;10;thickness;;;0.5;1;1.\n"
+                           "DesignElemRelationLinear;12;ShellQuad4;1;offset;;;0.5;1;1.\n"
+                           "DesignPropRelationLinear;13;ShellProp;10;nonStructMass;;;;1;1.\n"
+                           "DesignPropRelationEquation;14;ShellProp;10;fiberDistance1;;;1;DesignVar;1;1\n"
+                           "DesignPropRelationEquation;15;ShellProp;10;shearThicknessRatio;;;1;DesignVar;1;1\n"
                            "DesignEquation;1;F(X)=X\n");
     const DesignModel design = DesignModel::read(model);
-    REQUIRE(design.relations()[relationIndex(design, "DesignPropRelation1", 11)].lowest == 1.0e-15);
-    REQUIRE(design.relations()[relationIndex(design, "DesignElemRelation1", 12)].lowest == -1.0e35);
-    const DesignRelation& oneVariable = design.relations()[relationIndex(design, "DesignPropRelation1", 13)];
+    REQUIRE(design.relations()[relationIndex(design, "DesignPropRelationLinear", 11)].lowest == 1.0e-15);
+    REQUIRE(design.relations()[relationIndex(design, "DesignElemRelationLinear", 12)].lowest == -1.0e35);
+    const DesignRelation& oneVariable = design.relations()[relationIndex(design, "DesignPropRelationLinear", 13)];
     REQUIRE_FALSE(oneVariable.defaultsApplied);
     REQUIRE(oneVariable.lowest == -1.0e35);
-    REQUIRE(design.relations()[relationIndex(design, "DesignPropRelation2", 14)].lowest == -1.0e35);
-    REQUIRE(design.relations()[relationIndex(design, "DesignPropRelation2", 15)].lowest == 1.0e-15);
+    REQUIRE(design.relations()[relationIndex(design, "DesignPropRelationEquation", 14)].lowest == -1.0e35);
+    REQUIRE(design.relations()[relationIndex(design, "DesignPropRelationEquation", 15)].lowest == 1.0e-15);
 }
 
-TEST_CASE("PVAL takes the first coefficient from the field, and a DesignFieldConstants constant is read before "
-          "anything is written",
-          "[model][design]")
+TEST_CASE(
+    "PropertyValue takes the first coefficient from the field, and a DesignFieldConstants constant is read before "
+    "anything is written",
+    "[model][design]")
 {
     Model model = readBulk(
         "IsoMat;3;2.1E+11;;0.3\n"
@@ -302,8 +304,8 @@ TEST_CASE("PVAL takes the first coefficient from the field, and a DesignFieldCon
         "RodProp;30;3;5.E-4\n"
         "DesignVar;1;S;1.\n"
         "DesignVar;2;P;1.\n"
-        "DesignPropRelation1;11;RodProp;30;area;;;;1;PropertyValue\n"
-        "DesignPropRelation2;12;ShellProp;10;thickness;;;1;DesignVar;1;2;DesignConstants;1;BASET\n"
+        "DesignPropRelationLinear;11;RodProp;30;area;;;;1;PropertyValue\n"
+        "DesignPropRelationEquation;12;ShellProp;10;thickness;;;1;DesignVar;1;2;DesignConstants;1;BASET\n"
         "DesignEquation;1;F(X,B)=B*X+0.1\n"
         "DesignFieldConstants;BASET;ShellProp;10;thickness\n");
     const DesignModel design = DesignModel::read(model);
@@ -320,8 +322,8 @@ TEST_CASE("an equation whose DesignConstants constant is a table or does not exi
         "IsoMat;3;2.1E+11;;0.3\n"
         "ShellProp;10;3;0.2\n"
         "DesignVar;1;S;1.\n"
-        "DesignPropRelation2;12;ShellProp;10;thickness;;;1;DesignVar;1;1;DesignConstants;1;FREQ\n"
-        "DesignPropRelation2;13;ShellProp;10;nonStructMass;;;1;DesignVar;1;1;DesignConstants;1;NOPE\n"
+        "DesignPropRelationEquation;12;ShellProp;10;thickness;;;1;DesignVar;1;1;DesignConstants;1;FREQ\n"
+        "DesignPropRelationEquation;13;ShellProp;10;nonStructMass;;;1;DesignVar;1;1;DesignConstants;1;NOPE\n"
         "DesignEquation;1;F(X,B)=B*X\n"
         "DesignConstants;FREQ;7\n");
     const DesignModel design = DesignModel::read(model);
@@ -341,19 +343,19 @@ TEST_CASE("the fields of property cards use neutral names and indexed selectors"
         "RodProp;25;3;5.E-4;1.E-8;0.;0.01\n"
         "TubeProp;26;3;0.05;0.004\n"
         "DesignVar;1;X;1.\n"
-        "DesignPropRelation1;1;BarProp;20;bendingInertia1;;;;1;2.\n"
-        "DesignPropRelation1;2;BarProp;20;area;;;;1;3.\n"
-        "DesignPropRelation1;3;BarShapeProp;21;dimension(2);;;;1;0.002\n"
-        "DesignPropRelation1;4;BarShapeProp;21;nonStructMass;;;;1;0.5\n"
-        "DesignPropRelation1;5;BeamProp;22;area(EndA);;;;1;1.5\n"
-        "DesignPropRelation1;6;BeamProp;22;bendingInertia1(EndB);;;;1;9.\n"
-        "DesignPropRelation1;7;BeamShapeProp;23;dimension(2)(EndB);;;;1;0.004\n"
-        "DesignPropRelation1;8;CompProp;24;plyThickness(2);;;;1;0.25\n"
-        "DesignPropRelation1;9;CompProp;24;plyAngle(1);;;;1;10.\n"
-        "DesignPropRelation1;10;RodProp;25;torsionStressCoefficient;;;;1;0.001\n"
-        "DesignPropRelation1;11;TubeProp;26;outerDiameter;;;;1;0.06\n"
-        "DesignPropRelation1;12;BeamProp;22;area(2);;;;1;0.5\n"); // the first station after end A: the end B of this
-                                                                  // two station card
+        "DesignPropRelationLinear;1;BarProp;20;bendingInertia1;;;;1;2.\n"
+        "DesignPropRelationLinear;2;BarProp;20;area;;;;1;3.\n"
+        "DesignPropRelationLinear;3;BarShapeProp;21;dimension(2);;;;1;0.002\n"
+        "DesignPropRelationLinear;4;BarShapeProp;21;nonStructMass;;;;1;0.5\n"
+        "DesignPropRelationLinear;5;BeamProp;22;area(EndA);;;;1;1.5\n"
+        "DesignPropRelationLinear;6;BeamProp;22;bendingInertia1(EndB);;;;1;9.\n"
+        "DesignPropRelationLinear;7;BeamShapeProp;23;dimension(2)(EndB);;;;1;0.004\n"
+        "DesignPropRelationLinear;8;CompProp;24;plyThickness(2);;;;1;0.25\n"
+        "DesignPropRelationLinear;9;CompProp;24;plyAngle(1);;;;1;10.\n"
+        "DesignPropRelationLinear;10;RodProp;25;torsionStressCoefficient;;;;1;0.001\n"
+        "DesignPropRelationLinear;11;TubeProp;26;outerDiameter;;;;1;0.06\n"
+        "DesignPropRelationLinear;12;BeamProp;22;area(2);;;;1;0.5\n"); // the first station after end A: the end B of
+                                                                       // this two station card
     const DesignModel design = DesignModel::read(model);
     for (const DesignRelation& relation : design.relations())
     {
@@ -388,23 +390,23 @@ TEST_CASE(
         "ShellProp;10;3;0.01\n"
         "BeamProp;22;3;1.;2.;3.;0.;4.;0.1\n"
         "BeamShapeProp;23;3;;Tube;0.05;0.004\n"
-        "BushProp;30;Stiffness;1.E+3;1.E+3;1.E+3;1.E+3;1.E+3;1.E+3\n"
+        "BushingProp;30;Stiffness;1.E+3;1.E+3;1.E+3;1.E+3;1.E+3;1.E+3\n"
         "DesignVar;1;X;1.\n"
-        "DesignPropRelation1;1;BarProp;20;area(EndB);;;;1;1.\n"
-        "DesignPropRelation1;2;ShellProp;10;bendingStiffnessRatio;;;;1;1.\n"
-        "DesignPropRelation1;3;ShellProp;10;nonStructMass;;;;1;1.\n"
-        "DesignPropRelation1;4;BeamProp;22;area(EndB);;;;1;1.\n"
-        "DesignPropRelation1;5;BeamShapeProp;23;sectionGroup;;;;1;1.\n"
-        "DesignPropRelation1;6;BushProp;30;stiffness1;;;;1;1.\n"
-        "DesignPropRelation1;7;ShellProp;10;membraneMatId;;;;1;1.\n");
+        "DesignPropRelationLinear;1;BarProp;20;area(EndB);;;;1;1.\n"
+        "DesignPropRelationLinear;2;ShellProp;10;bendingStiffnessRatio;;;;1;1.\n"
+        "DesignPropRelationLinear;3;ShellProp;10;nonStructMass;;;;1;1.\n"
+        "DesignPropRelationLinear;4;BeamProp;22;area(EndB);;;;1;1.\n"
+        "DesignPropRelationLinear;5;BeamShapeProp;23;sectionGroup;;;;1;1.\n"
+        "DesignPropRelationLinear;6;BushingProp;30;stiffness1;;;;1;1.\n"
+        "DesignPropRelationLinear;7;ShellProp;10;membraneMatId;;;;1;1.\n");
     const DesignModel design = DesignModel::read(model);
     const auto problem = [&](base::EntityId id) { return design.relations()[id - 1].problem; };
     REQUIRE_THAT(problem(1), ContainsSubstring("BarProp has no field named area(EndB)"));
     REQUIRE(design.relations()[1].applicable);
-    REQUIRE(design.relations()[2].applicable); // field 9 is the NSM
+    REQUIRE(design.relations()[2].applicable); // field 9 is the NonStructMass
     REQUIRE_THAT(problem(4), ContainsSubstring("no station at stationRatio 1.0"));
     REQUIRE_THAT(problem(5), ContainsSubstring("BeamShapeProp has no field named sectionGroup"));
-    REQUIRE_THAT(problem(6), ContainsSubstring("cannot design the fields of a BushProp"));
+    REQUIRE_THAT(problem(6), ContainsSubstring("cannot design the fields of a BushingProp"));
     REQUIRE_THAT(problem(7), ContainsSubstring("ShellProp has no field named membraneMatId"));
 }
 
@@ -417,10 +419,10 @@ TEST_CASE("the fields of a material and of an element", "[model][design]")
                            "ShellQuad4;42;10;1;2;3;4\n"
                            "ShellProp;10;3;0.01\n"
                            "DesignVar;1;X;1.\n"
-                           "DesignMatRelation1;1;IsoMat;3;youngsModulus;;;;1;1.E+11\n"
-                           "DesignElemRelation1;2;PointMassInertia;40;mass;;;;1;3.\n"
-                           "DesignElemRelation1;3;SpringDofInline;41;stiffness;;;;1;2.\n"
-                           "DesignElemRelation1;4;ShellQuad4;42;offset;;;0.1;1;0.5\n");
+                           "DesignMatRelationLinear;1;IsoMat;3;youngsModulus;;;;1;1.E+11\n"
+                           "DesignElemRelationLinear;2;PointMassInertia;40;mass;;;;1;3.\n"
+                           "DesignElemRelationLinear;3;SpringDofInline;41;stiffness;;;;1;2.\n"
+                           "DesignElemRelationLinear;4;ShellQuad4;42;offset;;;0.1;1;0.5\n");
     const DesignModel design = DesignModel::read(model);
     for (const DesignRelation& relation : design.relations())
     {
@@ -430,7 +432,7 @@ TEST_CASE("the fields of a material and of an element", "[model][design]")
     (void)applyDesign(model, design, pointOf(design, {{1, 2.0}}));
     const IsoMatCard material = cardAt<IsoMatTable>(model);
     REQUIRE(material.youngsModulus == Approx(2.0e11));
-    // G was E/(2 (1 + NU)) for the old E and NU, so it is that for the new E
+    // node was E/(2 (1 + NU)) for the old E and NU, so it is that for the new E
     REQUIRE(material.shearModulus == Approx(2.0e11 / (2.0 * 1.3)));
     REQUIRE(cardAt<PointMassInertiaTable>(model).mass == Approx(6.0));
     REQUIRE(cardAt<SpringDofInlineTable>(model).stiffness == Approx(4.0));
@@ -445,12 +447,13 @@ TEST_CASE("two relations on one field are an error, and so are two DesignVarLink
             "IsoMat;3;2.1E+11;;0.3\n"
             "ShellProp;10;3;0.01\n"
             "DesignVar;1;X;1.\n"
-            "DesignPropRelation1;1;ShellProp;10;thickness;;;;1;1.\n"
-            "DesignPropRelation1;2;ShellProp;10;thickness;;;;1;2.\n");
+            "DesignPropRelationLinear;1;ShellProp;10;thickness;;;;1;1.\n"
+            "DesignPropRelationLinear;2;ShellProp;10;thickness;;;;1;2.\n");
         const DesignModel design = DesignModel::read(model);
         REQUIRE_THROWS_WITH(
             applyDesign(model, design, design.initialPoint()),
-            ContainsSubstring("DesignPropRelation1 1 and DesignPropRelation1 2 both drive ShellProp 10 thickness"));
+            ContainsSubstring(
+                "DesignPropRelationLinear 1 and DesignPropRelationLinear 2 both drive ShellProp 10 thickness"));
     }
     {
         Model model = readBulk(
@@ -470,7 +473,7 @@ TEST_CASE("a DesignNodeMove is a shape term of the design, and a ply by its glob
         "IsoMat;3;2.1E+11;;0.3\n"
         "DesignVar;1;X;1.\n"
         "DesignNodeMove;1;1;;1.;1.;0.;0.\n"
-        "DesignPropRelation1;1;GlobalPly;100;t;;;;1;1.\n");
+        "DesignPropRelationLinear;1;GlobalPly;100;t;;;;1;1.\n");
     const DesignModel design = DesignModel::read(model);
     REQUIRE(design.notApplied().empty());
     REQUIRE(design.shapeTerms().size() == 1);
@@ -480,9 +483,10 @@ TEST_CASE("a DesignNodeMove is a shape term of the design, and a ply by its glob
     REQUIRE_THAT(design.relations()[0].problem, ContainsSubstring("kind GlobalPly"));
 }
 
-TEST_CASE("DesignTopometryRegion, DesignBeadRegion, DesignLoadRelation1 and DesignControlSurface are listed as not "
-          "applied, with the variables of the last two used",
-          "[model][design]")
+TEST_CASE(
+    "DesignTopometryRegion, DesignBeadRegion, DesignLoadRelationLinear and DesignControlSurface are listed as not "
+    "applied, with the variables of the last two used",
+    "[model][design]")
 {
     // The regions of a topometry and a topography optimisation name no design variable (the solver makes theirs); a
     // designed load and a designed control surface setting name one each. DesignVar 3 is named by nothing.
@@ -494,7 +498,7 @@ TEST_CASE("DesignTopometryRegion, DesignBeadRegion, DesignLoadRelation1 and Desi
         "DesignVar;3;Z;1.\n"
         "DesignTopometryRegion;7;ShellProp;10;thickness;0.5\n"
         "DesignBeadRegion;8;ShellProp;10;1.;2.;70.\n"
-        "DesignLoadRelation1;9;PointForceLoad;300;magnitude;;;;;;;;;1;2.\n"
+        "DesignLoadRelationLinear;9;PointForceLoad;300;magnitude;;;;;;;;;1;2.\n"
         "DesignControlSurface;11;FLAP;5;2;0.5\n");
     const DesignModel design = DesignModel::read(model);
     // Not applied: each card with its ID and a reason that says what it is. They are left alone.
@@ -502,13 +506,13 @@ TEST_CASE("DesignTopometryRegion, DesignBeadRegion, DesignLoadRelation1 and Desi
     REQUIRE((design.notApplied()[0].card == "DesignBeadRegion" && design.notApplied()[0].id == 8));
     REQUIRE((design.notApplied()[1].card == "DesignTopometryRegion" && design.notApplied()[1].id == 7));
     REQUIRE_THAT(design.notApplied()[1].reason, ContainsSubstring("topometry"));
-    REQUIRE((design.notApplied()[2].card == "DesignLoadRelation1" && design.notApplied()[2].id == 9));
+    REQUIRE((design.notApplied()[2].card == "DesignLoadRelationLinear" && design.notApplied()[2].id == 9));
     REQUIRE_THAT(design.notApplied()[2].reason, ContainsSubstring("PointForceLoad"));
     REQUIRE_THAT(design.notApplied()[2].reason, ContainsSubstring("300"));
     REQUIRE((design.notApplied()[3].card == "DesignControlSurface" && design.notApplied()[3].id == 11));
     REQUIRE_THAT(design.notApplied()[3].reason, ContainsSubstring("FLAP"));
     REQUIRE(design.relations().empty());
-    // The variable of a DesignLoadRelation1 term and the one of a DesignControlSurface are used, the third is not.
+    // The variable of a DesignLoadRelationLinear term and the one of a DesignControlSurface are used, the third is not.
     REQUIRE(design.isUsed(1));
     REQUIRE(design.isUsed(2));
     REQUIRE_FALSE(design.isUsed(3));
@@ -524,7 +528,7 @@ TEST_CASE("the values of the variables out of their bounds are reported and the 
         "IsoMat;3;2.1E+11;;0.3\n"
         "ShellProp;10;3;0.01\n"
         "DesignVar;1;T;0.05;0.01;0.1\n"
-        "DesignPropRelation1;1;ShellProp;10;thickness;;;;1;1.\n");
+        "DesignPropRelationLinear;1;ShellProp;10;thickness;;;;1;1.\n");
     const DesignModel design = DesignModel::read(model);
     const DesignUpdate update = applyDesign(model, design, pointOf(design, {{1, 0.5}}));
     REQUIRE(update.variableBounds == std::vector<std::int8_t>{1});
@@ -534,7 +538,7 @@ TEST_CASE("the values of the variables out of their bounds are reported and the 
     REQUIRE(below.variableBounds == std::vector<std::int8_t>{-1});
 }
 
-TEST_CASE("setting the initial values gives the DESVAR cards the design point, the dependent ones included",
+TEST_CASE("setting the initial values gives the DesignVar cards the design point, the dependent ones included",
           "[model][design]")
 {
     Model model = readBulk(DECK);

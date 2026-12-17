@@ -276,14 +276,14 @@ test("the aeroelastic selections of a subcase and the fields of their cards are 
 // force monitor.
 test("the monitor points table gives each point with the boxes, panels, grid points and elements it sums", () => {
   oor.writeFile("/work/monitor-points.oos", ["[executive]", "SolutionSequence;144", "[case]", "SubcaseStart;1",
-    "[model]", "AeroBoxList;26;103;107", "AeroBoxList;27;100;Through;102", "IdListSet1;51;1;2;3",
-    "IdListSet1;61;1;2", "IdListSet1;62;11;12", "AeroComponent;PANEL;AeroPanels;100",
+    "[model]", "AeroBoxList;26;103;107", "AeroBoxList;27;100;Through;102", "IdList;51;1;2;3",
+    "IdList;61;1;2", "IdList;62;11;12", "AeroComponent;PANEL;AeroPanels;100",
     "AeroComponent;AFT;AeroBoxList;26", "AeroComponent;FORE;AeroBoxList;27", "AeroComponentUnion;BOTH;AFT;FORE",
-    "AeroComponent;WING;IdListSet1;51", "MonitorIntegratedLoad1;MPANEL;the panel;123456;PANEL;0;0.;0.;0.",
-    "MonitorIntegratedLoad1;MBOTH;both lists;35;BOTH;0;1.;2.;3.",
-    "MonitorIntegratedLoad1;MWING;the structure;123456;WING;0;0.;0.;0.",
-    "MonitorIntegratedLoad1;LOST;no such component;123456;NOWHERE;0;0.;0.;0.",
-    "MonitorNodeForceSum3;ROOT;the root;123456;61;62;0;0.;0.;0.;S", ""].join("\n"));
+    "AeroComponent;WING;IdList;51", "MonitorIntegratedLoad;MPANEL;the panel;123456;PANEL;0;0.;0.;0.",
+    "MonitorIntegratedLoad;MBOTH;both lists;35;BOTH;0;1.;2.;3.",
+    "MonitorIntegratedLoad;MWING;the structure;123456;WING;0;0.;0.;0.",
+    "MonitorIntegratedLoad;LOST;no such component;123456;NOWHERE;0;0.;0.;0.",
+    "MonitorNodeForceSum;ROOT;the root;123456;61;62;0;0.;0.;0.;S", ""].join("\n"));
   const deck = oor.readModel("/work/monitor-points.oos");
   const table = oor.runQuery("aeroMonitorPointsTable", { deck });
   try {
@@ -313,13 +313,13 @@ test("the monitor points table gives each point with the boxes, panels, grid poi
 });
 
 // A displacement point follows a component given as the integrated loads' are, through the components of its grid
-// points that it samples (INDDOF, 123 when blank); a strip coefficient point lists the AeroLiftingPanel1 panels whose
+// points that it samples (INDDOF, 123 when blank); a strip coefficient point lists the AeroLiftingPanel panels whose
 // strips it gives, or every one of them for ALL, and its moment reference on the chord (a quarter when blank).
 test("the monitor points table gives the displacement and strip coefficient points with what they follow", () => {
   oor.writeFile("/work/monitor-displacements.oos", ["[executive]", "SolutionSequence;144", "[case]",
-    "SubcaseStart;1", "[model]", "AeroLiftingPanelProp1;10", "AeroLiftingPanel1;100;10;;2;2;;;1;0.;0.;0.;1.;0.;1.;0.;1.",
-    "AeroLiftingPanel1;200;10;;2;2;;;1;0.;2.;0.;1.;0.;3.;0.;1.", "IdListSet1;51;1;2;3",
-    "AeroComponent;WING;IdListSet1;51", "AeroComponent;PANEL;AeroPanels;100",
+    "SubcaseStart;1", "[model]", "AeroLiftingPanelProp;10", "AeroLiftingPanel;100;10;;2;2;;;1;0.;0.;0.;1.;0.;1.;0.;1.",
+    "AeroLiftingPanel;200;10;;2;2;;;1;0.;2.;0.;1.;0.;3.;0.;1.", "IdList;51;1;2;3",
+    "AeroComponent;WING;IdList;51", "AeroComponent;PANEL;AeroPanels;100",
     "MonitorDisplacement;TIP;the tip;35;WING;0;1.;2.;0.;;1236",
     "MonitorDisplacement;BOXES;the boxes;3;PANEL;0;0.5;0.5;0.",
     "MonitorDisplacement;LOST;no such component;3;NOWHERE;0;0.;0.;0.",
@@ -354,8 +354,8 @@ test("the monitor points table gives the displacement and strip coefficient poin
 // label (whatever the case): none without a card, and no count when a list a card names does not exist.
 test("the control surfaces table gives the structural grid points of each component of a surface", () => {
   oor.writeFile("/work/surface-nodes.oos", ["[executive]", "SolutionSequence;144", "[case]", "SubcaseStart;1",
-    "[model]", "RectFrame2;7;;0.75;0.;0.;0.75;0.;1.;1.75;0.;0.", "AeroBoxList;26;103;107", "AeroBoxList;27;100;101",
-    "IdListSet1;61;11;12;13", "IdListSet1;62;21;22", "AeroControlSurface;1;Flap;7;26;7;27",
+    "[model]", "RectFrameByPoints;7;;0.75;0.;0.;0.75;0.;1.;1.75;0.;0.", "AeroBoxList;26;103;107", "AeroBoxList;27;100;101",
+    "IdList;61;11;12;13", "IdList;62;21;22", "AeroControlSurface;1;Flap;7;26;7;27",
     "AeroControlSurface;2;Tab;7;26", "AeroControlSurface;3;Slat;7;27", "AeroControlSurfaceNodes;5;FLAP;61;62",
     "AeroControlSurfaceNodes;6;Slat;99", ""].join("\n"));
   const deck = oor.readModel("/work/surface-nodes.oos");
@@ -386,4 +386,15 @@ test("the forms of a record give its fields in the order a model file writes the
     { key: "DependentDofs", fields: [], list: ["dependentNode", "dependentComponents"] });
   assert.equal(oor.cardRecordForms("CompProp")[0].groups[0].count, null);
   assert.throws(() => oor.cardRecordForms("NoSuchCard"));
+});
+
+test("the former name of a card is read as the current one", () => {
+  oor.writeFile("/work/former.oos", ["[model]", "RectFrame2;7;;0.;0.;0.;0.;0.;1.;1.;0.;0.", ""].join("\n"));
+  const deck = oor.readModel("/work/former.oos");
+  const table = oor.cardTable(deck, "RectFrame2", ["id"]);
+  try {
+    assert.equal(deck.cardCounts().RectFrameByPoints, 1);
+    assert.deepEqual(Array.from(table.column("id").values), [7]);
+    assert.deepEqual(deck.diagnostics().map((diagnostic) => diagnostic.code), ["card.former-name"]);
+  } finally { table.delete(); deck.delete(); }
 });

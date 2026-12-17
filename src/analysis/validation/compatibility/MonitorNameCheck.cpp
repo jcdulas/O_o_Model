@@ -3,10 +3,10 @@
 #include "oor/base/text/TextUtilities.hpp"
 #include "oor/model/cards/matrices/monitorChordNormalCoeffs/MonitorChordNormalCoeffsTable.hpp"
 #include "oor/model/cards/matrices/monitorDisplacement/MonitorDisplacementTable.hpp"
-#include "oor/model/cards/matrices/monitorElemLoad2/MonitorElemLoad2Table.hpp"
+#include "oor/model/cards/matrices/monitorElemLoad/MonitorElemLoadTable.hpp"
 #include "oor/model/cards/matrices/monitorGroup/MonitorGroupTable.hpp"
-#include "oor/model/cards/matrices/monitorIntegratedLoad1/MonitorIntegratedLoad1Table.hpp"
-#include "oor/model/cards/matrices/monitorNodeForceSum3/MonitorNodeForceSum3Table.hpp"
+#include "oor/model/cards/matrices/monitorIntegratedLoad/MonitorIntegratedLoadTable.hpp"
+#include "oor/model/cards/matrices/monitorNodeForceSum/MonitorNodeForceSumTable.hpp"
 #include "oor/model/cards/matrices/monitorSum/MonitorSumTable.hpp"
 #include "oor/model/cards/matrices/monitorSumLocated/MonitorSumLocatedTable.hpp"
 #include "oor/model/cards/matrices/monitorSumTotal/MonitorSumTotalTable.hpp"
@@ -21,18 +21,18 @@ namespace
 {
 
 // How many cards of the deck define each monitor result name. The name of a monitor point or of a sum is the key of its
-// card; a structural and an aerodynamic MonitorIntegratedLoad1 may share one, so the cards are
+// card; a structural and an aerodynamic MonitorIntegratedLoad may share one, so the cards are
 // counted.
 using NameCounts = std::map<std::string, int>;
 
 void countDefinitions(NameCounts& counts, const model::Model& model)
 {
-    forEachCard<model::MonitorIntegratedLoad1Table>(
-        model, [&](const model::MonitorIntegratedLoad1Card& card, model::CardLocation) { ++counts[card.name]; });
-    forEachCard<model::MonitorElemLoad2Table>(
-        model, [&](const model::MonitorElemLoad2Card& card, model::CardLocation) { ++counts[card.name]; });
-    forEachCard<model::MonitorNodeForceSum3Table>(
-        model, [&](const model::MonitorNodeForceSum3Card& card, model::CardLocation) { ++counts[card.name]; });
+    forEachCard<model::MonitorIntegratedLoadTable>(
+        model, [&](const model::MonitorIntegratedLoadCard& card, model::CardLocation) { ++counts[card.name]; });
+    forEachCard<model::MonitorElemLoadTable>(
+        model, [&](const model::MonitorElemLoadCard& card, model::CardLocation) { ++counts[card.name]; });
+    forEachCard<model::MonitorNodeForceSumTable>(
+        model, [&](const model::MonitorNodeForceSumCard& card, model::CardLocation) { ++counts[card.name]; });
     forEachCard<model::MonitorDisplacementTable>(
         model, [&](const model::MonitorDisplacementCard& card, model::CardLocation) { ++counts[card.name]; });
     forEachCard<model::MonitorChordNormalCoeffsTable>(
@@ -45,11 +45,11 @@ void countDefinitions(NameCounts& counts, const model::Model& model)
         model, [&](const model::MonitorSumTotalCard& card, model::CardLocation) { ++counts[card.entryName]; });
 }
 
-// The monitor results that a MonitorSum, MonitorSumLocated, MonitorSumTotal or MonitorGroup names are matched by NAME,
-// not by an ID, against the cards that define a monitor result: the monitor points MonitorIntegratedLoad1,
-// MonitorElemLoad2, MonitorNodeForceSum3, MonitorDisplacement and MonitorChordNormalCoeffs and the sums themselves (a
-// sum may add the result of another one). The names of the whole deck count, because a deck may keep its monitor points
-// in a part. A sum whose NAME is the one it adds scales that monitor result: another card has to define it.
+// The monitor results that a MonitorSum, MonitorSumLocated, MonitorSumTotal or MonitorGroup names are matched by
+// entryName, not by an ID, against the cards that define a monitor result: the monitor points MonitorIntegratedLoad,
+// MonitorElemLoad, MonitorNodeForceSum, MonitorDisplacement and MonitorChordNormalCoeffs and the sums themselves (a sum
+// may add the result of another one). The names of the whole deck count, because a deck may keep its monitor points in
+// a part. A sum whose entryName is the one it adds scales that monitor result: another card has to define it.
 class MonitorNameCheck final : public ValidationCheck
 {
 public:
@@ -66,8 +66,8 @@ public:
             countDefinitions(counts, *each);
         const model::Model& model = context.model();
 
-        // `owner` is the NAME of the card that names `name` (empty for a monitor group, whose own name is not a monitor
-        // result).
+        // `owner` is the memberNames of the card that names `name` (empty for a monitor group, whose own name is not a
+        // monitor result).
         const auto report =
             [&](const std::string& owner, const std::string& name, model::CardLocation where, const char* field)
         {
@@ -80,7 +80,7 @@ public:
                 return;
             sink.reportCard(where, field, "names the monitor result " + name + ", which no card of the deck defines",
                             "define it with a " +
-                                cardLabels(model, {"MonitorIntegratedLoad1", "MonitorElemLoad2", "MonitorNodeForceSum3",
+                                cardLabels(model, {"MonitorIntegratedLoad", "MonitorElemLoad", "MonitorNodeForceSum",
                                                    "MonitorDisplacement", "MonitorChordNormalCoeffs"}) +
                                 " card, or correct the name");
         };

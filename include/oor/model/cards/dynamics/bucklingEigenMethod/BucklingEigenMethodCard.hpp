@@ -7,32 +7,33 @@
 namespace oor::model
 {
 
-// METHOD of a buckling analysis: inverse power or enhanced inverse power. The format reference gives no default and
+// method of a buckling analysis: inverse power or enhanced inverse power. The format gives no default and
 // asks for one of the two words; this card accepts a blank, as "not given".
 enum class BucklingMethod : std::uint8_t
 {
     NotGiven, // blank
-    Inv,      // INV
-    Sinv      // SINV
+    Inv,      // InverseIteration
+    Sinv      // SturmInverse
 };
 
-// NORM of a buckling analysis: how the eigenvectors are scaled.
+// norm of a buckling analysis: how the eigenvectors are scaled.
 enum class BucklingNorm : std::uint8_t
 {
-    Max,  // MAX: the largest component is one (the default)
-    Point // POINT: the component of point G and component C is one
+    Max,  // Maximum: the largest component is one (the default)
+    Point // GeomPoint: the component of point normNode and component normComponent is one
 };
 
-// One BucklingEigenMethod card: the data for a buckling analysis (selected by METHOD in Case Control, with
+// One BucklingEigenMethod card: the data for a buckling analysis (selected by method in Case Control, with
 // LanczosEigenMethod).
 //
-// Card layout:
-//   BucklingEigenMethod  SID  METHOD  L1  L2  NEP  NDP  NDN
-//                        NORM G  C
-// The eigenvalue range of interest is [L1, L2]. NEP estimates the roots in the positive range (not used by SINV); NDP
-// and NDN are the roots wanted in the positive and the negative range, 3 * NEP when blank: stored resolved (0 is a
-// blank NEP, NDP or NDN that has nothing to resolve from) and written when not zero. G and C are the point for NORM =
-// POINT: the format reference asks for them only then, and this card does not refuse them with MAX.
+// Record: BucklingEigenMethod;id;method;lowerEigenvalue;upperEigenvalue;estimatedModeCount;desiredPositiveModeCount;
+//     desiredNegativeModeCount;norm;normNode;normComponent
+// The eigenvalue range of interest is [lowerEigenvalue, upperEigenvalue]. estimatedModeCount estimates the roots in the
+// positive range (not used by SturmInverse); desiredPositiveModeCount and desiredNegativeModeCount are the roots wanted
+// in the positive and the negative range, 3 * estimatedModeCount when blank: stored resolved (0 is a blank
+// estimatedModeCount, desiredPositiveModeCount or desiredNegativeModeCount that has nothing to resolve from) and
+// written when not zero. normNode and normComponent are the point for norm = GeomPoint: the format asks for them only
+// then, and this card does not refuse them with Maximum.
 struct BucklingEigenMethodCard
 {
     base::EntityId id = 0;
@@ -43,7 +44,7 @@ struct BucklingEigenMethodCard
     std::int32_t desiredPositiveModeCount = 0;
     std::int32_t desiredNegativeModeCount = 0;
     BucklingNorm norm = BucklingNorm::Max;
-    base::EntityId normNode = 0;    // grid or scalar point of NORM = POINT; 0 is blank
+    base::EntityId normNode = 0;    // grid or scalar point of norm = Point; 0 is blank
     std::int32_t normComponent = 0; // its component; 0 is blank
 };
 

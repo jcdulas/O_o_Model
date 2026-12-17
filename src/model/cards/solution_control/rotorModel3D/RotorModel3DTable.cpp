@@ -9,7 +9,7 @@ namespace oor::model
 namespace
 {
 
-// The lists of ELEM and PROP have THRU and no BY, and go up.
+// The lists of Elements and Property have Through and no By, and go up.
 constexpr ContactRunRules RULES{.allowBy = false, .allowDescending = false};
 
 constexpr int FIELDS_ON_FIRST_LINE = 8;
@@ -55,7 +55,7 @@ std::optional<RotorModel3DCard> RotorModel3DFormat::read(FieldReader& reader)
         {
             reader.error("card.bad-value",
                          "the first line of a " + std::string(reader.cardName()) + " has the " + std::string("id") +
-                             " and the FRAME only",
+                             " and the frame only",
                          "");
             break;
         }

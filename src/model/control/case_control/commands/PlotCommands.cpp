@@ -3,9 +3,9 @@
 namespace oor::model
 {
 
-// format reference, the structure plot commands and the grid point stress commands of OUTPUT(PLOT) / OUTPUT(POST)
-// blocks. The arguments of a plot command are a language of their own (SET, ORIGIN, SYMBOL, ...): each command keeps
-// them as text.
+// format, the structure plot commands and the grid point stress commands of OutputBlock(PlotOnly) /
+// OutputBlock(PostprocessingOutput) blocks. The arguments of a plot command are a language of their own (SetDefinition,
+// PlotOrigin, SYMBOL, ...): each command keeps them as text.
 void definePlotCommands(CommandCatalogue& commands)
 {
     commands.text("PlotDraw").inBlock();
@@ -15,7 +15,7 @@ void definePlotCommands(CommandCatalogue& commands)
     commands.text("PlotScale").inBlock();
     commands.text("PlotCharacterScale").inBlock();
     commands.text("PlotOrigin").inBlock();
-    commands.text("PlotMaximumDeformation"); // MAXIMUM DEFORMATION x
+    commands.text("PlotMaximumDeformation"); // PlotMaximumDeformation DEFORMATION x
     commands.text("PlotDistortion").inBlock();
     commands.text("PlotCamera").inBlock();
     commands.text("PlotContour").inBlock();

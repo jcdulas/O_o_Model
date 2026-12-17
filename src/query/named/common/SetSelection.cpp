@@ -2,7 +2,7 @@
 
 #include "oor/analysis/validation/engine/ValidationSupport.hpp"
 #include "oor/base/ids/IdRangeExpansion.hpp"
-#include "oor/model/cards/sets/idListSet1/IdListSet1Table.hpp"
+#include "oor/model/cards/sets/idList/IdListTable.hpp"
 #include "oor/model/control/case_control/CaseLineages.hpp"
 #include "oor/model/references/ReferenceChecker.hpp"
 #include "oor/query/QueryErrors.hpp"
@@ -59,9 +59,10 @@ std::vector<base::EntityId> allLoadSets(const model::Model& model)
 
 ParameterInfo expandCombinationsParameter()
 {
-    return parameter(std::string(EXPAND_COMBINATIONS), ParameterKind::Bool, "True",
-                     "False: each load set once with its own cards (setId the set of the card, scale 1), a LOAD "
-                     "combination replaced by the sets it reaches; loadCombinationsTable gives its factors");
+    return parameter(
+        std::string(EXPAND_COMBINATIONS), ParameterKind::Bool, "True",
+        "False: each load set once with its own cards (setId the set of the card, scale 1), a LoadCombination "
+        "combination replaced by the sets it reaches; loadCombinationsTable gives its factors");
 }
 
 LoadSetListing::LoadSetListing(const model::Model& model, const analysis::LoadSetIndex& index,
@@ -83,7 +84,8 @@ LoadSetListing::LoadSetListing(const model::Model& model, const analysis::LoadSe
     {
         for (const analysis::ReachedSet& reached : analysis::LoadSets::reachedSets(model, index, sid))
             m_sets.push_back(reached.sid);
-        // the cards of its own of a set that also holds a LOAD entry (the expansion loads them, with the scale 1)
+        // the cards of its own of a set that also holds a LoadCombination entry (the expansion loads them, with the
+        // scale 1)
         if (index.hasOwnCards(sid))
             m_sets.push_back(sid);
     }
@@ -127,21 +129,21 @@ std::vector<std::int32_t> idSetMembers(const model::Model& model, const NamedIdS
         if (const auto sid = base::toEntityId(*set.setId))
             for (const model::CardLocation location : model::cardsOfSet(model, model::CardCategory::Set, *sid))
             {
-                if (location.table != model::typeIndexOf<model::IdListSet1Table>())
+                if (location.table != model::typeIndexOf<model::IdListTable>())
                     continue;
                 found = true;
-                const model::IdListSet1Card card =
-                    static_cast<const model::IdListSet1Table&>(*model.findTable(location.table)).card(location.row);
+                const model::IdListCard card =
+                    static_cast<const model::IdListTable&>(*model.findTable(location.table)).card(location.row);
                 std::uint64_t count = ids.size();
                 for (const model::IdRun& run : card.ids)
                     count += base::idRangeCount(run.first, run.last);
-                base::requireExpandable(count, std::string(query) + ": the IdListSet1 " + std::to_string(*set.setId));
+                base::requireExpandable(count, std::string(query) + ": the IdList " + std::to_string(*set.setId));
                 for (const model::IdRun& run : card.ids)
                     for (std::int64_t id = run.first; id <= run.last; ++id)
                         ids.push_back(static_cast<std::int32_t>(id));
             }
         if (!found)
-            throw QueryError(std::string(query) + ": there is no IdListSet1 with the ID " + std::to_string(*set.setId));
+            throw QueryError(std::string(query) + ": there is no IdList with the ID " + std::to_string(*set.setId));
     }
     std::sort(ids.begin(), ids.end());
     ids.erase(std::unique(ids.begin(), ids.end()), ids.end());

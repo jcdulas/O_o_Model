@@ -91,7 +91,8 @@ std::optional<CardProblem> IsoMatStressDependentFormat::check(const IsoMatStress
     if (card.hardeningRule < 1 || card.hardeningRule > 3)
         return CardProblem{"card.bad-value", std::string(CardProblem::FIELD) + " must be 1, 2 or 3", "hardeningRule"};
     if (card.kind == IsoMatStressDependentType::NonlinearElastic)
-        return std::nullopt; // H, YF, HR, LIMIT1 and LIMIT2 are not used
+        return std::nullopt; // hardeningSlope, yieldFunction, hardeningRule, initialYieldStress and frictionAngle are
+                             // not used
     // A plastic material: the table or the slope, the initial yield point, and for the criteria with a
     // friction angle that angle.
     if (card.hardeningSlope && card.tableId != 0)
@@ -187,7 +188,7 @@ void IsoMatStressDependentTable::keepRows(const std::vector<std::uint32_t>& rows
 
 void IsoMatStressDependentTable::visitReferences(std::uint32_t row, ReferenceVisitor& visitor)
 {
-    // The ID is the one of the IsoMat that the card extends; the table is a TableStress1 (or a TableStressTemperature).
+    // The ID is the one of the IsoMat that the card extends; the table is a TableStress (or a TableStressTemperature).
     m_id.set(row, visitor.visit("id", ReferenceTarget::Material, m_id.get(row)));
     if (const base::EntityId table = m_tableId.get(row); table > 0)
         m_tableId.set(row, visitor.visit("tableId", ReferenceTarget::StressTable, table));

@@ -3,7 +3,7 @@
 # O_o_Model validation deck: HDF5 layout: single precision, deflate (SOL 101)
 #
 # Validates:
-#   - the HDF5 file in single precision (HDF5OUT PRCISION 32: 32-bit integers
+#   - the HDF5 file in single precision (ResultFileParams Precision 32: 32-bit integers
 #     and most reals), which no observed file shows
 # Run notes:
 #   - bring back the .h5 and the result data of the same run (the matching result data proves the

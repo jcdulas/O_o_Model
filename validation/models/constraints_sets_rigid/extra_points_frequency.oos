@@ -4,12 +4,12 @@
 # by transfer functions (SOL 108)
 #
 # Covers:
-#   - cards: EPOINT
+#   - cards: ExtraPoint
 #   - solution: SOL 108 (direct frequency response)
 #   - outputs: complex displacements (grid points and extra points)
 # Run notes:
 #   - each extra point is a first-order lag (time constant 1 ms) driven by a
-#     unit DAREA; a TF row adds 100 times its value as a force on the beam
+#     unit DynamicLoadScale; a TransferFunction row adds 100 times its value as a force on the beam
 #     tip (z for 5001, y for 5002)
 # Written for this project, to exercise the reader.
 # How to run it, what to bring back: validation/models/README.md.
@@ -29,7 +29,7 @@ LabelText;actuators driven by unit loads
 Parameter;PostprocessingFile;-1
 Parameter;UniformStructuralDamping;0.02
 # Units: mm, N, tonne, s. Aluminium cantilever 200 mm long, 10 x 5 mm
-# section, 10 CBAR, clamped at grid point 1.
+# section, 10 Bar2, clamped at grid point 1.
 IsoMat;1;7.E+4;;0.33;2.7E-9
 BarProp;1;1;50.;104.2;416.7;286.
 Node;1;;0.;0.;0.
@@ -64,6 +64,6 @@ TransferFunction;1;11;3;0.;;;5001;0;-100.
 TransferFunction;1;11;2;0.;;;5002;0;-100.
 # Unit loads on the extra points, 10 to 200 Hz.
 DynamicLoadScale;10;5001;0;1.;5002;0;1.
-FreqResponseLoad1;100;10;;;;;20
-TableDynamic1;20;;;0.;1.;1.E+3;1.;EndTable
-FreqLinearSteps1;30;10.;10.;19
+FreqResponseLoadRealImag;100;10;;;;;20
+TableDynamic;20;;;0.;1.;1.E+3;1.;EndTable
+FreqLinearSteps;30;10.;10.;19

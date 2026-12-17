@@ -3,11 +3,11 @@
 #include "oor/base/errors/Errors.hpp"
 #include "oor/model/cards/loads/gravityLoad/GravityLoadTable.hpp"
 #include "oor/model/cards/loads/pointForceLoad/PointForceLoadTable.hpp"
-#include "oor/model/cards/loads/pointForceLoad1/PointForceLoad1Table.hpp"
-#include "oor/model/cards/loads/pointForceLoad2/PointForceLoad2Table.hpp"
+#include "oor/model/cards/loads/pointForceLoadAlongLine/PointForceLoadAlongLineTable.hpp"
+#include "oor/model/cards/loads/pointForceLoadNormal/PointForceLoadNormalTable.hpp"
 #include "oor/model/cards/loads/pointMomentLoad/PointMomentLoadTable.hpp"
-#include "oor/model/cards/loads/pointMomentLoad1/PointMomentLoad1Table.hpp"
-#include "oor/model/cards/loads/pointMomentLoad2/PointMomentLoad2Table.hpp"
+#include "oor/model/cards/loads/pointMomentLoadAlongLine/PointMomentLoadAlongLineTable.hpp"
+#include "oor/model/cards/loads/pointMomentLoadNormal/PointMomentLoadNormalTable.hpp"
 #include "oor/model/cards/loads/scalarPointLoad/ScalarPointLoadTable.hpp"
 
 namespace oor::query
@@ -102,16 +102,17 @@ std::vector<NodalLoad> LoadVectors::nodal(const analysis::ElementaryLoad& load)
             scale * magnitude * inBasic(cid, point, base::Vec3{direction[0], direction[1], direction[2]});
         result.push_back(isForce ? NodalLoad{node, vector, {}} : NodalLoad{node, {}, vector});
     }
-    else if (type == typeIndexOf<PointForceLoad1Table>() || type == typeIndexOf<PointMomentLoad1Table>())
+    else if (type == typeIndexOf<PointForceLoadAlongLineTable>() ||
+             type == typeIndexOf<PointMomentLoadAlongLineTable>())
     {
-        const bool isForce = type == typeIndexOf<PointForceLoad1Table>();
+        const bool isForce = type == typeIndexOf<PointForceLoadAlongLineTable>();
         std::int32_t node = 0;
         double magnitude = 0.0;
         std::int32_t g1 = 0;
         std::int32_t g2 = 0;
         if (isForce)
         {
-            const PointForceLoad1Card card = tableOf<PointForceLoad1Table>(m_model, type).card(row);
+            const PointForceLoadAlongLineCard card = tableOf<PointForceLoadAlongLineTable>(m_model, type).card(row);
             node = card.node;
             magnitude = card.magnitude;
             g1 = card.node1;
@@ -119,7 +120,7 @@ std::vector<NodalLoad> LoadVectors::nodal(const analysis::ElementaryLoad& load)
         }
         else
         {
-            const PointMomentLoad1Card card = tableOf<PointMomentLoad1Table>(m_model, type).card(row);
+            const PointMomentLoadAlongLineCard card = tableOf<PointMomentLoadAlongLineTable>(m_model, type).card(row);
             node = card.node;
             magnitude = card.magnitude;
             g1 = card.node1;
@@ -128,22 +129,22 @@ std::vector<NodalLoad> LoadVectors::nodal(const analysis::ElementaryLoad& load)
         const base::Vec3 vector = scale * magnitude * base::normalized(line(g1, g2));
         result.push_back(isForce ? NodalLoad{node, vector, {}} : NodalLoad{node, {}, vector});
     }
-    else if (type == typeIndexOf<PointForceLoad2Table>() || type == typeIndexOf<PointMomentLoad2Table>())
+    else if (type == typeIndexOf<PointForceLoadNormalTable>() || type == typeIndexOf<PointMomentLoadNormalTable>())
     {
-        const bool isForce = type == typeIndexOf<PointForceLoad2Table>();
+        const bool isForce = type == typeIndexOf<PointForceLoadNormalTable>();
         std::int32_t node = 0;
         double magnitude = 0.0;
         std::array<std::int32_t, 4> g{};
         if (isForce)
         {
-            const PointForceLoad2Card card = tableOf<PointForceLoad2Table>(m_model, type).card(row);
+            const PointForceLoadNormalCard card = tableOf<PointForceLoadNormalTable>(m_model, type).card(row);
             node = card.node;
             magnitude = card.magnitude;
             g = {card.node1, card.node2, card.node3, card.node4};
         }
         else
         {
-            const PointMomentLoad2Card card = tableOf<PointMomentLoad2Table>(m_model, type).card(row);
+            const PointMomentLoadNormalCard card = tableOf<PointMomentLoadNormalTable>(m_model, type).card(row);
             node = card.node;
             magnitude = card.magnitude;
             g = {card.node1, card.node2, card.node3, card.node4};

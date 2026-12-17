@@ -19,7 +19,7 @@ struct RandomSpectralDensityFormat
 };
 
 // All the RandomSpectralDensity cards. The ID is a set ID shared by the RandomSpectralDensity and RandomTimeLags cards
-// (IdSpace::Group, category Random: the RANDOM command selects the set). TID is a random table
+// (IdSpace::Group, category Random: the RandomAnalysisSelection command selects the set). tableId is a random table
 // (ReferenceTarget::RandomTable).
 class RandomSpectralDensityTable final : public TypedTable<RandomSpectralDensityTable, RandomSpectralDensityCard>
 {

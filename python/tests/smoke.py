@@ -1,6 +1,7 @@
 """Installed-wheel tests, including interoperability with a separate PyArrow installation."""
 import gc
 import tempfile
+import warnings
 from pathlib import Path
 
 import numpy as np
@@ -104,3 +105,11 @@ offsets.add_card("ModelParams", ["ShearPanelFormulation", "HarderShearPanel", "O
 assert offsets.offset_definition == "LoadRecoveryOffsets"
 offsets.add_card("ModelParams", ["OffsetDefinition", "ElemOffsetZ"])
 assert offsets.offset_definition == "ElemOffsetZ"
+
+# The former name of a card is read as the current one, with a warning.
+former = oo_model.create_model()
+with warnings.catch_warnings(record=True) as given:
+    warnings.simplefilter("always")
+    former.add_card("RectFrame2", [7, None, 0., 0., 0., 0., 0., 1., 1., 0., 0.])
+assert [warning.category for warning in given] == [FutureWarning]
+assert former.card_counts["RectFrameByPoints"] == 1

@@ -12,44 +12,46 @@ namespace oor::model
 // The viscoelastic model of a ViscoElasticMat card.
 enum class ViscoElasticMatModel : std::uint8_t
 {
-    Iso,     // ISO: isotropic, the terms in the fixed layout of at most five (Gi, Tdi, Ki, Tvi)
-    Iso1,    // ISO1 (the default; LINEAR is another name): isotropic, any number of terms, one line each
-    Mooney,  // MOONEY: for a HyperelasticMat, the terms (Wdi, Tdi, Wvi, Tvi) in the fixed layout
-    Ogden,   // OGDEN
-    Foam,    // FOAM
-    Mooney1, // MOONEY1: one line a term
-    Ogden1,  // OGDEN1
-    Foam1,   // FOAM1
-    Ortho,   // ORTHO: orthotropic, two lines a term
-    IsoLin   // ISOLIN: the linear isotropic model of SOL 700, one term (G0, GI, BETA, VISC)
+    Iso,     // IsotropicForm: isotropic, the terms in the fixed layout of at most five (shearModulus<i>, Tdi,
+             // bulkModulus<i>, Tvi)
+    Iso1,    // IsotropicForm1 (the default; Linear is another name): isotropic, any number of terms, one line each
+    Mooney,  // MooneyRivlin: for a HyperelasticMat, the terms (Wdi, Tdi, Wvi, Tvi) in the fixed layout
+    Ogden,   // Ogden
+    Foam,    // Foam
+    Mooney1, // MooneyRivlinModel1: one line a term
+    Ogden1,  // OgdenModel1
+    Foam1,   // FoamMaterial1
+    Ortho,   // OrthotropicForm: orthotropic, two lines a term
+    IsoLin   // IsotropicLinear: the linear isotropic model of SOL 700, one term (shortTimeShearModulus,
+             // longTimeShearModulus, decayConstant, viscosity)
 };
 
 // One ViscoElasticMat card: the viscoelastic properties of a material of SOL 400 as a Prony series (it extends an
 // IsoMat, AxisymOrthoMat, OrthoMat2D, OrthoMat3DNonlinear or HyperelasticMat).
 //
-// Card layout (the fields are numbered across the lines, eight to a line):
-//   ISO, MOONEY, OGDEN, FOAM (a fixed layout of up to five terms):
-//     ViscoElasticMat  MID    MODEL  ALPHAS  ALPHAL  G1     TD1    K1     TV1    fields 1 to 8
-//                      G2     TD2    G3      TD3     G4     TD4    G5     TD5              9 to 16
-//                      K2     TV2    K3      TV3     K4     TV4    K5     TV5              17 to 24
-//     (for MOONEY, OGDEN and FOAM G is WD, the multiplier of the deviatoric term, and K is WV)
-//   ISO1, MOONEY1, OGDEN1, FOAM1 (one line a term, as many as needed):
-//     ViscoElasticMat  MID    MODEL  ALPHAS  ALPHAL                               1 to 4
-//                      G1     TD1    K1      TV1                                  9 to 12 (the next term 17 to 20, ...)
-//   ORTHO (two lines a term):
-//     ViscoElasticMat  MID    ORTHO                                               1 and 2
-//                      TD1    EXX1   EYY1    EZZ1    VXY1   VYZ1   VZX1                     9 to 15
-//                      GXY1   GYZ1 GZX1 17 to 19 (the next term 25 to 31, ...)
+// Record:
+//   ViscoElasticMat;id;model;shortTimeShearModulus;longTimeShearModulus;decayConstant;viscosity
+//   ViscoElasticMat;id;model;<terms: deviatoricRelaxationTime;youngsModulusX;youngsModulusY;youngsModulusZ;
+//     poissonRatioXY;poissonRatioYZ;poissonRatioZX;shearModulusXY;shearModulusYZ;shearModulusZX>
+//   ViscoElasticMat;id;model;solidThermalExpansion;liquidThermalExpansion;shearModulus1;deviatoricRelaxationTime1;
+//     bulkModulus1;volumetricRelaxationTime1;shearModulus2;deviatoricRelaxationTime2;bulkModulus2;
+//     volumetricRelaxationTime2;shearModulus3;deviatoricRelaxationTime3;bulkModulus3;volumetricRelaxationTime3;
+//     shearModulus4;deviatoricRelaxationTime4;bulkModulus4;volumetricRelaxationTime4;shearModulus5;
+//     deviatoricRelaxationTime5;bulkModulus5;volumetricRelaxationTime5
+//   ViscoElasticMat;id;model;solidThermalExpansion;liquidThermalExpansion;<terms: shearModulus;
+//     deviatoricRelaxationTime;bulkModulus;volumetricRelaxationTime>
 //
-// ISOLIN (the SOL 700 form):
-//     ViscoElasticMat  MID    MODEL  G0      GI      BETA   VISC                  1 to 6
-//     the short-time and long-time shear moduli, the decay constant and the shear viscosity; the card keeps them as the
-//     single term (G0, GI, BETA, VISC) of `terms`, and has no ALPHAS and ALPHAL.
+// IsotropicLinear (the SOL 700 form, the first one) gives the short-time and long-time shear moduli, the decay constant
+// and the shear viscosity; the card keeps them as the single term (shortTimeShearModulus, longTimeShearModulus,
+// decayConstant, viscosity) of `terms`, and has no solidThermalExpansion and liquidThermalExpansion.
 //
-// ALPHAS and ALPHAL (the coefficients of thermal expansion of the solid and of the liquid) are 0.0 when blank and not
-// used by ORTHO. Every blank value of a term is 0.0. `terms` keeps the terms of the models above ORTHO as (G or WD, TD,
-// K or WV, TV), `orthoTerms` those of ORTHO as (TD, EXX, EYY, EZZ, VXY, VYZ, VZX, GXY, GYZ, GZX). The fixed layouts
-// hold five terms at most; a card keeps the terms up to the last one that has a value.
+// solidThermalExpansion and liquidThermalExpansion (the coefficients of thermal expansion of the solid and of the
+// liquid) are 0.0 when blank and not used by OrthotropicForm. Every blank value of a term is 0.0. `terms` keeps the
+// terms of the models above OrthotropicForm as (shearModulus or WD, deviatoricRelaxationTime, bulkModulus or WV,
+// volumetricRelaxationTime), `orthoTerms` those of OrthotropicForm as (deviatoricRelaxationTime, youngsModulusX,
+// youngsModulusY, youngsModulusZ, poissonRatioXY, poissonRatioYZ, poissonRatioZX, shearModulusXY, shearModulusYZ,
+// shearModulusZX). The fixed layouts hold five terms at most; a card keeps the terms up to the last one that has a
+// value.
 struct ViscoElasticMatCard
 {
     base::EntityId id = 0; // the material that the card extends

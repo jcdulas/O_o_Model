@@ -27,15 +27,13 @@ std::optional<FrfExcitationDofCard> FrfExcitationDofFormat::read(FieldReader& re
     card.components = reader.integer(2, "components", 0);
     // the label starts in its first field.
     if (reader.isBlank(FIRST_LABEL_FIELD) && reader.lastUsedField() > FIRST_LABEL_FIELD)
-        reader.error(
-            "card.bad-value",
-            "the " + std::string("entryLabel") + " must begin in its first field (field 4 of the format reference)",
-            "entryLabel");
+        reader.error("card.bad-value",
+                     "the " + std::string("entryLabel") + " must begin in its first field (field 4 of the format)",
+                     "entryLabel");
     card.entryLabel = reader.spanText(FIRST_LABEL_FIELD, LAST_LABEL_FIELD);
     if (reader.lastUsedField() > LAST_LABEL_FIELD)
         reader.error("card.bad-value",
-                     "the card has no field beyond its " + std::string("entryLabel") +
-                         " (fields 4 to 9 of the format reference)",
+                     "the card has no field beyond its " + std::string("entryLabel") + " (fields 4 to 9 of the format)",
                      "entryLabel");
     if (!reader.failed())
         reader.report(check(card));

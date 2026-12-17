@@ -94,7 +94,7 @@ private:
 
     [[nodiscard]] QueryColumn fetchStored(std::string_view name, const CardRows& rows, ExecutionContext& context) const;
     [[nodiscard]] QueryColumn typeColumn(const CardRows& rows) const;
-    // The mass options of the model (the NSM set of the Case Control, resolved once).
+    // The mass options of the model (the NonStructMass set of the Case Control, resolved once).
     [[nodiscard]] analysis::MassOptions massOptions(ExecutionContext& context) const;
 
     std::shared_ptr<model::Model> m_model;

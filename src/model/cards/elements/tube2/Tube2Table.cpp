@@ -7,7 +7,7 @@ std::optional<Tube2Card> Tube2Format::read(FieldReader& reader)
 {
     Tube2Card card;
     card.id = reader.requiredInteger(1, "id");
-    card.propId = reader.integer(2, "propId", card.id); // format reference: PID defaults to EID
+    card.propId = reader.integer(2, "propId", card.id); // format: propId defaults to id
     card.nodes[0] = reader.requiredInteger(3, "node1");
     card.nodes[1] = reader.requiredInteger(4, "node2");
     if (!reader.failed())

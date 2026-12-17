@@ -18,7 +18,7 @@ namespace
 // one.
 constexpr std::array<std::string_view, 4> RESERVED_NAMES{"ConnectionInfo", "All", "Component", "Assembly"};
 
-// The words of the MEDIUM field, in the order of FrfMedium.
+// The words of the medium field, in the order of FrfMedium.
 constexpr std::array<std::string_view, 3> MEDIUM_WORDS{"Database", "BinaryResultsFile", "UniversalFile"};
 
 bool isReservedName(std::string_view name)
@@ -70,7 +70,7 @@ std::optional<CardProblem> FrfComponentFormat::check(const FrfComponentCard& car
     if (card.unitNumber < 0)
         return CardProblem{"card.bad-value", std::string(CardProblem::FIELD) + " must be a positive integer",
                            "unitNumber"};
-    // A binary or universal file is read through a unit that the FMS ASSIGN statement gives.
+    // A binary or universal file is read through a unit that the file management FileAssignment statement gives.
     if (card.unitNumber == 0 && card.medium != FrfMedium::Database)
         return CardProblem{"card.missing-field",
                            std::string(CardProblem::FIELD) + " is required unless " +

@@ -10,7 +10,7 @@ namespace
 {
 
 constexpr int LAST_FIELD = 5;
-// the most additional fields a UserDefined6Prop card has (the format: NP <= 24)
+// the most additional fields a UserDefined6Prop card has (the format: propertyFieldCount <= 24)
 constexpr std::int32_t MOST_PROPERTY_FIELDS = 24;
 
 } // namespace
@@ -42,8 +42,9 @@ std::optional<CardProblem> UserDefined6AttributesFormat::check(const UserDefined
         card.displacementComponentCount != 6)
         return CardProblem{"card.bad-value", "{field} must be 0 (no differential stiffness), 3 or 6",
                            "displacementComponentCount"};
-    // The format reference gives ELNM no default and does not say it is required: a blank one leaves the connection and
-    // property cards their own names, CDUMi and PDUMi (the library's reading).
+    // The format gives elementName no default and does not say it is required: a blank one leaves the connection and
+    // property cards their own names, UserDefined1 to UserDefined9 and UserDefined1Prop to UserDefined9Prop (the
+    // library's reading).
     if (card.elementName.empty())
         return std::nullopt;
     return checkCardTypeWord(card.elementName, "elementName");

@@ -48,7 +48,7 @@ std::optional<CardProblem> AeroTria3Format::check(const AeroTria3Card& card)
         if (const auto problem = checkRequiredId(grids[index], GRID_NAMES[index]))
             return problem;
     }
-    // Not in the format reference (it says it for the AeroQuad4 only): a triangle with a repeated point has no area.
+    // Not in the format (it says it for the AeroQuad4 only): a triangle with a repeated point has no area.
     for (std::size_t later = 1; later < GRID_COUNT; ++later)
     {
         for (std::size_t earlier = 0; earlier < later; ++earlier)
@@ -100,7 +100,7 @@ void AeroTria3Table::setIdAtRow(std::uint32_t row, base::EntityId id)
 
 void AeroTria3Table::visitReferences(std::uint32_t row, ReferenceVisitor& visitor)
 {
-    // CMPID is a component number that no card owns, so it is not visited.
+    // componentId is a component number that no card owns, so it is not visited.
     AeroTria3Card& card = m_cards.edit(row);
     visitId(visitor, "node1", ReferenceTarget::AeroNode, card.node1);
     visitId(visitor, "node2", ReferenceTarget::AeroNode, card.node2);

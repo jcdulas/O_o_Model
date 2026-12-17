@@ -4,7 +4,7 @@
 // clang-format off
 // The pyramid: four corners of the base, the apex and up to eight mid-side nodes.
 //
-//   aspect ratio   longest edge over shortest edge (format reference GEOMCHECK PYR_AR)
+//   aspect ratio   longest edge over shortest edge (GeometryCheck PYR_AR)
 //   interior angles  the angles of the quadrilateral base and the four triangular faces
 //   face warp      the cosine between the normals at diagonally opposite corners of the base (PYR_WARP)
 //   Jacobian       the pyramid is the hexahedron whose top face is collapsed to the apex, so the mapping is

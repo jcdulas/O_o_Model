@@ -46,7 +46,7 @@ TEST_CASE("rows appended by pieces read back in order, members laid out as a C s
                                                        {"X", Hdf5ValueKind::Float64, 0, 3},
                                                        {"DOMAIN_ID", Hdf5ValueKind::Int64, 0, 1}};
         const Hdf5StreamLayout& layout = writer.createTable("/A/B/T", members, 10);
-        // EID at 0, TERM at 8, X aligned at 16, DOMAIN_ID at 40: 48 bytes a row
+        // elemId at 0, TERM at 8, X aligned at 16, DOMAIN_ID at 40: 48 bytes a row
         CHECK(layout.offsets == std::vector<std::size_t>{0, 8, 16, 40});
         CHECK(layout.rowBytes == 48);
         CHECK_THROWS_AS(writer.createTable("/A/B/T", members, 10), oor::base::UsageError);

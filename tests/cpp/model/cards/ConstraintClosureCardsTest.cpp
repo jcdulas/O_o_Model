@@ -1,26 +1,26 @@
 // Checks of the remaining constraint cards: CyclicSupport (the fictitious supports of a cyclic symmetry model),
-// GeomBoundaryCurve (a geometric boundary along a curve), MultiPointConstrValue and RelativeEnforcedMotionConstr (the
-// load selectable values of the non-homogeneous constraints and of the relative enforced motion),
+// GeomBoundaryCurve (a geometric boundary along a curve), MultiPointConstrValueByLoad and RelativeEnforcedMotionConstr
+// (the load selectable values of the non-homogeneous constraints and of the relative enforced motion),
 // MultiPointConstrWithValue (the non-homogeneous multipoint constraint), DofSetRenames (the names of the sets of
-// degrees of freedom), AeroPrismNodeSet2 and PropertyListSet4 (the lists of grid points over a macro element and of
-// properties), MonitorChordNormalCoeffs (a monitor point of the strips of the AeroLiftingPanel1 panels) and
+// degrees of freedom), AeroPrismNodeSet and PropertyIdList (the lists of grid points over a macro element and of
+// properties), MonitorChordNormalCoeffs (a monitor point of the strips of the AeroLiftingPanel panels) and
 // ShellPropNonlinear and PlanePropNonlinearExt (the nonlinear extensions of the shell and plane properties). Per card:
-// the fields in their format reference positions, the defaults, the references the card lists, the renumbering of the
+// the fields in their format positions, the defaults, the references the card lists, the renumbering of the
 // spaces it owns, the refused values and the round trip through a model file.
 
-#include "oor/model/cards/aero/aeroSurfaceSpline1/AeroSurfaceSpline1Table.hpp"
+#include "oor/model/cards/aero/aeroSurfaceSpline/AeroSurfaceSplineTable.hpp"
 #include "oor/model/cards/constraints/cyclicSupport/CyclicSupportTable.hpp"
 #include "oor/model/cards/constraints/enforcedMotionConstr/EnforcedMotionConstrTable.hpp"
 #include "oor/model/cards/constraints/geomBoundaryCurve/GeomBoundaryCurveTable.hpp"
-#include "oor/model/cards/constraints/multiPointConstrValue/MultiPointConstrValueTable.hpp"
+#include "oor/model/cards/constraints/multiPointConstrValueByLoad/MultiPointConstrValueByLoadTable.hpp"
 #include "oor/model/cards/constraints/multiPointConstrWithValue/MultiPointConstrWithValueTable.hpp"
 #include "oor/model/cards/constraints/relativeEnforcedMotionConstr/RelativeEnforcedMotionConstrTable.hpp"
 #include "oor/model/cards/matrices/monitorChordNormalCoeffs/MonitorChordNormalCoeffsTable.hpp"
 #include "oor/model/cards/properties/planePropNonlinearExt/PlanePropNonlinearExtTable.hpp"
 #include "oor/model/cards/properties/shellPropNonlinear/ShellPropNonlinearTable.hpp"
-#include "oor/model/cards/sets/aeroPrismNodeSet2/AeroPrismNodeSet2Table.hpp"
+#include "oor/model/cards/sets/aeroPrismNodeSet/AeroPrismNodeSetTable.hpp"
 #include "oor/model/cards/sets/dofSetRenames/DofSetRenamesTable.hpp"
-#include "oor/model/cards/sets/propertyListSet4/PropertyListSet4Table.hpp"
+#include "oor/model/cards/sets/propertyIdList/PropertyIdListTable.hpp"
 #include "support/ExplicitTestSupport.hpp"
 
 #include <catch2/catch_approx.hpp>
@@ -66,7 +66,7 @@ TEST_CASE("a CyclicSupport supports the components of a grid point and follows i
              CyclicSupportTable::INFO.idSpace == base::IdSpace::None));
     requireRoundTrip(model);
 
-    // The fixed format of the Card layout.
+    // The fixed format of the layout.
     REQUIRE(cardAt<CyclicSupportTable>(readBulk("CyclicSupport;2316;1356")).components == 1356);
 
     RecordingVisitor visitor;
@@ -92,7 +92,7 @@ TEST_CASE("a CyclicSupport supports the components of a grid point and follows i
 // ---------------------------------------------------------------------------------------------------------------------
 
 // ---------------------------------------------------------------------------------------------------------------------
-// MultiPointConstrValue and RelativeEnforcedMotionConstr
+// MultiPointConstrValueByLoad and RelativeEnforcedMotionConstr
 // ---------------------------------------------------------------------------------------------------------------------
 
 TEST_CASE("a RelativeEnforcedMotionConstr keeps the digits of its components and shares the load set of an "
@@ -119,7 +119,7 @@ TEST_CASE("a RelativeEnforcedMotionConstr keeps the digits of its components and
              RelativeEnforcedMotionConstrTable::INFO.idSpace == base::IdSpace::Group));
     requireRoundTrip(model);
 
-    // A RelativeEnforcedMotionConstr and an EnforcedMotionConstr may have the same SID: they are cards of one load set.
+    // A RelativeEnforcedMotionConstr and an EnforcedMotionConstr may have the same id: they are cards of one load set.
     REQUIRE_NOTHROW(
         readBulk("RelativeEnforcedMotionConstr;2501;2432;1;0.\nEnforcedMotionConstr;2501;2433;1;0."
                  "\nRelativeEnforcedMotionConstr;2501;2434;1;0."));
@@ -150,7 +150,7 @@ TEST_CASE("a RelativeEnforcedMotionConstr keeps the digits of its components and
 // ---------------------------------------------------------------------------------------------------------------------
 
 // ---------------------------------------------------------------------------------------------------------------------
-// AeroPrismNodeSet2
+// AeroPrismNodeSet
 // ---------------------------------------------------------------------------------------------------------------------
 
 namespace
@@ -158,52 +158,56 @@ namespace
 
 // A panel, a spline that names a set of the panel and another that names a set nothing defines.
 const std::string PANEL_AND_SPLINES =
-    "AeroLiftingPanelProp1;6001\nAeroLiftingPanel1;1000;6001;;2;1;;;1;0.;0.;0.;1.;0.;1.;0.;1.\n";
+    "AeroLiftingPanelProp;6001\nAeroLiftingPanel;1000;6001;;2;1;;;1;0.;0.;0.;1.;0.;1.;0.;1.\n";
 
 } // namespace
 
-TEST_CASE("an AeroPrismNodeSet2 names a CAERO and a SPLINEi finds it as a set", "[model][cards][constraint-closure]")
+TEST_CASE("an AeroPrismNodeSet names an aerodynamic panel or body and a spline finds it as a set",
+          "[model][cards][constraint-closure]")
 {
     Model model =
-        readBulk(PANEL_AND_SPLINES + "AeroPrismNodeSet2;5;1000;0.;1.;0.;1.\nAeroSurfaceSpline1;3;1000;1001;1002;5");
+        readBulk(PANEL_AND_SPLINES + "AeroPrismNodeSet;5;1000;0.;1.;0.;1.\nAeroSurfaceSpline;3;1000;1001;1002;5");
     RecordingVisitor visitor;
-    model.table<AeroPrismNodeSet2Table>().visitReferences(0, visitor);
+    model.table<AeroPrismNodeSetTable>().visitReferences(0, visitor);
     REQUIRE(visitor.fields == std::vector<std::string>{"aeroPanelId"});
     REQUIRE(visitor.targets == std::vector<ReferenceTarget>{ReferenceTarget::AeroElement});
-    // The spline resolves its structural set among the IdListSet1, AeroPrismNodeSet2, TypedListSet3 and
-    // PropertyListSet4 cards.
+    // The spline resolves its structural set among the IdList, AeroPrismNodeSet, TypedIdList and
+    // PropertyIdList cards.
     REQUIRE(unresolvedIn(model) == 0);
     REQUIRE(unresolvedIn(readBulk(PANEL_AND_SPLINES +
-                                  "AeroPrismNodeSet2;5;1000;0.;1.;0.;1.\nAeroSurfaceSpline1;3;1000;1001;1002;6")) == 1);
-    REQUIRE(unresolvedIn(readBulk(PANEL_AND_SPLINES + "AeroPrismNodeSet2;5;999;0.;1.;0.;1.")) == 1); // no CAERO 999
+                                  "AeroPrismNodeSet;5;1000;0.;1.;0.;1.\nAeroSurfaceSpline;3;1000;1001;1002;6")) == 1);
+    REQUIRE(unresolvedIn(readBulk(PANEL_AND_SPLINES + "AeroPrismNodeSet;5;999;0.;1.;0.;1.")) ==
+            1); // no aerodynamic panel or body 999
 
-    // The set space renumbers the SID and the spline that names it; the aerodynamic elements the macro.
+    // The set space renumbers the id and the spline that names it; the aerodynamic elements the macro.
     REQUIRE(Renumbering::apply(model, RenumberSpace::Set, Renumbering::offset(10)) == 1);
-    REQUIRE((cardAt<AeroPrismNodeSet2Table>(model, 0).id == 15 &&
-             cardAt<AeroSurfaceSpline1Table>(model, 0).nodeSetId == 15));
+    REQUIRE(
+        (cardAt<AeroPrismNodeSetTable>(model, 0).id == 15 && cardAt<AeroSurfaceSplineTable>(model, 0).nodeSetId == 15));
     Renumbering::apply(model, RenumberSpace::AeroElement, Renumbering::offset(10000));
-    REQUIRE((cardAt<AeroPrismNodeSet2Table>(model, 0).aeroPanelId == 11000 &&
-             cardAt<AeroSurfaceSpline1Table>(model, 0).aeroPanelId == 11000));
+    REQUIRE((cardAt<AeroPrismNodeSetTable>(model, 0).aeroPanelId == 11000 &&
+             cardAt<AeroSurfaceSplineTable>(model, 0).aeroPanelId == 11000));
     REQUIRE(unresolvedIn(model) == 0);
 
-    // The SID may be shared with an IdListSet1 or a TypedListSet3: they are cards of one set space.
-    REQUIRE_NOTHROW(readBulk("IdListSet1;5;1;2\nAeroPrismNodeSet2;5;1000;0.;1.;0.;1.\nTypedListSet3;5;Node;3"));
+    // The id may be shared with an IdList or a TypedIdList: they are cards of one set space.
+    REQUIRE_NOTHROW(readBulk("IdList;5;1;2\nAeroPrismNodeSet;5;1000;0.;1.;0.;1.\nTypedIdList;5;Node;3"));
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// PropertyListSet4
+// PropertyIdList
 // ---------------------------------------------------------------------------------------------------------------------
 
 // ---------------------------------------------------------------------------------------------------------------------
 // MonitorChordNormalCoeffs
 // ---------------------------------------------------------------------------------------------------------------------
 
-TEST_CASE("a MonitorChordNormalCoeffs has its label over fields 2 to 8, MREF and the AeroLiftingPanel1 list on the "
-          "second line",
-          "[model][cards][constraint-closure]")
+TEST_CASE(
+    "a MonitorChordNormalCoeffs has its label over fields 2 to 8, momentChordFraction and the AeroLiftingPanel list on "
+    "the "
+    "second line",
+    "[model][cards][constraint-closure]")
 {
     Model model = readBulk(PANEL_AND_SPLINES +
-                           "AeroLiftingPanel1;3001;6001;;2;1;;;1;0.;0.;0.;1.;0.;1.;0.;1.\n"
+                           "AeroLiftingPanel;3001;6001;;2;1;;;1;0.;0.;0.;1.;0.;1.;0.;1.\n"
                            "MonitorChordNormalCoeffs;G87LEFT;Strips of the left wing;;2001;3001\n"
                            "MonitorChordNormalCoeffs;G87FULL;Right wing;0.3;1000;3001\n"
                            "MonitorChordNormalCoeffs;G87ALL;All strips;;All");
@@ -220,9 +224,10 @@ TEST_CASE("a MonitorChordNormalCoeffs has its label over fields 2 to 8, MREF and
              MonitorChordNormalCoeffsTable::INFO.idSpace == base::IdSpace::None));
     requireRoundTrip(model);
 
-    // The small format puts the label in the fields 2 to 8 and MREF in the first field of the second line.
+    // The small format puts the label in the fields 2 to 8 and momentChordFraction in the first field of the second
+    // line.
 
-    // The AeroLiftingPanel1 elements are references to aerodynamic elements; ALL lists none.
+    // The AeroLiftingPanel elements are references to aerodynamic elements; All lists none.
     RecordingVisitor visitor;
     model.table<MonitorChordNormalCoeffsTable>().visitReferences(0, visitor);
     REQUIRE(visitor.fields == std::vector<std::string>{"aeroPanelIds", "aeroPanelIds"});
@@ -230,7 +235,7 @@ TEST_CASE("a MonitorChordNormalCoeffs has its label over fields 2 to 8, MREF and
     visitor = RecordingVisitor{};
     model.table<MonitorChordNormalCoeffsTable>().visitReferences(2, visitor);
     REQUIRE(visitor.fields.empty());
-    REQUIRE(unresolvedIn(model) == 1); // there is no CAERO 2001
+    REQUIRE(unresolvedIn(model) == 1); // there is no aerodynamic panel or body 2001
     Renumbering::apply(model, RenumberSpace::AeroElement, Renumbering::offset(10000));
     REQUIRE(cardAt<MonitorChordNormalCoeffsTable>(model, 1).aeroPanelIds == std::vector<base::EntityId>{11000, 13001});
 
@@ -243,7 +248,7 @@ TEST_CASE("a MonitorChordNormalCoeffs has its label over fields 2 to 8, MREF and
     REQUIRE_NOTHROW(readBulk("MonitorChordNormalCoeffs;TOOLONGNAME;label;;5"));
     expectInvalid("MonitorChordNormalCoeffs;A;label;1.5;5", "momentChordFraction");
     expectInvalid("MonitorChordNormalCoeffs;A;label;-0.1;5", "momentChordFraction");
-    expectInvalid("MonitorChordNormalCoeffs;A;label", "aeroPanelIds"); // a list or ALL is required
+    expectInvalid("MonitorChordNormalCoeffs;A;label", "aeroPanelIds"); // a list or All is required
     expectInvalid("MonitorChordNormalCoeffs;A;label;;0", "aeroPanelIds");
     expectInvalid("MonitorChordNormalCoeffs;A;label;;xyz", "aeroPanelIds");
     expectInvalid("MonitorChordNormalCoeffs;A;label;;All;5", "aeroPanelIds");
@@ -292,14 +297,14 @@ TEST_CASE("a ShellPropNonlinear gives each keyword line the defaults of its keyw
     REQUIRE((bare.matId1 == 0 && bare.matId2 == 0 && bare.analysisType == PropertyAnalysis::StructuralAndHeat));
     REQUIRE(bare.lines == defaultLines(SHELL_PROP_NONLINEAR_LINES));
     REQUIRE(bare.lines[SHELL_PROP_NONLINEAR_C3].structural ==
-            words(ShellBehavior::ThinShell, ShellIntegration::LinearDiscreteKirchhoff)); // DCTN with LDK
+            words(ShellBehavior::ThinShell, ShellIntegration::LinearDiscreteKirchhoff)); // ThinShell with LDK
     REQUIRE(bare.lines[SHELL_PROP_NONLINEAR_C4].structural ==
             words(ShellBehavior::ThickShell, ShellIntegration::Linear));
     REQUIRE(bare.lines[SHELL_PROP_NONLINEAR_C6].structural ==
             words(ShellBehavior::Membrane, ShellIntegration::Quadratic));
     REQUIRE(bare.lines[SHELL_PROP_NONLINEAR_C8].structural ==
             words(ShellBehavior::ThickShell, ShellIntegration::QuadraticReduced));
-    REQUIRE(cardAt<ShellPropNonlinearTable>(model, 2).lines == bare.lines); // DCTN alone is the line it was
+    REQUIRE(cardAt<ShellPropNonlinearTable>(model, 2).lines == bare.lines); // ThinShell alone is the line it was
     const ShellPropNonlinearCard membrane = cardAt<ShellPropNonlinearTable>(model, 3);
     REQUIRE(membrane.analysisType == PropertyAnalysis::Heat);
     REQUIRE(membrane.lines[SHELL_PROP_NONLINEAR_C4] ==
@@ -367,9 +372,11 @@ TEST_CASE("a ShellPropNonlinear gives each keyword line the defaults of its keyw
 // PlanePropNonlinearExt
 // ---------------------------------------------------------------------------------------------------------------------
 
-TEST_CASE("a PlanePropNonlinearExt has its MID, DIRECT and T before ANAL and takes the plane element tables for its "
-          "lines",
-          "[model][cards][constraint-closure]")
+TEST_CASE(
+    "a PlanePropNonlinearExt has its matId, direction and T before analysisType and takes the plane element tables for "
+    "its "
+    "lines",
+    "[model][cards][constraint-closure]")
 {
     Model model = readBulk(
         "IsoMat;4350;2.1E+11;;0.3\n"
@@ -399,8 +406,8 @@ TEST_CASE("a PlanePropNonlinearExt has its MID, DIRECT and T before ANAL and tak
     REQUIRE(full.lines[PLANE_PROP_NONLINEAR_EXT_C8].heat ==
             words(ShellBehavior::AxisymmetricSolid, ShellIntegration::Quadratic));
 
-    // The format reference defaults: DIRECT 1, T 1.0, ANAL ISH, and plane strain with L (L on the lower order elements,
-    // Q on the quadratic ones) for every line.
+    // The format defaults: direction 1, T 1.0, analysisType ISH, and plane strain with L (L on the lower order
+    // elements, Q on the quadratic ones) for every line.
     const PlanePropNonlinearExtCard bare = cardAt<PlanePropNonlinearExtTable>(model, 1);
     REQUIRE((bare.direction == 1 && bare.thickness == 1.0 && bare.analysisType == PropertyAnalysis::StructuralAndHeat));
     REQUIRE(bare.lines == defaultLines(PLANE_PROP_NONLINEAR_EXT_LINES));

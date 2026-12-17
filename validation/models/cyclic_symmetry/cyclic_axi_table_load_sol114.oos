@@ -3,8 +3,8 @@
 # O_o_Model test model: axisymmetric cyclic model under an azimuth table load
 #
 # Covers:
-#   - cards: LOADCYT, CYSYM (AXI), CYJOIN (with the T2 normal) (with CORD2C,
-#     CQUAD4, TABLED1)
+#   - cards: CyclicAzimuthTableLoad, CyclicSymmetry (Axisymmetric), CyclicBoundaryJoin (with the Translation2
+#     normal) (with CylindricalFrameByPoints, ShellQuad4, TableDynamic)
 #   - solution: SOL 114 (cyclic symmetry statics, all harmonics)
 #   - outputs: displacements of the segments
 # Run notes:
@@ -29,9 +29,9 @@ StaticLoadSelection;10
 Parameter;PostprocessingFile;-1
 # Thirty-six segments of 10 degrees about the z axis of the basic system.
 CyclicSymmetry;36;Axisymmetric
-# The segment: an annular steel plate of 4 CQUAD4, r 50 to 100, theta 0 to
+# The segment: an annular steel plate of 4 ShellQuad4, r 50 to 100, theta 0 to
 # 10, given and displaced in the cylindrical system 1. Units: mm, N, tonne, s.
-CylindricalFrame2;1;0;0.;0.;0.;0.;0.;1.;1.;0.;0.
+CylindricalFrameByPoints;1;0;0.;0.;0.;0.;0.;1.;1.;0.;0.
 IsoMat;1;2.1E+5;;0.3;7.85E-9
 ShellProp;1;1;2.;1;;1
 Node;1;1;50.;0.;0.;1
@@ -58,5 +58,5 @@ SinglePointConstrList;1;123456;5;10
 PointForceLoad;31;2;1;10.;0.;0.;1.
 PointForceLoad;31;3;1;10.;0.;0.;1.
 PointForceLoad;31;4;1;10.;0.;0.;1.
-TableDynamic1;19;;;0.;1.;180.;0.;360.;1.;EndTable
+TableDynamic;19;;;0.;1.;180.;0.;360.;1.;EndTable
 CyclicAzimuthTableLoad;10;19;31;1

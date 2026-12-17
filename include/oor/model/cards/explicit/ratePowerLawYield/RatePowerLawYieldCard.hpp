@@ -9,14 +9,15 @@ namespace oor::model
 inline constexpr double RATE_POWER_LAW_YIELD_DEFAULT_MINIMUM = 1.0E20;
 
 // One RatePowerLawYield card (SOL 700): the rate power law yield model. The yield stress depends on the effective
-// plastic strain p and on the effective strain rate r through a power of each: y = max(C, A + B p^N r^M). An EulerMat
-// names the model in its YID field.
+// plastic strain p and on the effective strain rate r through a power of each: y = max(coefficientC, coefficientA +
+// coefficientB p^coefficientN r^coefficientM). An EulerMat names the model in its id field.
 //
-// Card layout: RatePowerLawYield  YID  A  B  N  M  C  fields 1 to 6
-// A is the initial yield stress (greater than zero, required); B (0.0) is the hardening parameter, N (1.0) the
-// hardening exponent, M (1.0) the strain rate exponent and C (1.E20) the minimum yield stress. The format reference
-// gives no sign for B, N, M and C, so the card only asks for finite numbers. The grid writes N and M in lower case and
-// their description in upper case; the card reads and reports them as N and M.
+// Record: RatePowerLawYield;id;coefficientA;coefficientB;coefficientN;coefficientM;coefficientC
+// coefficientA is the initial yield stress (greater than zero, required); coefficientB (0.0) is the hardening
+// parameter, coefficientN (1.0) the hardening exponent, coefficientM (1.0) the strain rate exponent and coefficientC
+// (1.E20) the minimum yield stress. The format gives no sign for coefficientB, coefficientN, coefficientM and
+// coefficientC, so the card only asks for finite numbers. The grid writes coefficientN and coefficientM in lower case
+// and their description in upper case; the card reads and reports them as coefficientN and coefficientM.
 struct RatePowerLawYieldCard
 {
     base::EntityId id = 0;                                      // unique among the yield models

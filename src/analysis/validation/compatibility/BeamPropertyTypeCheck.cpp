@@ -19,7 +19,7 @@ public:
 
     void run(const ValidationContext& context, FindingSink& sink) const override
     {
-        // format reference Beam2: PID names a BeamProp, BeamLumpedAreaProp, BeamShapeProp or BeamArbitrarySectionProp.
+        // the format of Beam2: propId names a BeamProp, BeamLumpedAreaProp, BeamShapeProp or BeamArbitrarySectionProp.
         reportWrongPropertyType(context, sink, {"Beam2"},
                                 {"BeamProp", "BeamShapeProp", "BeamLumpedAreaProp", "BeamArbitrarySectionProp"});
     }

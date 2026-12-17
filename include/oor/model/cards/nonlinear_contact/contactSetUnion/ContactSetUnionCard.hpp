@@ -8,10 +8,10 @@ namespace oor::model
 {
 
 // One ContactSetUnion card: the union of contact sets (the old contact definition of SOL 600 and of the contact of the
-// first SOL 400 decks, ContactSet cards) under one ID that the Case Control command BCSET selects. The format reference
-// does not list this card.
+// first SOL 400 decks, ContactSet cards) under one ID that the Case Control command ContactSetSelection selects. The
+// format does not list this card.
 //
-// Layout: ContactSetUnion  CSID  S1  S2  S3  ...  over as many continuation lines as needed (at least one set).
+// Record: ContactSetUnion;id;<memberSets: memberSetId>
 // The sets are the IDs of ContactSet cards, so they are references to the contact tables
 // (ReferenceTarget::ContactTable). A set is not the ID of this or of any other ContactSetUnion, which the card checks
 // for its own ID and the validation of the contact tables checks across the cards.

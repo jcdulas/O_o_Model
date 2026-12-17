@@ -15,9 +15,9 @@ enum class FailureTheory : std::uint8_t
     Hoffman,
     TsaiWu,
     MaxStrain,
-    HashinFailure, // HFAIL
-    HashinTape,    // HTAPE
-    HashinFabric   // HFABR
+    HashinFailure, // HashinCriterion
+    HashinTape,    // HashinTape
+    HashinFabric   // HashinFabricFailure
 };
 
 enum class LaminateOption : std::uint8_t
@@ -36,27 +36,25 @@ struct PlyCard
     base::EntityId matId = 0;
     double thickness = 0.0;
     double thetaInDegrees = 0.0;
-    bool stressOutput = false; // SOUT = YES
+    bool stressOutput = false; // plyStressOutput = Yes
 };
 
 // One CompProp card: the property of a layered composite shell.
 //
-// Card layout:
-//   CompProp  PID   Z0     NSM    SB   FT     TREF   GE     LAM
-//             MID1  T1     THETA1 SOUT1   MID2   T2  THETA2 SOUT2
-//             MID3  T3 ...
+// Record: CompProp;id;bottomOffset;nonStructMass;bondAllowable;failureTheory;referenceTemperature;structuralDamping;
+//     laminateOption;<plies: plyMatId;plyThickness;plyAngle;plyStressOutput>
 //
-// Z0 is stored resolved (blank gives minus half the laminate thickness). With LAM = SYM only half of the plies are
-// given: `plies` holds exactly what the card holds, the mirrored half is not stored.
+// bottomOffset is stored resolved (blank gives minus half the laminate thickness). With laminateOption = Symmetry only
+// half of the plies are given: `plies` holds exactly what the card holds, the mirrored half is not stored.
 struct CompPropCard
 {
     base::EntityId id = 0;
     double bottomOffset = 0.0;
-    // False when Z0 was blank: it is then -T/2 of the laminate and follows its thickness (a design, an edit of the
-    // plies) and is written blank. True for a value given, the default of a card made in code.
+    // False when bottomOffset was blank: it is then -T/2 of the laminate and follows its thickness (a design, an edit
+    // of the plies) and is written blank. True for a value given, the default of a card made in code.
     bool bottomOffsetGiven = true;
     double nonStructMass = 0.0;
-    double bondShearAllowable = 0.0; // SB
+    double bondShearAllowable = 0.0; // bondAllowable
     FailureTheory failureTheory = FailureTheory::None;
     double referenceTemperature = 0.0;
     double structuralDamping = 0.0;

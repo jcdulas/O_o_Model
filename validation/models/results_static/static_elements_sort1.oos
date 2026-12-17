@@ -1,41 +1,41 @@
 [executive]
 # ============================================================================
-# O_o_Model validation deck: static element tables, SORT1
+# O_o_Model validation deck: static element tables, SortByPoint
 #
 # Validates:
-#   - the real SORT1 element tables of every family of the shared model:
-#     springs, dampers (zero), rods, tubes, bars (and the BARS stations of
-#     CBARAO), beams, bends, shear panels,
-#     CQUAD4/CQUADR/CQUAD8/CTRIA3/CTRIAR/CTRIA6 homogeneous and laminated,
-#     CHEXA/CPENTA/CTETRA/CPYRAM, CBUSH, CBUSH1D, CGAP, CFAST, CWELD
-#   - stresses and strains at the corners (CORNER) and fibres, forces at the
-#     corners, strain energy (ESE), grid point forces (GPFORCE), MPC forces of
-#     an MPC equation and of an RBE2, applied loads, SPC forces
-#   - the failure indices (OEFIT) and strength ratios (PARAM,SRCOMPS,YES) of
+#   - the real SortByPoint element tables of every family of the shared model: springs, dampers (zero), rods,
+#     tubes, bars (and the BARS stations of Bar2Stations), beams, bends, shear panels,
+#     ShellQuad4/ShellQuad4Drilling/ShellQuad8/ShellTria3/ShellTria3Drilling/ShellTria6 homogeneous and
+#     laminated, SolidHexa/SolidPenta/SolidTetra/SolidPyramid, Bushing, Bushing1D, Gap2, Fastener, Weld
+#   - stresses and strains at the corners (CornerResults) and fibres, forces at the corners, strain energy
+#     (ElemStrainEnergyOutput), grid point forces (NodeForceOutput), multipoint constraint forces of a
+#     multipoint constraint equation and of a RigidBodyStar, applied loads, constraint forces
+#   - the failure indices (OEFIT) and strength ratios (Parameter StrengthRatioCompositeStress,Yes) of
 #     the plies, both homogeneous and ply tables of the laminates
-#     (PARAM,NOCOMPS,0)
-#   - the grid point weight (PARAM,GRDPNT,0: OGPWG and NODAL/GRID_WEIGHT of
+#     (Parameter NoCompositeStress,0)
+#   - the grid point weight (Parameter WeightReferenceNode,0: OGPWG and NODAL/GRID_WEIGHT of
 #     the same run)
 #   - EPSILON and the external work of each subcase (printed in the listing)
 #   - the same results in the HDF5 file of the same run (matching result data: proves the
 #     HDF5 datasets)
-#   - the grid point stresses and strains of a volume (PRINCIPAL and DIRECT)
-#     and of a surface, the mesh stress discontinuities (GPSDCON, ELSDCON)
-#   - the strain/curvature form of the shell strains (STRAIN(STRCUR)) in
+#   - the grid point stresses and strains of a volume (PRINCIPAL and DirectMethod) and of a surface, the mesh
+#     stress discontinuities (NodeStressDiscontinuityOutput, ElemStressDiscontinuityOutput)
+#   - the strain/curvature form of the shell strains (StrainOutput(StrainCurvature)) in
 #     subcase 2
 # Run notes:
 #   - run it twice: once as is, once with the 64-bit (i8) executable (for
 #     example the run command of this deck with mode=i8, or the i8
 #     installation) into the subfolder i8: the 64-bit twin of a 32-bit file
 #     (every 64-bit line is experimental)
-#   - AUTOSPC (the default) holds the components that no element of a region
+#   - AutoSingularityConstrSelection (the default) holds the components that no element of a region
 #     stiffens
 # Written for this project, to exercise the reader.
 # How to run it, what to bring back: validation/models/README.md.
 # ============================================================================
 SolutionSequence;101
 [case]
-# The OUTPUT(POST) surfaces and volumes of the grid point stresses (GPSTRESS, GPSTRAIN, STRFIELD, GPSDCON, ELSDCON)
+# The OutputBlock(PostprocessingOutput) surfaces and volumes of the grid point stresses (NodeStressOutput,
+# NodeStrainOutput, StressFieldOutput, NodeStressDiscontinuityOutput, ElemStressDiscontinuityOutput)
 SetDefinition;90;21;22
 TitleText;O_o_Model validation: static element tables (SORT1)
 BulkEcho;Sorted

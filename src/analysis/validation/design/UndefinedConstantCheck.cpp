@@ -2,12 +2,12 @@
 #include "oor/analysis/validation/engine/ValidationSupport.hpp"
 #include "oor/base/text/TextUtilities.hpp"
 #include "oor/model/cards/optimisation/designConstants/DesignConstantsTable.hpp"
-#include "oor/model/cards/optimisation/designElemRelation2/DesignElemRelation2Table.hpp"
+#include "oor/model/cards/optimisation/designElemRelationEquation/DesignElemRelationEquationTable.hpp"
 #include "oor/model/cards/optimisation/designFieldConstants/DesignFieldConstantsTable.hpp"
-#include "oor/model/cards/optimisation/designMatRelation2/DesignMatRelation2Table.hpp"
-#include "oor/model/cards/optimisation/designPropRelation2/DesignPropRelation2Table.hpp"
-#include "oor/model/cards/optimisation/designResp2/DesignResp2Table.hpp"
-#include "oor/model/cards/optimisation/designResp3/DesignResp3Table.hpp"
+#include "oor/model/cards/optimisation/designMatRelationEquation/DesignMatRelationEquationTable.hpp"
+#include "oor/model/cards/optimisation/designPropRelationEquation/DesignPropRelationEquationTable.hpp"
+#include "oor/model/cards/optimisation/designRespCombined/DesignRespCombinedTable.hpp"
+#include "oor/model/cards/optimisation/designRespUserRoutine/DesignRespUserRoutineTable.hpp"
 
 #include <set>
 #include <string>
@@ -19,11 +19,11 @@ namespace oor::analysis
 namespace
 {
 
-// The constants of the "DesignConstants" lines of a DesignPropRelation2, DesignMatRelation2, DesignElemRelation2,
-// DesignResp2 or DesignResp3 are named by label, which is not an ID that `ref.unresolved` follows: the label must be
-// one a DesignConstants or a DesignFieldConstants entry defines, whatever the case of the letters. The check needs the
-// whole list of constants, so a deck that has a DesignConstants or DesignFieldConstants the library keeps as text (one
-// it could not read) is not judged.
+// The constants of the "DesignConstants" lines of a DesignPropRelationEquation, DesignMatRelationEquation,
+// DesignElemRelationEquation, DesignRespCombined or DesignRespUserRoutine are named by label, which is not an ID that
+// `ref.unresolved` follows: the label must be one a DesignConstants or a DesignFieldConstants entry defines, whatever
+// the case of the letters. The check needs the whole list of constants, so a deck that has a DesignConstants or
+// DesignFieldConstants the library keeps as text (one it could not read) is not judged.
 class UndefinedConstantCheck final : public ValidationCheck
 {
 public:
@@ -67,25 +67,25 @@ public:
                         "define it with a " + std::string("DesignConstants") + " entry, or correct the label");
             }
         };
-        forEachCard<model::DesignPropRelation2Table>(
+        forEachCard<model::DesignPropRelationEquationTable>(
+            model, [&](const model::DesignPropRelationEquationCard& card, model::CardLocation where)
+            { judge(where, card.labels); });
+        forEachCard<model::DesignMatRelationEquationTable>(
+            model, [&](const model::DesignMatRelationEquationCard& card, model::CardLocation where)
+            { judge(where, card.labels); });
+        forEachCard<model::DesignElemRelationEquationTable>(
+            model, [&](const model::DesignElemRelationEquationCard& card, model::CardLocation where)
+            { judge(where, card.labels); });
+        forEachCard<model::DesignRespCombinedTable>(
             model,
-            [&](const model::DesignPropRelation2Card& card, model::CardLocation where) { judge(where, card.labels); });
-        forEachCard<model::DesignMatRelation2Table>(
-            model,
-            [&](const model::DesignMatRelation2Card& card, model::CardLocation where) { judge(where, card.labels); });
-        forEachCard<model::DesignElemRelation2Table>(
-            model,
-            [&](const model::DesignElemRelation2Card& card, model::CardLocation where) { judge(where, card.labels); });
-        forEachCard<model::DesignResp2Table>(
-            model,
-            [&](const model::DesignResp2Card& card, model::CardLocation where)
+            [&](const model::DesignRespCombinedCard& card, model::CardLocation where)
             {
                 if (const model::DesignGroup* group = model::findDesignGroup(card.groups, "DesignConstants"))
                     judge(where, group->words);
             });
-        forEachCard<model::DesignResp3Table>(
+        forEachCard<model::DesignRespUserRoutineTable>(
             model,
-            [&](const model::DesignResp3Card& card, model::CardLocation where)
+            [&](const model::DesignRespUserRoutineCard& card, model::CardLocation where)
             {
                 if (const model::DesignGroup* group = model::findDesignGroup(card.groups, "DesignConstants"))
                     judge(where, group->words);

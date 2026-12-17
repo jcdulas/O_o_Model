@@ -1,11 +1,11 @@
 #include "oor/model/cards/aero/AeroBoxRanges.hpp"
 
-#include "oor/model/cards/aero/aeroBody2/AeroBody2Table.hpp"
+#include "oor/model/cards/aero/aeroBody/AeroBodyTable.hpp"
 #include "oor/model/cards/aero/aeroFactorList/AeroFactorListTable.hpp"
-#include "oor/model/cards/aero/aeroLiftingPanel1/AeroLiftingPanel1Table.hpp"
-#include "oor/model/cards/aero/aeroMachBoxPanel3/AeroMachBoxPanel3Table.hpp"
-#include "oor/model/cards/aero/aeroPistonPanel5/AeroPistonPanel5Table.hpp"
-#include "oor/model/cards/aero/aeroStripPanel4/AeroStripPanel4Table.hpp"
+#include "oor/model/cards/aero/aeroLiftingPanel/AeroLiftingPanelTable.hpp"
+#include "oor/model/cards/aero/aeroMachBoxPanel/AeroMachBoxPanelTable.hpp"
+#include "oor/model/cards/aero/aeroPistonPanel/AeroPistonPanelTable.hpp"
+#include "oor/model/cards/aero/aeroStripPanel/AeroStripPanelTable.hpp"
 
 #include <algorithm>
 
@@ -27,7 +27,7 @@ std::size_t valueCount(const Model& model, base::EntityId list)
     return found ? table->valuesAt(found->row).size() : 0;
 }
 
-// A card owns at least its EID, whatever its lists say.
+// A card owns at least its id, whatever its lists say.
 base::EntityId ownedIds(std::int64_t count, base::EntityId panelId)
 {
     return static_cast<base::EntityId>(std::clamp<std::int64_t>(count, 1, base::MAX_ENTITY_ID - panelId));
@@ -63,37 +63,38 @@ base::EntityId divisionCount(const Model& model, std::int32_t count, base::Entit
 
 AeroBoxRanges::AeroBoxRanges(const Model& model)
 {
-    // AeroLiftingPanel1: the boxes of the lattice, span by span.
-    addRanges<AeroLiftingPanel1Table>(
+    // AeroLiftingPanel: the boxes of the lattice, span by span.
+    addRanges<AeroLiftingPanelTable>(
         model, m_ranges,
-        [&](const AeroLiftingPanel1Card& card)
+        [&](const AeroLiftingPanelCard& card)
         {
             return static_cast<std::int64_t>(divisionCount(model, card.spanBoxCount, card.spanDivisionListId)) *
                    divisionCount(model, card.chordBoxCount, card.chordDivisionListId);
         });
-    // AeroBody2: the slender body elements, then the interference elements.
-    addRanges<AeroBody2Table>(
+    // AeroBody: the slender body elements, then the interference elements.
+    addRanges<AeroBodyTable>(
         model, m_ranges,
-        [&](const AeroBody2Card& card)
+        [&](const AeroBodyCard& card)
         {
             return static_cast<std::int64_t>(divisionCount(model, card.slenderElemCount, card.slenderListId)) +
                    divisionCount(model, card.interferenceElemCount, card.interferenceListId);
         });
-    // AeroMachBoxPanel3: the (x, y) pairs of LISTW, then LISTC1 and LISTC2: two numbers a pair.
-    addRanges<AeroMachBoxPanel3Table>(
+    // AeroMachBoxPanel: the (x, y) pairs of wingPointListId, then controlPointListId1 and controlPointListId2: two
+    // numbers a pair.
+    addRanges<AeroMachBoxPanelTable>(
         model, m_ranges,
-        [&](const AeroMachBoxPanel3Card& card)
+        [&](const AeroMachBoxPanelCard& card)
         {
             return static_cast<std::int64_t>((valueCount(model, card.wingPointListId) +
                                               valueCount(model, card.controlPointListId1) +
                                               valueCount(model, card.controlPointListId2)) /
                                              2);
         });
-    // AeroStripPanel4 and AeroPistonPanel5: one strip a division of the span.
-    addRanges<AeroStripPanel4Table>(model, m_ranges, [&](const AeroStripPanel4Card& card)
+    // AeroStripPanel and AeroPistonPanel: one strip a division of the span.
+    addRanges<AeroStripPanelTable>(model, m_ranges, [&](const AeroStripPanelCard& card)
+                                   { return divisionCount(model, card.spanBoxCount, card.spanDivisionListId); });
+    addRanges<AeroPistonPanelTable>(model, m_ranges, [&](const AeroPistonPanelCard& card)
                                     { return divisionCount(model, card.spanBoxCount, card.spanDivisionListId); });
-    addRanges<AeroPistonPanel5Table>(model, m_ranges, [&](const AeroPistonPanel5Card& card)
-                                     { return divisionCount(model, card.spanBoxCount, card.spanDivisionListId); });
     std::ranges::sort(m_ranges, {}, &AeroBoxRange::panelId);
 }
 

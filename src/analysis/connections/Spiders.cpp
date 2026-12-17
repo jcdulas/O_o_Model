@@ -46,7 +46,8 @@ namespace
 {
 
 // The connections each grid point is a dependent point of: the dependent terms of the rigid elements and the first term
-// of each MPC equation (format reference MPC: the first degree of freedom of the equation is the dependent one).
+// of each multipoint constraint equation (format, MultiPointConstr: the first degree of freedom of the
+// equation is the dependent one).
 std::multimap<base::EntityId, std::uint32_t> dependentPoints(const model::Model& model,
                                                              const ComponentModel& components)
 {
@@ -105,7 +106,7 @@ std::vector<Spider> Spiders::find(const model::Model& model, const ComponentMode
                     spider.legs.push_back(SpiderLeg{term.node, term.components, term.weight});
                 else if (spider.reference == 0)
                 {
-                    spider.reference = term.node; // REFGRID comes first among the dependent terms
+                    spider.reference = term.node; // referenceNode comes first among the dependent terms
                     spider.referenceComponents = term.components;
                 }
                 else

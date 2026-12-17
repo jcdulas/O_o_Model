@@ -13,7 +13,7 @@
 namespace oor::query
 {
 
-// An expression program with the number of its equation (the EQID of the DesignEquation; 0 for
+// An expression program with the number of its equation (the id of the DesignEquation; 0 for
 // `compileEquationProgram`).
 struct NumberedProgram
 {
@@ -26,7 +26,7 @@ struct NumberedProgram
 class EquationProgramTables
 {
 public:
-    // The programs of the DesignEquation cards of a model, by increasing EQID; with `equationIds`, those only. An
+    // The programs of the DesignEquation cards of a model, by increasing id; with `equationIds`, those only. An
     // equation that does not parse (the card is then kept as text) or cannot be a program (EquationProgram.hpp) is left
     // out.
     [[nodiscard]] static std::vector<NumberedProgram> ofModel(

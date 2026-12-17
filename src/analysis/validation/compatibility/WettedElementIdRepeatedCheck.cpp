@@ -9,7 +9,7 @@ namespace
 {
 
 // A wetted element number that two kinds of card have: a WettedElemSide and a WettedElemNodes each define a wetted
-// element that a WettedSurface names by its WEID, so the number must be unique among the two (the format reference:
+// element that a WettedSurface names by its id, so the number must be unique among the two (the format:
 // "wetted element identification number" on both). Two cards of one type are the reader's business
 // (`ref.duplicate-id`).
 class WettedElementIdRepeatedCheck final : public ValidationCheck

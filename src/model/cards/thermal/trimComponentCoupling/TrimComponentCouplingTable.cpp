@@ -8,7 +8,7 @@ namespace oor::model
 namespace
 {
 
-constexpr int LAST_FIELD = 18; // CRIMFR
+constexpr int LAST_FIELD = 18; // cavityCompressionRatio
 
 // A compression ratio is in the range 0 (excluded) to 1.
 std::optional<CardProblem> checkCompressionRatio(double ratio, const char* field)
@@ -19,8 +19,8 @@ std::optional<CardProblem> checkCompressionRatio(double ratio, const char* field
     return std::nullopt;
 }
 
-// An IdListSet1 or TypedListSet3 of the trim component TID: the format puts it in the Bulk Data section BEGIN
-// BULK TRMC=TID, a part of the deck, while the card itself is in the main Bulk Data. A blank set (0) is not visited.
+// An IdList or TypedIdList of the trim component id: the format puts it in the Bulk Data section BEGIN BULK
+// TrimComponent=id, a part of the deck, while the card itself is in the main Bulk Data. A blank set (0) is not visited.
 void visitTrimSet(ReferenceVisitor& visitor, std::string_view field, base::EntityId componentId, base::EntityId& set)
 {
     if (set > 0)
@@ -149,8 +149,8 @@ void TrimComponentCouplingTable::setIdAtRow(std::uint32_t row, base::EntityId id
 
 void TrimComponentCouplingTable::visitReferences(std::uint32_t row, ReferenceVisitor& visitor)
 {
-    // The TID is the number of a trim component and the RID the number of one of its regions: no card defines either.
-    // The twelve sets are IdListSet1 or TypedListSet3 cards of the part TRMC=TID.
+    // The id is the number of a trim component and the regionId the number of one of its regions: no card defines
+    // either. The twelve sets are IdList or TypedIdList cards of the part TrimComponent=id.
     TrimComponentCouplingCard& card = m_cards.edit(row);
     visitTrimSet(visitor, "gluedSetId", card.id, card.gluedSetId);
     visitTrimSet(visitor, "slidingSetId", card.id, card.slidingSetId);

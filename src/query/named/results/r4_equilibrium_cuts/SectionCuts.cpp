@@ -108,8 +108,9 @@ protected:
                 "IDs, \"sideElements\": IDs}}), or `axis=(origin, direction)` with `stations`");
         const std::vector<NamedCombination> combinations = arguments.combinations("combinations");
         // PERFORMANCE: one session for the series: the grid point forces are decoded and indexed by grid point once,
-        // the rigid elements and MPC equations found once, and each cut only sums the rows at its own grid points (a
-        // hundred stations of a plate of 4 000 shells: 163 ms, against 9.2 s for a hundred calls of sectionCut).
+        // the rigid elements and multipoint constraint equations found once, and each cut only sums the rows at its own
+        // grid points (a hundred stations of a plate of 4 000 shells: 163 ms, against 9.2 s for a hundred calls of
+        // sectionCut).
         const auto session = std::make_shared<CutSession>(context);
         // what the cuts read, made once before they run on the threads of the call
         // the stations share one normal: the shells the integration reads are sorted along it once, and each station

@@ -96,7 +96,7 @@ struct LaminationAbd
 //
 //   lower = w_S - v_S^3 - 3 b_S^2 / (4 v_S)                upper = 1 - (1 - v_S)^3 - 3 b_S^2 / (4 (1 - v_S)) - w_S
 //
-// with their derivatives with respect to (v_S, b_S, w_S) (3 an row) and the second derivatives (9 a row). Where v_S
+// with their derivatives with respect to (v_S, b_S, w_S) (3 a row) and the second derivatives (9 a row). Where v_S
 // (1 - v_S for the upper row) is not positive the row is its limit, w_S - v_S^3 (1 - (1 - v_S)^3 - w_S) when b_S is
 // zero and minus infinity otherwise, and its derivatives NaN.
 [[nodiscard]] std::vector<std::uint32_t> feasibilityClasses(std::size_t angleCount);

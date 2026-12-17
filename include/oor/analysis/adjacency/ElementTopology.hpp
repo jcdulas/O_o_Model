@@ -81,8 +81,8 @@ struct FaceKey
 };
 
 // The corners of a face of an element in the order that gives the outward normal of an element whose Jacobian is
-// positive (the orientation of the format reference: G1 G2 G3 counter-clockwise seen from G4 for a tetrahedron, G1..G4
-// counter-clockwise seen from G5..G8 for a hexahedron). `count` is 3 or 4.
+// positive (the orientation of the format: node1 node2 node3 counter-clockwise seen from node4 for a tetrahedron,
+// node1..G4 counter-clockwise seen from node5..G8 for a hexahedron). `count` is 3 or 4.
 struct FaceCorners
 {
     std::uint8_t count = 0;
@@ -103,8 +103,8 @@ public:
         return shapeOf(typeIndex) != ElementShape::None;
     }
 
-    // True for the card type whose corners are every other node of the card (AxisymTria6: G1, G3 and G5 are the
-    // corners, G2, G4 and G6 the mid-side nodes between them).
+    // True for the card type whose corners are every other node of the card (AxisymTria6InlineMat: node1, node3 and
+    // node5 are the corners, node2, node4 and node6 the mid-side nodes between them).
     [[nodiscard]] static bool alternatingCorners(std::uint16_t typeIndex) noexcept;
 
     // The nodes the element in `row` is attached to: every node ID the card gives that is not blank, the corners and
@@ -136,16 +136,17 @@ public:
                                 std::vector<std::array<base::EntityId, 4>>& faces);
     // The mid-side nodes of the same faces, parallel to orientedFacesOf: for each face, entry k is the node on the edge
     // from its corner k to its corner k + 1 (the last corner to the first), 0 when the card leaves it blank or the
-    // element has no mid-side node. The mid-side slots follow the format reference: the edges of the shape in the order of the card
-    // (SolidHexa: G9 to G12 on the edges of G1..G4, G13 to G16 from G1..G4 to G5..G8, G17 to G20 on the edges of
-    // G5..G8; SolidPenta: G7 to G9 on the first triangle, G10 to G12 between the triangles, G13 to G15 on the second
-    // one; AxisymTria6: G2, G4, G6 between its corners).
+    // element has no mid-side node. The mid-side slots follow the format: the edges of the shape in the order of the
+    // card (SolidHexa: node9 to node12 on the edges of node1..G4, node13 to node16 from node1..G4 to node5..G8, node17
+    // to node20 on the edges of node5..G8; SolidPenta: node7 to node9 on the first triangle, node10 to node12 between
+    // the triangles, node13 to node15 on the second one; AxisymTria6InlineMat: node2, node4, node6 between its
+    // corners).
     static void orientedFaceMidSidesOf(const model::CardTable& table, std::uint16_t typeIndex, std::uint32_t row,
                                        std::vector<std::array<base::EntityId, 4>>& midSides);
 
-    // The edge and face templates of a shape, by corner index (the corners of the element in the order of the format reference: the
-    // first slots of the card, except for AxisymTria6 whose corners are G1, G3 and G5). The quality metrics use them
-    // too.
+    // The edge and face templates of a shape, by corner index (the corners of the element in the order of the format
+    // : the first slots of the card, except for AxisymTria6InlineMat whose corners are node1, node3 and node5). The
+    // quality metrics use them too.
     [[nodiscard]] static std::span<const std::array<std::uint8_t, 2>> edgeTemplate(ElementShape shape) noexcept;
     [[nodiscard]] static std::span<const FaceCorners> faceTemplate(ElementShape shape) noexcept;
 };

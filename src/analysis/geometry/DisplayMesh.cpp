@@ -9,17 +9,17 @@
 #include "oor/analysis/mass/SectionFormulas.hpp"
 #include "oor/model/cards/elements/bar2/Bar2Table.hpp"
 #include "oor/model/cards/elements/beam2/Beam2Table.hpp"
-#include "oor/model/cards/elements/massDofProperty/MassDofPropertyTable.hpp"
+#include "oor/model/cards/elements/massDof/MassDofTable.hpp"
 #include "oor/model/cards/elements/massDofInline/MassDofInlineTable.hpp"
-#include "oor/model/cards/elements/pointMassMatrix/PointMassMatrixTable.hpp"
 #include "oor/model/cards/elements/pointMassInertia/PointMassInertiaTable.hpp"
-#include "oor/model/cards/elements/shellQuad4/ShellQuad4Table.hpp"
-#include "oor/model/cards/elements/shellQuad8/ShellQuad8Table.hpp"
-#include "oor/model/cards/elements/shellQuad4Drilling/ShellQuad4DrillingTable.hpp"
+#include "oor/model/cards/elements/pointMassMatrix/PointMassMatrixTable.hpp"
 #include "oor/model/cards/elements/rod2/Rod2Table.hpp"
+#include "oor/model/cards/elements/shellQuad4/ShellQuad4Table.hpp"
+#include "oor/model/cards/elements/shellQuad4Drilling/ShellQuad4DrillingTable.hpp"
+#include "oor/model/cards/elements/shellQuad8/ShellQuad8Table.hpp"
 #include "oor/model/cards/elements/shellTria3/ShellTria3Table.hpp"
-#include "oor/model/cards/elements/shellTria6/ShellTria6Table.hpp"
 #include "oor/model/cards/elements/shellTria3Drilling/ShellTria3DrillingTable.hpp"
+#include "oor/model/cards/elements/shellTria6/ShellTria6Table.hpp"
 #include "oor/model/cards/elements/tube2/Tube2Table.hpp"
 #include "oor/model/cards/nodes/node/NodeTable.hpp"
 #include "oor/model/cards/properties/barShapeProp/BarShapePropTable.hpp"
@@ -139,7 +139,7 @@ void push(std::vector<double>& out, const base::Vec3& point)
     out.insert(out.end(), {point.x, point.y, point.z});
 }
 
-// The offset ZOFFS of a shell card (0 for one that has none, and for a blank).
+// The offset of a shell card (0 for one that has none, and for a blank).
 double offsetOf(const model::Model& model, std::uint16_t type, std::uint32_t row)
 {
     double value = 0.0;
@@ -366,7 +366,7 @@ DisplayMesh buildDisplayMesh(const model::Model& model, const DisplayMeshOptions
         const ElementRole role = roleOfType(type);
         const bool line = isAnyName(
             name, {"Bar2", "Beam2", "Rod2", "Rod2InlineSection", "Tube2", "CurvedBeam2", "Beam3"});
-        const bool massCard = isAnyName(name, {"PointMassInertia", "PointMassMatrix", "MassDofProperty", "MassDofInline"});
+        const bool massCard = isAnyName(name, {"PointMassInertia", "PointMassMatrix", "MassDof", "MassDofInline"});
         std::uint8_t kind = RIGID;
         bool connection = role == ElementRole::Rigid;
         if (role == ElementRole::Rigid)
@@ -375,10 +375,10 @@ DisplayMesh buildDisplayMesh(const model::Model& model, const DisplayMeshOptions
             connection = true, kind = BUSH;
         else if (name == "Gap2")
             connection = true, kind = GAP;
-        else if (isAnyName(name, {"SpringDofProperty", "SpringDofInline", "SpringDofPropertyExplicit", "SpringDofInlineExplicit",
+        else if (isAnyName(name, {"SpringDof", "SpringDofInline", "SpringDofExplicit", "SpringDofInlineExplicit",
                                   "SpringOffsetExplicit"}))
             connection = true, kind = SPRING;
-        else if (isAnyName(name, {"DamperDofProperty", "DamperDofInline", "DamperDofPropertyExplicit", "DamperDofInlineExplicit",
+        else if (isAnyName(name, {"DamperDof", "DamperDofInline", "DamperDofExplicit", "DamperDofInlineExplicit",
                                   "ViscousDamper2"}))
             connection = true, kind = DAMPER;
         else if (isAnyName(name, {"Fastener", "Weld"}))
@@ -435,7 +435,7 @@ DisplayMesh buildDisplayMesh(const model::Model& model, const DisplayMeshOptions
                     mesh.segmentEid.push_back(static_cast<std::int32_t>(eid));
                     mesh.segmentPid.push_back(static_cast<std::int32_t>(pid));
                 };
-                // Beam3: GA, GB, GO, GC; with GC, the two halves of its axis through it
+                // Beam3: nodeA, nodeB, orientationNode, nodeC; with nodeC, the two halves of its axis through it
                 if (name == "Beam3" && slots.size() >= 4 && slots[3] != 0 && grids.row(slots[3]) >= 0)
                 {
                     const std::int64_t c = grids.row(slots[3]);
@@ -469,7 +469,7 @@ DisplayMesh buildDisplayMesh(const model::Model& model, const DisplayMeshOptions
                     value = model.findTable<model::MassDofInlineTable>()->card(row).mass;
                 else
                 {
-                    const base::EntityId pid = model.findTable<model::MassDofPropertyTable>()->card(row).propId;
+                    const base::EntityId pid = model.findTable<model::MassDofTable>()->card(row).propId;
                     const auto property = model.locateProperty(base::IdClass::MassProperty, pid);
                     if (property && property->table == model::typeIndexOf<model::MassPropTable>())
                         value = model.findTable<model::MassPropTable>()->card(property->row).mass;
@@ -497,7 +497,7 @@ DisplayMesh buildDisplayMesh(const model::Model& model, const DisplayMeshOptions
             };
             if (kind == FASTENER)
             {
-                // GA to GB when the card gives them, else its two piercing points
+                // nodeA to nodeB when the card gives them, else its two piercing points
                 if (!piercings)
                     piercings = FastenerPiercings::of(model, pool);
                 const PiercedFastener* fastener = piercings->find(model::CardLocation{type, row});
@@ -518,8 +518,9 @@ DisplayMesh buildDisplayMesh(const model::Model& model, const DisplayMeshOptions
             }
             slots.clear();
             ElementTopology::slotsOf(*table, type, row, slots);
-            // A bush and a gap are drawn from GA to GB, the first two grid points of their cards. The third one of a
-            // Bushing and of a Gap2 is the orientation node G0: it gives a direction and is not an end of the element.
+            // A bush and a gap are drawn from nodeA to nodeB, the first two grid points of their cards. The third one
+            // of a Bushing and of a Gap2 is the orientation node orientationNode: it gives a direction and is not an
+            // end of the element.
             constexpr std::size_t END_NODES = 2;
             if ((kind == BUSH || kind == GAP) && slots.size() > END_NODES)
                 slots.resize(END_NODES);
@@ -539,7 +540,7 @@ DisplayMesh buildDisplayMesh(const model::Model& model, const DisplayMeshOptions
                 for (std::size_t index = 0; index + 1 < points.size(); ++index)
                     add(points[index].first, points[index + 1].first, points[index].second, points[index + 1].second);
             }
-            else if (name == "RigidTriaPlate" || name == "RigidTriaPlate1")
+            else if (name == "RigidTriaPlate" || name == "RigidTriaPlateFromA")
             {
                 for (std::size_t index = 0; index < points.size(); ++index)
                 {
@@ -549,7 +550,8 @@ DisplayMesh buildDisplayMesh(const model::Model& model, const DisplayMeshOptions
             }
             else
             {
-                // a star from the first grid point of the card (GN, REFGRID; GA of a two-point element)
+                // a star from the first grid point of the card (independentNode, referenceNode; nodeA of a two-point
+                // element)
                 for (std::size_t index = 1; index < points.size(); ++index)
                     if (points[index].second != points[0].second)
                         add(points[0].first, points[index].first, points[0].second, points[index].second);

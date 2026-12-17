@@ -11,8 +11,8 @@ namespace oor::model
 namespace
 {
 
-// The parameters the card allows, and DELSLD. The YES or NO ones are
-// words; FTYPE is BLCOUL or BLSHEAR, or 6 or 7; FRIC is a real or the ID of a table.
+// The parameters the card allows, and DELSLD. The Yes or No ones are
+// words; functionKind is BilinearCoulomb or BLSHEAR, or 6 or 7; friction is a real or the ID of a table.
 constexpr ContactParameterRule OWN_RULES[] = {
     {"ContactKind", ContactParameterKind::Text},     {"DetectionDistance", ContactParameterKind::Real},
     {"BeamContact", ContactParameterKind::Text},     {"EdgeContact", ContactParameterKind::Text},
@@ -32,8 +32,8 @@ constexpr int FIRST_PAIR_FIELD = 3;
 
 std::span<const ContactParameterRule> ModuleContactDetectParamsFormat::rules()
 {
-    // The card's own names come first, so that FTYPE and FRIC keep the kinds the format of ModuleContactDetectParams
-    // gives them.
+    // The card's own names come first, so that functionKind and friction keep the kinds the format of
+    // ModuleContactDetectParams gives them.
     static const std::vector<ContactParameterRule> ALL = []
     {
         std::vector<ContactParameterRule> rules(std::begin(OWN_RULES), std::end(OWN_RULES));

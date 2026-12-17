@@ -4,16 +4,16 @@
 
 #include "oor/model/cards/dynamics/dynamicLoadCombination/DynamicLoadCombinationTable.hpp"
 #include "oor/model/cards/dynamics/dynamicLoadScale/DynamicLoadScaleTable.hpp"
-#include "oor/model/cards/dynamics/freqLinearSteps1/FreqLinearSteps1Table.hpp"
+#include "oor/model/cards/dynamics/freqLinearSteps/FreqLinearStepsTable.hpp"
 #include "oor/model/cards/dynamics/freqList/FreqListTable.hpp"
-#include "oor/model/cards/dynamics/freqLogSteps2/FreqLogSteps2Table.hpp"
-#include "oor/model/cards/dynamics/freqResponseLoad1/FreqResponseLoad1Table.hpp"
-#include "oor/model/cards/dynamics/freqResponseLoad2/FreqResponseLoad2Table.hpp"
+#include "oor/model/cards/dynamics/freqLogSteps/FreqLogStepsTable.hpp"
+#include "oor/model/cards/dynamics/freqResponseLoadAmplitudePhase/FreqResponseLoadAmplitudePhaseTable.hpp"
+#include "oor/model/cards/dynamics/freqResponseLoadRealImag/FreqResponseLoadRealImagTable.hpp"
 #include "oor/model/cards/dynamics/lanczosEigenMethod/LanczosEigenMethodTable.hpp"
 #include "oor/model/cards/dynamics/realEigenMethod/RealEigenMethodTable.hpp"
-#include "oor/model/cards/dynamics/transientFormulaLoad2/TransientFormulaLoad2Table.hpp"
-#include "oor/model/cards/dynamics/transientTableLoad1/TransientTableLoad1Table.hpp"
-#include "oor/model/cards/tables/tableDynamic1/TableDynamic1Table.hpp"
+#include "oor/model/cards/dynamics/transientFormulaLoad/TransientFormulaLoadTable.hpp"
+#include "oor/model/cards/dynamics/transientTableLoad/TransientTableLoadTable.hpp"
+#include "oor/model/cards/tables/tableDynamic/TableDynamicTable.hpp"
 #include "oor/model/references/ReferenceChecker.hpp"
 #include "support/ModelTestSupport.hpp"
 
@@ -115,7 +115,7 @@ TEST_CASE("LanczosEigenMethod options are refused when they repeat, are unknown 
     REQUIRE_THROWS_AS(readBulk("LanczosEigenMethod;1;;;;;;;;ND"), base::DeckError); // no value
     REQUIRE_THROWS_AS(readBulk("LanczosEigenMethod;1;;;;;;;;LowerFrequency=1.;LowerFrequency=2."), base::DeckError);
     REQUIRE_THROWS_AS(readBulk("LanczosEigenMethod;1;2.;1."), base::DeckError); // V1 above V2
-    REQUIRE_THROWS_AS(readBulk("LanczosEigenMethod;1;;;;7"), base::DeckError);  // MSGLVL 7
+    REQUIRE_THROWS_AS(readBulk("LanczosEigenMethod;1;;;;7"), base::DeckError);  // messageLevel 7
 }
 
 TEST_CASE("LanczosEigenMethod writes the options that are not defaults, one after the other, from field 9",
@@ -124,7 +124,7 @@ TEST_CASE("LanczosEigenMethod writes the options that are not defaults, one afte
     const Model model =
         readBulk("LanczosEigenMethod;1;;;5\nLanczosEigenMethod;2;;;;;;;;FrequencySegmentCount=3;SegmentFrequency1=1.5");
     const std::string text = writeModelText(model);
-    REQUIRE(text.find("LanczosEigenMethod;1;;;5\n") != std::string::npos); // no ALPH and no NUMS
+    REQUIRE(text.find("LanczosEigenMethod;1;;;5\n") != std::string::npos); // no alpha and no frequencySegmentCount
     REQUIRE(text.find("LanczosEigenMethod;2;;;;;;;;FrequencySegmentCount=3;SegmentFrequency1=1.5\n") !=
             std::string::npos);
     // The defaults are written when the writer is asked to keep them.
@@ -143,7 +143,8 @@ TEST_CASE("a LanczosEigenMethod option keeps all its digits in the small format 
     REQUIRE(cardAt<LanczosEigenMethodTable>(readModelText(writeModelText(model), true)).alpha == 0.123456789);
 }
 
-TEST_CASE("RealEigenMethod keeps a blank ND blank and keeps G and C for the point normalisation", "[model][cards]")
+TEST_CASE("RealEigenMethod keeps a blank desiredModeCount blank and keeps normNode and C for the point normalisation",
+          "[model][cards]")
 {
     const Model model = readBulk(
         "RealEigenMethod;1;Lanczos;1.;2.\n"
@@ -155,7 +156,8 @@ TEST_CASE("RealEigenMethod keeps a blank ND blank and keeps G and C for the poin
         "RealEigenMethod;7;Householder");
     REQUIRE(cardAt<RealEigenMethodTable>(model, 0).method == RealEigenMethodMethod::Lanczos);
     REQUIRE_FALSE(cardAt<RealEigenMethodTable>(model, 0).desiredModeCount.has_value());
-    REQUIRE(cardAt<RealEigenMethodTable>(model, 1).method == RealEigenMethodMethod::Lanczos); // a blank METHOD
+    REQUIRE(cardAt<RealEigenMethodTable>(model, 1).method ==
+            RealEigenMethodMethod::Lanczos); // a blank EigenMethodSelection
     REQUIRE(cardAt<RealEigenMethodTable>(model, 1).normalization == RealEigenMethodNorm::Mass);
     REQUIRE_FALSE(cardAt<RealEigenMethodTable>(model, 1).frequency1.has_value());
     REQUIRE_FALSE(cardAt<RealEigenMethodTable>(model, 2)
@@ -174,8 +176,8 @@ TEST_CASE("RealEigenMethod keeps a blank ND blank and keeps G and C for the poin
     // A blank ND is written blank, a given one as given.
 
     oor::testing::requireModelFileRoundTrip(model);
-    (void)0; // LAN is the default METHOD
-    // G and C are not used without POINT, but a card that has them keeps them.
+    (void)0; // LAN is the default EigenMethodSelection
+    // G and C are not used without GeomPoint, but a card that has them keeps them.
     const Model kept = readBulk("RealEigenMethod;1;Lanczos;;;;;Maximum;5;2");
     REQUIRE(cardAt<RealEigenMethodTable>(kept).normNode == 5);
     REQUIRE(cardAt<RealEigenMethodTable>(kept).normComponent == 2);
@@ -185,8 +187,10 @@ TEST_CASE("RealEigenMethod keeps a blank ND blank and keeps G and C for the poin
     REQUIRE_THROWS_AS(readBulk("RealEigenMethod;1;Lanczos;;;;;Point;5;7"), base::DeckError);
 }
 
-TEST_CASE("RealEigenMethod and LanczosEigenMethod share the method ID space and RealEigenMethod lists the POINT grid "
-          "as a reference", "[model][cards]")
+TEST_CASE(
+    "RealEigenMethod and LanczosEigenMethod share the method ID space and RealEigenMethod lists the GeomPoint grid "
+    "as a reference",
+    "[model][cards]")
 {
     REQUIRE_THROWS_AS(readBulk("LanczosEigenMethod;1;;;5\nRealEigenMethod;1;Lanczos"), base::DeckError);
     REQUIRE_THROWS_AS(readBulk("RealEigenMethod;1;Lanczos\nLanczosEigenMethod;1;;;5"), base::DeckError);
@@ -205,20 +209,20 @@ TEST_CASE("the frequency sets take their defaults and share one set ID space", "
 {
     const Model model = readBulk(
         "FreqList;1;4.15;4.62;12.8;19.7;23.4;33.1;36.5;;34.9;27.6\n"
-        "FreqLinearSteps1;1;;0.5\n"
-        "FreqLinearSteps1;1;3.6;0.4;11\n"
-        "FreqLogSteps2;1;2.;9.");
+        "FreqLinearSteps;1;;0.5\n"
+        "FreqLinearSteps;1;3.6;0.4;11\n"
+        "FreqLogSteps;1;2.;9.");
     const FreqListCard list = cardAt<FreqListTable>(model);
     REQUIRE(list.frequencies == std::vector<double>{4.15, 4.62, 12.8, 19.7, 23.4, 33.1, 36.5, 34.9, 27.6});
-    const FreqLinearSteps1Card first = cardAt<FreqLinearSteps1Table>(model, 0);
+    const FreqLinearStepsCard first = cardAt<FreqLinearStepsTable>(model, 0);
     REQUIRE(first.frequency1 == 0.0);
     REQUIRE(first.incrementCount == 1);
-    REQUIRE(cardAt<FreqLinearSteps1Table>(model, 1).incrementCount == 11);
-    REQUIRE(cardAt<FreqLogSteps2Table>(model).intervalCount == 1);
+    REQUIRE(cardAt<FreqLinearStepsTable>(model, 1).incrementCount == 11);
+    REQUIRE(cardAt<FreqLogStepsTable>(model).intervalCount == 1);
     // A set is made of cards of the three kinds.
     REQUIRE(cardsOfSet(model, CardCategory::Frequency, 1).size() == 4);
-    REQUIRE_THROWS_AS(readBulk("FreqLinearSteps1;1;1.;0.5;0"), base::DeckError);
-    REQUIRE_THROWS_AS(readBulk("FreqLogSteps2;1;0.;2."), base::DeckError);
+    REQUIRE_THROWS_AS(readBulk("FreqLinearSteps;1;1.;0.5;0"), base::DeckError);
+    REQUIRE_THROWS_AS(readBulk("FreqLogSteps;1;0.;2."), base::DeckError);
 }
 
 TEST_CASE("DynamicLoadScale has one or two groups, each with a component from 0 to 6", "[model][cards]")
@@ -241,30 +245,31 @@ TEST_CASE("DynamicLoadScale has one or two groups, each with a component from 0 
     REQUIRE(single.fields == std::vector<std::string>{"point1"});
 }
 
-TEST_CASE("the TYPE of a dynamic load is a code or an exact neutral word", "[model][cards]")
+TEST_CASE("the kind of a dynamic load is a code or an exact neutral word", "[model][cards]")
 {
     const Model model = readBulk(
-        "TransientTableLoad1;1;9;;;;5\n"
-        "TransientTableLoad1;2;9;;;Load;5\n"
-        "TransientTableLoad1;3;9;;;Load;5\n"
-        "TransientTableLoad1;4;9;;;1;5\n"
-        "TransientTableLoad1;5;9;;;Displacement;5\n"
-        "TransientTableLoad1;6;9;;;Velocity;5\n"
-        "TransientTableLoad1;7;9;;;Acceleration;5\n"
-        "TransientTableLoad1;8;9;;;4;5\n"
-        "TransientTableLoad1;9;9;;;13;5");
+        "TransientTableLoad;1;9;;;;5\n"
+        "TransientTableLoad;2;9;;;Load;5\n"
+        "TransientTableLoad;3;9;;;Load;5\n"
+        "TransientTableLoad;4;9;;;1;5\n"
+        "TransientTableLoad;5;9;;;Displacement;5\n"
+        "TransientTableLoad;6;9;;;Velocity;5\n"
+        "TransientTableLoad;7;9;;;Acceleration;5\n"
+        "TransientTableLoad;8;9;;;4;5\n"
+        "TransientTableLoad;9;9;;;13;5");
     const std::vector<ExcitationType> expected = {
         ExcitationType::Load,         ExcitationType::Load,         ExcitationType::Load,
         ExcitationType::Displacement, ExcitationType::Displacement, ExcitationType::Velocity,
         ExcitationType::Acceleration, ExcitationType::Flow,         ExcitationType::RigidBodyForce};
     for (std::uint32_t row = 0; row < expected.size(); ++row)
-        REQUIRE(cardAt<TransientTableLoad1Table>(model, row).kind == expected[row]);
-    REQUIRE_THROWS_AS(readBulk("TransientTableLoad1;1;9;;;5;5"), base::DeckError);
-    REQUIRE_THROWS_AS(readBulk("TransientTableLoad1;1;9;;;LOADS;5"), base::DeckError);
-    REQUIRE_THROWS_AS(readBulk("TransientTableLoad1;1;9;;;X;5"), base::DeckError);
-    REQUIRE_THROWS_AS(readBulk("TransientTableLoad1;1;9;;;Disp;5"), base::DeckError);
-    REQUIRE_THROWS_AS(readBulk("TransientTableLoad1;1;9;;;displacement;5"), base::DeckError);
-    // Written as the word for 0 to 3 and as the integer for the others; LOAD is the default and is left blank.
+        REQUIRE(cardAt<TransientTableLoadTable>(model, row).kind == expected[row]);
+    REQUIRE_THROWS_AS(readBulk("TransientTableLoad;1;9;;;5;5"), base::DeckError);
+    REQUIRE_THROWS_AS(readBulk("TransientTableLoad;1;9;;;LOADS;5"), base::DeckError);
+    REQUIRE_THROWS_AS(readBulk("TransientTableLoad;1;9;;;X;5"), base::DeckError);
+    REQUIRE_THROWS_AS(readBulk("TransientTableLoad;1;9;;;Disp;5"), base::DeckError);
+    REQUIRE_THROWS_AS(readBulk("TransientTableLoad;1;9;;;displacement;5"), base::DeckError);
+    // Written as the word for 0 to 3 and as the integer for the others; LoadCombination is the default and is left
+    // blank.
 
     oor::testing::requireModelFileRoundTrip(model);
 }
@@ -272,36 +277,36 @@ TEST_CASE("the TYPE of a dynamic load is a code or an exact neutral word", "[mod
 TEST_CASE("a field that holds an ID or a real keeps them apart", "[model][cards]")
 {
     const Model model = readBulk(
-        "TransientTableLoad1;1;9;15;;;700\nTransientTableLoad1;2;9;;2.5;;;1.5\nTransientTableLoad1;3;9;;0.;;;2."
-        "\nTransientTableLoad1;4;9;;;;700");
-    const TransientTableLoad1Card id = cardAt<TransientTableLoad1Table>(model, 0);
+        "TransientTableLoad;1;9;15;;;700\nTransientTableLoad;2;9;;2.5;;;1.5\nTransientTableLoad;3;9;;0.;;;2."
+        "\nTransientTableLoad;4;9;;;;700");
+    const TransientTableLoadCard id = cardAt<TransientTableLoadTable>(model, 0);
     REQUIRE(id.delayId == 15);
     REQUIRE(id.delay == 0.0);
     REQUIRE(id.tableId == 700);
     REQUIRE(id.value == 0.0);
-    const TransientTableLoad1Card value = cardAt<TransientTableLoad1Table>(model, 1);
+    const TransientTableLoadCard value = cardAt<TransientTableLoadTable>(model, 1);
     REQUIRE(value.delayId == 0);
     REQUIRE(value.delay == 2.5);
     REQUIRE(value.tableId == 0);
     REQUIRE(value.value == 1.5);
-    const TransientTableLoad1Card none = cardAt<TransientTableLoad1Table>(model, 3);
+    const TransientTableLoadCard none = cardAt<TransientTableLoadTable>(model, 3);
     REQUIRE(none.delayId == 0);
     REQUIRE(none.delay == 0.0);
 
     oor::testing::requireModelFileRoundTrip(model);
     (void)0; // a delay of 0. is a blank
-    REQUIRE_THROWS_AS(readBulk("TransientTableLoad1;1;9;-4;;;700"), base::DeckError);
+    REQUIRE_THROWS_AS(readBulk("TransientTableLoad;1;9;-4;;;700"), base::DeckError);
 }
 
-TEST_CASE("TransientFormulaLoad2 resolves a blank T2 to T1 and always writes it", "[model][cards]")
+TEST_CASE("TransientFormulaLoad resolves a blank time2 to time1 and always writes it", "[model][cards]")
 {
     const Model model = readBulk(
-        "TransientFormulaLoad2;1;9;;;;1.5\nTransientFormulaLoad2;2;9;;;;1.5;4.;10.;30.;0.5;0.25;0.1;0."
-        "2\nTransientFormulaLoad2;3;9;;;;;2.");
-    const TransientFormulaLoad2Card resolved = cardAt<TransientFormulaLoad2Table>(model, 0);
+        "TransientFormulaLoad;1;9;;;;1.5\nTransientFormulaLoad;2;9;;;;1.5;4.;10.;30.;0.5;0.25;0.1;0."
+        "2\nTransientFormulaLoad;3;9;;;;;2.");
+    const TransientFormulaLoadCard resolved = cardAt<TransientFormulaLoadTable>(model, 0);
     REQUIRE(resolved.time1 == 1.5);
     REQUIRE(resolved.time2 == 1.5);
-    const TransientFormulaLoad2Card full = cardAt<TransientFormulaLoad2Table>(model, 1);
+    const TransientFormulaLoadCard full = cardAt<TransientFormulaLoadTable>(model, 1);
     REQUIRE(full.time2 == 4.0);
     REQUIRE(full.frequency == 10.0);
     REQUIRE(full.phase == 30.0);
@@ -309,48 +314,51 @@ TEST_CASE("TransientFormulaLoad2 resolves a blank T2 to T1 and always writes it"
     REQUIRE(full.exponentB == 0.25);
     REQUIRE(full.initialDisplacementFactor == 0.1);
     REQUIRE(full.initialVelocityFactor == 0.2);
-    REQUIRE(cardAt<TransientFormulaLoad2Table>(model, 2).time1 == 0.0); // blank T1 is 0.0 and T2 follows it
-    REQUIRE(cardAt<TransientFormulaLoad2Table>(model, 2).time2 == 2.0);
+    REQUIRE(cardAt<TransientFormulaLoadTable>(model, 2).time1 == 0.0); // blank T1 is 0.0 and T2 follows it
+    REQUIRE(cardAt<TransientFormulaLoadTable>(model, 2).time2 == 2.0);
 
     oor::testing::requireModelFileRoundTrip(model);
-    REQUIRE_THROWS_AS(readBulk("TransientFormulaLoad2;1;9;;;;3.;2."), base::DeckError);
+    REQUIRE_THROWS_AS(readBulk("TransientFormulaLoad;1;9;;;;3.;2."), base::DeckError);
 }
 
-TEST_CASE("FreqResponseLoad1 and FreqResponseLoad2 hold IDs or constants and need a function of frequency",
-          "[model][cards]")
+TEST_CASE(
+    "FreqResponseLoadRealImag and FreqResponseLoadAmplitudePhase hold IDs or constants and need a function of "
+    "frequency",
+    "[model][cards]")
 {
     const Model model = readBulk(
-        "FreqResponseLoad1;1;9;15;;16;;;;701;;Acceleration\n"
-        "FreqResponseLoad1;2;9;;3.5;;45.;;1.5;;;Velocity\n"
-        "FreqResponseLoad2;3;9;;;;;701;;702\n"
-        "FreqResponseLoad2;4;9;;3.5;;45.;;2.5;;10.;Displacement");
-    const FreqResponseLoad1Card ids = cardAt<FreqResponseLoad1Table>(model, 0);
+        "FreqResponseLoadRealImag;1;9;15;;16;;;;701;;Acceleration\n"
+        "FreqResponseLoadRealImag;2;9;;3.5;;45.;;1.5;;;Velocity\n"
+        "FreqResponseLoadAmplitudePhase;3;9;;;;;701;;702\n"
+        "FreqResponseLoadAmplitudePhase;4;9;;3.5;;45.;;2.5;;10.;Displacement");
+    const FreqResponseLoadRealImagCard ids = cardAt<FreqResponseLoadRealImagTable>(model, 0);
     REQUIRE(ids.delayId == 15);
     REQUIRE(ids.phaseId == 16);
     REQUIRE(ids.realTableId == 0);
     REQUIRE(ids.imaginaryTableId == 701);
     REQUIRE(ids.kind == ExcitationType::Acceleration);
-    const FreqResponseLoad1Card values = cardAt<FreqResponseLoad1Table>(model, 1);
+    const FreqResponseLoadRealImagCard values = cardAt<FreqResponseLoadRealImagTable>(model, 1);
     REQUIRE(values.delay == 3.5);
     REQUIRE(values.phase == 45.0);
     REQUIRE(values.realValue == 1.5);
     REQUIRE(values.imaginaryTableId == 0);
     REQUIRE(values.imaginaryValue == 0.0);
-    const FreqResponseLoad2Card tables = cardAt<FreqResponseLoad2Table>(model, 0);
+    const FreqResponseLoadAmplitudePhaseCard tables = cardAt<FreqResponseLoadAmplitudePhaseTable>(model, 0);
     REQUIRE(tables.amplitudeTableId == 701);
     REQUIRE(tables.phaseTableId == 702);
-    const FreqResponseLoad2Card constants = cardAt<FreqResponseLoad2Table>(model, 1);
+    const FreqResponseLoadAmplitudePhaseCard constants = cardAt<FreqResponseLoadAmplitudePhaseTable>(model, 1);
     REQUIRE(constants.amplitude == 2.5);
     REQUIRE(constants.phaseAngle == 10.0);
     REQUIRE(constants.kind == ExcitationType::Displacement);
-    REQUIRE_THROWS_AS(readBulk("FreqResponseLoad1;1;9"), base::DeckError);            // neither TC/RC nor TD/RD
-    REQUIRE_THROWS_AS(readBulk("FreqResponseLoad1;1;9;;;;;5;;;;4"), base::DeckError); // a SOL 700 type
-    REQUIRE_THROWS_AS(readBulk("FreqResponseLoad2;1;9;;;;;;;5"), base::DeckError);    // no B(f)
-    REQUIRE_THROWS_AS(readBulk("FreqResponseLoad2;1;9;;;;;;0.;5"), base::DeckError);  // B is zero
-    REQUIRE_NOTHROW(readBulk("FreqResponseLoad1;1;9;;;;;;;;3."));                     // D alone is enough
+    REQUIRE_THROWS_AS(readBulk("FreqResponseLoadRealImag;1;9"), base::DeckError);            // neither TC/RC nor TD/RD
+    REQUIRE_THROWS_AS(readBulk("FreqResponseLoadRealImag;1;9;;;;;5;;;;4"), base::DeckError); // a SOL 700 type
+    REQUIRE_THROWS_AS(readBulk("FreqResponseLoadAmplitudePhase;1;9;;;;;;;5"), base::DeckError);   // no B(f)
+    REQUIRE_THROWS_AS(readBulk("FreqResponseLoadAmplitudePhase;1;9;;;;;;0.;5"), base::DeckError); // B is zero
+    REQUIRE_NOTHROW(readBulk("FreqResponseLoadRealImag;1;9;;;;;;;;3."));                          // D alone is enough
 }
 
-TEST_CASE("DLOAD keeps its terms in order and refuses a set that contains itself or repeats a term", "[model][cards]")
+TEST_CASE("DynamicLoadCombination keeps its terms in order and refuses a set that contains itself or repeats a term",
+          "[model][cards]")
 {
     const Model model =
         readBulk("DynamicLoadCombination;10;-0.5;1.;3;4.5;4\nDynamicLoadCombination;11;1.;1.;3;2.;4;3.;5;4.;6;5.;7");
@@ -366,27 +374,27 @@ TEST_CASE("DLOAD keeps its terms in order and refuses a set that contains itself
 
 TEST_CASE("the dynamic load sets, the excitation sets and the tables are resolved", "[model][cards]")
 {
-    // Every reference resolves: DynamicLoadCombination 20 uses the dynamic load sets 5 (TransientTableLoad1) and 6
-    // (TransientFormulaLoad2, FreqResponseLoad2 shares set 7 with DynamicLoadScale); the TransientTableLoad1 excites
-    // the DynamicLoadScale set 7, the TransientFormulaLoad2 the static load set 10; the tables 13 and 14 exist.
+    // Every reference resolves: DynamicLoadCombination 20 uses the dynamic load sets 5 (TransientTableLoad) and 6
+    // (TransientFormulaLoad, FreqResponseLoadAmplitudePhase shares set 7 with DynamicLoadScale); the TransientTableLoad
+    // excites the DynamicLoadScale set 7, the TransientFormulaLoad the static load set 10; the tables 13 and 14 exist.
     Model model = readBulk(
         "Node;1;;0.;0.;0.\n"
         "PointForceLoad;10;1;;1.;1.;0.;0.\n"
         "DynamicLoadScale;7;1;1;1.\n"
-        "TableDynamic1;13;;;0.;0.;1.;1.;EndTable\n"
-        "TableDynamic2;14;0.;0.;0.;1.;1.;EndTable\n"
-        "TransientTableLoad1;5;7;;;;13\n"
-        "TransientFormulaLoad2;6;10;;;;0.;1.;2.\n"
-        "FreqResponseLoad1;8;7;;;;;14\n"
-        "FreqResponseLoad2;9;7;;;;;13;;14\n"
+        "TableDynamic;13;;;0.;0.;1.;1.;EndTable\n"
+        "TableDynamicShifted;14;0.;0.;0.;1.;1.;EndTable\n"
+        "TransientTableLoad;5;7;;;;13\n"
+        "TransientFormulaLoad;6;10;;;;0.;1.;2.\n"
+        "FreqResponseLoadRealImag;8;7;;;;;14\n"
+        "FreqResponseLoadAmplitudePhase;9;7;;;;;13;;14\n"
         "DynamicLoadCombination;20;1.;1.;5;2.;6");
     REQUIRE(unresolvedIn(model) == 0);
 
     // A set that no card has, and a table that does not exist, do not resolve.
     Model wrong = readBulk(
-        "TransientTableLoad1;5;7;;;;13\nTransientFormulaLoad2;6;10;;;;0.;1.;2.\nFreqResponseLoad1;8;7;;;;;"
+        "TransientTableLoad;5;7;;;;13\nTransientFormulaLoad;6;10;;;;0.;1.;2.\nFreqResponseLoadRealImag;8;7;;;;;"
         "14\nDynamicLoadCombination;20;1.;1.;5;2.;6;3.;7\nDynamicLoadScale;7;1;1;1.");
-    // The GRID 1 of the DynamicLoadScale, the static load set 10, and the tables 13 and 14. The set 7 of the
+    // The Node 1 of the DynamicLoadScale, the static load set 10, and the tables 13 and 14. The set 7 of the
     // DynamicLoadCombination resolves: the DynamicLoadScale is a card of the dynamic load category.
     REQUIRE(unresolvedIn(wrong) == 4);
 
@@ -398,7 +406,7 @@ TEST_CASE("the dynamic load sets, the excitation sets and the tables are resolve
     REQUIRE(resolveReference(model, ReferenceTarget::ExcitationSet, 7).has_value());  // a DynamicLoadScale
     REQUIRE(resolveReference(model, ReferenceTarget::ExcitationSet, 10).has_value()); // a PointForceLoad
     REQUIRE_FALSE(resolveReference(model, ReferenceTarget::ExcitationSet, 99).has_value());
-    // The category is the grain: a set of TransientTableLoad1 cards is a dynamic load set, and an excitation set too.
+    // The category is the grain: a set of TransientTableLoad cards is a dynamic load set, and an excitation set too.
     REQUIRE(resolveReference(model, ReferenceTarget::ExcitationSet, 5).has_value());
     REQUIRE(resolveReference(model, ReferenceTarget::DynamicLoadSet, 5).has_value());
     REQUIRE_FALSE(resolveReference(model, ReferenceTarget::DynamicLoadSet, 10).has_value());
@@ -409,59 +417,60 @@ TEST_CASE("the dynamic load sets, the excitation sets and the tables are resolve
 
 TEST_CASE("the excitation of an enforced motion is not looked up and a removed set stops resolving", "[model][cards]")
 {
-    // TYPE other than LOAD: the EXCITEID is the set of an EnforcedMotionConstr, which is not a typed card yet.
-    Model motion = readBulk("TransientTableLoad1;5;99;;;Displacement;;5.");
+    // kind other than a load: the excitationId is the set of an EnforcedMotionConstr, which is not a typed card yet.
+    Model motion = readBulk("TransientTableLoad;5;99;;;Displacement;;5.");
     REQUIRE(unresolvedIn(motion) == 0);
-    Model applied = readBulk("TransientTableLoad1;5;99;;;;;5.");
+    Model applied = readBulk("TransientTableLoad;5;99;;;;;5.");
     REQUIRE(unresolvedIn(applied) == 1);
-    Model model = readBulk("DynamicLoadScale;7;1;1;1.\nTransientTableLoad1;5;7;;;;;5.");
-    REQUIRE(unresolvedIn(model) == 1); // only the GRID 1 of the DynamicLoadScale
+    Model model = readBulk("DynamicLoadScale;7;1;1;1.\nTransientTableLoad;5;7;;;;;5.");
+    REQUIRE(unresolvedIn(model) == 1); // only the Node 1 of the DynamicLoadScale
     model.remove(*cardsOfSet(model, CardCategory::DynamicLoad, 7).begin());
-    REQUIRE(unresolvedIn(model) == 1); // the TransientTableLoad1 now has no set 7
+    REQUIRE(unresolvedIn(model) == 1); // the TransientTableLoad now has no set 7
 }
 
 TEST_CASE("the dynamic loads list their references with what each points to", "[model][cards]")
 {
     Model model = readBulk(
-        "TransientTableLoad1;1;9;15;;;13\n"
-        "TransientTableLoad1;2;9;;;Displacement;;5.\n"
-        "TransientFormulaLoad2;3;9;15;;;0.;1.\n"
-        "FreqResponseLoad1;4;9;15;;16;;13;;14\n"
-        "FreqResponseLoad2;5;9;15;;16;;13;;14\n"
+        "TransientTableLoad;1;9;15;;;13\n"
+        "TransientTableLoad;2;9;;;Displacement;;5.\n"
+        "TransientFormulaLoad;3;9;15;;;0.;1.\n"
+        "FreqResponseLoadRealImag;4;9;15;;16;;13;;14\n"
+        "FreqResponseLoadAmplitudePhase;5;9;15;;16;;13;;14\n"
         "DynamicLoadCombination;6;1.;1.;1;2.;2");
-    RecordingVisitor tload1;
-    model.table<TransientTableLoad1Table>().visitReferences(0, tload1);
-    REQUIRE(tload1.fields == std::vector<std::string>{"excitationId", "delayId", "tableId"});
-    REQUIRE(tload1.targets == std::vector<ReferenceTarget>{ReferenceTarget::ExcitationSet, ReferenceTarget::DelaySet,
-                                                           ReferenceTarget::DynamicTable});
+    RecordingVisitor transientTableLoad;
+    model.table<TransientTableLoadTable>().visitReferences(0, transientTableLoad);
+    REQUIRE(transientTableLoad.fields == std::vector<std::string>{"excitationId", "delayId", "tableId"});
+    REQUIRE(transientTableLoad.targets == std::vector<ReferenceTarget>{ReferenceTarget::ExcitationSet,
+                                                                       ReferenceTarget::DelaySet,
+                                                                       ReferenceTarget::DynamicTable});
     RecordingVisitor motion;
-    model.table<TransientTableLoad1Table>().visitReferences(1, motion);
+    model.table<TransientTableLoadTable>().visitReferences(1, motion);
     REQUIRE(motion.fields == std::vector<std::string>{"excitationId"});
     REQUIRE(motion.targets == std::vector<ReferenceTarget>{ReferenceTarget::Other});
-    RecordingVisitor tload2;
-    model.table<TransientFormulaLoad2Table>().visitReferences(0, tload2);
-    REQUIRE(tload2.fields == std::vector<std::string>{"excitationId", "delayId"});
-    RecordingVisitor rload1;
-    model.table<FreqResponseLoad1Table>().visitReferences(0, rload1);
-    REQUIRE(rload1.fields ==
+    RecordingVisitor transientFormulaLoad;
+    model.table<TransientFormulaLoadTable>().visitReferences(0, transientFormulaLoad);
+    REQUIRE(transientFormulaLoad.fields == std::vector<std::string>{"excitationId", "delayId"});
+    RecordingVisitor freqResponseLoadRealImag;
+    model.table<FreqResponseLoadRealImagTable>().visitReferences(0, freqResponseLoadRealImag);
+    REQUIRE(freqResponseLoadRealImag.fields ==
             std::vector<std::string>{"excitationId", "delayId", "phaseId", "realTableId", "imaginaryTableId"});
-    REQUIRE(rload1.targets[3] == ReferenceTarget::DynamicTable);
-    RecordingVisitor rload2;
-    model.table<FreqResponseLoad2Table>().visitReferences(0, rload2);
-    REQUIRE(rload2.fields ==
+    REQUIRE(freqResponseLoadRealImag.targets[3] == ReferenceTarget::DynamicTable);
+    RecordingVisitor freqResponseLoadAmplitudePhase;
+    model.table<FreqResponseLoadAmplitudePhaseTable>().visitReferences(0, freqResponseLoadAmplitudePhase);
+    REQUIRE(freqResponseLoadAmplitudePhase.fields ==
             std::vector<std::string>{"excitationId", "delayId", "phaseId", "amplitudeTableId", "phaseTableId"});
-    RecordingVisitor dload;
-    model.table<DynamicLoadCombinationTable>().visitReferences(0, dload);
-    REQUIRE(dload.fields == std::vector<std::string>{"loadSetId1", "loadSetId1"});
-    REQUIRE(dload.targets ==
+    RecordingVisitor dynamicLoadCombinationCard;
+    model.table<DynamicLoadCombinationTable>().visitReferences(0, dynamicLoadCombinationCard);
+    REQUIRE(dynamicLoadCombinationCard.fields == std::vector<std::string>{"loadSetId1", "loadSetId1"});
+    REQUIRE(dynamicLoadCombinationCard.targets ==
             std::vector<ReferenceTarget>{ReferenceTarget::DynamicLoadSet, ReferenceTarget::DynamicLoadSet});
 }
 
 TEST_CASE("the dynamic loads share one set ID space with DynamicLoadScale and with each other", "[model][cards]")
 {
-    REQUIRE_NOTHROW(
-        readBulk("TransientTableLoad1;5;9;;;;;5.\nTransientFormulaLoad2;5;9;;;;0.;1.\nFreqResponseLoad1;5;9;;;;;;5."
-                 "\nDynamicLoadScale;5;1;1;1."));
-    REQUIRE_THROWS_AS(readBulk("TableDynamic1;5;;;0.;0.;1.;1.;EndTable\nTableDynamic1;5;;;0.;0.;1.;1.;EndTable"),
+    REQUIRE_NOTHROW(readBulk(
+        "TransientTableLoad;5;9;;;;;5.\nTransientFormulaLoad;5;9;;;;0.;1.\nFreqResponseLoadRealImag;5;9;;;;;;5."
+        "\nDynamicLoadScale;5;1;1;1."));
+    REQUIRE_THROWS_AS(readBulk("TableDynamic;5;;;0.;0.;1.;1.;EndTable\nTableDynamic;5;;;0.;0.;1.;1.;EndTable"),
                       base::DeckError);
 }

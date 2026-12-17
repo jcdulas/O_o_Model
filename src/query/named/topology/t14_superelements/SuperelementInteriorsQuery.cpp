@@ -76,13 +76,13 @@ private:
         info.name = "superelementInteriors";
         info.family = "T14";
         info.description =
-            "The interior of each list superelement of the main Bulk Data (format reference SuperelementInteriorNodes, "
-            "Node SEID, SuperelementElemTransfer), "
+            "The interior of each list superelement of the main Bulk Data (SuperelementInteriorNodes, "
+            "Node superelementId, SuperelementElemTransfer), "
             "by "
             "superelement then ID. detail=\"nodes\" (the default): its interior grid points (partId, nodeId), source "
             "SuperelementInteriorNodes for a point a SuperelementInteriorNodes lists (it takes precedence over the "
-            "SEID of the GRID) "
-            "or Node for the SEID of the GRID (or of NodeDefaults). detail=\"elements\": "
+            "superelementId of the Node) "
+            "or Node for the superelementId of the Node (or of NodeDefaults). detail=\"elements\": "
             "its elements (partId, elementId, type), source SuperelementElemTransfer for an element a "
             "SuperelementElemTransfer gives it, "
             "points for an element on its interior points. A point or element of no list "

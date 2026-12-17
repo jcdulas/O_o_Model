@@ -26,7 +26,8 @@ enum class TransformDirection : std::uint8_t
 
 // Points, vectors and local axes turned between the coordinate systems of a model and the basic system, many at a time
 // (`model.coords.to_basic`, `from_basic`, `axes_at` in Python). Each system is resolved once a call (the systems of
-// its card, chains of RID and CORD1x grid points included), then the items are turned on the threads of `pool`.
+// its card, chains of referenceFrameId and grid points of the systems by nodes included), then the items are turned on
+// the threads of `pool`.
 //
 // `cids` holds one system for every item, or one per item; 0 is the basic system. A system that does not exist, refers
 // to itself or is not defined by three distinct points throws CoordinateSystemError.

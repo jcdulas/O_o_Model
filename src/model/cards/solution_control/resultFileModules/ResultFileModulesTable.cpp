@@ -11,9 +11,9 @@ namespace oor::model
 namespace
 {
 
-constexpr int PAIRS_PER_LINE = 4; // MDIDi and UDIDi side by side in fields 2 to 9
+constexpr int PAIRS_PER_LINE = 4; // moduleIds<i> and userNameIds<i> side by side in fields 2 to 9
 
-// The format reference field of the MDIDi of the pair `position` (0 to 3) of a line; its UDIDi is the next field.
+// The format field of the moduleIds<i> of the pair `position` (0 to 3) of a line; its userNameIds<i> is the next field.
 constexpr int pairFormatField(int position) noexcept
 {
     return 2 + 2 * position;
@@ -54,8 +54,10 @@ std::optional<CardProblem> ResultFileModulesFormat::check(const ResultFileModule
     if (const auto problem = checkOptionalId(card.configuration, "configuration"))
         return problem;
     if (card.modules.empty())
-        return CardProblem{"card.missing-field",
-                           "the card needs at least one pair of a module and its file, MDID0 and UDID0", "moduleIds"};
+        return CardProblem{
+            "card.missing-field",
+            "the card needs at least one pair of a module and its file, the first moduleId and userNameId",
+            "moduleIds"};
     for (std::size_t index = 0; index < card.modules.size(); ++index)
     {
         const ResultFileModulesModule& module = card.modules[index];

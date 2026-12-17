@@ -14,8 +14,8 @@
 #include <vector>
 
 // What the contact and nonlinear cards have in common in the way they are laid out: lines of eight fields that start
-// with a keyword (SECNDRY, PRIMARY, GRID, KNOT, ...), the lists that follow the keyword, and the lines that have no
-// keyword and are told by their place. Each card still reads and writes its own fields by hand: these functions only
+// with a keyword (secondaryList, Primary, Node, KNOT, ...), the lists that follow the keyword, and the lines that have
+// no keyword and are told by their place. Each card still reads and writes its own fields by hand: these functions only
 // find where the lines of a card are and move lists of one kind of value.
 namespace oor::model
 {
@@ -49,7 +49,7 @@ struct ContactSection
 };
 
 // Cuts the fields of a card into sections at the lines that start with one of `keywords` (any case): the keyword is in
-// the first field of the line, or in the second when the first is blank (the format reference draws the options of a
+// the first field of the line, or in the second when the first is blank (the format draws the options of a
 // ContactTable that way). Only the continuation lines are looked at: the first line is the head.
 [[nodiscard]] std::vector<ContactSection> splitContactSections(const FieldReader& reader,
                                                                std::initializer_list<std::string_view> keywords);
@@ -66,7 +66,7 @@ struct ContactSection
 [[nodiscard]] std::vector<std::string> readContactWords(FieldReader& reader, int first, int last);
 
 // Writes a keyword at the start of the line that begins at field `lineStart` and the values after it, seven to a line
-// (a line after the first begins with a blank field, as the format reference draws such lists). With an empty keyword the first
+// (a line after the first begins with a blank field, as the format draws such lists). With an empty keyword the first
 // field of the line stays blank. Returns the first field of the next line.
 int writeContactIdList(FieldWriter& writer, int lineStart, std::string_view keyword,
                        std::span<const base::EntityId> values);

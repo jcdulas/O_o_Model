@@ -18,7 +18,7 @@ struct AcousticInfiniteParamsFormat
     static void write(const AcousticInfiniteParamsCard& card, FieldWriter& writer);
 };
 
-// All the AcousticInfiniteParams cards (no ID: IdSpace::None, category Other). The format reference allows one in a
+// All the AcousticInfiniteParams cards (no ID: IdSpace::None, category Other). The format allows one in a
 // deck: a second one is kept like the first and reported when the deck is read, the first being the one in force. The
 // card names no other card. It is kept whole: its pairs of name and value are a list that nobody reads as columns.
 class AcousticInfiniteParamsTable final : public TypedTable<AcousticInfiniteParamsTable, AcousticInfiniteParamsCard>

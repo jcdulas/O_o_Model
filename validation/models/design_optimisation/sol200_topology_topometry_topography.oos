@@ -3,14 +3,14 @@
 # O_o_Model test model: topology, topometry and topography in one run (SOL 200)
 #
 # Covers:
-#   - cards: TOPVAR TOMVAR BEADVAR
+#   - cards: DesignTopologyRegion DesignTopometryRegion DesignBeadRegion
 #   - solution: SOL 200 (static compliance minimisation, mass constraints)
 #   - outputs: displacements of each design cycle, the design history
 #     (HISADD)
 # Run notes:
 #   - the run stops after DESMAX cycles whether or not it has converged; the
 #     optimised densities, thicknesses and grid moves are in the listing and
-#     the .pch (PARAM,DESPCH)
+#     the .pch (Parameter DesignPunchOutput)
 # Written for this project, to exercise the reader.
 # How to run it, what to bring back: validation/models/README.md.
 # ============================================================================
@@ -29,10 +29,10 @@ SubcaseDesignConstrSelection;40
 [model]
 Parameter;PostprocessingFile;-1
 Parameter;DesignPunchOutput;1
-# A cantilever aluminium plate 120 x 60 mm, 12 x 6 CQUAD4 of 10 mm, clamped
+# A cantilever aluminium plate 120 x 60 mm, 12 x 6 ShellQuad4 of 10 mm, clamped
 # at x = 0 and loaded out of plane along the free edge x = 120. Root third:
-# PSHELL 2 (topometry); middle third: PSHELL 1 (topology); tip third:
-# PSHELL 3 (topography, beads). Units: mm, N, t, s.
+# ShellProp 2 (topometry); middle third: ShellProp 1 (topology); tip third:
+# ShellProp 3 (topography, beads). Units: mm, N, t, s.
 IsoMat;1;7.E+4;;0.33;2.7E-9
 ShellProp;1;1;2.;1;;1
 ShellProp;2;1;2.;1;;1
@@ -208,19 +208,19 @@ PointForceLoad;1;52;0;10.;0.;0.;1.
 PointForceLoad;1;65;0;10.;0.;0.;1.
 PointForceLoad;1;78;0;10.;0.;0.;1.
 PointForceLoad;1;91;0;5.;0.;0.;1.
-# Topology region: the density of each element of PSHELL 1 (penalty 3).
+# Topology region: the density of each element of ShellProp 1 (penalty 3).
 DesignTopologyRegion;1;MIDDLE;ShellProp;0.5;0.001;;;1
-# Topometry region: the thickness of each element of PSHELL 2, from 1 to 4
+# Topometry region: the thickness of each element of ShellProp 2, from 1 to 4
 # mm.
 DesignTopometryRegion;2;ShellProp;2;thickness;2.;1.;4.
-# Topography region: beads of PSHELL 3 along the element normals, 20 mm wide
+# Topography region: beads of ShellProp 3 along the element normals, 20 mm wide
 # at least, 4 mm high at most, 60 degrees of draw angle, both sides allowed.
 DesignBeadRegion;3;ShellProp;3;20.;4.;60.;;;DesignVar;ElementNormals;;;;-1.;1.
 # Responses: compliance (objective), mass fraction of the topology region
 # and the total weight (constraints).
-DesignResp1;31;COMPL;TotalCompliance
-DesignResp1;32;FRMASS;FractionalMass;ShellProp;;;;1
-DesignResp1;33;WEIGHT;Weight
+DesignRespStructural;31;COMPL;TotalCompliance
+DesignRespStructural;32;FRMASS;FractionalMass;ShellProp;;;;1
+DesignRespStructural;33;WEIGHT;Weight
 DesignConstr;40;32;;;0.5
 DesignConstr;40;33;;;4.5E-5
 DesignOptimParams;MaxDesignCycles;12

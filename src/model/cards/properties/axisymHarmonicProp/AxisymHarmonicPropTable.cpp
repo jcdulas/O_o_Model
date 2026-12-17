@@ -99,7 +99,7 @@ void AxisymHarmonicPropTable::visitReferences(std::uint32_t row, ReferenceVisito
 {
     if (const base::EntityId matId = m_matId.get(row); matId > 0)
         m_matId.set(row, visitor.visit("matId", ReferenceTarget::Material, matId));
-    // A blank CID is the basic system: nothing to look up.
+    // A blank frameId is the basic system: nothing to look up.
     if (const base::EntityId frameId = m_frameId.get(row); frameId > 0)
         m_frameId.set(row, visitor.visit("frameId", ReferenceTarget::Coordinate, frameId));
 }

@@ -19,9 +19,9 @@ struct NonlinearOutputItemsFormat
     static void write(const NonlinearOutputItemsCard& card, FieldWriter& writer);
 };
 
-// All the NonlinearOutputItems cards. The ID is unique among them (IdSpace::PerCardType). The NLSTRESS command of Case
-// Control names it with a keyword that the Case Control commands do not take apart, so no reference is resolved. The
-// cards are kept whole (CardRows); the query engine reads the ID only.
+// All the NonlinearOutputItems cards. The ID is unique among them (IdSpace::PerCardType). The NonlinearStressOutput
+// command of Case Control names it with a keyword that the Case Control commands do not take apart, so no reference is
+// resolved. The cards are kept whole (CardRows); the query engine reads the ID only.
 class NonlinearOutputItemsTable final : public TypedTable<NonlinearOutputItemsTable, NonlinearOutputItemsCard>
 {
 public:

@@ -11,8 +11,8 @@ namespace oor::model
 namespace
 {
 
-constexpr int FIRST_QUANTITY_FIELD = 9; // PHYQUA1, the first field of the continuation line
-constexpr int LAST_QUANTITY_FIELD = 11; // PHYQUA3: the last field of the card
+constexpr int FIRST_QUANTITY_FIELD = 9; // quantity1, the first field of the continuation line
+constexpr int LAST_QUANTITY_FIELD = 11; // quantity3: the last field of the card
 constexpr std::size_t MOST_QUANTITIES = 3;
 
 } // namespace

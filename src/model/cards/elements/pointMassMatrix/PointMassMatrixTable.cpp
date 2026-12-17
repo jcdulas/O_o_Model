@@ -8,7 +8,8 @@ namespace oor::model
 namespace
 {
 
-// The name of the value in `massMatrix` at `index`: massTerm11, massTerm21, massTerm22, massTerm31, ... (M11, M21, ...)
+// The name of the value in `massMatrix` at `index`: massTerm11, massTerm21, massTerm22, massTerm31, ... (massTerm11,
+// massTerm21, ...)
 std::string valueName(std::size_t index)
 {
     std::size_t row = 1;
@@ -94,7 +95,7 @@ void PointMassMatrixTable::keepRows(const std::vector<std::uint32_t>& rows)
 void PointMassMatrixTable::visitReferences(std::uint32_t row, ReferenceVisitor& visitor)
 {
     m_node.set(row, visitor.visit("node", ReferenceTarget::Node, m_node.get(row)));
-    // CID 0 is the basic system: it does not refer to a card.
+    // frameId 0 is the basic system: it does not refer to a card.
     if (const base::EntityId frameId = m_frameId.get(row); frameId > 0)
         m_frameId.set(row, visitor.visit("frameId", ReferenceTarget::Coordinate, frameId));
 }

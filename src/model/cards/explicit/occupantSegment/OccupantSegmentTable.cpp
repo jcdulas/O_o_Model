@@ -9,7 +9,7 @@ namespace oor::model
 namespace
 {
 
-// The places of the fields of the second line and their names in the format reference.
+// The places of the fields of the second line and their names in the format.
 constexpr int NODE_FIELDS[4] = {9, 10, 11, 12};
 constexpr int ELEM_ID_FIELDS[3] = {13, 14, 15};
 constexpr int CENTER_OF_GRAVITY_PROP_FIELD = 16;

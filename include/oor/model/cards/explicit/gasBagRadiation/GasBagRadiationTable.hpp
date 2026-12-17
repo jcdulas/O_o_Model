@@ -19,9 +19,9 @@ struct GasBagRadiationFormat
     static void write(const GasBagRadiationCard& card, FieldWriter& writer);
 };
 
-// All the GasBagRadiation cards. The HTRID is the ID of the table (IdSpace::PerCardType, category HeatTransferModel): a
+// All the GasBagRadiation cards. The id is the ID of the table (IdSpace::PerCardType, category HeatTransferModel): a
 // GasBagHeatTransfer names it, in the same category as a GasBagConvection, which has a number space of its own. The
-// emissivity may be a TableDynamic1.
+// emissivity may be a TableDynamic.
 class GasBagRadiationTable final : public TypedTable<GasBagRadiationTable, GasBagRadiationCard>
 {
 public:

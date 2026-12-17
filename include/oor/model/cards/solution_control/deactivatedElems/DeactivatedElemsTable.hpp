@@ -20,7 +20,7 @@ struct DeactivatedElemsFormat
 };
 
 // All the DeactivatedElems cards. The ID is unique among them (IdSpace::PerCardType, category DeactivatedElementSet):
-// the Case Control DeactivatedElems command selects it. ISET names a TypedListSet3 (`Set`). The cards are kept whole
+// the Case Control DeactivatedElems command selects it. elemSetId names a TypedIdList (`Set`). The cards are kept whole
 // next to their ID.
 class DeactivatedElemsTable final : public TypedTable<DeactivatedElemsTable, DeactivatedElemsCard>
 {

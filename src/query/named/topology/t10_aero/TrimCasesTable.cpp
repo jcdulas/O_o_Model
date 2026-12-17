@@ -125,7 +125,7 @@ State stateOfWord(model::TrimState word)
     return State::Free;
 }
 
-// The AeroTrim and AeroTrim2 cards by SID (a TRIM before an AeroTrim2 of the same SID, which a check reports).
+// The AeroTrim and AeroTrim2 cards by id (an AeroTrim before an AeroTrim2 of the same id, which a check reports).
 std::vector<TrimCase> readCases(const model::Model& model)
 {
     std::vector<TrimCase> cases;
@@ -154,13 +154,13 @@ std::vector<TrimCase> readCases(const model::Model& model)
 }
 
 // What links or schedules the variables of each trim set. An AeroTrimLink with the ID of the set, or with ID 0 (every
-// subcase), makes its LABLD depend on other variables. An AeroControlSchedule schedules the AeroControlSurface of its
-// AESID: it applies to a trim set when a subcase that selects the set also selects the AeroControlSchedule (Case
-// Control AeroControlSchedule).
+// subcase), makes its dependentLabel depend on other variables. An AeroControlSchedule schedules the AeroControlSurface
+// of its controlSurfaceId: it applies to a trim set when a subcase that selects the set also selects the
+// AeroControlSchedule (Case Control AeroControlSchedule).
 struct Constraints
 {
-    std::vector<std::pair<base::EntityId, std::string>> links;   // (AeroTrimLink ID, key of LABLD)
-    std::map<base::EntityId, std::set<std::string>> scheduledBy; // trim SID -> keys of the scheduled surfaces
+    std::vector<std::pair<base::EntityId, std::string>> links;   // (AeroTrimLink ID, key of dependentLabel)
+    std::map<base::EntityId, std::set<std::string>> scheduledBy; // trim setId -> keys of the scheduled surfaces
 
     [[nodiscard]] bool linked(base::EntityId sid, const std::string& key) const
     {
@@ -314,21 +314,22 @@ private:
             "AeroRigidTrimVariable, AeroControlSurface and "
             "AeroController cards, in this order and by ID) and for each label the card names that no card defines "
             "(last; "
-            "`variableKind` is null). `subcases` are the subcases whose Case Control TRIM selects the set. A variable "
-            "a TRIM fixes is `fixed` with its `value`; one it does not name is solved for (`free`) unless an "
+            "`variableKind` is null). `subcases` are the subcases whose Case Control TrimSelection selects the set. A "
+            "variable "
+            "an AeroTrim fixes is `fixed` with its `value`; one it does not name is solved for (`free`) unless an "
             "AeroTrimLink of "
             "the set (or of ID 0) makes it depend on others (`linked`) or an AeroControlSchedule of a subcase of the "
             "case schedules "
             "it (`scheduled`); on an AeroTrim2 a variable no pair, AeroTrimLink or AeroControlSchedule names is fixed "
             "to zero "
-            "and the words FREE, LINKED and SCHED give the state. `value` is null unless the variable is fixed. "
+            "and the words Free, Linked and Scheduled give the state. `value` is null unless the variable is fixed. "
             "`variableKind` is `rigidBody` for the AeroRigidTrimVariable labels the program knows (AngleOfAttack, "
             "SideSlip, "
             "RollRate, PitchRate, YawRate, RigidAccelX to RigidAngularAccelZ), `controlSurface` for an "
             "AeroControlSurface and "
             "`user` for an AeroController and for any other AeroRigidTrimVariable label.";
         info.parameters = {parameter("setIds", ParameterKind::IdList, "None", "the trim sets to list")};
-        info.defaultSort = "setId (a TRIM before an AeroTrim2 of the same SID), then the variables as above";
+        info.defaultSort = "setId (an AeroTrim before an AeroTrim2 of the same id), then the variables as above";
         ColumnListBuilder columns;
         columns.int32("setId")
             .intList("subcases")

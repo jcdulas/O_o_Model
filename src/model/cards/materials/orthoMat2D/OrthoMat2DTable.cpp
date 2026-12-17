@@ -107,7 +107,7 @@ std::optional<OrthoMat2DCard> OrthoMat2DFormat::read(FieldReader& reader)
     card.referenceTemperature = reader.real(11, "referenceTemperature", 0.0);
     card.tensionStrength1 = reader.real(12, "tensionStrength1", 0.0);
     card.compressionStrength1 =
-        reader.real(13, "compressionStrength1", card.tensionStrength1); // format reference: Xc defaults to Xt, Yc to Yt
+        reader.real(13, "compressionStrength1", card.tensionStrength1); // format: Xc defaults to Xt, Yc to Yt
     card.tensionStrength2 = reader.real(14, "tensionStrength2", 0.0);
     card.compressionStrength2 = reader.real(15, "compressionStrength2", card.tensionStrength2);
     card.shearStrength = reader.real(16, "shearStrength", 0.0);

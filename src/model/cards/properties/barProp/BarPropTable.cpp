@@ -27,7 +27,8 @@ std::optional<BarPropCard> BarPropFormat::read(FieldReader& reader)
             (*points[point])[static_cast<std::size_t>(axis)] = reader.real(9 + index, POINT_NAMES[index], 0.0);
         }
     }
-    // A blank K1 or K2 is the default (no shear flexibility), not a value: a negative one is an error, not a blank.
+    // A blank shearFactor1 or shearFactor2 is the default (no shear flexibility), not a value: a negative one is an
+    // error, not a blank.
     if (const auto shearFactor1 = reader.optionalReal(17, "shearFactor1"))
     {
         if (*shearFactor1 < 0.0)
@@ -73,7 +74,7 @@ std::optional<CardProblem> BarPropFormat::check(const BarPropCard& card)
         return CardProblem{"card.bad-value", std::string(CardProblem::FIELD) + " must not be negative", "shearFactor1"};
     if (card.shearFactor2 < 0.0 && card.shearFactor2 != BarPropCard::NO_SHEAR_FACTOR)
         return CardProblem{"card.bad-value", std::string(CardProblem::FIELD) + " must not be negative", "shearFactor2"};
-    // K1 and K2 must be blank when the area is zero.
+    // shearFactor1 and shearFactor2 must be blank when the area is zero.
     if (card.area == 0.0 &&
         (card.shearFactor1 != BarPropCard::NO_SHEAR_FACTOR || card.shearFactor2 != BarPropCard::NO_SHEAR_FACTOR))
         return CardProblem{"card.bad-value",

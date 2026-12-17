@@ -18,13 +18,13 @@ struct TransferFunctionTerm
     double coefficientA2 = 0.0;
 };
 
-// One TF card: a dynamic transfer function (B0 + B1 p + B2 p^2) ud + sum of (A0(i) + A1(i) p + A2(i) p^2) ui = 0, where
-// ud is the dependent coordinate (GD, CD), ui the independent ones and p the derivative with respect to time (selected
-// by TFL in Case Control; several TF cards share a set ID).
+// One TransferFunction card: a dynamic transfer function (coefficientB0 + coefficientB1 p + coefficientB2 p^2) ud + sum
+// of (A0(i) + A1(i) p + A2(i) p^2) ui = 0, where ud is the dependent coordinate (nodeD, componentsD), ui the
+// independent ones and p the derivative with respect to time (selected by TransferFunctionSelection in Case Control;
+// several TF cards share a set ID).
 //
-// Card layout:  TF  SID  GD  CD  B0  B1  B2
-//                  G(1) C(1) A0(1) A1(1) A2(1)       (one line per independent degree of freedom, optional)
-//                  -etc.-
+// Record: TransferFunction;id;nodeD;componentsD;coefficientB0;coefficientB1;coefficientB2;<terms: termNode;
+//     termComponents;coefficientA0;coefficientA1;coefficientA2>
 // The lines of the terms start at field 9 and go eight fields a line (the term k at field 9 + 8 k).
 struct TransferFunctionCard
 {

@@ -3,8 +3,8 @@
 # O_o_Model validation deck: element geometry checks of distorted quadrilaterals (SOL 101)
 #
 # Validates:
-#   - the solver's taper and warping measures of CQUAD4, CQUADR, CQUAD8 and CSHEAR
-#     (GEOMCHECK with limits so low that every element is reported, as
+#   - the solver's taper and warping measures of ShellQuad4, ShellQuad4Drilling, ShellQuad8 and ShearPanel4
+#     (GeometryCheck with limits so low that every element is reported, as
 #     information)
 # Run notes:
 #   - the listing lists each element with its measured value: bring the listing back
@@ -25,8 +25,8 @@ LabelText;distorted quadrilaterals
 [model]
 Parameter;PostprocessingFile;-1
 ResultFileParams;Precision;64;CompressionMethod;GzipCompression
-# Distorted quadrilaterals (CQUAD4, CQUADR, CQUAD8, CSHEAR): a tapered one and
-# a warped one of each, every test limit of GEOMCHECK set very low so that the
+# Distorted quadrilaterals (ShellQuad4, ShellQuad4Drilling, ShellQuad8, ShearPanel4): a tapered one and
+# a warped one of each, every test limit of GeometryCheck set very low so that the
 # listing prints the solver's measure of each. Units: mm, N, tonne.
 IsoMat;1;7.E+4;;0.33;2.7E-9
 ShellProp;1;1;2.;1;;1

@@ -29,7 +29,7 @@ std::vector<std::uint16_t> typesOf(const std::string& category)
         return typesInSpace(model::CardCategory::Material, base::IdSpace::Material);
     if (category == "coord")
         return typesOfCategory(model::CardCategory::Coordinate);
-    // The tables: the TABLEDi and their kin, and the tables of several variables and of the fatigue loads, which
+    // The tables: the TableDynamic and their kin, and the tables of several variables and of the fatigue loads, which
     // have a category of their own.
     std::vector<std::uint16_t> tables = typesOfCategory(model::CardCategory::Table);
     for (const model::CardCategory other :
@@ -92,11 +92,14 @@ private:
         info.name = "unusedCards";
         info.family = "T5";
         info.description =
-            "The grid points and scalar points, properties, materials, coordinate systems and tables (the TABLEDi and "
-            "their kin, the TABL3Di and TableScattered3D, and the TableFatigueHistory) that no card refers to "
+            "The grid points and scalar points, properties, materials, coordinate systems and tables (the TableDynamic "
+            "and "
+            "their kin, the TableOneVariable, TableMultiVariableOrdered or TableMultiVariableByPoint and "
+            "TableScattered3D, and the TableFatigueHistory) that no card refers to "
             "(a reference is a field that names the card: the node of an element, the property of an element, the "
             "material "
-            "of a property...). A grid point that only sits inside a THRU range of a card is not seen as used. Sorted "
+            "of a property...). A grid point that only sits inside a Through range of a card is not seen as used. "
+            "Sorted "
             "by "
             "category in the order asked (node, property, material, coord, table by default), then ID.";
         info.parameters = {parameter("categories", ParameterKind::TextList, "None",

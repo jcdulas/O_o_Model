@@ -63,8 +63,8 @@ public:
         std::vector<std::uint8_t> targetValid;
         std::vector<double> temperature;
         std::vector<double> gradient;
-        // The columns of a LineElemTemperatureLoad row (NaN, so null, for the other cards): TB, the four gradients and
-        // the eight point temperatures, which stay null when the card gives none.
+        // The columns of a LineElemTemperatureLoad row (NaN, so null, for the other cards): temperatureB, the four
+        // gradients and the eight point temperatures, which stay null when the card gives none.
         std::vector<double> temperatureB;
         std::array<std::vector<double>, 4> gradients;
         std::vector<std::int64_t> pointOffsets{0};
@@ -173,15 +173,18 @@ private:
         info.description =
             "The temperatures of the sets asked for, card the card type: NodeTemperatureLoad (a row for each "
             "grid point), DefaultTemperatureLoad (a DefaultTemperatureLoad, the default, target default with no ID), "
-            "PlateTemperatureLoad (a PlateTemperatureLoad, a row for each element it names, a THRU run giving the "
+            "PlateTemperatureLoad (a PlateTemperatureLoad, a row for each element it names, a Through run giving the "
             "elements of the "
-            "model in it; temperature TBAR and gradient TPRIME, the temperature gradient through the thickness) and "
-            "LineElemTemperatureLoad (a LineElemTemperatureLoad, temperature TA at end A, gradient TB - TA, the change "
+            "model in it; temperature meanTemperature and gradient temperatureGradient, the temperature gradient "
+            "through the thickness) and "
+            "LineElemTemperatureLoad (a LineElemTemperatureLoad, temperature temperatureA at end A, gradient "
+            "temperatureB - temperatureA, the change "
             "along the "
-            "element). A LineElemTemperatureLoad row also gives temperatureB (TB), the "
-            "gradients through the element (gradient1a, gradient1b: TP1A, TP1B in the element y direction; "
-            "gradient2a, gradient2b: TP2A, TP2B in z) and stressPointTemperatures (TCA, TDA, TEA, TFA, TCB, TDB, "
-            "TEB, TFB; null when the card gives none, the program then assumes "
+            "element). A LineElemTemperatureLoad row also gives temperatureB, the "
+            "gradients through the element (gradient1a, gradient1b: gradientYA, gradientYB in the element y direction; "
+            "gradient2a, gradient2b: gradientZA, gradientZB in z) and stressPointTemperatures (temperatureCA, "
+            "temperatureDA, temperatureEA, temperatureFA, temperatureCB, temperatureDB, "
+            "temperatureEB, temperatureFB; null when the card gives none, the program then assumes "
             "linear "
             "gradients); these columns are null for the other cards. Without setIds, every set.";
         info.parameters = {parameter("setIds", ParameterKind::IdList, "None", "the temperature sets")};

@@ -10,12 +10,12 @@ namespace oor::model
 {
 
 // One AxisymFluid2 card: a fluid element of an axisymmetric fluid model, a thick disk (a body of revolution) whose two
-// outer corners are the rings IDF1 and IDF2.
+// outer corners are the rings fluidPointId1 and fluidPointId2.
 //
-// Card layout: AxisymFluid2  EID  IDF1  IDF2  RHO  B
-// IDF1 and IDF2 are AxisymFluidRing IDs below 500000 (the AxisymFluidRing card is not typed, so they are not
-// references). RHO, the mass density, and B, the bulk modulus (0.0 is an incompressible fluid), are blank when the
-// AxisymFluidControl card gives the values: `std::nullopt`.
+// Record: AxisymFluid2;id;fluidPointId1;fluidPointId2;density;bulkModulus
+// fluidPointId1 and fluidPointId2 are AxisymFluidRing IDs below 500000 (the AxisymFluidRing card is not typed, so they
+// are not references). density, the mass density, and bulkModulus, the bulk modulus (0.0 is an incompressible fluid),
+// are blank when the AxisymFluidControl card gives the values: `std::nullopt`.
 struct AxisymFluid2Card
 {
     static constexpr std::size_t RING_COUNT = 2;

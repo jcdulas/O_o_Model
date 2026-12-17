@@ -9,11 +9,11 @@ namespace oor::model
 {
 
 // One DesignShapeBasis card: a shape basis vector, as a combination of the columns of a displacement matrix that a
-// previous static run stored (attached with the DBLOCATE statement of the File Management Section: the card only names
-// the columns).
+// previous static run stored (attached with the DatabaseLocate statement of the File Management Section: the card only
+// names the columns).
 //
-// Card layout: DesignShapeBasis  DVID  COL1  SF1  COL2  SF2  COL3  SF3      fields 1 to 7
-// The variable DVID is a DesignVar; several cards, or several columns, add their vectors. A card has no ID.
+// Record: DesignShapeBasis;designVarId;column1;scaleFactor1;column2;scaleFactor2;column3;scaleFactor3
+// The variable designVarId is a DesignVar; several cards, or several columns, add their vectors. A card has no ID.
 struct DesignShapeBasisCard
 {
     base::EntityId designVarId = 0;

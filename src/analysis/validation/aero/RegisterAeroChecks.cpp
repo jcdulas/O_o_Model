@@ -26,9 +26,9 @@ void registerAeroChecks(CheckRegistry& registry)
     addAeroLiftingPanelPropBodyGroupCheck(registry);
     addBodyElementsCheck(registry);
     addBodyGroupCheck(registry);
-    addAeroMachBoxPanel3ListsCheck(registry);
+    addAeroMachBoxPanelListsCheck(registry);
     addStripIdsCheck(registry);
-    addAeroSplineEquation3ComponentCheck(registry);
+    addAeroSplineEquationComponentCheck(registry);
     addSplineBodyCheck(registry);
     addSplineSetSizeCheck(registry);
     addSurfaceLimitsCheck(registry);

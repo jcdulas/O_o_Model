@@ -25,9 +25,9 @@ namespace oor::model
 // change), so the continuation line `line` starts at field 8 * line + 1 of the reader numbering.
 inline constexpr int FATIGUE_FIELDS_PER_LINE = 8;
 
-// The field of the reader numbering that the format reference calls field `formatField` (2 to 9) of line `line` (0 is
-// the line of the card name, 1 the first continuation line). The format reference counts the card name as field 1, the
-// reader does not: the ID of a card is field 1 of the reader and field 2 of the format reference, the keyword that
+// The field of the reader numbering that the format calls field `formatField` (2 to 9) of line `line` (0 is
+// the line of the card name, 1 the first continuation line). The format counts the card name as field 1, the
+// reader does not: the ID of a card is field 1 of the reader and field 2 of the format, the keyword that
 // starts a section is field 2 of its line.
 [[nodiscard]] constexpr int fatigueField(int line, int formatField) noexcept
 {
@@ -41,7 +41,7 @@ inline constexpr int FATIGUE_FIELDS_PER_LINE = 8;
     return last <= 0 ? 0 : (last - 1) / FATIGUE_FIELDS_PER_LINE;
 }
 
-// True when a field of the line, from format reference field 2 to 9, is not blank.
+// True when a field of the line, from format field 2 to 9, is not blank.
 [[nodiscard]] inline bool lineHasData(const FieldReader& reader, int line) noexcept
 {
     for (int formatField = 2; formatField <= 9; ++formatField)
@@ -101,7 +101,7 @@ struct LineSection
     return sections;
 }
 
-// Reports an error when one of the format reference fields `firstFormatField` to `lastFormatField` of `line` has a
+// Reports an error when one of the format fields `firstFormatField` to `lastFormatField` of `line` has a
 // value: the cells that a layout draws blank. `section` names the keyword of the line for the message.
 inline void requireBlankLineFields(FieldReader& reader, int line, int firstFormatField, int lastFormatField,
                                    std::string_view section)

@@ -14,7 +14,7 @@ struct ExtraPointFormat
 {
     // The first thing wrong with the values of a card, if anything (used by read and by editing).
     [[nodiscard]] static std::optional<CardProblem> check(const ExtraPointCard& card);
-    // One ExtraPoint card gives one point per ID listed, a THRU range giving all the IDs of the range.
+    // One ExtraPoint card gives one point per ID listed, a Through range giving all the IDs of the range.
     [[nodiscard]] static std::vector<ExtraPointCard> readAll(FieldReader& reader);
     static void write(const ExtraPointCard& card, FieldWriter& writer);
 };
@@ -37,7 +37,7 @@ public:
     [[nodiscard]] base::EntityId idAtRow(std::uint32_t row) const { return m_id.get(row); }
     void setIdAtRow(std::uint32_t row, base::EntityId id) { m_id.set(row, id); }
     void visitReferences(std::uint32_t, ReferenceVisitor&) override {}
-    // Consecutive IDs are written as "first THRU last" when the model is written with compress_thru.
+    // Consecutive IDs are written as "first through last" when the model is written with compress_thru.
     [[nodiscard]] bool writesRuns() const noexcept override { return true; }
     [[nodiscard]] bool continuesRun(std::uint32_t previous, std::uint32_t row) const override;
     void writeRun(std::uint32_t row, std::uint32_t count, FieldWriter& writer) const override;

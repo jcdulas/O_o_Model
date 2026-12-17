@@ -24,18 +24,18 @@
 #include <optional>
 #include <vector>
 
-// What the frame code of the analysis layer shares and no one else needs: the property of an element, the CORDM of a
-// solid property, the IDs a table talks about.
+// What the frame code of the analysis layer shares and no one else needs: the property of an element, the matFrameId of
+// a solid property, the IDs a table talks about.
 
 namespace oor::analysis::detail
 {
 
-// The PID of the element at `location` (shells, solids, rods, tubes, bars, beams, bushes, shear panels); nullopt for
+// The id of the element at `location` (shells, solids, rods, tubes, bars, beams, bushes, shear panels); nullopt for
 // another card type.
 [[nodiscard]] std::optional<base::EntityId> elementPropertyId(const model::Model& model, model::CardLocation location);
 
-// The CORDM of the SolidProp the element at `element` names with this ID; nullopt when its property is not a SolidProp
-// or does not exist.
+// The matFrameId of the SolidProp the element at `element` names with this ID; nullopt when its property is not a
+// SolidProp or does not exist.
 [[nodiscard]] std::optional<base::EntityId> solidCordm(const model::Model& model, model::CardLocation element,
                                                        base::EntityId pid);
 

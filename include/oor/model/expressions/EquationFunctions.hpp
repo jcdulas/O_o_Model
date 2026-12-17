@@ -47,7 +47,7 @@ enum class EquationFunction : std::uint8_t
     Tanh,
 };
 
-// Arity of a function: the format reference limits the functions that take any number of arguments (AVG, MAX, MIN, RSS,
+// Arity of a function: the format limits the functions that take any number of arguments (AVG, MAX, MIN, RSS,
 // SSQ, SUM) to fewer than 97.
 inline constexpr std::size_t MAX_VARIADIC_ARGUMENTS = 96;
 

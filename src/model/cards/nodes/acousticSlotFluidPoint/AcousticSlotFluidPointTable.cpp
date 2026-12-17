@@ -8,7 +8,7 @@ namespace oor::model
 namespace
 {
 
-constexpr base::EntityId FLUID_POINT_LIMIT = 1000000; // an ID is below it (format reference: 0 < Integer < 1000000)
+constexpr base::EntityId FLUID_POINT_LIMIT = 1000000; // an ID is below it (format: 0 < Integer < 1000000)
 constexpr int LAST_FIELD = 3;
 
 } // namespace

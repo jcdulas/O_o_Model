@@ -9,9 +9,9 @@ namespace oor::model
 namespace
 {
 
-constexpr int UNUSED_FIELD = 5; // the blank cell between IDS3 and RHO
+constexpr int UNUSED_FIELD = 5; // the blank cell between slotPoint3 and density
 constexpr int LAST_FIELD = 8;
-constexpr base::EntityId ID_LIMIT = 100000000; // an element ID is below it (format reference, EID)
+constexpr base::EntityId ID_LIMIT = 100000000; // an element ID is below it (format, id)
 
 constexpr const char* NODE_NAMES[AcousticSlot3Card::NODE_COUNT] = {"slotPoint1", "slotPoint2", "slotPoint3"};
 

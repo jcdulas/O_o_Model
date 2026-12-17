@@ -19,9 +19,9 @@ struct StandardInflatorFormat
     static void write(const StandardInflatorCard& card, FieldWriter& writer);
 };
 
-// All the StandardInflator cards. The INFLID is unique among the StandardInflator cards (IdSpace::PerCardType, category
+// All the StandardInflator cards. The id is unique among the StandardInflator cards (IdSpace::PerCardType, category
 // Inflator: ColdGasInflator, HybridInflator and TankTestInflator share the category, because an InflatorInlet names one
-// of the four by number). The tables are TableDynamic1 cards, GASNAM may name an InflatorGas and MID an EulerMat.
+// of the four by number). The tables are TableDynamic cards, gasName may name an InflatorGas and matId an EulerMat.
 class StandardInflatorTable final : public TypedTable<StandardInflatorTable, StandardInflatorCard>
 {
 public:

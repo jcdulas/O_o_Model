@@ -112,7 +112,8 @@ private:
     const ModelEntities& m_entities;
     std::shared_ptr<const ContactSearch> m_contacts;
     ContactMode m_mode = ContactMode::Ignore;
-    std::size_t m_elementCount = 0; // the elements come first in the entities, the MPC equations after them
+    std::size_t m_elementCount =
+        0; // the elements come first in the entities, the multipoint constraint equations after them
     const WeldedNodes& m_welds;
     std::vector<std::uint8_t> m_declared; // by element, 1 for an element declared a connection (empty: none)
 };
@@ -563,7 +564,8 @@ ComponentModel ComponentBuilder::build(const model::Model& model)
                 result.m_nodeIds[position];
     }
 
-    // The connections: connectors, rigid elements, bridging 1D elements, masses between components, MPC equations.
+    // The connections: connectors, rigid elements, bridging 1D elements, masses between components, multipoint
+    // constraint equations.
     result.m_connectionStart.push_back(0);
     const auto addConnection =
         [&](ConnectionKind kind, model::CardLocation card, base::EntityId id, std::span<const base::EntityId> nodes)

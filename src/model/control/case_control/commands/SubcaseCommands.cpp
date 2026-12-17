@@ -3,7 +3,7 @@
 namespace oor::model
 {
 
-// format reference "Subcase Definition": the commands that open a subcase or an output block, and the ones that
+// format "Subcase Definition": the commands that open a subcase or an output block, and the ones that
 // belong to the structure of the section rather than to a subcase.
 void defineSubcaseCommands(CommandCatalogue& commands)
 {
@@ -14,12 +14,13 @@ void defineSubcaseCommands(CommandCatalogue& commands)
     commands.subcaseHeader("RepeatSubcase", SubcaseKind::RepeatSubcase);
     commands.subcaseHeader("StepStart", SubcaseKind::Step);
     commands.subcaseHeader("SubstepStart", SubcaseKind::Substep);
-    // format reference AUXCASE (SOL 200): the Case Control of an auxiliary model starts here, after the primary one,
-    // and runs to the next AUXCASE or BEGIN BULK; it has no number.
+    // the format of AuxiliaryCase (SOL 200): the Case Control of an auxiliary model starts here, after the primary one,
+    // and runs to the next AuxiliaryCase or [model]; it has no number.
     commands.subcaseHeader("AuxiliaryCase", SubcaseKind::AuxiliaryCase);
 
-    // format reference: SUBSEQ belongs to a SUBCOM and SYMSEQ to a SYMCOM; they give the coefficients of the
-    // combination. They are commands of the subcase, not subcase kinds of their own.
+    // format: SubcaseCombinationFactors belongs to a SubcaseCombination and SymmetryCombinationFactors to a
+    // SymmetryCombination; they give the coefficients of the combination. They are commands of the subcase, not subcase
+    // kinds of their own.
     commands.realList("SubcaseCombinationFactors");
     commands.realList("SubcaseCombinationFactors1");
     commands.realList("SymmetryCombinationFactors");
@@ -27,11 +28,12 @@ void defineSubcaseCommands(CommandCatalogue& commands)
     commands.integer("ModeRepetition");
     commands.flag("MasterSubcase");
 
-    // SET n = members, PARAM,NAME,value and the output blocks have a structure of their own (sets, parameters, blocks).
+    // SetDefinition n = members, Parameter NAME,value and the output blocks have a structure of their own (sets,
+    // parameters, blocks).
     commands.setDefinition("SetDefinition");
     commands.parameter("SubcaseParameter");
     commands.blockHeader("OutputBlock", "");
-    commands.blockHeader("SetsBlock", "Postprocessing"); // SETS DEFINITION opens the grid point stress block
+    commands.blockHeader("SetsBlock", "Postprocessing"); // SetsBlock Definition opens the grid point stress block
 }
 
 } // namespace oor::model

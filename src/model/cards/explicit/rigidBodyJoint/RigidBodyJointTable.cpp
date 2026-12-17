@@ -11,7 +11,7 @@ namespace oor::model
 namespace
 {
 
-// The node fields start at field 3; RPS is in field 10 (field 9 is blank).
+// The node fields start at field 3; penaltyScale is in field 10 (field 9 is blank).
 constexpr int FIRST_NODE_FIELD = 3;
 constexpr int PENALTY_SCALE_FIELD = 10;
 constexpr const char* NODE_NAMES[6] = {"node1", "node2", "node3", "node4", "node5", "node6"};

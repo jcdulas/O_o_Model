@@ -19,8 +19,8 @@ struct EulerBodyForceSetFormat
     static void write(const EulerBodyForceSetCard& card, FieldWriter& writer);
 };
 
-// All the EulerBodyForceSet cards. The SID is unique among the EulerBodyForceSet cards (IdSpace::PerCardType) and is in
-// the category EulerBodyForce, shared with EulerBodyForce. The ESID names the set of EulerForceRegion cards
+// All the EulerBodyForceSet cards. The id is unique among the EulerBodyForceSet cards (IdSpace::PerCardType) and is in
+// the category EulerBodyForce, shared with EulerBodyForce. The regionSetId names the set of EulerForceRegion cards
 // (EulerRegionSet).
 class EulerBodyForceSetTable final : public TypedTable<EulerBodyForceSetTable, EulerBodyForceSetCard>
 {

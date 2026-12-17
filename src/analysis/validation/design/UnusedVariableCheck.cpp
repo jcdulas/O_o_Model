@@ -9,10 +9,10 @@ namespace oor::analysis
 namespace
 {
 
-// A design variable that no relation, DesignVarLink, DesignNodeMove, DesignShapeBasis, DesignBoundaryShape, DesignResp2
-// or DesignResp3 uses changes nothing in the model and costs the optimiser a column of the sensitivity matrix. A deck
-// sometimes keeps such variables on purpose, so this is information, and a variable that a DesignVarLink makes
-// dependent on others and that nothing uses counts as unused.
+// A design variable that no relation, DesignVarLink, DesignNodeMove, DesignShapeBasis, DesignBoundaryShape,
+// DesignRespCombined or DesignRespUserRoutine uses changes nothing in the model and costs the optimiser a column of the
+// sensitivity matrix. A deck sometimes keeps such variables on purpose, so this is information, and a variable that a
+// DesignVarLink makes dependent on others and that nothing uses counts as unused.
 class UnusedVariableCheck final : public ValidationCheck
 {
 public:
@@ -29,9 +29,10 @@ public:
             if (!design.isUsed(variable.id))
                 sink.reportCard(model::CardLocation{model::typeIndexOf<model::DesignVarTable>(), variable.row}, "id",
                                 "no relation, " + std::string("DesignVarLink") + ", " + std::string("DesignNodeMove") +
-                                    ", " + std::string("DesignShapeBasis") + ", " + std::string("DesignLoadRelation1") +
-                                    ", " + std::string("DesignControlSurface") + ", " + std::string("DesignResp2") +
-                                    " or " + std::string("DesignResp3") + " uses the design variable " +
+                                    ", " + std::string("DesignShapeBasis") + ", " +
+                                    std::string("DesignLoadRelationLinear") + ", " +
+                                    std::string("DesignControlSurface") + ", " + std::string("DesignRespCombined") +
+                                    " or " + std::string("DesignRespUserRoutine") + " uses the design variable " +
                                     std::to_string(variable.id) + " (" + variable.label + ")",
                                 "remove the " + std::string("DesignVar") + ", or add the relation that uses it");
         }

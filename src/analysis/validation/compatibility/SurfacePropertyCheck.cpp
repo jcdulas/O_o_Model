@@ -1,6 +1,6 @@
 #include "oor/analysis/validation/compatibility/CompatibilityChecks.hpp"
 #include "oor/analysis/validation/engine/ValidationSupport.hpp"
-#include "oor/model/cards/thermal/heatSurfaceProperty/HeatSurfacePropertyTable.hpp"
+#include "oor/model/cards/thermal/heatSurfacePointOrLine/HeatSurfacePointOrLineTable.hpp"
 #include "oor/model/cards/thermal/heatSurfaceProp/HeatSurfacePropTable.hpp"
 
 namespace oor::analysis
@@ -9,10 +9,10 @@ namespace oor::analysis
 namespace
 {
 
-// A HeatSurfaceProperty whose HeatSurfaceProp lacks what its type needs: the area factor AF for a
-// POINT (the area), a LINE or an ELCYL (the effective width), and the diameter D1 for an ELCYL, a TUBE or an FTUBE.
-// Without them the surface has no area and carries no heat. A HeatSurfaceProp that does not exist is the business of
-// ref.unresolved.
+// A HeatSurfacePointOrLine whose HeatSurfaceProp lacks what its type needs: the area factor area for a GeomPoint (the
+// area), a Line or an EllipticCylinder (the effective width), and the diameter diameter1 for an EllipticCylinder, a
+// Tube or a ForcedConvectionTube. Without them the surface has no area and carries no heat. A HeatSurfaceProp that
+// does not exist is the business of ref.unresolved.
 class SurfacePropertyCheck final : public ValidationCheck
 {
 public:
@@ -26,9 +26,9 @@ public:
     void run(const ValidationContext& context, FindingSink& sink) const override
     {
         const model::Model& model = context.model();
-        forEachCard<model::HeatSurfacePropertyTable>(
+        forEachCard<model::HeatSurfacePointOrLineTable>(
             model,
-            [&](const model::HeatSurfacePropertyCard& card, model::CardLocation where)
+            [&](const model::HeatSurfacePointOrLineCard& card, model::CardLocation where)
             {
                 const std::optional<model::CardLocation> found =
                     model.locateInType(model::typeIndexOf<model::HeatSurfacePropTable>(), card.propId);

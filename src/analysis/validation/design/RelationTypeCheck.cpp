@@ -1,6 +1,6 @@
 #include "oor/analysis/validation/design/DesignChecks.hpp"
 #include "oor/analysis/validation/engine/ValidationSupport.hpp"
-#include "oor/model/cards/optimisation/designPropRelation2/DesignPropRelation2Table.hpp"
+#include "oor/model/cards/optimisation/designPropRelationEquation/DesignPropRelationEquationTable.hpp"
 
 namespace oor::analysis
 {
@@ -9,31 +9,33 @@ namespace
 {
 
 // the property cards CurvedBeamProp, BarShapeProp and BeamShapeProp are not supported by a relation that has an
-// equation. (A DesignPropRelation1 designs them: their dimensions are the fields the DesignPropRelation1 names.)
+// equation. (A DesignPropRelationLinear designs them: their dimensions are the fields the DesignPropRelationLinear
+// names.)
 class RelationTypeCheck final : public ValidationCheck
 {
 public:
     static constexpr CheckInfo INFO{
         "design.relation-type", base::Severity::Error, "design",
-        "A design property relation by equation names a property card that the format reference says it does not "
+        "A design property relation by equation names a property card that the format says it does not "
         "support."};
 
     [[nodiscard]] const CheckInfo& info() const noexcept override { return INFO; }
 
     void run(const ValidationContext& context, FindingSink& sink) const override
     {
-        forEachCard<model::DesignPropRelation2Table>(
+        forEachCard<model::DesignPropRelationEquationTable>(
             context.model(),
-            [&](const model::DesignPropRelation2Card& card, model::CardLocation where)
+            [&](const model::DesignPropRelationEquationCard& card, model::CardLocation where)
             {
                 if (isOneOf(card.kind, {"CurvedBeamProp", "BarShapeProp", "BeamShapeProp"}))
                 {
                     const model::Model& model = context.model();
-                    sink.reportCard(
-                        where, "kind",
-                        "a " + std::string("DesignPropRelation2") + " does not support the property type " + card.kind,
-                        "use a " + std::string("DesignPropRelation1") + " for the dimensions, or a " +
-                            std::string("DesignPropRelation2") + " on a " + cardLabels(model, {"BarProp", "BeamProp"}));
+                    sink.reportCard(where, "kind",
+                                    "a " + std::string("DesignPropRelationEquation") +
+                                        " does not support the property type " + card.kind,
+                                    "use a " + std::string("DesignPropRelationLinear") + " for the dimensions, or a " +
+                                        std::string("DesignPropRelationEquation") + " on a " +
+                                        cardLabels(model, {"BarProp", "BeamProp"}));
                 }
             });
     }

@@ -75,14 +75,23 @@ jobs:
         run: |
           source "$RUNNER_TEMP/emsdk/emsdk_env.sh"
           "${EMSDK_NODE:-node}" --test wasm/test/*.test.mjs
-      - name: Verify the RBE3 client against Solver 0.2.2
+      - name: Verify the JavaScript client against the published Solver
+        # The Solver that reads the data contract of this Model. It is published after the Model of a new contract: until
+        # then the check is left out, and says so.
+        env:
+          SOLVER_VERSION: '0.10.0'
         run: |
-          curl --fail --location --retry 3 https://github.com/jcdulas/O_o_Solver/releases/download/v0.2.2/O_o_Solver-wasm.zip -o "$RUNNER_TEMP/solver.zip"
+          url="https://github.com/jcdulas/O_o_Solver/releases/download/v$SOLVER_VERSION/O_o_Solver-wasm.zip"
+          status="$(curl --silent --location --retry 3 --output "$RUNNER_TEMP/solver.zip" --write-out '%{http_code}' "$url")"
+          if [ "$status" = 404 ]; then
+            echo "::notice::Solver $SOLVER_VERSION is not published yet: the JavaScript client was not checked"
+            exit 0
+          fi
+          test "$status" = 200
           unzip -q "$RUNNER_TEMP/solver.zip" -d "$RUNNER_TEMP/solver"
-          curl --fail --location --retry 3 https://raw.githubusercontent.com/jcdulas/O_o_Solver/d9492507eb10fa050198ea66ad97542387c490d3/wasm/test/fixtures/trim-rbe3-wing.oos -o "$RUNNER_TEMP/wing.oos"
           source "$RUNNER_TEMP/emsdk/emsdk_env.sh"
-          "${EMSDK_NODE:-node}" tests/clients/rbe3.mjs build/wasm/dist/index.js "$RUNNER_TEMP/solver/index.js" "$RUNNER_TEMP/wing.oos" > build/wasm-rbe3.json
-          python3 tests/clients/check_rbe3.py build/wasm-rbe3.json
+          "${EMSDK_NODE:-node}" tests/clients/rigid_interpolation.mjs build/wasm/dist/index.js "$RUNNER_TEMP/solver/index.js" tests/clients/wing.oos > build/wasm-wing.json
+          python3 tests/clients/check_rigid_interpolation.py build/wasm-wing.json
       - name: Archive the package
         id: archive
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

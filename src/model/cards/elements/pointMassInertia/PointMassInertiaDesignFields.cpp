@@ -13,8 +13,8 @@ namespace
 enum PointMassInertiaKind : std::int32_t
 {
     Mass,
-    Offset,  // X1, X2, X3: `index` 0 to 2
-    Inertia, // I11, I21, I22, I31, I32, I33: `index` 0 to 5
+    Offset,  // offset1, offset2, offset3: `index` 0 to 2
+    Inertia, // inertia11, inertia21, inertia22, inertia31, inertia32, inertia33: `index` 0 to 5
 };
 
 // The neutral field descriptors a relation can drive.
@@ -38,7 +38,7 @@ DesignFieldLookup findField(const PointMassInertiaCard&, const DesignField& fiel
     {
         if (field.name != INERTIA_NAMES[index])
             continue;
-        // I11, I22 and I33 are moments of inertia, which cannot be negative; the others are products.
+        // inertia11, inertia22 and inertia33 are moments of inertia, which cannot be negative; the others are products.
         const bool isMoment = index == 0 || index == 2 || index == 5;
         return DesignFieldLookup::found(designFacts(Inertia, field.name, isMoment ? Positive : Signed, None, index));
     }
@@ -77,8 +77,8 @@ void writeFields(PointMassInertiaCard& card, std::span<const DesignFieldValue> v
     }
 }
 
-// The contract columns: mass, and the vectors offset (X1 to X3) and inertia (I11, I21, I22, I31, I32, I33), in the
-// order of `index`.
+// The contract columns: mass, and the vectors offset (offset1 to offset3) and inertia (inertia11, inertia21, inertia22,
+// inertia31, inertia32, inertia33), in the order of `index`.
 DesignColumn columnOf(const PointMassInertiaCard&, const DesignFieldFacts& facts)
 {
     switch (facts.kind)

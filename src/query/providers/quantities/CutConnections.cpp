@@ -112,9 +112,9 @@ std::vector<CutConnection> CutConnections::crossing(const CutDefinition& cut) co
         // A rigid element that is one of the side elements is part of the side: its multiPointConstrForce rows are
         // counted (the spider of a station that a companion package puts among the side elements). Any other connection
         // at the grid points of the side (a spider on the skin a one-element cut takes, the rigid offset of a stringer,
-        // an MPC equation) carries load into the side, not across the section: it is not counted, as the elements that
-        // share those grid points are not (a companion package's defect of 2026-10-13: it was added, with the moment of
-        // its rows).
+        // a multipoint constraint equation) carries load into the side, not across the section: it is not counted, as
+        // the elements that share those grid points are not (a companion package's defect of 2026-10-13: it was added,
+        // with the moment of its rows).
         const bool sideElement =
             !active.isEquation && std::binary_search(cut.sideElements.begin(), cut.sideElements.end(), active.id);
         if ((cut.memberSection && !sideElement) || connection.sideNodes.empty() || !off)
@@ -129,8 +129,8 @@ std::vector<CutConnection> CutConnections::crossing(const CutDefinition& cut) co
         connection.ownRowAt.assign(connection.sideNodes.size(), 1);
         found.push_back(std::move(connection));
     }
-    // the split row of an MPC set at a grid point is the sum of its equations there: it is the own row of the
-    // equations that cross the cut there only when every equation of the set acting there does
+    // the split row of a MultiPointConstr set at a grid point is the sum of its equations there: it is the own row of
+    // the equations that cross the cut there only when every equation of the set acting there does
     std::unordered_map<std::uint64_t, std::int32_t> crossingAt;
     for (const CutConnection& connection : found)
         if (connection.isEquation)

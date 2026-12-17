@@ -170,7 +170,7 @@ constexpr std::string_view SECTION_CATALOGUE = R"({
                                 {"name": "k2", "offset": 3, "kind": "integer"}]},
         {"key": "", "fields": [{"name": "rule", "offset": 2, "kind": "text"},
                                {"name": "retention", "offset": 10, "kind": "real"}]},
-        {"key": "DESVAR", "list": {"name": "variables", "offset": 2, "period": 1, "perLine": 6, "fields": [
+        {"key": "DesignVar", "list": {"name": "variables", "offset": 2, "period": 1, "perLine": 6, "fields": [
           {"name": "variableId", "offset": 0, "kind": "integer"}]}}]}}
   }
 })";
@@ -251,9 +251,9 @@ TEST_CASE("keyword sections keep their order, their lines and their lists", "[mo
 {
     const auto layouts = CardLayouts::fromJson(SECTION_CATALOGUE);
     const CardLayout& tables = *layouts->find("Tables");
-    checkBothWays(tables, {"7", "DESVAR", "8", "1", "2", "3", "4", "5", "6", "7", "8", "K", "10", "20"},
+    checkBothWays(tables, {"7", "DesignVar", "8", "1", "2", "3", "4", "5", "6", "7", "8", "K", "10", "20"},
                   slotsOf({{1, "7"},
-                           {2, "DESVAR"},
+                           {2, "DesignVar"},
                            {3, "1"},
                            {4, "2"},
                            {5, "3"},
@@ -359,7 +359,7 @@ TEST_CASE("groups follow each other, counted by a field, a fixed count or a mark
     slots[48] = "10.";
     slots[49] = "20.";
     slots.pop_back();
-    checkBothWays(*layouts.find("TableMultiVariable1"), table, slots);
+    checkBothWays(*layouts.find("TableMultiVariableOrdered"), table, slots);
     // The independent nodes, EndList, then the dependent nodes; the record gives the number of the first ones.
     const CardLayout& searched = *layouts.find("RigidBodySearched");
     std::vector<std::string> nodes{"1", "", "", "", "0.5"};

@@ -1,9 +1,9 @@
 // Checks of the brake, contact and state cards: the brake squeal cards of SOL 400 (BrakeProp, BrakeSystem, BrakeSqueal,
 // BrakeMotion), the glue release ContactUnglueNodes, the load stepping control table StepControlCriteria with the
-// CRITTID of a NonlinearStepControl that names it, the cards of the SOL 400 initial and deactivated states
+// criterionTableId of a NonlinearStepControl that names it, the cards of the SOL 400 initial and deactivated states
 // (DeactivatedElems, InitialPlasticStrain, InitialStress), the tire selection TireSelection, the connector override
 // ConnectorSearchControl and the RigidInterpolation perturbation override RigidInterpolationOverride. Per card: the
-// fields in their format reference positions, the defaults, the references it lists and what each one points to, the
+// fields in their format positions, the defaults, the references it lists and what each one points to, the
 // renumbering of the spaces the card owns or names, the refused values and the round trip through a model file. The
 // generic tests of CardRoundTripTest.cpp read, write and copy every sample; this file covers what each card means.
 
@@ -20,7 +20,7 @@
 #include "oor/model/cards/solution_control/initialPlasticStrain/InitialPlasticStrainTable.hpp"
 #include "oor/model/cards/solution_control/initialStress/InitialStressTable.hpp"
 #include "oor/model/cards/solution_control/tireSelection/TireSelectionTable.hpp"
-#include "oor/model/cards/tables/tableMultiVariable0/TableMultiVariable0Table.hpp"
+#include "oor/model/cards/tables/tableOneVariable/TableOneVariableTable.hpp"
 #include "support/ExplicitTestSupport.hpp"
 
 #include <catch2/catch_test_macros.hpp>
@@ -51,12 +51,13 @@ std::size_t unresolvedOf(const std::string& cards)
     return unresolvedIn(model);
 }
 
-// A brake system: two bodies (ContactBody1 on one ContactElemSurface), two motions, a property, a BrakeSystem of two
-// disks and a BrakeSqueal. The second disk leaves its MT2_ID blank, so it uses the first motion for both bodies.
+// A brake system: two bodies (ContactBodyWithParams on one ContactElemSurface), two motions, a property, a BrakeSystem
+// of two disks and a BrakeSqueal. The second disk leaves its secondMotionId blank, so it uses the first motion for both
+// bodies.
 const std::string BRAKE_TEXT =
     "ContactElemSurface;200;1;Through;4\n"
-    "ContactBody1;110;;ThreeDimensional;Deformable;200\n"
-    "ContactBody1;111;;ThreeDimensional;Deformable;200\n"
+    "ContactBodyWithParams;110;;ThreeDimensional;Deformable;200\n"
+    "ContactBodyWithParams;111;;ThreeDimensional;Deformable;200\n"
     "BrakeMotion;30;;RotationMotion;0.;0.;1.\n"
     "BrakeMotion;31;;TranslationMotion;1.;0.;0.\n"
     "BrakeProp;40;AverageStiffnessMethod;1.E+7\n"
@@ -69,7 +70,11 @@ const std::string BRAKE_TEXT =
 // BrakeProp
 // ---------------------------------------------------------------------------------------------------------------------
 
-TEST_CASE("a BrakeProp is a list of AVSTIF, TAVSTIF and FRICT pairs and names a TABL3Di", "[model][cards][brake]")
+TEST_CASE(
+    "a BrakeProp is a list of areaStiffness, areaStiffnessTableId and friction pairs and names a TableOneVariable, "
+    "TableMultiVariableOrdered "
+    "or TableMultiVariableByPoint",
+    "[model][cards][brake]")
 {
     REQUIRE((BrakePropTable::INFO.category == CardCategory::BrakeProperty &&
              BrakePropTable::INFO.idSpace == base::IdSpace::PerCardType));
@@ -78,11 +83,11 @@ TEST_CASE("a BrakeProp is a list of AVSTIF, TAVSTIF and FRICT pairs and names a 
         "BrakeProp;29;TemperatureAverageStiffness;201\n"
         "BrakeProp;30;Friction;0.3;TemperatureAverageStiffness;202;AverageStiffnessMethod;2.5E+7\n"
         "BrakeProp;31;AverageStiffnessMethod;1.E+6;;;;;TemperatureAverageStiffness;203;Friction;0.1\n"
-        "TableMultiVariable0;201;12;;;;;0.;1.;1.;2.");
+        "TableOneVariable;201;12;;;;;0.;1.;1.;2.");
     const BrakePropCard example = cardAt<BrakePropTable>(model, 0);
     REQUIRE((example.id == 28 && example.areaStiffness == 3.75E6 && example.areaStiffnessTableId == 0 &&
              example.friction == 0.35));
-    // A table gives the stiffness, and a blank FRICT is 0.0, which takes the friction from the contact table.
+    // A table gives the stiffness, and a blank friction is 0.0, which takes the friction from the contact table.
     const BrakePropCard tabled = cardAt<BrakePropTable>(model, 1);
     REQUIRE((!tabled.areaStiffness.has_value() && tabled.areaStiffnessTableId == 201 && tabled.friction == 0.0));
     // The pairs may come in any order, and a continuation line starts its pairs in its first field.
@@ -92,7 +97,8 @@ TEST_CASE("a BrakeProp is a list of AVSTIF, TAVSTIF and FRICT pairs and names a 
     REQUIRE((continued.areaStiffness == 1.E6 && continued.areaStiffnessTableId == 203 && continued.friction == 0.1));
     requireRoundTrip(model);
 
-    // The pairs are written in the order AVSTIF, TAVSTIF, FRICT; the friction coefficient is left out when it is 0.0.
+    // The pairs are written in the order areaStiffness, areaStiffnessTableId, friction; the friction coefficient is
+    // left out when it is 0.0.
     const Model plain = readBulk("BrakeProp;40;Friction;0.;AverageStiffnessMethod;1.E+6");
     REQUIRE_FALSE(contains(writeModelText(plain), "Friction"));
     REQUIRE(contains(writeModelText(plain, false), "Friction"));
@@ -102,7 +108,8 @@ TEST_CASE("a BrakeProp is a list of AVSTIF, TAVSTIF and FRICT pairs and names a 
     REQUIRE(contains(writeModelText(readBulk("BrakeProp;42;TemperatureAverageStiffness;5")),
                      "BrakeProp;42;TemperatureAverageStiffness;5"));
 
-    // Only TAVSTIF names a card: a TABL3Di of the model.
+    // Only areaStiffnessTableId names a card: a TableOneVariable, TableMultiVariableOrdered or
+    // TableMultiVariableByPoint of the model.
     RecordingVisitor visitor;
     model.table<BrakePropTable>().visitReferences(1, visitor);
     REQUIRE(visitor.fields == std::vector<std::string>{"areaStiffnessTableId"});
@@ -125,11 +132,12 @@ TEST_CASE("a BrakeProp is a list of AVSTIF, TAVSTIF and FRICT pairs and names a 
     edited.friction = -1.0;
     REQUIRE(BrakePropFormat::check(edited)->field == std::string("friction"));
 
-    // Renumbering: the TABL3Di the card names, and the numbers of the BrakeProp cards.
+    // Renumbering: the TableOneVariable, TableMultiVariableOrdered or TableMultiVariableByPoint the card names, and the
+    // numbers of the BrakeProp cards.
     Renumbering::apply(model, RenumberSpace::MultiDimensionalTable, Renumbering::offset(1000));
     REQUIRE((cardAt<BrakePropTable>(model, 1).areaStiffnessTableId == 1201 &&
              cardAt<BrakePropTable>(model, 3).areaStiffnessTableId == 1203));
-    REQUIRE(cardAt<TableMultiVariable0Table>(model).id == 1201);
+    REQUIRE(cardAt<TableOneVariableTable>(model).id == 1201);
     Renumbering::apply(model, RenumberSpace::BrakeProperty, Renumbering::offset(500));
     REQUIRE((cardAt<BrakePropTable>(model, 0).id == 528 && cardAt<BrakePropTable>(model, 3).id == 531));
     REQUIRE(unresolvedIn(model) == 2);
@@ -163,9 +171,10 @@ TEST_CASE("a BrakeProp is a list of AVSTIF, TAVSTIF and FRICT pairs and names a 
 // BrakeSystem
 // ---------------------------------------------------------------------------------------------------------------------
 
-TEST_CASE("a BrakeSystem has the flags of its first line and a disk on each line, with a blank MT2_ID resolved to "
-          "MT1_ID",
-          "[model][cards][brake]")
+TEST_CASE(
+    "a BrakeSystem has the flags of its first line and a disk on each line, with a blank secondMotionId resolved to "
+    "firstMotionId",
+    "[model][cards][brake]")
 {
     REQUIRE((BrakeSystemTable::INFO.category == CardCategory::BrakeSqueal &&
              BrakeSystemTable::INFO.idSpace == base::IdSpace::PerCardType));
@@ -178,8 +187,8 @@ TEST_CASE("a BrakeSystem has the flags of its first line and a disk on each line
     REQUIRE((inner.name == "INNER" && inner.firstBodyId == 110 && inner.secondBodyId == 111 &&
              inner.firstMotionId == 30 && inner.secondMotionId == 31 && inner.brakePropId == 40));
     const BrakeSystemDisk outer = card.disks[1];
-    REQUIRE(
-        (outer.name == "OUTER" && outer.firstMotionId == 30 && outer.secondMotionId == 30)); // MT2_ID: blank is MT1_ID
+    REQUIRE((outer.name == "OUTER" && outer.firstMotionId == 30 &&
+             outer.secondMotionId == 30)); // secondMotionId: blank is firstMotionId
     // The defaults of the first line, and a card with no disk line (the format does not require one).
     const BrakeSystemCard bare = cardAt<BrakeSystemTable>(model, 1);
     REQUIRE((bare.id == 902 && bare.loadFactor == 0.0 && bare.frictionVectorMode == 0 &&
@@ -189,7 +198,7 @@ TEST_CASE("a BrakeSystem has the flags of its first line and a disk on each line
              flags.slidingContactOption == 1 && flags.disks.size() == 1));
     requireRoundTrip(model);
 
-    // A written card has the MT2_ID that was resolved, and a first line of defaults has only the ID.
+    // A written card has the secondMotionId that was resolved, and a first line of defaults has only the ID.
 
     REQUIRE(cardAt<BrakeSystemTable>(readBulk("BrakeSystem;5;;;;;a;1;2;3;;4"), 0).disks[0].secondMotionId == 3);
 
@@ -226,7 +235,7 @@ TEST_CASE("a BrakeSystem follows the renumbering of the bodies, the motions, the
     BrakeSystemCard card = cardAt<BrakeSystemTable>(model);
     REQUIRE((card.disks[0].firstMotionId == 1030 && card.disks[0].secondMotionId == 1031));
     REQUIRE((card.disks[1].firstMotionId == 1030 &&
-             card.disks[1].secondMotionId == 1030)); // the resolved default moves with MT1_ID
+             card.disks[1].secondMotionId == 1030)); // the resolved default moves with firstMotionId
     Renumbering::apply(model, RenumberSpace::BrakeProperty, Renumbering::offset(500));
     REQUIRE(cardAt<BrakePropTable>(model).id == 540);
     REQUIRE((cardAt<BrakeSystemTable>(model).disks[0].brakePropId == 540 &&
@@ -311,7 +320,7 @@ TEST_CASE("a BrakeSqueal has the stiffness, the flag and an axis on a second lin
              example.squealOnly == BrakeSquealOnly::No));
     REQUIRE((example.axisX == 0.0 && example.axisY == 0.0 && example.axisZ == 1.0));
     REQUIRE((example.xCoord == 1.5 && example.yCoord == 2.5 && example.zCoord == -3.5));
-    // The defaults: OMETH is 0.0, BSONLY is YES and the axis is blank, which the card keeps blank.
+    // The defaults: loadFactor is 0.0, squealOnly is Yes and the axis is blank, which the card keeps blank.
     const BrakeSquealCard minimal = cardAt<BrakeSquealTable>(model, 1);
     REQUIRE((minimal.loadFactor == 0.0 && minimal.squealOnly == BrakeSquealOnly::Yes));
     REQUIRE_FALSE(
@@ -370,10 +379,10 @@ TEST_CASE("a BrakeSqueal has the stiffness, the flag and an axis on a second lin
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// MOTION
+// BrakeMotion
 // ---------------------------------------------------------------------------------------------------------------------
 
-TEST_CASE("a MOTION is a rotation about an axis through a center, or a translation along a direction",
+TEST_CASE("a BrakeMotion is a rotation about an axis through a center, or a translation along a direction",
           "[model][cards][brake]")
 {
     REQUIRE((BrakeMotionTable::INFO.category == CardCategory::BrakeMotion &&
@@ -406,7 +415,8 @@ TEST_CASE("a MOTION is a rotation about an axis through a center, or a translati
     model.table<BrakeMotionTable>().visitReferences(0, visitor);
     REQUIRE(visitor.fields.empty());
 
-    // A TRANS has no center, so a translation with a center is refused, and so is a direction that is not one.
+    // A TranslationMotion has no center, so a translation with a center is refused, and so is a direction that is not
+    // one.
     BrakeMotionCard edited = cardAt<BrakeMotionTable>(model, 0);
     edited.form = BrakeMotionForm::Trans;
     REQUIRE(BrakeMotionFormat::check(edited)->field == std::string("xCoord"));
@@ -446,8 +456,9 @@ TEST_CASE("a MOTION is a rotation about an axis through a center, or a translati
 // ContactUnglueNodes
 // ---------------------------------------------------------------------------------------------------------------------
 
-TEST_CASE("a ContactUnglueNodes lists the grid points of a body with THRU and BY, and its ID is shared and may be zero",
-          "[model][cards][unglue]")
+TEST_CASE(
+    "a ContactUnglueNodes lists the grid points of a body with Through and By, and its ID is shared and may be zero",
+    "[model][cards][unglue]")
 {
     REQUIRE((ContactUnglueNodesTable::INFO.category == CardCategory::Other &&
              ContactUnglueNodesTable::INFO.idSpace == base::IdSpace::Group));
@@ -460,7 +471,7 @@ TEST_CASE("a ContactUnglueNodes lists the grid points of a body with THRU and BY
         "Node;1500\n"
         "Node;2500\n"
         "ContactElemSurface;200;1;Through;4\n"
-        "ContactBody1;101;;ThreeDimensional;Deformable;200\n"
+        "ContactBodyWithParams;101;;ThreeDimensional;Deformable;200\n"
         "ContactUnglueNodes;10;101;40;Through;400;By;4;;5120;6230;7340;1500;Through;2500\n"
         "ContactUnglueNodes;10;101;5\n"
         "ContactUnglueNodes;0;101;7;8;9\n");
@@ -475,13 +486,13 @@ TEST_CASE("a ContactUnglueNodes lists the grid points of a body with THRU and BY
     REQUIRE((always.id == 0 && always.grids.size() == 3));
     requireRoundTrip(model);
 
-    // A range with no BY has the increment 1, which is not written.
+    // A range with no By has the increment 1, which is not written.
     const Model plain = readBulk("ContactUnglueNodes;1;101;5;Through;9\nContactUnglueNodes;2;101;5;Through;9;By;2");
     REQUIRE(cardAt<ContactUnglueNodesTable>(plain, 0).grids == std::vector<ContactRun>{{5, 9, 1}});
 
     oor::testing::requireModelFileRoundTrip(plain);
 
-    // The body is a contact body; a single point is a grid point, the ends of a range are the ends of a THRU list.
+    // The body is a contact body; a single point is a grid point, the ends of a range are the ends of a Through list.
     RecordingVisitor visitor;
     model.table<ContactUnglueNodesTable>().visitReferences(0, visitor);
     REQUIRE(visitor.fields ==
@@ -492,7 +503,7 @@ TEST_CASE("a ContactUnglueNodes lists the grid points of a body with THRU and BY
                                    ReferenceTarget::Node, ReferenceTarget::NodeInRange, ReferenceTarget::NodeInRange});
     // The grid 5 and the grid 7 to 9 do not exist; the first card finds everything.
     REQUIRE(unresolvedIn(model) == 4);
-    REQUIRE(unresolvedOf("ContactElemSurface;200;1\nContactBody1;101;;ThreeDimensional;Deformable;"
+    REQUIRE(unresolvedOf("ContactElemSurface;200;1\nContactBodyWithParams;101;;ThreeDimensional;Deformable;"
                          // and the element 1 of the ContactElemSurface
                          "200\nContactUnglueNodes;10;102;5;Through;9;40") == 3);
 
@@ -535,12 +546,13 @@ TEST_CASE("a ContactUnglueNodes lists the grid points of a body with THRU and BY
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// StepControlCriteria and the CRITTID of a NonlinearStepControl
+// StepControlCriteria and the criterionTableId of a NonlinearStepControl
 // ---------------------------------------------------------------------------------------------------------------------
 
-TEST_CASE("a StepControlCriteria has criteria with a TypedListSet3, up to four ranges and the format's own compact "
-          "layout",
-          "[model][cards][tabsctl]")
+TEST_CASE(
+    "a StepControlCriteria has criteria with a TypedIdList, up to four ranges and the format's own compact "
+    "layout",
+    "[model][cards][stepControlCriteria]")
 {
     REQUIRE((StepControlCriteriaTable::INFO.category == CardCategory::LoadStepControl &&
              StepControlCriteriaTable::INFO.idSpace == base::IdSpace::PerCardType));
@@ -556,7 +568,7 @@ TEST_CASE("a StepControlCriteria has criteria with a TypedListSet3, up to four r
             std::vector<StepControlCriteriaRange>{{0.05, 12.5}, {0.25, 40.0}, {0.75, std::nullopt}});
     REQUIRE((example.criteria[1].kind == LoadStepCriterion::Esri && example.criteria[1].setId == 1800));
     REQUIRE(example.criteria[1].ranges == std::vector<StepControlCriteriaRange>{{0.05, 12.5}});
-    // ALL and a blank TypedListSet3 are the same: every element or grid point.
+    // All and a blank TypedIdList are the same: every element or grid point.
     REQUIRE((example.criteria[2].kind == LoadStepCriterion::Epsi && example.criteria[2].setId == 0));
     REQUIRE(example.criteria[2].ranges == std::vector<StepControlCriteriaRange>{{1.25, std::nullopt}});
 
@@ -593,20 +605,20 @@ TEST_CASE("a StepControlCriteria has criteria with a TypedListSet3, up to four r
         REQUIRE(static_cast<std::size_t>(all.criteria[index].kind) == index);
     requireRoundTrip(kinds);
 
-    // The TypedListSet3 of a criterion is a set; ALL names nothing.
+    // The TypedIdList of a criterion is a set; All names nothing.
     RecordingVisitor visitor;
     model.table<StepControlCriteriaTable>().visitReferences(0, visitor);
     REQUIRE(visitor.fields == std::vector<std::string>{"setId", "setId"});
     REQUIRE(visitor.targets == std::vector<ReferenceTarget>{ReferenceTarget::Set, ReferenceTarget::Set});
     RecordingVisitor none;
-    model.table<StepControlCriteriaTable>().visitReferences(1, none); // the set 203 only; the GDI is ALL
+    model.table<StepControlCriteriaTable>().visitReferences(1, none); // the set 203 only; the GDI is All
     REQUIRE(none.fields == std::vector<std::string>{"setId"});
     REQUIRE(unresolvedOf("StepControlCriteria;17;StrainIncrement;8400;0.05;;;;;;;;StrainEnergyIncrement;1800;0.05;;;;;;"
                          ";;PlasticStrainIncrement;All;1.25") == 2);
-    REQUIRE(unresolvedOf("TypedListSet3;8400;Elements;1;2\nTypedListSet3;1800;Elements;3\nStepControlCriteria;17;"
+    REQUIRE(unresolvedOf("TypedIdList;8400;Elements;1;2\nTypedIdList;1800;Elements;3\nStepControlCriteria;17;"
                          "StrainIncrement;8400;0.05;"
                          ";;;;;;;StrainEnergyIncrement;1800;0.05;;;;;;;;PlasticStrainIncrement;All;1.25") ==
-            3); // the elements 1, 2 and 3 of the two TypedListSet3 cards are not in the deck
+            3); // the elements 1, 2 and 3 of the two TypedIdList cards are not in the deck
 
     // A criterion has four ranges at most: the first criterion has three, so one more is allowed and two more are not.
     StepControlCriteriaCard edited = example;
@@ -626,19 +638,21 @@ TEST_CASE("a StepControlCriteria has criteria with a TypedListSet3, up to four r
     REQUIRE(StepControlCriteriaFormat::check(edited)->field == std::string("criterion"));
 }
 
-TEST_CASE("a StepControlCriteria is named by the CRITTID of a NonlinearStepControl and its TypedListSet3 by the "
-          "criteria", "[model][cards][tabsctl]")
+TEST_CASE(
+    "a StepControlCriteria is named by the criterionTableId of a NonlinearStepControl and its TypedIdList by the "
+    "criteria",
+    "[model][cards][stepControlCriteria]")
 {
     Model model = readBulk(
-        "TypedListSet3;8400;Elements;1;2\n"
-        "TypedListSet3;1800;Node;1;2\n"
+        "TypedIdList;8400;Elements;1;2\n"
+        "TypedIdList;1800;Node;1;2\n"
         "StepControlCriteria;17;StrainIncrement;8400;0.05;12.5;;;;;;;TemperatureIncrement;1800;1.;;;;;;;;"
         "PlasticStrainIncrement;All;1.25\n"
         "NonlinearStepControl;5;1.;;AdaptiveStepping;0.02;1.E-5;;5;;20;;4;2.E-4;17\n"
         "NonlinearStepControl;6;1.;;FixedStepping;10\n"
         "NonlinearStepControl;7;1.;;AdaptiveStepping;0.02\n");
-    // The CRITTID is a field of the second line of ADAPT; a NonlinearStepControl with no ADAPT, or none on it, names no
-    // table.
+    // The criterionTableId is a field of the second line of AdaptiveStepping; a NonlinearStepControl with no
+    // AdaptiveStepping, or none on it, names no table.
     REQUIRE(NonlinearStepControlFormat::criteriaTable(cardAt<NonlinearStepControlTable>(model, 0)) == 17);
     REQUIRE(NonlinearStepControlFormat::criteriaTable(cardAt<NonlinearStepControlTable>(model, 1)) == 0);
     REQUIRE(NonlinearStepControlFormat::criteriaTable(cardAt<NonlinearStepControlTable>(model, 2)) == 0);
@@ -650,33 +664,33 @@ TEST_CASE("a StepControlCriteria is named by the CRITTID of a NonlinearStepContr
     model.table<NonlinearStepControlTable>().visitReferences(1, none);
     model.table<NonlinearStepControlTable>().visitReferences(2, none);
     REQUIRE(none.fields.empty());
-    REQUIRE(unresolvedIn(model) == 4); // the elements the TypedListSet3 cards list are not in the deck
-    // A CRITTID that no StepControlCriteria has is unresolved.
+    REQUIRE(unresolvedIn(model) == 4); // the elements the TypedIdList cards list are not in the deck
+    // A criterionTableId that no StepControlCriteria has is unresolved.
     REQUIRE(unresolvedOf("NonlinearStepControl;5;1.;;AdaptiveStepping;0.02;1.E-5;;5;;20;;4;2.E-4;99") == 1);
 
-    // The StepControlCriteria and the CRITTID follow one another through the renumbering of the space.
+    // The StepControlCriteria and the criterionTableId follow one another through the renumbering of the space.
     Renumbering::apply(model, RenumberSpace::LoadStepControl, Renumbering::offset(100));
     REQUIRE(cardAt<StepControlCriteriaTable>(model).id == 117);
     REQUIRE(NonlinearStepControlFormat::criteriaTable(cardAt<NonlinearStepControlTable>(model, 0)) == 117);
-    REQUIRE(unresolvedIn(model) == 4); // the TypedListSet3 cards list elements and grid points that are not in the deck
-    // The sets the criteria name follow the renumbering of the sets, ALL stays.
+    REQUIRE(unresolvedIn(model) == 4); // the TypedIdList cards list elements and grid points that are not in the deck
+    // The sets the criteria name follow the renumbering of the sets, All stays.
     Renumbering::apply(model, RenumberSpace::Set, Renumbering::offset(1000));
     const StepControlCriteriaCard card = cardAt<StepControlCriteriaTable>(model);
     REQUIRE((card.criteria[0].setId == 9400 && card.criteria[1].setId == 2800 && card.criteria[2].setId == 0));
-    REQUIRE(unresolvedIn(model) == 4); // the TypedListSet3 cards list elements and grid points that are not in the deck
+    REQUIRE(unresolvedIn(model) == 4); // the TypedIdList cards list elements and grid points that are not in the deck
     requireRoundTrip(model);
 
     const std::size_t before = model.cardCount();
     model.remove(*model.locateInType(typeIndexOf<StepControlCriteriaTable>(), 117));
     REQUIRE(model.cardCount() == before - 1);
-    // the NonlinearStepControl names a table that is gone, and the four of the TypedListSet3 cards
+    // the NonlinearStepControl names a table that is gone, and the four of the TypedIdList cards
     REQUIRE(unresolvedIn(model) == 5);
     REQUIRE_THROWS_AS(
         readBulk("StepControlCriteria;1;StrainIncrement;;0.03\nStepControlCriteria;1;StrainIncrement;;0.03"),
         base::DeckError);
 }
 
-TEST_CASE("a StepControlCriteria refuses the values that its format refuses", "[model][cards][tabsctl]")
+TEST_CASE("a StepControlCriteria refuses the values that its format refuses", "[model][cards][stepControlCriteria]")
 {
     expectInvalid("StepControlCriteria;0;StrainIncrement;;0.03", "id");
     expectInvalid("StepControlCriteria;-2;StrainIncrement;;0.03", "id");
@@ -686,7 +700,7 @@ TEST_CASE("a StepControlCriteria refuses the values that its format refuses", "[
     expectInvalid("StepControlCriteria;1;StrainIncrement;-4;0.03", "setId");
     expectInvalid("StepControlCriteria;1;StrainIncrement;;x", "limit1");
     expectInvalid("StepControlCriteria;1;StrainIncrement;;0.03;x", "rangeEnd1");
-    expectInvalid("StepControlCriteria;1;StrainIncrement;;;5.", "limit1"); // an MTk needs its YTk
+    expectInvalid("StepControlCriteria;1;StrainIncrement;;;5.", "limit1"); // a criterion table needs its limit
     expectInvalid("StepControlCriteria;1;StrainIncrement;;0.03;5.;;7.", "limit2");
     expectInvalid("StepControlCriteria;1;StrainIncrement;;0.03;;;;0.04", "limit3"); // the ranges follow one another
     expectInvalid("StepControlCriteria;1;StrainIncrement;;0.03;5.;0.04;6.;0.05;7.;0.06;x", "rangeEnd4");
@@ -696,13 +710,13 @@ TEST_CASE("a StepControlCriteria refuses the values that its format refuses", "[
 // DeactivatedElems
 // ---------------------------------------------------------------------------------------------------------------------
 
-TEST_CASE("a DeactivatedElems names a TypedListSet3 of elements and is selected by its number",
-          "[model][cards][deactel]")
+TEST_CASE("a DeactivatedElems names a TypedIdList of elements and is selected by its number",
+          "[model][cards][deactivatedElems]")
 {
     REQUIRE((DeactivatedElemsTable::INFO.category == CardCategory::DeactivatedElementSet &&
              DeactivatedElemsTable::INFO.idSpace == base::IdSpace::PerCardType));
     Model model = readBulk(
-        "TypedListSet3;200;Elements;1;2\nTypedListSet3;201;Elements;3\nDeactivatedElems;2;200\nDeactivatedElems;3;"
+        "TypedIdList;200;Elements;1;2\nTypedIdList;201;Elements;3\nDeactivatedElems;2;200\nDeactivatedElems;3;"
         "201\n");
     const DeactivatedElemsCard card = cardAt<DeactivatedElemsTable>(model, 0);
     REQUIRE((card.id == 2 && card.elemSetId == 200));
@@ -713,7 +727,7 @@ TEST_CASE("a DeactivatedElems names a TypedListSet3 of elements and is selected 
     model.table<DeactivatedElemsTable>().visitReferences(0, visitor);
     REQUIRE(visitor.fields == std::vector<std::string>{"elemSetId"});
     REQUIRE(visitor.targets == std::vector<ReferenceTarget>{ReferenceTarget::Set});
-    REQUIRE(unresolvedIn(model) == 3); // the elements 1, 2 and 3 of the TypedListSet3 cards are not in the deck
+    REQUIRE(unresolvedIn(model) == 3); // the elements 1, 2 and 3 of the TypedIdList cards are not in the deck
     REQUIRE(unresolvedOf("DeactivatedElems;2;200") == 1);
 
     DeactivatedElemsCard edited = card;
@@ -724,13 +738,13 @@ TEST_CASE("a DeactivatedElems names a TypedListSet3 of elements and is selected 
     edited.elemSetId = 0;
     REQUIRE(DeactivatedElemsFormat::check(edited)->field == std::string("elemSetId"));
 
-    // The number is the space of the Case Control command; the TypedListSet3 follows the renumbering of the sets.
+    // The number is the space of the Case Control command; the TypedIdList follows the renumbering of the sets.
     Renumbering::apply(model, RenumberSpace::DeactivatedElementSet, Renumbering::offset(10));
     REQUIRE((cardAt<DeactivatedElemsTable>(model, 0).id == 12 && cardAt<DeactivatedElemsTable>(model, 1).id == 13));
     Renumbering::apply(model, RenumberSpace::Set, Renumbering::offset(1000));
     REQUIRE((cardAt<DeactivatedElemsTable>(model, 0).elemSetId == 1201 &&
              cardAt<DeactivatedElemsTable>(model, 1).elemSetId == 1201));
-    REQUIRE(unresolvedIn(model) == 3); // the elements of the TypedListSet3 cards are not in the deck
+    REQUIRE(unresolvedIn(model) == 3); // the elements of the TypedIdList cards are not in the deck
 
     const std::size_t before = model.cardCount();
     model.remove(*model.locateInType(typeIndexOf<DeactivatedElemsTable>(), 13));
@@ -768,7 +782,8 @@ TEST_CASE("an InitialPlasticStrain is a strain for a range of elements, integrat
     REQUIRE((example.range.firstElemId == 3101 && example.range.lastElemId == 3140 && example.range.firstPoint == 1 &&
              example.range.lastPoint == 4 && example.range.firstLayer == 2 && example.range.lastLayer == 6 &&
              example.strain == 0.035));
-    // The defaults: EID2 is EID1 (stored resolved), INT1 is 1, INTN is 4, the layers are blank and STRAIN is 0.0.
+    // The defaults: lastElemId is firstElemId (stored resolved), firstPoint is 1, lastPoint is 4, the layers are blank
+    // and StrainOutput is 0.0.
     const InitialPlasticStrainCard bare = cardAt<InitialPlasticStrainTable>(model, 1);
     REQUIRE((bare.range.firstElemId == 3101 && bare.range.lastElemId == 3101 && bare.range.firstPoint == 1 &&
              bare.range.lastPoint == 4 && bare.range.firstLayer == 0 && bare.range.lastLayer == 0 &&
@@ -779,11 +794,12 @@ TEST_CASE("an InitialPlasticStrain is a strain for a range of elements, integrat
              cardAt<InitialPlasticStrainTable>(model, 3).range.lastLayer == 0));
     requireRoundTrip(model);
 
-    // EID2 depends on EID1, so it is always written; the other defaults are blanks, unless they are asked for.
+    // lastElemId depends on firstElemId, so it is always written; the other defaults are blanks, unless they are asked
+    // for.
     REQUIRE(contains(writeModelText(readBulk("InitialPlasticStrain;3101")), "InitialPlasticStrain;3101;3101\n"));
     REQUIRE(contains(writeModelText(readBulk("InitialPlasticStrain;3101"), false),
                      "InitialPlasticStrain;3101;3101;1;4;0;0"));
-    // A zero EID2 is a blank one.
+    // A zero lastElemId is a blank one.
     REQUIRE(cardAt<InitialPlasticStrainTable>(readBulk("InitialPlasticStrain;3101;0"), 0).range.lastElemId == 3101);
 
     // The ends of the range of elements are references that may name nothing (the range skips the elements it lacks).
@@ -801,7 +817,7 @@ TEST_CASE("an InitialPlasticStrain is a strain for a range of elements, integrat
     REQUIRE((cardAt<InitialPlasticStrainTable>(model, 2).range.firstElemId == 4102 &&
              cardAt<InitialPlasticStrainTable>(model, 2).range.lastElemId == 4110));
     REQUIRE(cardAt<InitialPlasticStrainTable>(model, 1).range.lastElemId ==
-            4101); // the resolved EID2 moves with its element
+            4101); // the resolved lastElemId moves with its element
 
     InitialPlasticStrainCard edited = cardAt<InitialPlasticStrainTable>(model, 0);
     edited.range.lastElemId = edited.range.firstElemId - 1;
@@ -857,12 +873,12 @@ TEST_CASE("an InitialStress is a stress of up to seven components for a range, i
     REQUIRE(example.stress ==
             std::array<double, INITIAL_STRESS_COMPONENTS>{42000.0, -1800.0, 0.0, 3150.0, 0.0, 950.0, 0.0});
     REQUIRE_FALSE(example.frameId.has_value()); // the element system, for a ShellQuad4 and a ShellTria3
-    // The defaults: EID2 is EID1, the points are 1 to 4 and every component is 0.0.
+    // The defaults: lastElemId is firstElemId, the points are 1 to 4 and every component is 0.0.
     const InitialStressCard bare = cardAt<InitialStressTable>(model, 1);
     REQUIRE((bare.range.lastElemId == 3102 && bare.range.firstPoint == 1 && bare.range.lastPoint == 4 &&
              !bare.frameId.has_value()));
     REQUIRE(bare.stress == std::array<double, INITIAL_STRESS_COMPONENTS>{});
-    // Seven components over two lines, and the COORD line on the third.
+    // Seven components over two lines, and the coordinate line on the third.
     const InitialStressCard coord = cardAt<InitialStressTable>(model, 2);
     REQUIRE(coord.stress ==
             std::array<double, INITIAL_STRESS_COMPONENTS>{100.0, 200.0, 300.0, 400.0, 500.0, 600.0, 700.0});
@@ -870,7 +886,7 @@ TEST_CASE("an InitialStress is a stress of up to seven components for a range, i
     REQUIRE(cardAt<InitialStressTable>(model, 3).frameId == 0);
     requireRoundTrip(model);
 
-    // The COORD line is written in its own line, after a blank one when the second line is empty.
+    // The coordinate line is written in its own line, after a blank one when the second line is empty.
 
     REQUIRE_FALSE(contains(writeModelText(readBulk("InitialStress;3102")), "Coordinates"));
 
@@ -884,7 +900,7 @@ TEST_CASE("an InitialStress is a stress of up to seven components for a range, i
     REQUIRE((cardAt<InitialStressTable>(model, 0).range.firstElemId == 3601 &&
              cardAt<InitialStressTable>(model, 0).range.lastElemId == 3640));
     REQUIRE(cardAt<InitialStressTable>(model, 2).range.lastElemId == 3604);
-    // The CID is -1 or 0: it names no coordinate system card, so a renumbering of the systems leaves it alone.
+    // The frameId is -1 or 0: it names no coordinate system card, so a renumbering of the systems leaves it alone.
     Renumbering::apply(model, RenumberSpace::Coordinate, Renumbering::offset(10));
     REQUIRE((cardAt<InitialStressTable>(model, 2).frameId == -1 && cardAt<InitialStressTable>(model, 3).frameId == 0));
 
@@ -918,7 +934,7 @@ TEST_CASE("an InitialStress is a stress of up to seven components for a range, i
     expectInvalid("InitialStress;5;;;;;;;;;;;;;Coordinates;-2", "frameId");
     expectInvalid("InitialStress;5;;;;;;;;;;;;;Coordinates;x", "frameId");
     expectInvalid("InitialStress;5;;;;;;;;;;;;;NOCOORD;0", "coordinate");
-    expectInvalid("InitialStress;5;;;;;;;;;;;;;;0", "coordinate"); // a CID needs the word COORD
+    expectInvalid("InitialStress;5;;;;;;;;;;;;;;0", "coordinate"); // a frameId needs the word coordinate
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -978,15 +994,16 @@ TEST_CASE("a TireSelection is the tire-model word and the names of the tires ove
 // ConnectorSearchControl
 // ---------------------------------------------------------------------------------------------------------------------
 
-TEST_CASE("a ConnectorSearchControl is a TypedListSet3 and the ConnectorSearchParams parameters that override the "
-          "global ones for its connectors",
-          "[model][cards][conctl]")
+TEST_CASE(
+    "a ConnectorSearchControl is a TypedIdList and the ConnectorSearchParams parameters that override the "
+    "global ones for its connectors",
+    "[model][cards][connectorSearchControl]")
 {
     REQUIRE((ConnectorSearchControlTable::INFO.category == CardCategory::Other &&
              ConnectorSearchControlTable::INFO.idSpace == base::IdSpace::None));
     Model model = readBulk(
-        "TypedListSet3;64;Elements;1;2\n"
-        "TypedListSet3;87;Elements;3\n"
+        "TypedIdList;64;Elements;1;2\n"
+        "TypedIdList;87;Elements;3\n"
         "ConnectorSearchControl;64;ProjectionTolerance;0.15;GeneratedDataPrint;2;MaxEndPointMoves;6;"
         "MaxDiameterHalvings;4\n"
         "ConnectorSearchControl;87;MoveEndPointsToProjection;1\n"
@@ -1005,7 +1022,7 @@ TEST_CASE("a ConnectorSearchControl is a TypedListSet3 and the ConnectorSearchPa
     // name.
     const ConnectorSearchControlCard other = cardAt<ConnectorSearchControlTable>(model, 2);
     REQUIRE((other.parameters[0].name == "MYPARAM" && other.parameters[1].name == "MaxProjectionDistance"));
-    // Several cards may name the same TypedListSet3: the format reference allows many ConnectorSearchControl and uses
+    // Several cards may name the same TypedIdList: the format allows many ConnectorSearchControl and uses
     // all of them.
     REQUIRE(cardAt<ConnectorSearchControlTable>(model, 0).elementSetId ==
             cardAt<ConnectorSearchControlTable>(model, 2).elementSetId);
@@ -1015,13 +1032,13 @@ TEST_CASE("a ConnectorSearchControl is a TypedListSet3 and the ConnectorSearchPa
     model.table<ConnectorSearchControlTable>().visitReferences(0, visitor);
     REQUIRE(visitor.fields == std::vector<std::string>{"elementSetId"});
     REQUIRE(visitor.targets == std::vector<ReferenceTarget>{ReferenceTarget::Set});
-    REQUIRE(unresolvedIn(model) == 3); // the elements 1, 2 and 3 of the TypedListSet3 cards are not in the deck
+    REQUIRE(unresolvedIn(model) == 3); // the elements 1, 2 and 3 of the TypedIdList cards are not in the deck
     REQUIRE(unresolvedOf("ConnectorSearchControl;64;MoveEndPointsToProjection;1") == 1);
 
     Renumbering::apply(model, RenumberSpace::Set, Renumbering::offset(1000));
     REQUIRE((cardAt<ConnectorSearchControlTable>(model, 0).elementSetId == 1064 &&
              cardAt<ConnectorSearchControlTable>(model, 1).elementSetId == 1087));
-    REQUIRE(unresolvedIn(model) == 3); // the elements of the TypedListSet3 cards are not in the deck
+    REQUIRE(unresolvedIn(model) == 3); // the elements of the TypedIdList cards are not in the deck
 
     ConnectorSearchControlCard edited = cardAt<ConnectorSearchControlTable>(model, 1);
     edited.parameters.push_back(

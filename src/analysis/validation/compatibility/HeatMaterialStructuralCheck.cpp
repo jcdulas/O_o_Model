@@ -7,11 +7,11 @@ namespace oor::analysis
 namespace
 {
 
-// A heat transfer analysis (APP HEAT) whose conduction property names a material that only exists as a structural one:
-// an IsoMat or OrthoMat2D with that ID and no HeatIsoMat or HeatAnisoMat. Conduction reads the thermal conductivity,
-// which only HeatIsoMat and HeatAnisoMat hold (format reference: SolidProp, ShellProp, RodProp, ... "MID": a HeatIsoMat
-// or HeatAnisoMat for heat transfer). An IsoMat and a HeatIsoMat may share an ID (a model that is analysed for both has
-// the two), so the ID alone is not wrong: it is the missing thermal material that is.
+// A heat transfer analysis (ApplicationKind HEAT) whose conduction property names a material that only exists as a
+// structural one: an IsoMat or OrthoMat2D with that ID and no HeatIsoMat or HeatAnisoMat. Conduction reads the thermal
+// conductivity, which only HeatIsoMat and HeatAnisoMat hold (format: SolidProp, ShellProp, RodProp, ... "id": a
+// HeatIsoMat or HeatAnisoMat for heat transfer). An IsoMat and a HeatIsoMat may share an ID (a model that is analysed
+// for both has the two), so the ID alone is not wrong: it is the missing thermal material that is.
 class HeatMaterialStructuralCheck final : public ValidationCheck
 {
 public:

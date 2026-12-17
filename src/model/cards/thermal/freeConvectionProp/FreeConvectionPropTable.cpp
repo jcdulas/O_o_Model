@@ -48,8 +48,8 @@ std::optional<FreeConvectionPropCard> FreeConvectionPropFormat::read(FieldReader
     card.formulaKind = reader.integer(5, "formulaKind", 0);
     if (card.formulaKind == FORMULA_KIND_BY_AMBIENT_POINT)
     {
-        // The alternate layout: the coefficient of each ambient point from field 6; a blank one is H1 (format
-        // reference).
+        // The alternate layout: the coefficient of each ambient point from field 6; a blank one is
+        // convectionCoefficient1 (format ).
         const double convectionCoefficient1 = reader.requiredReal(6, "convectionCoefficient1");
         card.convectionCoefficient[0] = convectionCoefficient1;
         for (int index = 1; index < 8; ++index)
@@ -115,8 +115,8 @@ std::optional<CardProblem> FreeConvectionPropFormat::check(const FreeConvectionP
                                    CardProblem::fieldNamed("formulaKind") + " 3",
                                "convectionCoefficient"};
     }
-    // MID gives the coefficient (FTYPE 0) or the conductivity (FTYPE 2); the tabular function
-    // of FTYPE 1 and 2 is the TableHeatTwoVariables of TID.
+    // matId gives the coefficient (formulaKind 0) or the conductivity (formulaKind 2); the tabular function
+    // of formulaKind 1 and 2 is the TableHeatTwoVariables of tableId.
     if ((card.formulaKind == 0 || card.formulaKind == 2) && card.matId == 0)
         return CardProblem{
             "card.missing-field",
@@ -149,7 +149,7 @@ void FreeConvectionPropFormat::write(const FreeConvectionPropCard& card, FieldWr
     if (card.formulaKind == FORMULA_KIND_BY_AMBIENT_POINT)
     {
         writer.integer(5, FORMULA_KIND_BY_AMBIENT_POINT);
-        // H2 to H8 default to H1: all eight are written.
+        // convectionCoefficient2 to convectionCoefficient8 default to convectionCoefficient1: all eight are written.
         for (int index = 0; index < 8; ++index)
             writer.real(6 + index, card.convectionCoefficient[static_cast<std::size_t>(index)]);
         return;

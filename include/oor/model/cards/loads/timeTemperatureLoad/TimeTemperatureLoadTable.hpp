@@ -19,8 +19,9 @@ struct TimeTemperatureLoadFormat
 };
 
 // All the TimeTemperatureLoad cards. The ID is a temperature set ID shared with the NodeTemperatureLoad cards
-// (IdSpace::Group, category Load), so that `TEMPERATURE(LOAD) = n` finds it. GROUP_ID is a TemperatureGroup reference
-// (not visited when it is -1, the word for every grid point) and TID a DynamicTable reference.
+// (IdSpace::Group, category Load), so that `TemperatureSelection(TemperatureLoadPart) = n` finds it. groupId is a
+// TemperatureGroup reference (not visited when it is -1, the word for every grid point) and tableId a DynamicTable
+// reference.
 class TimeTemperatureLoadTable final : public TypedTable<TimeTemperatureLoadTable, TimeTemperatureLoadCard>
 {
 public:

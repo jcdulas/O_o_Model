@@ -1,17 +1,17 @@
 # Model edits in external optimization loops
 
-The client checks exercise the public JavaScript, Python and C++ interfaces. The RBE3 check also runs against Solver 0.2.2. To reproduce the optimized snapshot timings, use Model 0.2.3 and Solver 0.2.3.
+The client checks exercise the public JavaScript, Python and C++ interfaces. The RigidInterpolation check also runs against the published Solver. To reproduce the optimized snapshot timings, use Model 0.2.3 and Solver 0.2.3.
 
-## RBE3 wing regression
+## RigidInterpolation wing regression
 
-Read the six-node wing from the Solver fixture. Evaluate its hinge moment and its derivative with respect to the basic X coordinate of RBE3 attachment node 6. Copy the model, move that node from (0.180, 1.75, 0) to (0.181, 1.75, 0), check the references and prepare a new SOL 144/105 problem. Finally, repeat the measurement on the retained point and on a fresh evaluation of the original model.
+Read the six-node wing (`tests/clients/wing.oos`). Evaluate its hinge moment and its derivative with respect to the basic X coordinate of RigidInterpolation attachment node 6. Copy the model, move that node from (0.180, 1.75, 0) to (0.181, 1.75, 0), check the references and prepare a new SOL 144/105 problem. Finally, repeat the measurement on the retained point and on a fresh evaluation of the original model.
 
 | Quantity | Original | Edited copy | Retained point and original rebuilt |
 | --- | ---: | ---: | ---: |
 | Hinge moment, response 4 | −0.906834794443 | −0.906885152804 | −0.906834794443 |
 | Hinge moment derivative with respect to node 6 X | −0.050322129981 | −0.050394514339 | −0.050322129981 |
 
-The three clients check against one reference with relative tolerance `2e-7` and absolute tolerance `1e-9`. The edit is in the node's input frame, which is the basic frame for node 6. All three programs compute the derivative from the retained Solver evaluation. [JavaScript](../tests/clients/rbe3.mjs) · [Python](../tests/clients/rbe3.py) · [C++](../tests/clients/rbe3.cpp)
+The three clients check against one reference with relative tolerance `2e-7` and absolute tolerance `1e-9`. The edit is in the node's input frame, which is the basic frame for node 6. All three programs compute the derivative from the retained Solver evaluation. [JavaScript](../tests/clients/rigid_interpolation.mjs) · [Python](../tests/clients/rigid_interpolation.py) · [C++](../tests/clients/rigid_interpolation.cpp)
 
 ## Cost of one mesh edit and snapshot
 
@@ -48,19 +48,19 @@ Use Model and Solver source checkouts in adjacent directories. With the Model bu
 
 ```sh
 cmake -S tests/clients -B build/clients -G Ninja -DCMAKE_BUILD_TYPE=Release -DSOLVER_SOURCE="$PWD/../O_o_Solver"
-cmake --build build/clients --target rbe3 mesh
+cmake --build build/clients --target rigid_interpolation mesh
 ```
 
 Pass an **absolute path** for `SOLVER_SOURCE` if the directories have a different layout. For JavaScript, build both WASM64 packages. For Python, install both local packages into the same environment. The following commands use the Unix single-configuration executable layout.
 
 ```sh
-fixture=../O_o_Solver/wasm/test/fixtures/trim-rbe3-wing.oos
-node tests/clients/rbe3.mjs build/wasm/dist/index.js ../O_o_Solver/build/wasm/dist/index.js "$fixture" > build/js.json
-python tests/clients/rbe3.py "$fixture" > build/python.json
-build/clients/rbe3 "$fixture" > build/cpp.json
-python tests/clients/check_rbe3.py build/js.json
-python tests/clients/check_rbe3.py build/python.json
-python tests/clients/check_rbe3.py build/cpp.json
+fixture=tests/clients/wing.oos
+node tests/clients/rigid_interpolation.mjs build/wasm/dist/index.js ../O_o_Solver/build/wasm/dist/index.js "$fixture" > build/js.json
+python tests/clients/rigid_interpolation.py "$fixture" > build/python.json
+build/clients/rigid_interpolation "$fixture" > build/cpp.json
+python tests/clients/check_rigid_interpolation.py build/js.json
+python tests/clients/check_rigid_interpolation.py build/python.json
+python tests/clients/check_rigid_interpolation.py build/cpp.json
 
 node tests/clients/mesh.mjs build/wasm/dist/index.js ../O_o_Solver/build/wasm/dist/index.js
 python tests/clients/mesh.py

@@ -19,7 +19,7 @@ struct AxisymConePointFormat
 };
 
 // All the AxisymConePoint cards of a model: points of the node ID space (IdSpace::Node, category Point), kept in
-// columns. The RID names the AxisymConeRing the point is on (a node reference).
+// columns. The ringId names the AxisymConeRing the point is on (a node reference).
 class AxisymConePointTable final : public TypedTable<AxisymConePointTable, AxisymConePointCard>
 {
 public:

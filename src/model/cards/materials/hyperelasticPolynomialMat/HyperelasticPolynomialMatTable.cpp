@@ -36,9 +36,10 @@ std::optional<HyperelasticPolynomialMatCard> HyperelasticPolynomialMatFormat::re
     card.id = reader.requiredInteger(1, "id");
     card.coefficientA10 = reader.real(2, "coefficientA10", 0.0);
     card.coefficientA01 = reader.real(3, "coefficientA01", 0.0);
-    card.coefficientD1 = reader.real(
-        4, "coefficientD1",
-        defaultCoefficientD1(card.coefficientA10, card.coefficientA01)); // format reference: depends on A10 and A01
+    card.coefficientD1 =
+        reader.real(4, "coefficientD1",
+                    defaultCoefficientD1(card.coefficientA10,
+                                         card.coefficientA01)); // format: depends on coefficientA10 and coefficientA01
     card.density = reader.real(5, "density", 0.0);
     card.thermalExpansion = reader.real(6, "thermalExpansion", 0.0);
     card.referenceTemperature = reader.real(7, "referenceTemperature", 0.0);
@@ -96,7 +97,7 @@ void HyperelasticPolynomialMatFormat::write(const HyperelasticPolynomialMatCard&
     writer.integer(1, card.id);
     writer.realUnlessDefault(2, card.coefficientA10, 0.0);
     writer.realUnlessDefault(3, card.coefficientA01, 0.0);
-    writer.real(4, card.coefficientD1); // depends on A10 and A01: always written
+    writer.real(4, card.coefficientD1); // depends on coefficientA10 and coefficientA01: always written
     writer.realUnlessDefault(5, card.density, 0.0);
     writer.realUnlessDefault(6, card.thermalExpansion, 0.0);
     writer.realUnlessDefault(7, card.referenceTemperature, 0.0);
@@ -204,7 +205,7 @@ void HyperelasticPolynomialMatTable::keepRows(const std::vector<std::uint32_t>& 
 
 void HyperelasticPolynomialMatTable::visitReferences(std::uint32_t row, ReferenceVisitor& visitor)
 {
-    // The experiment tables are TableStress1 cards.
+    // The experiment tables are TableStress cards.
     if (const base::EntityId tensionTable = m_tensionTableId.get(row); tensionTable > 0)
         m_tensionTableId.set(row, visitor.visit("tensionTableId", ReferenceTarget::StressTable, tensionTable));
     if (const base::EntityId equibiaxialTable = m_equibiaxialTableId.get(row); equibiaxialTable > 0)

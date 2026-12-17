@@ -21,14 +21,15 @@ struct AcousticSlot3Format
 };
 
 // All the AcousticSlot3 elements: an element in the space every element shares (IdSpace::Element). The nodes are one
-// column of three IDs (an (N, 3) NumPy view); a blank RHO or B is a NaN and a blank M is NO_SLOT_COUNT in its column.
+// column of three IDs (an (N, 3) NumPy view); a blank density or B is a NaN and a blank slotCount is NO_SLOT_COUNT in
+// its column.
 class AcousticSlot3Table final : public TypedTable<AcousticSlot3Table, AcousticSlot3Card>
 {
 public:
     static constexpr std::string_view NAME = "AcousticSlot3";
     static inline const CardTypeInfo INFO{NAME, CardCategory::Element, base::IdSpace::Element};
     using Format = AcousticSlot3Format;
-    static constexpr std::int32_t NO_SLOT_COUNT = -1; // the column's blank M (M is zero or more)
+    static constexpr std::int32_t NO_SLOT_COUNT = -1; // the column's blank slotCount (slotCount is zero or more)
 
     AcousticSlot3Table() : m_density(BLANK_REAL), m_bulkModulus(BLANK_REAL), m_slotCount(NO_SLOT_COUNT) {}
 

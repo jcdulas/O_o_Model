@@ -20,7 +20,7 @@ struct HeatFluxNodeSetLoadFormat
     [[nodiscard]] static std::optional<HeatFluxNodeSetLoadCard> read(FieldReader& reader);
     static void write(const HeatFluxNodeSetLoadCard& card, FieldWriter& writer);
 
-    // True for a type of face: POINT, LINE, REV, AREA3, AREA4, AREA6, AREA8.
+    // True for a type of face: Point, Line, ReversedNormal, AreaTria3, AreaQuad4, AreaTria6, AreaQuad8.
     [[nodiscard]] static bool isFlag(std::string_view flag) noexcept;
     // How many of the first grid points a face needs and how many it can have (0 for a word that is not a type).
     [[nodiscard]] static std::size_t requiredNodeCount(std::string_view flag) noexcept;

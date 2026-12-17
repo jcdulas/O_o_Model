@@ -8,14 +8,13 @@
 namespace oor::model
 {
 
-// One AutoConstrExclusionList card: the degrees of freedom C of a list of points that the AUTOSPC operation must not
-// constrain.
+// One AutoConstrExclusionList card: the degrees of freedom components of a list of points that the
+// AutoSingularityConstrSelection operation must not constrain.
 //
-// Card layout: AutoConstrExclusionList  C  G1  G2  G3  G4  G5  G6  G7
-//                                      G8  G9  -etc.-
-// or:         AutoConstrExclusionList  C  G1  "THRU"  G2
-// The list is kept as written: single points and THRU ranges, in order. C holds the digits of the components as one
-// number (0 for scalar points). The card has no ID: it applies to the whole model.
+// Record: AutoConstrExclusionList;components;<nodes: node>
+// or, with ranges: AutoConstrExclusionList;components;node1;Through;node2
+// The list is kept as written: single points and Through ranges, in order. components holds the digits of the
+// components as one number (0 for scalar points). The card has no ID: it applies to the whole model.
 struct AutoConstrExclusionListCard
 {
     std::int32_t components = 0;

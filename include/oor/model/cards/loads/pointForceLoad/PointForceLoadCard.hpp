@@ -9,8 +9,9 @@ namespace oor::model
 
 // One PointForceLoad card: a concentrated force at a grid point.
 //
-// Card layout: PointForceLoad  SID  G  CID  F  N1  N2  N3
-// The force is F times the vector (N1, N2, N3), given in coordinate system CID (0 = basic).
+// Record: PointForceLoad;id;node;frameId;magnitude;directionX;directionY;directionZ
+// The force is magnitude times the vector (directionX, directionY, directionZ), given in coordinate system frameId (0 =
+// basic).
 struct PointForceLoadCard
 {
     base::EntityId id = 0;

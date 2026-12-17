@@ -16,12 +16,12 @@ namespace oor::query
 
 // True when the position (from 0) in the node list of an element of this card type is a corner node (the others are
 // mid-side nodes and the like): the first nodes of a shell or solid up to its number of corners, the two ends of a
-// line, every other node of an AxisymTria6, every node of a point element.
+// line, every other node of an AxisymTria6InlineMat, every node of a point element.
 [[nodiscard]] bool isCornerPosition(std::uint16_t type, std::size_t position) noexcept;
 
 // The mid-side node of the edge between the corners `first` and `second` (positions from 0 in the node list of the
 // card) of an element whose nodes are `nodes`, for the cards that number their mid-side nodes the standard way
-// (ShellQuad8, ShellTria6, PlaneStrainQuad, SolidTetra with ten nodes, SolidPenta with fifteen, SolidHexa with twenty,
+// (ShellQuad8, ShellTria6, PlaneStrainQuad9, SolidTetra with ten nodes, SolidPenta with fifteen, SolidHexa with twenty,
 // SolidPyramid with thirteen); 0 when the element has no mid-side node there.
 [[nodiscard]] std::int32_t midSideNodeOf(std::uint16_t type, std::span<const std::int32_t> nodes, std::size_t first,
                                          std::size_t second) noexcept;

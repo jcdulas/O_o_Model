@@ -174,7 +174,7 @@ TEST_CASE("steps are added to a subcase and a block at the end", "[control][edit
     REQUIRE(control.lineage(stepKey).size() == 3);
 }
 
-TEST_CASE("commands, sets and parameters are removed; a subcase with INCLUDE markers is not", "[control][edit]")
+TEST_CASE("commands, sets and parameters are removed; a subcase with IncludeFile markers is not", "[control][edit]")
 {
     CaseControl control = parse(
         "SinglePointConstrSelection;1\nSetDefinition;3;1;2\nSubcaseParameter;PostprocessingFile;-1\nSubcaseStart;1\n"

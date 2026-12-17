@@ -130,7 +130,7 @@ private:
             "`multiPointConstrForce`) and the sum (`total`; `elementId` is null for the rows that are not an "
             "element), with the frame they are written in. A table whose multiPointConstrForce rows are split by "
             "relation (a row per relation and grid point, as a solver may write them) gives the relation in "
-            "`elementId`: the element ID of a rigid element, minus the set ID of an MPC equation.";
+            "`elementId`: the element ID of a rigid element, minus the set ID of a multipoint constraint equation.";
         info.parameters = {parameter("nodeIds", ParameterKind::IdList, "None", "the grid points to list"),
                            parameter("elementIds", ParameterKind::IdList, "None", "the elements whose rows to list")};
         info.defaultSort = "subcase, [step], nodeId";

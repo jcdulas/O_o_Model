@@ -23,7 +23,7 @@ std::optional<RotorRelativeSpinCard> RotorRelativeSpinFormat::read(FieldReader& 
     card.nodeA = reader.requiredInteger(2, "nodeA");
     card.nodeB = reader.requiredInteger(3, "nodeB");
     card.speedUnit = readRequiredKeyword<RotorSpeedUnit>(reader, 4, "speedUnit", ROTOR_SPEED_UNIT_WORDS);
-    // SPTID is required: a real is a constant rate, an integer the number of a DesignDiscreteValues.
+    // spinTableId is required: a real is a constant rate, an integer the number of a DesignDiscreteValues.
     if (const auto rate = reader.integerOrReal(5, "spinTableId"))
     {
         if (std::holds_alternative<std::int32_t>(*rate))
@@ -133,7 +133,7 @@ void RotorRelativeSpinTable::keepRows(const std::vector<std::uint32_t>& rows)
 void RotorRelativeSpinTable::visitReferences(std::uint32_t row, ReferenceVisitor& visitor)
 {
     RotorRelativeSpinCard& card = m_cards.edit(row);
-    // The rotor and its grid points are in the residual structure only when ROTRSEID is 0.
+    // The rotor and its grid points are in the residual structure only when rotorSuperelementId is 0.
     visitRotor(visitor, "rotorId", card.rotorId, card.rotorSuperelementId);
     m_rotorId.set(row, card.rotorId);
     if (card.rotorSuperelementId == 0)

@@ -106,7 +106,7 @@ struct EquationProgramBuild
 
 // Flattens equations that parsed. Refused (with the position of the name): an equation that gives a name an argument or
 // an earlier equation already has, which the evaluator accepts (the name then stands for the new value) but which
-// leaves two symbols with one name; the format reference lists in the argument list every name except the variables the
+// leaves two symbols with one name; the format lists in the argument list every name except the variables the
 // equations give.
 [[nodiscard]] EquationProgramBuild buildEquationProgram(const EquationSet& equations);
 

@@ -19,17 +19,18 @@ constexpr int UNUSED_FIELD = 4;
 constexpr int FIRST_COORDINATE_FIELD = 9;
 constexpr int FIRST_LIST_FIELD = 12;
 
-// Reads the two exclusion lists that start in the first list field and go on to the end of the card: GNi, the word
-// ENDL, then GMj. Blank fields are skipped (the format reference allows them for readability and the lists run over
-// continuation lines). A THRU follows a single ID and is followed by the last ID of the range; the format reference
-// advises against a THRU in the first field of a line, which reads without trouble and is never written. Without an
-// ENDL the whole list would be a GNi list with no end, which the format reference forbids.
+// Reads the two exclusion lists that start in the first list field and go on to the end of the card: independentNodes,
+// the word listEndMarker, then dependentNodes. Blank fields are skipped (the format allows them for readability and the
+// lists run over continuation lines). A through follows a single ID and is followed by the last ID of the range; the
+// format advises against a through in the first field of a line, which reads without trouble and is never written.
+// Without an listEndMarker the whole list would be an independentNodes list with no end, which the format forbids.
 void readExclusionLists(FieldReader& reader, RigidBodySearchedCard& card)
 {
     std::vector<IdRun>* current = &card.independentNodes;
     const char* name = "independentNodes";
     bool endlSeen = false;
-    bool afterRange = false; // the last run of the current list was closed by a THRU, which another THRU cannot follow
+    bool afterRange =
+        false; // the last run of the current list was closed by a through, which another through cannot follow
     const int last = reader.lastUsedField();
     for (int field = FIRST_LIST_FIELD; field <= last && !reader.failed(); ++field)
     {
@@ -140,7 +141,7 @@ std::optional<CardProblem> RigidBodySearchedFormat::check(const RigidBodySearche
         return problem;
     if (const auto problem = checkReal(card.radius, "radius", RealRule::Finite))
         return problem;
-    // The format reference takes a positive or a negative radius, never zero.
+    // The format takes a positive or a negative radius, never zero.
     if (card.radius == 0.0)
         return CardProblem{"card.bad-value",
                            std::string(CardProblem::FIELD) +
@@ -158,7 +159,7 @@ std::optional<CardProblem> RigidBodySearchedFormat::check(const RigidBodySearche
         return problem;
     if (const auto problem = checkOptionalReal(card.zStation, "zStation", RealRule::Finite))
         return problem;
-    // The search location is GS or the coordinates, one of them.
+    // The search location is spotNode or the coordinates, one of them.
     const bool coordinatesGiven = card.xStation || card.yStation || card.zStation;
     if (card.spotNode > 0 && coordinatesGiven)
         return CardProblem{"card.bad-value",
@@ -189,7 +190,8 @@ void RigidBodySearchedFormat::write(const RigidBodySearchedCard& card, FieldWrit
         writer.real(FIRST_COORDINATE_FIELD + 1, *card.yStation);
     if (card.zStation)
         writer.real(FIRST_COORDINATE_FIELD + 2, *card.zStation);
-    // The ENDL that closes GNi comes whenever there is a list at all: a GMj list alone starts with it.
+    // The listEndMarker that closes independentNodes comes whenever there is a list at all: a dependentNodes list alone
+    // starts with it.
     if (card.independentNodes.empty() && card.dependentNodes.empty())
         return;
     int field = writeIdRuns(writer, FIRST_LIST_FIELD, card.independentNodes, writer.compressesRanges());

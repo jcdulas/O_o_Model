@@ -19,7 +19,7 @@ struct CylinderShapeFormat
     static void write(const CylinderShapeCard& card, FieldWriter& writer);
 };
 
-// All the CylinderShape cards. The VID is unique among the CylinderShape cards (IdSpace::PerCardType) and is in the
+// All the CylinderShape cards. The id is unique among the CylinderShape cards (IdSpace::PerCardType) and is in the
 // category EulerRegionShape, with the InitialSurfaceVolume and SphereShape shapes. A CylinderShape names no other card.
 class CylinderShapeTable final : public TypedTable<CylinderShapeTable, CylinderShapeCard>
 {

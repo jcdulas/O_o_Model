@@ -5,10 +5,13 @@
 namespace oor::model
 {
 
-// The fields of a BarProp that a DesignPropRelation1 or DesignPropRelation2 drives: A, I1, I2, J, NSM, C1 to F2, K1, K2
-// and I12. By positive FID the position on the card (A 4, I1 5, I2 6, J 7, NSM 8, C1 12 to F2 19, K1 22, K2 23, I12
-// 24); by negative FID the word of the element property table (A -3, the common decks, I1 -4, I2 -5, J -6, NSM -7, C1
-// -9 to F2 -16, K1 -17, K2 -18, I12 -19).
+// The fields of a BarProp that a DesignPropRelationLinear or DesignPropRelationEquation drives: A, bendingInertia1,
+// bendingInertia2, torsionConstant, NonStructMass, stressPointCy to stressPointFz, shearFactor1, shearFactor2 and
+// productInertia12. By positive FID the position on the card (A 4, bendingInertia1 5, bendingInertia2 6,
+// torsionConstant 7, NonStructMass 8, stressPointCy 12 to stressPointFz 19, shearFactor1 22, shearFactor2 23,
+// productInertia12 24); by negative FID the word of the element property table (A -3, the common decks, bendingInertia1
+// -4, bendingInertia2 -5, torsionConstant -6, nonStructMass -7, stressPointCy -9 to stressPointFz -16, shearFactor1
+// -17, shearFactor2 -18, productInertia12 -19).
 [[nodiscard]] const DesignableCard& barPropDesignFields();
 
 } // namespace oor::model

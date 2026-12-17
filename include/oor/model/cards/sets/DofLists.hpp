@@ -19,7 +19,7 @@ namespace oor::model
 // What the cards that list points share: the degree-of-freedom sets (AnalysisDofSet, FixedBoundaryDofSet,
 // FreeBoundaryDofSet, OmittedDofSet, GeneralizedDofSet, UserDofSet and their "1" forms, FreeBodySupport,
 // FreeBodySupportSet, AutoConstrExclusion, AutoConstrExclusionList, ShapeBoundaryNodeSet) and the lists of IDs
-// (IdListSet1, TypedListSet3). Two kinds of list, each used by a dozen cards of the constraints and sets families: a
+// (IdList, TypedIdList). Two kinds of list, each used by a dozen cards of the constraints and sets families: a
 // list of (point, components) pairs, and a list of IDs with "Through" between two of them. Each card still has its own
 // fields, layout and rules.
 
@@ -40,8 +40,8 @@ struct IdRun
 // Through ranges. A range stays together within the internal slot mapping.
 int writeIdRuns(FieldWriter& writer, int first, const std::vector<IdRun>& runs, bool compress);
 
-// Which IDs a list accepts: positive ones (the points of the DOF sets), any but zero (IdListSet1: the decks of the
-// supersonic lifting-surface theory list negative IDs), or zero and above (TypedListSet3).
+// Which IDs a list accepts: positive ones (the points of the DOF sets), any but zero (IdList: the decks of the
+// supersonic lifting-surface theory list negative IDs), or zero and above (TypedIdList).
 enum class IdSign : std::uint8_t
 {
     Positive,
@@ -50,7 +50,7 @@ enum class IdSign : std::uint8_t
 };
 
 // The first problem of a list of runs (IDs of the right sign, a range going up), reported on field `name`. A list with
-// no ID is a problem too, unless `mayBeEmpty` (IdListSet1 with SKIN).
+// no ID is a problem too, unless `mayBeEmpty` (IdList with skin).
 [[nodiscard]] std::optional<CardProblem> checkIdRuns(const std::vector<IdRun>& runs, const char* name,
                                                      IdSign sign = IdSign::Positive, bool mayBeEmpty = false);
 
@@ -78,8 +78,9 @@ struct DofPair
 };
 
 // Where the pairs of a card are: the field of the first point ID, and how many pairs the first line holds. The pairs
-// that do not fit go on the continuation lines, from field 9 on, four to a line (ASET: ID1 C1 ... ID4 C4, so the next
-// pair is in field 9; USET: SNAME ID1 C1 ID2 C2 ID3 C3, field 8 is blank, the next pair is in field 9).
+// that do not fit go on the continuation lines, from field 9 on, four to a line (AnalysisDofSet: node1 components1 ...
+// node4 components4, so the next pair is in field 9; UserDofSet: setName node1 components1 node2 components2 node3
+// components3, field 8 is blank, the next pair is in field 9).
 struct DofPairLayout
 {
     int firstField = 1;

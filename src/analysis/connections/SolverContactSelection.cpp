@@ -14,17 +14,17 @@ namespace oor::analysis
 namespace
 {
 
-// format reference ContactParams, ERROR: the smallest nonzero plate or solid dimension of the body divided by 20, and
-// the thinnest shell of the body divided by 4.
+// the format of ContactParams, contactDistanceTolerance: the smallest nonzero plate or solid dimension of the body
+// divided by 20, and the thinnest shell of the body divided by 4.
 constexpr double EDGE_DIVISOR = 20.0;
 constexpr double THICKNESS_DIVISOR = 4.0;
-// ISEARCH 2 of a ContactTable: the lower body searches first while its characteristic length is at
+// contactSearchOrder 2 of a ContactTable: the lower body searches first while its characteristic length is at
 // most 1.05 times the other's.
 constexpr double ORDER_RATIO = 1.05;
 
-// The grid points a rigid element or an MPC equation makes dependent: the dependent terms of the rigid elements
-// (RigidElementTerms) and the first grid point of each MPC equation (format reference MPC: G1, C1 is the dependent
-// degree of freedom). Sorted.
+// The grid points a rigid element or a multipoint constraint equation makes dependent: the dependent terms of the
+// rigid elements (RigidElementTerms) and the first grid point of each multipoint constraint equation (format,
+// MultiPointConstr: node1, components1 is the dependent degree of freedom). Sorted.
 std::vector<base::EntityId> dependentGridPoints(const model::Model& model, base::ThreadPool* pool)
 {
     const std::shared_ptr<const ModelEntities> entities = ComponentCache::of(model).entities(model, pool);
@@ -51,7 +51,7 @@ std::vector<base::EntityId> dependentGridPoints(const model::Model& model, base:
     return dependent;
 }
 
-// The characteristic length of a body for the search order of ISEARCH 2.
+// The characteristic length of a body for the search order of contactSearchOrder 2.
 double characteristicLength(const ContactSurface& surface, bool thicknessOff) noexcept
 {
     const double edge = surface.smallestOuterEdgeLength() / EDGE_DIVISOR;
@@ -105,14 +105,15 @@ std::vector<ContactPairResult> SolverContactSelection::select(const model::Model
     std::vector<ContactPairResult> results(pairs.size());
     if (pairs.empty())
         return results;
-    // format reference ContactParams, ERROR: one value for every contact pair (ERRBAS 0, the default).
+    // the format of ContactParams, contactDistanceTolerance: one value for every contact pair (ERRBAS 0, the default).
     double modelError = std::numeric_limits<double>::infinity();
     for (const ContactPair& pair : pairs)
     {
         modelError = std::min({modelError, automaticError(surfaces.surfaceOf(*pair.secondary)),
                                automaticError(surfaces.surfaceOf(*pair.primary))});
     }
-    // A point already dependent (a rigid element, an MPC equation, an earlier pair) is never tied again.
+    // A point already dependent (a rigid element, a multipoint constraint equation, an earlier pair) is never tied
+    // again.
     const std::vector<base::EntityId> excluded = dependentGridPoints(model, pool);
     std::set<base::EntityId> dependentInModel(excluded.begin(), excluded.end());
 
@@ -124,8 +125,8 @@ std::vector<ContactPairResult> SolverContactSelection::select(const model::Model
         const ContactSurface& primary = surfaces.surfaceOf(*pair.primary);
         double error = pair.parameters.errorTolerance.value.value_or(0.0);
         if (!(error > 0.0))
-            error =
-                pair.tableName == "ContactSet" && pair.tolerance > 0.0 ? pair.tolerance : 0.0; // MAXD of a legacy pair
+            error = pair.tableName == "ContactSet" && pair.tolerance > 0.0 ? pair.tolerance
+                                                                           : 0.0; // maximumDistance of a legacy pair
         if (!(error > 0.0))
         {
             error = errorPerPair ? std::min(automaticError(secondary), automaticError(primary)) : modelError;

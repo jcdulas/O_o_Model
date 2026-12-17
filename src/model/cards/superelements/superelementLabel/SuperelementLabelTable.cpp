@@ -8,7 +8,7 @@ namespace oor::model
 namespace
 {
 
-// The label runs over the seven fields after the SEID.
+// The label runs over the seven fields after the superelementId.
 constexpr int LABEL_FIRST_FIELD = 2;
 constexpr int LABEL_LAST_FIELD = 8;
 

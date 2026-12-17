@@ -19,7 +19,7 @@ std::optional<HybridDampingRotorOptionsCard> HybridDampingRotorOptionsFormat::re
     card.structuralDampingFrequency = reader.real(9, "structuralDampingFrequency", 0.0);
     card.materialDampingFrequency = reader.real(10, "materialDampingFrequency", 0.0);
     card.hybridDampingFrequency = reader.real(11, "hybridDampingFrequency", 0.0);
-    requireUnusedBlank(reader, {8}, 11); // the cell after ROTSEP, and the end of the card
+    requireUnusedBlank(reader, {8}, 11); // the cell after rotorSeparation, and the end of the card
     if (!reader.failed())
         reader.report(check(card));
     return card;

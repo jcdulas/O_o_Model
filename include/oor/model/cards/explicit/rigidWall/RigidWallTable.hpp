@@ -20,9 +20,9 @@ struct RigidWallFormat
 };
 
 // All the RigidWall cards. The ID is unique among them (IdSpace::PerCardType) and no other card names it, so the
-// category is Other. The BCGRID is a card of the contact body category (a SOL 700 ContactNodeRegion, ContactBody): the
-// reference is visited with that target, so that renumbering the BCGRID cards follows into the wall. The cards are kept
-// whole (CardRows).
+// category is Other. The nodeSetId is a card of the contact body category (a SOL 700 nodeSetId,
+// ContactBody): the reference is visited with that target, so that renumbering the ContactNodeRegion cards follows into
+// the wall. The cards are kept whole (CardRows).
 class RigidWallTable final : public TypedTable<RigidWallTable, RigidWallCard>
 {
 public:

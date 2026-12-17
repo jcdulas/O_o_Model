@@ -18,7 +18,7 @@ std::optional<TableStressTemperatureCard> TableStressTemperatureFormat::read(Fie
             reader.error("card.bad-value", "fields 2 to 8 of a " + std::string(reader.cardName()) + " are not used",
                          "id");
     }
-    // The pairs (temperature, table ID) up to the field that has ENDT in either of its two fields.
+    // The pairs (temperature, table ID) up to the field that has tableEnd in either of its two fields.
     const int last = reader.lastUsedField();
     bool ended = false;
     for (int field = FIRST_TABLE_DATA_FIELD; field <= last && !reader.failed(); field += 2)
@@ -117,7 +117,7 @@ void TableStressTemperatureTable::keepRows(const std::vector<std::uint32_t>& row
 
 void TableStressTemperatureTable::visitReferences(std::uint32_t row, ReferenceVisitor& visitor)
 {
-    // The table IDs of the pairs are TableStress1 cards (or other TableStressTemperature: the stress table space has
+    // The table IDs of the pairs are TableStress cards (or other TableStressTemperature: the stress table space has
     // both).
     const auto current = m_tables.get(row);
     std::vector<base::EntityId> tables(current.begin(), current.end());

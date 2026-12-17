@@ -45,9 +45,9 @@ std::vector<std::pair<std::int64_t, model::CardLocation>> elementsSortedById(con
 }
 
 // The load sets one subcase applies, each with the scale of its cards (LoadSets::expansionSets: the loads the expansion
-// of its LOAD gives, a set at a time; a combination of subcases those of the subcases it combines, each scale times the
-// coefficient). A set reached by thousands of subcases (the cabin pressure of 6 000 LOAD combinations) is read once,
-// its footprint on the units kept, not once a subcase.
+// of its LoadCombination gives, a set at a time; a combination of subcases those of the subcases it combines, each
+// scale times the coefficient). A set reached by thousands of subcases (the cabin pressure of 6 000 LoadCombination
+// combinations) is read once, its footprint on the units kept, not once a subcase.
 struct SubcaseLoads
 {
     std::int64_t number = 0;
@@ -81,8 +81,9 @@ std::vector<SubcaseLoads> loadsOfSubcases(const model::Model& model, const LoadS
             }
             continue;
         }
-        // A combination applies what the subcases it combines apply, each with its coefficient (SUBSEQ aligned as
-        // the solver aligns it, SUBSEQ1, SYMSEQ: SubcaseCombination).
+        // A combination applies what the subcases it combines apply, each with its coefficient
+        // (SubcaseCombinationFactors aligned as the solver aligns it, SubcaseCombinationFactors1,
+        // SymmetryCombinationFactors: SubcaseCombination).
         for (const CombinationTerm& term : SubcaseCombination::termsOf(subcases, index))
         {
             if (term.coefficient == 0.0)
@@ -148,8 +149,8 @@ SetFootprint footprintOf(const model::Model& model, const LoadSetIndex& loadSets
         }
         for (const IdRun& run : load.elements)
         {
-            // A short range is looked up ID by ID; a long one (THRU over a wide span of IDs) through the sorted IDs of
-            // the elements the model has, so that its cost does not depend on the span.
+            // A short range is looked up ID by ID; a long one (Through over a wide span of IDs) through the sorted IDs
+            // of the elements the model has, so that its cost does not depend on the span.
             if (run.last - run.first < LONG_RANGE)
             {
                 for (std::int64_t id = run.first; id <= run.last; ++id)

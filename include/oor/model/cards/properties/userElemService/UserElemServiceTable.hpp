@@ -19,10 +19,10 @@ struct UserElemServiceFormat
     static void write(const UserElemServiceCard& card, FieldWriter& writer);
 };
 
-// All the UserElemService cards. A UserElemService extends the BushProp2D that has the same number (the PID is a
+// All the UserElemService cards. A UserElemService extends the Bushing2DProp that has the same number (the id is a
 // reference to a property: a renumbering of the properties follows into it) and has an ID space of its own
-// (IdSpace::PerCardType), as a BushPropFreq does: the category is Property. The cards are kept whole next to a column
-// of their PIDs.
+// (IdSpace::PerCardType), as a BushingPropFreq does: the category is Property. The cards are kept whole next to a
+// column of their PIDs.
 class UserElemServiceTable final : public TypedTable<UserElemServiceTable, UserElemServiceCard>
 {
 public:

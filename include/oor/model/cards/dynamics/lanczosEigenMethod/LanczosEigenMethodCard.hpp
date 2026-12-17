@@ -9,26 +9,26 @@
 namespace oor::model
 {
 
-// NORM of an eigenvalue extraction: how the eigenvectors are scaled. Blank is not the same as a word: the default
+// norm of an eigenvalue extraction: how the eigenvectors are scaled. Blank is not the same as a word: the default
 // depends on the analysis (mass for normal modes, max for buckling), which the card does not know.
 enum class EigenvectorNorm : std::uint8_t
 {
     Default, // blank
-    Mass,    // MASS
-    Max      // MAX
+    Mass,    // Mass
+    Max      // Maximum
 };
 
 // One LanczosEigenMethod card: real eigenvalue extraction by the Lanczos method.
 //
-// Card layout:
-//   LanczosEigenMethod  SID  V1  V2  ND  MSGLVL  MAXSET  SHFSCL  NORM
-//                       option_1 = value_1  option_2 = value_2  etc.
-// The options are one field each, written NAME=value. ALPH, NUMS and F1 to F15 can only be given that way; V1, V2, ND,
-// MSGLVL, MAXSET, SHFSCL and NORM can be given either way as long as the field on the first line is blank. A card keeps
+// Record: LanczosEigenMethod;id;lowerFrequency;upperFrequency;desiredModeCount;messageLevel;maximumSet;shiftScale;
+//     norm;<options: option>
+// The options are one field each, written NAME=value. alpha, frequencySegmentCount and segmentFrequencies1 to
+// segmentFrequencies15 can only be given that way; lowerFrequency, upperFrequency, desiredModeCount, messageLevel,
+// maximumSet, shiftScale and norm can be given either way as long as the field on the first line is blank. A card keeps
 // them in the fields of the first line whichever way they were given.
 struct LanczosEigenMethodCard
 {
-    static constexpr std::int32_t MAX_SEGMENTS = 15; // F1 to F15
+    static constexpr std::int32_t MAX_SEGMENTS = 15; // segmentFrequencies1 to segmentFrequencies15
 
     base::EntityId id = 0;
     std::optional<double> lowerFrequency; // the range of interest; blank is open on that side
@@ -38,9 +38,10 @@ struct LanczosEigenMethodCard
     std::int32_t maximumSet = 0;       // Lanczos block size; 0 is blank (the machine default)
     std::optional<double> shiftScale;
     EigenvectorNorm norm = EigenvectorNorm::Default;
-    double alpha = 1.0;                     // ALPH: the frequency spacing of the segments of the parallel method
-    std::int32_t frequencySegmentCount = 1; // NUMS: the number of segments
-    std::vector<double> segmentFrequencies; // F1, F2, ...: the upper frequency of each segment
+    double alpha = 1.0;                     // alpha: the frequency spacing of the segments of the parallel method
+    std::int32_t frequencySegmentCount = 1; // frequencySegmentCount: the number of segments
+    std::vector<double>
+        segmentFrequencies; // segmentFrequencies1, segmentFrequencies2, ...: the upper frequency of each segment
 };
 
 } // namespace oor::model

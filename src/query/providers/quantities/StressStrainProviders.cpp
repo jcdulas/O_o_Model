@@ -158,10 +158,10 @@ bool isTensorComponent(Field field) noexcept
 //
 //     e(z) = e_membrane - z * curvature
 //
-// z the distance of the fibre from the reference plane (Z1 and Z2 of the property; a blank one -t/2 or +t/2 of the
-// thickness at the place). The minus sign is the convention of the result tables: the curvature of the table is the one
-// conjugate to the moments of the force table (M = D * curvature), and a positive moment puts the fibre at positive z
-// in compression. Both rows hold engineering shears, so the relation is the same for exy.
+// z the distance of the fibre from the reference plane (fiberDistance1 and fiberDistance2 of the property; a blank one
+// -t/2 or +t/2 of the thickness at the place). The minus sign is the convention of the result tables: the curvature of
+// the table is the one conjugate to the moments of the force table (M = D * curvature), and a positive moment puts the
+// fibre at positive z in compression. Both rows hold engineering shears, so the relation is the same for exy.
 class CurvatureLayout
 {
 public:
@@ -332,10 +332,10 @@ std::optional<ElementFlat> flattenStressTable(const ResultQueryContext& context,
         }
     };
     // The rows of one place (the centre or a corner of an element) of a table in the membrane-and-curvature layout,
-    // made from its membrane row: the strains of the fibres Z1 and Z2 (layers 1 and 2) when the model gives the fibre
-    // distances, e(z) = e_membrane - z * curvature (CurvatureLayout), their scalars left to be computed from the
-    // components; else the membrane strain alone, at the reference plane (fibre distance 0), with the scalars the
-    // table stores for it. The curvature row gives no row of its own.
+    // made from its membrane row: the strains of the fibres fiberDistance1 and fiberDistance2 (layers 1 and 2) when the
+    // model gives the fibre distances, e(z) = e_membrane - z * curvature (CurvatureLayout), their scalars left to be
+    // computed from the components; else the membrane strain alone, at the reference plane (fibre distance 0), with the
+    // scalars the table stores for it. The curvature row gives no row of its own.
     const auto pushStrainsOfPlace = [&](std::size_t stepIndex, std::size_t row, std::int32_t nodeId)
     {
         if (curvature->isCurvatureRow(row))

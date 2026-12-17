@@ -1,10 +1,10 @@
 // Checks of the trim, property and user cards: the perforated shell property PerforatedShellProp, the distributions of
 // property data over elements PropDistribution and PropMatDistribution, the user service cards UserElemService and
-// TiltingPadBearingProp of a BushProp2D, and the trim component cards TrimComponentCoupling, TrimComponentCoupling1D,
-// TrimCouplingTolerances and TrimLayeredComponent. Per card: the fields in their format reference positions, the
-// defaults, the references it lists and what each one points to, the renumbering of the spaces it owns or names, the
-// refused values and the round trip through the three formats. The generic tests of CardRoundTripTest.cpp read, write
-// and copy every sample; this file covers what each card means.
+// TiltingPadBearingProp of a Bushing2DProp, and the trim component cards TrimComponentCoupling,
+// TrimComponentCoupling1D, TrimCouplingTolerances and TrimLayeredComponent. Per card: the fields in their format
+//  positions, the defaults, the references it lists and what each one points to, the renumbering of the spaces
+// it owns or names, the refused values and the round trip through the three formats. The generic tests of
+// CardRoundTripTest.cpp read, write and copy every sample; this file covers what each card means.
 
 #include "oor/model/cards/properties/perforatedShellProp/PerforatedShellPropTable.hpp"
 #include "oor/model/cards/properties/propDistribution/PropDistributionTable.hpp"
@@ -92,8 +92,8 @@ const std::string SHELLS_TEXT =
     "ShellQuad4;7224;7400;1;2;3;4\n"
     "ShellQuad4;7362;7400;1;2;3;4\n";
 
-// The IdListSet1 or TypedListSet3 records with the IDs `first` to `last` that the trim component cards name: `name` is
-// "IdListSet1;" or "TypedListSet3;", `members` what follows the ID.
+// The IdList or TypedIdList records with the IDs `first` to `last` that the trim component cards name: `name` is
+// "IdList;" or "TypedIdList;", `members` what follows the ID.
 std::string setCards(int first, int last, const std::string& name, const std::string& members)
 {
     std::string text;
@@ -108,9 +108,10 @@ std::string setCards(int first, int last, const std::string& name, const std::st
 // PerforatedShellProp
 // ---------------------------------------------------------------------------------------------------------------------
 
-TEST_CASE("a PerforatedShellProp is a property of a perforated shell: a material, a hole pattern, and a flag that "
-          "defaults to 1",
-          "[model][cards][pshlpf]")
+TEST_CASE(
+    "a PerforatedShellProp is a property of a perforated shell: a material, a hole pattern, and a flag that "
+    "defaults to 1",
+    "[model][cards][perforatedShellProp]")
 {
     REQUIRE((PerforatedShellPropTable::INFO.category == CardCategory::Property &&
              PerforatedShellPropTable::INFO.idSpace == base::IdSpace::Property));
@@ -127,7 +128,7 @@ TEST_CASE("a PerforatedShellProp is a property of a perforated shell: a material
     REQUIRE(perforated.homogenization == 1); // blank: the default, written as a blank
     const PerforatedShellPropCard off = cardAt<PerforatedShellPropTable>(model, 1);
     REQUIRE((off.topology == PerforatedShellPropTopology::Tria &&
-             off.homogenization == 0)); // the word in any case; HOMG on the second line
+             off.homogenization == 0)); // the word in any case; homogenization on the second line
     REQUIRE(cardAt<PerforatedShellPropTable>(model, 2).topology == PerforatedShellPropTopology::Hexa);
     requireRoundTrip(model);
 
@@ -207,7 +208,7 @@ TEST_CASE("a PerforatedShellProp is a property of a perforated shell: a material
 // ---------------------------------------------------------------------------------------------------------------------
 
 TEST_CASE("a PropMatDistribution gives the material that replaces one material of a property for each element",
-          "[model][cards][pdistbm]")
+          "[model][cards][propMatDistribution]")
 {
     REQUIRE((PropMatDistributionTable::INFO.category == CardCategory::Other &&
              PropMatDistributionTable::INFO.idSpace == base::IdSpace::PerCardType));
@@ -226,7 +227,7 @@ TEST_CASE("a PropMatDistribution gives the material that replaces one material o
     REQUIRE((many.materialIndex == 0 && many.entries.size() == 5 && many.entries[4].second == 14));
     requireRoundTrip(cards);
 
-    (void)0; // MIDNUM 1 is the default
+    (void)0; // materialIndex 1 is the default
 
     // The references: the property, then the element and the material of each pair.
     Model model = readBulk(SHELLS_TEXT +
@@ -284,27 +285,30 @@ TEST_CASE("a PropMatDistribution gives the material that replaces one material o
 // UserElemService
 // ---------------------------------------------------------------------------------------------------------------------
 
-TEST_CASE("a UserElemService extends a BushProp2D with the user service that computes it and the data the service is "
-          "given",
-          "[model][cards][elemuds]")
+TEST_CASE(
+    "a UserElemService extends a Bushing2DProp with the user service that computes it and the data the service is "
+    "given",
+    "[model][cards][userElemService]")
 {
     REQUIRE((UserElemServiceTable::INFO.category == CardCategory::Property &&
              UserElemServiceTable::INFO.idSpace == base::IdSpace::PerCardType));
     Model model = readBulk(
-        "BushProp2D;17;1.;1.\n"
-        "UserElemService;17;BushProp2D;BRGSVC;THPAD;Frequency\n"
-        "BushProp2D;18;1.;1.\n"
-        "UserElemService;18;BushProp2D;GRP1\n"
-        "BushProp2D;19;1.;1.\n"
-        "UserElemService;19;BushProp2D;grp2;UMS;NoMassDependence;60.;IntegerBlock;9;1;2;3;4;5;6;7;8;9;RealBlock;2;1.5;"
+        "Bushing2DProp;17;1.;1.\n"
+        "UserElemService;17;Bushing2DProp;BRGSVC;PADSVC;Frequency\n"
+        "Bushing2DProp;18;1.;1.\n"
+        "UserElemService;18;Bushing2DProp;GRP1\n"
+        "Bushing2DProp;19;1.;1.\n"
+        "UserElemService;19;Bushing2DProp;grp2;UMS;NoMassDependence;60.;IntegerBlock;9;1;2;3;4;5;6;7;8;9;RealBlock;2;1."
+        "5;"
         "2.5;TextBlock;2;ALPHA;BETA\n"
-        "BushProp2D;20;1.;1.\n"
-        "UserElemService;20;BushProp2D;GRP3;;Frequency;25.;TextBlock;8;A;B;C;D;E;F;G;H;RealBlock;1;0.5;IntegerBlock;3;-"
+        "Bushing2DProp;20;1.;1.\n"
+        "UserElemService;20;Bushing2DProp;GRP3;;Frequency;25.;TextBlock;8;A;B;C;D;E;F;G;H;RealBlock;1;0.5;IntegerBlock;"
+        "3;-"
         "5;0;5\n");
     const UserElemServiceCard service = cardAt<UserElemServiceTable>(model, 0);
-    REQUIRE((service.id == 17 && service.propType == UserElemServicePropertyType::BushProp2D &&
+    REQUIRE((service.id == 17 && service.propType == UserElemServicePropertyType::Bushing2DProp &&
              service.groupName == "BRGSVC"));
-    REQUIRE((service.userRoutineName == "THPAD" && service.dependence == UserElemServiceDependence::Frequency &&
+    REQUIRE((service.userRoutineName == "PADSVC" && service.dependence == UserElemServiceDependence::Frequency &&
              !service.nominalSpeed.has_value()));
     REQUIRE((service.integerData.empty() && service.realData.empty() && service.textData.empty()));
     const UserElemServiceCard minimal = cardAt<UserElemServiceTable>(model, 1);
@@ -326,11 +330,11 @@ TEST_CASE("a UserElemService extends a BushProp2D with the user service that com
              reordered.integerData == std::vector<std::int32_t>{-5, 0, 5}));
     requireRoundTrip(model);
 
-    // Written in the order of the format reference: INT, REAL, CHAR, each on a line of its own, seven values to a line.
+    // Written in the order of the format: INT, RealBlock, TextBlock, each on a line of its own, seven values to a line.
 
-    // The PID is the one of the BushProp2D that the card extends: it is a reference, and a renumbering of the
-    // properties moves both. The UserElemService has an ID space of its own: the BushProp2D 17 and the UserElemService
-    // 17 coexist.
+    // The id is the one of the Bushing2DProp that the card extends: it is a reference, and a renumbering of the
+    // properties moves both. The UserElemService has an ID space of its own: the Bushing2DProp 17 and the
+    // UserElemService 17 coexist.
     const Visited visited = visitedBy<UserElemServiceTable>(model, 0);
     REQUIRE(visited.fields == std::vector<std::string>{"id"});
     REQUIRE(visited.targets == std::vector<ReferenceTarget>{ReferenceTarget::Property});
@@ -339,20 +343,20 @@ TEST_CASE("a UserElemService extends a BushProp2D with the user service that com
     REQUIRE((cardAt<UserElemServiceTable>(model, 0).id == 1017 && cardAt<UserElemServiceTable>(model, 3).id == 1020));
     REQUIRE(model.table<UserElemServiceTable>().idAtRow(2) == 1019);
     REQUIRE(unresolvedIn(model) == 0);
-    Model orphan = readBulk("UserElemService;17;BushProp2D;GRP1");
+    Model orphan = readBulk("UserElemService;17;Bushing2DProp;GRP1");
     REQUIRE(unresolvedIn(orphan) == 1);
-    REQUIRE_THROWS_AS(readBulk("UserElemService;17;BushProp2D;GRP1\nUserElemService;17;BushProp2D;GRP2"),
+    REQUIRE_THROWS_AS(readBulk("UserElemService;17;Bushing2DProp;GRP1\nUserElemService;17;Bushing2DProp;GRP2"),
                       base::DeckError);
 
     // What the Python layer does when it edits a card: the values are checked, then stored in the row.
     UserElemServiceTable& table = model.table<UserElemServiceTable>();
     UserElemServiceCard edited = table.card(1);
-    edited.userRoutineName = "THPAD";
+    edited.userRoutineName = "PADSVC";
     edited.integerData = {7};
     edited.textData = {"ONE"};
     REQUIRE_FALSE(UserElemServiceFormat::check(edited).has_value());
     table.store(1, edited);
-    REQUIRE((cardAt<UserElemServiceTable>(model, 1).userRoutineName == "THPAD" &&
+    REQUIRE((cardAt<UserElemServiceTable>(model, 1).userRoutineName == "PADSVC" &&
              cardAt<UserElemServiceTable>(model, 1).integerData.size() == 1));
     requireRoundTrip(model);
     edited.textData = {"RealBlock"}; // would open a section when the card is read again
@@ -360,23 +364,24 @@ TEST_CASE("a UserElemService extends a BushProp2D with the user service that com
     edited.textData = {"two words"};
     REQUIRE_FALSE(UserElemServiceFormat::check(edited).has_value());
 
-    expectInvalid("UserElemService;0;BushProp2D;G", "id");
-    expectInvalid("UserElemService;1;PBUSH1D;G", "propType"); // BushProp2D is the one property the format supports
+    expectInvalid("UserElemService;0;Bushing2DProp;G", "id");
+    expectInvalid("UserElemService;1;Bushing1DProp;G",
+                  "propType"); // Bushing2DProp is the one property the format supports
     expectInvalid("UserElemService;1;;G", "propType");
-    expectInvalid("UserElemService;1;BushProp2D", "groupName"); // no default
-    oor::testing::requireModelFileRoundTrip(readModelText("UserElemService;1;BushProp2D;GROUPNAME12", true));
-    REQUIRE_NOTHROW(readBulk("UserElemService;1;BushProp2D;G;UNAMETOOLONG")); // the full routine name is preserved
-    expectInvalid("UserElemService;1;BushProp2D;G;U;SLOW", "dependence");
-    expectInvalid("UserElemService;1;BushProp2D;G;U;;abc", "nominalSpeed");
-    expectInvalid("UserElemService;1;BushProp2D;G;U;;;IntegerBlock;1;1;IntegerBlock;1;2",
+    expectInvalid("UserElemService;1;Bushing2DProp", "groupName"); // no default
+    oor::testing::requireModelFileRoundTrip(readModelText("UserElemService;1;Bushing2DProp;GROUPNAME12", true));
+    REQUIRE_NOTHROW(readBulk("UserElemService;1;Bushing2DProp;G;UNAMETOOLONG")); // the full routine name is preserved
+    expectInvalid("UserElemService;1;Bushing2DProp;G;U;SLOW", "dependence");
+    expectInvalid("UserElemService;1;Bushing2DProp;G;U;;abc", "nominalSpeed");
+    expectInvalid("UserElemService;1;Bushing2DProp;G;U;;;IntegerBlock;1;1;IntegerBlock;1;2",
                   "integerData"); // a section once
-    expectInvalid("UserElemService;1;BushProp2D;G;U;;;RealBlock;1;1.;RealBlock;1;2.", "realData");
-    expectInvalid("UserElemService;1;BushProp2D;G;U;;;TextBlock;1;A;TextBlock;1;B", "textData");
-    expectInvalid("UserElemService;1;BushProp2D;G;U;;;IntegerBlock;1;1.5", "integerData");
-    expectInvalid("UserElemService;1;BushProp2D;G;U;;;RealBlock;1;abc", "realData");
-    expectInvalid("UserElemService;1;BushProp2D;G;U;;;TextBlock;1;IntegerBlock",
+    expectInvalid("UserElemService;1;Bushing2DProp;G;U;;;RealBlock;1;1.;RealBlock;1;2.", "realData");
+    expectInvalid("UserElemService;1;Bushing2DProp;G;U;;;TextBlock;1;A;TextBlock;1;B", "textData");
+    expectInvalid("UserElemService;1;Bushing2DProp;G;U;;;IntegerBlock;1;1.5", "integerData");
+    expectInvalid("UserElemService;1;Bushing2DProp;G;U;;;RealBlock;1;abc", "realData");
+    expectInvalid("UserElemService;1;Bushing2DProp;G;U;;;TextBlock;1;IntegerBlock",
                   "textData"); // a section word is not a value
-    expectInvalid("UserElemService;1;BushProp2D;G;U;;;TextBlock;1;RealBlock", "textData");
+    expectInvalid("UserElemService;1;Bushing2DProp;G;U;;;TextBlock;1;RealBlock", "textData");
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -387,8 +392,8 @@ namespace
 {
 
 // A tilting pad bearing of five pads and two speed and load cases, with a blank cell where the layout has one, a pad
-// arc written as an integer and the pivot line at its defaults; the test adds the BushProp2D and the UserElemService of
-// the same number.
+// arc written as an integer and the pivot line at its defaults; the test adds the Bushing2DProp and the UserElemService
+// of the same number.
 const std::string TILTING_PAD_FIVE_PADS =
     "TiltingPadBearingProp;200;1500.;Five pad journal bearing of the project test rig;Load between "
     "pads;1.75;0.0025;2.6;2.2;2.9E+7;6.2E-6;6.4E-6;6.6E-6;5;24;0;56.;0.55;0.25;36.;0.0012;0.;0.;0.;56.;0.55;0.25;108.;"
@@ -396,7 +401,7 @@ const std::string TILTING_PAD_FIVE_PADS =
     "0.;0.;1.8E-6;7.2E-4;110.;160.;0.;160.;4.5;0.;8.2E-5;175.;104.;3.9E-6;200.;7.2E-7;0.8;70.;0.002;0.15;0.1;3.;80.;90."
     ";1;1;0;1;0;1;0;0;1;4;1;1;0;0.;0.;100.;0.;2;100;50;1800.;0.;642.5;1.;1.;0.;1.;3600.;0.;642.5;1.;1.;0.;1.\n";
 
-// The same card with another RID.
+// The same card with another referenceFrameId.
 const std::string TILTING_PAD_FIXED =
     "TiltingPadBearingProp;201;1500.;Five pad journal bearing of the project test rig;Load between "
     "pads;1.75;0.0025;2.6;2.2;2.9E+7;6.2E-6;6.4E-6;6.6E-6;5;24;0;56.;0.55;0.25;36.;0.0012;0.;0.;0.;56.;0.55;0.25;108.;"
@@ -423,9 +428,9 @@ std::vector<std::string> lineSlots(const std::string& line)
 // A complete card of one pad and one case whose lines of slots can be replaced to give a fault: the three lines of the
 // head, the counts, the pad, the thermal and fluid lines, the solver and flag lines, the pivot line, the control line
 // and the case.
-std::string smallThpad(const std::string& counts = ",1", const std::string& pad = ",1.",
-                       const std::string& solver = ",", const std::string& flags = ",",
-                       const std::string& control = ",1", const std::string& caseLine = ",1.")
+std::string smallTiltingPadBearingProp(const std::string& counts = ",1", const std::string& pad = ",1.",
+                                       const std::string& solver = ",", const std::string& flags = ",",
+                                       const std::string& control = ",1", const std::string& caseLine = ",1.")
 {
     std::vector<std::string> slots = lineSlots(",1");
     for (const std::string& line :
@@ -440,12 +445,14 @@ std::string smallThpad(const std::string& counts = ",1", const std::string& pad 
 
 } // namespace
 
-TEST_CASE("a THPAD holds the grid of a tilting pad bearing: titles, counts, a line for each pad and each case",
-          "[model][cards][thpad]")
+TEST_CASE(
+    "a TiltingPadBearingProp holds the grid of a tilting pad bearing: titles, counts, a line for each pad and each "
+    "case",
+    "[model][cards][tiltingPadBearingProp]")
 {
     REQUIRE((TiltingPadBearingPropTable::INFO.category == CardCategory::Property &&
              TiltingPadBearingPropTable::INFO.idSpace == base::IdSpace::PerCardType));
-    Model model = readBulk("BushProp2D;200;1.;1.\nUserElemService;200;BushProp2D;GR1;THPAD;Frequency\n" +
+    Model model = readBulk("Bushing2DProp;200;1.;1.\nUserElemService;200;Bushing2DProp;GR1;PADSVC;Frequency\n" +
                            TILTING_PAD_FIVE_PADS + TILTING_PAD_FIXED);
     const TiltingPadBearingPropCard card = cardAt<TiltingPadBearingPropTable>(model, 0);
     REQUIRE((card.id == 200 && card.timeLimit == 1500.0));
@@ -483,7 +490,7 @@ TEST_CASE("a THPAD holds the grid of a tilting pad bearing: titles, counts, a li
     REQUIRE((card.cases[0][0] == 1800.0 && card.cases[0][2] == 642.5 && card.cases[0][6] == 1.0));
     REQUIRE((card.cases[1][0] == 3600.0 && card.cases[1][3] == 1.0));
 
-    // The second card is the same (another RID).
+    // The second card is the same (another referenceFrameId).
     TiltingPadBearingPropCard fixed = cardAt<TiltingPadBearingPropTable>(model, 1);
     REQUIRE(fixed.id == 201);
     fixed.id = card.id;
@@ -493,20 +500,20 @@ TEST_CASE("a THPAD holds the grid of a tilting pad bearing: titles, counts, a li
     // Defaults are not written (the pivot line is blank, a line of its own that the writer marks with a plus sign), the
     // blank cells of the grid stay blank, and the text of a title keeps its blanks in the small format.
 
-    // The RID is the number of the BushProp2D and of the UserElemService: the three coexist, are resolved, and follow a
-    // renumbering.
+    // The referenceFrameId is the number of the Bushing2DProp and of the UserElemService: the three coexist, are
+    // resolved, and follow a renumbering.
     const Visited visited = visitedBy<TiltingPadBearingPropTable>(model, 0);
     REQUIRE(visited.fields == std::vector<std::string>{"id"});
     REQUIRE(visited.targets == std::vector<ReferenceTarget>{ReferenceTarget::Property});
-    REQUIRE(unresolvedIn(model) == 1); // the second card names a BushProp2D 201 that does not exist
+    REQUIRE(unresolvedIn(model) == 1); // the second card names a Bushing2DProp 201 that does not exist
     Renumbering::apply(model, RenumberSpace::Property, Renumbering::offset(1000));
     REQUIRE(
         (cardAt<TiltingPadBearingPropTable>(model, 0).id == 1200 && cardAt<UserElemServiceTable>(model).id == 1200));
     REQUIRE(model.table<TiltingPadBearingPropTable>().idAtRow(0) == 1200);
     REQUIRE_THROWS_AS(readBulk(TILTING_PAD_FIVE_PADS + TILTING_PAD_FIVE_PADS), base::DeckError);
 
-    // The smallest card has one pad and one case, and the defaults of the format reference.
-    const Model minimal = readBulk(smallThpad());
+    // The smallest card has one pad and one case, and the defaults of the format.
+    const Model minimal = readBulk(smallTiltingPadBearingProp());
     const TiltingPadBearingPropCard least = cardAt<TiltingPadBearingPropTable>(minimal);
     REQUIRE((least.pads.size() == 1 && least.pads[0][0] == 1.0 && !least.pads[0][1].has_value()));
     REQUIRE(
@@ -530,7 +537,7 @@ TEST_CASE("a THPAD holds the grid of a tilting pad bearing: titles, counts, a li
              cardAt<TiltingPadBearingPropTable>(model).hotOilCarryOver == 90.0));
     requireRoundTrip(model);
     edited.pads.clear();
-    REQUIRE(TiltingPadBearingPropFormat::check(edited).has_value()); // NPADS is the length of the list, at least one
+    REQUIRE(TiltingPadBearingPropFormat::check(edited).has_value()); // padCount is the length of the list, at least one
     edited.pads.resize(1);
     edited.cases.clear();
     REQUIRE(TiltingPadBearingPropFormat::check(edited).has_value());
@@ -551,32 +558,33 @@ TEST_CASE("a THPAD holds the grid of a tilting pad bearing: titles, counts, a li
     edited.padDeformation = 3;
     REQUIRE(TiltingPadBearingPropFormat::check(edited).has_value());
 
-    std::string zeroRid = smallThpad();
-    zeroRid.replace(zeroRid.find(";1;"), 3, ";0;"); // the RID 1 becomes 0
+    std::string zeroRid = smallTiltingPadBearingProp();
+    zeroRid.replace(zeroRid.find(";1;"), 3, ";0;"); // the referenceFrameId 1 becomes 0
     expectInvalid(zeroRid, "id");
     expectInvalid("TiltingPadBearingProp;1;x", "timeLimit");
     expectInvalid("TiltingPadBearingProp;1;;;;;;;;;;;;0", "padCount");
     expectInvalid("TiltingPadBearingProp;1", "padCount"); // required
     expectInvalid("TiltingPadBearingProp;1;;;;;;;;;;;;2000000000", "padCount");
-    expectInvalid(smallThpad(",1,,2"), "eccentricityInput");
-    expectInvalid(smallThpad(",1,-3"), "elementCount");
-    expectInvalid(smallThpad(",1", ",x"), "padArc1");
-    expectInvalid(smallThpad(",1", ",1.", ",", ",3"), "journalThermalModel");
-    expectInvalid(smallThpad(",1", ",1.", ",", ",,3"), "inletThermalBoundary");
-    expectInvalid(smallThpad(",1", ",1.", ",x"), "convergenceTolerance");
-    expectInvalid(smallThpad(",1", ",1.", ",", ",", ",0", ","), "caseCount"); // no case line then
-    expectInvalid(smallThpad(",1", ",1.", ",", ",", ",", ","), "caseCount");  // required
-    expectInvalid(smallThpad(",1", ",1.", ",", ",", ",1,x"), "maxIterations");
-    expectInvalid(smallThpad(",1", ",1.", ",", ",", ",1", ",x"), "speed1");
+    expectInvalid(smallTiltingPadBearingProp(",1,,2"), "eccentricityInput");
+    expectInvalid(smallTiltingPadBearingProp(",1,-3"), "elementCount");
+    expectInvalid(smallTiltingPadBearingProp(",1", ",x"), "padArc1");
+    expectInvalid(smallTiltingPadBearingProp(",1", ",1.", ",", ",3"), "journalThermalModel");
+    expectInvalid(smallTiltingPadBearingProp(",1", ",1.", ",", ",,3"), "inletThermalBoundary");
+    expectInvalid(smallTiltingPadBearingProp(",1", ",1.", ",x"), "convergenceTolerance");
+    expectInvalid(smallTiltingPadBearingProp(",1", ",1.", ",", ",", ",0", ","), "caseCount"); // no case line then
+    expectInvalid(smallTiltingPadBearingProp(",1", ",1.", ",", ",", ",", ","), "caseCount");  // required
+    expectInvalid(smallTiltingPadBearingProp(",1", ",1.", ",", ",", ",1,x"), "maxIterations");
+    expectInvalid(smallTiltingPadBearingProp(",1", ",1.", ",", ",", ",1", ",x"), "speed1");
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
 // TrimComponentCoupling
 // ---------------------------------------------------------------------------------------------------------------------
 
-TEST_CASE("a TrimComponentCoupling names a set of grids for each interface and each zero constraint of a trim "
-          "component",
-          "[model][cards][acpemcp]")
+TEST_CASE(
+    "a TrimComponentCoupling names a set of grids for each interface and each zero constraint of a trim "
+    "component",
+    "[model][cards][trimComponentCoupling]")
 {
     REQUIRE((TrimComponentCouplingTable::INFO.category == CardCategory::Other &&
              TrimComponentCouplingTable::INFO.idSpace == base::IdSpace::Group));
@@ -588,8 +596,7 @@ TEST_CASE("a TrimComponentCoupling names a set of grids for each interface and e
         "TrimComponentCoupling;8\n"
         "TrimComponentCoupling;7;10;;;;;;;;;;;;;;2\n"
         "[model;TrimComponent;1]\n" +
-        setCards(31, 33, "IdListSet1;", ";1;2\n") + "[model;TrimComponent;7]\n" +
-        setCards(10, 21, "IdListSet1;", ";1;2\n"));
+        setCards(31, 33, "IdList;", ";1;2\n") + "[model;TrimComponent;7]\n" + setCards(10, 21, "IdList;", ";1;2\n"));
     const TrimComponentCouplingCard twoSets = cardAt<TrimComponentCouplingTable>(model, 0);
     REQUIRE((twoSets.id == 1 && twoSets.gluedSetId == 0 && twoSets.slidingSetId == 31 && twoSets.openSetId == 0 &&
              twoSets.imperviousSetId == 33));
@@ -603,7 +610,7 @@ TEST_CASE("a TrimComponentCoupling names a set of grids for each interface and e
              full.fixedTranslationZSetId == 17 && full.fixedRotationXSetId == 18 && full.fixedRotationYSetId == 19));
     REQUIRE((full.fixedRotationZSetId == 20 && full.fixedPressureSetId == 21 && full.regionId == 5 &&
              full.structureCompressionRatio == 0.8 && full.cavityCompressionRatio == 0.5));
-    // A trim component has several cards, told apart by their region: the TID is shared.
+    // A trim component has several cards, told apart by their region: the tableId is shared.
     REQUIRE(cardAt<TrimComponentCouplingTable>(model, 3).id == 7);
     REQUIRE((cardAt<TrimComponentCouplingTable>(model, 3).regionId == 2 &&
              cardAt<TrimComponentCouplingTable>(model, 2).gluedSetId == 0));
@@ -625,7 +632,7 @@ TEST_CASE("a TrimComponentCoupling names a set of grids for each interface and e
     // A set the part does not have, or a part the deck does not have, is unresolved.
     Model missing = readBulk(
         "[model]\nTrimComponentCoupling;7;10;11;;;;;;12\nTrimComponentCoupling;9;10\n[model;TrimComponent;7]"
-        "\nIdListSet1;10;1;2");
+        "\nIdList;10;1;2");
     REQUIRE(unresolvedIn(missing) == 3);
 
     // A renumbering of the sets of a trim part follows into the card; the trim component and its region are not ones.
@@ -669,11 +676,11 @@ TEST_CASE("a TrimComponentCoupling names a set of grids for each interface and e
 // ---------------------------------------------------------------------------------------------------------------------
 
 TEST_CASE("a TrimComponentCoupling1D names a set of surfaces for each interface of a 1D analytical trim component",
-          "[model][cards][acpmcp1]")
+          "[model][cards][trimComponentCoupling1D]")
 {
     REQUIRE((TrimComponentCoupling1DTable::INFO.category == CardCategory::Other &&
              TrimComponentCoupling1DTable::INFO.idSpace == base::IdSpace::Group));
-    // The TypedListSet3 records list the grid points 1 and 2, which a TypedListSet3 names as nodes: they exist.
+    // The TypedIdList records list the grid points 1 and 2, which a TypedIdList names as nodes: they exist.
     Model model = readBulk(
         "[model]\n"
         "TrimComponentCoupling1D;1;30;;32;;;OneDimensional\n"
@@ -683,9 +690,10 @@ TEST_CASE("a TrimComponentCoupling1D names a set of surfaces for each interface 
         "[model;TrimComponent;1]\n"
         "Node;1\n"
         "Node;2\n" +
-        setCards(30, 32, "TypedListSet3;", ";Node;1;2\n") + "[model;TrimComponent;7]\nNode;1\nNode;2\n" +
-        setCards(10, 14, "TypedListSet3;", ";Node;1;2\n"));
-    // The format draws RID in the last cell of the second line and METHOD in the first of the third.
+        setCards(30, 32, "TypedIdList;", ";Node;1;2\n") + "[model;TrimComponent;7]\nNode;1\nNode;2\n" +
+        setCards(10, 14, "TypedIdList;", ";Node;1;2\n"));
+    // The format draws referenceFrameId in the last cell of the second line and EigenMethodSelection in the first of
+    // the third.
     const TrimComponentCoupling1DCard twoSets = cardAt<TrimComponentCoupling1DTable>(model, 0);
     REQUIRE((twoSets.id == 1 && twoSets.gluedSetId == 30 && twoSets.slidingSetId == 0 && twoSets.openSetId == 32 &&
              twoSets.imperviousSetId == 0));
@@ -694,7 +702,8 @@ TEST_CASE("a TrimComponentCoupling1D names a set of surfaces for each interface 
     REQUIRE((full.gluedSetId == 10 && full.slidingSetId == 11 && full.openSetId == 12 && full.imperviousSetId == 13 &&
              full.regionId == 3));
     REQUIRE(full.method == TrimComponentCoupling1DMethod::OneDimensional);            // any case
-    REQUIRE_FALSE(cardAt<TrimComponentCoupling1DTable>(model, 2).method.has_value()); // a blank METHOD stays blank
+    REQUIRE_FALSE(
+        cardAt<TrimComponentCoupling1DTable>(model, 2).method.has_value()); // a blank EigenMethodSelection stays blank
     REQUIRE((cardAt<TrimComponentCoupling1DTable>(model, 3).id == 7 &&
              cardAt<TrimComponentCoupling1DTable>(model, 3).regionId == 2));
     requireRoundTrip(model);
@@ -741,9 +750,10 @@ TEST_CASE("a TrimComponentCoupling1D names a set of surfaces for each interface 
 // TrimCouplingTolerances
 // ---------------------------------------------------------------------------------------------------------------------
 
-TEST_CASE("a TrimCouplingTolerances gives the tolerances of one interface coupling type, each projection defaulting to "
-          "the one before",
-          "[model][cards][trmcpl]")
+TEST_CASE(
+    "a TrimCouplingTolerances gives the tolerances of one interface coupling type, each projection defaulting to "
+    "the one before",
+    "[model][cards][trimCouplingTolerances]")
 {
     REQUIRE((TrimCouplingTolerancesTable::INFO.category == CardCategory::Other &&
              TrimCouplingTolerancesTable::INFO.idSpace == base::IdSpace::Group));
@@ -758,7 +768,7 @@ TEST_CASE("a TrimCouplingTolerances gives the tolerances of one interface coupli
     const TrimCouplingTolerancesCard glued = cardAt<TrimCouplingTolerancesTable>(model, 0);
     REQUIRE((glued.id == 1 && glued.couplingKind == TrimCouplingTolerancesType::Sglued &&
              glued.relativeTolerance == 0.15 && glued.regionId == 0));
-    // GAPTOL2 to GAPTOL4 default to the tolerance before them: they are stored resolved and always written.
+    // gapTolerance2 to gapTolerance4 default to the tolerance before them: they are stored resolved and always written.
     REQUIRE((glued.gapTolerance1 == 4.0 && glued.gapTolerance2 == 4.0 && glued.gapTolerance3 == 4.0 &&
              glued.gapTolerance4 == 4.0));
     const TrimCouplingTolerancesCard defaults = cardAt<TrimCouplingTolerancesTable>(model, 1);
@@ -777,12 +787,12 @@ TEST_CASE("a TrimCouplingTolerances gives the tolerances of one interface coupli
              cardAt<TrimCouplingTolerancesTable>(model, 5).gapTolerance2 == 0.5));
     REQUIRE((cardAt<TrimCouplingTolerancesTable>(model, 5).gapTolerance4 == 0.5 &&
              cardAt<TrimCouplingTolerancesTable>(model, 6).regionId == 3));
-    // One card for each coupling type of a component: the TID is shared.
+    // One card for each coupling type of a component: the tableId is shared.
     REQUIRE((cardAt<TrimCouplingTolerancesTable>(model, 4).id == 3 &&
              cardAt<TrimCouplingTolerancesTable>(model, 5).id == 3));
     requireRoundTrip(model);
 
-    (void)0; // PLTOL is the default
+    (void)0; // relativeTolerance is the default
 
     // The card names no other card.
     REQUIRE(visitedBy<TrimCouplingTolerancesTable>(model, 2).fields.empty());
@@ -822,24 +832,25 @@ TEST_CASE("a TrimCouplingTolerances gives the tolerances of one interface coupli
 // TrimLayeredComponent
 // ---------------------------------------------------------------------------------------------------------------------
 
-TEST_CASE("a TrimLayeredComponent lists the layers of a 1D trim from the bottom, a layer to a line, and is keyed by "
-          "its TypedListSet3",
-          "[model][cards][tcompg]")
+TEST_CASE(
+    "a TrimLayeredComponent lists the layers of a 1D trim from the bottom, a layer to a line, and is keyed by "
+    "its TypedIdList",
+    "[model][cards][trimLayeredComponent]")
 {
     REQUIRE((TrimLayeredComponentTable::INFO.category == CardCategory::Other &&
              TrimLayeredComponentTable::INFO.idSpace == base::IdSpace::Group));
     Model model = readBulk(
         "Node;1\n"
         "Node;2\n"
-        "TypedListSet3;10;Node;1\n"
-        "TypedListSet3;11;Node;2\n"
+        "TypedIdList;10;Node;1\n"
+        "TypedIdList;11;Node;2\n"
         "IsoMat;101;2.1E+11;;0.3\n"
         "IsoMat;102;2.1E+11;;0.3\n"
         "TrimLayeredComponent;10;1001;101;0.02;;1002;102;0.03\n"
         "TrimLayeredComponent;11;1;101;0.035;1.;2;102;0.0015;0.;3;101;0.01;2.5\n");
     const TrimLayeredComponentCard plain = cardAt<TrimLayeredComponentTable>(model, 0);
     REQUIRE((plain.id == 10 && plain.layers.size() == 2));
-    REQUIRE((plain.layers[0] == TrimLayeredComponentLayer{1001, 101, 0.02, 1.0})); // a blank SCALE is 1.0
+    REQUIRE((plain.layers[0] == TrimLayeredComponentLayer{1001, 101, 0.02, 1.0})); // a blank plyScaleFactor is 1.0
     REQUIRE((plain.layers[1] == TrimLayeredComponentLayer{1002, 102, 0.03, 1.0}));
     const TrimLayeredComponentCard scaled = cardAt<TrimLayeredComponentTable>(model, 1);
     REQUIRE((scaled.layers.size() == 3 && scaled.layers[1].scaleFactor == 0.0 && scaled.layers[2].scaleFactor == 2.5));
@@ -853,7 +864,7 @@ TEST_CASE("a TrimLayeredComponent lists the layers of a 1D trim from the bottom,
     REQUIRE((cardAt<TrimLayeredComponentTable>(columns).layers.size() == 2 &&
              cardAt<TrimLayeredComponentTable>(columns).layers[1].thickness == 0.0015));
 
-    // The TypedListSet3 and the materials are references; the TypedListSet3 is also the ID of the card.
+    // The TypedIdList and the materials are references; the TypedIdList is also the ID of the card.
     const Visited visited = visitedBy<TrimLayeredComponentTable>(model, 0);
     REQUIRE(visited.fields == std::vector<std::string>{"id", "plyMatId", "plyMatId"});
     REQUIRE(visited.targets ==
@@ -875,7 +886,7 @@ TEST_CASE("a TrimLayeredComponent lists the layers of a 1D trim from the bottom,
     REQUIRE(unresolvedIn(model) == 0);
     requireRoundTrip(model);
 
-    // The format only recommends one TrimLayeredComponent for each TypedListSet3: the ID is shared, not unique.
+    // The format only recommends one TrimLayeredComponent for each TypedIdList: the ID is shared, not unique.
     REQUIRE_NOTHROW(readBulk("TrimLayeredComponent;10;1;101;0.02\nTrimLayeredComponent;10;1;101;0.03"));
 
     // What the Python layer does when it edits a card: the values are checked, then stored in the row.

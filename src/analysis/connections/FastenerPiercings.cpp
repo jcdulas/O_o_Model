@@ -209,7 +209,7 @@ public:
     {
     }
 
-    // The rows of one fastener: side A, and side B unless it is a point-to-patch connection; none for ALIGN.
+    // The rows of one fastener: side A, and side B unless it is a point-to-patch connection; none for alignment.
     [[nodiscard]] std::vector<FastenerPiercing> pierce(const FastenerInput& input) const;
 
 private:
@@ -274,7 +274,7 @@ SideSurface Piercer::surfaceOf(const FastenerInput& input, char side) const
         break;
     }
     case FastenerForm::Align:
-        surface.problem = "an ALIGN connection has no surface";
+        surface.problem = "an alignment connection has no surface";
         break;
     }
     return surface;
@@ -437,7 +437,7 @@ std::vector<FastenerPiercing> Piercer::pierce(const FastenerInput& input) const
     const double tolerance = std::abs(input.projtol);
     std::array<FastenerPiercing, 2> sides;
     std::array<SideSurface, 2> surfaces;
-    std::array<std::optional<base::Vec3>, 2> given; // the positions of GA and GB when the card gives them
+    std::array<std::optional<base::Vec3>, 2> given; // the positions of nodeA and nodeB when the card gives them
     std::array<std::optional<Placement>, 2> placed;
     const std::size_t sideCount = pointToPatch ? 1 : 2;
     for (std::size_t s = 0; s < sideCount; ++s)
@@ -477,7 +477,7 @@ std::vector<FastenerPiercing> Piercer::pierce(const FastenerInput& input) const
             fail(sides[s], nodeFields[s], outcome.problem);
     }
 
-    // Rule 2: side A from the location, when GA is not given.
+    // Rule 2: side A from the location, when nodeA is not given.
     std::optional<base::Vec3> location;
     std::string locationText;
     if (input.gs != 0)

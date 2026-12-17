@@ -69,7 +69,7 @@ TEST_CASE("a RigidAxisymConnection has the middle of its two points as centre an
                       "RigidAxisymConnection;100;10;20\nRigidAxisymConnection;101;100000012;21\n");
     const ElementValues radial = elementGeometry(model, 100);
     requireVec(radial.center, 1.0, 0.0, 1.0);
-    REQUIRE(radial.length == Approx(2.0)); // the radius of the point GAX
+    REQUIRE(radial.length == Approx(2.0)); // the radius of the point axisymNode
     const ElementValues slanted = elementGeometry(model, 101);
     requireVec(slanted.center, 1.5, 2.0, 3.0);
     REQUIRE(slanted.length == Approx(5.0));

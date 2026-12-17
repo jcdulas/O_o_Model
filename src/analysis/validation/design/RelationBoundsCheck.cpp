@@ -10,11 +10,11 @@ namespace oor::analysis
 namespace
 {
 
-// A relation gives its field a value at the initial values of the design variables; the limits of the relation (PMIN
-// and PMAX, or the default PMIN of the field) must not exclude it, or the optimiser starts from a design that violates
-// its own side constraint (and, with the default limits, from a thickness that cannot be positive). The relations that
-// cannot be applied are not judged, and neither is a model whose design variables are not defined (a DesignVarLink that
-// names a variable that is not there: `ref.unresolved` reports it).
+// A relation gives its field a value at the initial values of the design variables; the limits of the relation
+// (minValue and maxValue, or the default minValue of the field) must not exclude it, or the optimiser starts from a
+// design that violates its own side constraint (and, with the default limits, from a thickness that cannot be
+// positive). The relations that cannot be applied are not judged, and neither is a model whose design variables are not
+// defined (a DesignVarLink that names a variable that is not there: `ref.unresolved` reports it).
 class RelationBoundsCheck final : public ValidationCheck
 {
 public:
@@ -46,7 +46,8 @@ public:
             if (!relation.applicable || !value.problem.empty() || value.limit == model::DesignLimitHit::None)
                 continue;
             const bool below = value.limit == model::DesignLimitHit::Minimum;
-            // The name of the limit on the card of the relation: PMIN and PMAX, MPMIN and MPMAX, CPMIN and CPMAX.
+            // The name of the limit on the card of the relation: minValue and maxValue, minValue and maxValue, minValue
+            // and maxValue.
             const char* limitName = relation.targetKind == model::DesignTargetKind::Property ? (below ? "PMIN" : "PMAX")
                                     : relation.targetKind == model::DesignTargetKind::Material
                                         ? (below ? "MPMIN" : "MPMAX")

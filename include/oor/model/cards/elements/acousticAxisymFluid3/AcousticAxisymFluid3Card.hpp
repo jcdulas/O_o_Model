@@ -11,21 +11,22 @@ namespace oor::model
 // One AcousticAxisymFluid3 card: an axisymmetric fluid element that connects three fluid points (the fluid of an
 // axisymmetric slot or cavity analysis, together with an AcousticSlotControl card).
 //
-// Card layout: AcousticAxisymFluid3  EID  IDF1  IDF2  IDF3  (blank)  RHO  B
-// The points are AcousticSlotFluidPoint fluid points, which no card of the library defines yet: IDF1 to IDF3 are plain
-// IDs, neither looked up nor renumbered. The element has no geometry here and no mass.
+// Record: AcousticAxisymFluid3;id;fluidPointId1;fluidPointId2;fluidPointId3;density;bulkModulus
+// The points are AcousticSlotFluidPoint fluid points, which no card of the library defines yet: fluidPointId1 to
+// fluidPointId3 are plain IDs, neither looked up nor renumbered. The element has no geometry here and no mass.
 //
-// EID is a positive integer below 100,000,000 and shares the element ID space with every structural and fluid element,
-// so the duplicate rule of the element space applies. RHO is the fluid density (positive) and B the
-// bulk modulus (not negative; 0.0 is an incompressible fluid); a blank one is given by the RHOD or BD field
-// of the AcousticSlotControl card that governs the element, so it is kept blank (nothing) and not replaced by a
-// default. Field 5 is not used and must be blank.
+// id is a positive integer below 100,000,000 and shares the element ID space with every structural and fluid element,
+// so the duplicate rule of the element space applies. density is the fluid density (positive) and bulkModulus the bulk
+// modulus (not negative; 0.0 is an incompressible fluid); a blank one is given by the defaultDensity or
+// defaultBulkModulus field of the AcousticSlotControl card that governs the element, so it is kept blank (nothing) and
+// not replaced by a default. Field 5 is not used and must be blank.
 struct AcousticAxisymFluid3Card
 {
     base::EntityId id = 0;
-    std::array<base::EntityId, 3> fluidPoints = {}; // IDF1 to IDF3: AcousticSlotFluidPoint fluid points, plain IDs
-    std::optional<double> density;                  // blank: the RHOD of the AcousticSlotControl card
-    std::optional<double> bulkModulus;              // blank: the BD of the AcousticSlotControl card
+    std::array<base::EntityId, 3> fluidPoints =
+        {};                            // fluidPointId1 to fluidPointId3: AcousticSlotFluidPoint fluid points, plain IDs
+    std::optional<double> density;     // blank: the defaultDensity of the AcousticSlotControl card
+    std::optional<double> bulkModulus; // blank: the defaultBulkModulus of the AcousticSlotControl card
 };
 
 } // namespace oor::model

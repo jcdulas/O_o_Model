@@ -1,5 +1,5 @@
 // Checks of two hooks: Model::applyDefaults (the post-read hook run again, for a model built or edited in
-// memory) and the writer's runs (consecutive scalar points written as "first THRU last").
+// memory) and the writer's runs (consecutive scalar points written as "first through last").
 
 #include "oor/model/cards/elements/bar2/Bar2Table.hpp"
 #include "oor/model/cards/elements/bar2Defaults/Bar2DefaultsTable.hpp"
@@ -59,7 +59,8 @@ TEST_CASE("applyDefaults gives a NodeDefaults added after the read to the grid p
     REQUIRE(first.permanentConstraints == 2345);
     REQUIRE(first.superelementId == 7);
     REQUIRE(first.blankFields == 0);
-    // A value that was given is kept, a zero too: CP 3 and CD 0 of the second grid, PS 456 and SEID 9 of the third.
+    // A value that was given is kept, a zero too: positionFrameId 3 and displacementFrameId 0 of the second grid,
+    // permanentConstraints 456 and superelementId 9 of the third.
     const NodeCard second = cardAt<NodeTable>(model, 1);
     REQUIRE(second.positionFrameId == 3);
     REQUIRE(second.displacementFrameId == 0);

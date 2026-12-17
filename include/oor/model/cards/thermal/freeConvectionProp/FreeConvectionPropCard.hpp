@@ -10,16 +10,19 @@ namespace oor::model
 
 // One FreeConvectionProp card: the free convection property of the surface elements a FreeConvection names.
 //
-// Card layout, FTYPE 0 to 2:
-//   FreeConvectionProp  PCONID  MID  FORM  EXPF  FTYPE  TID
-//                       CHLEN  GIDIN  CE  E1  E2  E3
-// Alternate layout, FTYPE 3 (the coefficient is given for each of up to eight ambient points):
-//   FreeConvectionProp  PCONID  MID  FORM  EXPF  3  H1  H2  H3
-//                       H4  H5  H6  H7  H8
-// A card has one layout or the other, told by FTYPE (field 5). FORM is 0 (blank), 1, 10, 11, 20 or 21 and EXPF is 0.0
-// when blank. MID is a HeatIsoMat (the coefficient for FTYPE 0, the conductivity for FTYPE 2); it may be blank for
-// FTYPE 1 and
-// 3. TID is a TableHeatTwoVariables of the two-variable function of FTYPE 1 and 2. A blank H2 to H8 is H1 (format
+// Record:
+//   FreeConvectionProp;id;matId;matrixForm;convectionExponent;formulaKind;convectionCoefficient1;
+//     convectionCoefficient2;convectionCoefficient3;convectionCoefficient4;convectionCoefficient5;
+//     convectionCoefficient6;convectionCoefficient7;convectionCoefficient8
+//   FreeConvectionProp;id;matId;matrixForm;convectionExponent;formulaKind;tableId;characteristicLength;inletNode;
+//     directionFrameId;direction1;direction2;direction3
+// Alternate layout, formulaKind 3: the coefficient is given for each of up to eight ambient points
+// (convectionCoefficient1 to convectionCoefficient8).
+// A card has one layout or the other, told by formulaKind (field 5). matrixForm is 0 (blank), 1, 10, 11, 20 or 21 and
+// convectionExponent is 0.0 when blank. matId is a HeatIsoMat (the coefficient for formulaKind 0, the conductivity for
+// formulaKind 2); it may be blank for formulaKind 1 and 3. tableId is a TableHeatTwoVariables of the two-variable
+// function of formulaKind 1 and 2. A blank convectionCoefficient2 to convectionCoefficient8 is convectionCoefficient1
+// (format
 //    reference): stored resolved and always written; `h` is all zeros for the other FTYPEs.
 struct FreeConvectionPropCard
 {

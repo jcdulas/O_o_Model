@@ -20,7 +20,7 @@ struct IsoMatFreqFormat
 
 // All the IsoMatFreq cards. The ID space is the card type's own: the ID is the one of the IsoMat that the card extends,
 // so it is also a reference to a material (renumbering the materials follows into it), and the tables are references to
-// TABLEDi cards (ReferenceTarget::DynamicTable).
+// TableDynamic cards (ReferenceTarget::DynamicTable).
 class IsoMatFreqTable final : public TypedTable<IsoMatFreqTable, IsoMatFreqCard>
 {
 public:

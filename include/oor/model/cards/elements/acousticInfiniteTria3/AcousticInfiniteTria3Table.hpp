@@ -19,7 +19,7 @@ struct AcousticInfiniteTria3Format
     static void write(const AcousticInfiniteTria3Card& card, FieldWriter& writer);
 };
 
-// All the AcousticInfiniteTria3 elements: an element ID, in the space every element shares (IdSpace::Element); PID
+// All the AcousticInfiniteTria3 elements: an element ID, in the space every element shares (IdSpace::Element); propId
 // names an AcousticInfiniteProp and the three points are grid points.
 class AcousticInfiniteTria3Table final : public TypedTable<AcousticInfiniteTria3Table, AcousticInfiniteTria3Card>
 {

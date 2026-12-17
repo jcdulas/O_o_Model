@@ -11,10 +11,10 @@
 namespace oor::query
 {
 
-// Every grid point of the model and every point an element or an MPC equation uses, with its component (null for a
-// point no component holds) and isConnectionOnly (a point that only connections use; a Fastener or a Weld uses the
-// grid points of the shells it pierces and its GA and GB, not GS): the table of connectedComponents(detail="nodes")
-// and of connectionNodes. `empty` gives the columns of a model with no point.
+// Every grid point of the model and every point an element or a multipoint constraint equation uses, with its
+// component (null for a point no component holds) and isConnectionOnly (a point that only connections use; a Fastener
+// or a Weld uses the grid points of the shells it pierces and its nodeA and nodeB, not spotNode): the table of
+// connectedComponents(detail="nodes") and of connectionNodes. `empty` gives the columns of a model with no point.
 [[nodiscard]] std::shared_ptr<const QueryTable> componentNodesTable(const model::Model& model,
                                                                     const analysis::ComponentModel& components,
                                                                     const ColumnSet& empty, base::ThreadPool* pool);

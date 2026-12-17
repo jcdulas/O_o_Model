@@ -10,7 +10,7 @@ std::optional<PlotTria3Card> PlotTria3Format::read(FieldReader& reader)
     card.node1 = reader.requiredInteger(2, "node1");
     card.node2 = reader.requiredInteger(3, "node2");
     card.node3 = reader.requiredInteger(4, "node3");
-    // The layout of the decks has no second element and nothing after G3: what is not known is refused.
+    // The layout of the decks has no second element and nothing after node3: what is not known is refused.
     if (reader.lastUsedField() > 4)
         reader.error("card.bad-value",
                      "a " + std::string(reader.cardName()) + " has four fields, " + std::string("id") + ", " +

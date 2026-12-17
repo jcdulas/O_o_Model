@@ -8,14 +8,15 @@ namespace oor::model
 {
 
 // One TransientInitialCondition card: the initial displacement and velocity of one degree of freedom of a transient
-// analysis (selected by IC in Case Control; several TransientInitialCondition cards share a set ID).
+// analysis (selected by InitialConditionSelection in Case Control; several TransientInitialCondition cards share a set
+// ID).
 //
-// Card layout: TransientInitialCondition  SID  G  C  U0  V0
-// G is a grid, scalar or extra point, or (C = -1) the number of a modal coordinate; C is a component 1 to 6 of a grid
-// point, 0 (or blank) for a scalar or extra point, -1 for a modal coordinate.
+// Record: TransientInitialCondition;id;node;components;initialDisplacement;initialVelocity
+// node is a grid, scalar or extra point, or (components = -1) the number of a modal coordinate; components is a
+// component 1 to 6 of a grid point, 0 (or blank) for a scalar or extra point, -1 for a modal coordinate.
 struct TransientInitialConditionCard
 {
-    static constexpr std::int32_t MODAL = -1; // C of a modal coordinate
+    static constexpr std::int32_t MODAL = -1; // components of a modal coordinate
 
     base::EntityId id = 0;
     base::EntityId node = 0;

@@ -19,10 +19,10 @@ struct ContactSetUnionFormat
     static void write(const ContactSetUnionCard& card, FieldWriter& writer);
 };
 
-// All the ContactSetUnion cards. The CSID is unique among the ContactSetUnion cards (IdSpace::PerCardType) and is a
-// contact table (category ContactTable, like the ContactSet, ContactTable1, ContactTable and ModuleContactTable that
-// the BCSET and BCONTACT commands select by the same kind of number); the sets are ContactSet IDs and are references to
-// contact tables.
+// All the ContactSetUnion cards. The id is unique among the ContactSetUnion cards (IdSpace::PerCardType) and is a
+// contact table (category ContactTable, like the ContactSet, ContactPairList, ContactTable and ModuleContactTable that
+// the ContactSetSelection and ContactSelection commands select by the same kind of number); the sets are ContactSet IDs
+// and are references to contact tables.
 class ContactSetUnionTable final : public TypedTable<ContactSetUnionTable, ContactSetUnionCard>
 {
 public:

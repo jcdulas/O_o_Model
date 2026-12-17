@@ -6,9 +6,9 @@
 #include "oor/model/cards/elements/bushing/BushingTable.hpp"
 #include "oor/model/cards/elements/bushing1D/Bushing1DTable.hpp"
 #include "oor/model/cards/elements/fastener/FastenerTable.hpp"
-#include "oor/model/cards/elements/springDofProperty/SpringDofPropertyTable.hpp"
+#include "oor/model/cards/elements/springDof/SpringDofTable.hpp"
 #include "oor/model/cards/elements/springDofInline/SpringDofInlineTable.hpp"
-#include "oor/model/cards/elements/springScalarProperty/SpringScalarPropertyTable.hpp"
+#include "oor/model/cards/elements/springScalar/SpringScalarTable.hpp"
 #include "oor/model/cards/elements/springScalarInline/SpringScalarInlineTable.hpp"
 #include "oor/model/cards/elements/weld/WeldTable.hpp"
 #include "oor/query/named/common/ColumnHelpers.hpp"
@@ -210,9 +210,14 @@ std::vector<std::int32_t> mainMaterials(model::Model& model, CardFacts& facts, c
 std::vector<std::uint16_t> fastenerElementTypes()
 {
     using namespace oor::model;
-    return {typeIndexOf<BushingTable>(),    typeIndexOf<FastenerTable>(), typeIndexOf<WeldTable>(),
-            typeIndexOf<SpringDofPropertyTable>(), typeIndexOf<SpringDofInlineTable>(),  typeIndexOf<SpringScalarPropertyTable>(),
-            typeIndexOf<SpringScalarInlineTable>(), typeIndexOf<Bushing1DTable>()};
+    return {typeIndexOf<BushingTable>(),
+            typeIndexOf<FastenerTable>(),
+            typeIndexOf<WeldTable>(),
+            typeIndexOf<SpringDofTable>(),
+            typeIndexOf<SpringDofInlineTable>(),
+            typeIndexOf<SpringScalarTable>(),
+            typeIndexOf<SpringScalarInlineTable>(),
+            typeIndexOf<Bushing1DTable>()};
 }
 
 } // namespace oor::query

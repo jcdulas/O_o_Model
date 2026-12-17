@@ -6,19 +6,19 @@ namespace oor::model
 {
 
 // One ModuleTranslation card: a translation of a module, given as a vector between two points of the main Bulk Data.
-// The move takes effect only when a ModuleMoveSequence names its MVID (a ModuleTranslation nobody names moves nothing).
+// The move takes effect only when a ModuleMoveSequence names its id (a ModuleTranslation nobody names moves nothing).
 //
-// Card layout: ModuleTranslation  MVID  IDS  IDE  MAG  fields 1 to 4
-// IDS and IDE are the GRID or POINT IDs of the start and the end of the vector, both in module 0. MAG is the length of
-// the translation: a blank or a zero means the length of the vector itself, so the field is a real with the default 0.0
-// and the card keeps the zero (a MAG of zero is the default, not "no move"). The format reference puts the card in the
-// main Bulk Data only (a fatal error after BEGIN MODULE): a rule of the deck, which the reader leaves to the checks.
-// The card refuses an IDS and an IDE that are the same point: the format reference does not say it, but a vector
-// between a point and itself has no direction.
+// Record: ModuleTranslation;id;startNode;endNode;magnitude
+// IDS and endNode are the Node or GeomPoint IDs of the start and the end of the vector, both in module 0. magnitude is
+// the length of the translation: a blank or a zero means the length of the vector itself, so the field is a real with
+// the default 0.0 and the card keeps the zero (a magnitude of zero is the default, not "no move"). The format puts the
+// card in the main Bulk Data only (a fatal error after [model;ModuleSection]): a rule of the deck, which the reader
+// leaves to the checks. The card refuses an IDS and an endNode that are the same point: the format does not say it, but
+// a vector between a point and itself has no direction.
 //
-// The MVID is a number of the move kinds (ModuleTranslation, ModuleRotation1, ModuleRotation2, ModuleMirror1,
-// ModuleMirror2), which a ModuleMoveSequence names: one number space for the five kinds, IdSpace::PerCardType in the
-// category ModuleMove.
+// The id is a number of the move kinds (ModuleTranslation, ModuleRotationByPoints, ModuleRotationByFrame,
+// ModuleMirrorByPoints, ModuleMirrorByFrame), which a ModuleMoveSequence names: one number space for the five kinds,
+// IdSpace::PerCardType in the category ModuleMove.
 struct ModuleTranslationCard
 {
     base::EntityId id = 0;        // the move, referenced by a ModuleMoveSequence

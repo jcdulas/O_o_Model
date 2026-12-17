@@ -7,15 +7,16 @@
 namespace oor::model
 {
 
-// One NodeDefaults card: the default CP, CD, PS and SEID of every Node whose field is blank.
+// One NodeDefaults card: the default positionFrameId, displacementFrameId, permanentConstraints and superelementId of
+// every Node whose field is blank.
 //
-// Card layout (fields 1, 3, 4 and 5 are blank):
-//   NodeDefaults        CP            CD   PS   SEID
+// Record: NodeDefaults;positionFrameId;displacementFrameId;permanentConstraints;superelementId
 //
-// The defaults are applied when a deck is read, to the blank fields of the GRIDs, wherever the NodeDefaults is in the
-// deck (NodeTable::finishRead), and again by Model::applyDefaults (Model.apply_defaults in Python), which is how a
-// NodeDefaults added to a model afterwards gives its defaults to the GRIDs that still note blank fields. A GRID added
-// from Python without a CP, CD, PS or SEID notes it as blank. Only one NodeDefaults may appear.
+// The defaults are applied when a deck is read, to the blank fields of the Node cards, wherever the NodeDefaults is in
+// the deck (NodeTable::finishRead), and again by Model::applyDefaults (Model.apply_defaults in Python), which is how a
+// NodeDefaults added to a model afterwards gives its defaults to the Node cards that still note blank fields. A Node
+// added from Python without a positionFrameId, displacementFrameId, permanentConstraints or superelementId notes it as
+// blank. Only one NodeDefaults may appear.
 struct NodeDefaultsCard
 {
     base::EntityId positionFrameId = 0;     // coordinate system of the grid locations (0 = basic)

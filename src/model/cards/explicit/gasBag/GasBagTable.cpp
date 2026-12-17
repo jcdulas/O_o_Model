@@ -78,7 +78,8 @@ void GasBagFormat::write(const GasBagCard& card, FieldWriter& writer)
     writer.real(28, card.environmentPressure);
     writeKeywordUnlessDefault(writer, 30, SWITCH_WORDS, card.reverse, Switch::On);
     writeKeywordUnlessDefault(writer, 31, SWITCH_WORDS, card.check, Switch::On);
-    writer.real(32, card.initialPressure); // these two defaults depend on PENV and TINIT: always written
+    writer.real(32, card.initialPressure); // these two defaults depend on environmentPressure and initialTemperature:
+                                           // always written
     writer.real(33, card.initialTemperature);
     writer.real(34, card.environmentTemperature);
 }

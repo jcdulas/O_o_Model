@@ -5,29 +5,29 @@
 #include "oor/model/cards/nodes/node/NodeTable.hpp"
 #include "oor/model/cards/superelements/axisymConeSector/AxisymConeSectorTable.hpp"
 #include "oor/model/cards/superelements/axisymConeSupport/AxisymConeSupportTable.hpp"
-#include "oor/model/cards/superelements/fixedBoundaryDofs/FixedBoundaryDofsTable.hpp"
-#include "oor/model/cards/superelements/fixedBoundaryDofs1/FixedBoundaryDofs1Table.hpp"
-#include "oor/model/cards/superelements/freeBoundaryDofs/FreeBoundaryDofsTable.hpp"
-#include "oor/model/cards/superelements/freeBoundaryDofs1/FreeBoundaryDofs1Table.hpp"
 #include "oor/model/cards/superelements/massCaseCombination/MassCaseCombinationTable.hpp"
+#include "oor/model/cards/superelements/reductionFixedDofList/ReductionFixedDofListTable.hpp"
+#include "oor/model/cards/superelements/reductionFixedDofs/ReductionFixedDofsTable.hpp"
+#include "oor/model/cards/superelements/reductionFreeDofList/ReductionFreeDofListTable.hpp"
+#include "oor/model/cards/superelements/reductionFreeDofs/ReductionFreeDofsTable.hpp"
 #include "oor/model/cards/superelements/superelementBoundarySearch/SuperelementBoundarySearchTable.hpp"
 #include "oor/model/cards/superelements/superelementBulkOptions/SuperelementBulkOptionsTable.hpp"
 #include "oor/model/cards/superelements/superelementConnection/SuperelementConnectionTable.hpp"
 #include "oor/model/cards/superelements/superelementCopyPoints/SuperelementCopyPointsTable.hpp"
 #include "oor/model/cards/superelements/superelementCopySequence/SuperelementCopySequenceTable.hpp"
 #include "oor/model/cards/superelements/superelementDesignLink/SuperelementDesignLinkTable.hpp"
-#include "oor/model/cards/superelements/superelementDesignResp2/SuperelementDesignResp2Table.hpp"
-#include "oor/model/cards/superelements/superelementDesignResp3/SuperelementDesignResp3Table.hpp"
+#include "oor/model/cards/superelements/superelementDesignRespCombined/SuperelementDesignRespCombinedTable.hpp"
+#include "oor/model/cards/superelements/superelementDesignRespUserRoutine/SuperelementDesignRespUserRoutineTable.hpp"
 #include "oor/model/cards/superelements/superelementElemTransfer/SuperelementElemTransferTable.hpp"
 #include "oor/model/cards/superelements/superelementExcludedNodes/SuperelementExcludedNodesTable.hpp"
 #include "oor/model/cards/superelements/superelementExteriorPoints/SuperelementExteriorPointsTable.hpp"
 #include "oor/model/cards/superelements/superelementExternalBoundary/SuperelementExternalBoundaryTable.hpp"
 #include "oor/model/cards/superelements/superelementFixedDofSet/SuperelementFixedDofSetTable.hpp"
-#include "oor/model/cards/superelements/superelementFixedDofSet1/SuperelementFixedDofSet1Table.hpp"
+#include "oor/model/cards/superelements/superelementFixedDofSetList/SuperelementFixedDofSetListTable.hpp"
 #include "oor/model/cards/superelements/superelementFreeDofSet/SuperelementFreeDofSetTable.hpp"
-#include "oor/model/cards/superelements/superelementFreeDofSet1/SuperelementFreeDofSet1Table.hpp"
+#include "oor/model/cards/superelements/superelementFreeDofSetList/SuperelementFreeDofSetListTable.hpp"
 #include "oor/model/cards/superelements/superelementGeneralizedDofSet/SuperelementGeneralizedDofSetTable.hpp"
-#include "oor/model/cards/superelements/superelementGeneralizedDofSet1/SuperelementGeneralizedDofSet1Table.hpp"
+#include "oor/model/cards/superelements/superelementGeneralizedDofSetList/SuperelementGeneralizedDofSetListTable.hpp"
 #include "oor/model/cards/superelements/superelementGeneralizedPointCount/SuperelementGeneralizedPointCountTable.hpp"
 #include "oor/model/cards/superelements/superelementInteriorNodes/SuperelementInteriorNodesTable.hpp"
 #include "oor/model/cards/superelements/superelementLabel/SuperelementLabelTable.hpp"
@@ -38,7 +38,7 @@
 #include "oor/model/cards/superelements/superelementSupport/SuperelementSupportTable.hpp"
 #include "oor/model/cards/superelements/superelementTree/SuperelementTreeTable.hpp"
 #include "oor/model/cards/superelements/superelementUserDofSet/SuperelementUserDofSetTable.hpp"
-#include "oor/model/cards/superelements/superelementUserDofSet1/SuperelementUserDofSet1Table.hpp"
+#include "oor/model/cards/superelements/superelementUserDofSetList/SuperelementUserDofSetListTable.hpp"
 #include "support/SuperelementTestSupport.hpp"
 
 #include <catch2/catch_test_macros.hpp>
@@ -59,7 +59,7 @@ IdRun run(base::EntityId first, base::EntityId last)
 
 // --- the lists of points and elements ------------------------------------------------------------------------------
 
-TEST_CASE("SuperelementInteriorNodes reads points, THRU ranges and both, and keeps them as written",
+TEST_CASE("SuperelementInteriorNodes reads points, Through ranges and both, and keeps them as written",
           "[model][superelements]")
 {
     const Model model = readBulk(
@@ -113,7 +113,8 @@ TEST_CASE("SuperelementElemTransfer lists elements that must exist, and the ends
         "SuperelementElemTransfer;2;10\n"
         "SuperelementElemTransfer;0;10;Through;20");
     REQUIRE(cardAt<SuperelementElemTransferTable>(model, 0).elements == std::vector<IdRun>{run(10, 10)});
-    REQUIRE(cardAt<SuperelementElemTransferTable>(model, 1).superelementId == 0); // 0 is valid with a BEGIN SUPER
+    REQUIRE(cardAt<SuperelementElemTransferTable>(model, 1).superelementId ==
+            0);                        // 0 is valid with a [model;SuperelementPart]
     REQUIRE(unresolvedIn(model) == 0); // 10 exists, the range ends are allowed not to
     Model missing = readBulk("SuperelementElemTransfer;2;10;11");
     REQUIRE(unresolvedIn(missing) == 2); // a single element no card defines is an unresolved reference
@@ -158,7 +159,7 @@ TEST_CASE("SuperelementBulkOptions reads a repeated, an external and a primary s
     REQUIRE(smart.partType == SuperelementBulkOptionsType::ExternalReducedModel);
     REQUIRE(smart.method == SuperelementBulkOptionsMethod::Manual);
     REQUIRE(smart.unitNumber == 31);
-    // A TOL of 0.0 is the default: it means the value of PARAM,ConnectionTolerance.
+    // A tolerance of 0.0 is the default: it means the value of Parameter ConnectionTolerance.
     REQUIRE(cardAt<SuperelementBulkOptionsTable>(model, 2).tolerance == 0.0);
     requireRoundTrip(model);
 }
@@ -185,7 +186,7 @@ TEST_CASE("SuperelementBulkOptions knows every type and refuses the others", "[m
     expectInvalid("SuperelementBulkOptions;3;Primary;;;-1.", "tolerance");
     expectInvalid("SuperelementBulkOptions;3;Primary;;;;MAYBE", "location");
     expectInvalid("SuperelementBulkOptions;-3;Primary", "superelementId");
-    // SEID 0 is valid for the residual structure.
+    // superelementId 0 is valid for the residual structure.
     REQUIRE(
         cardAt<SuperelementBulkOptionsTable>(readBulk("SuperelementBulkOptions;0;Primary;;;1.E-4")).superelementId ==
         0);
@@ -226,7 +227,7 @@ TEST_CASE("SuperelementCopyPoints codes the mirror in the number of the superele
 TEST_CASE("SuperelementCopyPoints refuses a bad number, a bad code and an empty list", "[model][superelements]")
 {
     expectInvalid("SuperelementCopyPoints;120000;21;3", "superelementId"); // the number is 0
-    expectInvalid("SuperelementCopyPoints;450003;21;3", "superelementId"); // 45 is not a code of the format reference
+    expectInvalid("SuperelementCopyPoints;450003;21;3", "superelementId"); // 45 is not a code of the format
     expectInvalid("SuperelementCopyPoints;3;21", "nodes");
     expectInvalid("SuperelementCopyPoints;3;21;0", "node");
     expectInvalid("SuperelementCopyPoints;-3;21;1", "superelementId");
@@ -291,11 +292,11 @@ TEST_CASE("SuperelementConnection reads its connections from the first continuat
     requireRoundTrip(model);
 }
 
-TEST_CASE("SuperelementConnection keeps a THRU out of the first field of a line when it writes",
+TEST_CASE("SuperelementConnection keeps a Through out of the first field of a line when it writes",
           "[model][superelements]")
 {
     // Seven single connections fill the first line (field 9 to 16) and the second one up to field 22; the range that
-    // follows would put its first THRU in field 24 or its second in the first field of the next line.
+    // follows would put its first Through in field 24 or its second in the first field of the next line.
     std::string deck =
         "SuperelementConnection;1;2;;;1;101;2;102;3;103;4;104;5;105;6;106;7;107;8;108;9;109;10;110;11;Through;15;111;"
         "Through;"
@@ -304,7 +305,7 @@ TEST_CASE("SuperelementConnection keeps a THRU out of the first field of a line 
     REQUIRE(cardAt<SuperelementConnectionTable>(model).pairs.back() ==
             SuperelementConnectionPair{run(11, 15), run(111, 115)});
 
-    // No line of the text starts with THRU (the lexer would read it as a continuation without a field).
+    // No line of the text starts with Through (the lexer would read it as a continuation without a field).
     requireRoundTrip(model);
 }
 
@@ -326,11 +327,11 @@ TEST_CASE("the points of a SuperelementConnection go to the model of each supere
     const ScopedRecorder recorder = referencesOf<SuperelementConnectionTable>(model);
     REQUIRE(recorder.of("superelementIdA") == std::vector<std::pair<base::EntityId, base::EntityId>>{{12, -1}});
     REQUIRE(recorder.of("nodeIdA") == std::vector<std::pair<base::EntityId, base::EntityId>>{{1011, 12}, {2232, 12}});
-    // SEIDB is 0: the points of that side are those of the residual structure.
+    // superelementIdB is 0: the points of that side are those of the residual structure.
     REQUIRE(recorder.of("nodeIdB") == std::vector<std::pair<base::EntityId, base::EntityId>>{{4011, 0}, {4454, 0}});
 }
 
-TEST_CASE("SuperelementBoundarySearch and SuperelementExcludedNodes take ALL for the other superelement",
+TEST_CASE("SuperelementBoundarySearch and SuperelementExcludedNodes take All for the other superelement",
           "[model][superelements]")
 {
     const Model model = readBulk(
@@ -342,13 +343,13 @@ TEST_CASE("SuperelementBoundarySearch and SuperelementExcludedNodes take ALL for
     REQUIRE(cardAt<SuperelementBoundarySearchTable>(model, 0).superelementIdB == std::optional<base::EntityId>(6));
     REQUIRE_FALSE(cardAt<SuperelementBoundarySearchTable>(model, 1).superelementIdB.has_value());
     REQUIRE_FALSE(cardAt<SuperelementBoundarySearchTable>(model, 2)
-                      .superelementIdB.has_value()); // a blank SEIDB is ALL (the default)
+                      .superelementIdB.has_value()); // a blank superelementIdB is All (the default)
     REQUIRE(cardAt<SuperelementBoundarySearchTable>(model, 1).grids ==
             std::vector<IdRun>{run(11, 11), run(21, 21), run(31, 41)});
     REQUIRE(cardAt<SuperelementExcludedNodesTable>(model, 0).superelementIdA == 120);
     REQUIRE(cardAt<SuperelementExcludedNodesTable>(model, 0).superelementIdB == std::optional<base::EntityId>(10));
     REQUIRE_FALSE(cardAt<SuperelementExcludedNodesTable>(model, 1).superelementIdB.has_value());
-    // A blank SEIDB is written blank and an explicit ALL stays readable as ALL.
+    // A blank superelementIdB is written blank and an explicit All stays readable as All.
     requireRoundTrip(model);
     const std::string text = writeModelText(model, false);
     REQUIRE(text.find("All") != std::string::npos);
@@ -358,7 +359,7 @@ TEST_CASE("SuperelementBoundarySearch and SuperelementExcludedNodes take ALL for
     expectInvalid("SuperelementExcludedNodes;350;SOME;1", "superelementIdB");
 }
 
-TEST_CASE("the points of SuperelementBoundarySearch and SuperelementExcludedNodes are those of SEIDA",
+TEST_CASE("the points of SuperelementBoundarySearch and SuperelementExcludedNodes are those of superelementIdA",
           "[model][superelements]")
 {
     Model model = readBulk("SuperelementBoundarySearch;350;6;10;Through;12\nSuperelementExcludedNodes;120;All;47");
@@ -368,7 +369,7 @@ TEST_CASE("the points of SuperelementBoundarySearch and SuperelementExcludedNode
     REQUIRE(boundary.of("boundaryNodeIds") ==
             std::vector<std::pair<base::EntityId, base::EntityId>>{{10, 350}, {12, 350}});
     const ScopedRecorder excluded = referencesOf<SuperelementExcludedNodesTable>(model);
-    REQUIRE(excluded.of("seidb").empty()); // ALL is not a superelement
+    REQUIRE(excluded.of("seidb").empty()); // All is not a superelement
     REQUIRE(excluded.of("excludedNodeIds") == std::vector<std::pair<base::EntityId, base::EntityId>>{{47, 120}});
 }
 
@@ -406,7 +407,7 @@ TEST_CASE("SuperelementLocation aligns three points of a superelement to three o
     expectInvalid("SuperelementLocation;120;14;104;115;1020;116;1020", "pointB1");
 }
 
-TEST_CASE("SuperelementMirrorPlane needs the word PLANE and three different points", "[model][superelements]")
+TEST_CASE("SuperelementMirrorPlane needs the word plane and three different points", "[model][superelements]")
 {
     Model model = readBulk("SuperelementMirrorPlane;120;Plane;13;47;1135\nSuperelementMirrorPlane;5;Plane;1;2;3");
     REQUIRE(cardAt<SuperelementMirrorPlaneTable>(model).points == std::array<base::EntityId, 3>{13, 47, 1135});
@@ -420,7 +421,7 @@ TEST_CASE("SuperelementMirrorPlane needs the word PLANE and three different poin
     expectInvalid("SuperelementMirrorPlane;120;Plane;13;13;1135", "point");
 }
 
-TEST_CASE("SuperelementGeneralizedPointCount takes a superelement or ALL", "[model][superelements]")
+TEST_CASE("SuperelementGeneralizedPointCount takes a superelement or All", "[model][superelements]")
 {
     const Model model = readBulk(
         "SuperelementGeneralizedPointCount;120;47\nSuperelementGeneralizedPointCount;All;"
@@ -438,7 +439,7 @@ TEST_CASE("SuperelementGeneralizedPointCount takes a superelement or ALL", "[mod
 // --- SuperelementReleasedDofs, SuperelementExternalBoundary and the sets of degrees of freedom
 // -------------------------------------------------------------------
 
-TEST_CASE("RELEASE reads points, a range and ALL", "[model][superelements]")
+TEST_CASE("SuperelementReleasedDofs reads points, a range and All", "[model][superelements]")
 {
     const Model model = readBulk(
         "SuperelementReleasedDofs;16;456;4;8;13;2;158;9;154;164\nSuperelementReleasedDofs;6;2;15;Through;"
@@ -453,7 +454,7 @@ TEST_CASE("RELEASE reads points, a range and ALL", "[model][superelements]")
     expectInvalid("SuperelementReleasedDofs;15;0;3", "components");
     expectInvalid("SuperelementReleasedDofs;15;1177;3", "components");
     expectInvalid("SuperelementReleasedDofs;15;456", "node1");
-    expectInvalid("SuperelementReleasedDofs;15;456;All;3", "node1"); // no continuation after ALL
+    expectInvalid("SuperelementReleasedDofs;15;456;All;3", "node1"); // no continuation after All
 }
 
 TEST_CASE("SuperelementExternalBoundary reads pairs, ranges and blank pairs and defines its points",
@@ -474,7 +475,7 @@ TEST_CASE("SuperelementExternalBoundary reads pairs, ranges and blank pairs and 
     REQUIRE(ranged.items[2].points == run(5, 5));
     REQUIRE(ranged.items[2].components == 1);                                       // a scalar point may say 1
     REQUIRE(cardAt<SuperelementExternalBoundaryTable>(model, 2).items.size() == 4); // the blank pair is padding
-    // The points of a SuperelementExternalBoundary resolve in the part that holds it, which has no GRID for them.
+    // The points of a SuperelementExternalBoundary resolve in the part that holds it, which has no Node for them.
     REQUIRE(unresolvedIn(model) == 0);
     const std::vector<IdRun> points = model.findTable<SuperelementExternalBoundaryTable>()->connectionPoints();
     REQUIRE(points.front() == run(1, 1));
@@ -484,7 +485,7 @@ TEST_CASE("SuperelementExternalBoundary reads pairs, ranges and blank pairs and 
     expectInvalid("SuperelementExternalBoundary;10;0;5;Through", "nodeId");
 }
 
-TEST_CASE("SuperelementExternalBoundary leaves the last pair of a line blank rather than put a THRU there",
+TEST_CASE("SuperelementExternalBoundary leaves the last pair of a line blank rather than put a Through there",
           "[model][superelements]")
 {
     const Model model = readBulk("SuperelementExternalBoundary;1;123;2;123;3;123;4;Through;9;123");
@@ -497,27 +498,27 @@ TEST_CASE("the DOF sets of a superelement read their pairs and their lists", "[m
 {
     const Model model = readBulk(
         "SuperelementFixedDofSet;5;3;246;15;4\n"
-        "SuperelementFixedDofSet1;5;3;6;Through;32\n"
+        "SuperelementFixedDofSetList;5;3;6;Through;32\n"
         "SuperelementFreeDofSet;3;125;2;6;24;4;16\n"
-        "SuperelementFreeDofSet1;5;3;6;Through;32\n"
-        "SuperelementFreeDofSet1;5;All\n"
+        "SuperelementFreeDofSetList;5;3;6;Through;32\n"
+        "SuperelementFreeDofSetList;5;All\n"
         "SuperelementGeneralizedDofSet;15;2;123456;8;5;24;3\n"
-        "SuperelementGeneralizedDofSet1;16;0;101;Through;110\n"
+        "SuperelementGeneralizedDofSetList;16;0;101;Through;110\n"
         "SuperelementUserDofSet;15;U4;2;123456;8;5;24;3\n"
-        "SuperelementUserDofSet1;15;u4;1;12;Through;27\n"
+        "SuperelementUserDofSetList;15;u4;1;12;Through;27\n"
         "SuperelementSupport;5;18;325");
     REQUIRE(cardAt<SuperelementFixedDofSetTable>(model).superelementId == 5);
     REQUIRE(cardAt<SuperelementFixedDofSetTable>(model).dofs == std::vector<DofPair>{DofPair{3, 246}, DofPair{15, 4}});
-    REQUIRE(cardAt<SuperelementFixedDofSet1Table>(model).components == 3);
-    REQUIRE(cardAt<SuperelementFixedDofSet1Table>(model).points == std::vector<IdRun>{run(6, 32)});
+    REQUIRE(cardAt<SuperelementFixedDofSetListTable>(model).components == 3);
+    REQUIRE(cardAt<SuperelementFixedDofSetListTable>(model).points == std::vector<IdRun>{run(6, 32)});
     REQUIRE(cardAt<SuperelementFreeDofSetTable>(model).dofs.size() == 3);
-    REQUIRE(cardAt<SuperelementFreeDofSet1Table>(model, 0).components == 3);
-    REQUIRE(cardAt<SuperelementFreeDofSet1Table>(model, 1).all);
+    REQUIRE(cardAt<SuperelementFreeDofSetListTable>(model, 0).components == 3);
+    REQUIRE(cardAt<SuperelementFreeDofSetListTable>(model, 1).all);
     REQUIRE(cardAt<SuperelementGeneralizedDofSetTable>(model).dofs.size() == 3);
-    REQUIRE(cardAt<SuperelementGeneralizedDofSet1Table>(model).components == 0);
-    REQUIRE(cardAt<SuperelementGeneralizedDofSet1Table>(model).points == std::vector<IdRun>{run(101, 110)});
+    REQUIRE(cardAt<SuperelementGeneralizedDofSetListTable>(model).components == 0);
+    REQUIRE(cardAt<SuperelementGeneralizedDofSetListTable>(model).points == std::vector<IdRun>{run(101, 110)});
     REQUIRE(cardAt<SuperelementUserDofSetTable>(model).setName == "U4");
-    REQUIRE(cardAt<SuperelementUserDofSet1Table>(model).setName == "u4"); // exact input spelling
+    REQUIRE(cardAt<SuperelementUserDofSetListTable>(model).setName == "u4"); // exact input spelling
     REQUIRE(cardAt<SuperelementSupportTable>(model).dofs ==
             std::vector<DofPair>{DofPair{18, 235}}); // the digits are sorted
     requireRoundTrip(model);
@@ -540,12 +541,12 @@ TEST_CASE("the DOF set cards refuse what a set cannot hold", "[model][supereleme
     expectInvalid("SuperelementFixedDofSet;5", "node1");
     expectInvalid("SuperelementFixedDofSet;0;1;1", "superelementId");
     expectInvalid("SuperelementFixedDofSet;5;1;7", "components1");
-    expectInvalid("SuperelementFixedDofSet1;5;1", "nodes");
-    expectInvalid("SuperelementFixedDofSet1;5;7;1", "components");
-    expectInvalid("SuperelementFreeDofSet1;5;All;3", "components");
+    expectInvalid("SuperelementFixedDofSetList;5;1", "nodes");
+    expectInvalid("SuperelementFixedDofSetList;5;7;1", "components");
+    expectInvalid("SuperelementFreeDofSetList;5;All;3", "components");
     expectInvalid("SuperelementUserDofSet;5;;1;1", "setName");
     REQUIRE_NOTHROW(readBulk("SuperelementUserDofSet;5;TOOLONGNAME;1;1"));
-    expectInvalid("SuperelementUserDofSet1;5;U1;1", "nodes");
+    expectInvalid("SuperelementUserDofSetList;5;U1;1", "nodes");
     expectInvalid("SuperelementGeneralizedDofSet;5;0", "node1");
     expectInvalid("SuperelementSupport;5", "node1");
 }
@@ -553,13 +554,14 @@ TEST_CASE("the DOF set cards refuse what a set cannot hold", "[model][supereleme
 TEST_CASE("the points of the DOF set cards of a superelement are those of that superelement", "[model][superelements]")
 {
     Model model = readBulk(
-        "SuperelementFixedDofSet;5;3;246;15;4\nSuperelementFreeDofSet1;5;3;6;Through;32\nSuperelementUserDofSet;15;U4;"
+        "SuperelementFixedDofSet;5;3;246;15;4\nSuperelementFreeDofSetList;5;3;6;Through;32\nSuperelementUserDofSet;15;"
+        "U4;"
         "1;"
         "123456");
     const ScopedRecorder pairs = referencesOf<SuperelementFixedDofSetTable>(model);
     REQUIRE(pairs.of("superelementId") == std::vector<std::pair<base::EntityId, base::EntityId>>{{5, -1}});
     REQUIRE(pairs.of("node") == std::vector<std::pair<base::EntityId, base::EntityId>>{{3, 5}, {15, 5}});
-    const ScopedRecorder lists = referencesOf<SuperelementFreeDofSet1Table>(model);
+    const ScopedRecorder lists = referencesOf<SuperelementFreeDofSetListTable>(model);
     REQUIRE(lists.of("nodes") == std::vector<std::pair<base::EntityId, base::EntityId>>{{6, 5}, {32, 5}});
     for (const ScopedReference& reference : lists.seen)
     {
@@ -569,40 +571,42 @@ TEST_CASE("the points of the DOF set cards of a superelement are those of that s
     REQUIRE(referencesOf<SuperelementUserDofSetTable>(model).of("node").front().second == 15);
 }
 
-TEST_CASE("FixedBoundaryDofs and FreeBoundaryDofs are the FixedBoundaryDofSet and FreeBoundaryDofSet cards under other "
-          "names", "[model][superelements]")
+TEST_CASE(
+    "ReductionFixedDofs and ReductionFreeDofs are the FixedBoundaryDofSet and FreeBoundaryDofSet cards under other "
+    "names",
+    "[model][superelements]")
 {
     Model model = readBulk(
         "Node;3;;0.;0.;0.\n"
         "Node;15;;1.;0.;0.\n"
-        "FixedBoundaryDofs;3;246;15;4\n"
-        "FixedBoundaryDofs1;3;137;15;Through;34\n"
-        "FreeBoundaryDofs;126;2;5;24;7;13\n"
-        "FreeBoundaryDofs1;125;2;5;8;6;9\n"
-        "FreeBoundaryDofs1;All\n"
-        "FreeBoundaryDofs;1;123456");
-    REQUIRE(FixedBoundaryDofsTable::INFO.category == CardCategory::Set);
-    REQUIRE(FixedBoundaryDofsTable::INFO.idSpace == base::IdSpace::None);
-    REQUIRE(cardAt<FixedBoundaryDofsTable>(model).dofs == std::vector<DofPair>{DofPair{3, 246}, DofPair{15, 4}});
-    REQUIRE(cardAt<FixedBoundaryDofs1Table>(model).components == 3);
-    REQUIRE(cardAt<FixedBoundaryDofs1Table>(model).nodes == std::vector<IdRun>{run(137, 137), run(15, 34)});
-    REQUIRE(cardAt<FreeBoundaryDofsTable>(model, 0).dofs.size() == 3);
-    REQUIRE(cardAt<FreeBoundaryDofs1Table>(model, 0).components == 125);
-    REQUIRE(cardAt<FreeBoundaryDofs1Table>(model, 1).all);
-    REQUIRE(cardAt<FreeBoundaryDofsTable>(model, 1).dofs == std::vector<DofPair>{DofPair{1, 123456}});
+        "ReductionFixedDofs;3;246;15;4\n"
+        "ReductionFixedDofList;3;137;15;Through;34\n"
+        "ReductionFreeDofs;126;2;5;24;7;13\n"
+        "ReductionFreeDofList;125;2;5;8;6;9\n"
+        "ReductionFreeDofList;All\n"
+        "ReductionFreeDofs;1;123456");
+    REQUIRE(ReductionFixedDofsTable::INFO.category == CardCategory::Set);
+    REQUIRE(ReductionFixedDofsTable::INFO.idSpace == base::IdSpace::None);
+    REQUIRE(cardAt<ReductionFixedDofsTable>(model).dofs == std::vector<DofPair>{DofPair{3, 246}, DofPair{15, 4}});
+    REQUIRE(cardAt<ReductionFixedDofListTable>(model).components == 3);
+    REQUIRE(cardAt<ReductionFixedDofListTable>(model).nodes == std::vector<IdRun>{run(137, 137), run(15, 34)});
+    REQUIRE(cardAt<ReductionFreeDofsTable>(model, 0).dofs.size() == 3);
+    REQUIRE(cardAt<ReductionFreeDofListTable>(model, 0).components == 125);
+    REQUIRE(cardAt<ReductionFreeDofListTable>(model, 1).all);
+    REQUIRE(cardAt<ReductionFreeDofsTable>(model, 1).dofs == std::vector<DofPair>{DofPair{1, 123456}});
     requireRoundTrip(model);
     // The points are those of this model: nothing goes to another superelement.
-    REQUIRE(referencesOf<FixedBoundaryDofsTable>(model).seen.front().scoped == false);
-    expectInvalid("FixedBoundaryDofs", "node1");
-    expectInvalid("FixedBoundaryDofs1;2", "nodes");
-    expectInvalid("FreeBoundaryDofs1;All;3", "components");
-    expectInvalid("FreeBoundaryDofs1;125", "nodes");
+    REQUIRE(referencesOf<ReductionFixedDofsTable>(model).seen.front().scoped == false);
+    expectInvalid("ReductionFixedDofs", "node1");
+    expectInvalid("ReductionFixedDofList;2", "nodes");
+    expectInvalid("ReductionFreeDofList;All;3", "components");
+    expectInvalid("ReductionFreeDofList;125", "nodes");
 }
 
 // --- MassCaseCombination, SuperelementLoadScale, the conical shell cards, the design cards
 // ----------------------------------------------------------
 
-TEST_CASE("MASSSET combines the mass cases of a deck", "[model][superelements]")
+TEST_CASE("MassCaseCombination combines the mass cases of a deck", "[model][superelements]")
 {
     Model model = readBulk(
         "MassCaseCombination;11;1.;1.;0;1.;105\n"
@@ -644,7 +648,7 @@ TEST_CASE("a MassCaseCombination names mass increments that parts carry", "[mode
 
 TEST_CASE("SuperelementLoadScale reads a scale for each superelement, by label or by subcase", "[model][superelements]")
 {
-    // SID S, then two lines for each superelement: SEID, S, LBLTYP; and the label or the number.
+    // id S, then two lines for each superelement: superelementId, S, labelKind; and the label or the number.
     const Model model = readBulk("SuperelementLoadScale;1100;1.5;410;0.75;;wing gust;420;1.25;SubcaseId;30");
     const SuperelementLoadScaleCard card = cardAt<SuperelementLoadScaleTable>(model);
     REQUIRE(card.id == 1100);
@@ -657,7 +661,8 @@ TEST_CASE("SuperelementLoadScale reads a scale for each superelement, by label o
     REQUIRE(card.entries[1].superelementId == 420);
     REQUIRE(card.entries[1].selector == SuperelementLoadScaleSelector::SubcaseId);
     REQUIRE(card.entries[1].number == 30);
-    REQUIRE(SuperelementLoadScaleTable::INFO.category == CardCategory::Load); // SID is the set a LOAD command selects
+    REQUIRE(SuperelementLoadScaleTable::INFO.category ==
+            CardCategory::Load); // id is the set a StaticLoadSelection command selects
     requireRoundTrip(model);
 }
 
@@ -666,7 +671,7 @@ TEST_CASE("SuperelementLoadScale knows the selectors of the format and their syn
     const Model model =
         readBulk("SuperelementLoadScale;12;;1;;LoadId;7;2;;ColumnNumber;3;3;2.;Column;4;4;;Subcase;LC01;5;;;Plain");
     const SuperelementLoadScaleCard card = cardAt<SuperelementLoadScaleTable>(model);
-    REQUIRE(card.scale == 1.0); // the format reference gives no default: a blank scale leaves the vector as it is
+    REQUIRE(card.scale == 1.0); // the format gives no default: a blank scale leaves the vector as it is
     REQUIRE(card.entries.size() == 5);
     REQUIRE(card.entries[0].selector == SuperelementLoadScaleSelector::LoadId);
     REQUIRE(card.entries[1].selector == SuperelementLoadScaleSelector::ColumnIndex);
@@ -683,8 +688,7 @@ TEST_CASE("SuperelementLoadScale knows the selectors of the format and their syn
     expectInvalid("SuperelementLoadScale;0;;1;;;x", "id");
 }
 
-TEST_CASE("the superelements of a SuperelementLoadScale are references and its SID a load set",
-          "[model][superelements]")
+TEST_CASE("the superelements of a SuperelementLoadScale are references and its id a load set", "[model][superelements]")
 {
     Model model = readBulk(
         "SuperelementInteriorNodes;410;1\nSuperelementLoadScale;1100;1.5;410;0.75;;wing gust;420;1.25;SubcaseId;30");
@@ -740,19 +744,22 @@ TEST_CASE("SuperelementDesignLink reads its terms and looks its variables up in 
     expectInvalid("SuperelementDesignLink;10;10;2;;;8;8", "coefficients");
 }
 
-TEST_CASE("SuperelementDesignResp2 and SuperelementDesignResp3 read groups led by the part superelement of each item",
-          "[model][superelements]")
+TEST_CASE(
+    "SuperelementDesignRespCombined and SuperelementDesignRespUserRoutine read groups led by the part superelement of "
+    "each item",
+    "[model][superelements]")
 {
     const Model model = readBulk(
-        "SuperelementDesignResp2;1;RBUCK;5;;3;;;;;DesignVar;4;0;101;1;3;1;4;10;201;DesignConstants;2;1;YM;10;L;"
-        "DesignResp1;3;0;14;1;1;1;"
-        "4;DesignNodes;1;10;14;1;DesignPropRelation1;2;0;101;1;102;DesignElemRelation1;2;1;201;10;202;"
-        "DesignMatRelation1;1;0;301;DesignPropRelation2;2;10;401;1;402;DesignElemRelation2;"
-        "1;0;501;DesignMatRelation2;3;0;601;1;602;10;603\n"
-        "SuperelementDesignResp3;10;RBUCK;FINGRP;BUCK;;DesignVar;4;0;101;1;3;1;4;10;201;DesignConstants;2;1;YM;10;L;"
+        "SuperelementDesignRespCombined;1;RBUCK;5;;3;;;;;DesignVar;4;0;101;1;3;1;4;10;201;DesignConstants;2;1;YM;10;L;"
+        "DesignRespStructural;3;0;14;1;1;1;"
+        "4;DesignNodes;1;10;14;1;DesignPropRelationLinear;2;0;101;1;102;DesignElemRelationLinear;2;1;201;10;202;"
+        "DesignMatRelationLinear;1;0;301;DesignPropRelationEquation;2;10;401;1;402;DesignElemRelationEquation;"
+        "1;0;501;DesignMatRelationEquation;3;0;601;1;602;10;603\n"
+        "SuperelementDesignRespUserRoutine;10;RBUCK;FINGRP;BUCK;;DesignVar;4;0;101;1;3;1;4;10;201;DesignConstants;2;1;"
+        "YM;10;L;"
         "UserData;1;"
         "Constants: 24680\n");
-    const SuperelementDesignResp2Card equation = cardAt<SuperelementDesignResp2Table>(model);
+    const SuperelementDesignRespCombinedCard equation = cardAt<SuperelementDesignRespCombinedTable>(model);
     REQUIRE(equation.id == 1);
     REQUIRE(equation.entryLabel == "RBUCK");
     REQUIRE(equation.equationId == 5);
@@ -766,7 +773,7 @@ TEST_CASE("SuperelementDesignResp2 and SuperelementDesignResp3 read groups led b
     REQUIRE(equation.groups[0].items[3].id == 201);
     REQUIRE(equation.groups[1].items[1].label == "L");
     REQUIRE(equation.groups[3].items[0].component == 1);
-    const SuperelementDesignResp3Card external = cardAt<SuperelementDesignResp3Table>(model);
+    const SuperelementDesignRespUserRoutineCard external = cardAt<SuperelementDesignRespUserRoutineTable>(model);
     REQUIRE(external.groupName == "FINGRP");
     REQUIRE(external.kind == "BUCK");
     REQUIRE(external.groups.back().keyword == "UserData");
@@ -774,27 +781,30 @@ TEST_CASE("SuperelementDesignResp2 and SuperelementDesignResp3 read groups led b
     requireRoundTrip(model);
 }
 
-TEST_CASE("SuperelementDesignResp2 takes a function for its equation and refuses a group it does not know",
+TEST_CASE("SuperelementDesignRespCombined takes a function for its equation and refuses a group it does not know",
           "[model][superelements]")
 {
-    const Model model = readBulk("SuperelementDesignResp2;2;TOTAL;;Sum;;;;;;DesignResp1;2;1;1;2;2");
-    REQUIRE(cardAt<SuperelementDesignResp2Table>(model).function == "Sum");
-    REQUIRE(cardAt<SuperelementDesignResp2Table>(model).equationId == 0);
-    expectInvalid("SuperelementDesignResp2;2;TOTAL;;AVERAGE;;;;;;DesignResp1;1;1;1", "function");
-    expectInvalid("SuperelementDesignResp2;2;TOTAL;;;;;;;;DesignResp1;1;1;1", "equationId");
-    expectInvalid("SuperelementDesignResp2;2;TOTAL;5;;;;;;;DesignVar;1;1", "designVarIds");
-    expectInvalid("SuperelementDesignResp2;2;TOTAL;5;;;;;;;DesignNodes;1;1;14;4", "nodeComponents");
-    expectInvalid("SuperelementDesignResp3;2;LBL;GROUP;;;DesignVar;1;0;1", "kind");
-    requireRoundTrip(readBulk("SuperelementDesignResp3;2;LBL;GROUP;TYPE;;UserData;1;" + std::string(600, 'x')));
+    const Model model = readBulk("SuperelementDesignRespCombined;2;TOTAL;;Sum;;;;;;DesignRespStructural;2;1;1;2;2");
+    REQUIRE(cardAt<SuperelementDesignRespCombinedTable>(model).function == "Sum");
+    REQUIRE(cardAt<SuperelementDesignRespCombinedTable>(model).equationId == 0);
+    expectInvalid("SuperelementDesignRespCombined;2;TOTAL;;AVERAGE;;;;;;DesignRespStructural;1;1;1", "function");
+    expectInvalid("SuperelementDesignRespCombined;2;TOTAL;;;;;;;;DesignRespStructural;1;1;1", "equationId");
+    expectInvalid("SuperelementDesignRespCombined;2;TOTAL;5;;;;;;;DesignVar;1;1", "designVarIds");
+    expectInvalid("SuperelementDesignRespCombined;2;TOTAL;5;;;;;;;DesignNodes;1;1;14;4", "nodeComponents");
+    expectInvalid("SuperelementDesignRespUserRoutine;2;LBL;GROUP;;;DesignVar;1;0;1", "kind");
+    requireRoundTrip(
+        readBulk("SuperelementDesignRespUserRoutine;2;LBL;GROUP;TYPE;;UserData;1;" + std::string(600, 'x')));
 }
 
-TEST_CASE("the items of a SuperelementDesignResp2 go to the model of their part superelement", "[model][superelements]")
+TEST_CASE("the items of a SuperelementDesignRespCombined go to the model of their part superelement",
+          "[model][superelements]")
 {
     Model model = readBulk(
-        "SuperelementDesignResp2;1;LBUCK;5;;;;;;;DesignVar;2;0;101;1;3;DesignConstants;1;1;YM;DesignResp1;1;2;14;"
+        "SuperelementDesignRespCombined;1;LBUCK;5;;;;;;;DesignVar;2;0;101;1;3;DesignConstants;1;1;YM;"
+        "DesignRespStructural;1;2;14;"
         "DesignNodes;1;10;14;1;"
-        "DesignPropRelation1;1;3;7");
-    const ScopedRecorder recorder = referencesOf<SuperelementDesignResp2Table>(model);
+        "DesignPropRelationLinear;1;3;7");
+    const ScopedRecorder recorder = referencesOf<SuperelementDesignRespCombinedTable>(model);
     REQUIRE(recorder.of("equationId") == std::vector<std::pair<base::EntityId, base::EntityId>>{{5, -1}});
     REQUIRE(recorder.of("designVarIds") == std::vector<std::pair<base::EntityId, base::EntityId>>{{101, 0}, {3, 1}});
     REQUIRE(recorder.of("responseIds") == std::vector<std::pair<base::EntityId, base::EntityId>>{{14, 2}});
@@ -810,7 +820,8 @@ TEST_CASE("the items of a SuperelementDesignResp2 go to the model of their part 
 // --- the superelement numbers
 // --------------------------------------------------------------------------------------------
 
-TEST_CASE("a superelement number is defined by a part, a card or the SEID of a grid point", "[model][superelements]")
+TEST_CASE("a superelement number is defined by a part, a card or the superelementId of a grid point",
+          "[model][superelements]")
 {
     Model model = readModelText(
         "[model]\n"
@@ -824,7 +835,7 @@ TEST_CASE("a superelement number is defined by a part, a card or the SEID of a g
         "[model;SuperelementPart;3]\n"
         "Node;1;;0.;0.;0.\n",
         true);
-    // 5 (SuperelementInteriorNodes), 6 (SuperelementBulkOptions), 7 (the SEID of a Node), 8
+    // 5 (SuperelementInteriorNodes), 6 (SuperelementBulkOptions), 7 (the superelementId of a Node), 8
     // (SuperelementExteriorPoints), 9 (SuperelementCopyPoints 120009) and 3 (a part) are defined; 10 is not.
     base::DiagnosticSink sink(base::ReadMode::Tolerant);
     REQUIRE(ReferenceChecker::check(model, sink) == 1);
@@ -846,7 +857,7 @@ TEST_CASE("a card of the family in a part resolves its superelement through the 
     REQUIRE(unresolvedIn(*model.parts().front()) == 0);
 }
 
-TEST_CASE("the Case Control selects superelements by number or by a SET of numbers", "[model][superelements]")
+TEST_CASE("the Case Control selects superelements by number or by a SetDefinition of numbers", "[model][superelements]")
 {
     Model model = readModelText(
         "[executive]\n"
@@ -864,7 +875,8 @@ TEST_CASE("the Case Control selects superelements by number or by a SET of numbe
         "[model;SuperelementPart;3]\n"
         "Node;1;;0.;0.;0.\n",
         true);
-    // 2 and 3 exist, the SET 100 is a SET (not a superelement) and 7 does not exist: one warning, on SUPER.
+    // 2 and 3 exist, the SetDefinition 100 is a SetDefinition (not a superelement) and 7 does not exist: one warning,
+    // on SuperelementSelection.
     base::DiagnosticSink sink(base::ReadMode::Tolerant);
     REQUIRE(ReferenceChecker::check(model, sink) == 1);
     REQUIRE(sink.diagnostics().front().code == "model.unresolved-case-control-reference");
@@ -887,7 +899,7 @@ TEST_CASE("the superelement numbers are renumbered with every card, grid point, 
         "SuperelementBulkOptions;3;Primary\n"
         "SuperelementBulkOptions;4;Repeat;3\n"
         "SuperelementLabel;3;Three\n"
-        "SuperelementFixedDofSet1;3;123;1\n"
+        "SuperelementFixedDofSetList;3;123;1\n"
         "SuperelementTree;0;2;3\n"
         "SuperelementConnection;3;0;;;1;1\n"
         "[model;SuperelementPart;3]\n"
@@ -902,7 +914,7 @@ TEST_CASE("the superelement numbers are renumbered with every card, grid point, 
     REQUIRE(cardAt<SuperelementBulkOptionsTable>(model, 1).superelementId == 14);
     REQUIRE(cardAt<SuperelementBulkOptionsTable>(model, 1).referenceSuperelementId == 13);
     REQUIRE(cardAt<SuperelementLabelTable>(model).superelementId == 13);
-    REQUIRE(cardAt<SuperelementFixedDofSet1Table>(model).superelementId == 13);
+    REQUIRE(cardAt<SuperelementFixedDofSetListTable>(model).superelementId == 13);
     REQUIRE(cardAt<SuperelementTreeTable>(model).superelementId == 0);
     REQUIRE(cardAt<SuperelementTreeTable>(model).upstream == std::vector<base::EntityId>{12, 13});
     REQUIRE(cardAt<SuperelementConnectionTable>(model).superelementIdA == 13);
@@ -944,7 +956,7 @@ TEST_CASE("renumbering the superelements is refused on a part and when two numbe
     REQUIRE(model.parts().front()->partInfo()->id == 30);
 }
 
-TEST_CASE("a REPEAT or MIRROR superelement has the points of the superelement it copies", "[model][superelements]")
+TEST_CASE("a Repeat or Mirror superelement has the points of the superelement it copies", "[model][superelements]")
 {
     Model model = readModelText(
         "[model]\n"

@@ -17,7 +17,8 @@ namespace oor::model
 // written by hand in src/model/cards/AllCards.cpp (one line per card type). Index 0 is always the table of unknown
 // cards (cards kept as text).
 //
-// A card type is looked up by its exact neutral name ("ShellQuad4").
+// A card type is looked up by its exact neutral name ("ShellQuad4"), or by the one it had
+// before (FormerNames.hpp).
 class CardRegistry
 {
 public:

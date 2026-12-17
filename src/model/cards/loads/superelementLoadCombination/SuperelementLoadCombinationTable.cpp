@@ -17,7 +17,8 @@ std::optional<SuperelementLoadCombinationCard> SuperelementLoadCombinationFormat
     SuperelementLoadCombinationCard card;
     card.id = reader.requiredInteger(1, "id");
     card.scaleFactor = reader.requiredReal(2, "scaleFactor");
-    // The pairs (Si, IDVi) follow each other from field 3. A pair with both fields blank is the padding of a line.
+    // The pairs (termScaleFactor<i>, loadIds<i>) follow each other from field 3. A pair with both fields blank is the
+    // padding of a line.
     const int last = reader.lastUsedField();
     for (int field = FIRST_TERM_FIELD; field <= last; field += 2)
     {

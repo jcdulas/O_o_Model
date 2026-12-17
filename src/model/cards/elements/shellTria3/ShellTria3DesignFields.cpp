@@ -15,7 +15,7 @@ namespace
 enum ShellTria3Kind : std::int32_t
 {
     Offset,
-    CornerThickness, // T1 to T3: `index` 0 to 2
+    CornerThickness, // cornerThickness1 to cornerThickness3: `index` 0 to 2
 };
 
 // The neutral field descriptors a relation can drive.
@@ -54,7 +54,7 @@ void writeFields(ShellTria3Card& card, std::span<const DesignFieldValue> values)
     }
 }
 
-// The contract columns: offset (ZOFFS), and the vector cornerThickness (T1 to T3).
+// The contract columns: offset (offset), and the vector cornerThickness (cornerThickness1 to cornerThickness3).
 DesignColumn columnOf(const ShellTria3Card&, const DesignFieldFacts& facts)
 {
     if (facts.kind == Offset)

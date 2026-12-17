@@ -392,7 +392,7 @@ bool isHeatTransfer(const model::Model& root)
 
 bool isHeatThenStress(const model::Model& root)
 {
-    // PARAM,HeatStaticAnalysis: the last card, else the format reference default (No).
+    // Parameter HeatStaticAnalysis: the last card, else the format default (No).
     const std::optional<model::ParameterValue> heatstat = model::parameterValue(root, "HeatStaticAnalysis");
     return heatstat && ((heatstat->card.textValue) == ("Yes"));
 }
@@ -439,7 +439,8 @@ std::vector<const model::Subcase*> analysisSubcases(const model::CaseControl& ca
     for (std::size_t index = 1; index < caseControl.segments().size(); ++index)
     {
         const model::Subcase& segment = caseControl.segments()[index];
-        // format reference AUXCASE: the sections after the first AUXCASE analyse an auxiliary model, not this one.
+        // the format of AuxiliaryCase: the sections after the first AuxiliaryCase analyse an auxiliary model, not this
+        // one.
         if (segment.kind == model::SubcaseKind::AuxiliaryCase)
             break;
         if (segment.kind != model::SubcaseKind::Global)
@@ -644,8 +645,8 @@ std::vector<ConstraintCombination> constraintCombinations(const model::Model& ro
     std::set<std::pair<std::vector<base::EntityId>, std::vector<base::EntityId>>> pairs;
     if (mpc.named)
     {
-        // What each subcase selects with the two commands; a subcase without SPC has no single point constraint set
-        // (and when no subcase names SPC, none is active).
+        // What each subcase selects with the two commands; a subcase without SinglePointConstrSelection has no single
+        // point constraint set (and when no subcase names SinglePointConstrSelection, none is active).
         for (std::size_t index = 0; index < mpc.bySubcase.size(); ++index)
         {
             if (mpc.bySubcase[index])
@@ -662,7 +663,7 @@ std::vector<ConstraintCombination> constraintCombinations(const model::Model& ro
             pairs.emplace(std::vector<base::EntityId>(mpcIds.begin(), mpcIds.end()),
                           std::vector<base::EntityId>(spcIds.begin(), spcIds.end()));
     }
-    // Else only SPC is named: no multipoint constraint set is active, nothing to combine.
+    // Else only SinglePointConstr is named: no multipoint constraint set is active, nothing to combine.
     std::vector<ConstraintCombination> combinations;
     combinations.reserve(pairs.size());
     for (const auto& [mpcSets, spcSets] : pairs)

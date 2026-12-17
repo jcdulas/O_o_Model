@@ -6,13 +6,15 @@ namespace oor::model
 {
 
 // One OrthoMat3DNonlinearStressDependent card: the nonlinear elastic (NLELAST) properties of an OrthoMat3DNonlinear,
-// the 3D orthotropic material, in SOL 400. Each field holds the ID of a TABL3Di (0 when blank: the property is not a
-// table): a table whose entry may be a function of up to four variables (strain, temperature, strain rate, ...). The
-// TableMultiVariable0, TableMultiVariable1 and TableMultiVariable2 cards are typed, so the IDs are references to them.
+// the 3D orthotropic material, in SOL 400. Each field holds the ID of a TableOneVariable, TableMultiVariableOrdered or
+// TableMultiVariableByPoint (0 when blank: the property is not a table): a table whose entry may be a function of up to
+// four variables (strain, temperature, strain rate, ...). The TableOneVariable, TableMultiVariableOrdered and
+// TableMultiVariableByPoint cards are typed, so the IDs are references to them.
 //
-// Card layout:
-//   OrthoMat3DNonlinearStressDependent  MID  TE1  TE2  TE3  TNU12  TNU23  TNU31  TRHO
-//                                       TG12  TG23  TG31  TA1  TA2  TA3
+// Record: OrthoMat3DNonlinearStressDependent;id;youngsModulus1TableId;youngsModulus2TableId;youngsModulus3TableId;
+//     poissonRatio12TableId;poissonRatio23TableId;poissonRatio31TableId;densityTableId;shearModulus12TableId;
+//     shearModulus23TableId;shearModulus31TableId;thermalExpansion1TableId;thermalExpansion2TableId;
+//     thermalExpansion3TableId
 struct OrthoMat3DNonlinearStressDependentCard
 {
     base::EntityId id = 0; // the OrthoMat3DNonlinear that the card extends

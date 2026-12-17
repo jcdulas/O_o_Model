@@ -27,7 +27,7 @@ constexpr LegacyParameterRule RULES[] = {
     {"ExtensionFactor", ContactParameterKind::Real, true, 1.0E-6, 0.1},
 };
 
-// The first pair is in field 2 (CSID is field 1): three pairs on the first line, then from field 9.
+// The first pair is in field 2 (contactSetId is field 1): three pairs on the first line, then from field 9.
 constexpr int FIRST_PAIR_FIELD = 2;
 
 } // namespace
@@ -88,8 +88,8 @@ void ContactSurfaceParamsTable::setIdAtRow(std::uint32_t row, base::EntityId id)
 
 void ContactSurfaceParamsTable::visitReferences(std::uint32_t row, ReferenceVisitor& visitor)
 {
-    // The CSID is the card's own ID and also the reference to the contact set, so a renumbering of the contact tables
-    // changes both places: the card and the ID column.
+    // The contactSetId is the card's own ID and also the reference to the contact set, so a renumbering of the contact
+    // tables changes both places: the card and the ID column.
     ContactSurfaceParamsCard& card = m_cards.edit(row);
     visitId(visitor, "contactSetId", ReferenceTarget::ContactTable, card.contactSetId);
     m_contactSetId.set(row, card.contactSetId);

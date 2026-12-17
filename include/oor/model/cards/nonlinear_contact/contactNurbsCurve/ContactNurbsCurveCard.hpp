@@ -9,19 +9,23 @@ namespace oor::model
 {
 
 // One ContactNurbsCurve card: a 2D rigid contact body made of a NURBS curve (SOLs 101 and 400). A
-// ContactRigidSurfaceList or a ContactBody1 names it by its RBID.
+// ContactRigidSurfaceList or a ContactBodyWithParams names it by its id.
 //
-// Card layout: ContactNurbsCurve  RBID  NPTU  NORU  NSUB
-//             GRID G1 G2 ... (or COORD X1 Y1 X2 Y2 ...)   HOMO Homo1 ...   KNOT Knot1 ...
-// each list on lines of its own. NPTU is negative when the control points are given by coordinates; there are |NPTU|
-// control points (two coordinates each), one homogeneous coordinate each, and |NPTU| + NORU knots.
+// Record: ContactNurbsCurve;id;pointCountU;orderU;subdivisions;<keyed sections>
+//   Node;<controlNodes: nodeId>
+//   Coordinates;<coordinates: coordinate>
+//   HomogeneousCoordinates;<weights: homogeneous>
+//   KnotVector;<knots: knot>
+// each list on lines of its own. pointCountU is negative when the control points are given by coordinates; there are
+// |pointCountU| control points (two coordinates each), one homogeneous coordinate each, and |pointCountU| + orderU
+// knots.
 struct ContactNurbsCurveCard
 {
-    base::EntityId id = 0;         // RBID: unique among the contact surfaces
+    base::EntityId id = 0;         // id: unique among the contact surfaces
     std::int32_t pointCountU = 0;  // the control points (negative: given by coordinates)
     std::int32_t orderU = 0;       // the order
     std::int32_t subdivisions = 0; // the subdivisions
-    ContactNurbsData data;         // GRID or COORD, HOMO, KNOT
+    ContactNurbsData data;         // Nodes or coordinates, homogeneous, knots
 };
 
 } // namespace oor::model

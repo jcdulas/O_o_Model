@@ -10,10 +10,11 @@
 namespace oor::model
 {
 
-// The unit systems that IgnitionGrowthStateEquation names in UNITDEF (the system the inputs are written in) and UNITCNV
-// (the system the parameters are converted to): centimeter-gram-microsecond, SI, metric (cm, g, s), imperial (inch,
-// slug, s) and millimeter-milligram-microsecond. The format spells the first word CCGMS and the last MMMG in the list
-// of UNITDEF, and CGMS and MMMGS in the list of UNITCNV and in its table of units: the card knows the second spellings.
+// The unit systems that IgnitionGrowthStateEquation names in inputUnits (the system the inputs are written in) and
+// outputUnits (the system the parameters are converted to): centimeter-gram-microsecond, SiUnits, metric (cm, g, s),
+// imperial (inch, slug, s) and millimeter-milligram-microsecond. The format spells the first word CCGMS and the last
+// MMMG in the list of inputUnits, and CentimeterGramMicrosecond and MillimeterMilligramMicrosecond in the list of
+// outputUnits and in its table of units: the card knows the second spellings.
 enum class IgnitionGrowthStateEquationUnitSystem : std::uint8_t
 {
     Cgms,
@@ -25,8 +26,8 @@ enum class IgnitionGrowthStateEquationUnitSystem : std::uint8_t
 inline constexpr std::array<std::string_view, 5> IGNITION_GROWTH_UNIT_WORDS{
     "CentimeterGramMicrosecond", "SiUnits", "MetricUnits", "ImperialUnits", "MillimeterMilligramMicrosecond"};
 
-// The explosives of the database that DBEXPL selects: PBX-9404 (two versions), TATB, PETN, cast TNT, the LANL and the
-// military COMP B, and LX-17. NO (not used) is the default.
+// The explosives of the database that explosiveDatabase selects: PBX-9404 (two versions), TriaminotrinitrobenzeneData,
+// PETN, cast TNT, the LANL and the military component B, and LX-17. No (not used) is the default.
 enum class IgnitionGrowthStateEquationDatabase : std::uint8_t
 {
     NotUsed,
@@ -58,30 +59,32 @@ inline constexpr int IGNITION_GROWTH_MAX_ITERATIONS_DEFAULT = 16;
 
 // One IgnitionGrowthStateEquation card (SOL 700): the ignition and growth equation of state of a high explosive, with
 // its reaction rate: a JWL form for the unreacted explosive (the constants end in E), another for the reaction products
-// (the constants end in P), and the rate that turns one into the other. An EulerMat names it in its EID field.
+// (the constants end in P), and the rate that turns one into the other. An EulerMat names it in its id field.
 //
-// Card layout (the continuation lines start at fields 9, 17 and 25):
-//   IgnitionGrowthStateEquation  EID  UNITDEF  DBEXPL  UNITCNV  (fields 5 to 9 blank)  fields 1 to 4
-//                                AE  BE  R1E  R2E  OMGE  I  G                        fields 10 to 16 (field 9 is blank)
-//                                A  AP  BP  R1P  R2P  OMGP  X  Y                                        fields 17 to 24
-//                                Z  R  ECHEM  PRSTOL  ITRMAX                                            fields 25 to 29
-// DBEXPL names an explosive of the database (anything but NO): the values of the database then replace everything
-// given in fields 10 to 29, so in that form the card may leave them blank (and the card keeps what is written there).
-// With DBEXPL = NO, or blank, the fifteen constants AE to OMGP, Z and ECHEM are required: they are std::optional here
-// so that the database form can leave them out, and check reports the first one missing. X, Y, R, PRSTOL and ITRMAX
-// have the defaults above (the format prints X as 2/9 and Y as 2/3), stored resolved. The format gives no range for the
-// constants (the database has a negative BE), so only PRSTOL and ITRMAX must be positive. UNITDEF is the system the
-// inputs are written in. The format needs it only to convert (UNITCNV): with a database the data are in the CGMS system
-// and UNITDEF is not needed, but a UNITCNV without a database needs it, so a card with a UNITCNV, no UNITDEF
-// and DBEXPL = NO is refused. The density that the material of an EulerMat gives is read in the unit system of UNITDEF,
-// and with a database the density is the one of the database; none of this is checked here.
+// Record: IgnitionGrowthStateEquation;id;inputUnits;explosiveDatabase;outputUnits;unreactedA;unreactedB;unreactedR1;
+//     unreactedR2;unreactedOmega;ignitionCoefficient;growthCoefficient;ignitionDensityCoefficient;productA;productB;
+//     productR1;productR2;productOmega;burnExponentX;burnExponentY;pressureExponent;densityExponent;chemicalEnergy;
+//     pressureTolerance;maxIterations
+// explosiveDatabase names an explosive of the database (anything but No): the values of the database then replace
+// everything given in fields 10 to 29, so in that form the card may leave them blank (and the card keeps what is
+// written there). With explosiveDatabase = No, or blank, the fifteen constants unreactedA to productOmega,
+// pressureExponent and chemicalEnergy are required: they are std::optional here so that the database form can leave
+// them out, and check reports the first one missing. burnExponentX, burnExponentY, densityExponent, pressureTolerance
+// and maxIterations have the defaults above (the format prints burnExponentX as 2/9 and burnExponentY as 2/3), stored
+// resolved. The format gives no range for the constants (the database has a negative unreactedB), so only
+// pressureTolerance and maxIterations must be positive. inputUnits is the system the inputs are written in. The format
+// needs it only to convert (outputUnits): with a database the data are in the CentimeterGramMicrosecond system and
+// inputUnits is not needed, but an outputUnits without a database needs it, so a card with an outputUnits, no
+// inputUnits and explosiveDatabase = No is refused. The density that the material of an EulerMat gives is read in the
+// unit system of inputUnits, and with a database the density is the one of the database; none of this is checked here.
 struct IgnitionGrowthStateEquationCard
 {
     base::EntityId id = 0; // unique among the equations of state
     std::optional<IgnitionGrowthStateEquationUnitSystem> inputUnits;
     IgnitionGrowthStateEquationDatabase explosiveDatabase = IgnitionGrowthStateEquationDatabase::NotUsed;
     std::optional<IgnitionGrowthStateEquationUnitSystem> outputUnits;
-    std::optional<double> unreactedA; // constants A, B, R1, R2 and omega of the unreacted explosive
+    std::optional<double> unreactedA; // constants ignitionDensityCoefficient, B, densityExponent1, densityExponent2 and
+                                      // omega of the unreacted explosive
     std::optional<double> unreactedB;
     std::optional<double> unreactedR1;
     std::optional<double> unreactedR2;
@@ -89,7 +92,8 @@ struct IgnitionGrowthStateEquationCard
     std::optional<double> ignitionCoefficient;        // first ignition coefficient
     std::optional<double> growthCoefficient;          // second ignition coefficient
     std::optional<double> ignitionDensityCoefficient; // density ignition coefficient
-    std::optional<double> productA;                   // constants A, B, R1, R2 and omega of the reaction products
+    std::optional<double> productA; // constants ignitionDensityCoefficient, B, densityExponent1, densityExponent2 and
+                                    // omega of the reaction products
     std::optional<double> productB;
     std::optional<double> productR1;
     std::optional<double> productR2;

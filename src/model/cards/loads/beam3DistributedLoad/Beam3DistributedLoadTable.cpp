@@ -15,9 +15,9 @@ constexpr int FRAME_FIELD = 3;
 constexpr int LAST_FIELD = 11;
 constexpr double DEFAULT_SCALE = 1.0;
 
-// The CID field: blank, a word (BASIC, LOCAL, ELEMENT, in any case) or the ID of a coordinate system. The integer 0 is
-// the basic system, as the format says, so it is stored as the word BASIC; a negative integer is kept as it is for the
-// card's check to refuse.
+// The frameId field: blank, a word (BasicFrame, LocalFrame, Element, in any case) or the ID of a coordinate system. The
+// integer 0 is the basic system, as the format says, so it is stored as the word BasicFrame; a negative integer is kept
+// as it is for the card's check to refuse.
 void readFrame(FieldReader& reader, Beam3DistributedLoadCard& card)
 {
     const std::string_view text = reader.text(FRAME_FIELD);

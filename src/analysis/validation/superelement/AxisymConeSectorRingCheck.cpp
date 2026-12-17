@@ -11,7 +11,7 @@ namespace
 {
 
 // An AxisymConeSector (a sector of a conical shell) whose ring is not an AxisymConeRing, or whose number is also the
-// number of an AxisymConeRing or an AxisymConePoint. The format reference asks the numbers of the
+// number of an AxisymConeRing or an AxisymConePoint. The format asks the numbers of the
 // three to be unique: the rings and the points share the node ID space, so the reader sees two of them with one
 // number, and the sector is filed under its own card type, which is why the model checks it here. A ring that no card
 // has is reported by `ref.unresolved`.

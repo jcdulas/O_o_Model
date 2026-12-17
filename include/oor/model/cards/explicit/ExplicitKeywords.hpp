@@ -10,7 +10,7 @@
 namespace oor::model
 {
 
-// ON or OFF: the REVERSE and CHECK switches of a coupling or initialization surface.
+// ON or OFF: the reverseNormals and checkNormals switches of a coupling or initialization surface.
 enum class Switch : std::uint8_t
 {
     On,
@@ -18,7 +18,7 @@ enum class Switch : std::uint8_t
 };
 inline constexpr std::array<std::string_view, 2> SWITCH_WORDS{"On", "Off"};
 
-// Which Eulerian elements a surface processes (the COVER field of EulerLagrangeCoupling and InitialSurfaceVolume): the
+// Which Eulerian elements a surface processes (the cover field of EulerLagrangeCoupling and InitialSurfaceVolume): the
 // elements inside or outside the closed volume of the surface, or those on both sides.
 enum class CoverSide : std::uint8_t
 {
@@ -28,7 +28,8 @@ enum class CoverSide : std::uint8_t
 };
 inline constexpr std::array<std::string_view, 3> COVER_SIDE_WORDS{"Inside", "Outside", "None"};
 
-// The direction of a flow through a hole or a porous surface (the FLOW field of GasBagVentHole, SurfacePermeability,
+// The direction of a flow through a hole or a porous surface (the EulerFlowBoundary field of GasBagVentHole,
+// SurfacePermeability,
 // ...): both ways, only into the volume or only out of it.
 enum class FlowDirection : std::uint8_t
 {
@@ -38,7 +39,7 @@ enum class FlowDirection : std::uint8_t
 };
 inline constexpr std::array<std::string_view, 3> FLOW_DIRECTION_WORDS{"Both", "In", "Out"};
 
-// The size of a hole against the Euler mesh (the SIZE field of GasBagVentHole, CouplingHoleToCoupling and
+// The size of a hole against the Euler mesh (the holeSize field of GasBagVentHole, CouplingHoleToCoupling and
 // CouplingHoleToGasBag).
 enum class HoleSize : std::uint8_t
 {
@@ -47,7 +48,7 @@ enum class HoleSize : std::uint8_t
 };
 inline constexpr std::array<std::string_view, 2> HOLE_SIZE_WORDS{"Small", "Large"};
 
-// A face of the box of an Euler mesh (the DIR field of EulerBarrier, EulerFlowBoundary, EulerCyclicFlowBoundary,
+// A face of the box of an Euler mesh (the meshFace field of EulerBarrier, EulerFlowBoundary, EulerCyclicFlowBoundary,
 // EulerTimeFlowBoundary and EulerUserFlowBoundary).
 enum class BoundaryFace : std::uint8_t
 {

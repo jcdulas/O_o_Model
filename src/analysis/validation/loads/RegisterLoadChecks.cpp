@@ -13,9 +13,9 @@ void registerLoadChecks(CheckRegistry& registry)
     addFacePressureLoadSolidFaceCheck(registry);
     addShellPressureLoadNoElementCheck(registry);
     addHeatZeroFluxCheck(registry);
-    addTransientTableLoad1NoFunctionCheck(registry);
+    addTransientTableLoadNoFunctionCheck(registry);
     addUnusedLoadSetCheck(registry);
-    addMultiPointConstrValueWithoutEquationCheck(registry);
+    addMultiPointConstrValueByLoadWithoutEquationCheck(registry);
     addFreeBodySubsystemCheck(registry);
     addHydrostaticSphericalSystemCheck(registry);
     addImperfectionGeometryUnitCheck(registry);

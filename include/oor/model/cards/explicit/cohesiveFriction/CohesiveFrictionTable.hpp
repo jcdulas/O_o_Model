@@ -19,8 +19,8 @@ struct CohesiveFrictionFormat
     static void write(const CohesiveFrictionCard& card, FieldWriter& writer);
 };
 
-// All the CohesiveFriction cards: the CID is unique among them (IdSpace::PerCardType, category CohesiveFriction), and a
-// CouplingCohesiveFriction names it in its COHFRICID.
+// All the CohesiveFriction cards: the id is unique among them (IdSpace::PerCardType, category CohesiveFriction), and a
+// CouplingCohesiveFriction names it in its cohesiveFrictionModelId.
 class CohesiveFrictionTable final : public TypedTable<CohesiveFrictionTable, CohesiveFrictionCard>
 {
 public:

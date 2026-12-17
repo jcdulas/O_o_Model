@@ -20,7 +20,7 @@ constexpr int STIFFNESS_FIELD = 7;
 constexpr int DAMPING_FIELD = 8;
 constexpr int STRUCTURAL_DAMPING_FIELD = 9; // the first field of the continuation line
 
-// A field that is the value of a property (a real) or the ID of the TABLED that gives it (an integer), or blank.
+// A field that is the value of a property (a real) or the ID of the TableDynamic that gives it (an integer), or blank.
 FrfConnectionValue readFlexValue(FieldReader& reader, int field, const char* valueName, const char* tableName)
 {
     FrfConnectionValue result;
@@ -108,7 +108,7 @@ std::optional<CardProblem> FrfFlexibleConnectionFormat::check(const FrfFlexibleC
         return problem;
     if (const auto problem = checkFlexValue(card.structuralDamping, "structuralDamping", "structuralDampingTableId"))
         return problem;
-    // K or B is given, and GE only with K.
+    // K or B is given, and structuralDamping only with K.
     if (card.stiffness.isBlank() && card.damping.isBlank())
     {
         return CardProblem{"card.missing-field",

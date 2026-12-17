@@ -12,7 +12,7 @@ namespace
 {
 
 constexpr int ENTITY_FIELD = 9;       // the first field of the first continuation line
-constexpr int FIRST_ID_FIELD = 10;    // ID1; the list goes on in the next fields, ID8 being in field 17
+constexpr int FIRST_ID_FIELD = 10;    // entityIds1; the list goes on in the next fields, entityIds8 being in field 17
 constexpr int FIRST_UNUSED_FIELD = 4; // fields 4 to 8 of the first line are blank
 
 } // namespace
@@ -34,7 +34,7 @@ std::optional<GeomBoundaryCurveCard> GeomBoundaryCurveFormat::read(FieldReader& 
     }
     card.entity =
         readRequiredKeyword<GeomBoundaryCurveEntity>(reader, ENTITY_FIELD, "entity", GEOM_BOUNDARY_CURVE_ENTITY_WORDS);
-    // The IDs fill the fields from ID1 on; a blank field is the padding of a continuation line.
+    // The IDs fill the fields from entityIds1 on; a blank field is the padding of a continuation line.
     const int last = reader.lastUsedField();
     for (int field = FIRST_ID_FIELD; field <= last && !reader.failed(); ++field)
     {
@@ -59,7 +59,7 @@ std::optional<CardProblem> GeomBoundaryCurveFormat::check(const GeomBoundaryCurv
         if (const auto problem = checkRequiredId(id, "entityIds"))
             return problem;
     }
-    // The grid points of the boundary are distinct (format reference: no value may repeat).
+    // The grid points of the boundary are distinct (format: no value may repeat).
     std::vector<base::EntityId> sorted = card.ids;
     std::sort(sorted.begin(), sorted.end());
     if (std::adjacent_find(sorted.begin(), sorted.end()) != sorted.end())

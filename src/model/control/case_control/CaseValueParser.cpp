@@ -92,7 +92,8 @@ std::optional<CaseValue> CaseValueParser::parse(const CommandDefinition& definit
             return CaseValue::ofInteger(*value);
         if (definition.takesLoadSequence)
         {
-            // format reference SUPER: "SUPER = n, l", the superelement or SET n and the load sequence number l
+            // the format of SuperelementSelection: "SuperelementSelection = n, l", the superelement or SetDefinition n
+            // and the load sequence number l
             const std::vector<std::string> items = splitItems(trimmed);
             const auto number = items.size() == 2 ? base::NumberParser::parseInteger(items[0]) : std::nullopt;
             const auto sequence = items.size() == 2 ? base::NumberParser::parseInteger(items[1]) : std::nullopt;

@@ -3,9 +3,9 @@
 #include "oor/model/cards/matrices/directMatrixAeroJ/DirectMatrixAeroJTable.hpp"
 #include "oor/model/cards/matrices/directMatrixAxisym/DirectMatrixAxisymTable.hpp"
 #include "oor/model/cards/matrices/monitorDisplacement/MonitorDisplacementTable.hpp"
-#include "oor/model/cards/matrices/monitorElemLoad2/MonitorElemLoad2Table.hpp"
-#include "oor/model/cards/matrices/monitorIntegratedLoad1/MonitorIntegratedLoad1Table.hpp"
-#include "oor/model/cards/matrices/monitorNodeForceSum3/MonitorNodeForceSum3Table.hpp"
+#include "oor/model/cards/matrices/monitorElemLoad/MonitorElemLoadTable.hpp"
+#include "oor/model/cards/matrices/monitorIntegratedLoad/MonitorIntegratedLoadTable.hpp"
+#include "oor/model/cards/matrices/monitorNodeForceSum/MonitorNodeForceSumTable.hpp"
 #include "oor/model/format/FieldWriter.hpp"
 #include "oor/model/references/ReferenceChecker.hpp"
 #include "oor/model/references/Renumbering.hpp"
@@ -49,8 +49,10 @@ const char* const AXISYMMETRIC_MATRICES =
 
 } // namespace
 
-TEST_CASE("DMIJ, DMIJI and DMIK are matrices of points like DirectMatrixNodal, each kind with its own names",
-          "[model][matrices]")
+TEST_CASE(
+    "DirectMatrixAeroJ, DirectMatrixAeroJInterference and DirectMatrixAeroK are matrices of points like "
+    "DirectMatrixNodal, each kind with its own names",
+    "[model][matrices]")
 {
     const Model model = readModelText(AERO_MATRICES, true);
     CHECK(pointMatrixNames(model, PointMatrixCard::AeroJ) == std::vector<std::string>{"AOAJ"});
@@ -71,7 +73,7 @@ TEST_CASE("DMIJ, DMIJI and DMIK are matrices of points like DirectMatrixNodal, e
     const CooMatrix coo = pointMatrixCoo(PointMatrixCard::AeroJ, "AOAJ", *terms);
     CHECK(coo.card == "DirectMatrixAeroJ");
     CHECK(coo.rowCount == 2);
-    CHECK(coo.columnCount == 2); // IFO 9 with NCOL: the columns are numbered 1 to NCOL by GJ
+    CHECK(coo.columnCount == 2); // matrixShape 9 with columnCount: the columns are numbered 1 to columnCount by GJ
     CHECK(coo.column == std::vector<std::int32_t>{0, 0, 1});
     CHECK(coo.row == std::vector<std::int32_t>{0, 1, 0});
 
@@ -85,8 +87,10 @@ TEST_CASE("DMIJ, DMIJI and DMIK are matrices of points like DirectMatrixNodal, e
     CHECK(directMatrixNodalNames(model) == std::vector<std::string>{"AOAJ"});
 }
 
-TEST_CASE("a matrix stored as DMIK or DMIJI cards reads back from a model file; removing it removes its cards",
-          "[model][matrices]")
+TEST_CASE(
+    "a matrix stored as DirectMatrixAeroK or DirectMatrixAeroJInterference cards reads back from a model file; "
+    "removing it removes its cards",
+    "[model][matrices]")
 {
     LabelledTerms terms;
     terms.form = 6;
@@ -124,7 +128,7 @@ TEST_CASE("a DirectMatrixAeroJ card is checked like a DirectMatrixNodal one", "[
         INFO(card);
         CHECK_THROWS_AS(readModelText(card, true), base::DeckError);
     };
-    expectInvalid("DirectMatrixAeroJ;AOAJ;0;3;2;0"); // IFO
+    expectInvalid("DirectMatrixAeroJ;AOAJ;0;3;2;0"); // matrixShape
     expectInvalid("DirectMatrixAeroJ;AOAJ;0;9;5;0"); // TIN
     oor::testing::requireModelFileRoundTrip(
         readModelText("DirectMatrixAeroJ;1AOAJ;0;9;2;0", true));    // arbitrary nonempty identifiers are preserved
@@ -203,7 +207,7 @@ TEST_CASE("the values a DirectMatrixAxisym card refuses", "[model][matrices]")
     bad.matrixShape = 3;
     CHECK(std::string(problemOf(bad)->field) == "matrixShape");
     bad = header;
-    bad.inputType = 2; // the format reference lists single precision only
+    bad.inputType = 2; // the format lists single precision only
     CHECK(std::string(problemOf(bad)->field) == "inputType");
     bad = header;
     bad.outputType = 5;
@@ -230,7 +234,7 @@ TEST_CASE("the values a DirectMatrixAxisym card refuses", "[model][matrices]")
     bad.terms[0].imaginary = 1.0; // a real column has no B
     CHECK(std::string(problemOf(bad)->field) == "imaginaryValue");
 
-    // a header with something after TOUT is refused by the reader
+    // a header with something after outputType is refused by the reader
     CHECK_THROWS_AS(readModelText("DirectMatrixAxisym;K2PP;0;1;2", true), base::DeckError);
 }
 
@@ -254,20 +258,20 @@ TEST_CASE("the points of a DirectMatrixAxisym matrix are renumbered with the nod
 namespace
 {
 
-const MonitorIntegratedLoad1Card& firstMonpnt1(const Model& model)
+const MonitorIntegratedLoadCard& firstMonitorIntegratedLoad(const Model& model)
 {
-    static thread_local MonitorIntegratedLoad1Card card;
-    card = model.findTable<MonitorIntegratedLoad1Table>()->card(0);
+    static thread_local MonitorIntegratedLoadCard card;
+    card = model.findTable<MonitorIntegratedLoadTable>()->card(0);
     return card;
 }
 
 } // namespace
 
-TEST_CASE("a MonitorIntegratedLoad1 label is the text of fields 3 to 9 with its blanks", "[model][monitor]")
+TEST_CASE("a MonitorIntegratedLoad label is the text of fields 3 to 9 with its blanks", "[model][monitor]")
 {
     const Model model = readModelText(
-        "MonitorIntegratedLoad1;FnRtTq1;Fin Root Torque About Hinge;4;FnRoot;;212.375;38.625;5.07125\n", true);
-    const MonitorIntegratedLoad1Card& card = firstMonpnt1(model);
+        "MonitorIntegratedLoad;FnRtTq1;Fin Root Torque About Hinge;4;FnRoot;;212.375;38.625;5.07125\n", true);
+    const MonitorIntegratedLoadCard& card = firstMonitorIntegratedLoad(model);
     CHECK(card.name == "FnRtTq1");
     CHECK(card.label == "Fin Root Torque About Hinge");
     CHECK(card.outputAxes == 4);
@@ -279,35 +283,36 @@ TEST_CASE("a MonitorIntegratedLoad1 label is the text of fields 3 to 9 with its 
 
     // the fixed layout comes back as it was: the label in pieces of eight characters
 
-    CHECK(firstMonpnt1(readModelText(writeModelText(model), true)) == card);
+    CHECK(firstMonitorIntegratedLoad(readModelText(writeModelText(model), true)) == card);
 
     // long labels remain one text value
     std::string longest(156, 'x');
     for (std::size_t index = 7; index < longest.size(); index += 9)
         longest[index] = ' ';
     Model made;
-    made.add<MonitorIntegratedLoad1Table>(
-        MonitorIntegratedLoad1Card{"LONGEST", longest, 123, "COMP", 0, 0.0, 0.0, 0.0, 0});
-    CHECK(firstMonpnt1(readModelText(writeModelText(made), true)).label == longest);
+    made.add<MonitorIntegratedLoadTable>(
+        MonitorIntegratedLoadCard{"LONGEST", longest, 123, "COMP", 0, 0.0, 0.0, 0.0, 0});
+    CHECK(firstMonitorIntegratedLoad(readModelText(writeModelText(made), true)).label == longest);
     oor::testing::requireModelFileRoundTrip(model);
     oor::testing::requireModelFileRoundTrip(made);
 }
 
 TEST_CASE("a label is one field of the record, its blanks kept", "[model][monitor]")
 {
-    CHECK(firstMonpnt1(readModelText("MonitorIntegratedLoad1;A;Wing load;34;WING\n", true)).label == "Wing load");
-    CHECK(firstMonpnt1(readModelText("MonitorIntegratedLoad1;A;;34;WING\n", true)).label.empty());
+    CHECK(firstMonitorIntegratedLoad(readModelText("MonitorIntegratedLoad;A;Wing load;34;WING\n", true)).label ==
+          "Wing load");
+    CHECK(firstMonitorIntegratedLoad(readModelText("MonitorIntegratedLoad;A;;34;WING\n", true)).label.empty());
 }
 
 TEST_CASE("the blank CD of a monitor point is the system of CP, kept and written", "[model][monitor]")
 {
-    const Model model = readModelText("MonitorIntegratedLoad1;A;;34;WING;5;1.;2.;3.\n", true);
-    const MonitorIntegratedLoad1Card& card = firstMonpnt1(model);
+    const Model model = readModelText("MonitorIntegratedLoad;A;;34;WING;5;1.;2.;3.\n", true);
+    const MonitorIntegratedLoadCard& card = firstMonitorIntegratedLoad(model);
     CHECK(card.positionFrameId == 5);
     CHECK(card.displacementFrameId == 5);
 
     // the axes are a set of digits, kept in ascending order
-    CHECK(firstMonpnt1(readModelText("MonitorIntegratedLoad1;A;;4321;WING\n", true)).outputAxes == 1234);
+    CHECK(firstMonitorIntegratedLoad(readModelText("MonitorIntegratedLoad;A;;4321;WING\n", true)).outputAxes == 1234);
     oor::testing::requireModelFileRoundTrip(model);
 }
 
@@ -321,63 +326,63 @@ TEST_CASE("the values a monitor point refuses", "[model][monitor]")
         REQUIRE(tolerant.diagnostics().hasErrors());
         CHECK(tolerant.diagnostics().firstError()->location.fieldName == field);
     };
-    expectInvalid("MonitorIntegratedLoad1;A;;7;WING\n", "outputAxes");
-    expectInvalid("MonitorIntegratedLoad1;A;;1\n", "component");
-    expectInvalid("MonitorIntegratedLoad1;A;;1;WING;-1\n", "positionFrameId");
-    oor::testing::requireModelFileRoundTrip(readModelText("MonitorIntegratedLoad1;ABCDEFGHI;;1;WING\n", true));
-    expectInvalid("MonitorElemLoad2;A;;TEMP;Bar2;SX;1\n", "resultTable");
-    expectInvalid("MonitorElemLoad2;A;;Stress\n", "kind");
-    expectInvalid("MonitorNodeForceSum3;A;;123;0\n", "nodeSetId");
-    expectInvalid("MonitorNodeForceSum3;A;;123;1;2;0;1.;2.;3.;Z\n", "excludedForces");
+    expectInvalid("MonitorIntegratedLoad;A;;7;WING\n", "outputAxes");
+    expectInvalid("MonitorIntegratedLoad;A;;1\n", "component");
+    expectInvalid("MonitorIntegratedLoad;A;;1;WING;-1\n", "positionFrameId");
+    oor::testing::requireModelFileRoundTrip(readModelText("MonitorIntegratedLoad;ABCDEFGHI;;1;WING\n", true));
+    expectInvalid("MonitorElemLoad;A;;TEMP;Bar2;SX;1\n", "resultTable");
+    expectInvalid("MonitorElemLoad;A;;Stress\n", "kind");
+    expectInvalid("MonitorNodeForceSum;A;;123;0\n", "nodeSetId");
+    expectInvalid("MonitorNodeForceSum;A;;123;1;2;0;1.;2.;3.;Z\n", "excludedForces");
     expectInvalid("MonitorDisplacement;A;;1;WING;0;1.;2.;3.;0;7\n", "sampledComponents");
 
     // Labels preserve punctuation, surrounding blanks and unrestricted length.
-    MonitorIntegratedLoad1Card card{"A", "has, a comma", 1, "WING", 0, 0.0, 0.0, 0.0, 0};
-    CHECK_FALSE(MonitorIntegratedLoad1Format::check(card).has_value());
+    MonitorIntegratedLoadCard card{"A", "has, a comma", 1, "WING", 0, 0.0, 0.0, 0.0, 0};
+    CHECK_FALSE(MonitorIntegratedLoadFormat::check(card).has_value());
     {
         Model labelled;
-        labelled.add<MonitorIntegratedLoad1Table>(card);
+        labelled.add<MonitorIntegratedLoadTable>(card);
         oor::testing::requireModelFileRoundTrip(labelled);
     }
     card.label = " leading blank";
-    CHECK_FALSE(MonitorIntegratedLoad1Format::check(card).has_value());
+    CHECK_FALSE(MonitorIntegratedLoadFormat::check(card).has_value());
     {
         Model labelled;
-        labelled.add<MonitorIntegratedLoad1Table>(card);
+        labelled.add<MonitorIntegratedLoadTable>(card);
         oor::testing::requireModelFileRoundTrip(labelled);
     }
     card.label = std::string(57, 'x');
-    CHECK_FALSE(MonitorIntegratedLoad1Format::check(card).has_value());
+    CHECK_FALSE(MonitorIntegratedLoadFormat::check(card).has_value());
     {
         Model labelled;
-        labelled.add<MonitorIntegratedLoad1Table>(card);
+        labelled.add<MonitorIntegratedLoadTable>(card);
         oor::testing::requireModelFileRoundTrip(labelled);
     }
     card.label = "$ comment";
-    CHECK_FALSE(MonitorIntegratedLoad1Format::check(card).has_value());
+    CHECK_FALSE(MonitorIntegratedLoadFormat::check(card).has_value());
     {
         Model labelled;
-        labelled.add<MonitorIntegratedLoad1Table>(card);
+        labelled.add<MonitorIntegratedLoadTable>(card);
         oor::testing::requireModelFileRoundTrip(labelled);
     }
 }
 
-TEST_CASE("MonitorElemLoad2, MonitorNodeForceSum3 and MonitorDisplacement read their fields", "[model][monitor]")
+TEST_CASE("MonitorElemLoad, MonitorNodeForceSum and MonitorDisplacement read their fields", "[model][monitor]")
 {
     const Model model = readModelText(
-        "MonitorElemLoad2;BR42;Rear spar cap near rib 7;Stress;Bar2;SX1D;42\n"
-        "MonitorNodeForceSum3;q7;Cabin floor beam cut;12345;3;4;0;45.;;;ASM\n"
+        "MonitorElemLoad;BR42;Rear spar cap near rib 7;Stress;Bar2;SX1D;42\n"
+        "MonitorNodeForceSum;q7;Cabin floor beam cut;12345;3;4;0;45.;;;ASM\n"
         "MonitorDisplacement;TIP88;Flap tip deflection;3;FLAP88;1004;96.;88.;12.5;1006\n"
         "MonitorDisplacement;W2;LBL;123;C1\n",
         true);
-    const MonitorElemLoad2Card two = model.findTable<MonitorElemLoad2Table>()->card(0);
+    const MonitorElemLoadCard two = model.findTable<MonitorElemLoadTable>()->card(0);
     CHECK(two.name == "BR42");
     CHECK(two.label == "Rear spar cap near rib 7");
     CHECK(two.resultTable == "Stress");
     CHECK(two.kind == "Bar2");
     CHECK(two.resultItem == "SX1D");
     CHECK(two.elemId == 42);
-    const MonitorNodeForceSum3Card three = model.findTable<MonitorNodeForceSum3Table>()->card(0);
+    const MonitorNodeForceSumCard three = model.findTable<MonitorNodeForceSumTable>()->card(0);
     CHECK(three.name == "q7");
     CHECK(three.outputAxes == 12345);
     CHECK(three.nodeSetId == 3);
@@ -394,7 +399,7 @@ TEST_CASE("MonitorElemLoad2, MonitorNodeForceSum3 and MonitorDisplacement read t
     const MonitorDisplacementCard second = displacements.card(1);
     CHECK(second.outputAxes == 123);
     CHECK(second.displacementFrameId == 0);
-    // the default INDDOF is not written, a different one is
+    // the default sampledComponents is not written, a different one is
 
     Model other;
     other.add<MonitorDisplacementTable>(MonitorDisplacementCard{"D", "", 1, "COMP", 0, 0.0, 0.0, 0.0, 0, 12});
@@ -403,48 +408,47 @@ TEST_CASE("MonitorElemLoad2, MonitorNodeForceSum3 and MonitorDisplacement read t
     oor::testing::requireModelFileRoundTrip(other);
 }
 
-TEST_CASE("a repeated MonitorElemLoad2 or MonitorNodeForceSum3 name is reported, a MonitorIntegratedLoad1 one is not",
+TEST_CASE("a repeated MonitorElemLoad or MonitorNodeForceSum name is reported, a MonitorIntegratedLoad one is not",
           "[model][monitor]")
 {
-    const Model two =
-        readModelText("MonitorElemLoad2;A;;Stress;Bar2;SX;1\nMonitorElemLoad2;A;;Force;Bar2;FX;2\n");
+    const Model two = readModelText("MonitorElemLoad;A;;Stress;Bar2;SX;1\nMonitorElemLoad;A;;Force;Bar2;FX;2\n");
     REQUIRE(two.diagnostics().hasErrors());
-    CHECK(two.diagnostics().firstError()->code == "deck.duplicate-monitor-elem-load2");
-    const Model three = readModelText("MonitorNodeForceSum3;A;;123;1\nMonitorNodeForceSum3;A;;123;2\n");
+    CHECK(two.diagnostics().firstError()->code == "deck.duplicate-monitor-elem-load");
+    const Model three = readModelText("MonitorNodeForceSum;A;;123;1\nMonitorNodeForceSum;A;;123;2\n");
     REQUIRE(three.diagnostics().hasErrors());
-    CHECK(three.diagnostics().firstError()->code == "deck.duplicate-monitor-node-force-sum3");
-    // a structural and an aerodynamic MonitorIntegratedLoad1 may share a NAME (told apart by their AeroComponent)
-    const Model one = readModelText("MonitorIntegratedLoad1;A;;1;STRUCT\nMonitorIntegratedLoad1;A;;1;AERO\n");
+    CHECK(three.diagnostics().firstError()->code == "deck.duplicate-monitor-node-force-sum");
+    // a structural and an aerodynamic MonitorIntegratedLoad may share an entryName (told apart by their AeroComponent)
+    const Model one = readModelText("MonitorIntegratedLoad;A;;1;STRUCT\nMonitorIntegratedLoad;A;;1;AERO\n");
     CHECK_FALSE(one.diagnostics().hasErrors());
 }
 
 TEST_CASE("a monitor point refers to its systems, set and element", "[model][monitor]")
 {
-    // The set 5 lists the grid points and the set 6 the elements of the MonitorNodeForceSum3: the reference check looks
+    // The set 5 lists the grid points and the set 6 the elements of the MonitorNodeForceSum: the reference check looks
     // up each member, so the deck has the grid points 1 and 2 and the element 10 (any element does: a point mass needs
     // no property).
     Model model = readModelText(
         "Node;1;;0.;0.;0.\n"
         "Node;2;;1.;0.;0.\n"
         "PointMassInertia;10;1;;1.\n"
-        "RectFrame2;7;;0.;0.;0.;0.;0.;1.;1.;0.;0.\n"
-        "IdListSet1;5;1;2\n"
-        "IdListSet1;6;10\n"
-        "MonitorIntegratedLoad1;A;;1;WING;7\n"
-        "MonitorNodeForceSum3;B;;123;5;6;7\n",
+        "RectFrameByPoints;7;;0.;0.;0.;0.;0.;1.;1.;0.;0.\n"
+        "IdList;5;1;2\n"
+        "IdList;6;10\n"
+        "MonitorIntegratedLoad;A;;1;WING;7\n"
+        "MonitorNodeForceSum;B;;123;5;6;7\n",
         true);
     base::DiagnosticSink sink(base::ReadMode::Tolerant);
     CHECK(ReferenceChecker::check(model, sink) == 0);
     Renumbering::apply(model, RenumberSpace::Coordinate, Renumbering::offset(10));
-    CHECK(model.findTable<MonitorIntegratedLoad1Table>()->card(0).positionFrameId == 17);
-    CHECK(model.findTable<MonitorIntegratedLoad1Table>()->card(0).displacementFrameId == 17);
-    CHECK(model.findTable<MonitorNodeForceSum3Table>()->card(0).positionFrameId == 17);
-    CHECK(model.findTable<MonitorNodeForceSum3Table>()->card(0).displacementFrameId == 17);
-    Model missing = readModelText("MonitorNodeForceSum3;B;;123;5\n", false);
+    CHECK(model.findTable<MonitorIntegratedLoadTable>()->card(0).positionFrameId == 17);
+    CHECK(model.findTable<MonitorIntegratedLoadTable>()->card(0).displacementFrameId == 17);
+    CHECK(model.findTable<MonitorNodeForceSumTable>()->card(0).positionFrameId == 17);
+    CHECK(model.findTable<MonitorNodeForceSumTable>()->card(0).displacementFrameId == 17);
+    Model missing = readModelText("MonitorNodeForceSum;B;;123;5\n", false);
     sink = base::DiagnosticSink(base::ReadMode::Tolerant);
-    CHECK(ReferenceChecker::check(missing, sink) == 1); // the IdListSet1 of GRIDSET does not exist
-    // a MonitorElemLoad2 may name an element the model lacks: the format reference ignores a fictitious one
-    Model fictitious = readModelText("MonitorElemLoad2;A;;Stress;Bar2;SX;1\n", true);
+    CHECK(ReferenceChecker::check(missing, sink) == 1); // the IdList of nodeSetId does not exist
+    // a MonitorElemLoad may name an element the model lacks: the format ignores a fictitious one
+    Model fictitious = readModelText("MonitorElemLoad;A;;Stress;Bar2;SX;1\n", true);
     sink = base::DiagnosticSink(base::ReadMode::Tolerant);
     CHECK(ReferenceChecker::check(fictitious, sink) == 0);
 }

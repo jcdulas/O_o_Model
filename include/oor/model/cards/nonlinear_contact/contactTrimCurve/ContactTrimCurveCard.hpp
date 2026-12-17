@@ -9,10 +9,12 @@ namespace oor::model
 {
 
 // One ContactTrimCurve card: the geometry of a trimming curve of a NURBS surface of a rigid contact body. A
-// ContactNurbsSurface names it in its TRIM list.
+// ContactNurbsSurface names it in its AeroTrim list.
 //
-// Card layout: ContactTrimCurve  IDtrim  NPTUtrim  NORUtrim  NSUBtrim
-//             COORD Xiso1 Yiso1 Xiso2 Yiso2 ...   HOMO Homo1 Homo2 ...   KNOT Knot1 Knot2 ...
+// Record: ContactTrimCurve;id;pointCount;order;subdivisions;<keyed sections>
+//   Coordinates;<coordinates: coordinate>
+//   HomogeneousCoordinates;<homogeneousWeights: homogeneousWeight>
+//   KnotVector;<knots: knot>
 // each list on lines of its own: NPTUtrim points of the isoparametric space (two coordinates each), one homogeneous
 // coordinate for each, and NPTUtrim + NORUtrim knots.
 struct ContactTrimCurveCard
@@ -21,9 +23,9 @@ struct ContactTrimCurveCard
     std::int32_t pointCount = 0;     // NPTUtrim: the control points
     std::int32_t order = 0;          // NORUtrim: the order
     std::int32_t subdivisions = 0;   // NSUBtrim: the subdivisions
-    std::vector<double> coordinates; // COORD: x and y of each point in the isoparametric space
-    std::vector<double> homogeneous; // HOMO
-    std::vector<double> knots;       // KNOT
+    std::vector<double> coordinates; // coordinates: x and y of each point in the isoparametric space
+    std::vector<double> homogeneous; // homogeneous
+    std::vector<double> knots;       // knots
 };
 
 } // namespace oor::model

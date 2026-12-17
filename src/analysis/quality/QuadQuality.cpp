@@ -8,13 +8,13 @@
 //                  element is not flat), measured inside the element: a concave corner has more than 180 degrees
 //   skew           90 degrees less the smaller angle between the two lines that join the middles of opposite
 //                  sides; 0 for a rectangle
-//   taper          the largest |area of the triangle at a corner over half the area of the element - 1| (format reference
-//                  GEOMCHECK); the triangle at a corner is that corner and its two neighbours, the area of the
+//   taper          the largest |area of the triangle at a corner over half the area of the element - 1| (format
+//                  GeometryCheck); the triangle at a corner is that corner and its two neighbours, the area of the
 //                  element is half the cross product of the diagonals; 0 for a parallelogram, |a - b| / (a + b)
 //                  for a trapezoid of parallel sides a and b
 //   warp           the largest distance of a corner from the mean plane (through the centre of the corners,
 //                  perpendicular to the cross product of the diagonals) over the mean length of the diagonals
-//                  (format reference GEOMCHECK); 0 for a flat element
+//                  (GeometryCheck); 0 for a flat element
 //   Jacobian       the mapping of the square [-1, 1]^2 by the eight-node shape functions (the four-node ones
 //                  when the mid-side nodes are missing), at the four corners and the centre; the determinant is
 //                  the cross product of the tangents along the normal of the diagonals: a quarter of the area

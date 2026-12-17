@@ -1,0 +1,48 @@
+[executive]
+# ============================================================================
+# O_o_Model validation deck: ID namespaces: a PointMassInertia and a ViscousDamper2 with the same ID (SOL 101)
+#
+# Validates:
+#   - whether the solver accepts two entries of these types with one ID (a fatal
+#     message, a warning, or both kept), and which survives in GEOM2 / GEOM4
+#     (Parameter PostprocessingFile,-1 with the geometry) and in the listing echo
+# Settled (library item):
+#   - a mass element is numbered apart from the other elements: its ID is unique
+#     within its class of elements only, and both cards are kept (public
+#     files of the input format have such pairs)
+# Run notes:
+#   - a FATAL from the solver is a result too: bring the listing back whatever
+#     happens
+# Written for this project, to exercise the reader.
+# How to run it, what to bring back: validation/models/README.md.
+# ============================================================================
+SolutionSequence;101
+[case]
+TitleText;O_o_Model validation: ID namespaces
+BulkEcho;Sorted
+SinglePointConstrSelection;1
+StaticLoadSelection;1
+DisplacementOutput;All;PlotOnly
+ElemForceOutput;All;PlotOnly
+SubcaseStart;1
+LabelText;tip load
+[model]
+Parameter;PostprocessingFile;-1
+# A plate of 2 x 1 ShellQuad4 clamped at x = 0 and a PointMassInertia and a ViscousDamper2 with the
+# same ID. Units: mm, N, tonne.
+IsoMat;1;7.E+4;;0.33;2.7E-9
+ShellProp;1;1;2.;1;;1
+Node;1;;0.;0.;0.
+Node;2;;10.;0.;0.
+Node;3;;20.;0.;0.
+Node;4;;0.;10.;0.
+Node;5;;10.;10.;0.
+Node;6;;20.;10.;0.
+ShellQuad4;1;1;1;2;5;4
+ShellQuad4;2;1;2;3;6;5
+Node;7;;30.;0.;0.
+SinglePointConstrList;1;123456;1;4
+PointForceLoad;1;3;;1.;0.;0.;1.
+PointMassInertia;7;2;;0.001
+ViscousDamper2;7;7;2;3
+ViscousDamperProp;7;0.5

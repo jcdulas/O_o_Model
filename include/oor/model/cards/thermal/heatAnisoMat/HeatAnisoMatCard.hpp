@@ -7,11 +7,11 @@ namespace oor::model
 
 // One HeatAnisoMat card: the anisotropic heat transfer material of a conduction element.
 //
-// Card layout:
-//   HeatAnisoMat  MID  KXX  KXY  KXZ  KYY  KYZ  KZZ  CP
-//                 RHO  HGEN
-// The conductivity matrix is [[KXX KXY KXZ] [KXY KYY KYZ] [KXZ KYZ KZZ]]. A blank conductivity is 0.0 and a blank CP is
-// 0.0; RHO and HGEN are 1.0 when blank (format reference).
+// Record: HeatAnisoMat;id;conductivityXx;conductivityXy;conductivityXz;conductivityYy;conductivityYz;conductivityZz;
+//     specificHeat;density;heatGenerationFactor
+// The conductivity matrix is [[conductivityXx conductivityXy conductivityXz] [conductivityXy conductivityYy
+// conductivityYz] [conductivityXz conductivityYz conductivityZz]]. A blank conductivity is 0.0 and a blank specificHeat
+// is 0.0; density and heatGenerationFactor are 1.0 when blank (format).
 struct HeatAnisoMatCard
 {
     base::EntityId id = 0;

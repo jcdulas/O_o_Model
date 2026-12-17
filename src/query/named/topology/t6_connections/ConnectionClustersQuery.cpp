@@ -180,7 +180,8 @@ private:
             "connection system): a connection with such a grid point is in a cluster, alone or with the "
             "connections that share its connection-only points; a connection that links components directly is in "
             "none. Clusters are numbered from 1 by decreasing connection count, ties by the smallest connection ID. "
-            "connections lists the element IDs (an MPC equation by its set ID), connectionOnlyNodeIds the grid points "
+            "connections lists the element IDs (a multipoint constraint equation by its set ID), "
+            "connectionOnlyNodeIds the grid points "
             "only they use, components the components they touch. isSingleComponent: a cluster that touches one "
             "component only, which a group holding that component absorbs (its stamp is then part of the group's "
             "stamp, groupRevisions). revision is the revision stamp of its cards, as a signed int64. "
@@ -188,9 +189,11 @@ private:
             "first, then those in no cluster (the direct links between two components) by card type name and ID with "
             "a null clusterId: kind (rigid, rigidInterpolation, "
             "mpc, fastener, connector, contact, or mass for a mass on a point only connections use, which is a "
-            "connection), card, id (the element ID; the set ID of an MPC equation, one row per equation), nodeIds (the "
+            "connection), card, id (the element ID; the set ID of a multipoint constraint equation, one row per "
+            "equation), nodeIds (the "
             "grid points it acts on, in the order of the card: a Fastener or a Weld the grid points of the shells it "
-            "pierces (fastenerPiercings) and its GA and GB, never GS) and revision (the stamp of its card).";
+            "pierces (fastenerPiercings) and its nodeA and nodeB, never spotNode) and revision (the stamp of its "
+            "card).";
         info.detailParameter = "detail";
         info.parameters = {parameter("detail", ParameterKind::Text, "\"clusters\"", "\"clusters\" or \"connections\"")};
         const std::vector<ParameterInfo> contact = contactParameters();

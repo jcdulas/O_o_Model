@@ -16,13 +16,13 @@
 namespace oor::model
 {
 
-// The TYPE field: the name of the property card whose data the distribution replaces. The enumerators are numbered in
+// The type field: the name of the property card whose data the distribution replaces. The enumerators are numbered in
 // the order of DISTRIBUTED_PROPERTY_WORDS, which holds the neutral card names, as a record writes them.
 enum class DistributedPropertyType : std::uint8_t
 {
     BarProp,
     BeamProp,
-    BeamProp3,
+    Beam3Prop,
     CompProp,
     CompPropGlobal,
     RodProp,
@@ -33,7 +33,7 @@ enum class DistributedPropertyType : std::uint8_t
 };
 
 inline constexpr std::array<std::string_view, 10> DISTRIBUTED_PROPERTY_WORDS{
-    "BarProp", "BeamProp",       "BeamProp3", "CompProp",  "CompPropGlobal",
+    "BarProp", "BeamProp",       "Beam3Prop", "CompProp",  "CompPropGlobal",
     "RodProp", "ShearPanelProp", "ShellProp", "SolidProp", "TubeProp"};
 
 // The problem with the elements one distribution card lists, if there is one: each must be a positive ID, and none may

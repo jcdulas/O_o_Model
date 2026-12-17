@@ -2,11 +2,11 @@
 #include "oor/analysis/geometry/AeroPanels.hpp"
 #include "oor/base/errors/OorError.hpp"
 #include "oor/model/cards/aero/AeroBoxRanges.hpp"
-#include "oor/model/cards/aero/aeroBody2/AeroBody2Table.hpp"
-#include "oor/model/cards/aero/aeroLiftingPanel1/AeroLiftingPanel1Table.hpp"
-#include "oor/model/cards/aero/aeroMachBoxPanel3/AeroMachBoxPanel3Table.hpp"
-#include "oor/model/cards/aero/aeroPistonPanel5/AeroPistonPanel5Table.hpp"
-#include "oor/model/cards/aero/aeroStripPanel4/AeroStripPanel4Table.hpp"
+#include "oor/model/cards/aero/aeroBody/AeroBodyTable.hpp"
+#include "oor/model/cards/aero/aeroLiftingPanel/AeroLiftingPanelTable.hpp"
+#include "oor/model/cards/aero/aeroMachBoxPanel/AeroMachBoxPanelTable.hpp"
+#include "oor/model/cards/aero/aeroPistonPanel/AeroPistonPanelTable.hpp"
+#include "oor/model/cards/aero/aeroStripPanel/AeroStripPanelTable.hpp"
 #include "oor/query/named/TableBuilder.hpp"
 #include "oor/query/named/common/CardList.hpp"
 #include "oor/query/named/topology/t10_aero/AeroQueries.hpp"
@@ -24,8 +24,8 @@ namespace
 
 constexpr double NOT_A_NUMBER = std::numeric_limits<double>::quiet_NaN();
 
-// A panel card as the table shows it: the fields the five CAERO cards share, each optional where a card has no such
-// field. A blank division number or list (0 on the card) is not given.
+// A panel card as the table shows it: the fields the five aerodynamic panel or body cards share, each optional where a
+// card has no such field. A blank division number or list (0 on the card) is not given.
 struct Panel
 {
     Panel(base::EntityId cardEid, std::string cardType, base::EntityId property, base::EntityId system)
@@ -44,7 +44,7 @@ struct Panel
     std::optional<base::EntityId> group;
     std::array<double, 3> point1 = {};
     double chord1 = 0.0;
-    std::optional<std::array<double, 3>> point4; // a body (AeroBody2) has one point only
+    std::optional<std::array<double, 3>> point4; // a body (AeroBody) has one point only
     double chord4 = 0.0;
 };
 
@@ -53,13 +53,13 @@ std::optional<std::int32_t> given(std::int32_t value)
     return value != 0 ? std::optional<std::int32_t>(value) : std::nullopt;
 }
 
-// The panel cards of the model, by EID.
+// The panel cards of the model, by id.
 std::vector<Panel> readPanels(const model::Model& model)
 {
     std::vector<Panel> panels;
-    for (const model::AeroLiftingPanel1Card& card : aero::cardsOf<model::AeroLiftingPanel1Table>(model))
+    for (const model::AeroLiftingPanelCard& card : aero::cardsOf<model::AeroLiftingPanelTable>(model))
     {
-        Panel panel{card.id, "AeroLiftingPanel1", card.propId, card.positionFrameId};
+        Panel panel{card.id, "AeroLiftingPanel", card.propId, card.positionFrameId};
         panel.spanCount = given(card.spanBoxCount);
         panel.chordCount = given(card.chordBoxCount);
         panel.spanList = given(card.spanDivisionListId);
@@ -71,11 +71,11 @@ std::vector<Panel> readPanels(const model::Model& model)
         panel.chord4 = card.tipChord;
         panels.push_back(std::move(panel));
     }
-    // A body is cut along its axis, which is the chord direction of a panel: NSB and LSB go in the chord columns, the
-    // interference elements (NINT and LINT) in the span columns.
-    for (const model::AeroBody2Card& card : aero::cardsOf<model::AeroBody2Table>(model))
+    // A body is cut along its axis, which is the chord direction of a panel: slenderElemCount and slenderListId go in
+    // the chord columns, the interference elements (interferenceElemCount and interferenceListId) in the span columns.
+    for (const model::AeroBodyCard& card : aero::cardsOf<model::AeroBodyTable>(model))
     {
-        Panel panel{card.id, "AeroBody2", card.propId, card.positionFrameId};
+        Panel panel{card.id, "AeroBody", card.propId, card.positionFrameId};
         panel.chordCount = given(card.slenderElemCount);
         panel.chordList = given(card.slenderListId);
         panel.spanCount = given(card.interferenceElemCount);
@@ -85,18 +85,18 @@ std::vector<Panel> readPanels(const model::Model& model)
         panel.chord1 = card.length;
         panels.push_back(std::move(panel));
     }
-    for (const model::AeroMachBoxPanel3Card& card : aero::cardsOf<model::AeroMachBoxPanel3Table>(model))
+    for (const model::AeroMachBoxPanelCard& card : aero::cardsOf<model::AeroMachBoxPanelTable>(model))
     {
-        Panel panel{card.id, "AeroMachBoxPanel3", card.propId, card.positionFrameId};
+        Panel panel{card.id, "AeroMachBoxPanel", card.propId, card.positionFrameId};
         panel.point1 = card.point1;
         panel.chord1 = card.rootChord;
         panel.point4 = card.point4;
         panel.chord4 = card.tipChord;
         panels.push_back(std::move(panel));
     }
-    for (const model::AeroStripPanel4Card& card : aero::cardsOf<model::AeroStripPanel4Table>(model))
+    for (const model::AeroStripPanelCard& card : aero::cardsOf<model::AeroStripPanelTable>(model))
     {
-        Panel panel{card.id, "AeroStripPanel4", card.propId, card.positionFrameId};
+        Panel panel{card.id, "AeroStripPanel", card.propId, card.positionFrameId};
         panel.spanCount = given(card.spanBoxCount);
         panel.spanList = given(card.spanDivisionListId);
         panel.point1 = card.point1;
@@ -105,9 +105,9 @@ std::vector<Panel> readPanels(const model::Model& model)
         panel.chord4 = card.tipChord;
         panels.push_back(std::move(panel));
     }
-    for (const model::AeroPistonPanel5Card& card : aero::cardsOf<model::AeroPistonPanel5Table>(model))
+    for (const model::AeroPistonPanelCard& card : aero::cardsOf<model::AeroPistonPanelTable>(model))
     {
-        Panel panel{card.id, "AeroPistonPanel5", card.propId, card.positionFrameId};
+        Panel panel{card.id, "AeroPistonPanel", card.propId, card.positionFrameId};
         panel.spanCount = given(card.spanBoxCount);
         panel.spanList = given(card.spanDivisionListId);
         panel.point1 = card.point1;
@@ -140,8 +140,8 @@ struct PanelColumns
     }
 };
 
-// aeroPanelsTable: the AeroLiftingPanel1 to AeroPistonPanel5 cards with their leading edge in the basic system and the
-// boxes they own.
+// aeroPanelsTable: the AeroLiftingPanel, AeroBody, AeroMachBoxPanel, AeroStripPanel, AeroPistonPanel cards with their
+// leading edge in the basic system and the boxes they own.
 class AeroPanelsTableQuery final : public QueryBase
 {
 public:
@@ -175,7 +175,7 @@ public:
             PanelColumns::put(panel.chordList, columns.chordList, columns.chordListValid);
             PanelColumns::put(panel.group, columns.group, columns.groupValid);
             addOutline(frame, panel, columns);
-            // The first box is the EID; the card owns the IDs up to its last box when its divisions are known.
+            // The first box is the id; the card owns the IDs up to its last box when its divisions are known.
             const model::AeroBoxRange* owned = ranges.owner(panel.eid);
             const bool known = owned != nullptr && owned->panelId == panel.eid && owned->countKnown;
             columns.first.push_back(panel.eid);
@@ -252,7 +252,8 @@ private:
         info.name = "aeroPanelsTable";
         info.family = "T10";
         info.description =
-            "The aerodynamic macro elements (AeroLiftingPanel1 to AeroPistonPanel5), one row for each. The leading "
+            "The aerodynamic macro elements (AeroLiftingPanel, AeroBody, AeroMachBoxPanel, AeroStripPanel, "
+            "AeroPistonPanel), one row for each. The leading "
             "edge points 1 and 4 are "
             "taken from the system `positionFrameId` of the card to the basic system; `x12` and `x43` are the chords "
             "of the card. "
@@ -260,15 +261,17 @@ private:
             "perpendicular to the flow) and `area` the trapezoid (x12 + x43) / 2 times the span, which is the sum of "
             "the areas of its boxes when their division points run from 0 to 1 (an AeroFactorList list may leave a "
             "strip "
-            "out). An AeroBody2 body has its nose and length only (point 4, the second chord, the span "
-            "and the area are null); its `chordBoxCount` and `chordDivisionListId` are NSB and LSB and its "
-            "`spanBoxCount` and `spanDivisionListId` NINT and "
-            "LINT. An AeroMachBoxPanel3 has no divisions on the card. An AeroStripPanel4 or AeroPistonPanel5 strip "
+            "out). An AeroBody body has its nose and length only (point 4, the second chord, the span "
+            "and the area are null); its `chordBoxCount` and `chordDivisionListId` come from slenderElemCount and "
+            "slenderListId and its "
+            "`spanBoxCount` and `spanDivisionListId` from interferenceElemCount and "
+            "interferenceListId. An AeroMachBoxPanel has no divisions on the card. An AeroStripPanel or "
+            "AeroPistonPanel strip "
             "panel has no chord divisions. A "
-            "blank division number or list is null; `interferenceGroupId` is null for a card with no IGID. The boxes "
+            "blank division number or list is null; `interferenceGroupId` is null for a card with none. The boxes "
             "of a panel are "
-            "numbered from its EID on: `firstBox` is the EID and `boxCount` the number of IDs the card owns (null "
-            "when the AEFACT that cuts it is missing or has fewer than two points).";
+            "numbered from its id on: `firstBox` is the id and `boxCount` the number of IDs the card owns (null "
+            "when the AeroFactorList that cuts it is missing or has fewer than two points).";
         info.parameters = {parameter("elementIds", ParameterKind::IdList, "None", "the panels to list")};
         info.defaultSort = "elementId";
         ColumnListBuilder columns;

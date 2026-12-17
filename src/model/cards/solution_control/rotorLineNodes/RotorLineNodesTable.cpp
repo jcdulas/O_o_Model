@@ -15,7 +15,7 @@ bool isWord(std::string_view text, std::string_view word)
     return (text == word);
 }
 
-// How many fields a run takes: one, or "a THRU b" (three), or "a THRU b BY c" (five).
+// How many fields a run takes: one, or "a Through b" (three), or "a Through b By c" (five).
 int fieldsOf(const RotorLineNodesRun& run)
 {
     if (run.first == run.last && run.increment == 1)
@@ -89,7 +89,7 @@ void RotorLineNodesFormat::write(const RotorLineNodesCard& card, FieldWriter& wr
     int field = 2;
     for (const RotorLineNodesRun& run : card.runs)
     {
-        // A run that does not fit in what is left of the line goes to the next one (its THRU is then in the second
+        // A run that does not fit in what is left of the line goes to the next one (its Through is then in the second
         // field of the line, never in the first).
         const int width = fieldsOf(run);
         const int column = (field - 1) % FIELDS_PER_LINE; // 0 for the first field of a line

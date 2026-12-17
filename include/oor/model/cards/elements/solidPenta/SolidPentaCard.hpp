@@ -10,13 +10,11 @@ namespace oor::model
 
 // One SolidPenta card: a five-sided solid element with six to fifteen grid points.
 //
-// Card layout:
-//   SolidPenta  EID  PID  G1  G2  G3  G4  G5  G6
-//               G7   G8  G9  G10 G11 G12 G13 G14
-//               G15
+// Record: SolidPenta;id;propId;node1;node2;node3;node4;node5;node6;node7;node8;node9;node10;node11;node12;node13;
+//     node14;node15
 //
-// G1 to G6 are the corners; G7 to G15 are the optional points on the edges. `nodes` always has room for all fifteen: an
-// edge point that is blank on the card (or zero) is 0, so that the edge a point belongs to is its position.
+// node1 to node6 are the corners; node7 to node15 are the optional points on the edges. `nodes` always has room for all
+// fifteen: an edge point that is blank on the card (or zero) is 0, so that the edge a point belongs to is its position.
 struct SolidPentaCard
 {
     static constexpr std::size_t CORNER_COUNT = 6;

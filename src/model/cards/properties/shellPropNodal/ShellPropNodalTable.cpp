@@ -15,12 +15,12 @@ constexpr int FIELD_INTEGRATION_POINT_COUNT = 5;
 constexpr int FIELD_SHEAR_FACTOR = 6;
 constexpr int FIELD_REFERENCE_SURFACE = 7;
 constexpr int FIELD_SPIN_CORRECTION = 8;
-constexpr int FIELD_THICKNESS1 = 9; // T1 to T4: fields 9 to 12, on the continuation line
+constexpr int FIELD_THICKNESS1 = 9; // thickness1 to thickness4: fields 9 to 12, on the continuation line
 constexpr int FIELD_TRANSVERSE_SHEAR = 13;
 constexpr int FIELD_SHEAR_LOCKING = 14;
 
-// The FORM field: blank (the formulation then depends on the element), a word of the table of the format reference, or
-// the CO-TRIA spelling (a letter O) also seen for the same triangle.
+// The formulation field: blank (the formulation then depends on the element), a word of the table of the format, or
+// the C0Triangle spelling (a letter O) also seen for the same triangle.
 std::optional<ShellPropNodalForm> readForm(FieldReader& reader)
 {
     if ((reader.text(FIELD_FORMULATION) == "C0Triangle"))
@@ -88,7 +88,7 @@ void ShellPropNodalFormat::write(const ShellPropNodalCard& card, FieldWriter& wr
     writeOptionalKeyword(writer, FIELD_FORMULATION, SHELL_PROP_NODAL_FORM_WORDS, card.formulation);
     writeKeywordUnlessDefault(writer, FIELD_QUADRATURE, SHELL_PROP_NODAL_QUADRATURE_WORDS, card.quadrature,
                               ShellPropNodalQuadrature::Gauss);
-    // The default of the number of points depends on FORM: stored resolved, so always written.
+    // The default of the number of points depends on formulation: stored resolved, so always written.
     writer.integer(FIELD_INTEGRATION_POINT_COUNT, card.integrationPointCount);
     writer.realUnlessDefault(FIELD_SHEAR_FACTOR, card.shearFactor, ShellPropNodalCard::DEFAULT_SHEAR_FACTOR);
     writeKeywordUnlessDefault(writer, FIELD_REFERENCE_SURFACE, SHELL_PROP_NODAL_REFERENCE_WORDS, card.referenceSurface,

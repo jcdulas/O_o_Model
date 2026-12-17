@@ -3,15 +3,15 @@
 # O_o_Model test model: synchronous unbalance response (SOL 108)
 #
 # Covers:
-#   - cards: UNBALNC, ROTHYBD (with HYBDAMP), RSPINR, RGYRO
+#   - cards: RotorUnbalanceLoad, RotorHybridDamping (with HybridDamping), RotorRelativeSpin, RotordynamicParams
 #   - solution: SOL 108 (direct frequency response with gyroscopic effects)
-#   - outputs: displacements: complex magnitude/phase, SORT1
+#   - outputs: displacements: complex magnitude/phase, SortByPoint
 # Run notes:
-#   - RGYRO = 200: synchronous analysis, the excitation frequency is the speed
-#     of the reference rotor 10 (600 to 6000 rpm, 10 to 100 Hz); DLOAD = 300
-#     selects the unbalance UNBALNC 300 (10 g at 10 mm on the disk of rotor
+#   - RotordynamicSelection = 200: synchronous analysis, the excitation frequency is the speed
+#     of the reference rotor 10 (600 to 6000 rpm, 10 to 100 Hz); DynamicLoadSelection = 300
+#     selects the unbalance RotorUnbalanceLoad 300 (10 g at 10 mm on the disk of rotor
 #     10)
-#   - ROTHYBD gives rotor 10 the hybrid modal damping of HYBDAMP 11 (2 percent
+#   - RotorHybridDamping gives rotor 10 the hybrid modal damping of HybridDamping 11 (2 percent
 #     on its first 6 modes)
 # Written for this project, to exercise the reader.
 # How to run it, what to bring back: validation/models/README.md.
@@ -29,7 +29,7 @@ SubcaseStart;1
 LabelText;run-up, disk unbalance
 [model]
 Parameter;PostprocessingFile;-1
-FreqLinearSteps1;41;10.;2.;45
+FreqLinearSteps;41;10.;2.;45
 RotorRelativeSpin;10;1001;1005;RevolutionsPerMinute;;1.
 RotorRelativeSpin;20;2001;2003;RevolutionsPerMinute;;2.
 RotordynamicParams;200;SynchronousWhirl;10;RevolutionsPerMinute;600.;6.E+3
@@ -40,5 +40,5 @@ RotorUnbalanceLoad;300;;1.E-5;1003;0.;1.;0.;;10.;0.;;0.
 RotorHybridDamping;10;11
 HybridDamping;11;12;13
 LanczosEigenMethod;12;;;6
-TableModalDamping1;13;CriticalDamping;0.;0.02;1.E+3;0.02;EndTable
+TableModalDamping;13;CriticalDamping;0.;0.02;1.E+3;0.02;EndTable
 Include;rotor_line_model.oos

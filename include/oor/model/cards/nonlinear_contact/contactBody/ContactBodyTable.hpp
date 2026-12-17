@@ -19,15 +19,15 @@ struct ContactBodyFormat
     [[nodiscard]] static std::optional<ContactBodyCard> read(FieldReader& reader);
     static void write(const ContactBodyCard& card, FieldWriter& writer);
 
-    // The names of the fields of the HEAT lines, with what each holds.
+    // The names of the fields of the HeatTransfer lines, with what each holds.
     [[nodiscard]] static std::span<const ContactParameterRule> heatRules();
 };
 
-// All the ContactBody cards. The BID is unique among them (IdSpace::PerCardType, category ContactBody, shared with
-// ContactBody1, ContactFaceRegion and ContactNodeRegion). The cards are kept whole (CardRows): the sections are
-// optional and few cards have more than the first line; the query engine reads the ID only. BSID, the grid points of
-// the rigid body and of its patches and Bezier surface are references; the table IDs among the values are not (a table
-// may be a TABL3D).
+// All the ContactBody cards. The id is unique among them (IdSpace::PerCardType, category ContactBody, shared with
+// ContactBodyWithParams, ContactFaceRegion and ContactNodeRegion). The cards are kept whole (CardRows): the sections
+// are optional and few cards have more than the first line; the query engine reads the ID only. surfaceId, the grid
+// points of the rigid body and of its patches and Bezier surface are references; the table IDs among the values are not
+// (a table may be a table of several variables).
 class ContactBodyTable final : public TypedTable<ContactBodyTable, ContactBodyCard>
 {
 public:

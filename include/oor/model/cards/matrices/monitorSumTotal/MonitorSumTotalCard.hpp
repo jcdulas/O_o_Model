@@ -10,7 +10,7 @@
 namespace oor::model
 {
 
-// A monitor result that a MonitorSumTotal adds: its kind and its NAME.
+// A monitor result that a MonitorSumTotal adds: its kind and its entryName.
 struct MonitorSumTotalMember
 {
     MonitorResultType type = MonitorResultType::AeroPoint;
@@ -20,24 +20,26 @@ struct MonitorSumTotalMember
 };
 
 // One MonitorSumTotal card: a new monitor result that is the sum of existing force and moment monitor results
-// (AMONPNT1, SMONPNT1 and MonitorNodeForceSum3) with the moments transferred to the point (X, Y, Z) of the system CP
-// (the sum of the partial rigid body vectors of the monitor points). The sum fills the components AXES of the new
-// result in the system CD.
+// (AeroMonitorIntegratedLoad, StructMonitorIntegratedLoad and MonitorNodeForceSum) with the moments transferred to the
+// point (xCoord, yCoord, zCoord) of the system positionFrameId (the sum of the partial rigid body vectors of the
+// monitor points). The sum fills the components outputAxes of the new result in the system displacementFrameId.
 //
-// Card layout: MonitorSumTotal  NAME  LABEL (fields 3 to 9: up to 56 characters)
-//                              AXES  CP  X  Y  Z  CD
-//                              MTYP1  NAME1a  NAME1b  NAME1c  NAME1d  NAME1e  NAME1f  NAME1g
-//                              MTYP2  NAME2a  ...
-// In this library's numbering (field 1 is NAME): LABEL is fields 2 to 8, AXES, CP, X, Y, Z and CD are fields 9 to 14 of
-// the line after the head, and each line after that holds an MTYP in its first field and up to seven names in the
-// others. A line whose MTYP is blank goes on with the type above it (the format draws no such line, but a type that has
-// more than seven names needs one). The card keeps the members in one list in the order of the lines; the members of
-// one type in a row are written under one MTYP, seven to a line. CP defaults to 0 and CD to CP, which is kept resolved
-// and always written.
+// Record: MonitorSumTotal;entryName;label;outputAxes;positionFrameId;xCoord;yCoord;zCoord;displacementFrameId;
+//     <keyed sections>
+//   AeroMonitorIntegratedLoad;<members: memberName>
+//   StructMonitorIntegratedLoad;<members: memberName>
+//   MonitorNodeForceSum;<members: memberName>
+// In this library's numbering (field 1 is entryName): label is fields 2 to 8, outputAxes, positionFrameId, xCoord,
+// yCoord, zCoord and displacementFrameId are fields 9 to 14 of the line after the head, and each line after that holds
+// a memberType in its first field and up to seven names in the others. A line whose memberType is blank goes on with
+// the type above it (the format draws no such line, but a type that has more than seven names needs one). The card
+// keeps the members in one list in the order of the lines; the members of one type in a row are written under one
+// memberType, seven to a line. positionFrameId defaults to 0 and displacementFrameId to positionFrameId, which is kept
+// resolved and always written.
 //
-// A class word (AMONPNT1, MonitorNodeForceSum3, ...) in a name field is read as the name of a monitor point, as the
-// layout has it. The sum can name the results of another MonitorSumTotal or a MonitorSumLocated, so a name may be one
-// of these cards; no reference is visited for a name, and NAME is kept in upper case. CP and CD are coordinate systems.
+// A class word (AeroMonitorIntegratedLoad, MonitorNodeForceSum, ...) in a name field is read as the name of a monitor
+// point, as the of these cards; no reference is visited for a name, and entryName is kept in upper case.
+// positionFrameId and displacementFrameId are coordinate systems.
 struct MonitorSumTotalCard
 {
     std::string entryName;       // up to 8 characters, upper case
@@ -47,7 +49,7 @@ struct MonitorSumTotalCard
     double xCoord = 0.0;
     double yCoord = 0.0;
     double zCoord = 0.0;
-    base::EntityId displacementFrameId = 0; // CD blank: the system of CP
+    base::EntityId displacementFrameId = 0; // displacementFrameId blank: the system of positionFrameId
     std::vector<MonitorSumTotalMember> members;
 
     [[nodiscard]] bool operator==(const MonitorSumTotalCard&) const noexcept = default;

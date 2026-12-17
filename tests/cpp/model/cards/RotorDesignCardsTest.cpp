@@ -1,9 +1,9 @@
 // Checks of the rotor and design region cards: the rotor cards (RotorModel3D, RotorAxisym, RotorSuperelement,
 // RotorRelativeSpin, RotorTransientSpin, ReferenceRotor, SuperelementReferenceRotor, RotorInitialBend,
 // CampbellDiagram), the discrete values and the design regions (DesignDiscreteValues, DesignBeadRegion,
-// DesignTopometryRegion, DesignLoadRelation1, DesignControlSurface), and what the new kinds of reference (Rotor,
+// DesignTopometryRegion, DesignLoadRelationLinear, DesignControlSurface), and what the new kinds of reference (Rotor,
 // DiscreteValueSet) gave to the cards that were there before them (RotorLineNodes, RotordynamicParams,
-// RotorHybridDamping, DesignVar). Per card: the fields in their format reference positions, the defaults, the variants,
+// RotorHybridDamping, DesignVar). Per card: the fields in their format positions, the defaults, the variants,
 // the references it lists and what each one points to, the renumbering of the spaces it owns or names, the refused
 // values and the round trip through the three formats. The generic tests of CardRoundTripTest.cpp read, write and copy
 // every sample; this file covers what each card means.
@@ -12,7 +12,7 @@
 #include "oor/model/cards/optimisation/designBeadRegion/DesignBeadRegionTable.hpp"
 #include "oor/model/cards/optimisation/designControlSurface/DesignControlSurfaceTable.hpp"
 #include "oor/model/cards/optimisation/designDiscreteValues/DesignDiscreteValuesTable.hpp"
-#include "oor/model/cards/optimisation/designLoadRelation1/DesignLoadRelation1Table.hpp"
+#include "oor/model/cards/optimisation/designLoadRelationLinear/DesignLoadRelationLinearTable.hpp"
 #include "oor/model/cards/optimisation/designTopometryRegion/DesignTopometryRegionTable.hpp"
 #include "oor/model/cards/optimisation/designVar/DesignVarTable.hpp"
 #include "oor/model/cards/solution_control/campbellDiagram/CampbellDiagramTable.hpp"
@@ -99,7 +99,7 @@ const std::string ROTOR_WORLD_TEXT = NODES_TEXT +
                                      "Rod2;21;7;2;3\n"
                                      "SuperelementInteriorNodes;5;3\n"
                                      "PointForceLoad;9;1;;1.;0.;0.;1.\n"
-                                     "TableDynamic1;40;;;0.;1.;1.;2.;EndTable\n"
+                                     "TableDynamic;40;;;0.;1.;1.;2.;EndTable\n"
                                      "RotorLineNodes;11;1;2\n"
                                      "RotorModel3D;12;;Elements;2;20;21;Axis;2;1;3\n"
                                      "RotorAxisym;13;Node;1;2\n"
@@ -165,7 +165,8 @@ TEST_CASE("a RotordynamicParams names its reference rotor, and a rotor of anothe
         "Node;1\nNode;2\nRotorLineNodes;5;1;2\nRotordynamicParams;1;SynchronousWhirl;5;"
         "RevolutionsPerMinute\nRotordynamicParams;2;SynchronousWhirl;7;RevolutionsPerMinute;;;;10");
     REQUIRE(referencesOf<RotordynamicParamsTable>(model, 0) == Seens{{"referenceRotorId", ReferenceTarget::Rotor, 5}});
-    REQUIRE(referencesOf<RotordynamicParamsTable>(model, 1).empty()); // ROTRSEID 10: the rotor is a card of that part
+    REQUIRE(referencesOf<RotordynamicParamsTable>(model, 1)
+                .empty()); // rotorSuperelementId 10: the rotor is a card of that part
     REQUIRE(unresolvedIn(model) == 0);
     REQUIRE(unresolvedIn(readBulk("RotordynamicParams;1;SynchronousWhirl;7;RevolutionsPerMinute")) == 1);
 
@@ -215,11 +216,11 @@ TEST_CASE("an edited RotorModel3D, SuperelementReferenceRotor, DesignDiscreteVal
     REQUIRE(cardAt<RotorModel3DTable>(model).id == 99); // the number is in the value and in its column
     REQUIRE(model.table<RotorModel3DTable>().idColumn().get(0) == 99);
 
-    SuperelementReferenceRotorCard refrtse = cardAt<SuperelementReferenceRotorTable>(model);
-    refrtse.rotors.push_back(RotorInSuperelement{14, -1});
-    REQUIRE(SuperelementReferenceRotorFormat::check(refrtse).has_value());
-    refrtse.rotors.back().superelement = 2;
-    REQUIRE_FALSE(SuperelementReferenceRotorFormat::check(refrtse).has_value());
+    SuperelementReferenceRotorCard superelementReferenceRotorCard = cardAt<SuperelementReferenceRotorTable>(model);
+    superelementReferenceRotorCard.rotors.push_back(RotorInSuperelement{14, -1});
+    REQUIRE(SuperelementReferenceRotorFormat::check(superelementReferenceRotorCard).has_value());
+    superelementReferenceRotorCard.rotors.back().superelement = 2;
+    REQUIRE_FALSE(SuperelementReferenceRotorFormat::check(superelementReferenceRotorCard).has_value());
 
     DesignDiscreteValuesCard values = cardAt<DesignDiscreteValuesTable>(model);
     values.values.push_back(DesignDiscreteValuesRun{1.0, 2.0, -0.5});
@@ -230,16 +231,16 @@ TEST_CASE("an edited RotorModel3D, SuperelementReferenceRotor, DesignDiscreteVal
     REQUIRE(designDiscreteValuesValues(cardAt<DesignDiscreteValuesTable>(model)) ==
             std::vector<double>{500.0, 1000.0, 1.0, 1.5, 2.0});
 
-    // The bounds are resolved when the card is read, not when it is edited: a new XINIT leaves them as they are.
-    DesignTopometryRegionCard tomvar = cardAt<DesignTopometryRegionTable>(model);
-    REQUIRE((tomvar.lowerBound == 5.0 && tomvar.upperBound == 15.0));
-    tomvar.initialValue = 20.0;
-    REQUIRE((tomvar.lowerBound == 5.0 && tomvar.upperBound == 15.0));
-    tomvar.lowerBound.reset();
-    tomvar.resolveDefaultBounds();
-    REQUIRE(tomvar.lowerBound == 10.0);
-    tomvar.field = DesignField{"0"};
-    REQUIRE(DesignTopometryRegionFormat::check(tomvar).has_value());
+    // The bounds are resolved when the card is read, not when it is edited: a new initialValue leaves them as they are.
+    DesignTopometryRegionCard designTopometryRegionCard = cardAt<DesignTopometryRegionTable>(model);
+    REQUIRE((designTopometryRegionCard.lowerBound == 5.0 && designTopometryRegionCard.upperBound == 15.0));
+    designTopometryRegionCard.initialValue = 20.0;
+    REQUIRE((designTopometryRegionCard.lowerBound == 5.0 && designTopometryRegionCard.upperBound == 15.0));
+    designTopometryRegionCard.lowerBound.reset();
+    designTopometryRegionCard.resolveDefaultBounds();
+    REQUIRE(designTopometryRegionCard.lowerBound == 10.0);
+    designTopometryRegionCard.field = DesignField{"0"};
+    REQUIRE(DesignTopometryRegionFormat::check(designTopometryRegionCard).has_value());
 
     // A deleted card is gone from its table, and a model that was edited writes and reads back.
     model.remove(where(typeIndexOf<DesignControlSurfaceTable>()));
@@ -271,7 +272,7 @@ TEST_CASE("a RotorModel3D lists elements, properties and the axis of rotation, e
     REQUIRE(example.elements == Runs{ContactRun{10, 12, 1}});
     REQUIRE(example.properties == Runs{ContactRun{1, 5, 1}});
     REQUIRE(example.axis == std::vector<base::EntityId>{1, 2});
-    // A blank FRAME is FIX; a card with properties only has no ELEM line.
+    // A blank frame is FIX; a card with properties only has no Elements line.
     const RotorModel3DCard properties = cardAt<RotorModel3DTable>(model, 1);
     REQUIRE((properties.frame == RotorModel3DFrame::Fixed && properties.elements.empty()));
     REQUIRE(properties.properties == Runs{ContactRun{3, 3, 1}});
@@ -312,8 +313,7 @@ TEST_CASE("a RotorModel3D lists elements, properties and the axis of rotation, e
     REQUIRE(unresolvedIn(small) == 0);
 }
 
-TEST_CASE("a RotorModel3D refuses an order, a layout or a value the format reference does not allow",
-          "[model][cards][rotor]")
+TEST_CASE("a RotorModel3D refuses an order, a layout or a value the format does not allow", "[model][cards][rotor]")
 {
     expectInvalid("RotorModel3D;0;;Elements;1;10;Axis;2;1;2", "id");
     expectInvalid("RotorModel3D;10;SPIN;Elements;1;10;Axis;2;1;2", "frame");
@@ -321,10 +321,10 @@ TEST_CASE("a RotorModel3D refuses an order, a layout or a value the format refer
     expectInvalid("RotorModel3D;10;;Elements;1;10", "ids");          // the axis is needed
     expectInvalid("RotorModel3D;10;;Elements;1;10;Axis;1;1", "ids"); // and has two grid points at least
     expectInvalid("RotorModel3D;10;;Property;1;3;Elements;1;10;Axis;2;1;2",
-                  "listKind");                                                   // ELEM first when both are given
+                  "listKind");                                                   // Elements first when both are given
     expectInvalid("RotorModel3D;10;;Elements;;Axis;2;1;2", "ids");               // a keyword with nothing after it
     expectInvalid("RotorModel3D;10;;Elements;3;10;Through;5;Axis;2;1;2", "ids"); // a range goes up
-    expectInvalid("RotorModel3D;10;;Elements;5;10;Through;12;By;2;Axis;2;1;2", "ids"); // the format has no BY here
+    expectInvalid("RotorModel3D;10;;Elements;5;10;Through;12;By;2;Axis;2;1;2", "ids"); // the format has no By here
     expectInvalid("RotorModel3D;10;;Elements;1;10;Axis;3;1;Through;5", "ids");         // the axis is a list of grids
     expectInvalid("RotorModel3D;10;;Elements;1;0;Axis;2;1;2", "ids");
     expectInvalid("RotorModel3D;10;;Elements;1;10;Axis;2;1;0", "ids");
@@ -362,7 +362,7 @@ TEST_CASE("a RotorAxisym lists elements, properties or grid points of an axisymm
     // Several cards make one rotor: the ROTORID is shared, no ID is repeated in error.
     REQUIRE(cardAt<RotorAxisymTable>(model, 3).id == 100);
     const RotorAxisymCard stepped = cardAt<RotorAxisymTable>(model, 4);
-    REQUIRE(stepped.ids == Runs{ContactRun{100, 200, 10}}); // BY is kept
+    REQUIRE(stepped.ids == Runs{ContactRun{100, 200, 10}}); // By is kept
     const RotorAxisymCard longList = cardAt<RotorAxisymTable>(model, 5);
     REQUIRE(longList.ids.size() == 9);
     REQUIRE((longList.ids[6] == ContactRun{7, 7, 1} && longList.ids[8] == ContactRun{9, 20, 1}));
@@ -395,7 +395,7 @@ TEST_CASE("a RotorAxisym lists elements, properties or grid points of an axisymm
     REQUIRE(unresolvedIn(readBulk("RotorAxisym;15;Node;1;3")) == 2);
 }
 
-TEST_CASE("a RotorAxisym refuses a list the format reference does not allow", "[model][cards][rotor]")
+TEST_CASE("a RotorAxisym refuses a list the format does not allow", "[model][cards][rotor]")
 {
     expectInvalid("RotorAxisym;0;Elements;5", "id");
     expectInvalid("RotorAxisym;1", "listType");
@@ -416,8 +416,9 @@ TEST_CASE("a RotorAxisym refuses a list the format reference does not allow", "[
 // RotorSuperelement
 // ---------------------------------------------------------------------------------------------------------------------
 
-TEST_CASE("a RotorSuperelement names a rotor and the superelement that holds it, and SEOPT is 1 when blank",
-          "[model][cards][rotor]")
+TEST_CASE(
+    "a RotorSuperelement names a rotor and the superelement that holds it, and superelementOption is 1 when blank",
+    "[model][cards][rotor]")
 {
     Model model = readBulk(
         "Node;5;;0.;0.;0.\n"
@@ -512,8 +513,8 @@ TEST_CASE("a RotorRelativeSpin looks up its rotor and its grid points only when 
         "RotorRelativeSpin;120;1101;1102;RevolutionsPerMinute;130;;6\nRotorRelativeSpin;40;2;1;Frequency;;2."
         "\nRotorRelativeSpin;41;2;1;Frequency;"
         "60\n");
-    // ROTRSEID 6: the rotor and its grid points are cards of the part of the superelement; the DesignDiscreteValues is
-    // not.
+    // rotorSuperelementId 6: the rotor and its grid points are cards of the part of the superelement; the
+    // DesignDiscreteValues is not.
     REQUIRE(referencesOf<RotorRelativeSpinTable>(model, 0) ==
             Seens{{"spinTableId", ReferenceTarget::DiscreteValueSet, 130}});
     REQUIRE(referencesOf<RotorRelativeSpinTable>(model, 1) == Seens{{"rotorId", ReferenceTarget::Rotor, 40},
@@ -544,7 +545,7 @@ TEST_CASE("a RotorRelativeSpin looks up its rotor and its grid points only when 
     REQUIRE(cardAt<RotorRelativeSpinTable>(model, 0).rotorId == 120);
 }
 
-TEST_CASE("a RotorTransientSpin gives the spin rate over time as a TableDynamic1 and an output point",
+TEST_CASE("a RotorTransientSpin gives the spin rate over time as a TableDynamic and an output point",
           "[model][cards][rotor]")
 {
     Model model = readBulk(
@@ -565,7 +566,7 @@ TEST_CASE("a RotorTransientSpin gives the spin rate over time as a TableDynamic1
     REQUIRE((second.rotorSuperelementId == 3 && second.node == Approx(0.05)));
     requireRoundTrip(model);
 
-    // The TableDynamic1 and the ExtraPoint are looked up whatever the superelement; the rotor and the grid points only
+    // The TableDynamic and the ExtraPoint are looked up whatever the superelement; the rotor and the grid points only
     // in the residual structure.
     REQUIRE(referencesOf<RotorTransientSpinTable>(model, 0) ==
             Seens{{"rotorId", ReferenceTarget::Rotor, 120},
@@ -579,7 +580,7 @@ TEST_CASE("a RotorTransientSpin gives the spin rate over time as a TableDynamic1
         "Node;6\n"
         "ExtraPoint;7\n"
         "RotorLineNodes;101;5;6\n"
-        "TableDynamic1;20;;;0.;1.;1.;2.;EndTable\n"
+        "TableDynamic;20;;;0.;1.;1.;2.;EndTable\n"
         "RotorTransientSpin;101;5;6;Frequency;20;7\n");
     REQUIRE(unresolvedIn(resolved) == 0);
     Renumbering::apply(resolved, RenumberSpace::DynamicTable, Renumbering::offset(100));
@@ -594,7 +595,7 @@ TEST_CASE("a RotorTransientSpin gives the spin rate over time as a TableDynamic1
     expectInvalid("RotorTransientSpin;1;2;0;RevolutionsPerMinute;5", "nodeB");
     expectInvalid("RotorTransientSpin;1;2;3;;5", "speedUnit");
     expectInvalid("RotorTransientSpin;1;2;3;RevolutionsPerMinute", "spinTableId");
-    expectInvalid("RotorTransientSpin;1;2;3;RevolutionsPerMinute;1.5", "spinTableId"); // an integer: a TableDynamic1
+    expectInvalid("RotorTransientSpin;1;2;3;RevolutionsPerMinute;1.5", "spinTableId"); // an integer: a TableDynamic
     expectInvalid("RotorTransientSpin;1;2;3;RevolutionsPerMinute;0", "spinTableId");
     expectInvalid("RotorTransientSpin;1;2;3;RevolutionsPerMinute;5;-1", "speedOutput");
     expectInvalid("RotorTransientSpin;1;2;3;RevolutionsPerMinute;5;;-1", "rotorSuperelementId");
@@ -625,14 +626,14 @@ TEST_CASE("a ReferenceRotor names the reference rotor and the rotors that follow
     REQUIRE((example.rotors.front() == ContactRun{20, 20, 1} && example.rotors.back() == ContactRun{110, 110, 1}));
     REQUIRE(cardAt<ReferenceRotorTable>(model, 1).id == 100); // several cards of one RotordynamicParams set
     REQUIRE(cardAt<ReferenceRotorTable>(model, 1).rotors == Runs{ContactRun{20, 40, 10}});
-    REQUIRE(cardAt<ReferenceRotorTable>(model, 3).rotors == Runs{ContactRun{20, 30, 1}}); // BY is 1 when blank
+    REQUIRE(cardAt<ReferenceRotorTable>(model, 3).rotors == Runs{ContactRun{20, 30, 1}}); // By is 1 when blank
     requireRoundTrip(model);
 
     REQUIRE(referencesOf<ReferenceRotorTable>(model, 1) == Seens{{"referenceRotorId", ReferenceTarget::Rotor, 10},
                                                                  {"nonFollowingRotorIds", ReferenceTarget::Rotor, 20},
                                                                  {"nonFollowingRotorIds", ReferenceTarget::Rotor, 40}});
     REQUIRE(referencesOf<ReferenceRotorTable>(model, 0).size() == 10);
-    // The RID is the number of a RotordynamicParams set: it is not looked up.
+    // The id is the number of a RotordynamicParams set: it is not looked up.
     REQUIRE(unresolvedIn(readBulk(
                 "Node;1\nNode;2\nRotorLineNodes;10;1;2\nRotorLineNodes;20;1;2\nReferenceRotor;999;10;20")) == 0);
     REQUIRE(unresolvedIn(readBulk("ReferenceRotor;100;10;20")) == 2);
@@ -778,8 +779,7 @@ TEST_CASE(
     REQUIRE(unresolvedIn(resolved) == 0);
 }
 
-TEST_CASE("a RotorInitialBend refuses a row, a keyword or a value the format reference does not allow",
-          "[model][cards][rotor]")
+TEST_CASE("a RotorInitialBend refuses a row, a keyword or a value the format does not allow", "[model][cards][rotor]")
 {
     expectInvalid("RotorInitialBend;0;10;99;BearingDeflectionProfile;1;1;2", "bendTableId");
     expectInvalid("RotorInitialBend;1;0;99;BearingDeflectionProfile;1;1;2", "rotorId");
@@ -799,8 +799,10 @@ TEST_CASE("a RotorInitialBend refuses a row, a keyword or a value the format ref
 // CampbellDiagram
 // ---------------------------------------------------------------------------------------------------------------------
 
-TEST_CASE("a CampbellDiagram has its defaults for the tracking of the modes and keeps a blank VPARM and TYPE blank",
-          "[model][cards][rotor]")
+TEST_CASE(
+    "a CampbellDiagram has its defaults for the tracking of the modes and keeps a blank varyingParameter and speedUnit "
+    "blank",
+    "[model][cards][rotor]")
 {
     Model model = readBulk(
         "CampbellDiagram;14;Speed;26;RevolutionsPerMinute;1;0.8;1;;1\n"
@@ -858,8 +860,10 @@ TEST_CASE("a CampbellDiagram has its defaults for the tracking of the modes and 
 // DesignDiscreteValues and the DesignVar that names it
 // ---------------------------------------------------------------------------------------------------------------------
 
-TEST_CASE("a DesignDiscreteValues lists values and THRU BY ranges, which it keeps as written and expands in order",
-          "[model][cards][design]")
+TEST_CASE(
+    "a DesignDiscreteValues lists values and through stepKeyword ranges, which it keeps as written and expands in "
+    "order",
+    "[model][cards][design]")
 {
     Model model = readBulk(
         "DesignDiscreteValues;120;0.15;0.25;0.35;0.55;0.65;0.45;;0.75;Through;1.5;By;0.25;;;;1.6;2.4\n"
@@ -905,7 +909,7 @@ TEST_CASE("a DesignDiscreteValues lists values and THRU BY ranges, which it keep
     expectInvalid("DesignDiscreteValues;1;Through;2.", "values");
     expectInvalid("DesignDiscreteValues;1;1.;By;2.", "values");
     expectInvalid("DesignDiscreteValues;1;1.;Through", "through");
-    expectInvalid("DesignDiscreteValues;1;1.;Through;2.", "stepKeyword"); // the format draws no range without BY
+    expectInvalid("DesignDiscreteValues;1;1.;Through;2.", "stepKeyword"); // the format draws no range without By
     expectInvalid("DesignDiscreteValues;1;1.;Through;2.;By", "stepKeyword");
     expectInvalid("DesignDiscreteValues;1;1.;Through;2.;By;0.", "increment");
     expectInvalid("DesignDiscreteValues;1;1.;Through;2.;By;-0.5",
@@ -914,7 +918,7 @@ TEST_CASE("a DesignDiscreteValues lists values and THRU BY ranges, which it keep
     expectInvalid("DesignDiscreteValues;1;0.;Through;1.;By;1.E-9", "increment"); // a billion values
 }
 
-TEST_CASE("a DesignVar names the DDVAL that lists its discrete values", "[model][cards][design]")
+TEST_CASE("a DesignVar names the DesignDiscreteValues that lists its discrete values", "[model][cards][design]")
 {
     Model model = readBulk("DesignVar;1;A;1.;;;;7\nDesignVar;2;B;1.\nDesignDiscreteValues;7;1.;2.;3.\n");
     REQUIRE(referencesOf<DesignVarTable>(model, 0) ==
@@ -933,16 +937,16 @@ TEST_CASE("a DesignVar names the DDVAL that lists its discrete values", "[model]
 // DesignBeadRegion
 // ---------------------------------------------------------------------------------------------------------------------
 
-TEST_CASE("a DesignBeadRegion has a property, the size of a bead, and optional DESVAR and GRID lines",
+TEST_CASE("a DesignBeadRegion has a property, the size of a bead, and optional DesignVar and Node lines",
           "[model][cards][design]")
 {
     Model model =
         readBulk(NODES_TEXT +
                  "IsoMat;1;2.1E+11;;0.3\n"
                  "ShellProp;101;1;0.1\n"
-                 "RectFrame2;5\n"
-                 "IdListSet1;100;1;2\n"
-                 "IdListSet1;200;3\n"
+                 "RectFrameByPoints;5\n"
+                 "IdList;100;1;2\n"
+                 "IdList;200;3\n"
                  "DesignBeadRegion;10;ShellProp;101;12.;18.;65.\n"
                  "DesignBeadRegion;11;ShellProp;101;12.;18.;65.;No;None;DesignVar;2.;3.;4.;5;-1.;1.;0.1;Nodes;100;200\n"
                  "DesignBeadRegion;12;ShearPanelProp;101;1.;2.;45.;;;Nodes;100;;DesignVar\n"
@@ -961,7 +965,8 @@ TEST_CASE("a DesignBeadRegion has a property, the size of a bead, and optional D
     REQUIRE((full.design->frameId == 5 && full.design->lowerBound == -1.0 && full.design->upperBound == 1.0));
     REQUIRE(full.design->designVarMoveLimit == Approx(0.1));
     REQUIRE((full.grids.has_value() && full.grids->excludedNodeSetId == 100 && full.grids->addedNodeSetId == 200));
-    // The lines come in either order; a DesignVar line with nothing on it has the defaults: the normals, XLB 0, XUB 1.
+    // The lines come in either order; a DesignVar line with nothing on it has the defaults: the normals, lowerBound 0,
+    // upperBound 1.
     const DesignBeadRegionCard reversed = cardAt<DesignBeadRegionTable>(model, 2);
     REQUIRE(reversed.propType == "ShearPanelProp");
     REQUIRE((reversed.grids.has_value() && reversed.grids->excludedNodeSetId == 100 &&
@@ -970,7 +975,7 @@ TEST_CASE("a DesignBeadRegion has a property, the size of a bead, and optional D
     REQUIRE((!reversed.design->direction.has_value() && reversed.design->frameId == 0 &&
              reversed.design->lowerBound == 0.0));
     REQUIRE((reversed.design->upperBound == 1.0 && reversed.design->designVarMoveLimit == Approx(0.2)));
-    // The word NORM is the same as a blank.
+    // The word ElementNormals is the same as a blank.
     const DesignBeadRegionCard named = cardAt<DesignBeadRegionTable>(model, 3);
     REQUIRE((!named.design->direction.has_value() && named.design->upperBound == 2.0));
     requireRoundTrip(model);
@@ -993,8 +998,7 @@ TEST_CASE("a DesignBeadRegion has a property, the size of a bead, and optional D
     REQUIRE(unresolvedIn(model) == 0);
 }
 
-TEST_CASE("a DesignBeadRegion refuses a layout or a value the format reference does not allow",
-          "[model][cards][design]")
+TEST_CASE("a DesignBeadRegion refuses a layout or a value the format does not allow", "[model][cards][design]")
 {
     expectInvalid("DesignBeadRegion;0;ShellProp;101;1.;1.;45.", "id");
     expectInvalid("DesignBeadRegion;1;BarProp;101;1.;1.;45.", "propType");
@@ -1010,8 +1014,9 @@ TEST_CASE("a DesignBeadRegion refuses a layout or a value the format reference d
     expectInvalid("DesignBeadRegion;1;ShellProp;101;1.;1.;45.;;;DesignVar;1.;2.",
                   "directionZ"); // a vector has three components
     expectInvalid("DesignBeadRegion;1;ShellProp;101;1.;1.;45.;;;DesignVar;ElementNormals;2.",
-                  "directionY");                                                                     // and NORM none
-    expectInvalid("DesignBeadRegion;1;ShellProp;101;1.;1.;45.;;;DesignVar;;;;;2.;1.", "lowerBound"); // XLB below XUB
+                  "directionY"); // and ElementNormals none
+    expectInvalid("DesignBeadRegion;1;ShellProp;101;1.;1.;45.;;;DesignVar;;;;;2.;1.",
+                  "lowerBound"); // lowerBound below upperBound
     expectInvalid("DesignBeadRegion;1;ShellProp;101;1.;1.;45.;;;DesignVar;;;;;;;0.", "designVarMoveLimit");
     expectInvalid("DesignBeadRegion;1;ShellProp;101;1.;1.;45.;;;DesignVar;;;;-1", "frameId");
     expectInvalid("DesignBeadRegion;1;ShellProp;101;1.;1.;45.;;;Nodes;-1", "excludedNodeSetId");
@@ -1023,7 +1028,7 @@ TEST_CASE("a DesignBeadRegion refuses a layout or a value the format reference d
 // DesignTopometryRegion
 // ---------------------------------------------------------------------------------------------------------------------
 
-TEST_CASE("a DesignTopometryRegion resolves its bounds from XINIT and has a line for each of its optional parts",
+TEST_CASE("a DesignTopometryRegion resolves its bounds from initialValue and has a line for each of its optional parts",
           "[model][cards][design]")
 {
     Model model = readBulk(
@@ -1040,9 +1045,10 @@ TEST_CASE("a DesignTopometryRegion resolves its bounds from XINIT and has a line
     const DesignTopometryRegionCard thickness = cardAt<DesignTopometryRegionTable>(model, 0);
     REQUIRE((thickness.id == 1 && thickness.kind == "ShellProp" && thickness.propId == 5 &&
              thickness.field.name == "thickness"));
-    // A blank XLB is 0.5 and a blank XUB 1.5 times XINIT (the format): stored resolved, so they are written.
+    // A blank lowerBound is 0.5 and a blank upperBound 1.5 times initialValue (the format): stored resolved, so they
+    // are written.
     REQUIRE((thickness.initialValue == 8.0 && thickness.lowerBound == 4.0 && thickness.upperBound == 12.0));
-    REQUIRE((thickness.designVarMoveLimit == 0.5 && thickness.stressLimit == 6.0)); // a blank DELXV is 0.5
+    REQUIRE((thickness.designVarMoveLimit == 0.5 && thickness.stressLimit == 6.0)); // a blank designVarMoveLimit is 0.5
     REQUIRE((!thickness.link.has_value() && thickness.discreteValuesId == 0 && !thickness.symmetry.has_value()));
     const DesignTopometryRegionCard modulus = cardAt<DesignTopometryRegionTable>(model, 1);
     REQUIRE((modulus.initialValue == 2.0e5 && modulus.lowerBound == 1.0 && modulus.upperBound == 2.0e6)); // given: kept
@@ -1067,10 +1073,10 @@ TEST_CASE("a DesignTopometryRegion resolves its bounds from XINIT and has a line
     REQUIRE(cardAt<DesignTopometryRegionTable>(model, 4).symmetry->symmetricProperties ==
             std::vector<base::EntityId>{1, 2, 3, 4, 5, 6, 7, 8, 9});
     requireRoundTrip(model);
-    // The resolved bounds are written: the second field after XINIT is not blank.
+    // The resolved bounds are written: the second field after initialValue is not blank.
     const std::string text = writeModelText(readBulk("DesignTopometryRegion;1;ShellProp;5;thickness;8."));
     REQUIRE(text.find(";thickness;8.;4.;12.") != std::string::npos);
-    // A DELXV that is the default is a blank, one that is not stays.
+    // A designVarMoveLimit that is the default is a blank, one that is not stays.
     REQUIRE(writeModelText(readBulk("DesignTopometryRegion;1;ShellProp;5;thickness;;;;0.5")).find(".5") ==
             std::string::npos);
     REQUIRE(writeModelText(readBulk("DesignTopometryRegion;1;ShellProp;5;thickness;;;;0.25")).find(".25") !=
@@ -1084,12 +1090,12 @@ TEST_CASE("a DesignTopometryRegion resolves its bounds from XINIT and has a line
                   {"symmetryPropId", ReferenceTarget::Property, 11},
                   {"symmetryPropId", ReferenceTarget::Property, 12},
                   {"symmetryPropId", ReferenceTarget::Property, 13}});
-    // The TID of a DesignVarLink line is a DesignTopometryRegion: a plain number.
+    // The tableId of a DesignVarLink line is a DesignTopometryRegion: a plain number.
     Model world = readBulk(
         "IsoMat;1;2.1E+11;;0.3\n"
         "ShellProp;9;1;0.1\n"
         "ShellProp;11;1;0.1\n"
-        "RectFrame2;3\n"
+        "RectFrameByPoints;3\n"
         "DesignDiscreteValues;50;1.;2.\n"
         "DesignTopometryRegion;12;ShellProp;9;thickness;2.;;;;DesignVarLink;1;0.5;2.;DesignDiscreteValues;50;Symmetry;"
         "3;"
@@ -1104,8 +1110,7 @@ TEST_CASE("a DesignTopometryRegion resolves its bounds from XINIT and has a line
     REQUIRE(unresolvedIn(world) == 0);
 }
 
-TEST_CASE("a DesignTopometryRegion refuses a layout or a value the format reference does not allow",
-          "[model][cards][design]")
+TEST_CASE("a DesignTopometryRegion refuses a layout or a value the format does not allow", "[model][cards][design]")
 {
     expectInvalid("DesignTopometryRegion;0;ShellProp;5;thickness", "id");
     expectInvalid("DesignTopometryRegion;1;;5;t", "kind");
@@ -1135,56 +1140,57 @@ TEST_CASE("a DesignTopometryRegion refuses a layout or a value the format refere
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// DesignLoadRelation1
+// DesignLoadRelationLinear
 // ---------------------------------------------------------------------------------------------------------------------
 
-TEST_CASE("a DesignLoadRelation1 designs a value of a load, with attributes that say which load of the set",
+TEST_CASE("a DesignLoadRelationLinear designs a value of a load, with attributes that say which load of the set",
           "[model][cards][design]")
 {
     Model model = readBulk(
-        "DesignLoadRelation1;10;PointForceLoad;320;directionX;;;;110;;;;;10;1.\n"
-        "DesignLoadRelation1;11;PointMomentLoad;400;magnitude;-5.;50.;1.5;200;3;;;;7;1.;8;-2.;9;0.5;;;10;3.\n"
-        "DesignLoadRelation1;12;LoadCombination;5;scaleFactor;;;;0;;;;;4;PropertyValue\n"
-        "DesignLoadRelation1;13;LoadCombination;5;termScaleFactor(2);;;;60;;;;;4;1.\n"
-        "DesignLoadRelation1;14;PointForceLoad;1;magnitude;;;;;;;;;5;2.\n");
-    REQUIRE((DesignLoadRelation1Table::INFO.category == CardCategory::Other &&
-             DesignLoadRelation1Table::INFO.idSpace == base::IdSpace::PerCardType));
-    const DesignLoadRelation1Card example = cardAt<DesignLoadRelation1Table>(model, 0);
+        "DesignLoadRelationLinear;10;PointForceLoad;320;directionX;;;;110;;;;;10;1.\n"
+        "DesignLoadRelationLinear;11;PointMomentLoad;400;magnitude;-5.;50.;1.5;200;3;;;;7;1.;8;-2.;9;0.5;;;10;3.\n"
+        "DesignLoadRelationLinear;12;LoadCombination;5;scaleFactor;;;;0;;;;;4;PropertyValue\n"
+        "DesignLoadRelationLinear;13;LoadCombination;5;termScaleFactor(2);;;;60;;;;;4;1.\n"
+        "DesignLoadRelationLinear;14;PointForceLoad;1;magnitude;;;;;;;;;5;2.\n");
+    REQUIRE((DesignLoadRelationLinearTable::INFO.category == CardCategory::Other &&
+             DesignLoadRelationLinearTable::INFO.idSpace == base::IdSpace::PerCardType));
+    const DesignLoadRelationLinearCard example = cardAt<DesignLoadRelationLinearTable>(model, 0);
     REQUIRE((example.id == 10 && example.kind == "PointForceLoad" && example.setId == 320 &&
              example.fieldName == "directionX"));
     REQUIRE((example.minValue == -1.0e35 && example.maxValue == 1.0e20 && example.constant0 == 0.0)); // the defaults
     REQUIRE((example.attributes[0] == 110 && !example.attributes[1].has_value()));
     REQUIRE((example.terms.size() == 1 && example.terms[0].designVarId == 10 && example.terms[0].coefficient == 1.0));
     REQUIRE_FALSE(example.fromProperty);
-    const DesignLoadRelation1Card full = cardAt<DesignLoadRelation1Table>(model, 1);
+    const DesignLoadRelationLinearCard full = cardAt<DesignLoadRelationLinearTable>(model, 1);
     REQUIRE((full.minValue == -5.0 && full.maxValue == 50.0 && full.constant0 == 1.5));
     REQUIRE((full.attributes[0] == 200 && full.attributes[1] == 3 && !full.attributes[2].has_value()));
     REQUIRE(full.terms.size() == 4); // the pairs go on over the lines
     REQUIRE((full.terms[1].designVarId == 8 && full.terms[1].coefficient == -2.0 && full.terms[3].designVarId == 10));
-    // A 0 is kept as a 0 (the attribute of the scale S of a LoadCombination), and a blank stays blank; PVAL takes the
-    // coefficient from the load.
-    const DesignLoadRelation1Card scale = cardAt<DesignLoadRelation1Table>(model, 2);
+    // A 0 is kept as a 0 (the attribute of the scale S of a LoadCombination), and a blank stays blank; PropertyValue
+    // takes the coefficient from the load.
+    const DesignLoadRelationLinearCard scale = cardAt<DesignLoadRelationLinearTable>(model, 2);
     REQUIRE((scale.kind == "LoadCombination" && scale.fieldName == "scaleFactor" && scale.attributes[0] == 0 &&
              scale.fromProperty));
-    const DesignLoadRelation1Card component = cardAt<DesignLoadRelation1Table>(model, 3);
+    const DesignLoadRelationLinearCard component = cardAt<DesignLoadRelationLinearTable>(model, 3);
     REQUIRE((component.kind == "LoadCombination" && component.fieldName == "termScaleFactor(2)" &&
              component.attributes[0] == 60)); // indexed term selector
-    const DesignLoadRelation1Card bare = cardAt<DesignLoadRelation1Table>(model, 4);
+    const DesignLoadRelationLinearCard bare = cardAt<DesignLoadRelationLinearTable>(model, 4);
     REQUIRE((!bare.attributes[0].has_value() && bare.terms.size() == 1)); // the attributes are optional
     requireRoundTrip(model);
 
     // What the attributes name depends on the TYPE; a 0 or a blank names nothing.
-    REQUIRE(referencesOf<DesignLoadRelation1Table>(model, 0) ==
+    REQUIRE(referencesOf<DesignLoadRelationLinearTable>(model, 0) ==
             Seens{{"setId", ReferenceTarget::LoadCombinationSet, 320},
                   {"attributes", ReferenceTarget::Node, 110},
                   {"designVarIds", ReferenceTarget::DesignVariable, 10}});
-    REQUIRE(referencesOf<DesignLoadRelation1Table>(model, 1).size() ==
+    REQUIRE(referencesOf<DesignLoadRelationLinearTable>(model, 1).size() ==
             7); // the set, the grid, the system, four variables
-    REQUIRE(referencesOf<DesignLoadRelation1Table>(model, 1)[2] == Seen{"attributes", ReferenceTarget::Coordinate, 3});
+    REQUIRE(referencesOf<DesignLoadRelationLinearTable>(model, 1)[2] ==
+            Seen{"attributes", ReferenceTarget::Coordinate, 3});
     REQUIRE(
-        referencesOf<DesignLoadRelation1Table>(model, 2) ==
+        referencesOf<DesignLoadRelationLinearTable>(model, 2) ==
         Seens{{"setId", ReferenceTarget::LoadCombinationSet, 5}, {"designVarIds", ReferenceTarget::DesignVariable, 4}});
-    REQUIRE(referencesOf<DesignLoadRelation1Table>(model, 3) ==
+    REQUIRE(referencesOf<DesignLoadRelationLinearTable>(model, 3) ==
             Seens{{"setId", ReferenceTarget::LoadCombinationSet, 5},
                   {"attributes", ReferenceTarget::LoadCombinationSet, 60},
                   {"designVarIds", ReferenceTarget::DesignVariable, 4}});
@@ -1195,39 +1201,41 @@ TEST_CASE("a DesignLoadRelation1 designs a value of a load, with attributes that
     REQUIRE(loadAttributeOf(component, 0) == LoadAttribute::LoadCombinationSet);
 
     Model world = readBulk(
-        "Node;110\nDesignVar;10;A;1.\nPointForceLoad;320;110;;1.;1.;0.;0.\nDesignLoadRelation1;10;PointForceLoad;320;"
+        "Node;110\nDesignVar;10;A;1.\nPointForceLoad;320;110;;1.;1.;0.;0.\nDesignLoadRelationLinear;10;PointForceLoad;"
+        "320;"
         "directionX;;;;110;;"
         ";;;10;1.\n");
     REQUIRE(unresolvedIn(world) == 0);
-    REQUIRE(unresolvedIn(readBulk("DesignLoadRelation1;10;PointForceLoad;320;directionX;;;;110;;;;;10;1.")) == 3);
+    REQUIRE(unresolvedIn(readBulk("DesignLoadRelationLinear;10;PointForceLoad;320;directionX;;;;110;;;;;10;1.")) == 3);
     Renumbering::apply(world, RenumberSpace::LoadCombinationSet, Renumbering::offset(1000));
     Renumbering::apply(world, RenumberSpace::Node, Renumbering::offset(50));
     Renumbering::apply(world, RenumberSpace::DesignVariable, Renumbering::offset(5));
-    const DesignLoadRelation1Card moved = cardAt<DesignLoadRelation1Table>(world);
+    const DesignLoadRelationLinearCard moved = cardAt<DesignLoadRelationLinearTable>(world);
     REQUIRE((moved.setId == 1320 && moved.attributes[0] == 160 && moved.terms[0].designVarId == 15));
     REQUIRE(unresolvedIn(world) == 0);
 }
 
-TEST_CASE("a DesignLoadRelation1 refuses a layout or a value the format reference does not allow",
-          "[model][cards][design]")
+TEST_CASE("a DesignLoadRelationLinear refuses a layout or a value the format does not allow", "[model][cards][design]")
 {
-    expectInvalid("DesignLoadRelation1;0;PointForceLoad;1;magnitude;;;;;;;;;5;1.", "id");
-    expectInvalid("DesignLoadRelation1;1;;1;f;;;;;;;;;5;1.", "kind");
-    expectInvalid("DesignLoadRelation1;1;PointForceLoad;0;magnitude;;;;;;;;;5;1.", "setId");
-    expectInvalid("DesignLoadRelation1;1;PointForceLoad;1;;;;;;;;;;5;1.", "fieldName");
-    expectInvalid("DesignLoadRelation1;1;PointForceLoad;1;q;;;;;;;;;5;1.",
+    expectInvalid("DesignLoadRelationLinear;0;PointForceLoad;1;magnitude;;;;;;;;;5;1.", "id");
+    expectInvalid("DesignLoadRelationLinear;1;;1;f;;;;;;;;;5;1.", "kind");
+    expectInvalid("DesignLoadRelationLinear;1;PointForceLoad;0;magnitude;;;;;;;;;5;1.", "setId");
+    expectInvalid("DesignLoadRelationLinear;1;PointForceLoad;1;;;;;;;;;;5;1.", "fieldName");
+    expectInvalid("DesignLoadRelationLinear;1;PointForceLoad;1;q;;;;;;;;;5;1.",
                   "fieldName"); // the table of the format: F, N1 to N3
-    expectInvalid("DesignLoadRelation1;1;PointMomentLoad;1;f;;;;;;;;;5;1.", "fieldName");
-    expectInvalid("DesignLoadRelation1;1;LoadCombination;1;f;;;;;;;;;5;1.", "fieldName");
-    expectInvalid("DesignLoadRelation1;1;LoadCombination;1;sx;;;;;;;;;5;1.", "fieldName");
-    REQUIRE_NOTHROW(readBulk(
-        "DesignLoadRelation1;1;FacePressureLoad;1;p;;;;;;;;;5;1.")); // a type the format does not list keeps its name
-    expectInvalid("DesignLoadRelation1;1;PointForceLoad;1;magnitude;abc;;;;;;;;5;1.", "minValue");
-    expectInvalid("DesignLoadRelation1;1;PointForceLoad;1;magnitude;;;;-1;;;;;5;1.", "attributes");
-    expectInvalid("DesignLoadRelation1;1;PointForceLoad;1;magnitude\n", "designVarIds"); // the continuation is required
-    expectInvalid("DesignLoadRelation1;1;PointForceLoad;1;magnitude;;;;;;;;;5", "coefficients");
-    expectInvalid("DesignLoadRelation1;1;PointForceLoad;1;magnitude;;;;;;;;;5;PropertyValue;6;PropertyValue",
-                  "coefficients"); // PVAL only for the first
+    expectInvalid("DesignLoadRelationLinear;1;PointMomentLoad;1;f;;;;;;;;;5;1.", "fieldName");
+    expectInvalid("DesignLoadRelationLinear;1;LoadCombination;1;f;;;;;;;;;5;1.", "fieldName");
+    expectInvalid("DesignLoadRelationLinear;1;LoadCombination;1;sx;;;;;;;;;5;1.", "fieldName");
+    REQUIRE_NOTHROW(
+        readBulk("DesignLoadRelationLinear;1;FacePressureLoad;1;p;;;;;;;;;5;1.")); // a type the format does not list
+                                                                                   // keeps its name
+    expectInvalid("DesignLoadRelationLinear;1;PointForceLoad;1;magnitude;abc;;;;;;;;5;1.", "minValue");
+    expectInvalid("DesignLoadRelationLinear;1;PointForceLoad;1;magnitude;;;;-1;;;;;5;1.", "attributes");
+    expectInvalid("DesignLoadRelationLinear;1;PointForceLoad;1;magnitude\n",
+                  "designVarIds"); // the continuation is required
+    expectInvalid("DesignLoadRelationLinear;1;PointForceLoad;1;magnitude;;;;;;;;;5", "coefficients");
+    expectInvalid("DesignLoadRelationLinear;1;PointForceLoad;1;magnitude;;;;;;;;;5;PropertyValue;6;PropertyValue",
+                  "coefficients"); // PropertyValue only for the first
 }
 
 // ---------------------------------------------------------------------------------------------------------------------

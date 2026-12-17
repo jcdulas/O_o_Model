@@ -12,24 +12,24 @@
 namespace oor::model
 {
 
-// The kind of value the format reference gives a parameter.
+// The kind of value the format gives a parameter.
 enum class ParamType : std::uint8_t
 {
-    Integer, // PARAM,PostprocessingFile,-1 (PostprocessingFile)
-    // PARAM,WeightToMass,0.00259 (WeightToMass; an integer is accepted where a real is expected, as the card reader
+    Integer, // Parameter PostprocessingFile,-1 (PostprocessingFile)
+    // Parameter WeightToMass,0.00259 (WeightToMass; an integer is accepted where a real is expected, as the card reader
     // does)
     Real,
-    Number,  // an integer or a real: the format reference does not say which (a percentage whose default is written as
+    Number,  // an integer or a real: the format does not say which (a percentage whose default is written as
              // an integer)
-    Text,    // PARAM,AutoSingularityConstr,YES: a word
-    Complex, // PARAM,StiffnessScale1,1.0,0.0: a real and an imaginary part (a lone real is its real part)
-    Any // the kind depends on the use, or the format reference says nothing (a parameter replaced by a Case Control
-        // command)
+    Text,    // Parameter AutoSingularityConstr,Yes: a word
+    Complex, // Parameter StiffnessScale1,1.0,0.0: a real and an imaginary part (a lone real is its real part)
+    Any      // the kind depends on the use, or the format says nothing (a parameter replaced by a Case Control
+             // command)
 };
 
 [[nodiscard]] std::string_view paramTypeName(ParamType type) noexcept;
 
-// The value a parameter has when no Parameter card gives it. `kind` Blank means the format reference gives no default
+// The value a parameter has when no Parameter card gives it. `kind` Blank means the format gives no default
 // (the program computes it, or it is another parameter's value).
 struct ParamDefault
 {
@@ -42,14 +42,14 @@ struct ParamDefault
     [[nodiscard]] bool exists() const noexcept { return kind != ParameterKind::Blank; }
 };
 
-// One name of the format reference chapter "Parameters". Hand-typed from the chapter (ParameterCatalogueData.cpp): the
+// One name of the format chapter "Parameters". Hand-typed from the chapter (ParameterCatalogueData.cpp): the
 // kind, the default and, when the entry lists its options as the complete set, the allowed values.
 struct ParamInfo
 {
     std::string_view name; // the exact neutral name, such as WeightToMass
     ParamType type = ParamType::Any;
     ParamDefault defaultValue;
-    // The values the format reference lists as the options of the parameter, separated by '|' ("Yes|No", "0|1|2");
+    // The values the format lists as the options of the parameter, separated by '|' ("Yes|No", "0|1|2");
     // empty when any value of the type is allowed.
     std::string_view allowed;
     // Numbered definitions match their exact neutral base name followed by decimal digits; for example,
@@ -75,7 +75,7 @@ enum class ParameterFit : std::uint8_t
 {
     Fits,
     WrongKind, // a word where a number is expected, a real where an integer is, ...
-    NotAllowed // the kind is right but the value is not one of the options the format reference lists
+    NotAllowed // the kind is right but the value is not one of the options the format lists
 };
 
 // What is wrong with the value of a Parameter card, in a sentence.
@@ -85,19 +85,19 @@ struct ParamProblem
     std::string message;
 };
 
-// The names of the format reference parameters and what is known of each. A name the catalogue does not know is a valid
-// PARAM all the same (the format reference lists the parameters of the format, and a deck may carry those of a solver
-// or a pre-processor).
+// The names of the format parameters and what is known of each. A name the catalogue does not know is a valid
+// Parameter all the same (the format lists the parameters of the format, and a deck may carry those of a
+// solver or a pre-processor).
 class ParameterCatalogue
 {
 public:
     [[nodiscard]] static const ParameterCatalogue& instance();
 
-    // The entries in the order of the format reference (a heading that lists several names gives one entry for each).
+    // The entries in the order of the format (a heading that lists several names gives one entry for each).
     [[nodiscard]] std::span<const ParamInfo> entries() const noexcept { return m_entries; }
 
-    // The entry of a neutral PARAM name (exact: "WeightToMass"; DofSetPrintSets3 finds the numbered DofSetPrintSets),
-    // nullptr when the catalogue has no definition with this exact neutral name.
+    // The entry of a neutral parameter name (exact: "WeightToMass"; DofSetPrintSets3 finds the numbered
+    // DofSetPrintSets), nullptr when the catalogue has no definition with this exact neutral name.
     [[nodiscard]] const ParamInfo* find(std::string_view name) const;
 
     // Does the value of `card` suit the entry? A blank card (no value) always fits: the reader does not know what the

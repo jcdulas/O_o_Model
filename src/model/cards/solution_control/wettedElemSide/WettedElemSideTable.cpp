@@ -71,7 +71,7 @@ void WettedElemSideTable::setIdAtRow(std::uint32_t row, base::EntityId id)
 
 void WettedElemSideTable::visitReferences(std::uint32_t row, ReferenceVisitor& visitor)
 {
-    // The WEID is the card's own number; only the structural element is a reference.
+    // The id is the card's own number; only the structural element is a reference.
     visitId(visitor, "elemId", ReferenceTarget::Element, m_cards.edit(row).elemId);
 }
 

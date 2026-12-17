@@ -34,7 +34,7 @@ std::optional<FluidStructureInterfaceCard> FluidStructureInterfaceFormat::read(F
     card.interfaceInput = readKeyword(reader, 2, "interfaceInput", {"None", "NodesList", "ElemsList", "All"}, "None");
     card.fluidSetId = reader.integer(3, "fluidSetId", 0);
     card.structureSetId = reader.integer(4, "structureSetId", 0);
-    // format reference: the fluid normal tolerance is 1.0, or 0.001 for an IDENT interface.
+    // format: the fluid normal tolerance is 1.0, or 0.001 for an IdenticalMesh interface.
     card.normalTolerance =
         reader.real(5, "normalTolerance", card.interfaceKind == "IdenticalMesh" ? NORMAL_OF_IDENT : NORMAL_OF_DIFF);
     card.methodName = readKeyword(reader, 6, "methodName",
@@ -114,7 +114,7 @@ void FluidStructureInterfaceFormat::write(const FluidStructureInterfaceCard& car
     writer.textUnlessDefault(2, card.interfaceInput, "None");
     writer.integerUnlessDefault(3, card.fluidSetId, 0);
     writer.integerUnlessDefault(4, card.structureSetId, 0);
-    // NORMAL defaults to 1.0 or 0.001 by INTER: always written.
+    // normalTolerance defaults to 1.0 or 0.001 by interfaceKind: always written.
     writer.real(5, card.normalTolerance);
     writer.textUnlessDefault(6, card.methodName, "SurfaceCoupling");
     if (card.methodName == "ClosedPressure")

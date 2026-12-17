@@ -9,10 +9,10 @@ namespace oor::model
 
 void RigidBarFormat::resolveDefaults(RigidBarCard& card) noexcept
 {
-    // with CNA and CNB both blank, CNA is 123456.
+    // with independentComponentsA and independentComponentsB both blank, independentComponentsA is 123456.
     if (card.independentComponentsA == 0 && card.independentComponentsB == 0)
         card.independentComponentsA = components::ALL;
-    // with CMA and CMB both blank, every component that is not independent is dependent.
+    // with componentsAtA and componentsAtB both blank, every component that is not independent is dependent.
     if (card.componentsAtA == 0 && card.componentsAtB == 0)
     {
         card.componentsAtA = components::without(components::ALL, card.independentComponentsA);
@@ -97,8 +97,8 @@ std::optional<CardProblem> RigidBarFormat::check(const RigidBarCard& card)
 
 void RigidBarFormat::write(const RigidBarCard& card, FieldWriter& writer)
 {
-    // CNA, CMA and CMB default to values that depend on other fields: they are written whenever they are not empty, and
-    // a blank one is what the reader gives back as the same value.
+    // independentComponentsA, componentsAtA and componentsAtB default to values that depend on other fields: they are
+    // written whenever they are not empty, and a blank one is what the reader gives back as the same value.
     writer.integer(1, card.id);
     writer.integer(2, card.nodeA);
     writer.integer(3, card.nodeB);

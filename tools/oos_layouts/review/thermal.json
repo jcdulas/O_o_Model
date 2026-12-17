@@ -95,7 +95,7 @@
         }
       ]
     },
-    "AcousticAbsorberBrickProp": {
+    "AcousticAbsorberHexaProp": {
       "fields": [
         {
           "name": "id",
@@ -1122,7 +1122,7 @@
         }
       ]
     },
-    "HeatFluxBoundaryLoad3": {
+    "HeatFluxControlledLoad": {
       "fields": [
         {
           "name": "id",
@@ -1154,7 +1154,7 @@
         ]
       }
     },
-    "HeatFluxNodalLoad2": {
+    "HeatFluxNodalLoad": {
       "fields": [
         {
           "name": "id",
@@ -1280,7 +1280,7 @@
         }
       ]
     },
-    "HeatFluxSurfaceLoad1": {
+    "HeatFluxUniformLoad": {
       "fields": [
         {
           "name": "id",
@@ -1595,7 +1595,7 @@
         }
       ]
     },
-    "HeatSurfaceProperty": {
+    "HeatSurfacePointOrLine": {
       "fields": [
         {
           "name": "id",
@@ -1867,7 +1867,7 @@
         ]
       }
     },
-    "RadiationCavityList": {
+    "RadiationCavityElems": {
       "fields": [
         {
           "name": "cavityId",
@@ -1893,7 +1893,7 @@
         ]
       }
     },
-    "RadiationCavitySet": {
+    "RadiationCavitySelection": {
       "fields": [],
       "group": {
         "name": "cavities",

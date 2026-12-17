@@ -7,20 +7,20 @@ namespace oor::model
 {
 
 // One UserDefined7Prop card: the property of the user dummy elements of number 7 (the UserDefined7 cards name it in
-// their PID). The element routines that use it are written by the user; the UserDefined7Attributes card says how many
+// their id). The element routines that use it are written by the user; the UserDefined7Attributes card says how many
 // additional fields it has.
 //
-// Card layout: UserDefined7Prop  PID  MID  A1  A2  A3  A4  A5  A6  fields 1 to 8, then the continuation lines
-//                               A7  -etc.-
+// Record: UserDefined7Prop;id;matId;<propertyFields: propertyField>
 //
-//   PID  the property ID: a positive integer, in the space of all the properties
-//   MID  the material ID: a positive integer, a material of the model
-//   Aj   the additional fields, up to 24 (the NP of the UserDefined7Attributes card, which is at most 24): integers or
-//        reals, which the user's routines define and check. The list keeps them in the positions of the card, a blank
-//        included (a blank Aj keeps its place, so the fields after it keep their numbers).
+//   id  the property ID: a positive integer, in the space of all the properties
+//   matId  the material ID: a positive integer, a material of the model
+//   propertyFields<j>   the additional fields, up to 24 (the propertyFieldCount of the UserDefined7Attributes card,
+//        which is at most 24): integers or reals, which the user's routines define and check. The list keeps them in
+//        the positions of the card, a blank included (a blank propertyFields<j> keeps its place, so the fields after it
+//        keep their numbers).
 //
-// The format reference of PDUMi says the number i runs from 3 to 7; the library reads 1 to 9 (see
-// UserDefined7AttributesCard).
+// The format of UserDefined1Prop to UserDefined9Prop says the number i runs from 3 to 7; the library reads 1
+// to 9 (see UserDefined7AttributesCard).
 struct UserDefined7PropCard
 {
     static constexpr std::size_t MOST_ADDITIONAL_FIELDS = 24;

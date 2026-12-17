@@ -10,7 +10,7 @@ std::optional<FastenerCard> FastenerFormat::read(FieldReader& reader)
     static constexpr const char* NAMES[3] = {"locationX", "locationY", "locationZ"};
     FastenerCard card;
     card.id = reader.requiredInteger(1, "id");
-    card.propId = reader.integer(2, "propId", card.id); // format reference: PID defaults to EID
+    card.propId = reader.integer(2, "propId", card.id); // format: propId defaults to id
     card.kind = std::string(reader.word(3));
     card.patchIdA = reader.requiredInteger(4, "patchIdA");
     card.patchIdB = reader.requiredInteger(5, "patchIdB");
@@ -120,7 +120,7 @@ void FastenerTable::keepRows(const std::vector<std::uint32_t>& rows)
 void FastenerTable::visitReferences(std::uint32_t row, ReferenceVisitor& visitor)
 {
     m_propId.set(row, visitor.visit("propId", ReferenceTarget::Property, m_propId.get(row)));
-    // IDA and IDB are two properties (TYPE = PROP) or two shell elements (TYPE = ELEM).
+    // patchIdA and patchIdB are two properties (kind = Property) or two shell elements (kind = Elements).
     const ReferenceTarget patches =
         m_kind.get(row) == "Elements" ? ReferenceTarget::Element : ReferenceTarget::Property;
     m_patchIdA.set(row, visitor.visit("patchIdA", patches, m_patchIdA.get(row)));

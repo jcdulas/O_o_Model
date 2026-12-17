@@ -3,8 +3,8 @@
 # O_o_Model validation deck: contact tractions and bolt results (SOL 400)
 #
 # Validates:
-#   - the contact forces and tractions of a touching contact (BCONTACT,
-#     BOUTPUT) and the bolt results (BOLT with a preload on its control grid
+#   - the contact forces and tractions of a touching contact (ContactSelection,
+#     SlidelineOutput) and the bolt results (BoltConnection with a preload on its control grid
 #     point), 32-bit result tables
 # Run notes:
 #   - run it also with the i8 executable for the 64-bit twin of the bolt
@@ -30,9 +30,9 @@ SlidelineContactOutput;All;PlotOnly
 [model]
 Parameter;PostprocessingFile;-1
 ResultFileParams;Precision;64;CompressionMethod;GzipCompression
-# Two blocks of 2 x 2 x 1 CHEXA in contact (the upper one pressed on the lower
-# one, separate grid points on the interface) and a bolt shank of two CHEXA
-# cut at mid height (BOLT: the grid points of the cut, top and bottom, and the
+# Two blocks of 2 x 2 x 1 SolidHexa in contact (the upper one pressed on the lower
+# one, separate grid points on the interface) and a bolt shank of two SolidHexa
+# cut at mid height (BoltConnection: the grid points of the cut, top and bottom, and the
 # control grid point 999 where the preload is applied). Units: mm, N, tonne.
 IsoMat;1;7.E+4;;0.33;2.7E-9
 SolidProp;1;1
@@ -113,7 +113,7 @@ BoltConnection;1;999;Top;4;305;307;306;308;Bottom;4;401;403;402;404
 PointForceLoad;1;999;;1.E+3;0.;0.;-1.
 ContactPropertyRegion;11;1
 ContactPropertyRegion;12;2
-ContactBody1;1;;ThreeDimensional;Deformable;11
-ContactBody1;2;;ThreeDimensional;Deformable;12
+ContactBodyWithParams;1;;ThreeDimensional;Deformable;11
+ContactBodyWithParams;2;;ThreeDimensional;Deformable;12
 ContactPair;21;;;2;1
 NonlinearStaticParams;10;5

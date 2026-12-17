@@ -27,15 +27,15 @@ int independentField(std::size_t index)
     return FIRST_INDEPENDENT_FIELD + FIELDS_PER_LINE * line + 2 * position;
 }
 
-// The field of "UM": the first field of the line after the independent pairs (at least one line).
+// The field of "dependentMarker": the first field of the line after the independent pairs (at least one line).
 int dependentMarkerField(std::size_t independentCount)
 {
     const std::size_t lines = independentCount == 0 ? 1 : (independentCount + PAIRS_PER_LINE - 1) / PAIRS_PER_LINE;
     return FIELDS_PER_LINE * static_cast<int>(lines) + 1;
 }
 
-// The field of the point of dependent pair `index`, or of ALPHA when `index` is the number of pairs: three a line from
-// the field after "UM", the next lines from the third field of the line.
+// The field of the point of dependent pair `index`, or of alphaCoefficient when `index` is the number of pairs: three a
+// line from the field after "dependentMarker", the next lines from the third field of the line.
 int dependentField(int markerField, std::size_t index)
 {
     const int line = static_cast<int>(index / PAIRS_PER_LINE);
@@ -86,7 +86,7 @@ std::optional<RigidBodyMultiCard> RigidBodyMultiFormat::read(FieldReader& reader
         const int field = dependentField(markerField, index);
         if (reader.isBlank(field) && reader.isBlank(field + 1))
             continue; // padding
-        // A TREF with no ALPHA: a real in the field after a blank point field.
+        // A referenceTemperature with no alphaCoefficient: a real in the field after a blank point field.
         if (reader.isBlank(field))
         {
             const auto onlyTref = reader.integerOrReal(field + 1, "referenceTemperature");
@@ -96,7 +96,8 @@ std::optional<RigidBodyMultiCard> RigidBodyMultiFormat::read(FieldReader& reader
                 break;
             }
         }
-        // A real where a point should be: ALPHA, and TREF in the field after it. Nothing follows them.
+        // A real where a point should be: alphaCoefficient, and referenceTemperature in the field after it. Nothing
+        // follows them.
         const auto first = reader.integerOrReal(field, "dependentNode");
         if (reader.failed())
             break;
@@ -181,8 +182,9 @@ void RigidBodyMultiFormat::write(const RigidBodyMultiCard& card, FieldWriter& wr
         writer.integer(field, pair.node);
         writer.integer(field + 1, pair.components);
     }
-    // ALPHA takes the place of the next point, TREF the field after it. A TREF alone writes ALPHA as 0.0, so that the
-    // reals at the end read back as the same two values.
+    // alphaCoefficient takes the place of the next point, referenceTemperature the field after it. A
+    // referenceTemperature alone writes alphaCoefficient as 0.0, so that the reals at the end read back as the same two
+    // values.
     if (card.alphaCoefficient != 0.0 || card.referenceTemperature != 0.0)
     {
         const int field = dependentField(markerField, index);

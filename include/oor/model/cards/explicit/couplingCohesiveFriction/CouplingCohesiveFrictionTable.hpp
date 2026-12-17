@@ -19,8 +19,8 @@ struct CouplingCohesiveFrictionFormat
     static void write(const CouplingCohesiveFrictionCard& card, FieldWriter& writer);
 };
 
-// All the CouplingCohesiveFriction cards. The cards of a set share their COHFRID, which is the ID of the table
-// (IdSpace::Group, category CohesiveFrictionSet): an EulerLagrangeCoupling names the set, not a card. The CID is a
+// All the CouplingCohesiveFriction cards. The cards of a set share their setId, which is the ID of the table
+// (IdSpace::Group, category CohesiveFrictionSet): an EulerLagrangeCoupling names the set, not a card. The id is a
 // number of the card only.
 class CouplingCohesiveFrictionTable final
     : public TypedTable<CouplingCohesiveFrictionTable, CouplingCohesiveFrictionCard>

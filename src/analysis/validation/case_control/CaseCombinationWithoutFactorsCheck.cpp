@@ -8,8 +8,9 @@ namespace oor::analysis
 namespace
 {
 
-// A SUBCOM with no SUBSEQ and no SUBSEQ1: a combination of subcases with no coefficient (a SUBSEQ
-// must follow it; SUBSEQ1 is the other form). A SYMCOM needs no SYMSEQ: without one every coefficient is 1.0.
+// A SubcaseCombination with no SubcaseCombinationFactors and no SubcaseCombinationFactors1: a combination of subcases
+// with no coefficient (a SubcaseCombinationFactors must follow it; SubcaseCombinationFactors1 is the other form). A
+// SymmetryCombination needs no SymmetryCombinationFactors: without one every coefficient is 1.0.
 class CaseCombinationWithoutFactorsCheck final : public ValidationCheck
 {
 public:

@@ -17,7 +17,8 @@ std::optional<FastenerPropCard> FastenerPropFormat::read(FieldReader& reader)
     for (std::size_t index = 0; index < 3; ++index)
         card.translationalStiffness[index] =
             reader.requiredReal(5 + static_cast<int>(index), TRANSLATIONAL_STIFFNESS_NAMES[index]);
-    // KR1 is the last field of the first line, KR2 and KR3 start the second.
+    // rotationalStiffness1 is the last field of the first line, rotationalStiffness2 and rotationalStiffness3 start the
+    // second.
     card.rotationalStiffness[0] = reader.real(8, ROTATIONAL_STIFFNESS_NAMES[0], 0.0);
     card.rotationalStiffness[1] = reader.real(9, ROTATIONAL_STIFFNESS_NAMES[1], 0.0);
     card.rotationalStiffness[2] = reader.real(10, ROTATIONAL_STIFFNESS_NAMES[2], 0.0);

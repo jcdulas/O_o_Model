@@ -20,17 +20,18 @@ struct HeatSurfaceNodesFormat
     [[nodiscard]] static std::optional<HeatSurfaceNodesCard> read(FieldReader& reader);
     static void write(const HeatSurfaceNodesCard& card, FieldWriter& writer);
 
-    // True for a surface type of the card: REV, REV1, AREA3, AREA4, AREA6, AREA8.
+    // True for a surface type of the card: ReversedNormal, ReversedNormal1, AreaTria3, AreaQuad4, AreaTria6, AreaQuad8.
     [[nodiscard]] static bool isSurfaceType(std::string_view type) noexcept;
-    // How many of the first grid points a type needs (REV: 2, AREA3: 3, AREA6: 3, AREA8: 4, ...) and how many it can
-    // have at most (REV: 3, AREA6: 6, AREA8: 8, ...). 0 for a word that is not a type.
+    // How many of the first grid points a type needs (ReversedNormal: 2, AreaTria3: 3, AreaTria6: 3, AreaQuad8: 4, ...)
+    // and how many it can have at most (ReversedNormal: 3, AreaTria6: 6, AreaQuad8: 8, ...). 0 for a word that is not a
+    // type.
     [[nodiscard]] static std::size_t requiredNodeCount(std::string_view type) noexcept;
     [[nodiscard]] static std::size_t maximumNodeCount(std::string_view type) noexcept;
 };
 
 // All the HeatSurfaceNodes cards. The ID is a surface element ID, in the space the HeatSurfaceSide, HeatSurfaceNodes
-// and HeatSurfaceProperty share (IdSpace::SurfaceElement, apart from the conduction elements); the surface element has
-// the area of its face (see the geometry of the analysis layer).
+// and HeatSurfacePointOrLine share (IdSpace::SurfaceElement, apart from the conduction elements); the surface element
+// has the area of its face (see the geometry of the analysis layer).
 class HeatSurfaceNodesTable final : public TypedTable<HeatSurfaceNodesTable, HeatSurfaceNodesCard>
 {
 public:
@@ -48,7 +49,7 @@ public:
     void setIdAtRow(std::uint32_t row, base::EntityId id) { m_id.set(row, id); }
     void visitReferences(std::uint32_t row, ReferenceVisitor& visitor) override;
     // A blank ViewFactorFace or RadiationProp number (0: no card has the ID 0) takes the default of the
-    // HeatSurfaceDefaults of the model (format reference HeatSurfaceDefaults), wherever the HeatSurfaceDefaults is in
+    // HeatSurfaceDefaults of the model (HeatSurfaceDefaults), wherever the HeatSurfaceDefaults is in
     // the deck. Model::applyDefaults runs it again for a HeatSurfaceDefaults added later.
     void finishRead(Model& model, const ReadContext& context) override;
 

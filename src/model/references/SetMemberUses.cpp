@@ -1,6 +1,6 @@
 #include "oor/model/references/SetMemberUses.hpp"
 
-#include "oor/model/cards/sets/idListSet1/IdListSet1Table.hpp"
+#include "oor/model/cards/sets/idList/IdListTable.hpp"
 #include "oor/model/control/case_control/CaseLineages.hpp"
 #include "oor/model/references/ParameterReferences.hpp"
 
@@ -23,65 +23,66 @@ struct SetField
     SetMemberKind kind;
 };
 
-// The users of the IdListSet1 sets whose content the card header states. A field is listed only when the set it names
-// is always of one kind and may be an IdListSet1. Left out on purpose, so that their sets stay as they are:
-//  - the fields that name a TypedListSet3 only, which says its own type and visits its own members (BoltPretension,
+// The users of the IdList sets whose content the card header states. A field is listed only when the set it names
+// is always of one kind and may be an IdList. Left out on purpose, so that their sets stay as they are:
+//  - the fields that name a TypedIdList only, which says its own type and visits its own members (BoltPretension,
 //    ConnectorSearchControl, ContactFaceRegion, CrackClosureCrack, DeactivatedElems, ModuleContactCandidates,
 //    RadiatedPowerPanelSet, StepControlCriteria, TransferPathSetup, TrimLayeredComponent, the controlNodeSetId of a
 //    HydrostaticLoad);
 //  - the fields whose set lists grid points or elements (or properties) as other data of the card says
-//    (InitialValuesUserRoutine, FluidStructureInterface, FluidStructurePanels, ContactAutoParams, DesignResp1);
+//    (InitialValuesUserRoutine, FluidStructureInterface, FluidStructurePanels, ContactAutoParams,
+//    DesignRespStructural);
 //  - the sets of something else: the faces of a RadiationCavity, the section points of a BarArbitrarySectionProp or
 //    BeamArbitrarySectionProp;
 //  - the sets of another part of the deck (TrimComponentCoupling, TrimComponentCoupling1D).
 constexpr SetField SET_FIELDS[] = {
-    // SETG of the splines: the structural grid points
-    {"AeroSurfaceSpline1", "nodeSetId", SetMemberKind::Node},
-    {"AeroBeamSpline2", "nodeSetId", SetMemberKind::Node},
-    {"AeroSurfaceSpline4", "nodeSetId", SetMemberKind::Node},
-    {"AeroBeamSpline5", "nodeSetId", SetMemberKind::Node},
-    {"AeroFiniteSurfaceSpline6", "nodeSetId", SetMemberKind::Node},
-    {"AeroFiniteBeamSpline7", "nodeSetId", SetMemberKind::Node},
-    // LIST1 and LIST2: the grid points of the two components of a control surface
+    // nodeSetId of the splines: the structural grid points
+    {"AeroSurfaceSpline", "nodeSetId", SetMemberKind::Node},
+    {"AeroBeamSpline", "nodeSetId", SetMemberKind::Node},
+    {"AeroSurfaceSplineBoxList", "nodeSetId", SetMemberKind::Node},
+    {"AeroBeamSplineBoxList", "nodeSetId", SetMemberKind::Node},
+    {"AeroFiniteSurfaceSpline", "nodeSetId", SetMemberKind::Node},
+    {"AeroFiniteBeamSpline", "nodeSetId", SetMemberKind::Node},
+    // nodeSetId1 and nodeSetId2: the grid points of the two components of a control surface
     {"AeroControlSurfaceNodes", "nodeSetId1", SetMemberKind::Node},
     {"AeroControlSurfaceNodes", "nodeSetId2", SetMemberKind::Node},
     // the list of a structural component (its IDs are visited as sets only for the list type of grid point sets)
     {"AeroComponent", "listIds", SetMemberKind::Node},
-    // GRIDSET and ELEMSET of a free-body subsystem and of a monitor point of grid point forces
+    // nodeSetId and elementSetId of a free-body subsystem and of a monitor point of grid point forces
     {"FreeBodyLoadSubcase", "nodeSetId", SetMemberKind::Node},
     {"FreeBodyLoadSubcase", "elementSetId", SetMemberKind::Element},
-    {"MonitorNodeForceSum3", "nodeSetId", SetMemberKind::Node},
-    {"MonitorNodeForceSum3", "elementSetId", SetMemberKind::Element},
-    // SETE (the elements of the interface) and SETG (their grid points)
+    {"MonitorNodeForceSum", "nodeSetId", SetMemberKind::Node},
+    {"MonitorNodeForceSum", "elementSetId", SetMemberKind::Element},
+    // elementSetId (the elements of the interface) and nodeSetId (their grid points)
     {"HydrostaticLoad", "elementSetId", SetMemberKind::Element},
     {"HydrostaticLoad", "nodeSetId", SetMemberKind::Node},
     // SETID of the card and of each group: the grid points that take the imperfection
     {"ImperfectionGeometry", "nodeSetId", SetMemberKind::Node},
-    // NGSET and DGSET: the grid points taken out of, and added to, the design regions
+    // excludedNodeSetId and addedNodeSetId: the grid points taken out of, and added to, the design regions
     {"DesignBeadRegion", "excludedNodeSetId", SetMemberKind::Node},
     {"DesignBeadRegion", "addedNodeSetId", SetMemberKind::Node},
-    // ELSIDi and XELSIDi (elements), NDSIDi (the grid points of a seam line)
+    // elemSetIds<i> and excludedElemSetIds<i> (elements), nodeSetIds<i> (the grid points of a seam line)
     {"FatigueDefinition", "elemSetIds", SetMemberKind::Element},
     {"FatigueDefinition", "excludedElemSetIds", SetMemberKind::Element},
     {"FatigueDefinition", "nodeSetIds", SetMemberKind::Node},
     // SETID: the elements that take the initial values
     {"InitialElemValues", "elementSetId", SetMemberKind::Element},
-    // SET1ID: the Euler elements of the coupling surface
+    // elemSetId: the Euler elements of the coupling surface
     {"EulerLagrangeCoupling", "elemSetId", SetMemberKind::Element},
-    // the VID of a region of type "list of elements" (it is visited as a set only for that type)
+    // the vectorId of a region of type "list of elements" (it is visited as a set only for that type)
     {"EulerForceRegion", "shapeId", SetMemberKind::Element},
     {"InitialConditionRegion", "shapeId", SetMemberKind::Element},
 };
 
-// One output request of the Case Control and what the SET it names lists.
+// One output request of the Case Control and what the SetDefinition it names lists.
 struct OutputSet
 {
     std::string_view command;
     SetMemberKind kind;
 };
 
-// The output requests whose SET is known to list grid points or elements. The command catalogue does not say what a
-// request selects, so the list is kept here, limited to the requests that leave no doubt.
+// The output requests whose SetDefinition is known to list grid points or elements. The command catalogue does not say
+// what a request selects, so the list is kept here, limited to the requests that leave no doubt.
 constexpr OutputSet OUTPUT_SETS[] = {
     {"DisplacementOutput", SetMemberKind::Node},
     {"VelocityOutput", SetMemberKind::Node},
@@ -98,7 +99,8 @@ constexpr OutputSet OUTPUT_SETS[] = {
     {"ElemDampingEnergyOutput", SetMemberKind::Element},
 };
 
-// A run of this many consecutive IDs, or more, of a Case Control SET is written "first Through last" (CaseSet::items).
+// A run of this many consecutive IDs, or more, of a Case Control SetDefinition is written "first Through last"
+// (CaseSet::items).
 constexpr std::size_t SHORTEST_RANGE = 3;
 
 // True when a field of this card type is in the table of the users of the sets.
@@ -120,8 +122,8 @@ void noteUse(SetMemberUse& use, SetMemberKind kind, const std::function<std::str
         user = userText();
 }
 
-// Notes the sets that the fields of the table name, card by card. Only the set IDs of `listed` (those an IdListSet1
-// card has) are noted: a field of the table may also name a TypedListSet3, which is not a set of this kind.
+// Notes the sets that the fields of the table name, card by card. Only the set IDs of `listed` (those an IdList
+// card has) are noted: a field of the table may also name a TypedIdList, which is not a set of this kind.
 class SetUseCollector final : public ReferenceVisitor
 {
 public:
@@ -147,13 +149,13 @@ public:
             return id;
         SetMemberUse& use = m_uses[id];
         if (use.set.empty())
-            use.set = std::string(IdListSet1Table::NAME) + " " + std::to_string(id);
+            use.set = std::string(IdListTable::NAME) + " " + std::to_string(id);
         noteUse(use, kind, [&] { return userText(field); });
         return id;
     }
 
 private:
-    // "nodeSetId of AeroSurfaceSpline1 60"
+    // "nodeSetId of AeroSurfaceSpline 60"
     [[nodiscard]] std::string userText(std::string_view field) const
     {
         std::string text = std::string(field) + " of " + std::string(m_cardType);
@@ -182,9 +184,9 @@ void visitSections(Subcase& section, const std::function<void(Subcase&)>& visit)
         visitSections(child, visit);
 }
 
-// The SET `number` that a section defines for its output requests: the last one written outside the OUTPUT(PLOT),
-// OUTPUT(XYPLOT) and OUTPUT(POST) blocks, whose SETs are those of the plotter (the entries of a block follow its
-// line: CaseControl::blockExtent).
+// The SetDefinition `number` that a section defines for its output requests: the last one written outside the
+// OutputBlock(PlotOnly), OutputBlock(XyPlotRequest) and OutputBlock(PostprocessingOutput) blocks, whose sets are those
+// of the plotter (the entries of a block follow its line: CaseControl::blockExtent).
 const CaseEntry* ownOutputSet(const Subcase& section, std::int64_t number)
 {
     const CaseEntry* found = nullptr;
@@ -203,7 +205,8 @@ const CaseEntry* ownOutputSet(const Subcase& section, std::int64_t number)
     return found;
 }
 
-// The SET `number` that the requests of a section name: the one of the nearest section of its lineage that has one.
+// The SetDefinition `number` that the requests of a section name: the one of the nearest section of its lineage that
+// has one.
 const CaseEntry* outputSetIn(std::span<const Subcase* const> lineage, std::int64_t number)
 {
     for (const Subcase* section : lineage)
@@ -214,8 +217,8 @@ const CaseEntry* outputSetIn(std::span<const Subcase* const> lineage, std::int64
     return nullptr;
 }
 
-// True when a section of the Case Control defines a SET of integers (most Case Controls have none: nothing to look
-// for).
+// True when a section of the Case Control defines a SetDefinition of integers (most Case Controls have none: nothing to
+// look for).
 bool hasIntegerSets(const CaseControl& caseControl)
 {
     bool found = false;
@@ -305,7 +308,7 @@ SetMemberKind SetMemberUse::kind() const noexcept
 BulkSetUses bulkSetUses(Model& model)
 {
     BulkSetUses uses;
-    const IdListSet1Table* sets = model.findTable<IdListSet1Table>();
+    const IdListTable* sets = model.findTable<IdListTable>();
     if (sets == nullptr)
         return uses; // no set whose members could follow or be looked up
     std::unordered_set<base::EntityId> listed;
@@ -352,7 +355,7 @@ CaseSetUses caseSetUses(const CaseControl& caseControl)
                 for (const CaseEntry* request : lineages.outputs(section.key, known.command))
                 {
                     if (request->value.kind != CaseValueKind::Integer)
-                        continue; // All, None or no selection: no SET
+                        continue; // All, None or no selection: no SetDefinition
                     const CaseEntry* set = outputSetIn(lineage, request->value.integer);
                     if (set == nullptr || set->set.kind != CaseSetKind::Integers)
                         continue;

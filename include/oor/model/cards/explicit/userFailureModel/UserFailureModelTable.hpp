@@ -20,8 +20,8 @@ struct UserFailureModelFormat
 };
 
 // All the UserFailureModel cards. The ID is the number of a failure model, unique among the cards of its category
-// (IdSpace::PerCardType: the other FAILxxx cards share the category FailureModel, and a check reports an ID two of them
-// have). The cards are kept whole (CardRows) next to their ID: they are few, and the query engine reads the ID.
+// (IdSpace::PerCardType: the other failure model cards share the category FailureModel, and a check reports an ID two
+// of them have). The cards are kept whole (CardRows) next to their ID: they are few, and the query engine reads the ID.
 class UserFailureModelTable final : public TypedTable<UserFailureModelTable, UserFailureModelCard>
 {
 public:

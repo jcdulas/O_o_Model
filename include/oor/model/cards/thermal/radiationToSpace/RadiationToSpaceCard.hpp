@@ -10,11 +10,11 @@ namespace oor::model
 
 // One RadiationToSpace card: the radiation to space from surface element faces.
 //
-// Card layout: RadiationToSpace  NODAMB  FAMB  CNTRLND  EID1  EID2  EID3  EID4  EID5
-//                               EID6  -etc.-
-// or with ranges: ... EID1 "THRU" EID2 "BY" INC. NODAMB is the ambient point (a black body at its own temperature),
-// FAMB the view factor between the faces and the ambient point, CNTRLND the control point (0 when blank). The elements
-// are surface elements: single IDs and ranges. A RadiationToSpace has no ID of its own.
+// Record: RadiationToSpace;ambientNode;ambientViewFactor;controlNode;<elements: elemId>
+// or with ranges: ... elemId1 "Through" elemId2 "By" increment. ambientNode is the ambient point (a black body at its
+// own temperature), ambientViewFactor the view factor between the faces and the ambient point, controlNode the control
+// point (0 when blank). The elements are surface elements: single IDs and ranges. A RadiationToSpace has no ID of its
+// own.
 struct RadiationToSpaceCard
 {
     base::EntityId ambientNode = 0;

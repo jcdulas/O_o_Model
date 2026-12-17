@@ -25,21 +25,23 @@ void forEachSection(const model::CaseControl& caseControl, Fn&& fn)
 }
 
 // The statement and number findings about a section are filed under: the name of its kind ("subcase", "global";
-// FindingSink::reportStatement gives the finding the keyword of the dictionary of the model, SUBCASE) and its number.
+// FindingSink::reportStatement gives the finding the keyword of the dictionary of the model, SubcaseStart) and its
+// number.
 [[nodiscard]] inline std::string statementOf(const model::Subcase& section)
 {
     return std::string(model::subcaseKindName(section.kind));
 }
 
-// A command in a message: its keyword, with the keyword of its variant in parentheses ("TEMPERATURE(MATERIAL)").
+// A command in a message: its keyword, with the keyword of its variant in parentheses
+// ("TemperatureSelection(MaterialTemperature)").
 [[nodiscard]] std::string commandLabel(std::string_view name, std::string_view variant = {});
 
-// The entries of a section that are commands outside the plot blocks (the commands of an OUTPUT(PLOT) block repeat on
-// purpose), in file order.
+// The entries of a section that are commands outside the plot blocks (the commands of an OutputBlock(PlotOnly) block
+// repeat on purpose), in file order.
 [[nodiscard]] std::vector<const model::CaseEntry*> commandsOutsideBlocks(const model::Subcase& section);
 
 // What makes two commands the same command in a section: the name and variant, and for an output request its options
-// (DISPLACEMENT(PLOT) and DISPLACEMENT(PRINT) are two requests).
+// (DisplacementOutput(PlotOnly) and DisplacementOutput(PrintListing) are two requests).
 [[nodiscard]] std::string commandIdentity(const model::CaseEntry& entry);
 
 // The Case Control output requests (neutral names) that name a set of nodes or of elements: DisplacementOutput
@@ -52,8 +54,8 @@ enum class RequestTarget
 };
 [[nodiscard]] RequestTarget targetOfRequest(const std::string& name);
 
-// True for the output requests whose number selects a SET of the Case Control. The number of the others is the ID of a
-// Bulk Data card (CrossSpectrumPair = 20 selects a CrossSpectrumPair card), or of something else.
+// True for the output requests whose number selects a SetDefinition of the Case Control. The number of the others is
+// the ID of a Bulk Data card (CrossSpectrumPair = 20 selects a CrossSpectrumPair card), or of something else.
 [[nodiscard]] bool selectsSet(const std::string& name);
 
 } // namespace oor::analysis

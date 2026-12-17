@@ -11,7 +11,7 @@ namespace oor::model
 namespace
 {
 
-constexpr int LAST_FIELD = 7; // PS
+constexpr int LAST_FIELD = 7; // permanentConstraints
 
 } // namespace
 

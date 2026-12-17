@@ -11,8 +11,8 @@ namespace oor::analysis
 namespace
 {
 
-// A superelement whose boundary is searched manually (SuperelementBulkOptions METHOD = MANUAL) and that no
-// SuperelementConnection connects: with MANUAL the boundary is what the SuperelementConnection cards say, so a
+// A superelement whose boundary is searched manually (SuperelementBulkOptions method = Manual) and that no
+// SuperelementConnection connects: with Manual the boundary is what the SuperelementConnection cards say, so a
 // superelement with none is joined to nothing.
 class ManualWithoutConnectionCheck final : public ValidationCheck
 {
@@ -43,12 +43,12 @@ public:
             {
                 if (card.method == model::SuperelementBulkOptionsMethod::Manual &&
                     !connected.contains(card.superelementId))
-                    sink.reportCard(where, "method",
-                                    "superelement " + std::to_string(card.superelementId) +
-                                        " is searched manually and no " + std::string("SuperelementConnection") +
-                                        " connects it",
-                                    "add the " + std::string("SuperelementConnection") +
-                                        " cards of the superelement, or leave " + std::string("method") + " to AUTO");
+                    sink.reportCard(
+                        where, "method",
+                        "superelement " + std::to_string(card.superelementId) + " is searched manually and no " +
+                            std::string("SuperelementConnection") + " connects it",
+                        "add the " + std::string("SuperelementConnection") + " cards of the superelement, or leave " +
+                            std::string("method") + " to Automatic");
             });
     }
 };

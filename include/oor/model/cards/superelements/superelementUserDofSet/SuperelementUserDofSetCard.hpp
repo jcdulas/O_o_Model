@@ -11,13 +11,15 @@ namespace oor::model
 
 // One SuperelementUserDofSet card: degrees of freedom of a superelement in a set the user names.
 //
-// Card layout: SuperelementUserDofSet  SEID  SNAME  ID1  C1  ID2  C2  ID3  C3
-// and, for more than three points, the pairs ID C on the continuation lines, four to a line (field 9 on). SEID is the
-// superelement, and the points are those of that superelement (its part, when the deck has one). SNAME is one to four
-// characters, the name of one of the sets of the Degree-of-Freedom Sets table or the new name a DofSetRenames gives it
-// (the solution sequences 0 to 200 should use U1 to U6), or the word ZERO followed by a set name, which takes the
-// degrees of freedom out of that set; it is kept in upper case. IDi is a grid or scalar point, Ci the digits of its
-// components as one number (0 for a scalar point). The card has no ID of its own.
+// Record: SuperelementUserDofSet;superelementId;setName;node1;components1;node2;components2;node3;components3;
+//     <pairs: node;components>
+// and, for more than three points, the pairs ID components on the continuation lines, four to a line (field 9 on).
+// superelementId is the superelement, and the points are those of that superelement (its part, when the deck has one).
+// setName is one to four characters, the name of one of the sets of the Degree-of-Freedom Sets table or the new name a
+// DofSetRenames gives it (the solution sequences 0 to 200 should use U1 to U6), or the word ZERO followed by a set
+// name, which takes the degrees of freedom out of that set; it is kept in upper case. node<i> is a grid or scalar
+// point, components<i> the digits of its components as one number (0 for a scalar point). The card has no ID of its
+// own.
 struct SuperelementUserDofSetCard
 {
     base::EntityId superelementId = 0;

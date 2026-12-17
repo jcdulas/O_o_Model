@@ -115,7 +115,8 @@ std::optional<CompPropGlobalCard> CompPropGlobalFormat::read(FieldReader& reader
             continue;
         PlygCard ply;
         ply.globalId = reader.requiredInteger(field, "globalPlyId");
-        ply.matId = reader.integer(field + 1, "plyMatId", lastMatId); // a blank MID or T repeats the previous ply's
+        ply.matId = reader.integer(field + 1, "plyMatId",
+                                   lastMatId); // a blank plyMatId or plyThickness repeats the previous ply's
         ply.thickness = reader.real(field + 2, "plyThickness", lastThickness);
         ply.thetaInDegrees = reader.real(field + 3, "plyAngle", 0.0);
         const std::string_view stressOutput = reader.text(field + 4);
@@ -143,7 +144,7 @@ std::optional<CompPropGlobalCard> CompPropGlobalFormat::read(FieldReader& reader
         card.plies.push_back(ply);
     }
     card.structuralDampingFlag = reader.integer(STRUCTURAL_DAMPING_FLAG_FIELD, "structuralDampingFlag", 0);
-    // format reference: Z0 defaults to minus half the thickness of the laminate. Stored resolved.
+    // format: bottomOffset defaults to minus half the thickness of the laminate. Stored resolved.
     card.bottomOffset = bottomOffset.value_or(-0.5 * card.totalThickness());
     card.bottomOffsetGiven = bottomOffset.has_value();
     if (!reader.failed())

@@ -20,7 +20,7 @@ struct CompSolidPropNonlinearFormat
 };
 
 // All the CompSolidPropNonlinear cards, kept whole next to a column of their PIDs. A CompSolidPropNonlinear is a
-// property (IdSpace::Property): the PID of a SolidHexa finds it, and it shares its number with the SolidProp,
+// property (IdSpace::Property): the id of a SolidHexa finds it, and it shares its number with the SolidProp,
 // CompPropGlobal, PlaneCompProp and every other property.
 class CompSolidPropNonlinearTable final : public TypedTable<CompSolidPropNonlinearTable, CompSolidPropNonlinearCard>
 {

@@ -2,9 +2,9 @@
 #include "oor/analysis/validation/engine/ValidationContext.hpp"
 #include "oor/analysis/validation/engine/ValidationSupport.hpp"
 #include "oor/model/cards/aero/AeroBoxRanges.hpp"
-#include "oor/model/cards/aero/aeroBeamSpline2/AeroBeamSpline2Table.hpp"
-#include "oor/model/cards/aero/aeroSplineEquation3/AeroSplineEquation3Table.hpp"
-#include "oor/model/cards/aero/aeroSurfaceSpline1/AeroSurfaceSpline1Table.hpp"
+#include "oor/model/cards/aero/aeroBeamSpline/AeroBeamSplineTable.hpp"
+#include "oor/model/cards/aero/aeroSplineEquation/AeroSplineEquationTable.hpp"
+#include "oor/model/cards/aero/aeroSurfaceSpline/AeroSurfaceSplineTable.hpp"
 
 #include <string>
 
@@ -14,10 +14,10 @@ namespace oor::analysis
 namespace
 {
 
-// An AeroSurfaceSpline1 moves the boxes BOX1 to BOX2 of the panel CAERO, an AeroBeamSpline2 the boxes or body elements
-// ID1 to ID2, an AeroSplineEquation3 the box BOXID: they must be IDs the panel owns, from its EID on. With the Mach
-// box method the numbers count the (x, y) pairs of the AeroMachBoxPanel3 lists, which its range counts too. A panel
-// that does not exist is `ref.unresolved`.
+// An AeroSurfaceSpline moves the boxes firstBox to lastBox of the panel aerodynamic panel or body, an AeroBeamSpline
+// the boxes or body elements firstBox to lastBox, an AeroSplineEquation the box boxId: they must be IDs the panel owns,
+// from its id on. With the Mach box method the numbers count the (x, y) pairs of the AeroMachBoxPanel lists, which its
+// range counts too. A panel that does not exist is `ref.unresolved`.
 class SplineBoxCheck final : public ValidationCheck
 {
 public:
@@ -30,38 +30,38 @@ public:
     {
         const model::Model& model = context.model();
         const model::AeroBoxRanges boxes(model);
-        forEachCard<model::AeroSurfaceSpline1Table>(
+        forEachCard<model::AeroSurfaceSplineTable>(
             model,
-            [&](const model::AeroSurfaceSpline1Card& card, model::CardLocation where)
+            [&](const model::AeroSurfaceSplineCard& card, model::CardLocation where)
             {
                 look(boxes, sink, where, "firstBox", card.aeroPanelId, card.firstBox);
                 look(boxes, sink, where, "lastBox", card.aeroPanelId, card.lastBox);
             });
-        forEachCard<model::AeroBeamSpline2Table>(
-            model,
-            [&](const model::AeroBeamSpline2Card& card, model::CardLocation where)
-            {
-                look(boxes, sink, where, "firstBox", card.aeroPanelId, card.firstBox);
-                look(boxes, sink, where, "lastBox", card.aeroPanelId, card.lastBox);
-            });
-        forEachCard<model::AeroSplineEquation3Table>(
-            model, [&](const model::AeroSplineEquation3Card& card, model::CardLocation where)
+        forEachCard<model::AeroBeamSplineTable>(model,
+                                                [&](const model::AeroBeamSplineCard& card, model::CardLocation where)
+                                                {
+                                                    look(boxes, sink, where, "firstBox", card.aeroPanelId,
+                                                         card.firstBox);
+                                                    look(boxes, sink, where, "lastBox", card.aeroPanelId, card.lastBox);
+                                                });
+        forEachCard<model::AeroSplineEquationTable>(
+            model, [&](const model::AeroSplineEquationCard& card, model::CardLocation where)
             { look(boxes, sink, where, "boxId", card.aeroPanelId, card.boxId); });
     }
 
 private:
     static void look(const model::AeroBoxRanges& boxes, FindingSink& sink, model::CardLocation where, const char* field,
-                     base::EntityId caero, base::EntityId box)
+                     base::EntityId aeroPanel, base::EntityId box)
     {
-        const model::AeroBoxRange* panel = boxes.owner(caero);
-        if (panel == nullptr || panel->panelId != caero)
+        const model::AeroBoxRange* panel = boxes.owner(aeroPanel);
+        if (panel == nullptr || panel->panelId != aeroPanel)
             return;
         if (box < panel->panelId || box > panel->lastBox())
         {
             sink.reportCard(where, field,
                             "the box " + std::to_string(box) + " is not one of the boxes " +
                                 std::to_string(panel->panelId) + " to " + std::to_string(panel->lastBox()) +
-                                " of the panel " + std::to_string(caero),
+                                " of the panel " + std::to_string(aeroPanel),
                             "name a box of the panel the spline names");
         }
     }

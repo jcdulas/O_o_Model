@@ -2,7 +2,7 @@
 // AxisymRingMomentLoad, AxisymConePressureLoad, AxisymOmittedDofSet), the axisymmetric fluid cards (AxisymFluidRing,
 // AxisymFluidFreePoint, AxisymFluidPressurePoint, AxisymFluidControl) and the slot cards (AcousticSlotFluidPoint,
 // AcousticSlotSurfacePoint, AssociativeNode, AcousticSlotControl, AcousticSlotBoundary), with ShellNormal, the surface
-// normal of a grid point. Per card: the fields in their format reference positions, the defaults, the forms the format
+// normal of a grid point. Per card: the fields in their format positions, the defaults, the forms the format
 // draws, the references the card lists and the numbers it owns, the refused values and the round trip through a model
 // file. The generic tests of CardRoundTripTest.cpp read, write and copy every sample of the group.
 
@@ -40,7 +40,7 @@ namespace
 // How many times `part` is in `text`.
 
 // An AxisymOmittedDofSet record of `count` degrees of freedom of the ring 81001.
-std::string omitax(int count)
+std::string axisymOmittedDofSetCard(int count)
 {
     std::string text = "AxisymOmittedDofSet";
     for (int index = 0; index < count; ++index)
@@ -151,7 +151,8 @@ TEST_CASE("an AxisymFluidControl reads its parameters and its harmonics in every
           "[model][cards][axisymmetric]")
 {
     Model model = readBulk(
-        "CylindricalFrame2;2;;0.;0.;0.;0.;0.;1.;1.;0.;0.\nAxisymFluidControl;2;9.75;0.0375;1.25E+5;Yes;;1;2;3;;4;;6;"
+        "CylindricalFrameByPoints;2;;0.;0.;0.;0.;0.;1.;1.;0.;0.\nAxisymFluidControl;2;9.75;0.0375;1.25E+5;Yes;;1;2;3;;"
+        "4;;6;"
         "11");
     const AxisymFluidControlCard card = cardAt<AxisymFluidControlTable>(model);
     REQUIRE((card.frameId == 2 && card.gravity == 9.75 && card.defaultDensity == 0.0375 &&
@@ -180,7 +181,8 @@ TEST_CASE("an AxisymFluidControl reads its parameters and its harmonics in every
 TEST_CASE("an AxisymFluidControl keeps its ranges and steps as written and never splits one between two lines",
           "[model][cards][axisymmetric]")
 {
-    // A blank DRHO, a range with a step, singles, ranges and fields left blank between numbers, over six lines.
+    // A blank defaultDensity, a range with a step, singles, ranges and fields left blank between numbers, over six
+    // lines.
     const Model ranges = readBulk(
         "AxisymFluidControl;12;-385.5;;0.;No;;0;Through;40;Step;4;;;;43;;;;;;;;45;Through;48;;;;;;53;Through;58;;;;;;"
         "60;;63;;66;"
@@ -203,7 +205,7 @@ TEST_CASE("an AxisymFluidControl keeps its ranges and steps as written and never
             std::vector<AxisymFluidControlHarmonics>{AxisymFluidControlHarmonics::through(0, 12)});
     REQUIRE(cardAt<AxisymFluidControlTable>(readBulk("AxisymFluidControl;2;9.75;0.0375;;No;;0;Through;12;Step;4"))
                 .harmonics == std::vector<AxisymFluidControlHarmonics>{AxisymFluidControlHarmonics::through(0, 12, 4)});
-    // THRU and STEP are read in any case.
+    // Through and step are read in any case.
     REQUIRE(cardAt<AxisymFluidControlTable>(readBulk("AxisymFluidControl;2;9.75;0.0375;;No;;0;Through;12;Step;4"))
                 .harmonics == std::vector<AxisymFluidControlHarmonics>{AxisymFluidControlHarmonics::through(0, 12, 4)});
 
@@ -213,19 +215,19 @@ TEST_CASE("an AxisymFluidControl keeps its ranges and steps as written and never
     requireRoundTrip(full);
 }
 
-TEST_CASE("an AxisymFluidControl with F = NONE has no harmonics and the other cases refuse what the format forbids",
+TEST_CASE("an AxisymFluidControl with F = None has no harmonics and the other cases refuse what the format forbids",
           "[model][cards][axisymmetric]")
 {
     const Model none = readBulk("AxisymFluidControl;3;9.81;;;No;None");
     const AxisymFluidControlCard card = cardAt<AxisymFluidControlTable>(none);
-    REQUIRE((card.harmonics.empty() && !card.defaultDensity && !card.defaultBulkModulus)); // F = NONE is the empty list
+    REQUIRE((card.harmonics.empty() && !card.defaultDensity && !card.defaultBulkModulus)); // F = None is the empty list
     requireRoundTrip(none);
 
     const Model twice =
         readModelText("[model]\nAxisymFluidControl;2;1.;;;No;None\nAxisymFluidControl;3;1.;;;Yes;None\n", false);
     REQUIRE(twice.diagnostics().firstError()->code == "deck.duplicate-axisym-fluid-control");
 
-    expectInvalid("AxisymFluidControl;2;9.75;0.0375;;No;None;1;2", "noHarmonicsFlag"); // no continuation with NONE
+    expectInvalid("AxisymFluidControl;2;9.75;0.0375;;No;None;1;2", "noHarmonicsFlag"); // no continuation with None
     expectInvalid("AxisymFluidControl;2;9.75;0.0375;;No;X;1", "noHarmonicsFlag");
     expectInvalid("AxisymFluidControl;2;9.75;0.0375;;No", "harmonic"); // blank F: the harmonics are listed
     expectInvalid("AxisymFluidControl;2;9.75;0.0375;;MAYBE;;1", "nonsymmetric");
@@ -422,7 +424,7 @@ TEST_CASE("an AcousticSlotFluidPoint is a point of the node ID space below 10000
     expectInvalid("AcousticSlotFluidPoint;81501;1.", "zCoord");
 }
 
-TEST_CASE("an AcousticSlotSurfacePoint keeps a blank width blank and names the GRIDF of an interface",
+TEST_CASE("an AcousticSlotSurfacePoint keeps a blank width blank and names the AcousticSlotFluidPoint of an interface",
           "[model][cards][axisymmetric]")
 {
     Model model = readBulk(
@@ -499,7 +501,7 @@ TEST_CASE("an associative node preserves the point and exact long part name", "[
     other.table<AssociativeNodeTable>().visitReferences(0, visitor);
     REQUIRE(visitor.fields.empty());
     REQUIRE_THROWS_AS(readBulk("Node;81701\nAssociativeNode;81701;1000;Wing"),
-                      base::DeckError); // the GID is in the node space
+                      base::DeckError); // the nodeId is in the node space
 
     expectInvalid("AssociativeNode;81701;1000", "partitionName");
     expectInvalid("AssociativeNode;0;1000;Wing", "id");
@@ -565,13 +567,13 @@ TEST_CASE("a ShellNormal gives the normal of a grid point in a system, for every
           "[model][cards][axisymmetric]")
 {
     Model model = readBulk(
-        "Node;3\nNode;4\nRectFrame2;2\nShellNormal;3;2;0.6;-0.8;0.\nShellNormal;4;;1.;0.;0.\nShellNormal;"
+        "Node;3\nNode;4\nRectFrameByPoints;2\nShellNormal;3;2;0.6;-0.8;0.\nShellNormal;4;;1.;0.;0.\nShellNormal;"
         "5\nShellNormal;6;2;0.5;;2.");
     const ShellNormalCard example = cardAt<ShellNormalTable>(model, 0);
     REQUIRE((example.nodeId == 3 && example.frameId == 2));
     REQUIRE((example.normal.x == 0.6 && example.normal.y == -0.8 && example.normal.z == 0.0));
     const ShellNormalCard basic = cardAt<ShellNormalTable>(model, 1);
-    REQUIRE((basic.frameId == 0 && basic.normal.x == 1.0)); // CID 0 is the basic system
+    REQUIRE((basic.frameId == 0 && basic.normal.x == 1.0)); // frameId 0 is the basic system
     const ShellNormalCard bare = cardAt<ShellNormalTable>(model, 2);
     REQUIRE(
         (bare.nodeId == 5 && bare.frameId == 0 && bare.normal == base::Vec3{})); // the components are 0.0 when blank
@@ -711,7 +713,7 @@ TEST_CASE("an AxisymConePressureLoad gives a pressure between two rings over an 
     expectInvalid("AxisymConePressureLoad;81911;1.;81001;81002;30.;20.", "phiAngle2");
     expectInvalid("AxisymConePressureLoad;81911;1.;81001;81002;30.;30.", "phiAngle2");
     expectInvalid("AxisymConePressureLoad;81911;1.;81001;81002;;-10.",
-                  "phiAngle2"); // the default PHI1 of 0.0 is above it
+                  "phiAngle2"); // the default phiAngle1 of 0.0 is above it
 }
 
 TEST_CASE("an AxisymOmittedDofSet lists up to twelve degrees of freedom of the rings, two to a line",
@@ -750,9 +752,9 @@ TEST_CASE("an AxisymOmittedDofSet lists up to twelve degrees of freedom of the r
     Renumbering::apply(model, RenumberSpace::Node, Renumbering::offset(1000));
     REQUIRE(cardAt<AxisymOmittedDofSetTable>(model, 0).dofs.front().ring == 82001);
 
-    REQUIRE(cardAt<AxisymOmittedDofSetTable>(readBulk(omitax(12))).dofs.size() == 12);
-    requireRoundTrip(readBulk(omitax(12)));
-    expectInvalid(omitax(13), "ringId");
+    REQUIRE(cardAt<AxisymOmittedDofSetTable>(readBulk(axisymOmittedDofSetCard(12))).dofs.size() == 12);
+    requireRoundTrip(readBulk(axisymOmittedDofSetCard(12)));
+    expectInvalid(axisymOmittedDofSetCard(13), "ringId");
     expectInvalid("AxisymOmittedDofSet", "ringId1");
     expectInvalid("AxisymOmittedDofSet;0;0;3", "ringId");
     expectInvalid("AxisymOmittedDofSet;81001;-1;3", "harmonicId");

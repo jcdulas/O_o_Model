@@ -54,7 +54,7 @@ std::optional<CardProblem> AcousticBarrierPropFormat::check(const AcousticBarrie
     if (!(card.septumMass > 0.0))
         return CardProblem{"card.bad-value", std::string(CardProblem::FIELD) + " must be greater than 0.0",
                            "septumMass"};
-    // FRESON or KRESON, not both.
+    // resonanceFrequency or resonanceStiffness, not both.
     if (card.resonanceFrequency && card.resonanceStiffness)
         return CardProblem{"card.bad-value",
                            "give " + CardProblem::fieldNamed("resonanceFrequency") + " or " +

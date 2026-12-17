@@ -13,31 +13,25 @@ namespace oor::model
 // material).
 enum class ViscoElasticMatTemperatureShift : std::uint8_t
 {
-    Wlf,   // WLF (the default): Williams-Landell-Ferry, the constants A1 and A2
-    Power, // POWER: a power series of the temperature, the coefficients C0 to C10
-    Nara,  // NARA: the Narayanaswamy model, the weights W and the relaxation times T of a Prony series
-    User   // USER: the shift function of a user subroutine
+    Wlf,   // WilliamsLandelFerry (the default): Williams-Landell-Ferry, the constants wlfConstant1 and wlfConstant2
+    Power, // PowerLaw: a power series of the temperature, the coefficients powerCoefficient0 to powerCoefficient10
+    Nara,  // Narayanaswamy: the Narayanaswamy model, the weights naraWeight and the relaxation times naraRelaxationTime
+           // of a Prony series
+    User   // User: the shift function of a user subroutine
 };
 
 // One ViscoElasticMatTemperature card: the temperature dependent viscoelastic properties of the material of the
 // ViscoElasticMat with the same ID (SOL 400).
 //
-// Card layout (the fields are numbered across the lines, eight to a line):
-//   ViscoElasticMatTemperature  MID  FUNCTION  RT  ENER  FRACT  TDIF  TREF  NP   fields 1 to 8
-//                               A1   A2                                                  9 and 10 (WLF, POWER and NARA)
-//                               C0   C1   C2 ...                                   POWER: NP coefficients from field 17
-//                               W0   W1   W2 ...                                        NARA: NP weights, on a new line
-//                               T0   T1   T2 ...                                    NARA: NP relaxation times, on a new
-//                               line IFICT                                                                NARA: the
-//                                                                                                         initial
-//                                                                                                         fictive
-//                                                                                                         temperature
-// A series starts on a line of its own and goes on eight values to a line. ENER, FRACT, TDIF and TREF are used by NARA
-// only (a real with no default, so they are required there); NP is the number of terms of the POWER series (1 to 11)
-// and of the NARA series. A1 and A2 are the WLF constants, 0.0 for the other functions (the format reference asks for
-// the line to be there because a blank line is dropped); a card of the USER function may stop after the first line.
-// IFICT is 1 (the initial temperature), 2 (the reference temperature of the structural relaxation) or 3 (0.0, the
-// default when the field is absent).
+// Record: ViscoElasticMatTemperature;id;shiftFunction;shiftReferenceTemperature;activationEnergy;structuralFraction;
+//     temperatureDifference;referenceTemperature;termCount;wlfConstant1;wlfConstant2;<series: seriesTerm>
+// A series starts on a line of its own and goes on eight values to a line. activationEnergy, structuralFraction,
+// temperatureDifference and referenceTemperature are used by Narayanaswamy only (a real with no default, so they are
+// required there); termCount is the number of terms of the PowerLaw series (1 to 11) and of the Narayanaswamy series.
+// wlfConstant1 and wlfConstant2 are the WilliamsLandelFerry constants, 0.0 for the other functions (the format asks for
+// the line to be there because a blank line is dropped); a card of the User function may stop after the first line.
+// fictiveTemperatureOption is 1 (the initial temperature), 2 (the reference temperature of the structural relaxation)
+// or 3 (0.0, the default when the field is absent).
 struct ViscoElasticMatTemperatureCard
 {
     static constexpr int MAX_POWER_TERMS = 11;
@@ -52,9 +46,9 @@ struct ViscoElasticMatTemperatureCard
     int termCount = 0;
     double wlfConstant1 = 0.0;
     double wlfConstant2 = 0.0;
-    std::vector<double> powerCoefficients;   // POWER: C0 to C(NP-1)
-    std::vector<double> naraWeights;         // NARA: W0 to W(NP-1)
-    std::vector<double> naraRelaxationTimes; // NARA: T0 to T(NP-1)
+    std::vector<double> powerCoefficients;   // PowerLaw: powerCoefficient0 to powerCoefficient(termCount-1)
+    std::vector<double> naraWeights;         // Narayanaswamy: naraWeight0 to naraWeight(termCount-1)
+    std::vector<double> naraRelaxationTimes; // Narayanaswamy: naraRelaxationTime0 to naraRelaxationTime(termCount-1)
     std::optional<int> fictiveTemperatureOption;
 };
 

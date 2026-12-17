@@ -85,7 +85,7 @@ int writeThermalRuns(FieldWriter& writer, int first, const std::vector<ThermalRu
             writer.integer(field++, run.first);
             continue;
         }
-        // "first THRU last [BY n]" stays on one line, because the solver reads the THRU form field by field.
+        // "first Through last [By n]" stays on one line, because the solver reads the Through form field by field.
         const int needed = run.increment != 1 ? 5 : 3;
         const int position = (field - 1) % FIELDS_PER_LINE;
         if (position + needed > FIELDS_PER_LINE)
@@ -141,7 +141,7 @@ std::vector<base::EntityId> expandThermalRuns(const std::vector<ThermalRun>& run
             ids.push_back(run.first);
             continue;
         }
-        // 64-bit, and a step of at least 1: a last ID of 2147483647 or a BY of 0 must not loop forever
+        // 64-bit, and a step of at least 1: a last ID of 2147483647 or a By of 0 must not loop forever
         const std::int64_t step = std::max<std::int64_t>(run.increment, 1);
         for (std::int64_t id = run.first; id <= run.last; id += step)
             ids.push_back(static_cast<base::EntityId>(id));

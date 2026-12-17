@@ -28,7 +28,8 @@ class ResultAttachment;
 enum class StoredFrame : std::uint8_t
 {
     Unknown,
-    NodeOutputSystem, // the output ("displacement") coordinate system CD of each grid point (the nodal tables)
+    NodeOutputSystem, // the output ("displacement") coordinate system displacementFrameId of each grid point (the nodal
+                      // tables)
     Basic,            // the basic coordinate system, or a result rotated to it
     Element,          // the element coordinate system of each element
     Material,         // the material coordinate system of each shell
@@ -36,7 +37,7 @@ enum class StoredFrame : std::uint8_t
     Coordinate,       // the system `frameSystem`, as its card defines it (rectangular, cylindrical or spherical)
     Cylindrical,      // the axes of the system `frameSystem` read as cylindrical axes about its z axis
     Spherical,        // the axes of the system `frameSystem` read as spherical axes about its origin
-    Mixed             // not one frame: it depends on the row (solids of properties that have different CORDM)
+    Mixed             // not one frame: it depends on the row (solids of properties that have different MatFrameDefault)
 };
 
 [[nodiscard]] std::string_view storedFrameName(StoredFrame frame) noexcept;
@@ -46,8 +47,8 @@ enum class StoredFrame : std::uint8_t
 struct ResultTableMeta
 {
     ResultKind kind = ResultKind::Displacements;
-    // What set of results of the kind it is: the results of an analysis (Plain), a random analysis result (PSD, RMS,
-    // ...) or the modal contributions to the stresses.
+    // What set of results of the kind it is: the results of an analysis (Plain), a random analysis result (PSD,
+    // RootMeanSquare, ...) or the modal contributions to the stresses.
     ResultVariant variant = ResultVariant::Plain;
     // The design cycle of a SOL 200 run (DESCYC); -1 when the file does not say.
     std::int32_t designCycle = -1;
@@ -74,8 +75,8 @@ struct ResultTableMeta
     ValueType valueType = ValueType::Float32;
     StepKind stepKind = StepKind::None;
     std::int32_t loadSet = 0; // the load set of a static table (not a step)
-    // The steps, when the index knows them (every SORT1 table; a SORT2 table's steps are inside its records and known
-    // after decoding). `stepCount` is the number of steps either way.
+    // The steps, when the index knows them (every SortByPoint table; a SortByTime table's steps are inside its records
+    // and known after decoding). `stepCount` is the number of steps either way.
     bool stepsKnown = true;
     bool stepCountKnown = true;
     std::size_t stepCount = 0;
@@ -116,7 +117,7 @@ struct DecodeContext
 };
 
 // What a source is asked to read: the filter members that the source applies while it reads (the IDs, the layers, and
-// the steps of a SORT2 table), and the components to keep, in order.
+// the steps of a SortByTime table), and the components to keep, in order.
 struct LoadRequest
 {
     ResultFilter filter;
@@ -133,7 +134,7 @@ public:
     // damaged, OperationCancelled when the token says so.
     [[nodiscard]] virtual std::shared_ptr<const ResultData> load(const LoadRequest& request,
                                                                  const DecodeContext& context) const = 0;
-    // True when the steps are inside every record of the file (SORT2): they cannot be dropped before reading.
+    // True when the steps are inside every record of the file (SortByTime): they cannot be dropped before reading.
     [[nodiscard]] virtual bool stepsInData() const noexcept = 0;
     // The source of the steps at `positions` (increasing) only; a source whose steps are inside the data returns null.
     [[nodiscard]] virtual std::shared_ptr<const ResultTableSource> withSteps(
@@ -169,7 +170,7 @@ public:
     [[nodiscard]] std::size_t stepCount(const DecodeContext& context = {}) const;
     [[nodiscard]] std::size_t rowCount(const DecodeContext& context = {}) const;
     [[nodiscard]] std::size_t componentCount() const noexcept { return m_meta.components.size(); }
-    // The steps (decodes a SORT2 table).
+    // The steps (decodes a SortByTime table).
     [[nodiscard]] std::vector<double> steps(const DecodeContext& context = {}) const;
 
     // The table of the subset the filter keeps (its subcases and tables members are not looked at). Throws
@@ -177,10 +178,10 @@ public:
     // IDs, when the table is decoded or when two ID lists meet.
     [[nodiscard]] std::shared_ptr<ResultTable> select(const ResultFilter& filter) const;
 
-    // Makes the table apply `filter` (its IDs, element IDs, layers and, for a SORT2 table, its steps) when it decodes:
-    // for the code that builds tables, before the table is shared.
+    // Makes the table apply `filter` (its IDs, element IDs, layers and, for a SortByTime table, its steps) when it
+    // decodes: for the code that builds tables, before the table is shared.
     void setPending(ResultFilter filter);
-    // The filters waiting for the decode (IDs, and the steps of a SORT2 table), for tests.
+    // The filters waiting for the decode (IDs, and the steps of a SortByTime table), for tests.
     [[nodiscard]] std::size_t pendingFilterCount() const noexcept { return m_pending.size(); }
 
     // The attachment (the link to a model) this table was attached with, or null: set by ResultAttachment, passed on to

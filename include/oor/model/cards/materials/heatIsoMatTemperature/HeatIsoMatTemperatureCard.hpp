@@ -6,12 +6,12 @@ namespace oor::model
 {
 
 // One HeatIsoMatTemperature card: the temperature dependent properties of a HeatIsoMat (thermal conductivity and
-// related properties). Each field holds the ID of a TABLEMj (0 when blank: the property does not depend on the
-// temperature) whose function multiplies the property of the same name on the HeatIsoMat with the same MID.
+// related properties). Each field holds the ID of a material table (0 when blank: the property does not depend on the
+// temperature) whose function multiplies the property of the same name on the HeatIsoMat with the same id.
 //
-// Card layout:
-//   HeatIsoMatTemperature  MID   T(K)   T(CP)   (blank)   T(H)   T(MU)  T(HGEN)
-// The cell of field 4 is blank (the HeatIsoMat has no table for its density: the format reference grid draws it).
+// Record: HeatIsoMatTemperature;id;conductivityTableId;specificHeatTableId;convectionCoefficientTableId;
+//     viscosityTableId;heatGenerationFactorTableId
+// The cell of field 4 is blank (the HeatIsoMat has no table for its density: the format grid draws it).
 //
 // The HeatIsoMat card is not typed yet: until it is, the ID is a reference to a material
 // that the reference check cannot resolve.

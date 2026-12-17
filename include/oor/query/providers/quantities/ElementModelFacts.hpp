@@ -29,7 +29,8 @@ struct ShellFacts
     std::int32_t pid = 0;
 };
 
-// The fibre distances Z1 and Z2 of a shell at one of its places (the centre or a corner), from the reference plane.
+// The fibre distances fiberDistance1 and fiberDistance2 of a shell at one of its places (the centre or a corner), from
+// the reference plane.
 struct ShellFibres
 {
     bool ok = false;
@@ -69,10 +70,10 @@ public:
     // Plain shells whose property is a ShellProp with one isotropic IsoMat for membrane and bending (and no coupling).
     [[nodiscard]] const ShellFacts& shell(std::int32_t resultEid);
     // The fibre distances of a shell at its centre (`nodeId` 0) or at the corner of the grid point `nodeId`, whatever
-    // its material: Z1 and Z2 of a ShellProp, a blank one -t/2 or +t/2 of the thickness at the place (the corner
-    // thickness of the element card, the mean of the corners at the centre, else the thickness of the property); -T/2
-    // and +T/2 of the total thickness of a laminate. Not ok when the model does not say (no model, an element that is
-    // not linked, another property, no thickness, a grid point that is not a corner of the element).
+    // its material: fiberDistance1 and fiberDistance2 of a ShellProp, a blank one -t/2 or +t/2 of the thickness at the
+    // place (the corner thickness of the element card, the mean of the corners at the centre, else the thickness of the
+    // property); -T/2 and +T/2 of the total thickness of a laminate. Not ok when the model does not say (no model, an
+    // element that is not linked, another property, no thickness, a grid point that is not a corner of the element).
     [[nodiscard]] ShellFibres shellFibres(std::int32_t resultEid, std::int32_t nodeId);
     // Rods (Rod2, Rod2InlineSection) with a RodProp and an IsoMat.
     [[nodiscard]] const RodFacts& rod(std::int32_t resultEid);

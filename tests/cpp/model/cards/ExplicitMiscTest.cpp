@@ -123,7 +123,8 @@ TEST_CASE("an OccupantSegment has a keyword, numbers to generate and four grid p
     REQUIRE((example.id == 1 && example.name == "HEAD" && example.cover == OccupantSegmentCover::Yes));
     REQUIRE((example.elemCount == 80 && example.firstNodeId == 1200 && example.firstElemId == 1300 &&
              example.matId == 1400));
-    REQUIRE((example.coverPropId == 0 && example.centerOfGravityPropId == 1305)); // the example leaves PIDCOV blank
+    REQUIRE(
+        (example.coverPropId == 0 && example.centerOfGravityPropId == 1305)); // the example leaves coverPropId blank
     REQUIRE(example.grids == Grids4{1610, 1611, 1612, 1613});
     REQUIRE(example.elemIds == Elements3{1301, 1302, 1303});
     const OccupantSegmentCard bare = cardAt<OccupantSegmentTable>(model, 1);
@@ -180,7 +181,7 @@ TEST_CASE("a RigidBodyJoint has the nodes its type needs and a relative penalty 
         REQUIRE(joint.id == static_cast<base::EntityId>(row + 1));
         REQUIRE(joint.type == types[row]);
         REQUIRE(joint.nodes.size() == counts[row]);
-        REQUIRE(joint.penaltyScale == (row == 5 ? 2.5 : 1.0)); // RPS defaults to 1.0
+        REQUIRE(joint.penaltyScale == (row == 5 ? 2.5 : 1.0)); // penaltyScale defaults to 1.0
     }
     REQUIRE(cardAt<RigidBodyJointTable>(model, 0).nodes == std::vector<base::EntityId>{105, 207, 109, 212});
 
@@ -205,7 +206,7 @@ TEST_CASE("a RigidBodyJoint has the nodes its type needs and a relative penalty 
     expectInvalid("RigidBodyJoint;1;RevoluteJoint;1;2", "node3");          // a revolute joint has four nodes
     expectInvalid("RigidBodyJoint;1;TranslationalJoint;1;2;3;4", "node5"); // a translational one has six
     expectInvalid("RigidBodyJoint;1;SphericalJoint;1;2;3", "");            // a spherical joint has two
-    expectInvalid("RigidBodyJoint;1;RevoluteJoint;1;2;3;4;5", "");         // N5 is for TRANSL only
+    expectInvalid("RigidBodyJoint;1;RevoluteJoint;1;2;3;4;5", "");         // N5 is for TranslationalJoint only
     expectInvalid("RigidBodyJoint;1;SphericalJoint;1;-2", "node2");
     expectInvalid("RigidBodyJoint;1;SphericalJoint;1;2;;;;;-1.", "penaltyScale");
 }
@@ -244,8 +245,8 @@ TEST_CASE("a ModuleContactDetectParams is a parameter list from field 3 that tak
     REQUIRE((example.params[1].name == "DeleteSolids" && std::get<std::string>(example.params[1].value) == "Yes"));
     requireRoundTrip(model);
 
-    // The words of the format, a table ID in FRIC, FTYPE as a word or a number, and the names of ContactParams and
-    // ContactPairGeomParams.
+    // The words of the format, a table ID in friction, functionKind as a word or a number, and the names of
+    // ContactParams and ContactPairGeomParams.
     Model rich = readBulk(
         "ModuleContactDetectParams;ContactKind;PermanentGlue;DetectionDistance;0.5;BeamContact;Yes;EdgeContact;No;"
         "FrictionKind;"
@@ -254,7 +255,7 @@ TEST_CASE("a ModuleContactDetectParams is a parameter list from field 3 that tak
         "0.01;ContactSearchOrder;1");
     const ModuleContactDetectParamsCard card = cardAt<ModuleContactDetectParamsTable>(rich);
     REQUIRE(card.params.size() == 11);
-    // FRIC as a table ID
+    // friction as a table ID
     REQUIRE((card.params[5].name == "FrictionCoefficient" && std::get<std::int64_t>(card.params[5].value) == 7));
     REQUIRE(card.params[8].name == "SelfContact"); // a keyword in any case gives the neutral name
     REQUIRE(card.params[10].name == "ContactSearchOrder");
@@ -271,10 +272,10 @@ TEST_CASE("a ModuleContactDetectParams is a parameter list from field 3 that tak
     expectInvalid("ModuleContactDetectParams;;5", "parameterName");
 }
 
-TEST_CASE("a ModuleContactCandidates has SET3ID in field 2 and pairs of modules, which it reads in order",
+TEST_CASE("a ModuleContactCandidates has moduleSetId in field 2 and pairs of modules, which it reads in order",
           "[model][cards][explicit]")
 {
-    Model model = readBulk("ModuleContactCandidates;5;1;6;8;9\nTypedListSet3;5;Module;1;6;8;9");
+    Model model = readBulk("ModuleContactCandidates;5;1;6;8;9\nTypedIdList;5;Module;1;6;8;9");
     const ModuleContactCandidatesCard example = cardAt<ModuleContactCandidatesTable>(model);
     REQUIRE(example.moduleSetId == 5);
     using Pairs = std::vector<std::pair<base::EntityId, base::EntityId>>;
@@ -322,8 +323,8 @@ TEST_CASE("a ModuleContactTable is a contact table of pairs of module and contac
             std::vector<ModuleId>{{0, 462}, {0, 461}}); // a blank module is 0
     const ModuleContactTableCard pairs = cardAt<ModuleContactTableTable>(model, 2);
     REQUIRE(pairs.pairs.size() == 6);
-    REQUIRE(
-        (pairs.pairs[3] == ModuleId{402, 502} && pairs.pairs[5] == ModuleId{702, 38})); // MOD4 and ID4 are on two lines
+    REQUIRE((pairs.pairs[3] == ModuleId{402, 502} &&
+             pairs.pairs[5] == ModuleId{702, 38})); // MOD4 and node4 are on two lines
 
     // The pairs of the main Bulk Data are contact pairs (a ContactPair or a ModuleContactPair); the others are in
     // another module.
@@ -342,8 +343,8 @@ TEST_CASE("a ModuleContactTable is a contact table of pairs of module and contac
     REQUIRE(cardAt<ModuleContactTableTable>(model, 0).pairs.front().id == 41); // in module 1003: left alone
     REQUIRE(unresolvedFields<ModuleContactTableTable>(model, 1).empty());
 
-    // The BCID is a contact table number: renumbered with the other contact tables.
-    Model tables = readBulk("ModuleContactTable;470;1;2\nContactTable1;340;330");
+    // The id is a contact table number: renumbered with the other contact tables.
+    Model tables = readBulk("ModuleContactTable;470;1;2\nContactPairList;340;330");
     Renumbering::apply(tables, RenumberSpace::ContactTable, Renumbering::offset(100));
     REQUIRE(cardAt<ModuleContactTableTable>(tables).id == 570);
 
@@ -356,7 +357,7 @@ TEST_CASE("a ModuleContactTable is a contact table of pairs of module and contac
     expectInvalid("ModuleContactTable;5;-1;2", "module");
 }
 
-TEST_CASE("a ModuleContactPair has a short form and SECNDRY and PRIMARY lists of modules and bodies",
+TEST_CASE("a ModuleContactPair has a short form and secondaryList and primaryList lists of modules and bodies",
           "[model][cards][explicit]")
 {
     Model model = readBulk(
@@ -365,8 +366,8 @@ TEST_CASE("a ModuleContactPair has a short form and SECNDRY and PRIMARY lists of
         "ModuleContactPair;462;310;320;;20;;30\n"
         "ContactPairGeomParams;310;ContactSearchOrder;1\n"
         "ContactPairPhysicalParams;320;FrictionCoefficient;0.2\n"
-        "ContactBody1;20;;ThreeDimensional;Deformable;200\n"
-        "ContactBody1;30;;ThreeDimensional;Deformable;200\n"
+        "ContactBodyWithParams;20;;ThreeDimensional;Deformable;200\n"
+        "ContactBodyWithParams;30;;ThreeDimensional;Deformable;200\n"
         "ContactElemSurface;200;1;2");
     const ModuleContactPairCard example = cardAt<ModuleContactPairTable>(model, 0);
     REQUIRE((example.id == 64 && example.geometricParamsId == 318 && example.physicalParamsId == 0));
@@ -422,14 +423,15 @@ TEST_CASE("a ModuleContactPair has a short form and SECNDRY and PRIMARY lists of
 
 // ----------------------------------------------------------------------------------------------- acceleration loads
 
-TEST_CASE("an ACCEL has a vector, an axis and a table of at least two pairs from field 9", "[model][cards][explicit]")
+TEST_CASE("an AccelFieldLoad has a vector, an axis and a table of at least two pairs from field 9",
+          "[model][cards][explicit]")
 {
     Model model = readBulk(
         "AccelFieldLoad;100;2;0.;1.5;2.5;XDirection;0.;1.;800.;2.5\n"
         "AccelFieldLoad;101;;1.;;;ZDirection;0.;1.;5.;2.\n"
         "AccelFieldLoad;102;3;0.5;-1.5;2.5;YDirection;-1.;0.5;0.;1.;1.;1.5;2.;2.;3.;0.1\n"
-        "RectFrame2;2\n"
-        "RectFrame2;3");
+        "RectFrameByPoints;2\n"
+        "RectFrameByPoints;3");
     const AccelFieldLoadCard example = cardAt<AccelFieldLoadTable>(model, 0);
     REQUIRE((example.id == 100 && example.frameId == 2 && example.directionX == 0.0 && example.directionY == 1.5 &&
              example.directionZ == 2.5));
@@ -438,12 +440,12 @@ TEST_CASE("an ACCEL has a vector, an axis and a table of at least two pairs from
     REQUIRE(example.points == Points{{0.0, 1.0}, {800.0, 2.5}});
     const AccelFieldLoadCard basic = cardAt<AccelFieldLoadTable>(model, 1);
     REQUIRE((basic.frameId == 0 && basic.directionX == 1.0 &&
-             basic.direction == AccelFieldLoadDirection::Z)); // a blank CID is the basic system
+             basic.direction == AccelFieldLoadDirection::Z)); // a blank frameId is the basic system
     const AccelFieldLoadCard longTable = cardAt<AccelFieldLoadTable>(model, 2);
     REQUIRE(longTable.direction == AccelFieldLoadDirection::Y);
     REQUIRE(longTable.points == Points{{-1.0, 0.5}, {0.0, 1.0}, {1.0, 1.5}, {2.0, 2.0}, {3.0, 0.1}});
 
-    // CID is the only reference; the basic system is not visited.
+    // frameId is the only reference; the basic system is not visited.
     REQUIRE(unresolvedFields<AccelFieldLoadTable>(model, 0).empty());
     REQUIRE(referencesOf<AccelFieldLoadTable>(model, 0).fields == std::vector<std::string>{"frameId"});
     REQUIRE(referencesOf<AccelFieldLoadTable>(model, 0).targets ==
@@ -473,7 +475,7 @@ TEST_CASE("an ACCEL has a vector, an axis and a table of at least two pairs from
     expectInvalid("AccelFieldLoad;1;;1.;;;XDirection;0.;1.;1.", "acceleration");
 }
 
-TEST_CASE("an AccelNodeLoad lists grid points with THRU and BY and refers to them", "[model][cards][explicit]")
+TEST_CASE("an AccelNodeLoad lists grid points with Through and By and refers to them", "[model][cards][explicit]")
 {
     Model model = readBulk(
         "AccelNodeLoad;100;2;12.;1.;3.;0.;1;2;3;5;Through;11;By;2;24;25;Through;34;41;57;63;66;78;85;96\n"
@@ -483,7 +485,7 @@ TEST_CASE("an AccelNodeLoad lists grid points with THRU and BY and refers to the
     REQUIRE((example.id == 100 && example.frameId == 2 && example.magnitude == 12.0));
     REQUIRE((example.directionX == 1.0 && example.directionY == 3.0 && example.directionZ == 0.0));
     REQUIRE(example.grids.size() == 13);
-    REQUIRE(example.grids[3] == ContactRun{5, 11, 2}); // the run keeps its BY
+    REQUIRE(example.grids[3] == ContactRun{5, 11, 2}); // the run keeps its By
     REQUIRE(example.grids[5] == ContactRun{25, 34, 1});
     const std::vector<base::EntityId> expanded = expandContactRuns(example.grids);
     REQUIRE(expanded.size() == 3 + 4 + 1 + 10 + 4 + 3);
@@ -491,7 +493,8 @@ TEST_CASE("an AccelNodeLoad lists grid points with THRU and BY and refers to the
     const AccelNodeLoadCard plain = cardAt<AccelNodeLoadTable>(model, 1);
     REQUIRE((plain.frameId == 0 && plain.magnitude == 9.81 && plain.directionX == 0.0 && plain.directionZ == -1.0));
 
-    // A single grid point must exist; the ends of a THRU range may name nothing (the points between them are skipped).
+    // A single grid point must exist; the ends of a Through range may name nothing (the points between them are
+    // skipped).
     Model lacking = readBulk("AccelNodeLoad;1;;9.81;;;-1.;1;5;Through;9");
     REQUIRE(unresolvedFields<AccelNodeLoadTable>(lacking) == std::vector<std::string>{"nodeId"});
     const RecordingVisitor visitor = referencesOf<AccelNodeLoadTable>(lacking);
@@ -531,14 +534,15 @@ TEST_CASE("a ContactSet is a contact set of pairs of regions, joined by a Contac
     const ContactSetCard single = cardAt<ContactSetTable>(model, 0);
     REQUIRE(single.id == 101);
     REQUIRE(single.pairs == std::vector<ContactSetPair>{{1, 2, 0.0, 0.0, 2.0}});
-    // Two pairs, the second on the next line: the pair starts at field 10, and the blank FRIC and MIND are 0.0.
+    // Two pairs, the second on the next line: the pair starts at field 10, and the blank friction and minimumDistance
+    // are 0.0.
     REQUIRE(cardAt<ContactSetTable>(model, 1).pairs ==
             std::vector<ContactSetPair>{{2, 1, 0.0, 0.0, 0.25}, {3, 4, 0.0, 0.0, 0.25}});
     REQUIRE(cardAt<ContactSetTable>(model, 2).pairs ==
             std::vector<ContactSetPair>{{5, 6, 0.2, -0.1, 3.5}, {7, 8, 0.4, 0.05, 1.5}});
 
-    // The regions may be BSURFS cards, which are not typed: they are not looked up. The set is a contact table, which a
-    // ContactSetUnion, a ContactSurfaceParams and a ContactControlParams name.
+    // The regions may be ContactElemSurface cards, which are not typed: they are not looked up. The set is a
+    // contact table, which a ContactSetUnion, a ContactSurfaceParams and a ContactControlParams name.
     REQUIRE(referencesOf<ContactSetTable>(model).fields.empty());
     REQUIRE(unresolvedIn(model) == 0);
     REQUIRE(referencesOf<ContactSetUnionTable>(model).targets ==

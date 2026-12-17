@@ -10,7 +10,7 @@ namespace
 {
 
 constexpr int BOX_FIELD = 9;
-constexpr int FIRST_PROPERTY_FIELD = 17; // TYPE1; each pair takes two fields
+constexpr int FIRST_PROPERTY_FIELD = 17; // propertyKind1; each pair takes two fields
 constexpr int LAST_FIELD = 26;
 constexpr EulerFlowBoundaryPropertyRules RULES{true};
 

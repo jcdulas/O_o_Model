@@ -1368,7 +1368,7 @@
         }
       ]
     },
-    "ContactBody1": {
+    "ContactBodyWithParams": {
       "fields": [
         {
           "name": "id",
@@ -3222,7 +3222,7 @@
         ]
       }
     },
-    "ContactTable1": {
+    "ContactPairList": {
       "fields": [
         {
           "name": "id",
@@ -3622,7 +3622,7 @@
         ]
       }
     },
-    "NonlinearBushForceTables": {
+    "NonlinearBushingForceTables": {
       "fields": [
         {
           "name": "id",
@@ -3827,7 +3827,7 @@
         }
       ]
     },
-    "NonlinearBushLoad3D": {
+    "NonlinearBushingLoad3D": {
       "fields": [
         {
           "name": "setId",

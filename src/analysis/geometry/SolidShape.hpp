@@ -7,9 +7,9 @@
 #include <cstdint>
 
 // The isoparametric shape functions of the solid elements, and the natural coordinates of a point in an element
-// (`locate_points`). The grid points come in the order of the card (corners, then the mid-side points in the
-// format reference order of SolidVolume.hpp); a mid-side point that is not there (bit off in `present`) gives its function half to
-// each corner of its edge, so the edge stays straight and the weights are those of the grid points that exist.
+// (`locate_points`). The grid points come in the order of the card (corners, then the mid-side points in the format
+// order of SolidVolume.hpp); a mid-side point that is not there (bit off in `present`) gives its function half to each
+// corner of its edge, so the edge stays straight and the weights are those of the grid points that exist.
 //
 // Natural coordinates: a hexahedron (xi, eta, zeta) in [-1, 1]^3, corner 1 at (-1, -1, -1) as HEXAHEDRON_REFERENCE; a
 // tetrahedron the volume coordinates (L2, L3, L4), L1 = 1 - L2 - L3 - L4; a pentahedron (L2, L3) of its triangles and

@@ -10,7 +10,8 @@ namespace oor::model
 namespace
 {
 
-// The fields: EID GA GB GC CNA CNB CNC on the first line (field 8 is blank), CMA CMB CMC ALPHA TREF on the next.
+// The fields: id nodeA nodeB nodeC independentComponentsA independentComponentsB independentComponentsC on the first
+// line (field 8 is blank), componentsAtA componentsAtB componentsAtC alphaCoefficient referenceTemperature on the next.
 constexpr int FIRST_NODE_FIELD = 2;
 constexpr int FIRST_INDEPENDENT_FIELD = 5;
 constexpr int FIRST_DEPENDENT_FIELD = 9;
@@ -94,7 +95,8 @@ void RigidTriaPlateFormat::write(const RigidTriaPlateCard& card, FieldWriter& wr
     {
         const auto position = static_cast<std::size_t>(index);
         writer.integer(FIRST_NODE_FIELD + index, card.nodes[position]);
-        // CNA depends on CNB and CNC when they are blank: a blank written here is a zero, never the default.
+        // independentComponentsA depends on independentComponentsB and independentComponentsC when they are blank: a
+        // blank written here is a zero, never the default.
         if (card.independent[position] != 0)
             writer.integer(FIRST_INDEPENDENT_FIELD + index, card.independent[position]);
         writer.integerUnlessDefault(FIRST_DEPENDENT_FIELD + index, card.dependent[position], 0);

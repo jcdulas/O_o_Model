@@ -1,8 +1,8 @@
 #include "oor/analysis/validation/aero/AeroChecks.hpp"
 #include "oor/analysis/validation/engine/ValidationContext.hpp"
 #include "oor/analysis/validation/engine/ValidationSupport.hpp"
-#include "oor/model/cards/aero/aeroFiniteBeamSpline7/AeroFiniteBeamSpline7Table.hpp"
-#include "oor/model/cards/aero/aeroFiniteSurfaceSpline6/AeroFiniteSurfaceSpline6Table.hpp"
+#include "oor/model/cards/aero/aeroFiniteBeamSpline/AeroFiniteBeamSplineTable.hpp"
+#include "oor/model/cards/aero/aeroFiniteSurfaceSpline/AeroFiniteSurfaceSplineTable.hpp"
 
 #include <string>
 
@@ -12,10 +12,10 @@ namespace oor::analysis
 namespace
 {
 
-// The finite surface spline (AeroFiniteSurfaceSpline6) and the finite beam spline (AeroFiniteBeamSpline7) do not
-// interpolate a body: an AeroBody2 is not supported (format reference, AeroFiniteSurfaceSpline6 and
-// AeroFiniteBeamSpline7). Their CAERO field is optional, so a spline that names none is not judged; the CAERO that does
-// not exist is `ref.unresolved`.
+// The finite surface spline (AeroFiniteSurfaceSpline) and the finite beam spline (AeroFiniteBeamSpline) do not
+// interpolate a body: an AeroBody is not supported (format, AeroFiniteSurfaceSpline and
+// AeroFiniteBeamSpline). Their aerodynamic panel or body field is optional, so a spline that names none is not judged;
+// the aerodynamic panel or body that does not exist is `ref.unresolved`.
 class SplineBodyCheck final : public ValidationCheck
 {
 public:
@@ -28,30 +28,30 @@ public:
     void run(const ValidationContext& context, FindingSink& sink) const override
     {
         const model::Model& model = context.model();
-        forEachCard<model::AeroFiniteSurfaceSpline6Table>(
-            model, [&](const model::AeroFiniteSurfaceSpline6Card& card, model::CardLocation where)
-            { look(model, sink, where, "AeroFiniteSurfaceSpline6", card.aeroPanelId); });
-        forEachCard<model::AeroFiniteBeamSpline7Table>(
-            model, [&](const model::AeroFiniteBeamSpline7Card& card, model::CardLocation where)
-            { look(model, sink, where, "AeroFiniteBeamSpline7", card.aeroPanelId); });
+        forEachCard<model::AeroFiniteSurfaceSplineTable>(
+            model, [&](const model::AeroFiniteSurfaceSplineCard& card, model::CardLocation where)
+            { look(model, sink, where, "AeroFiniteSurfaceSpline", card.aeroPanelId); });
+        forEachCard<model::AeroFiniteBeamSplineTable>(
+            model, [&](const model::AeroFiniteBeamSplineCard& card, model::CardLocation where)
+            { look(model, sink, where, "AeroFiniteBeamSpline", card.aeroPanelId); });
     }
 
 private:
     // `spline`: the card type of the spline.
     static void look(const model::Model& model, FindingSink& sink, model::CardLocation where, std::string_view spline,
-                     base::EntityId caero)
+                     base::EntityId aeroPanel)
     {
-        if (caero == 0)
+        if (aeroPanel == 0)
             return;
-        const std::optional<model::CardLocation> panel = model.locate(base::IdSpace::AeroElement, caero);
-        if (panel && cardNameAt(model, *panel) == "AeroBody2")
+        const std::optional<model::CardLocation> panel = model.locate(base::IdSpace::AeroElement, aeroPanel);
+        if (panel && cardNameAt(model, *panel) == "AeroBody")
         {
             sink.reportCard(where, "aeroPanelId",
-                            "the aerodynamic panel " + std::to_string(caero) + " is a body, and a " +
+                            "the aerodynamic panel " + std::to_string(aeroPanel) + " is a body, and a " +
                                 std::string(spline) + " does not interpolate bodies",
                             "use a " +
-                                cardLabels(model, {"AeroSurfaceSpline1", "AeroBeamSpline2", "AeroSurfaceSpline4",
-                                                   "AeroBeamSpline5"}) +
+                                cardLabels(model, {"AeroSurfaceSpline", "AeroBeamSpline", "AeroSurfaceSplineBoxList",
+                                                   "AeroBeamSplineBoxList"}) +
                                 " for the body");
         }
     }

@@ -19,8 +19,8 @@ struct AeroTrimFormat
     static void write(const AeroTrimCard& card, FieldWriter& writer);
 };
 
-// All the AeroTrim cards, in the category AeroTrimSet that the AeroTrim2 cards share: the Case Control TRIM names a SID
-// of either (ReferenceTarget::AeroTrimSet), and the format reference wants the SID unique among both
+// All the AeroTrim cards, in the category AeroTrimSet that the AeroTrim2 cards share: the Case Control TrimSelection
+// names an id of either (ReferenceTarget::AeroTrimSet), and the format wants the id unique among both
 // (`aero.trim-id-repeated` checks across the two types; IdSpace::PerCardType refuses a repeat inside this one). The
 // card is kept whole: an AeroTrim has a few variables.
 class AeroTrimTable final : public TypedTable<AeroTrimTable, AeroTrimCard>

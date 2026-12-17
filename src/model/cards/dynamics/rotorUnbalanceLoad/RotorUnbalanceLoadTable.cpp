@@ -12,8 +12,9 @@ namespace oor::model
 namespace
 {
 
-// The field of each ExtraPoint: UFT1..3 and UFR1..3 on the third line, MCT1..3 and MCR1..3 on the fourth, SCR1..3 on
-// the fifth, each line starting at field 17, 25 and 33.
+// The field of each ExtraPoint: forcePointT1..3 and forcePointR1..3 on the third line, massCorrectionPointT1..3 and
+// massCorrectionPointR1..3 on the fourth, speedCorrectionPoint1..3 on the fifth, each line starting at field 17, 25 and
+// 33.
 constexpr int EXTRA_POINT_FIELDS[RotorUnbalanceLoadCard::EXTRA_POINT_COUNT] = {17, 18, 19, 20, 21, 22, 25, 26,
                                                                                27, 28, 29, 30, 33, 34, 35};
 constexpr const char* EXTRA_POINT_NAMES[RotorUnbalanceLoadCard::EXTRA_POINT_COUNT] = {
@@ -158,7 +159,7 @@ std::optional<CardProblem> RotorUnbalanceLoadFormat::check(const RotorUnbalanceL
 void RotorUnbalanceLoadFormat::write(const RotorUnbalanceLoadCard& card, FieldWriter& writer)
 {
     writer.integer(1, card.id);
-    if (card.massTableId != 0) // MASS is required: a real zero is written
+    if (card.massTableId != 0) // mass is required: a real zero is written
         writer.integer(2, card.massTableId);
     else
         writer.real(2, card.mass);

@@ -27,7 +27,7 @@ public:
     void run(const ValidationContext& context, FindingSink& sink) const override
     {
         const model::Model& model = context.model();
-        // The properties without a thickness, by PID, with the location of the card.
+        // The properties without a thickness, by id, with the location of the card.
         std::unordered_map<base::EntityId, model::CardLocation> thin;
         forEachCard<model::ShellPropTable>(
             model,

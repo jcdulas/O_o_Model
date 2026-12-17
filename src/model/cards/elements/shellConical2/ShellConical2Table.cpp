@@ -7,7 +7,7 @@ std::optional<ShellConical2Card> ShellConical2Format::read(FieldReader& reader)
 {
     ShellConical2Card card;
     card.id = reader.requiredInteger(1, "id");
-    card.propId = reader.integer(2, "propId", card.id); // format reference: PID defaults to EID
+    card.propId = reader.integer(2, "propId", card.id); // format: propId defaults to id
     card.ringIdA = reader.requiredInteger(3, "ringIdA");
     card.ringIdB = reader.requiredInteger(4, "ringIdB");
     if (!reader.failed())
@@ -71,7 +71,7 @@ void ShellConical2Table::visitReferences(std::uint32_t row, ReferenceVisitor& vi
 {
     if (const base::EntityId propId = m_propId.get(row); propId > 0)
         m_propId.set(row, visitor.visit("propId", ReferenceTarget::Property, propId));
-    // RA and RB are AxisymConeRing IDs, which are in the node ID space.
+    // ringIdA and ringIdB are AxisymConeRing IDs, which are in the node ID space.
     m_ringIdA.set(row, visitor.visit("ringIdA", ReferenceTarget::Node, m_ringIdA.get(row)));
     m_ringIdB.set(row, visitor.visit("ringIdB", ReferenceTarget::Node, m_ringIdB.get(row)));
 }

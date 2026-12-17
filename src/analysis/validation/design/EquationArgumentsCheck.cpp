@@ -1,11 +1,11 @@
 #include "oor/analysis/validation/design/DesignChecks.hpp"
 #include "oor/analysis/validation/engine/ValidationSupport.hpp"
-#include "oor/model/cards/optimisation/designElemRelation2/DesignElemRelation2Table.hpp"
+#include "oor/model/cards/optimisation/designElemRelationEquation/DesignElemRelationEquationTable.hpp"
 #include "oor/model/cards/optimisation/designEquation/DesignEquationTable.hpp"
-#include "oor/model/cards/optimisation/designMatRelation2/DesignMatRelation2Table.hpp"
-#include "oor/model/cards/optimisation/designPropRelation2/DesignPropRelation2Table.hpp"
-#include "oor/model/cards/optimisation/designResp1/DesignResp1Table.hpp"
-#include "oor/model/cards/optimisation/designResp2/DesignResp2Table.hpp"
+#include "oor/model/cards/optimisation/designMatRelationEquation/DesignMatRelationEquationTable.hpp"
+#include "oor/model/cards/optimisation/designPropRelationEquation/DesignPropRelationEquationTable.hpp"
+#include "oor/model/cards/optimisation/designRespCombined/DesignRespCombinedTable.hpp"
+#include "oor/model/cards/optimisation/designRespStructural/DesignRespStructuralTable.hpp"
 #include "oor/model/expressions/EquationSet.hpp"
 
 #include <string>
@@ -18,14 +18,14 @@ namespace
 {
 
 // The relations hand their values to the arguments of the function of the DesignEquation by position: the design
-// variables, then the constants, for a DesignPropRelation2, DesignMatRelation2 or DesignElemRelation2; the groups of a
-// DesignResp2 in the order of the card, a grid point and its component being one value. An argument that no value
-// reaches has nothing to compute with. The other way round (more values than arguments) the format reference says
-// nothing and the check says nothing either.
+// variables, then the constants, for a DesignPropRelationEquation, DesignMatRelationEquation or
+// DesignElemRelationEquation; the groups of a DesignRespCombined in the order of the card, a grid point and its
+// component being one value. An argument that no value reaches has nothing to compute with. The other way round (more
+// values than arguments) the format says nothing and the check says nothing either.
 //
-// when the DesignResp1 responses of the card are frequency responses (an RTYPE that begins with FR or PSD),
-// the equation may have more arguments than the card has values: the missing ones, at the end, are the forcing
-// frequencies of the responses. Such a DesignResp2 is not judged.
+// when the DesignRespStructural responses of the card are frequency responses (a responseKind that begins with FR or
+// PSD), the equation may have more arguments than the card has values: the missing ones, at the end, are the forcing
+// frequencies of the responses. Such a DesignRespCombined is not judged.
 class EquationArgumentsCheck final : public ValidationCheck
 {
 public:
@@ -63,31 +63,31 @@ public:
                     " arguments and the card gives it " + std::to_string(given) + " values",
                 "list the design variables and the constants the equation needs, in the order of its arguments");
         };
-        forEachCard<model::DesignPropRelation2Table>(
-            model, [&](const model::DesignPropRelation2Card& card, model::CardLocation where)
+        forEachCard<model::DesignPropRelationEquationTable>(
+            model, [&](const model::DesignPropRelationEquationCard& card, model::CardLocation where)
             { judge(where, card.equationId, card.designVarIds.size() + card.labels.size()); });
-        forEachCard<model::DesignMatRelation2Table>(
-            model, [&](const model::DesignMatRelation2Card& card, model::CardLocation where)
+        forEachCard<model::DesignMatRelationEquationTable>(
+            model, [&](const model::DesignMatRelationEquationCard& card, model::CardLocation where)
             { judge(where, card.equationId, card.designVarIds.size() + card.labels.size()); });
-        forEachCard<model::DesignElemRelation2Table>(
-            model, [&](const model::DesignElemRelation2Card& card, model::CardLocation where)
+        forEachCard<model::DesignElemRelationEquationTable>(
+            model, [&](const model::DesignElemRelationEquationCard& card, model::CardLocation where)
             { judge(where, card.equationId, card.designVarIds.size() + card.labels.size()); });
 
-        std::unordered_map<base::EntityId, bool> frequencyResponse; // by DesignResp1 ID
-        forEachCard<model::DesignResp1Table>(model,
-                                             [&](const model::DesignResp1Card& card, model::CardLocation)
-                                             {
-                                                 // the frequency responses (FreqDisplacement, ...), the spectral
-                                                 // densities (SpectralDisplacement, ...), and Frequency and
-                                                 // FractionalMass
-                                                 const std::string& kind = card.responseKind;
-                                                 frequencyResponse[card.id] = kind.starts_with("Freq") ||
-                                                                              kind.starts_with("Spectral") ||
-                                                                              kind == "FractionalMass";
-                                             });
-        forEachCard<model::DesignResp2Table>(
+        std::unordered_map<base::EntityId, bool> frequencyResponse; // by DesignRespStructural ID
+        forEachCard<model::DesignRespStructuralTable>(
             model,
-            [&](const model::DesignResp2Card& card, model::CardLocation where)
+            [&](const model::DesignRespStructuralCard& card, model::CardLocation)
+            {
+                // the frequency responses (FreqDisplacement, ...), the spectral
+                // densities (SpectralDisplacement, ...), and Frequency and
+                // FractionalMass
+                const std::string& kind = card.responseKind;
+                frequencyResponse[card.id] =
+                    kind.starts_with("Freq") || kind.starts_with("Spectral") || kind == "FractionalMass";
+            });
+        forEachCard<model::DesignRespCombinedTable>(
+            model,
+            [&](const model::DesignRespCombinedCard& card, model::CardLocation where)
             {
                 if (card.equationId == 0)
                     return;
@@ -99,7 +99,7 @@ public:
                         given += group.ids.size() / 2;
                     else
                         given += group.ids.size() + group.words.size();
-                    if (group.keyword == "DesignResp1")
+                    if (group.keyword == "DesignRespStructural")
                     {
                         for (const base::EntityId id : group.ids)
                         {

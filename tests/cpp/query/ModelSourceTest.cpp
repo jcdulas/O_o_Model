@@ -47,7 +47,7 @@ void registerColumns()
         const auto quad = model::typeIndexOf<model::ShellQuad4Table>();
         const auto tria = model::typeIndexOf<model::ShellTria3Table>();
         const auto shell = model::typeIndexOf<model::ShellPropTable>();
-        const auto mat1 = model::typeIndexOf<model::IsoMatTable>();
+        const auto isoMat = model::typeIndexOf<model::IsoMatTable>();
         catalogue.add(node, "id",
                       scalar<std::int32_t>([](model::Model& m) -> model::Column<std::int32_t>&
                                            { return m.table<model::NodeTable>().idColumn(); }));
@@ -90,10 +90,10 @@ void registerColumns()
         catalogue.add(shell, "thickness",
                       scalar<double>([](model::Model& m) -> model::Column<double>&
                                      { return m.table<model::ShellPropTable>().thicknessColumn(); }));
-        catalogue.add(mat1, "id",
+        catalogue.add(isoMat, "id",
                       scalar<std::int32_t>([](model::Model& m) -> model::Column<std::int32_t>&
                                            { return m.table<model::IsoMatTable>().idColumn(); }));
-        catalogue.add(mat1, "density",
+        catalogue.add(isoMat, "density",
                       scalar<double>([](model::Model& m) -> model::Column<double>&
                                      { return m.table<model::IsoMatTable>().densityColumn(); }));
         return true;
@@ -144,7 +144,7 @@ TEST_CASE("a card type is a table of its stored columns, shared with the model",
     const auto model = plate();
     const auto type = model::typeIndexOf<model::ShellQuad4Table>();
     q::ExecutionContext context;
-    const auto table = on(model, type, "CQUAD4").run(context);
+    const auto table = on(model, type, "ShellQuad4").run(context);
     REQUIRE(table->rowCount() == 4);
     // every stored column of the ShellQuad4 (src/query/providers/columns/), then the type
     CHECK(table->columnNames() == std::vector<std::string>{"id", "propId", "nodes", "materialAngle", "matFrameId",
@@ -212,7 +212,7 @@ TEST_CASE("a computed column is evaluated only when it is used, for the rows lef
     const auto rowsBefore = counters.rowsComputed.load();
 
     // stored columns only: nothing is computed
-    const q::Query base = on(model, type, "CQUAD4");
+    const q::Query base = on(model, type, "ShellQuad4");
     q::SelectItem eid;
     eid.name = "id";
     q::SelectItem pid;
@@ -258,7 +258,7 @@ TEST_CASE("computed columns equal the analysis functions", "[query][model]")
         item.name = name;
         items.push_back(item);
     }
-    const auto table = runOn(on(model, type, "CQUAD4").select(items), 1);
+    const auto table = runOn(on(model, type, "ShellQuad4").select(items), 1);
     const std::vector<std::uint32_t> rows = {0, 1, 2, 3};
     const analysis::ElementArrays arrays =
         analysis::ElementGeometry::compute(*model, type, rows, analysis::ALL_QUANTITIES);
@@ -291,7 +291,7 @@ TEST_CASE("a join to the property adds its columns, and a missing property gives
     const auto type = model::typeIndexOf<model::ShellQuad4Table>();
     q::JoinStep step;
     step.target = "property";
-    const auto table = runOn(on(model, type, "CQUAD4").join(step), 1);
+    const auto table = runOn(on(model, type, "ShellQuad4").join(step), 1);
     REQUIRE(table->rowCount() == 4);
     // id is taken by the element's own column, thickness by the computed thickness of the element
     CHECK(table->has("propertyThickness"));
@@ -302,16 +302,16 @@ TEST_CASE("a join to the property adds its columns, and a missing property gives
     // the material through the property
     q::JoinStep material;
     material.target = "material";
-    const auto both = runOn(on(model, type, "CQUAD4").join(step).join(material), 1);
+    const auto both = runOn(on(model, type, "ShellQuad4").join(step).join(material), 1);
     CHECK(both->has("density"));
     CHECK(both->column("density").as<double>()[1] == 100.0);
     // an inner join drops the element whose property is missing
     step.how = q::JoinKind::Inner;
-    CHECK(runOn(on(model, type, "CQUAD4").join(step), 1)->rowCount() == 3);
+    CHECK(runOn(on(model, type, "ShellQuad4").join(step), 1)->rowCount() == 3);
     // a filter on a joined column
     step.how = q::JoinKind::Left;
     const auto thick =
-        runOn(on(model, type, "CQUAD4").join(step).where(q::Expression::parse("propertyThickness > 0.1")), 1);
+        runOn(on(model, type, "ShellQuad4").join(step).where(q::Expression::parse("propertyThickness > 0.1")), 1);
     CHECK(thick->rowCount() == 3);
 }
 
@@ -332,7 +332,7 @@ TEST_CASE("a join to the nodes gives a row for each node of each element, with t
     x.name = "nodeX";
     q::SelectItem y;
     y.name = "nodeY";
-    const auto table = runOn(on(model, type, "CQUAD4").join(step).select({eid, position, nid, x, y}), 1);
+    const auto table = runOn(on(model, type, "ShellQuad4").join(step).select({eid, position, nid, x, y}), 1);
     REQUIRE(table->rowCount() == 16);
     // the second element: grid points 2, 3, 6, 5
     CHECK(ints(table->column("nodeId")).at(4) == 2);
@@ -340,12 +340,12 @@ TEST_CASE("a join to the nodes gives a row for each node of each element, with t
     CHECK(table->column("nodeX").as<double>()[5] == 2.0);
     CHECK(table->column("nodeY").as<double>()[6] == 1.0);
     // the mean of the positions of the nodes of each element is its centre
-    const auto centres = runOn(on(model, type, "CQUAD4")
+    const auto centres = runOn(on(model, type, "ShellQuad4")
                                    .join(step)
                                    .groupBy({"id"}, {{"cx", q::AggregateFunction::Mean, "nodeX", ""},
                                                      {"cy", q::AggregateFunction::Mean, "nodeY", ""}}),
                                1);
-    const auto direct = runOn(on(model, type, "CQUAD4")
+    const auto direct = runOn(on(model, type, "ShellQuad4")
                                   .select({eid,
                                            []
                                            {
@@ -434,7 +434,7 @@ TEST_CASE("a model query gives the same table on one thread and on twelve", "[qu
     edges.name = "edgeNeighbourCount";
     q::SelectItem thickness;
     thickness.name = "thickness";
-    const q::Query query = on(model, type, "CQUAD4")
+    const q::Query query = on(model, type, "ShellQuad4")
                                .join(property)
                                .where(q::Expression::parse("propertyThickness > 0.4 and edgeNeighbourCount >= 3"))
                                .select({eid1, area, skew, mass, edges, thickness})
@@ -465,8 +465,8 @@ TEST_CASE("the resolved property of an element is the one of its family", "[quer
     mass.name = "mass";
     const std::uint16_t quad = model::typeIndexOf<model::ShellQuad4Table>();
     const std::uint16_t hexa = model::typeIndexOf<model::SolidHexaTable>();
-    const auto shells = runOn(on(model, quad, "CQUAD4").select({type, mass}), 1);
-    const auto solids = runOn(on(model, hexa, "CHEXA").select({type, mass}), 1);
+    const auto shells = runOn(on(model, quad, "ShellQuad4").select({type, mass}), 1);
+    const auto solids = runOn(on(model, hexa, "SolidHexa").select({type, mass}), 1);
     REQUIRE(shells->rowCount() == 1);
     REQUIRE(solids->rowCount() == 1);
     CHECK(shells->column("propType").textAt(0) == "ShellProp");

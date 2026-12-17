@@ -8,15 +8,15 @@ namespace oor::model
 namespace
 {
 
-constexpr int FIRST_NODE_FIELD = 3; // G1 is field 3: the fields of the format reference are EID, PID, then G1 to G18
+constexpr int FIRST_NODE_FIELD = 3; // node1 is field 3: the fields of the format are id, propId, then node1 to node18
 constexpr int LAST_FIELD = 20;
-constexpr base::EntityId ID_LIMIT = 100000000; // an element ID is below it (format reference, EID)
+constexpr base::EntityId ID_LIMIT = 100000000; // an element ID is below it (format, id)
 
-// G1 to G7 are required in both forms; G8 to G10 in the full crack only.
+// node1 to node7 are required in both forms; node8 to node10 in the full crack only.
 constexpr std::size_t ALWAYS_REQUIRED = 7;
 constexpr std::size_t FIRST_FULL_ONLY = 7;
 constexpr std::size_t END_FULL_ONLY = 10;
-// G15 to G18 do not exist in the symmetric half crack.
+// node15 to node18 do not exist in the symmetric half crack.
 constexpr std::size_t FIRST_ABSENT_IN_HALF = 14;
 
 constexpr const char* NODE_NAMES[CrackTip2DCard::NODE_COUNT] = {
@@ -59,7 +59,7 @@ std::optional<CardProblem> CrackTip2DFormat::check(const CrackTip2DCard& card)
     }
     if (card.isHalfCrack())
     {
-        // The symmetric half crack has no G8 to G10 and no G15 to G18.
+        // The symmetric half crack has no node8 to node10 and no node15 to node18.
         for (std::size_t index = FIRST_ABSENT_IN_HALF; index < CrackTip2DCard::NODE_COUNT; ++index)
         {
             if (card.nodes[index] != 0)
@@ -70,7 +70,7 @@ std::optional<CardProblem> CrackTip2DFormat::check(const CrackTip2DCard& card)
         }
         return std::nullopt;
     }
-    // The full crack has G1 to G10; a card that gives some of G8 to G10 and not the others is neither form.
+    // The full crack has node1 to node10; a card that gives some of node8 to node10 and not the others is neither form.
     for (std::size_t index = FIRST_FULL_ONLY; index < END_FULL_ONLY; ++index)
     {
         if (card.nodes[index] == 0)
@@ -89,7 +89,7 @@ void CrackTip2DFormat::write(const CrackTip2DCard& card, FieldWriter& writer)
     writer.integer(2, card.propId);
     for (std::size_t index = 0; index < CrackTip2DCard::NODE_COUNT; ++index)
     {
-        // A blank slot is a blank field: the half crack has no G8 to G10, and G11 to G18 are optional.
+        // A blank slot is a blank field: the half crack has no node8 to node10, and node11 to node18 are optional.
         if (card.nodes[index] != 0)
             writer.integer(FIRST_NODE_FIELD + static_cast<int>(index), card.nodes[index]);
     }
@@ -130,7 +130,7 @@ void CrackTip2DTable::keepRows(const std::vector<std::uint32_t>& rows)
 void CrackTip2DTable::visitReferences(std::uint32_t row, ReferenceVisitor& visitor)
 {
     if (const base::EntityId propId = m_propId.get(row); propId > 0)
-        m_propId.set(row, visitor.visit("propId", ReferenceTarget::Property, propId)); // a CrackTipProp2D
+        m_propId.set(row, visitor.visit("propId", ReferenceTarget::Property, propId)); // a CrackTip2DProp
     std::array<base::EntityId, CrackTip2DCard::NODE_COUNT> nodes = m_nodes.get(row);
     bool changed = false;
     for (base::EntityId& node : nodes)

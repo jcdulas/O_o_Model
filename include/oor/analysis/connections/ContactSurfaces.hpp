@@ -42,9 +42,10 @@ struct ContactFace
     base::Vec3 normal;
     bool isOutward = false;
     // A shell: half its thickness and the distance from its grid points to its mid surface along `normal`: its offset
-    // ZOFFS, plus, for a laminate, the middle of its plies (CompProp Z0: a stack that starts at Z0 = 0 stands on the
-    // side of the normal). The mid surface is the face moved by `offset`, the skins are `halfThickness` on each side of
-    // it. Both 0 for a solid face and a segment, and for a shell whose thickness is not known.
+    // offset, plus, for a laminate, the middle of its plies (CompProp bottomOffset: a stack that starts at bottomOffset
+    // = 0 stands on the side of the normal). The mid surface is the face moved by `offset`, the skins are
+    // `halfThickness` on each side of it. Both 0 for a solid face and a segment, and for a shell whose thickness is not
+    // known.
     bool isShell = false;
     double halfThickness = 0.0;
     double offset = 0.0;
@@ -70,7 +71,8 @@ struct SurfaceDirection
 };
 
 // The shells at one grid point of a surface, for the point as it searches another surface: the mean of their offsets
-// (each ZOFFS along its normal) and of their half thicknesses, weighted by their areas. Zero at a grid point of solids.
+// (each offset along its normal) and of their half thicknesses, weighted by their areas. Zero at a grid point of
+// solids.
 struct NodeSkin
 {
     base::Vec3 offset;
@@ -82,7 +84,7 @@ struct NodeSkin
 };
 
 // Which skins of a shell surface take part in a contact and whether its thickness counts: the digit B of the packed
-// codes COPTS (the secondary surface) and COPTM (the primary surface): 
+// codes secondaryContactOption (the secondary surface) and primaryContactOption (the primary surface):
 // 1 both skins with the thickness (the default; 0, a blank field, too), 2 the bottom skin, 3 the bottom face without
 // the thickness, 4 the top skin, 5 the top face without the thickness, 6 both faces without the thickness. The top is
 // the side the normal of the shell points to.
@@ -110,7 +112,7 @@ struct ContactZone
     double outside = 0.0;
     double inside = 0.0;
     bool throughSkins = false;
-    // The the solver rule: a grid point of shells meets the face of a solid by the point of its skin, (ZOFFS +- T/2)
+    // The the solver rule: a grid point of shells meets the face of a solid by the point of its skin, (offset +- T/2)
     // along its vertex normal on the side nearer the face (the top side when both are as near), which is projected on
     // the face.
     bool surfacePoints = false;
@@ -120,7 +122,7 @@ struct ContactZone
 struct SurfaceHit
 {
     std::uint32_t face = 0; // into faces()
-    base::Vec3 point;       // on the face as its grid points place it (without ZOFFS and thickness)
+    base::Vec3 point;       // on the face as its grid points place it (without offset and thickness)
     double gap = 0.0;       // between the skins, positive outside the primary body
     double distance = 0.0;  // max(gap, 0): 0 where the skins touch or overlap
     // From the grid point to the point of its skin that meets the face (ContactZone::surfacePoints); zero when the grid
@@ -138,7 +140,7 @@ struct SurfaceHit
 // it is measured to that surface, any other to the flat face through its corners. A grid point or a face corner that
 // has no position (a scalar point, a grid point that does not exist) is left out with the faces that use it. The
 // thickness of a shell is the element's (its corner thicknesses, else its property's, or the total of a laminate:
-// ElementGeometry); its offset the ZOFFS of its card. Immutable once built; safe to read from several threads.
+// ElementGeometry); its offset the offset of its card. Immutable once built; safe to read from several threads.
 class ContactSurface
 {
 public:

@@ -13,13 +13,13 @@
 #include <utility>
 #include <vector>
 
-// The cross-section library of BarShapeProp and BeamShapeProp (the standard GROUP), one function per section type. The
-// dimensions are those of the figures of the format reference: every function says how it cuts its figure.
-// Each section is drawn in its own (y, z) coordinates with y vertical and z horizontal, exactly as the figures show
-// them; `Figure` integrates the pieces and moves everything to the centroid at the end, so the properties are about the
-// neutral axis and the stress recovery points C, D, E, F are measured from it. The formulas are templates on their
-// scalar T: double for the properties, or a number with its first and second derivatives (a companion package: the
-// closed forms differentiated through the same operations; T = double computes what it did with doubles).
+// The cross-section library of BarShapeProp and BeamShapeProp (the standard sectionGroup), one function per section
+// type. The dimensions are those of the figures of the format: every function says how it cuts its figure. Each section
+// is drawn in its own (y, z) coordinates with y vertical and z horizontal, exactly as the figures show them; `Figure`
+// integrates the pieces and moves everything to the centroid at the end, so the properties are about the neutral axis
+// and the stress recovery points C, D, E, F are measured from it. The formulas are templates on their scalar T: double
+// for the properties, or a number with its first and second derivatives (a companion package: the closed forms
+// differentiated through the same operations; T = double computes what it did with doubles).
 
 namespace oor::analysis
 {
@@ -85,7 +85,7 @@ struct SolverRequest
     std::vector<SectionRectangle> pieces;
     const SectionMeshPlan* plan = nullptr;
     std::span<const std::vector<SectionRectangle>> directions;
-    std::size_t hexagonDirections = 0; // HEXA: the derivatives along DIM1, DIM2, DIM3
+    std::size_t hexagonDirections = 0; // Hexagon: the derivatives along dimension1, dimension2, dimension3
     bool wantGradient = false;
     SectionStiffnessGradient gradient;
     bool wantHessian = false; // with wantGradient
@@ -210,7 +210,7 @@ public:
         m_fixedTorsion = torsion;
     }
 
-    // The shear centre (drawing coordinates) and the warping constant computed by the caller (HEXA).
+    // The shear centre (drawing coordinates) and the warping constant computed by the caller (Hexagon).
     void setWarping(const T& shearY, const T& shearZ, const T& cw)
     {
         m_hasWarping = true;
@@ -390,7 +390,7 @@ template <typename T>
 
 // The shear factor of a tube under the solver's rule: Cowper's formula with no Poisson effect (the energy-consistent
 // factor of the Saint-Venant flexure solution, which the finite element formulation computes), m the inner radius over
-// the outer one: 6/7 for a rod (m = 0), 1/2 for a thin tube. It matches the factors the solver gives a ROD and a TUBE
+// the outer one: 6/7 for a rod (m = 0), 1/2 for a thin tube. It matches the factors the solver gives a Rod and a Tube
 // to 4e-4.
 template <typename T>
 [[nodiscard]] T tubeShearFactor(const T& ratio)
@@ -399,7 +399,7 @@ template <typename T>
     return 6.0 * square / (7.0 * square + 20.0 * ratio * ratio);
 }
 
-// ROD: DIM1 is the radius. C, D, E, F are the top, right, bottom and left of the circle.
+// Rod: dimension1 is the radius. C, D, E, F are the top, right, bottom and left of the circle.
 template <typename T>
 PropertiesOf<T> rodSection(std::span<const T> d, ShearFactorRule rule)
 {
@@ -412,7 +412,7 @@ PropertiesOf<T> rodSection(std::span<const T> d, ShearFactorRule rule)
     return figure.finish(PI * power(d[0], 4) / 2.0, {{{d[0], 0.0}, {0.0, d[0]}, {-d[0], 0.0}, {0.0, -d[0]}}});
 }
 
-// TUBE: DIM1 the outer radius, DIM2 the inner radius.
+// Tube: dimension1 the outer radius, dimension2 the inner radius.
 template <typename T>
 PropertiesOf<T> tubeSection(std::span<const T> d, ShearFactorRule rule)
 {
@@ -427,7 +427,7 @@ PropertiesOf<T> tubeSection(std::span<const T> d, ShearFactorRule rule)
                          {{{d[0], 0.0}, {0.0, d[0]}, {-d[0], 0.0}, {0.0, -d[0]}}});
 }
 
-// TUBE2: DIM1 the outer radius, DIM2 the wall thickness.
+// Tube2: dimension1 the outer radius, dimension2 the wall thickness.
 template <typename T>
 PropertiesOf<T> tube2Section(std::span<const T> d, ShearFactorRule rule)
 {
@@ -437,9 +437,9 @@ PropertiesOf<T> tube2Section(std::span<const T> d, ShearFactorRule rule)
     return tubeSection<T>(both, rule);
 }
 
-// L: DIM1 the width of the horizontal leg, DIM2 the height of the vertical leg, DIM3 the thickness of the horizontal
-// leg, DIM4 the thickness of the vertical leg. The vertical leg is on the left; E is the outer corner, D the end of the
-// horizontal leg, F and C the two corners at the top of the vertical leg.
+// LSection: dimension1 the width of the horizontal leg, dimension2 the height of the vertical leg, dimension3 the
+// thickness of the horizontal leg, dimension4 the thickness of the vertical leg. The vertical leg is on the left; E is
+// the outer corner, D the end of the horizontal leg, F and C the two corners at the top of the vertical leg.
 template <typename T>
 PropertiesOf<T> lSection(std::span<const T> d, ShearFactorRule rule)
 {
@@ -453,8 +453,9 @@ PropertiesOf<T> lSection(std::span<const T> d, ShearFactorRule rule)
     return figure.finish(torsion, {{{d[1], d[3]}, {0.0, d[0]}, {0.0, 0.0}, {d[1], 0.0}}});
 }
 
-// I: DIM1 the height, DIM2 and DIM3 the widths of the bottom and top flanges, DIM4 the web thickness, DIM5 and DIM6 the
-// thicknesses of the bottom and top flanges. C is the top right, D the bottom right, E the bottom left, F the top left.
+// ISection: dimension1 the height, dimension2 and dimension3 the widths of the bottom and top flanges, dimension4 the
+// web thickness, dimension5 and dimension6 the thicknesses of the bottom and top flanges. C is the top right, D the
+// bottom right, E the bottom left, F the top left.
 template <typename T>
 PropertiesOf<T> iSection(std::span<const T> d, ShearFactorRule rule)
 {
@@ -470,8 +471,9 @@ PropertiesOf<T> iSection(std::span<const T> d, ShearFactorRule rule)
     return figure.finish(torsion, {{{h, d[2] / 2.0}, {0.0, d[1] / 2.0}, {0.0, -d[1] / 2.0}, {h, -d[2] / 2.0}}});
 }
 
-// CHAN: DIM1 the width over the flanges, DIM2 the height, DIM3 the web thickness, DIM4 the flange thickness. The web is
-// on the left and the flanges point right. C is the top right, D the bottom right, E the bottom left, F the top left.
+// Channel: dimension1 the width over the flanges, dimension2 the height, dimension3 the web thickness, dimension4 the
+// flange thickness. The web is on the left and the flanges point right. C is the top right, D the bottom right, E the
+// bottom left, F the top left.
 template <typename T>
 PropertiesOf<T> chanSection(std::span<const T> d, ShearFactorRule rule)
 {
@@ -488,8 +490,9 @@ PropertiesOf<T> chanSection(std::span<const T> d, ShearFactorRule rule)
     return figure.finish(torsion, {{{h, d[0]}, {0.0, d[0]}, {0.0, 0.0}, {h, 0.0}}});
 }
 
-// T: DIM1 the flange width, DIM2 the overall height, DIM3 the flange thickness, DIM4 the web thickness. The flange is
-// on top. C is the middle of the top, D its right end, F its left end, E the bottom of the web.
+// TSection: dimension1 the flange width, dimension2 the overall height, dimension3 the flange thickness, dimension4 the
+// web thickness. The flange is on top. C is the middle of the top, D its right end, F its left end, E the bottom of the
+// web.
 template <typename T>
 PropertiesOf<T> tSection(std::span<const T> d, ShearFactorRule rule)
 {
@@ -503,9 +506,9 @@ PropertiesOf<T> tSection(std::span<const T> d, ShearFactorRule rule)
     return figure.finish(torsion, {{{h, 0.0}, {h, d[0] / 2.0}, {0.0, 0.0}, {h, -d[0] / 2.0}}});
 }
 
-// BOX: DIM1 the width, DIM2 the height, DIM3 the thickness of the top and bottom walls, DIM4 the thickness of the side
-// walls. C is the top right, D the bottom right, E the bottom left, F the top left. The torsional constant of the beam
-// library is Bredt's.
+// Box: dimension1 the width, dimension2 the height, dimension3 the thickness of the top and bottom walls, dimension4
+// the thickness of the side walls. C is the top right, D the bottom right, E the bottom left, F the top left. The
+// torsional constant of the beam library is Bredt's.
 template <typename T>
 PropertiesOf<T> boxSection(std::span<const T> d, ShearFactorRule rule)
 {
@@ -527,9 +530,9 @@ PropertiesOf<T> boxSection(std::span<const T> d, ShearFactorRule rule)
     return figure.finish(torsion, {{{h, w}, {0.0, w}, {0.0, 0.0}, {h, 0.0}}});
 }
 
-// BAR: DIM1 the width, DIM2 the height. C is the top right, D the bottom right, E the bottom left, F the top left. The
-// shear factors are 5/6 under both rules: the shear problem of a rectangle depends on one coordinate only, and 5/6 is
-// its exact solution. The torsional constant is the series of a solid rectangle under both rules.
+// Bar: dimension1 the width, dimension2 the height. C is the top right, D the bottom right, E the bottom left, F the
+// top left. The shear factors are 5/6 under both rules: the shear problem of a rectangle depends on one coordinate
+// only, and 5/6 is its exact solution. The torsional constant is the series of a solid rectangle under both rules.
 template <typename T>
 PropertiesOf<T> barSection(std::span<const T> d, ShearFactorRule rule)
 {
@@ -541,9 +544,9 @@ PropertiesOf<T> barSection(std::span<const T> d, ShearFactorRule rule)
     return figure.finish(solidRectangle(d[0], d[1]), {{{d[1], d[0]}, {0.0, d[0]}, {0.0, 0.0}, {d[1], 0.0}}});
 }
 
-// CROSS: the stem is DIM2 wide and DIM3 high; the arms have a thickness DIM4 and reach DIM1 / 2 beyond the stem on each
-// side, so DIM1 is the total length of the arms. C and E are the top and bottom of the stem, D and F the ends of the
-// arms. Under the beam library rule the band of the arms across the stem is a corner.
+// Cross: the stem is dimension2 wide and dimension3 high; the arms have a thickness dimension4 and reach dimension1 / 2
+// beyond the stem on each side, so dimension1 is the total length of the arms. C and E are the top and bottom of the
+// stem, D and F the ends of the arms. Under the beam library rule the band of the arms across the stem is a corner.
 template <typename T>
 PropertiesOf<T> crossSection(std::span<const T> d, ShearFactorRule rule)
 {
@@ -562,10 +565,10 @@ PropertiesOf<T> crossSection(std::span<const T> d, ShearFactorRule rule)
                          {{{d[2] / 2.0, 0.0}, {0.0, stem / 2.0 + arm}, {-d[2] / 2.0, 0.0}, {0.0, -stem / 2.0 - arm}}});
 }
 
-// H: two vertical flanges and a crossbar. DIM1 is the gap between the flanges, DIM2 the thickness of the two flanges
-// together (each is DIM2 / 2), DIM3 their height, DIM4 the thickness of the crossbar. C is the top right, D the bottom
-// right, E the bottom left, F the top left. Under the beam library rule the band of the crossbar across each flange is
-// a corner.
+// HSection: two vertical flanges and a crossbar. dimension1 is the gap between the flanges, dimension2 the thickness of
+// the two flanges together (each is dimension2 / 2), dimension3 their height, dimension4 the thickness of the crossbar.
+// C is the top right, D the bottom right, E the bottom left, F the top left. Under the beam library rule the band of
+// the crossbar across each flange is a corner.
 template <typename T>
 PropertiesOf<T> hSection(std::span<const T> d, ShearFactorRule rule)
 {
@@ -586,8 +589,9 @@ PropertiesOf<T> hSection(std::span<const T> d, ShearFactorRule rule)
                          {{{d[2] / 2.0, outer}, {-d[2] / 2.0, outer}, {-d[2] / 2.0, -outer}, {d[2] / 2.0, -outer}}});
 }
 
-// T1: a vertical flange DIM1 high and DIM3 thick, with a stem DIM2 long and DIM4 thick pointing left from the middle of
-// the flange. C is the middle of the outer face of the flange, D and F its lower and upper ends, E the end of the stem.
+// TSection1: a vertical flange dimension1 high and dimension3 thick, with a stem dimension2 long and dimension4 thick
+// pointing left from the middle of the flange. C is the middle of the outer face of the flange, D and F its lower and
+// upper ends, E the end of the stem.
 template <typename T>
 PropertiesOf<T> t1Section(std::span<const T> d, ShearFactorRule rule)
 {
@@ -602,8 +606,9 @@ PropertiesOf<T> t1Section(std::span<const T> d, ShearFactorRule rule)
     return figure.finish(torsion, {{{0.0, d[2]}, {-d[0] / 2.0, d[2]}, {0.0, -d[1]}, {d[0] / 2.0, d[2]}}});
 }
 
-// I1: flanges DIM1 + DIM2 wide, a web DIM2 thick and DIM3 high between them, DIM4 the overall height (each flange is
-// (DIM4 - DIM3) / 2 thick). C is the top right, D the bottom right, E the bottom left, F the top left.
+// ISection1: flanges dimension1 + dimension2 wide, a web dimension2 thick and dimension3 high between them, dimension4
+// the overall height (each flange is (dimension4 - dimension3) / 2 thick). C is the top right, D the bottom right, E
+// the bottom left, F the top left.
 template <typename T>
 PropertiesOf<T> i1Section(std::span<const T> d, ShearFactorRule rule)
 {
@@ -619,8 +624,8 @@ PropertiesOf<T> i1Section(std::span<const T> d, ShearFactorRule rule)
     return figure.finish(torsion, {{{d[3], half}, {0.0, half}, {0.0, -half}, {d[3], -half}}});
 }
 
-// CHAN1: a web DIM2 thick and DIM4 high on the left, flanges DIM1 long beyond it and (DIM4 - DIM3) / 2 thick. C is the
-// top right, D the bottom right, E the bottom left, F the top left.
+// Channel1: a web dimension2 thick and dimension4 high on the left, flanges dimension1 long beyond it and (dimension4 -
+// dimension3) / 2 thick. C is the top right, D the bottom right, E the bottom left, F the top left.
 template <typename T>
 PropertiesOf<T> chan1Section(std::span<const T> d, ShearFactorRule rule)
 {
@@ -637,9 +642,9 @@ PropertiesOf<T> chan1Section(std::span<const T> d, ShearFactorRule rule)
     return figure.finish(torsion, {{{d[3], d[0] + d[1]}, {0.0, d[0] + d[1]}, {0.0, 0.0}, {d[3], 0.0}}});
 }
 
-// Z: a web DIM2 thick and DIM4 high, a top flange reaching DIM1 to the left of it and a bottom flange DIM1 to the
-// right, each (DIM4 - DIM3) / 2 thick. C is the top right of the web, D the end of the bottom flange, E the bottom left
-// of the web, F the end of the top flange.
+// ZSection: a web dimension2 thick and dimension4 high, a top flange reaching dimension1 to the left of it and a bottom
+// flange dimension1 to the right, each (dimension4 - dimension3) / 2 thick. C is the top right of the web, D the end of
+// the bottom flange, E the bottom left of the web, F the end of the top flange.
 template <typename T>
 PropertiesOf<T> zSection(std::span<const T> d, ShearFactorRule rule)
 {
@@ -656,8 +661,9 @@ PropertiesOf<T> zSection(std::span<const T> d, ShearFactorRule rule)
     return figure.finish(torsion, {{{d[3], d[1]}, {0.0, d[1] + d[0]}, {0.0, 0.0}, {d[3], -d[0]}}});
 }
 
-// CHAN2: a U standing on its base: DIM1 the thickness of the legs, DIM2 the thickness of the base, DIM3 the overall
-// height, DIM4 the overall width. C is the top right, D the bottom right, E the bottom left, F the top left.
+// Channel2: a U standing on its base: dimension1 the thickness of the legs, dimension2 the thickness of the base,
+// dimension3 the overall height, dimension4 the overall width. C is the top right, D the bottom right, E the bottom
+// left, F the top left.
 template <typename T>
 PropertiesOf<T> chan2Section(std::span<const T> d, ShearFactorRule rule)
 {
@@ -673,8 +679,9 @@ PropertiesOf<T> chan2Section(std::span<const T> d, ShearFactorRule rule)
     return figure.finish(torsion, {{{d[2], d[3]}, {0.0, d[3]}, {0.0, 0.0}, {d[2], 0.0}}});
 }
 
-// T2: an upside-down T: a flange DIM1 wide and DIM3 thick at the bottom, a web DIM4 wide up to the overall height DIM2.
-// C and F are the top right and left of the web, D and E the bottom right and left of the flange.
+// TSection2: an upside-down T: a flange dimension1 wide and dimension3 thick at the bottom, a web dimension4 wide up to
+// the overall height dimension2. C and F are the top right and left of the web, D and E the bottom right and left of
+// the flange.
 template <typename T>
 PropertiesOf<T> t2Section(std::span<const T> d, ShearFactorRule rule)
 {
@@ -687,9 +694,10 @@ PropertiesOf<T> t2Section(std::span<const T> d, ShearFactorRule rule)
     return figure.finish(torsion, {{{d[1], d[3] / 2.0}, {0.0, d[0] / 2.0}, {0.0, -d[0] / 2.0}, {d[1], -d[3] / 2.0}}});
 }
 
-// BOX1: a box whose four walls have their own thickness: DIM1 the width, DIM2 the height, DIM3 the top wall, DIM4 the
-// bottom wall, DIM5 the right wall, DIM6 the left wall. C is the top right, D the bottom right, E the bottom left, F
-// the top left. The torsional constant of the beam library is Bredt's, on the mid-lines of the walls.
+// Box1: a box whose four walls have their own thickness: dimension1 the width, dimension2 the height, dimension3 the
+// top wall, dimension4 the bottom wall, dimension5 the right wall, dimension6 the left wall. C is the top right, D the
+// bottom right, E the bottom left, F the top left. The torsional constant of the beam library is Bredt's, on the
+// mid-lines of the walls.
 template <typename T>
 PropertiesOf<T> box1Section(std::span<const T> d, ShearFactorRule rule)
 {
@@ -713,7 +721,7 @@ PropertiesOf<T> box1Section(std::span<const T> d, ShearFactorRule rule)
     return figure.finish(torsion, {{{h, w}, {0.0, w}, {0.0, 0.0}, {h, 0.0}}});
 }
 
-// The finite element formulation of the HEXA hexagon, as the request of the thread asks (doubles only).
+// The finite element formulation of the Hexagon hexagon, as the request of the thread asks (doubles only).
 void solveHexagon(Figure<double>& figure, std::span<const double> d, ShearFactorRule rule,
                   std::optional<double>& solvedTorsion)
 {
@@ -741,10 +749,11 @@ void solveHexagon(Figure<double>& figure, std::span<const double> d, ShearFactor
         figure.setShear(5.0 / 6.0, 5.0 / 6.0);
 }
 
-// HEXA: a hexagon with a flat top and bottom: DIM1 the horizontal inset of the sloping sides, DIM2 the overall width,
-// DIM3 the height. C and D are the middle of the top and the bottom, E and F the points on the right and the left. The
-// section is solid: under the beam library rule the shear factors are 5/6 and the torsional constant is A^4 / (40 Ip),
-// the approximation for a compact section; under the solver's rule SectionShearSolver gives the three.
+// Hexagon: a hexagon with a flat top and bottom: dimension1 the horizontal inset of the sloping sides, dimension2 the
+// overall width, dimension3 the height. C and D are the middle of the top and the bottom, E and F the points on the
+// right and the left. The section is solid: under the beam library rule the shear factors are 5/6 and the torsional
+// constant is A^4 / (40 Ip), the approximation for a compact section; under the solver's rule SectionShearSolver gives
+// the three.
 template <typename T>
 PropertiesOf<T> hexaSection(std::span<const T> d, ShearFactorRule rule)
 {
@@ -781,9 +790,9 @@ PropertiesOf<T> hexaSection(std::span<const T> d, ShearFactorRule rule)
     return result;
 }
 
-// HAT: a crown DIM3 wide (over the outer faces of the legs) on two legs, brims DIM4 long on the outside of the legs,
-// all of one thickness DIM2, DIM1 high overall. C and F are the top right and left of the crown, D and E the ends of
-// the brims. The torsional constant of the beam library is the thin-walled open section sum.
+// Hat: a crown dimension3 wide (over the outer faces of the legs) on two legs, brims dimension4 long on the outside of
+// the legs, all of one thickness dimension2, dimension1 high overall. C and F are the top right and left of the crown,
+// D and E the ends of the brims. The torsional constant of the beam library is the thin-walled open section sum.
 template <typename T>
 PropertiesOf<T> hatSection(std::span<const T> d, ShearFactorRule rule)
 {
@@ -808,11 +817,11 @@ PropertiesOf<T> hatSection(std::span<const T> d, ShearFactorRule rule)
     return figure.finish(torsion, {{{d[0], half}, {0.0, half + d[3]}, {0.0, -half - d[3]}, {d[0], -half}}});
 }
 
-// HAT1: a hat on a base plate: DIM1 the width of the plate, DIM2 the overall height, DIM3 the width of the crown over
-// the outer faces of the legs, DIM4 the thickness of the hat, DIM5 the thickness of the plate. C and D are the ends of
-// the plate (left, right), E and F the left and right of the crown. The torsional constant of the beam library is
-// Bredt's for the closed cell the hat makes with the plate, plus the thin-walled sum for the brims and the overhanging
-// plate.
+// Hat1: a hat on a base plate: dimension1 the width of the plate, dimension2 the overall height, dimension3 the width
+// of the crown over the outer faces of the legs, dimension4 the thickness of the hat, dimension5 the thickness of the
+// plate. C and D are the ends of the plate (left, right), E and F the left and right of the crown. The torsional
+// constant of the beam library is Bredt's for the closed cell the hat makes with the plate, plus the thin-walled sum
+// for the brims and the overhanging plate.
 template <typename T>
 PropertiesOf<T> hat1Section(std::span<const T> d, ShearFactorRule rule)
 {
@@ -845,11 +854,11 @@ PropertiesOf<T> hat1Section(std::span<const T> d, ShearFactorRule rule)
     return figure.finish(torsion, {{{0.0, -plate}, {0.0, plate}, {d[1], -half}, {d[1], half}}});
 }
 
-// DBOX: two cells side by side. DIM1 the overall width, DIM2 the overall height, DIM3 the distance from the left face
-// to the middle of the central web, DIM4, DIM5, DIM6 the thickness of the left wall, the web, the right wall, DIM7 and
-// DIM8 the thickness of the top and bottom of the left cell, DIM9 and DIM10 those of the right cell. C is the bottom
-// left, D the bottom right, E the top right, F the top left. The torsional constant of the beam library is the
-// two-cell thin-walled solution.
+// DoubleBoxSection: two cells side by side. dimension1 the overall width, dimension2 the overall height, dimension3 the
+// distance from the left face to the middle of the central web, dimension4, dimension5, dimension6 the thickness of the
+// left wall, the web, the right wall, dimension7 and dimension8 the thickness of the top and bottom of the left cell,
+// dimension9 and dimension10 those of the right cell. C is the bottom left, D the bottom right, E the top right, F the
+// top left. The torsional constant of the beam library is the two-cell thin-walled solution.
 template <typename T>
 PropertiesOf<T> dboxSection(std::span<const T> d, ShearFactorRule rule)
 {
@@ -1290,8 +1299,9 @@ SectionOutline SectionFormulas::outline(std::string_view type, std::span<const d
     }
     else if (type == "Channel" || type == "Channel1")
     {
-        // CHAN: DIM1 the width over the flanges, DIM2 the height, DIM3 the web, DIM4 the flanges; CHAN1: flanges DIM1
-        // beyond a web DIM2 thick and DIM4 high, each (DIM4 - DIM3) / 2 thick
+        // Channel: dimension1 the width over the flanges, dimension2 the height, dimension3 the web, dimension4 the
+        // flanges; Channel1: flanges dimension1 beyond a web dimension2 thick and dimension4 high, each (dimension4 -
+        // dimension3) / 2 thick
         const bool first = type == "Channel";
         const double width = first ? d[0] : d[0] + d[1];
         const double h = first ? d[1] : d[3];

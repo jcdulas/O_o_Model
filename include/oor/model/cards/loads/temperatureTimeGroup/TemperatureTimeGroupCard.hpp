@@ -9,24 +9,22 @@ namespace oor::model
 {
 
 // One TemperatureTimeGroup card (SOL 400, nonlinear transient analysis): a group of grid points that share one time
-// function. A TimeTemperatureLoad card names the group by its ID in GROUP_ID and gives the TABLED entry of the
+// function. A TimeTemperatureLoad card names the group by its ID in groupId and gives the TableDynamic entry of the
 // function; the temperature of each grid point of the group comes from the NodeTemperatureLoad, DefaultTemperatureLoad,
-// PlateTemperatureLoad or LineElemTemperatureLoad cards that have the SID of that TimeTemperatureLoad.
+// PlateTemperatureLoad or LineElemTemperatureLoad cards that have the id of that TimeTemperatureLoad.
 //
-// Card layout: TemperatureTimeGroup  ID  G1  G2  G3  G4  G5  G6  G7     fields 1 to 8
-//             TemperatureTimeGroup  ID  G1  THRU  G2  BY  INC           the alternate format
-//             (continuation)  G8  G9  G10  G11  -etc.-  or  G8  THRU  G9  BY  INC     from field 9 on
+// Record: TemperatureTimeGroup;id;<nodes: node>
 // The two formats and the two continuation formats may be mixed and repeated in any order, so the list is read from
-// field 2 to the last used field: grid points, "a THRU b" and "a THRU b BY n" in any sequence, blank fields skipped
-// (a common deck leaves blanks at the end of its lines). The list is the one of ContactRuns, a helper for IDs with
-// THRU and BY that any card of the library may use; the card keeps a run as a run (a THRU over a million grids stays
-// one run). The format does not allow a range to go down, and the increment is above zero, so the card refuses both.
-// The list has at least one grid point.
+// field 2 to the last used field: grid points, "a Through b" and "a Through b By n" in any sequence, blank fields
+// skipped (a common deck leaves blanks at the end of its lines). The list is the one of ContactRuns, a helper for IDs
+// with Through and By that any card of the library may use; the card keeps a run as a run (a Through over a million
+// grids stays one run). The format does not allow a range to go down, and the increment is above zero, so the card
+// refuses both. The list has at least one grid point.
 //
 // The ID is the group's own number: IdSpace::PerCardType, category TemperatureGroup, unique among the
 // TemperatureTimeGroup cards and what a TimeTemperatureLoad names. A single grid point of the list is a Node reference;
-// the two ends of a THRU range are NodeInRange (the grid points between them need not exist), as for the other lists
-// with THRU.
+// the two ends of a Through range are NodeInRange (the grid points between them need not exist), as for the other lists
+// with Through.
 struct TemperatureTimeGroupCard
 {
     base::EntityId id = 0;

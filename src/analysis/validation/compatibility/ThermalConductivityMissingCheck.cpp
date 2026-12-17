@@ -10,7 +10,7 @@ namespace oor::analysis
 namespace
 {
 
-// True when a HeatIsoMatTemperature of the same MID gives the conductivity K a table (T(K)): the HeatIsoMat may leave K
+// True when a HeatIsoMatTemperature of the same id gives the conductivity K a table (T(K)): the HeatIsoMat may leave K
 // blank then.
 bool conductivityHasTable(const model::Model& model, base::EntityId mid)
 {
@@ -26,10 +26,10 @@ bool conductivityHasTable(const model::Model& model, base::EntityId mid)
 }
 
 // A heat transfer analysis whose conduction property names a HeatIsoMat with no conductivity K (and no
-// HeatIsoMatTemperature table for it), or a HeatAnisoMat whose conductivity matrix has a zero diagonal (format
-// reference: K > 0 for HeatIsoMat; a HeatAnisoMat needs positive KXX, KYY and KZZ for a solid and the ones its element
-// uses for a shell or a rod). The element conducts no heat in that direction, and the matrix of the model is singular
-// unless something else holds the temperatures.
+// HeatIsoMatTemperature table for it), or a HeatAnisoMat whose conductivity matrix has a zero diagonal (format : K > 0
+// for HeatIsoMat; a HeatAnisoMat needs positive conductivityXx, conductivityYy and conductivityZz for a solid and the
+// ones its element uses for a shell or a rod). The element conducts no heat in that direction, and the matrix of the
+// model is singular unless something else holds the temperatures.
 class ThermalConductivityMissingCheck final : public ValidationCheck
 {
 public:

@@ -7,12 +7,12 @@ namespace oor::model
 
 // One GapProp card: the property of a gap element (Gap2).
 //
-// Card layout:
-//   GapProp  PID  U0  F0  KA  KB  KT  MU1  MU2
-//            TMAX MAR TRMIN
+// Record: GapProp;id;initialOpening;preload;closedStiffness;openStiffness;transverseStiffness;frictionCoeff1;
+//     frictionCoeff2;maxPenetration;maxAdjustmentRatio;minPenetrationRatio
 //
-// KB, KT and MU2 have defaults that depend on other fields (1.0E-14 KA, MU1 KA and MU1), so they are stored resolved
-// and always written. A blank KA is 1.0E8 (the format reference names no default for it).
+// openStiffness, transverseStiffness and frictionCoeff2 have defaults that depend on other fields (1.0E-14
+// closedStiffness, frictionCoeff1 closedStiffness and frictionCoeff1), so they are stored resolved and always written.
+// A blank closedStiffness is 1.0E8 (the format names no default for it).
 struct GapPropCard
 {
     static constexpr double DEFAULT_CLOSED_STIFFNESS = 1.0e8;
@@ -30,7 +30,7 @@ struct GapPropCard
     double maxPenetration = 0.0; // maximum allowable penetration; a positive value activates the penalty adjustment
     // maximum allowable adjustment ratio of the penalty values
     double maxAdjustmentRatio = DEFAULT_MAX_ADJUSTMENT_RATIO;
-    // fraction of TMAX that is the lower bound of the allowable penetration
+    // fraction of maxPenetration that is the lower bound of the allowable penetration
     double minPenetrationRatio = DEFAULT_MIN_PENETRATION_RATIO;
 };
 

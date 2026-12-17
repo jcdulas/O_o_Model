@@ -1,6 +1,6 @@
 # Shared model of dynamics/ (INCLUDEd by the decks of this folder): an
-# aluminium cantilever plate of 4 x 2 CQUAD4 (x 0 to 200, y 0 to 100, 2 mm
-# thick, material damping GE = 0.02), clamped on its edge x = 0 (SPC set 1),
+# aluminium cantilever plate of 4 x 2 ShellQuad4 (x 0 to 200, y 0 to 100, 2 mm
+# thick, material damping structuralDamping = 0.02), clamped on its edge x = 0 (SinglePointConstr set 1),
 # with a 10 g mass at the free corner 15. Load set 1 is a unit force along z
 # at that corner. First bending mode near 40 Hz. Units: mm, N, tonne, s.
 IsoMat;1;7.E+4;;0.33;2.7E-9;;;0.02

@@ -72,8 +72,8 @@ std::vector<ConstraintStamp> ConstraintStamps::compute(const model::Model& model
     std::sort(spcSets.begin(), spcSets.end());
     spcSets.erase(std::unique(spcSets.begin(), spcSets.end()), spcSets.end());
 
-    // The grid points of the model by ID, for the THRU ranges of SinglePointConstrList: listed the first time one is
-    // met (a call again on a deck without THRU listed every grid point and sorted them each time).
+    // The grid points of the model by ID, for the Through ranges of SinglePointConstrList: listed the first time one is
+    // met (a call again on a deck without through listed every grid point and sorted them each time).
     const model::NodeTable* grids = model.findTable<model::NodeTable>();
     std::vector<base::EntityId> gridIds;
     bool gridsListed = false;

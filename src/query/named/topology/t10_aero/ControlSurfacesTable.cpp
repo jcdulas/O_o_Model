@@ -35,7 +35,7 @@ SurfaceBoxes boxesOf(const model::Model& model, const model::AeroControlSurfaceC
     {
         if (list == 0)
             continue;
-        if (const std::optional<aero::IdRuns> items = aero::aelistItems(model, list))
+        if (const std::optional<aero::IdRuns> items = aero::aeroBoxListItems(model, list))
             boxes.items = boxes.items.united(*items);
         else
             boxes.complete = false;
@@ -43,8 +43,8 @@ SurfaceBoxes boxesOf(const model::Model& model, const model::AeroControlSurfaceC
     return boxes;
 }
 
-// The structural grid points of the two components of a control surface: the IdListSet1 LIST1 and LIST2 of the
-// AeroControlSurfaceNodes cards whose LABEL is the surface's (compared without regard to the case; several cards
+// The structural grid points of the two components of a control surface: the IdList nodeSetId1 and nodeSetId2 of the
+// AeroControlSurfaceNodes cards whose label is the surface's (compared without regard to the case; several cards
 // join), and the list of each component that the first of these cards names (0: none). `complete` is false when a
 // list a card names does not exist.
 struct SurfaceNodes
@@ -133,7 +133,8 @@ public:
             linear[row] = card.linearDownwash == model::AeroControlSurfaceDownwash::Computed ? 1 : 0;
             chord[row] = card.referenceChord;
             area[row] = card.referenceArea;
-            // a limit that a table gives (TQLLIM, TQULIM) is a function of the dynamic pressure, not a number
+            // a limit that a table gives (lowerLimitTableId, upperLimitTableId) is a function of the dynamic pressure,
+            // not a number
             lowerPosition[row] = card.lowerLimitTableId != 0 ? NOT_A_NUMBER : card.deflectionLowerLimit;
             upperPosition[row] = card.upperLimitTableId != 0 ? NOT_A_NUMBER : card.deflectionUpperLimit;
             lowerTable[row] = card.lowerLimitTableId;
@@ -196,25 +197,29 @@ private:
         info.name = "controlSurfacesTable";
         info.family = "T10";
         info.description =
-            "The control surfaces (AeroControlSurface cards), one row for each. `effectiveness` is EFF, `isLinear` is "
+            "The control surfaces (AeroControlSurface cards), one row for each. `isLinear` is "
             "true for "
-            "LDW "
-            "(linear downwash) and false for NOLDW, `refChord` and `refArea` are CREFC and CREFS. `positionLower` "
+            "downwashLinearity Linear "
+            "(the default) and false for NoLinearDownwash, `refChord` and `refArea` are the reference values of the "
+            "hinge moment. `positionLower` "
             "and "
-            "`positionUpper` are the deflection limits PLLIM and PULIM in radians (null when a TABLED gives the limit "
+            "`positionUpper` are the deflection limits in radians (null when a TableDynamic gives the "
+            "limit "
             "as a function of the dynamic pressure), `positionLowerTableId` and `positionUpperTableId` the IDs of "
             "those "
-            "tables, TQLLIM and TQULIM (null: no table), `hingeMomentLower` and `hingeMomentUpper` HMLLIM and HMULIM "
+            "tables (null: no table), `hingeMomentLower` and `hingeMomentUpper` the hinge moment limits "
             "(null: no limit). `frameId2` and `aeroListId2` are null for a surface with one component. `boxes` are the "
             "distinct "
-            "items of the AELIST cards ALID1 and ALID2 in increasing order and `boxCount` their number (null when a "
+            "items of the AeroBoxList cards boxListId1 and boxListId2 in increasing order and `boxCount` their number "
+            "(null when "
+            "a "
             "list the card names does not exist). `structureNodes1` and `structureNodes2` are the structural grid "
-            "points of the first and of the second component, the members of LIST1 and LIST2 of the "
-            "AeroControlSurfaceNodes cards whose LABEL is the surface's (compared without regard to the case), "
+            "points of the first and of the second component, the members of nodeSetId1 and nodeSetId2 of the "
+            "AeroControlSurfaceNodes cards whose label is the surface's (compared without regard to the case), "
             "distinct "
             "and in increasing order, empty without such a card; `structureNodeCount` is the number of distinct grid "
             "points of both (null when a list such a card names does not exist). `structureSetId1` and "
-            "`structureSetId2` are the LIST1 and LIST2 of the first such card that names one (null: none).";
+            "`structureSetId2` are the nodeSetId1 and nodeSetId2 of the first such card that names one (null: none).";
         info.defaultSort = "id";
         ColumnListBuilder columns;
         columns.int32("id").text("label").int32("frameId1").int32("aeroListId1").int32("frameId2").int32("aeroListId2");

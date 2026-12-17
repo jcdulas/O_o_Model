@@ -4,19 +4,19 @@
 #include "oor/model/cards/optimisation/designBoundaryShape/DesignBoundaryShapeTable.hpp"
 #include "oor/model/cards/optimisation/designConstants/DesignConstantsTable.hpp"
 #include "oor/model/cards/optimisation/designControlSurface/DesignControlSurfaceTable.hpp"
-#include "oor/model/cards/optimisation/designElemRelation1/DesignElemRelation1Table.hpp"
-#include "oor/model/cards/optimisation/designElemRelation2/DesignElemRelation2Table.hpp"
+#include "oor/model/cards/optimisation/designElemRelationEquation/DesignElemRelationEquationTable.hpp"
+#include "oor/model/cards/optimisation/designElemRelationLinear/DesignElemRelationLinearTable.hpp"
 #include "oor/model/cards/optimisation/designEquation/DesignEquationTable.hpp"
 #include "oor/model/cards/optimisation/designFieldConstants/DesignFieldConstantsTable.hpp"
-#include "oor/model/cards/optimisation/designLoadRelation1/DesignLoadRelation1Table.hpp"
-#include "oor/model/cards/optimisation/designMatRelation1/DesignMatRelation1Table.hpp"
-#include "oor/model/cards/optimisation/designMatRelation2/DesignMatRelation2Table.hpp"
+#include "oor/model/cards/optimisation/designLoadRelationLinear/DesignLoadRelationLinearTable.hpp"
+#include "oor/model/cards/optimisation/designMatRelationEquation/DesignMatRelationEquationTable.hpp"
+#include "oor/model/cards/optimisation/designMatRelationLinear/DesignMatRelationLinearTable.hpp"
 #include "oor/model/cards/optimisation/designNodeMove/DesignNodeMoveTable.hpp"
 #include "oor/model/cards/optimisation/designOptimParams/DesignOptimParamsValues.hpp"
-#include "oor/model/cards/optimisation/designPropRelation1/DesignPropRelation1Table.hpp"
-#include "oor/model/cards/optimisation/designPropRelation2/DesignPropRelation2Table.hpp"
-#include "oor/model/cards/optimisation/designResp2/DesignResp2Table.hpp"
-#include "oor/model/cards/optimisation/designResp3/DesignResp3Table.hpp"
+#include "oor/model/cards/optimisation/designPropRelationEquation/DesignPropRelationEquationTable.hpp"
+#include "oor/model/cards/optimisation/designPropRelationLinear/DesignPropRelationLinearTable.hpp"
+#include "oor/model/cards/optimisation/designRespCombined/DesignRespCombinedTable.hpp"
+#include "oor/model/cards/optimisation/designRespUserRoutine/DesignRespUserRoutineTable.hpp"
 #include "oor/model/cards/optimisation/designShapeBasis/DesignShapeBasisTable.hpp"
 #include "oor/model/cards/optimisation/designTopologyRegion/DesignTopologyRegionTable.hpp"
 #include "oor/model/cards/optimisation/designTopometryRegion/DesignTopometryRegionTable.hpp"
@@ -35,10 +35,10 @@ namespace oor::model
 namespace
 {
 
-constexpr double LOWEST_OF_POSITIVE_FIELD = 1.0e-15; // the format reference: PMIN of a field that can only be positive
+constexpr double LOWEST_OF_POSITIVE_FIELD = 1.0e-15; // the format: minValue of a field that can only be positive
 constexpr double NO_LOWER_LIMIT = -1.0e35;
 constexpr const char* NO_FIELDS_OF_THIS_CARD = "the library cannot design the fields of a ";
-// The TYPE of a property relation that designs a ply by its global ply ID.
+// The kind of a property relation that designs a ply by its global ply ID.
 constexpr std::string_view GLOBAL_PLY_KIND = "GlobalPly";
 
 // Calls `body(card, row, key)` for every live card of a table.
@@ -188,7 +188,7 @@ private:
             if (independent.contains(link.dependent))
                 problem("the design variable " + std::to_string(link.dependent) + " is dependent in DesignVarLink " +
                         std::to_string(link.id) +
-                        " and independent in another DesignVarLink (the format reference does not allow it)");
+                        " and independent in another DesignVarLink (the format does not allow it)");
             for (const DesignTerm& term : link.terms)
             {
                 if (!m_design.findVariable(term.designVarId))
@@ -238,8 +238,8 @@ private:
     }
 
     // The relations of each card type, by ID (cards that share an ID stay in file order), the types in the order
-    // DesignPropRelation1, DesignPropRelation2, DesignMatRelation1, DesignMatRelation2, DesignElemRelation1,
-    // DesignElemRelation2.
+    // DesignPropRelationLinear, DesignPropRelationEquation, DesignMatRelationLinear, DesignMatRelationEquation,
+    // DesignElemRelationLinear, DesignElemRelationEquation.
     void readRelations()
     {
         DesignRelation relation;
@@ -251,78 +251,78 @@ private:
                              { return left.id < right.id; });
             first = m_design.m_relations.size();
         };
-        forEachCard<DesignPropRelation1Table>(
+        forEachCard<DesignPropRelationLinearTable>(
             m_model,
-            [&](const DesignPropRelation1Card& card, std::uint32_t row, base::CardKey key)
+            [&](const DesignPropRelationLinearCard& card, std::uint32_t row, base::CardKey key)
             {
-                relation = start(typeIndexOf<DesignPropRelation1Table>(), row, key, card.id, DesignTargetKind::Property,
-                                 DesignRelationShape::Linear, card.kind, card.propId, card.field, card.minValue,
-                                 card.maxValue);
+                relation = start(typeIndexOf<DesignPropRelationLinearTable>(), row, key, card.id,
+                                 DesignTargetKind::Property, DesignRelationShape::Linear, card.kind, card.propId,
+                                 card.field, card.minValue, card.maxValue);
                 relation.constant = card.constant0;
                 relation.terms = card.terms;
                 relation.fromProperty = card.fromProperty;
                 finish(relation);
             });
         sortSinceFirst();
-        forEachCard<DesignPropRelation2Table>(
+        forEachCard<DesignPropRelationEquationTable>(
             m_model,
-            [&](const DesignPropRelation2Card& card, std::uint32_t row, base::CardKey key)
+            [&](const DesignPropRelationEquationCard& card, std::uint32_t row, base::CardKey key)
             {
-                relation = start(typeIndexOf<DesignPropRelation2Table>(), row, key, card.id, DesignTargetKind::Property,
-                                 DesignRelationShape::Equation, card.kind, card.propId, card.field, card.minValue,
-                                 card.maxValue);
+                relation = start(typeIndexOf<DesignPropRelationEquationTable>(), row, key, card.id,
+                                 DesignTargetKind::Property, DesignRelationShape::Equation, card.kind, card.propId,
+                                 card.field, card.minValue, card.maxValue);
                 relation.equationId = card.equationId;
                 relation.variables = card.designVarIds;
                 relation.labels = card.labels;
                 finish(relation);
             });
         sortSinceFirst();
-        forEachCard<DesignMatRelation1Table>(
+        forEachCard<DesignMatRelationLinearTable>(
             m_model,
-            [&](const DesignMatRelation1Card& card, std::uint32_t row, base::CardKey key)
+            [&](const DesignMatRelationLinearCard& card, std::uint32_t row, base::CardKey key)
             {
-                relation = start(typeIndexOf<DesignMatRelation1Table>(), row, key, card.id, DesignTargetKind::Material,
-                                 DesignRelationShape::Linear, card.kind, card.matId, DesignField{card.name},
-                                 card.minValue, card.maxValue);
+                relation = start(typeIndexOf<DesignMatRelationLinearTable>(), row, key, card.id,
+                                 DesignTargetKind::Material, DesignRelationShape::Linear, card.kind, card.matId,
+                                 DesignField{card.name}, card.minValue, card.maxValue);
                 relation.constant = card.constant0;
                 relation.terms = card.terms;
                 relation.fromProperty = card.fromProperty;
                 finish(relation);
             });
         sortSinceFirst();
-        forEachCard<DesignMatRelation2Table>(
+        forEachCard<DesignMatRelationEquationTable>(
             m_model,
-            [&](const DesignMatRelation2Card& card, std::uint32_t row, base::CardKey key)
+            [&](const DesignMatRelationEquationCard& card, std::uint32_t row, base::CardKey key)
             {
-                relation = start(typeIndexOf<DesignMatRelation2Table>(), row, key, card.id, DesignTargetKind::Material,
-                                 DesignRelationShape::Equation, card.kind, card.matId, DesignField{card.name},
-                                 card.minValue, card.maxValue);
+                relation = start(typeIndexOf<DesignMatRelationEquationTable>(), row, key, card.id,
+                                 DesignTargetKind::Material, DesignRelationShape::Equation, card.kind, card.matId,
+                                 DesignField{card.name}, card.minValue, card.maxValue);
                 relation.equationId = card.equationId;
                 relation.variables = card.designVarIds;
                 relation.labels = card.labels;
                 finish(relation);
             });
         sortSinceFirst();
-        forEachCard<DesignElemRelation1Table>(
+        forEachCard<DesignElemRelationLinearTable>(
             m_model,
-            [&](const DesignElemRelation1Card& card, std::uint32_t row, base::CardKey key)
+            [&](const DesignElemRelationLinearCard& card, std::uint32_t row, base::CardKey key)
             {
-                relation = start(typeIndexOf<DesignElemRelation1Table>(), row, key, card.id, DesignTargetKind::Element,
-                                 DesignRelationShape::Linear, card.kind, card.elemId, DesignField{card.name},
-                                 card.minValue, card.maxValue);
+                relation = start(typeIndexOf<DesignElemRelationLinearTable>(), row, key, card.id,
+                                 DesignTargetKind::Element, DesignRelationShape::Linear, card.kind, card.elemId,
+                                 DesignField{card.name}, card.minValue, card.maxValue);
                 relation.constant = card.constant0;
                 relation.terms = card.terms;
                 relation.fromProperty = card.fromProperty;
                 finish(relation);
             });
         sortSinceFirst();
-        forEachCard<DesignElemRelation2Table>(
+        forEachCard<DesignElemRelationEquationTable>(
             m_model,
-            [&](const DesignElemRelation2Card& card, std::uint32_t row, base::CardKey key)
+            [&](const DesignElemRelationEquationCard& card, std::uint32_t row, base::CardKey key)
             {
-                relation = start(typeIndexOf<DesignElemRelation2Table>(), row, key, card.id, DesignTargetKind::Element,
-                                 DesignRelationShape::Equation, card.kind, card.elemId, DesignField{card.name},
-                                 card.minValue, card.maxValue);
+                relation = start(typeIndexOf<DesignElemRelationEquationTable>(), row, key, card.id,
+                                 DesignTargetKind::Element, DesignRelationShape::Equation, card.kind, card.elemId,
+                                 DesignField{card.name}, card.minValue, card.maxValue);
                 relation.equationId = card.equationId;
                 relation.variables = card.designVarIds;
                 relation.labels = card.labels;
@@ -389,14 +389,14 @@ private:
                      "a " + label("DesignTopometryRegion") +
                          " is a topometry region (an element by element design): it is not applied"});
             });
-        forEachCard<DesignLoadRelation1Table>(
+        forEachCard<DesignLoadRelationLinearTable>(
             m_model,
-            [&](const DesignLoadRelation1Card& card, std::uint32_t, base::CardKey)
+            [&](const DesignLoadRelationLinearCard& card, std::uint32_t, base::CardKey)
             {
-                m_design.m_notApplied.push_back({"DesignLoadRelation1", card.id,
-                                                 "a " + label("DesignLoadRelation1") + " designs a value of the load " +
-                                                     label(card.kind) + " of the set " + std::to_string(card.setId) +
-                                                     ": loads are not applied"});
+                m_design.m_notApplied.push_back(
+                    {"DesignLoadRelationLinear", card.id,
+                     "a " + label("DesignLoadRelationLinear") + " designs a value of the load " + label(card.kind) +
+                         " of the set " + std::to_string(card.setId) + ": loads are not applied"});
             });
         forEachCard<DesignControlSurfaceTable>(
             m_model,
@@ -410,8 +410,8 @@ private:
             });
     }
 
-    // The design variables something uses: a relation, a card that moves grid points or shapes, a DesignResp2 or
-    // DesignResp3, and the independent variables of a DesignVarLink whose dependent variable is used.
+    // The design variables something uses: a relation, a card that moves grid points or shapes, a DesignRespCombined or
+    // DesignRespUserRoutine, and the independent variables of a DesignVarLink whose dependent variable is used.
     void collectUsedVariables()
     {
         std::set<base::EntityId>& used = m_design.m_used;
@@ -427,15 +427,16 @@ private:
                                            { used.insert(card.designVarId); });
         forEachCard<DesignBoundaryShapeTable>(m_model, [&](const DesignBoundaryShapeCard& card, std::uint32_t,
                                                            base::CardKey) { used.insert(card.designVarId); });
-        // A designed load (DesignLoadRelation1) and a designed control surface setting (DesignControlSurface) use their
-        // variables too, though the design model does not apply them. The DesignTopometryRegion and DesignBeadRegion
-        // cards name no DesignVar: the solver makes the variables of their regions.
-        forEachCard<DesignLoadRelation1Table>(m_model,
-                                              [&](const DesignLoadRelation1Card& card, std::uint32_t, base::CardKey)
-                                              {
-                                                  for (const DesignTerm& term : card.terms)
-                                                      used.insert(term.designVarId);
-                                              });
+        // A designed load (DesignLoadRelationLinear) and a designed control surface setting (DesignControlSurface) use
+        // their variables too, though the design model does not apply them. The DesignTopometryRegion and
+        // DesignBeadRegion cards name no DesignVar: the solver makes the variables of their regions.
+        forEachCard<DesignLoadRelationLinearTable>(
+            m_model,
+            [&](const DesignLoadRelationLinearCard& card, std::uint32_t, base::CardKey)
+            {
+                for (const DesignTerm& term : card.terms)
+                    used.insert(term.designVarId);
+            });
         forEachCard<DesignControlSurfaceTable>(m_model, [&](const DesignControlSurfaceCard& card, std::uint32_t,
                                                             base::CardKey) { used.insert(card.designVarId); });
         const auto addGroups = [&](const std::vector<DesignGroup>& groups)
@@ -443,10 +444,10 @@ private:
             if (const DesignGroup* group = findDesignGroup(groups, "DesignVar"))
                 used.insert(group->ids.begin(), group->ids.end());
         };
-        forEachCard<DesignResp2Table>(
-            m_model, [&](const DesignResp2Card& card, std::uint32_t, base::CardKey) { addGroups(card.groups); });
-        forEachCard<DesignResp3Table>(
-            m_model, [&](const DesignResp3Card& card, std::uint32_t, base::CardKey) { addGroups(card.groups); });
+        forEachCard<DesignRespCombinedTable>(
+            m_model, [&](const DesignRespCombinedCard& card, std::uint32_t, base::CardKey) { addGroups(card.groups); });
+        forEachCard<DesignRespUserRoutineTable>(m_model, [&](const DesignRespUserRoutineCard& card, std::uint32_t,
+                                                             base::CardKey) { addGroups(card.groups); });
         for (const DesignLink& link : m_design.m_links)
         {
             if (!used.contains(link.dependent))
@@ -462,7 +463,7 @@ private:
                          double upperLimit) const
     {
         DesignRelation relation;
-        // the name the messages give the relation: the keyword of its card type ("DesignPropRelation1")
+        // the name the messages give the relation: the keyword of its card type ("DesignPropRelationLinear")
         relation.card = std::string(CardRegistry::instance().entry(type).info.name);
         relation.cardType = type;
         relation.row = row;
@@ -512,7 +513,7 @@ private:
         if (!location)
             return refuse(std::string("the ") + nameOf(relation.targetKind) + " " + std::to_string(relation.targetId) +
                           " does not exist");
-        // The TYPE of a relation is a neutral card name: the card found is named the same way.
+        // The kind of a relation is a neutral card name: the card found is named the same way.
         const std::string actual(CardRegistry::instance().entry(location->table).info.name);
         if (actual != relation.targetCard)
             return refuse(std::string("the ") + nameOf(relation.targetKind) + " " + std::to_string(relation.targetId) +
@@ -585,18 +586,18 @@ private:
         return true;
     }
 
-    // PMIN blank is 1.0E-15 for a field that can only be positive and -1.0E35 for the others; for a DesignPropRelation2
-    // it is 1.0E-15 for every field except a stress recovery location (see DesignLowerLimit). The defaults are not
-    // applied when a linear relation is a function of one variable with a zero constant (a DesignPropRelation1,
-    // DesignMatRelation1 or DesignElemRelation1): the bounds of the DesignVar keep the field in range. A PMIN or a PMAX
-    // the card gives is always applied.
+    // minValue blank is 1.0E-15 for a field that can only be positive and -1.0E35 for the others; for a
+    // DesignPropRelationEquation it is 1.0E-15 for every field except a stress recovery location (see
+    // DesignLowerLimit). The defaults are not applied when a linear relation is a function of one variable with a zero
+    // constant (a DesignPropRelationLinear, DesignMatRelationLinear or DesignElemRelationLinear): the bounds of the
+    // DesignVar keep the field in range. A minValue or a maxValue the card gives is always applied.
     static void computeLimits(DesignRelation& relation)
     {
         const bool oneVariable =
             relation.shape == DesignRelationShape::Linear && relation.terms.size() == 1 && relation.constant == 0.0;
         relation.defaultsApplied = !oneVariable;
         const DesignLowerLimit kind = relation.facts.lowerLimit;
-        const bool positiveByDefault = relation.cardType == typeIndexOf<DesignPropRelation2Table>()
+        const bool positiveByDefault = relation.cardType == typeIndexOf<DesignPropRelationEquationTable>()
                                            ? kind != DesignLowerLimit::StressRecovery
                                            : kind == DesignLowerLimit::Positive;
         const double fallback =
@@ -705,7 +706,7 @@ std::optional<double> DesignModel::constant(const Model& model, const std::strin
                     fieldConstantsCard);
 
     // A DesignFieldConstants entry: the field of a card of the model, as the model holds it before the design changes
-    // it (format reference).
+    // it (format).
     const FieldConstant& entry = source->second;
     const DesignableCard* fields = findDesignableCard(entry.cardName);
     if (fields == nullptr)

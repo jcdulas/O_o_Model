@@ -3,10 +3,10 @@
 #include "ThermalQuerySupport.hpp"
 #include "oor/analysis/coordinates/CoordinateTransform.hpp"
 #include "oor/analysis/geometry/SurfaceSides.hpp"
-#include "oor/model/cards/thermal/heatFluxBoundaryLoad3/HeatFluxBoundaryLoad3Table.hpp"
-#include "oor/model/cards/thermal/heatFluxNodalLoad2/HeatFluxNodalLoad2Table.hpp"
+#include "oor/model/cards/thermal/heatFluxControlledLoad/HeatFluxControlledLoadTable.hpp"
+#include "oor/model/cards/thermal/heatFluxNodalLoad/HeatFluxNodalLoadTable.hpp"
 #include "oor/model/cards/thermal/heatFluxNodeSetLoad/HeatFluxNodeSetLoadTable.hpp"
-#include "oor/model/cards/thermal/heatFluxSurfaceLoad1/HeatFluxSurfaceLoad1Table.hpp"
+#include "oor/model/cards/thermal/heatFluxUniformLoad/HeatFluxUniformLoadTable.hpp"
 #include "oor/model/cards/thermal/heatFluxVectorLoad/HeatFluxVectorLoadTable.hpp"
 #include "oor/model/cards/thermal/heatVolumeSourceLoad/HeatVolumeSourceLoadTable.hpp"
 #include "oor/query/named/common/CardList.hpp"
@@ -28,10 +28,10 @@ namespace
 
 constexpr double NOT_A_NUMBER = std::numeric_limits<double>::quiet_NaN();
 
-// The area a HeatFluxNodeSetLoad covers (format reference, HeatFluxNodeSetLoad: the flux is applied to the points
-// through the area of the face): AF for a GeomPoint, AF times the length for a LINE, the surface of the cone for a REV,
-// the area of the polygon of the corners for an AREA.
-double qhbdyArea(const model::HeatFluxNodeSetLoadCard& card, const NodePositions& positions)
+// The area a HeatFluxNodeSetLoad covers (format, HeatFluxNodeSetLoad: the flux is applied to the points through the
+// area of the face): area for a GeomPoint, area times the length for a Line, the surface of the cone for a
+// ReversedNormal, the area of the polygon of the corners for an AREA.
+double heatFluxNodeSetLoadArea(const model::HeatFluxNodeSetLoadCard& card, const NodePositions& positions)
 {
     const auto at = [&](std::size_t index) { return positions.position(card.nodes[index]); };
     const auto has = [&](std::size_t count)
@@ -78,8 +78,8 @@ base::Vec3 flowDirection(analysis::CoordinateTransform& transform, base::EntityI
     return base::normalized(direction);
 }
 
-// The HeatVolumeSourceLoad cards: the heat generated in each element is the rate times the multiplier HGEN of the
-// material times the volume.
+// The HeatVolumeSourceLoad cards: the heat generated in each element is the rate times the multiplier
+// heatGenerationFactor of the material times the volume.
 void addVolumeLoads(const std::shared_ptr<model::Model>& modelPointer, ExecutionContext& context,
                     const model::HeatVolumeSourceLoadTable& table, const std::function<bool(base::EntityId)>& selected,
                     std::vector<HeatLoad>& loads)
@@ -158,25 +158,25 @@ std::vector<HeatLoad> computeHeatLoads(const std::shared_ptr<model::Model>& mode
         }
         return row;
     };
-    if (const auto* table = model.findTable<model::HeatFluxSurfaceLoad1Table>())
+    if (const auto* table = model.findTable<model::HeatFluxUniformLoadTable>())
     {
         for (std::uint32_t at = 0; at < table->rows().rowCount(); ++at)
         {
             if (!table->rows().isAlive(at) || !selected(table->idAt(at)))
                 continue;
-            const model::HeatFluxSurfaceLoad1Card card = table->card(at);
+            const model::HeatFluxUniformLoadCard card = table->card(at);
             for (const base::EntityId eid : thermal::existingIdsOfRuns(card.elements, surfaces.ids()))
-                loads.push_back(surfaceRow(card.id, "HeatFluxSurfaceLoad1", eid, card.heatFlux, 0));
+                loads.push_back(surfaceRow(card.id, "HeatFluxUniformLoad", eid, card.heatFlux, 0));
         }
     }
-    if (const auto* table = model.findTable<model::HeatFluxNodalLoad2Table>())
+    if (const auto* table = model.findTable<model::HeatFluxNodalLoadTable>())
     {
         for (std::uint32_t at = 0; at < table->rows().rowCount(); ++at)
         {
             if (!table->rows().isAlive(at) || !selected(table->idAt(at)))
                 continue;
-            const model::HeatFluxNodalLoad2Card card = table->card(at);
-            HeatLoad row = surfaceRow(card.id, "HeatFluxNodalLoad2", card.elemId, NOT_A_NUMBER, 0);
+            const model::HeatFluxNodalLoadCard card = table->card(at);
+            HeatLoad row = surfaceRow(card.id, "HeatFluxNodalLoad", card.elemId, NOT_A_NUMBER, 0);
             // The flux at each corner point: the surface takes it as the mean (the area of each point is the same, so
             // the power is the area times the mean; exact for a flux that does not vary over the face).
             const auto location = model.locate(base::IdSpace::SurfaceElement, card.elemId);
@@ -196,15 +196,15 @@ std::vector<HeatLoad> computeHeatLoads(const std::shared_ptr<model::Model>& mode
             loads.push_back(row);
         }
     }
-    if (const auto* table = model.findTable<model::HeatFluxBoundaryLoad3Table>())
+    if (const auto* table = model.findTable<model::HeatFluxControlledLoadTable>())
     {
         for (std::uint32_t at = 0; at < table->rows().rowCount(); ++at)
         {
             if (!table->rows().isAlive(at) || !selected(table->idAt(at)))
                 continue;
-            const model::HeatFluxBoundaryLoad3Card card = table->card(at);
+            const model::HeatFluxControlledLoadCard card = table->card(at);
             for (const base::EntityId eid : thermal::existingIdsOfRuns(card.elements, surfaces.ids()))
-                loads.push_back(surfaceRow(card.id, "HeatFluxBoundaryLoad3", eid, card.heatFlux, card.controlNode));
+                loads.push_back(surfaceRow(card.id, "HeatFluxControlledLoad", eid, card.heatFlux, card.controlNode));
         }
     }
     if (const auto* table = model.findTable<model::HeatFluxNodeSetLoadTable>())
@@ -224,7 +224,7 @@ std::vector<HeatLoad> computeHeatLoads(const std::shared_ptr<model::Model>& mode
             row.target = card.nodes[0];
             row.targetValid = card.nodes[0] != 0;
             row.flux = card.heatFlux;
-            row.extent = qhbdyArea(card, *positions);
+            row.extent = heatFluxNodeSetLoadArea(card, *positions);
             row.power = row.flux * row.extent;
             loads.push_back(row);
         }

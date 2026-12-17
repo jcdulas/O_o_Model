@@ -13,14 +13,15 @@
 //
 // A dummy element is an element whose stiffness, mass and output the user writes in routines of his own, so nothing of
 // its shape is known: the provider of each card type gives its grid points (the leading run of positive integers after
-// the PID, see UserDefined1Card) and leaves every quantity undefined. Centre, normal, area, volume, length, thickness and
-// the frames are NaN, the element is a point in the node-to-element index (it is not in the list of line elements) and
-// it carries no mass.
+// the propId, see UserDefined1Card) and leaves every quantity undefined. Centre, normal, area, volume, length,
+// thickness and the frames are NaN, the element is a point in the node-to-element index (it is not in the list of line
+// elements) and it carries no mass.
 //
 // A grid point that no card defines is an error of the geometry (a GeometryError names the element and the node), as
-// for every element. A CDUM whose first additional field is an integer that follows its last grid point directly has
-// that integer among its nodes, because the card cannot tell it from a grid point (the NG of the ADUMi card says); the
-// geometry of such an element then asks for a node of that number.
+// for every element. A UserDefined1 whose first additional field is an integer that follows its last grid point
+// directly has that integer among its nodes, because the card cannot tell it from a grid point (the nodeCount of the
+// UserDefined1Attributes to UserDefined9Attributes card says); the geometry of such an element then asks for a node of
+// that number.
 
 namespace oor::analysis::detail
 {
@@ -119,7 +120,7 @@ struct UserDefined7Shape
     }
 };
 
-// UserDefined8 and UserDefined9 are the numbers the format reference reserves for the crack tip elements CrackTip2D and
+// UserDefined8 and UserDefined9 are the numbers the format reserves for the crack tip elements CrackTip2D and
 // CrackTip3D (UserDefined8Attributes and UserDefined9Attributes); written as UserDefined8 or UserDefined9 they are
 // dummy elements like the others and have no shape here either.
 struct UserDefined8Shape

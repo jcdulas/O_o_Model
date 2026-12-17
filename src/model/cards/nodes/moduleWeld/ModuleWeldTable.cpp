@@ -14,14 +14,15 @@ namespace oor::model
 namespace
 {
 
-constexpr int FIRST_PATCH_FIELD = 9;  // PIDA or SHIDA, then PIDB or SHIDB
-constexpr int SPOT_MODULE_FIELD = 11; // ELEMID only
+constexpr int FIRST_PATCH_FIELD = 9;  // propIdA or shellIdA, then propIdB or shellIdB
+constexpr int SPOT_MODULE_FIELD = 11; // ElemIdPatch only
 constexpr int MODULE_A_FIELD = 13;    // every format
 constexpr int MODULE_B_FIELD = 14;
-constexpr int FIRST_LOCATION_FIELD = 17; // XS YS ZS (PARTPAT, ELPAT); GA1 to GA8 (GRIDID)
-constexpr int FIRST_NODE_B_FIELD = 25;   // GB1 to GB8 (GRIDID)
+constexpr int FIRST_LOCATION_FIELD =
+    17; // xStation yStation zStation (PartPatch, ElemPatch); nodeA1 to nodeA8 (NodeIdPatch)
+constexpr int FIRST_NODE_B_FIELD = 25; // nodeB1 to nodeB8 (NodeIdPatch)
 constexpr int LAST_GRID_FIELD = 32;
-constexpr base::EntityId ID_LIMIT = 100000000; // an element ID is below it (format reference, EWID)
+constexpr base::EntityId ID_LIMIT = 100000000; // an element ID is below it (format, id)
 
 constexpr std::array<const char*, 3> LOCATION_NAMES{"xStation", "yStation", "zStation"};
 constexpr std::array<const char*, ModuleWeldCard::GRID_COUNT> NODE_A_NAMES{"nodeA1", "nodeA2", "nodeA3", "nodeA4",
@@ -44,12 +45,12 @@ bool anyNegative(const std::array<base::EntityId, ModuleWeldCard::GRID_COUNT>& i
     return std::any_of(ids.begin(), ids.end(), [](base::EntityId id) { return id < 0; });
 }
 
-// The fields the layout of a TYPE uses: every other cell is blank and must be blank.
+// The fields the layout of a kind uses: every other cell is blank and must be blank.
 std::vector<int> usedFieldsOf(ModuleWeldType type)
 {
     std::vector<int> fields{1, 2, 4, 5, 6, 8, MODULE_A_FIELD, MODULE_B_FIELD};
     if (type != ModuleWeldType::Align)
-        fields.push_back(3); // GS
+        fields.push_back(3); // spotNode
     switch (type)
     {
     case ModuleWeldType::PartPatch:
@@ -61,7 +62,7 @@ std::vector<int> usedFieldsOf(ModuleWeldType type)
         fields.insert(fields.end(), {FIRST_PATCH_FIELD, FIRST_PATCH_FIELD + 1, SPOT_MODULE_FIELD});
         break;
     case ModuleWeldType::GridId:
-        fields.push_back(7); // SPTYP
+        fields.push_back(7); // patchTypes
         for (int field = FIRST_LOCATION_FIELD; field <= LAST_GRID_FIELD; ++field)
             fields.push_back(field);
         break;
@@ -81,7 +82,7 @@ std::optional<ModuleWeldCard> ModuleWeldFormat::read(FieldReader& reader)
     card.spotNode = reader.integer(3, "spotNode", 0);
     card.type = readRequiredKeyword<ModuleWeldType>(reader, 4, "kind", MODULE_WELD_TYPE_WORDS);
     if (reader.failed())
-        return card; // without a TYPE the layout of the rest of the card is not known
+        return card; // without a kind the layout of the rest of the card is not known
     card.nodeA = reader.integer(5, "nodeA", 0);
     card.nodeB = reader.integer(6, "nodeB", 0);
     card.matFrameId = reader.integer(8, "matFrameId", ModuleWeldCard::NO_MAT_FRAME_ID);
@@ -111,7 +112,7 @@ std::optional<ModuleWeldCard> ModuleWeldFormat::read(FieldReader& reader)
     }
     case ModuleWeldType::ElementId:
         card.patchIdA = reader.requiredInteger(FIRST_PATCH_FIELD, "shellIdA");
-        // A blank SHIDB connects the point GS to the patch A (the format reference of GS names
+        // A blank shellIdB connects the point spotNode to the patch A (the format of spotNode names
         // this case).
         card.patchIdB = reader.integer(FIRST_PATCH_FIELD + 1, "shellIdB", 0);
         card.spotModuleId = reader.integer(SPOT_MODULE_FIELD, "spotModuleId", 0);
@@ -128,7 +129,7 @@ std::optional<ModuleWeldCard> ModuleWeldFormat::read(FieldReader& reader)
     case ModuleWeldType::Align:
         break;
     }
-    // A field the format of this TYPE does not have must be blank: nothing is dropped silently.
+    // A field the format of this kind does not have must be blank: nothing is dropped silently.
     requireOnlyFields(reader, usedFieldsOf(card.type));
     if (!reader.failed())
         reader.report(check(card));
@@ -156,7 +157,7 @@ std::optional<CardProblem> ModuleWeldFormat::check(const ModuleWeldCard& card)
     if (const auto problem = checkModuleNumber(card.moduleIdB, "moduleIdB"))
         return problem;
 
-    // What the format of this TYPE does not have stays blank.
+    // What the format of this kind does not have stays blank.
     const bool isGrid = card.type == ModuleWeldType::GridId;
     const bool isAlign = card.type == ModuleWeldType::Align;
     if (isGrid && !card.patchTypes)
@@ -204,13 +205,13 @@ std::optional<CardProblem> ModuleWeldFormat::check(const ModuleWeldCard& card)
                                "{field}, " + CardProblem::fieldNamed("nodeA2") + " and " +
                                    CardProblem::fieldNamed("nodeA3") + " are required by the NodeIdPatch format",
                                "nodeA1"};
-        // SPTYP Q or T: the patch B is not given, the point GS is connected to the patch A.
+        // patchTypes QuadPatch or TriaPatch: the patch B is not given, the point spotNode is connected to the patch A.
         const bool pointToPatch =
             card.patchTypes == ModuleWeldPatchTypes::Quad || card.patchTypes == ModuleWeldPatchTypes::Triangle;
         if (pointToPatch && anyUsed(card.nodesB))
             return CardProblem{"card.exclusive-fields",
                                CardProblem::fieldNamed("patchTypes") +
-                                   " Q or T connects a point to a patch: {field} to " +
+                                   " QuadPatch or TriaPatch connects a point to a patch: {field} to " +
                                    CardProblem::fieldNamed("nodeB8") + " are blank",
                                "nodeB1"};
         if (!pointToPatch && (card.nodesB[0] <= 0 || card.nodesB[1] <= 0 || card.nodesB[2] <= 0))
@@ -335,14 +336,14 @@ void ModuleWeldTable::visitReferences(std::uint32_t row, ReferenceVisitor& visit
 {
     ModuleWeldCard& card = m_cards.edit(row);
     visitId(visitor, "propId", ReferenceTarget::Property, card.propId); // a WeldProp of the main Bulk Data
-    // GS is in the module MODS for an ELEMID, which may connect the point to a patch; otherwise the format reference
-    // puts it in the main Bulk Data.
+    // spotNode is in the module spotModuleId for an ElemIdPatch, which may connect the point to a patch; otherwise the
+    // format puts it in the main Bulk Data.
     if (card.type == ModuleWeldType::ElementId)
         visitIdInModule(visitor, "spotNode", ReferenceTarget::Node, card.spotModuleId, card.spotNode);
     else
         visitId(visitor, "spotNode", ReferenceTarget::Node, card.spotNode);
-    // The vertex points of an ALIGN are in the modules of the two patches; the piercing points of the other formats are
-    // in the main Bulk Data.
+    // The vertex points of an AlignedNodes are in the modules of the two patches; the piercing points of the other
+    // formats are in the main Bulk Data.
     if (card.type == ModuleWeldType::Align)
     {
         visitIdInModule(visitor, "nodeA", ReferenceTarget::Node, card.moduleIdA, card.nodeA);

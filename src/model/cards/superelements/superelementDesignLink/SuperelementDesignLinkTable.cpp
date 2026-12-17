@@ -66,9 +66,10 @@ std::optional<CardProblem> SuperelementDesignLinkFormat::check(const Superelemen
     if (const auto problem = checkReal(card.multiplier, "multiplier", RealRule::Finite))
         return problem;
     if (card.terms.empty())
-        return CardProblem{"card.missing-field",
-                           "the card needs at least one term " + std::string(CardProblem::FIELD) + " IDV1 C1",
-                           "independentSuperelementIds"};
+        return CardProblem{
+            "card.missing-field",
+            "the card needs at least one term " + std::string(CardProblem::FIELD) + " independentVarId1 coefficient1",
+            "independentSuperelementIds"};
     for (const SuperelementDesignLinkTerm& term : card.terms)
     {
         if (const auto problem = checkSuperelementId(term.superelementId, "independentSuperelementId", false))

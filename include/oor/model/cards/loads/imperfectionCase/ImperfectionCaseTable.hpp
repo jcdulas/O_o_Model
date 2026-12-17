@@ -21,9 +21,10 @@ struct ImperfectionCaseFormat
 };
 
 // All the ImperfectionCase cards, in the category ImperfectionCase: the ID is unique per card type
-// (IdSpace::PerCardType) and is what the Case Control IMPERFECT names. The imperfections are one column of (first,
-// last) runs; every single ID and each end of a THRU range is visited as ReferenceTarget::ImperfectionGeometry, the
-// target of the ImperfectionGeometry cards, so a renumbering of the ImperfectionGeometry follows into the list.
+// (IdSpace::PerCardType) and is what the Case Control ImperfectionSelection names. The imperfections are one column of
+// (first, last) runs; every single ID and each end of a Through range is visited as
+// ReferenceTarget::ImperfectionGeometry, the target of the ImperfectionGeometry cards, so a renumbering of the
+// ImperfectionGeometry follows into the list.
 class ImperfectionCaseTable final : public TypedTable<ImperfectionCaseTable, ImperfectionCaseCard>
 {
 public:

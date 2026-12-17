@@ -26,13 +26,14 @@ using oor::testing::TableSpec;
 namespace
 {
 
-// A unit square turned nowhere with THETA 30, a ply laminate on a second one, and grid points in a cylindrical system.
+// A unit square turned nowhere with plyAngle 30, a ply laminate on a second one, and grid points in a cylindrical
+// system.
 const char* const DECK =
     "IsoMat;1;2.1E+5;;0.3\n"
     "ShellProp;1;1;0.1\n"
     "CompProp;2;;;;;;;;1;0.01;0.;Yes;1;0.01;45.\n"
     "SolidProp;3;1;0\n"
-    "CylindricalFrame2;1;0;0.;0.;0.;0.;0.;1.;1.;0.;0.\n"
+    "CylindricalFrameByPoints;1;0;0.;0.;0.;0.;0.;1.;1.;0.;0.\n"
     "Node;1;;1.;0.;0.\n"
     "Node;2;;0.;2.;0.;1\n"
     "Node;3;;0.;0.;0.;1\n"

@@ -7,7 +7,7 @@ namespace
 {
 
 // The parameters of SOLs 101 and 400, then those of SOL 700. A coefficient or an exponent is a real or
-// the ID of a table of values (a Number); FRIC is in both lists.
+// the ID of a table of values (a Number); friction is in both lists.
 constexpr ContactParameterRule RULES[] = {
     // SOLs 101 and 400.
     {"GlueBreakNormalExponent", ContactParameterKind::Real},
@@ -37,7 +37,7 @@ constexpr ContactParameterRule RULES[] = {
     {"ContactDamping", ContactParameterKind::Text},
 };
 
-// The ID (PID) is field 1 and field 2 is blank: the first pair is at field 3.
+// The ID (id) is field 1 and field 2 is blank: the first pair is at field 3.
 constexpr int FIRST_PAIR_FIELD = 3;
 
 } // namespace

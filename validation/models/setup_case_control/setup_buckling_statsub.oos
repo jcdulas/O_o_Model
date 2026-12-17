@@ -1,11 +1,11 @@
 [executive]
 # ============================================================================
-# O_o_Model validation deck: buckling with STATSUB, preload and buckling load (SOL 105)
+# O_o_Model validation deck: buckling with StaticSubcaseSelection, preload and buckling load (SOL 105)
 #
 # Validates:
 #   - the static subcase the solver uses for the differential stiffness:
-#     STATSUB(BUCKLING) and STATSUB(PRELOAD) in one buckling subcase, a bare
-#     STATSUB in another
+#     StaticSubcaseSelection(Buckling) and StaticSubcaseSelection(Preload) in one buckling subcase, a bare
+#     StaticSubcaseSelection in another
 # Written for this project, to exercise the reader.
 # How to run it, what to bring back: validation/models/README.md.
 # ============================================================================
@@ -35,7 +35,7 @@ StaticSubcaseSelection;1
 [model]
 Parameter;PostprocessingFile;-1
 ResultFileParams;Precision;64;CompressionMethod;GzipCompression
-# A plate of 4 x 2 CQUAD4 clamped at x = 0 and loaded in compression at x =
+# A plate of 4 x 2 ShellQuad4 clamped at x = 0 and loaded in compression at x =
 # 40; load set 1 the compression, load set 2 a lateral preload. Units: mm, N,
 # tonne.
 IsoMat;1;7.E+4;;0.33;2.7E-9

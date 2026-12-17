@@ -6,8 +6,8 @@
 #   - solution: SOL 111 (modal frequency response) of the shared element
 #     model of common/elements_model.inc
 #   - outputs: the complex von Mises tables (OESVM1, OSTRVM1: the library's
-#     'modal contribution' form) at the corners of CQUAD4 (type 144), CQUADR
-#     (type 82) and CTRIAR (type 70), and of the plies of the laminates, in
+#     'modal contribution' form) at the corners of ShellQuad4 (type 144), ShellQuad4Drilling
+#     (type 82) and ShellTria3Drilling (type 70), and of the plies of the laminates, in
 #     both complex forms
 # Run notes:
 #   - the corner twin of results_dynamics/freq_modal_vonmises.oos
@@ -37,8 +37,8 @@ StrainOutput;All;PlotOnly;MagnitudePhase;VonMisesStress;FiberDistance;CornerResu
 Parameter;PostprocessingFile;-1
 ResultFileParams;Precision;64;CompressionMethod;GzipCompression
 LanczosEigenMethod;71;;;12
-FreqLinearSteps1;41;5.;5.;40
-TableDynamic1;31;;;0.;1.;2.E+3;1.;EndTable
-FreqResponseLoad1;21;1;;;;;31
-TableModalDamping1;72;CriticalDamping;0.;0.02;2.E+3;0.02;EndTable
+FreqLinearSteps;41;5.;5.;40
+TableDynamic;31;;;0.;1.;2.E+3;1.;EndTable
+FreqResponseLoadRealImag;21;1;;;;;31
+TableModalDamping;72;CriticalDamping;0.;0.02;2.E+3;0.02;EndTable
 Include;../common/elements_model.oos

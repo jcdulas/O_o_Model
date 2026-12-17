@@ -10,7 +10,8 @@ namespace oor::analysis
 {
 
 // The smallest box with its faces normal to the basic axes that holds every grid point of a model, positions taken in
-// the basic system (through CP, so a grid point in a cylindrical system counts where it is, not at its coordinates).
+// the basic system (through positionFrameId, so a grid point in a cylindrical system counts where it is, not at its
+// coordinates).
 struct BoundingBox
 {
     base::Vec3 minimum;

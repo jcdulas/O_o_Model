@@ -20,9 +20,11 @@ struct UserMatTableFormat
 };
 
 // All the UserMatTable cards. The ID space is the card type's own: the ID is the one of the UserMat that the card
-// extends, so it is also a reference to a material (renumbering the materials follows into it). T(GE), T(ST), T(SC) and
-// T(SS) are references to TABLEMi cards (ReferenceTarget::MaterialTable); T(RHO) and T(Ai) may name a TABL3Di, which no
-// card types yet, so they are plain IDs that the reference checks leave alone. The cards are kept whole (CardRows).
+// extends, so it is also a reference to a material (renumbering the materials follows into it). T(structuralDamping),
+// T(tensionAllowable), T(compressionAllowable) and T(shearAllowable) are references to TableMaterial cards
+// (ReferenceTarget::MaterialTable); T(density) and T(thermalExpansion<i>) may name a TableOneVariable,
+// TableMultiVariableOrdered or TableMultiVariableByPoint, which no card types yet, so they are plain IDs that the
+// reference checks leave alone. The cards are kept whole (CardRows).
 class UserMatTableTable final : public TypedTable<UserMatTableTable, UserMatTableCard>
 {
 public:

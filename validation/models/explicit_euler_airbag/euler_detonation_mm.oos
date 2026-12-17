@@ -3,8 +3,8 @@
 # O_o_Model test model: detonation of explosives in air (SOL 700)
 #
 # Covers:
-#   - cards: EOSJWL DETSPH EOSIG EOSMG PMINC EOSNA EOSGAM FLOWDEF MESH PEULER1
-#     MATDEUL TICEUL1 TICREG SPHERE CYLINDR
+#   - cards: JonesWilkinsLeeStateEquation SphericalDetonation IgnitionGrowthStateEquation MieGruneisenStateEquation ConstantSpallation NobleAbelStateEquation GammaLawStateEquation EulerDefaultFlowBoundary EulerMeshGenerator EulerRegionProp
+#     EulerMat EulerInitialRegions InitialConditionRegion SphereShape CylinderShape
 #   - solution: SOL 700 (explicit transient: a TNT charge detonates in a
 #     multi-material Euler mesh, its blast reaches an LX-17 charge, a copper
 #     plate and a pocket of propellant gas)
@@ -13,10 +13,10 @@
 # Run notes:
 #   - needs the explicit solver of SOL 700 in the installation (SOL 700 spawns
 #     it; a sol700.pth file or the default path must locate it)
-#   - SI units (m, kg, s, Pa): the explosive database of EOSIG converts its
-#     data to SI, CGS-microsecond, metric, imperial or mm-mg-microsecond units
+#   - SiUnits units (m, kg, s, Pa): the explosive database of IgnitionGrowthStateEquation converts its
+#     data to SiUnits, CGS-microsecond, metric, imperial or mm-mg-microsecond units
 #     only, not to mm-t-s
-#   - the LX-17 data come from the EOSIG database (it also sets the MATDEUL
+#   - the LX-17 data come from the IgnitionGrowthStateEquation database (it also sets the EulerMat
 #     density)
 # Written for this project, to exercise the reader.
 # How to run it, what to bring back: validation/models/README.md.

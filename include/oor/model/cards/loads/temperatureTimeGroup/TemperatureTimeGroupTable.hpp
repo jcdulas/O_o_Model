@@ -20,8 +20,8 @@ struct TemperatureTimeGroupFormat
 };
 
 // All the TemperatureTimeGroup cards, in the category TemperatureGroup: the ID is unique per card type
-// (IdSpace::PerCardType) and is what the GROUP_ID of a TimeTemperatureLoad names. The cards are kept whole next to
-// their ID. A single grid point of the list is a Node reference and the ends of a THRU range are NodeInRange.
+// (IdSpace::PerCardType) and is what the groupId of a TimeTemperatureLoad names. The cards are kept whole next to
+// their ID. A single grid point of the list is a Node reference and the ends of a Through range are NodeInRange.
 class TemperatureTimeGroupTable final : public TypedTable<TemperatureTimeGroupTable, TemperatureTimeGroupCard>
 {
 public:

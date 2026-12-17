@@ -7,7 +7,7 @@
 #include "oor/model/cards/properties/barProp/BarPropTable.hpp"
 #include "oor/model/cards/properties/barShapeProp/BarShapePropTable.hpp"
 #include "oor/model/cards/properties/beamProp/BeamPropTable.hpp"
-#include "oor/model/cards/properties/bushProp/BushPropTable.hpp"
+#include "oor/model/cards/properties/bushingProp/BushingPropTable.hpp"
 #include "oor/model/cards/properties/solidProp/SolidPropTable.hpp"
 #include "oor/model/cards/properties/springProp/SpringPropTable.hpp"
 #include "support/ModelTestSupport.hpp"
@@ -71,13 +71,14 @@ TEST_CASE("BarProp defaults every blank to 0.0 and keeps a blank shear factor ap
     REQUIRE(shear.productInertia12 == 0.1);
 }
 
-TEST_CASE("BarProp keeps K1 and K2 blank for no area, and refuses what the format reference refuses", "[model][cards]")
+TEST_CASE("BarProp keeps shearFactor1 and shearFactor2 blank for no area, and refuses what the format refuses",
+          "[model][cards]")
 {
     REQUIRE_NOTHROW(readBulk("BarProp;1;5;0.;1.;1."));
     REQUIRE_THROWS_AS(readBulk("BarProp;1;5;0.;1.;1.;;;;;;;;;;;0.5"), base::DeckError);  // K1 with A = 0
     REQUIRE_THROWS_AS(readBulk("BarProp;1;5;1.;-1."), base::DeckError);                  // I1 negative
     REQUIRE_THROWS_AS(readBulk("BarProp;1;5;1.;1.;1.;;;;;;;;;;;-1."), base::DeckError);  // K1 negative
-    REQUIRE_THROWS_AS(readBulk("BarProp;1;5;1.;1.;1.;;;;;;;;;;;;;2."), base::DeckError); // I12 too large
+    REQUIRE_THROWS_AS(readBulk("BarProp;1;5;1.;1.;1.;;;;;;;;;;;;;2."), base::DeckError); // productInertia12 too large
     REQUIRE_THROWS_AS(readBulk("BarProp;1;;1."), base::DeckError);                       // no material
 }
 
@@ -99,12 +100,12 @@ TEST_CASE("the beam and solid properties refer to their material, the solid also
     model.table<SolidPropTable>().visitReferences(0, solid);
     REQUIRE(solid.fields == std::vector<std::string>{"matId", "matFrameId"});
     REQUIRE(solid.targets[1] == ReferenceTarget::Coordinate);
-    RecordingVisitor elementSystem; // CORDM -1 is the element system, not a card
+    RecordingVisitor elementSystem; // matFrameId -1 is the element system, not a card
     model.table<SolidPropTable>().visitReferences(1, elementSystem);
     REQUIRE(elementSystem.fields == std::vector<std::string>{"matId"});
 }
 
-TEST_CASE("BarShapeProp takes the number of dimensions of its section type, and NSM comes after the last",
+TEST_CASE("BarShapeProp takes the number of dimensions of its section type, and NonStructMass comes after the last",
           "[model][cards]")
 {
     const std::vector<std::pair<std::string, std::size_t>> sections = {
@@ -120,7 +121,8 @@ TEST_CASE("BarShapeProp takes the number of dimensions of its section type, and 
     {
         INFO(type);
         REQUIRE(BarShapePropFormat::dimensionCount(type) == count);
-        // The card with `given` dimensions 1., 2., ... and then `extra` more values (NSM is the first of them).
+        // The card with `given` dimensions 1., 2., ... and then `extra` more values (NonStructMass is the first of
+        // them).
         const auto text = [&type](std::size_t given, std::size_t extra)
         {
             std::string card = "BarShapeProp;1;1;;" + type;
@@ -148,14 +150,15 @@ TEST_CASE("BarShapeProp reads the section type in any case and refuses other gro
     const Model model = readBulk("BarShapeProp;1;1;StandardSectionLibrary;Tube;2.;1.");
     REQUIRE(cardAt<BarShapePropTable>(model).kind == "Tube");
     REQUIRE_THROWS_AS(readBulk("BarShapeProp;1;1;MYLIB;Tube;2.;1."), base::DeckError);
-    REQUIRE_THROWS_AS(readBulk("BarShapeProp;1;1;;Tube;2."), base::DeckError);     // DIM2 is required
+    REQUIRE_THROWS_AS(readBulk("BarShapeProp;1;1;;Tube;2."), base::DeckError);     // dimension2 is required
     REQUIRE_THROWS_AS(readBulk("BarShapeProp;1;1;;Tube;2.;-1."), base::DeckError); // dimensions are positive
     REQUIRE_THROWS_AS(readBulk("BarShapeProp;1;1;;;2.;1."), base::DeckError);      // no TYPE
 }
 
-TEST_CASE("BarShapeProp DBOX gives DIM5 to DIM10 their defaults", "[model][cards]")
+TEST_CASE("BarShapeProp DoubleBoxSection gives dimension5 to dimension10 their defaults", "[model][cards]")
 {
-    // DIM5 to DIM7 blank take DIM4, DIM8 is given, DIM9 blank takes DIM6 (which is DIM4), DIM10 is given.
+    // dimension5 to dimension7 blank take dimension4, dimension8 is given, dimension9 blank takes dimension6 (which is
+    // dimension4), dimension10 is given.
     const Model model = readBulk("BarShapeProp;1;1;;DoubleBoxSection;10.;6.;0.5;0.4;;;;0.2;;0.3");
     const BarShapePropCard card = cardAt<BarShapePropTable>(model);
     REQUIRE(card.dims == std::vector<double>{10.0, 6.0, 0.5, 0.4, 0.4, 0.4, 0.4, 0.2, 0.4, 0.3});
@@ -165,7 +168,7 @@ TEST_CASE("BarShapeProp DBOX gives DIM5 to DIM10 their defaults", "[model][cards
 
 TEST_CASE("BeamProp resolves the blank values of its stations", "[model][cards]")
 {
-    // End A: A=2 I1=2 I2=4 J=1 NSM=0.5. Station at 0.5: only I1=3 given. End B: A=4 and J=3 given.
+    // End A: A=2 I1=2 I2=4 J=1 nonStructMass=0.5. Station at 0.5: only I1=3 given. End B: A=4 and J=3 given.
     const Model model = readBulk(
         "BeamProp;1;6;2.;2.;4.;0.;1.;0.5;;;;;;;;;YesSameAsEndA;0.5;;3.;;;;;Yes;1.;4.;;;;3.;;0.1;0.2;0.3;0.4;0.5;0.6;0."
         "7;0.8");
@@ -220,7 +223,8 @@ TEST_CASE("BeamProp tells the line of stress points at end A from the first stat
     REQUIRE(BeamPropFormat::check(alone).has_value());
 }
 
-TEST_CASE("BeamProp footer: K1 and K2 default to 1.0, the B values to those of end A", "[model][cards]")
+TEST_CASE("BeamProp footer: shearFactor1 and shearFactor2 default to 1.0, the B values to those of end A",
+          "[model][cards]")
 {
     const Model model = readBulk("BeamProp;1;6;1.;1.;1.\nBeamProp;2;6;1.;1.;1.;;;;;;;;;;;;;2.;;0.1;;0.21;;0.5;;1.;2.");
     const BeamPropCard plain = cardAt<BeamPropTable>(model, 0);
@@ -233,7 +237,7 @@ TEST_CASE("BeamProp footer: K1 and K2 default to 1.0, the B values to those of e
     REQUIRE(footer.shearFactor2 == 1.0);
     REQUIRE(footer.shearRelief1 == 0.1);
     REQUIRE(footer.nsmInertiaA == 0.21);
-    REQUIRE(footer.nsmInertiaB == 0.21); // blank NSI(B) is NSI(A)
+    REQUIRE(footer.nsmInertiaB == 0.21); // blank nsmInertia(B) is nsmInertia(A)
     REQUIRE(footer.warpingCoefficientA == 0.5);
     REQUIRE(footer.warpingCoefficientB == 0.5);
     REQUIRE(footer.nsmCenterYA == 1.0);
@@ -242,7 +246,7 @@ TEST_CASE("BeamProp footer: K1 and K2 default to 1.0, the B values to those of e
     REQUIRE(footer.neutralAxisYB == 0.0);
 }
 
-TEST_CASE("BeamProp refuses what the format reference refuses", "[model][cards]")
+TEST_CASE("BeamProp refuses what the format refuses", "[model][cards]")
 {
     REQUIRE_NOTHROW(readBulk("BeamProp;1;6;1.;1.;1.;;;;;;;;;;;;Yes;1.;2."));
     REQUIRE_THROWS_AS(readBulk("BeamProp;1;6;1.;1.;1.;;;;;;;;;;;;Yes;0.5;2."), base::DeckError);             // no end B
@@ -275,7 +279,7 @@ TEST_CASE("BeamProp writes every value of its stations, so that they do not depe
     oor::testing::requireModelFileRoundTrip(model);
 }
 
-TEST_CASE("PSOLID keeps the words, and reads integer codes and short spellings as the words", "[model][cards]")
+TEST_CASE("SolidProp keeps the words, and reads integer codes and short spellings as the words", "[model][cards]")
 {
     const Model model = readBulk(
         "SolidProp;1;5\nSolidProp;2;5;6;TwoPoints;Node;Reduced;Poroelastic\nSolidProp;3;5;-1;3;1;1;"
@@ -303,14 +307,14 @@ TEST_CASE("PSOLID keeps the words, and reads integer codes and short spellings a
     REQUIRE(zeros.elementFunction == "SolidMechanics");
 }
 
-TEST_CASE("PSOLID refuses values its fields do not take", "[model][cards]")
+TEST_CASE("SolidProp refuses values its fields do not take", "[model][cards]")
 {
     REQUIRE_THROWS_AS(readBulk("SolidProp;1;5;0;XX"), base::DeckError);
     REQUIRE_THROWS_AS(readBulk("SolidProp;1;5;0;;XX"), base::DeckError);
     REQUIRE_THROWS_AS(readBulk("SolidProp;1;5;0;;;XX"), base::DeckError);
     REQUIRE_THROWS_AS(readBulk("SolidProp;1;5;0;;;;XX"), base::DeckError);
     REQUIRE_THROWS_AS(readBulk("SolidProp;1;5;-3"), base::DeckError);
-    REQUIRE_THROWS_AS(readBulk("SolidProp;1"), base::DeckError); // MID is required
+    REQUIRE_THROWS_AS(readBulk("SolidProp;1"), base::DeckError); // matId is required
 }
 
 TEST_CASE("SpringProp gives one property per spring, two for a card with two", "[model][cards]")
@@ -333,71 +337,75 @@ TEST_CASE("SpringProp needs the ID and the stiffness of each spring, and shares 
 {
     REQUIRE_THROWS_AS(readBulk("SpringProp;1"), base::DeckError);
     REQUIRE_THROWS_AS(readBulk("SpringProp;1;1.;;;2"), base::DeckError);    // the second has no K2
-    REQUIRE_THROWS_AS(readBulk("SpringProp;1;1.;;;;3."), base::DeckError);  // the second has no PID2
+    REQUIRE_THROWS_AS(readBulk("SpringProp;1;1.;;;;3."), base::DeckError);  // the second has no id2
     REQUIRE_THROWS_AS(readBulk("SpringProp;1;1.;;;1;2."), base::DeckError); // the same ID twice
     REQUIRE_THROWS_AS(readBulk("SpringProp;1;1.\nSpringPropTable;1;10"), base::DeckError);
     // a property of another family may have the ID
     REQUIRE_NOTHROW(readBulk("SpringProp;1;1.\nShellProp;1;1;0.1"));
-    REQUIRE_NOTHROW(readBulk("SpringProp;1;1.\nBushProp;1;Stiffness;1."));
+    REQUIRE_NOTHROW(readBulk("SpringProp;1;1.\nBushingProp;1;Stiffness;1."));
 }
 
-TEST_CASE("BushProp reads its groups in any order and defaults what is not there", "[model][cards]")
+TEST_CASE("BushingProp reads its groups in any order and defaults what is not there", "[model][cards]")
 {
     const Model model = readBulk(
-        "BushProp;1;Stiffness;720.;3500.;510.;1.E+3;1.E+3;1.E+3;Damping;1.;2.\nBushProp;2;Damping;2.3\nBushProp;3");
-    const BushPropCard both = cardAt<BushPropTable>(model, 0);
+        "BushingProp;1;Stiffness;720.;3500.;510.;1.E+3;1.E+3;1.E+3;Damping;1.;2.\nBushingProp;2;Damping;2."
+        "3\nBushingProp;3");
+    const BushingPropCard both = cardAt<BushingPropTable>(model, 0);
     REQUIRE(both.stiffness == std::array<double, 6>{720.0, 3500.0, 510.0, 1000.0, 1000.0, 1000.0});
     REQUIRE(both.damping == std::array<double, 6>{1.0, 2.0, 0.0, 0.0, 0.0, 0.0});
     REQUIRE(both.structuralDamping == std::array<double, 6>{});
     REQUIRE(both.stressFactorTranslational == 1.0);
     REQUIRE(both.strainFactorRotational == 1.0);
     REQUIRE(both.mass == 0.0);
-    REQUIRE(cardAt<BushPropTable>(model, 1).stiffness == std::array<double, 6>{});
-    REQUIRE(cardAt<BushPropTable>(model, 2).damping == std::array<double, 6>{});
-    const Model reversed = readBulk("BushProp;1;StructuralDamping;0.05;;;;;;Mass;0.5;Stiffness;1.;2.;3.");
-    REQUIRE(cardAt<BushPropTable>(reversed).mass == 0.5);
-    REQUIRE(cardAt<BushPropTable>(reversed).stiffness[2] == 3.0);
+    REQUIRE(cardAt<BushingPropTable>(model, 1).stiffness == std::array<double, 6>{});
+    REQUIRE(cardAt<BushingPropTable>(model, 2).damping == std::array<double, 6>{});
+    const Model reversed = readBulk("BushingProp;1;StructuralDamping;0.05;;;;;;Mass;0.5;Stiffness;1.;2.;3.");
+    REQUIRE(cardAt<BushingPropTable>(reversed).mass == 0.5);
+    REQUIRE(cardAt<BushingPropTable>(reversed).stiffness[2] == 3.0);
 }
 
-TEST_CASE("BushProp gives GE1 to all six directions when GE2 to GE6 are blank", "[model][cards]")
+TEST_CASE(
+    "BushingProp gives structuralDamping1 to all six directions when structuralDamping2 to structuralDamping6 are "
+    "blank",
+    "[model][cards]")
 {
-    const Model alone = readBulk("BushProp;1;Stiffness;1.;2.;3.;4.;5.;6.;StructuralDamping;0.05");
-    REQUIRE(cardAt<BushPropTable>(alone).structuralDamping ==
+    const Model alone = readBulk("BushingProp;1;Stiffness;1.;2.;3.;4.;5.;6.;StructuralDamping;0.05");
+    REQUIRE(cardAt<BushingPropTable>(alone).structuralDamping ==
             std::array<double, 6>{0.05, 0.05, 0.05, 0.05, 0.05, 0.05});
-    // Any of GE2 to GE6 given, 0.0 included, makes the blank ones 0.0.
-    const Model some = readBulk("BushProp;1;Stiffness;1.;2.;3.;4.;5.;6.;StructuralDamping;0.05;0.;0.02");
-    REQUIRE(cardAt<BushPropTable>(some).structuralDamping == std::array<double, 6>{0.05, 0.0, 0.02, 0.0, 0.0, 0.0});
-    const Model zeros = readBulk("BushProp;1;Stiffness;1.;2.;3.;4.;5.;6.;StructuralDamping;0.05;0.");
-    REQUIRE(cardAt<BushPropTable>(zeros).structuralDamping == std::array<double, 6>{0.05, 0.0, 0.0, 0.0, 0.0, 0.0});
-    // Written, GE keeps its six values, so that the card means the same when it is read again.
+    // Any of structuralDamping2 to structuralDamping6 given, 0.0 included, makes the blank ones 0.0.
+    const Model some = readBulk("BushingProp;1;Stiffness;1.;2.;3.;4.;5.;6.;StructuralDamping;0.05;0.;0.02");
+    REQUIRE(cardAt<BushingPropTable>(some).structuralDamping == std::array<double, 6>{0.05, 0.0, 0.02, 0.0, 0.0, 0.0});
+    const Model zeros = readBulk("BushingProp;1;Stiffness;1.;2.;3.;4.;5.;6.;StructuralDamping;0.05;0.");
+    REQUIRE(cardAt<BushingPropTable>(zeros).structuralDamping == std::array<double, 6>{0.05, 0.0, 0.0, 0.0, 0.0, 0.0});
+    // Written, structuralDamping keeps its six values, so that the card means the same when it is read again.
 
     const Model again = readModelText(oor::testing::writeModelText(zeros), true);
-    REQUIRE(cardAt<BushPropTable>(again).structuralDamping == std::array<double, 6>{0.05, 0.0, 0.0, 0.0, 0.0, 0.0});
-    REQUIRE(cardAt<BushPropTable>(readModelText(oor::testing::writeModelText(alone), true)).structuralDamping ==
-            cardAt<BushPropTable>(alone).structuralDamping);
+    REQUIRE(cardAt<BushingPropTable>(again).structuralDamping == std::array<double, 6>{0.05, 0.0, 0.0, 0.0, 0.0, 0.0});
+    REQUIRE(cardAt<BushingPropTable>(readModelText(oor::testing::writeModelText(alone), true)).structuralDamping ==
+            cardAt<BushingPropTable>(alone).structuralDamping);
     oor::testing::requireModelFileRoundTrip(zeros);
     oor::testing::requireModelFileRoundTrip(alone);
 }
 
-TEST_CASE("BushProp recovery coefficients default to 1.0 and thermal values to 0.0", "[model][cards]")
+TEST_CASE("BushingProp recovery coefficients default to 1.0 and thermal values to 0.0", "[model][cards]")
 {
     const Model model =
-        readBulk("BushProp;1;Stiffness;1.;;;;;;Recovery;6.4;;2.\nBushProp;2;Stiffness;1.;;;;;;Thermal;1.E-5;20.");
-    const BushPropCard recovery = cardAt<BushPropTable>(model, 0);
+        readBulk("BushingProp;1;Stiffness;1.;;;;;;Recovery;6.4;;2.\nBushingProp;2;Stiffness;1.;;;;;;Thermal;1.E-5;20.");
+    const BushingPropCard recovery = cardAt<BushingPropTable>(model, 0);
     REQUIRE(recovery.stressFactorTranslational == 6.4);
     REQUIRE(recovery.stressFactorRotational == 1.0);
     REQUIRE(recovery.strainFactorTranslational == 2.0);
     REQUIRE(recovery.strainFactorRotational == 1.0);
-    const BushPropCard thermal = cardAt<BushPropTable>(model, 1);
+    const BushingPropCard thermal = cardAt<BushingPropTable>(model, 1);
     REQUIRE(thermal.alphaCoefficient == 1.0e-5);
     REQUIRE(thermal.referenceTemperature == 20.0);
     REQUIRE(thermal.coincidentLength == 0.0);
 }
 
-TEST_CASE("BushProp refuses a repeated group and a negative mass", "[model][cards]")
+TEST_CASE("BushingProp refuses a repeated group and a negative mass", "[model][cards]")
 {
-    REQUIRE_THROWS_AS(readBulk("BushProp;1;Stiffness;1.;;;;;;Stiffness;2."), base::DeckError);
-    REQUIRE_THROWS_AS(readBulk("BushProp;1;Stiffness;1.;;;;;;Mass;-1."), base::DeckError); // negative mass
+    REQUIRE_THROWS_AS(readBulk("BushingProp;1;Stiffness;1.;;;;;;Stiffness;2."), base::DeckError);
+    REQUIRE_THROWS_AS(readBulk("BushingProp;1;Stiffness;1.;;;;;;Mass;-1."), base::DeckError); // negative mass
 }
 
 TEST_CASE("AnisoMat2D reads the property matrix, the damping matrix and defaults the rest to 0.0", "[model][cards]")
@@ -457,10 +465,10 @@ TEST_CASE("OrthoMat2D reads the Hashin groups with their blank values resolved",
     REQUIRE(card.hashinUnidirectional.has_value());
     REQUIRE(*card.hashinUnidirectional == std::array<double, 6>{1010.0, 1010.0, 33.0, 33.0, 1011.0, 1011.0});
     REQUIRE(card.hashinTape.has_value());
-    // HT11 is given, HT12 repeats it.
+    // hashinTape11 is given, hashinTape12 repeats it.
     REQUIRE(*card.hashinTape == std::array<double, 9>{2001.0, 2001.0, 35.0, 35.0, 2003.0, 1.0, 1004.0, 1007.0, 1007.0});
     REQUIRE(card.hashinFabric.has_value());
-    // HFB6 repeats HFB5, HFB11 and HFB12 repeat HFB10.
+    // hashinFabric6 repeats hashinFabric5, hashinFabric11 and hashinFabric12 repeat hashinFabric10.
     REQUIRE(*card.hashinFabric ==
             std::array<double, 9>{3001.0, 3001.0, 3003.0, 3003.0, 1005.0, 1005.0, 1006.0, 1006.0, 1006.0});
     const Model without = readBulk("OrthoMat2D;1;2.4E+7;1.2E+6;0.28");
@@ -468,12 +476,12 @@ TEST_CASE("OrthoMat2D reads the Hashin groups with their blank values resolved",
     REQUIRE_FALSE(cardAt<OrthoMat2DTable>(without).hashinFabric.has_value());
 }
 
-TEST_CASE("OrthoMat2D refuses what the format reference refuses", "[model][cards]")
+TEST_CASE("OrthoMat2D refuses what the format refuses", "[model][cards]")
 {
     REQUIRE_THROWS_AS(readBulk("OrthoMat2D;1;;1.E+6"), base::DeckError);           // E1 is required
     REQUIRE_THROWS_AS(readBulk("OrthoMat2D;1;1.;-1."), base::DeckError);           // E2 positive
     REQUIRE_THROWS_AS(readBulk("OrthoMat2D;100000000;1.;1.E+6"), base::DeckError); // the ID is below 100,000,000
-    // HF1 has no default; a field next to the groups that is not one of them is an error.
+    // hashinUnidirectional has no default; a field next to the groups that is not one of them is an error.
     REQUIRE_THROWS_AS(readBulk("OrthoMat2D;1;1.;1.;0.3;;;;;;;;;;;;;;;;HashinCriterion;;;33."), base::DeckError);
     REQUIRE_THROWS_AS(readBulk("OrthoMat2D;1;1.;1.;0.3;;;;;;;;;;;;;;;;;;5."), base::DeckError);
 }

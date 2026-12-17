@@ -134,7 +134,7 @@ void CompSolidPropFormat::write(const CompSolidPropCard& card, FieldWriter& writ
         writer.integer(field, ply.globalId);
         writer.integer(field + 1, ply.matId);
         writer.real(field + 2, ply.thickness);
-        // Always written, although a blank THETA is read as 0.0.
+        // Always written, although a blank materialAngle is read as 0.0.
         writer.real(field + 3, ply.thetaInDegrees);
         if (!ply.failureTheory.empty())
             writer.text(field + 4, ply.failureTheory);

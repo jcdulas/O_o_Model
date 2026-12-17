@@ -10,15 +10,15 @@ namespace oor::results
 
 // The vocabulary of a result table's layout, shared by every file format that holds results.
 
-// How the values of a table are ordered: SORT1 holds one record per step (every node or element in it), SORT2 one
-// record per node or element (every step in it).
+// How the values of a table are ordered: SortByPoint holds one record per step (every node or element in it),
+// SortByTime one record per node or element (every step in it).
 enum class SortOrder : std::uint8_t
 {
     Sort1 = 1,
     Sort2 = 2
 };
 
-// What a table holds: real values, complex values, or random-analysis values (PSD, RMS, ...; real).
+// What a table holds: real values, complex values, or random-analysis values (PSD, RootMeanSquare, ...; real).
 enum class ValueKind : std::uint8_t
 {
     Real,
@@ -29,8 +29,9 @@ enum class ValueKind : std::uint8_t
 // How the values are written: real, real and imaginary parts, or magnitude and phase (the last two are complex).
 //
 // `Random` and `ModalContribution` are not ways to write values: they are the "form" under which the status of the
-// tables of a result variant (below) is kept, because a random table (PSD, RMS, ...) and a table of modal contributions
-// are read by other layouts than the table of the same element type of a plain analysis and are validated apart.
+// tables of a result variant (below) is kept, because a random table (PSD, RootMeanSquare, ...) and a table of modal
+// contributions are read by other layouts than the table of the same element type of a plain analysis and are validated
+// apart.
 enum class ResultFormat : std::uint8_t
 {
     Real,
@@ -60,7 +61,7 @@ enum class ResultVariant : std::uint8_t
 // What the step of a result set is (the "time" of its values).
 enum class StepKind : std::uint8_t
 {
-    None,               // the steps are inside the data (SORT2), or the analysis has none
+    None,               // the steps are inside the data (SortByTime), or the analysis has none
     LoadCombinationSet, // one step: a load set number, which differs from one table to another and does not identify a
                         // step
     Mode,               // a mode number

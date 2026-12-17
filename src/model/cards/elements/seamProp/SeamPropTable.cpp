@@ -19,7 +19,7 @@ std::optional<SeamPropCard> SeamPropFormat::read(FieldReader& reader)
     SeamPropCard card;
     card.id = reader.requiredInteger(1, "id");
     card.matId = reader.requiredInteger(2, "matId");
-    // The word is kept as written: the format reference names only the default, Line.
+    // The word is kept as written: the format names only the default, Line.
     card.kind = std::string(reader.word(3, SeamPropCard::DEFAULT_TYPE));
     card.width = reader.requiredReal(4, "width");
     card.thickness = reader.optionalReal(5, "thickness");

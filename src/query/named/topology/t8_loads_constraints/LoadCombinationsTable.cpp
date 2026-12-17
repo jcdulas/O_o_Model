@@ -37,15 +37,15 @@ std::map<base::EntityId, model::LoadCombinationCard> loadCards(const model::Mode
     return cards;
 }
 
-// One row of the table: a set a LOAD entry reaches, with the sum of its factors over the ways it is reached.
+// One row of the table: a set a LoadCombination entry reaches, with the sum of its factors over the ways it is reached.
 struct Reached
 {
     base::EntityId sid = 0;
     double factor = 0.0;
 };
 
-// The sets a LOAD entry reaches (analysis::LoadSets::reachedSets), each once, sorted: a set reached twice has the sum
-// of its factors, added from 0 in the order of the terms (as this table always did).
+// The sets a LoadCombination entry reaches (analysis::LoadSets::reachedSets), each once, sorted: a set reached twice
+// has the sum of its factors, added from 0 in the order of the terms (as this table always did).
 std::vector<Reached> reachedOnce(const model::Model& model, const analysis::LoadSetIndex& index, base::EntityId sid)
 {
     std::vector<Reached> sets;
@@ -63,7 +63,8 @@ std::vector<Reached> reachedOnce(const model::Model& model, const analysis::Load
     return sets;
 }
 
-// loadCombinationsTable: every LOAD entry with the load sets it reaches and the subcases that load each set alone.
+// loadCombinationsTable: every LoadCombination entry with the load sets it reaches and the subcases that load each set
+// alone.
 class LoadCombinationsTableQuery final : public QueryBase
 {
 public:
@@ -77,7 +78,7 @@ public:
         const std::map<base::EntityId, model::LoadCombinationCard> cards = loadCards(model);
         const auto asked = run.arguments.ids("loads");
 
-        // The analysis subcases by the set their effective LOAD selects.
+        // The analysis subcases by the set their effective StaticLoadSelection selects.
         const model::CaseControl& caseControl = model.control().caseControl;
         const model::CaseLineages lineages(caseControl);
         std::map<std::int64_t, std::vector<std::int32_t>> subcasesOfSet;
@@ -153,20 +154,29 @@ private:
         info.name = "loadCombinationsTable";
         info.family = "T8";
         info.description =
-            "Every LOAD entry with the load sets it reaches (the factors of a combination on its load sets, and the "
-            "terms of the load tables asked with expandCombinations=False): one row per LOAD and "
-            "set. format reference LOAD: the load is S times the sum of Si times the set Li; a Li that is itself a "
-            "LOAD entry is "
-            "expanded (nested LOAD entries are permitted), so loadSet is never a combination. scale is the "
+            "Every LoadCombination entry with the load sets it reaches (the factors of a combination on its load sets, "
+            "and the "
+            "terms of the load tables asked with expandCombinations=False): one row per LoadCombination and "
+            "set. format, LoadCombination: the load is S times the sum of Si times the set Li; a Li that is "
+            "itself a "
+            "LoadCombination entry is "
+            "expanded (nested LoadCombination entries are permitted), so loadSet is never a combination. scale is the "
             "S "
-            "of the entry, factor the product of the factors on the way (Si, and the S and Sj of a nested LOAD), "
-            "combinedFactor scale times factor (the sum when a set is reached twice): for a LOAD of sets, the `scale` "
-            "of its expanded rows to the bit (through a nested LOAD the products are taken in another order, a "
-            "rounding apart). unitSubcases are the analysis subcases whose effective LOAD selects the set (what a "
-            "superposition of unit subcases reads), setCards the card types of the set. A cycle of LOAD entries (the "
-            "validation reports it, load.combination-cycle) stops at the entry that closes it. loads keeps these LOAD "
+            "of the entry, factor the product of the factors on the way (Si, and the S and Sj of a nested "
+            "LoadCombination), "
+            "combinedFactor scale times factor (the sum when a set is reached twice): for a LoadCombination of sets, "
+            "the `scale` "
+            "of its expanded rows to the bit (through a nested LoadCombination the products are taken in another "
+            "order, a "
+            "rounding apart). unitSubcases are the analysis subcases whose effective StaticLoadSelection selects the "
+            "set (what a "
+            "superposition of unit subcases reads), setCards the card types of the set. A cycle of LoadCombination "
+            "entries (the "
+            "validation reports it, load.combination-cycle) stops at the entry that closes it. loads keeps these "
+            "LoadCombination "
             "entries.";
-        info.parameters = {parameter("loads", ParameterKind::IdList, "None", "keep these LOAD entries (their SID)")};
+        info.parameters = {
+            parameter("loads", ParameterKind::IdList, "None", "keep these LoadCombination entries (their id)")};
         info.defaultSort = "load, loadSet";
         ColumnListBuilder columns;
         columns.int32("load").real("scale").int32("loadSet").real("factor").real("combinedFactor");

@@ -46,7 +46,7 @@ std::optional<AeroTrim2Card> AeroTrim2Format::read(FieldReader& reader)
             variable.value = *state;
         else
             variable.value =
-                reader.requiredReal(field + 1, "value"); // a word that is not FREE, LINKED or SCHED fails here
+                reader.requiredReal(field + 1, "value"); // a word that is not Free, Linked or Scheduled fails here
         card.variables.push_back(std::move(variable));
     }
     if (!reader.failed())

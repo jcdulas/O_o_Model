@@ -14,8 +14,8 @@ namespace oor::model
 namespace
 {
 
-// Each member is one line from the line after the head: NAME, CLASS, REAL, INT and the STRING over the last four
-// fields.
+// Each member is one line from the line after the head: memberName, monitorClass, realAttribute, integerAttribute and
+// the textAttribute over the last four fields.
 constexpr int FIELDS_PER_LINE = 8;
 constexpr int FIRST_MEMBER_LINE = 1;
 constexpr int TEXT_ATTRIBUTE_FIELDS = 4;

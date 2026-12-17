@@ -112,7 +112,7 @@ std::optional<CompPropCard> CompPropFormat::read(FieldReader& reader)
             continue;
         PlyCard ply;
         ply.matId = reader.integer(field, "plyMatId",
-                                   lastMatId); // format reference: a blank MID or T repeats the previous ply's
+                                   lastMatId); // format: a blank plyMatId or plyThickness repeats the previous ply's
         ply.thickness = reader.real(field + 1, "plyThickness", lastThickness);
         ply.thetaInDegrees = reader.real(field + 2, "plyAngle", 0.0);
         const std::string_view stressOutput = reader.text(field + 3);
@@ -129,7 +129,7 @@ std::optional<CompPropCard> CompPropFormat::read(FieldReader& reader)
         haveLast = true;
         card.plies.push_back(ply);
     }
-    // format reference: Z0 defaults to minus half the thickness of the laminate. Stored resolved.
+    // format: bottomOffset defaults to minus half the thickness of the laminate. Stored resolved.
     card.bottomOffset = bottomOffset.value_or(-0.5 * card.totalThickness());
     card.bottomOffsetGiven = bottomOffset.has_value();
     if (!reader.failed())

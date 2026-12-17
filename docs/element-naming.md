@@ -18,11 +18,11 @@ either supported interpolation order, so its name does not imply a fixed number 
 | Lines | `Rod2`, `Rod2InlineSection`, `Tube2`, `Bar2`, `Beam2`, `Beam3`, `CurvedBeam2` |
 | Connectors | `Bushing`, `Bushing1D`, `Bushing2D`, `Gap2`, `Fastener`, `Weld`, `Seam`, `LineInterface` |
 | Concentrated mass | `PointMassMatrix`, `PointMassInertia` |
-| Springs, dampers and scalar masses | `SpringDofProperty`, `SpringDofInline`, `SpringScalarProperty`, `SpringScalarInline`; the same variants for `Damper` and `Mass` |
-| Explicit spring/damper variants | Append `Explicit`, as in `SpringDofPropertyExplicit` |
+| Springs, dampers and scalar masses | `SpringDof`, `SpringDofInline`, `SpringScalar`, `SpringScalarInline`; the same variants for `Damper` and `Mass` |
+| Explicit spring/damper variants | Append `Explicit`, as in `SpringDofExplicit` |
 | Plane stress/strain | `PlaneStressTria3`, `PlaneStressQuad4`, `PlaneStressTria6`, `PlaneStressQuad8`; the same shapes for `PlaneStrain` |
-| General plane strain | `PlaneStrainQuad` |
-| Axisymmetric solids | `AxisymQuad`, `AxisymQuad4`, `AxisymQuad8`, `AxisymTria`, `AxisymTria6` |
+| General plane strain | `PlaneStrainQuad9` |
+| Axisymmetric solids | `AxisymQuad9`, `AxisymQuad4`, `AxisymQuad8`, `AxisymTria`, `AxisymTria6InlineMat` |
 | Cohesive interfaces | `CohesiveQuad`, `CohesiveAxisymQuad`, `CohesiveHexa`, `CohesivePenta` |
 | Acoustic/fluid elements | `AcousticAxisymFluid2/3/4`, `AxisymFluid2/3/4`, `AcousticInfiniteTria3`, `AcousticInfiniteQuad4`, `AcousticSlot3/4` |
 | Acoustic absorbers/barriers | `AcousticAbsorber`, `AcousticAbsorberHexa`, `AcousticBarrierHexa` |
@@ -57,10 +57,10 @@ Native model records and table packages use this vocabulary directly.
 
 ## Compatibility
 
-Model is version `0.6.1`; Solver has its own version number. Build and update them together. Table packages use data contract **80**.
+Model is version `0.7.0`; Solver has its own version number. Build and update them together. Table packages use data contract **81**.
 New `.ooh5` archives use format version **4** and native model schema **1**; the reader also accepts version **3**
 result archives. Version 4 retains version 3 result layouts and element names while adding native model columns.
 Older version 3 readers reject version 4 files. See [archive compatibility](archive-format.md#versions).
 
-Earlier element names have no aliases. Update model records, API selectors, result metadata and any dependent client
-to the current vocabulary before use. Incompatible table packages and unknown archive or model schema versions are refused.
+Version 0.7.0 changed the names of some elements and other cards, and still reads the former ones:
+[former names of cards](former-names.md) gives the list. Names older than those have no aliases. Incompatible table packages and unknown archive or model schema versions are refused.

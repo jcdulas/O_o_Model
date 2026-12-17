@@ -18,9 +18,9 @@ bool isStablePoisson(double poissonRatio) noexcept
     return poissonRatio > POISSON_ABOVE && poissonRatio <= POISSON_UP_TO;
 }
 
-// Poisson's ratio that an IsoMat gives outside the range of a stable isotropic material. A card that leaves NU blank
-// holds a value derived from E and G (or zero): that one is not what the deck wrote, and IsoMatDerivedPoissonCheck
-// looks at it.
+// Poisson's ratio that an IsoMat gives outside the range of a stable isotropic material. A card that leaves
+// poissonRatio blank holds a value derived from E and shearModulus (or zero): that one is not what the deck wrote, and
+// IsoMatDerivedPoissonCheck looks at it.
 class IsoMatPoissonCheck final : public ValidationCheck
 {
 public:
@@ -45,9 +45,10 @@ public:
     }
 };
 
-// An IsoMat that gives E and G and leaves NU blank: NU is then E / (2 G) - 1 (IsoMatFormat::resolve), and a pair of
-// moduli far from one another (E above 3 G) gives a ratio above 0.5. A warning, not an error: the card wrote no such
-// ratio, and a bar or a beam uses E and G alone; a shell, which uses the ratio, is not stable with it.
+// An IsoMat that gives E and shearModulus and leaves poissonRatio blank: poissonRatio is then E / (2 shearModulus) - 1
+// (IsoMatFormat::resolve), and a pair of moduli far from one another (E above 3 shearModulus) gives a ratio above 0.5.
+// A warning, not an error: the card wrote no such ratio, and a bar or a beam uses E and shearModulus alone; a shell,
+// which uses the ratio, is not stable with it.
 class IsoMatDerivedPoissonCheck final : public ValidationCheck
 {
 public:

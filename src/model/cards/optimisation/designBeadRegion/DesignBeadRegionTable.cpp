@@ -14,7 +14,7 @@ namespace
 constexpr int FIELDS_PER_LINE = 8;
 constexpr int FIRST_LINE_FIELD = 9; // the keyword of the first line after the card line
 constexpr double MAXIMUM_DRAW_ANGLE = 90.0;
-// The key words of the two lines after the card line: the design line and the line of the node sets.
+// The key words of the two lines after the card line: the DesignVar line and the line of the node sets.
 constexpr std::string_view DESIGN_LINE_KEY = "DesignVar";
 constexpr std::string_view NODES_LINE_KEY = "Nodes";
 
@@ -47,7 +47,8 @@ void requireBlankRest(FieldReader& reader, int line, int values, const std::stri
 BeadDesignLine readDesignLine(FieldReader& reader, int line)
 {
     BeadDesignLine design;
-    // The direction is the word NORM (or a blank): the normals of the elements, or the vector XD, YD, ZD.
+    // The direction is the word ElementNormals (or a blank): the normals of the elements, or the vector directionX,
+    // directionY, directionZ.
     const std::string direction(reader.text(line + 1));
     if (direction.empty() || direction == "ElementNormals")
     {
@@ -99,7 +100,7 @@ std::optional<DesignBeadRegionCard> DesignBeadRegionFormat::read(FieldReader& re
 {
     DesignBeadRegionCard card;
     card.id = reader.requiredInteger(1, "id");
-    // PTYPE is a property card, by its neutral card name (the check reports a name that is none of the four).
+    // propType is a property card, by its neutral card name (the check reports a name that is none of the four).
     card.propType = std::string(reader.text(2));
     card.propId = reader.requiredInteger(3, "propId");
     card.minWidth = reader.requiredReal(4, "minWidth");

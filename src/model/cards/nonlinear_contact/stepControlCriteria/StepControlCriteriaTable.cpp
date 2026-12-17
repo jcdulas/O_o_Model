@@ -14,9 +14,9 @@ namespace oor::model
 namespace
 {
 
-// The fields of a criterion, counted from the field of its word (`start`, the first field of its line): the
-// TypedListSet3 is next, then the pairs (YT1, MT1), (YT2, MT2) and (YT3, MT3) on the same line, and the fourth pair is
-// the first two fields of the next line.
+// The fields of a criterion, counted from the field of its word (`start`, the first field of its line): the TypedIdList
+// is next, then the pairs (limit1, rangeEnd1), (limit2, rangeEnd2) and (limit3, rangeEnd3) on the same line, and the
+// fourth pair is the first two fields of the next line.
 constexpr int SET_OFFSET = 1;
 constexpr int FIRST_RANGE_OFFSET = 2;
 constexpr std::size_t RANGES_ON_FIRST_LINE = 3;
@@ -25,7 +25,7 @@ constexpr std::array<const char*, STEP_CONTROL_MAX_RANGES> LIMIT_NAMES{"limit1",
 constexpr std::array<const char*, STEP_CONTROL_MAX_RANGES> UPTO_NAMES{"rangeEnd1", "rangeEnd2", "rangeEnd3",
                                                                       "rangeEnd4"};
 
-// The field of the YTk of the range `index` (0 to 3) of the criterion that starts at `start`.
+// The field of the limit<k> of the range `index` (0 to 3) of the criterion that starts at `start`.
 constexpr int limitField(int start, std::size_t index) noexcept
 {
     if (index < RANGES_ON_FIRST_LINE)
@@ -33,7 +33,7 @@ constexpr int limitField(int start, std::size_t index) noexcept
     return start + CONTACT_LINE_FIELDS;
 }
 
-// The first field after the MT4 of the criterion that starts at `start`.
+// The first field after the rangeEnd4 of the criterion that starts at `start`.
 constexpr int firstFieldAfterRanges(int start) noexcept
 {
     return limitField(start, STEP_CONTROL_MAX_RANGES - 1) + 2;
@@ -47,7 +47,7 @@ StepControlCriteriaCriterion readCriterion(FieldReader& reader, const ContactSec
     if (const auto kind = parseKeyword<LoadStepCriterion>(LOAD_STEP_CRITERION_WORDS, reader.text(start)))
         criterion.kind = *kind;
 
-    // SET3_IDi: a TypedListSet3, or ALL, or blank (every element or grid point).
+    // setId<i>: a TypedIdList, or All, or blank (every element or grid point).
     const std::string_view setText = reader.text(start + SET_OFFSET);
     if (!setText.empty() && !(setText == "All"))
         criterion.setId = reader.requiredInteger(start + SET_OFFSET, "setId");
@@ -104,7 +104,7 @@ std::optional<StepControlCriteriaCard> StepControlCriteriaFormat::read(FieldRead
     card.id = reader.requiredInteger(1, "id");
     const std::vector<ContactSection> sections =
         splitContactSections(reader, std::span<const std::string_view>(LOAD_STEP_CRITERION_WORDS));
-    // The head of the card is the first line, and any line before the first criterion goes on with it: only TID is
+    // The head of the card is the first line, and any line before the first criterion goes on with it: only id is
     // there.
     for (int field = 2; field <= sections.front().last && !reader.failed(); ++field)
     {
@@ -167,7 +167,7 @@ void StepControlCriteriaFormat::write(const StepControlCriteriaCard& card, Field
     for (const StepControlCriteriaCriterion& criterion : card.criteria)
     {
         writer.text(start, keywordText(LOAD_STEP_CRITERION_WORDS, criterion.kind));
-        // ALL is the default and is left blank; it is written when the defaults are asked for.
+        // All is the default and is left blank; it is written when the defaults are asked for.
         if (criterion.setId != 0)
             writer.integer(start + SET_OFFSET, criterion.setId);
         else

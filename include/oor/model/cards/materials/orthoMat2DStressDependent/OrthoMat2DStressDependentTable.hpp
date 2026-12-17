@@ -20,7 +20,7 @@ struct OrthoMat2DStressDependentFormat
 
 // All the OrthoMat2DStressDependent cards. The ID space is the card type's own: the ID is the one of the OrthoMat2D
 // that the card extends, so it is also a reference to a material (renumbering the materials follows into it). Every
-// table field is a reference to a TableMultiVariable0, TableMultiVariable1 or TableMultiVariable2
+// table field is a reference to a TableOneVariable, TableMultiVariableOrdered or TableMultiVariableByPoint
 // (ReferenceTarget::MultiDimensionalTable), so a renumbering of those tables follows into the card.
 class OrthoMat2DStressDependentTable final
     : public TypedTable<OrthoMat2DStressDependentTable, OrthoMat2DStressDependentCard>

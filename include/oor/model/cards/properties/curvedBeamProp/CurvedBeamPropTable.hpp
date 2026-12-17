@@ -67,9 +67,9 @@ private:
     Column<base::EntityId> m_id;
     Column<base::EntityId> m_matId;
     Column<std::uint8_t> m_form;
-    Column<std::array<double, 4>> m_section; // A, I1, I2, J
+    Column<std::array<double, 4>> m_section; // A, bendingInertia1, bendingInertia2, torsionConstant
     Column<std::array<double, 8>> m_stressPoints;
-    Column<std::array<double, 2>> m_shearFactor; // K1, K2
+    Column<std::array<double, 2>> m_shearFactor; // shearFactor1, shearFactor2
     Column<double> m_neutralAxisOffset;
     Column<std::int32_t> m_flexibilityOption;
     Column<double> m_meanRadius;

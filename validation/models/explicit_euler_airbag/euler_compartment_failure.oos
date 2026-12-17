@@ -3,18 +3,18 @@
 # O_o_Model test model: two compartments with failing walls (SOL 700)
 #
 # Covers:
-#   - cards: COUP1FL COUPINT COUPLE MESH PEULER1 MATDEUL EOSGAM TICEUL1 TICREG
-#     SPHERE (with MATF, SOL 700 form, and MATEP)
+#   - cards: CouplingFailedSegmentFlow CouplingInteraction EulerLagrangeCoupling EulerMeshGenerator EulerRegionProp EulerMat GammaLawStateEquation EulerInitialRegions InitialConditionRegion
+#     SphereShape (with FailureMat, SOL 700 form, and ElastoPlasticMat)
 #   - solution: SOL 700 (explicit transient: a gas explosion in one of two
 #     steel compartments, each with its own multi-material Euler mesh; the
 #     walls may fail and open the compartments to each other and to the air)
 #   - outputs: none that O_o_Model decodes (the explicit solver writes its
 #     own result files)
 # Run notes:
-#   - COUP1FL and COUPINT act with DYPARAM,FASTCOUP,,FAIL, which needs a
-#     failure model on the material of the shells (format reference: DYPARAM,FASTCOUP
-#     remark 3, COUP1FL and COUPINT remark 1): the SOL 700 form of MATF with
-#     criterion 103 (maximum plastic strain)
+#   - CouplingFailedSegmentFlow and CouplingInteraction act with ExplicitParam,FASTCOUP,,FailureCriterion,
+#     which needs a failure model on the material of the shells (format: ExplicitParam,FASTCOUP,
+#     CouplingFailedSegmentFlow and CouplingInteraction): the SOL 700 form of FailureMat with criterion 103
+#     (maximum plastic strain)
 #   - needs the explicit solver of SOL 700 in the installation
 #   - units mm, t, s, MPa
 # Written for this project, to exercise the reader.
@@ -36,11 +36,11 @@ ExplicitParam;FastCoupling;InPlaneMesh;FailureCriterion
 ExplicitParam;FlowMethod;PolynomialPacking
 # ---------------------------------------------------------------- structure
 # Two 100 mm compartments along X, 1 mm steel with plasticity (yield 250 MPa,
-# hardening 1000 MPa), 4 x 4 shells per face: compartment 1 (PSHELL 1), the
-# shared wall (PSHELL 3), compartment 2 (PSHELL 2); held at Z = -50
+# hardening 1000 MPa), 4 x 4 shells per face: compartment 1 (ShellProp 1), the
+# shared wall (ShellProp 3), compartment 2 (ShellProp 2); held at Z = -50
 IsoMat;1;2.1E+5;;0.3;7.85E-9
 ElastoPlasticMat;1;Slope;250.;;VonMises;;1.E+3
-# The failure model of the shells: maximum plastic strain 0.05 (MATF, SOL 700
+# The failure model of the shells: maximum plastic strain 0.05 (FailureMat, SOL 700
 # form, criterion 103)
 FailureMat;1;;Criterion;103;0.05
 ShellProp;1;1;1.;1;;1
@@ -413,8 +413,8 @@ SphereShape;32;-50.;0.;0.;30.
 InitialConditionValues;81;;Density;1.2E-12;SpecificInternalEnergy;2.083E+11
 InitialConditionValues;82;;Density;1.E-11;SpecificInternalEnergy;1.E+12
 # ---------------------------------------------------------------- coupling
-# Each compartment holds its gas (COVER = OUTSIDE) in its own Euler mesh;
-# where a wall fails, the gas meets the surroundings of COUP1FL 1
+# Each compartment holds its gas (cover = Outside) in its own Euler mesh;
+# where a wall fails, the gas meets the surroundings of CouplingFailedSegmentFlow 1
 ContactPropertyRegion;101;1;3
 ContactPropertyRegion;102;2;3
 EulerLagrangeCoupling;1;101;Outside;On;On;;;;;;;;;;;1;;1

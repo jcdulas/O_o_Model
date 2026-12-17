@@ -19,7 +19,7 @@ struct FreeConvectionPropFormat
     static void write(const FreeConvectionPropCard& card, FieldWriter& writer);
 };
 
-// All the FreeConvectionProp cards. The ID is the PCONID a FreeConvection names, in a space of its own (category
+// All the FreeConvectionProp cards. The ID is the id a FreeConvection names, in a space of its own (category
 // ConvectionProperty, IdSpace::PerCardType: a ForcedConvectionProp may have the same number). The absent values are
 // NaN.
 class FreeConvectionPropTable final : public TypedTable<FreeConvectionPropTable, FreeConvectionPropCard>

@@ -9,14 +9,12 @@ namespace oor::model
 {
 
 // One PlaneStressQuad8 card: a plane stress quadrilateral with four corners and up to four edge points (a card of
-// another implementation: it is not in the format reference).
+// another implementation: it is not in the format).
 //
-// Layout:
-//   PlaneStressQuad8  EID  PID  G1  G2  G3  G4  G5  G6
-//                     G7   G8  (fields 11 to 14 blank)  THETA
+// Record: PlaneStressQuad8;id;propId;node1;node2;node3;node4;node5;node6;node7;node8;materialAngle
 //
-// G1 to G4 are the corners and G5 to G8 the optional points on the edges: `nodes` always has room for all eight, and an
-// edge point that is blank on the card is 0.
+// node1 to node4 are the corners and node5 to node8 the optional points on the edges: `nodes` always has room for all
+// eight, and an edge point that is blank on the card is 0.
 struct PlaneStressQuad8Card
 {
     static constexpr std::size_t CORNER_COUNT = 4;

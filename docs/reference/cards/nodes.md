@@ -498,7 +498,7 @@ Reading the example gives `id = 401`, `phiAngle = 0.`, `displacementFrameId = 1`
 
 **Referenced records in this example**
 
-- [CylindricalFrame2](coordinate_systems.md#cylindricalframe2) via `displacementFrameId = 1`.
+- [CylindricalFrameByPoints](coordinate_systems.md#cylindricalframebypoints) via `displacementFrameId = 1`.
 
 ## ExtraPoint
 
@@ -846,7 +846,7 @@ The modules that are candidates for the automatic detection of contact across mo
 | 1 | `firstModuleId` | `integer` | — | Identifier selecting the first module record or set. |
 | 2 | `secondModuleId` | `integer` | — | Identifier selecting the second module record or set. |
 
-Accepted words: `Constant`, `Element`, `Table`, `TypedListSet3`.
+Accepted words: `Constant`, `Element`, `Table`, `TypedIdList`.
 
 **Model diagnostics**
 
@@ -1234,40 +1234,13 @@ ModuleLocation;2;201;203;207;951;952;953
 
 Reading the example gives `id = 2`, `pointA1 = 201`, `pointA2 = 203`, `pointA3 = 207`.
 
-## ModuleMirror1
-
-A mirror image of a module in a plane given by three points of the main Bulk Data.
-
-**Record format and fields**
-
-`ModuleMirror1;id;point1;point2;point3`
-
-| Position | Field | Type | Default | Meaning and conventions |
-| ---: | --- | --- | --- | --- |
-| 1 | `id` | `integer` | Required | Identifier in the namespace of this card type. |
-| 2 | `point1` | `integer` | Required | Point at position 1 in the ordered ModuleMirror1 data. |
-| 3 | `point2` | `integer` | Required | Point at position 2 in the ordered ModuleMirror1 data. |
-| 4 | `point3` | `integer` | Required | Point at position 3 in the ordered ModuleMirror1 data. |
-
-Accepted words: `Constant`, `Element`, `Table`.
-
-**Example record**
-
-~~~text
-ModuleMirror1;61;931;932;933
-~~~
-
-[Model containing this record](../../../validation/models/modules/modules_boundary_move_sol101.oos)
-
-Reading the example gives `id = 61`, `point1 = 931`, `point2 = 932`, `point3 = 933`.
-
-## ModuleMirror2
+## ModuleMirrorByFrame
 
 A mirror image of a module in a plane given by two axes of a coordinate system.
 
 **Record format and fields**
 
-`ModuleMirror2;id;frameId;referenceNode;axes`
+`ModuleMirrorByFrame;id;frameId;referenceNode;axes`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
@@ -1281,12 +1254,39 @@ Accepted words: `Constant`, `Element`, `PlaneXy`, `PlaneXz`, `PlaneYx`, `PlaneYz
 **Example record**
 
 ~~~text
-ModuleMirror2;71;;920;PlaneYz
+ModuleMirrorByFrame;71;;920;PlaneYz
 ~~~
 
 [Model containing this record](../../../validation/models/modules/modules_boundary_move_sol101.oos)
 
 Reading the example gives `id = 71`, `referenceNode = 920`, `axes = PlaneYz`.
+
+## ModuleMirrorByPoints
+
+A mirror image of a module in a plane given by three points of the main Bulk Data.
+
+**Record format and fields**
+
+`ModuleMirrorByPoints;id;point1;point2;point3`
+
+| Position | Field | Type | Default | Meaning and conventions |
+| ---: | --- | --- | --- | --- |
+| 1 | `id` | `integer` | Required | Identifier in the namespace of this card type. |
+| 2 | `point1` | `integer` | Required | Point at position 1 in the ordered ModuleMirrorByPoints data. |
+| 3 | `point2` | `integer` | Required | Point at position 2 in the ordered ModuleMirrorByPoints data. |
+| 4 | `point3` | `integer` | Required | Point at position 3 in the ordered ModuleMirrorByPoints data. |
+
+Accepted words: `Constant`, `Element`, `Table`.
+
+**Example record**
+
+~~~text
+ModuleMirrorByPoints;61;931;932;933
+~~~
+
+[Model containing this record](../../../validation/models/modules/modules_boundary_move_sol101.oos)
+
+Reading the example gives `id = 61`, `point1 = 931`, `point2 = 932`, `point3 = 933`.
 
 ## ModuleMirrorPlane
 
@@ -1317,7 +1317,7 @@ Reading the example gives `id = 3`, `point1 = 911`, `point2 = 912`, `point3 = 91
 
 ## ModuleMoveSequence
 
-The sequence of moves that repositions a module, given as the numbers of [ModuleTranslation](nodes.md#moduletranslation), [ModuleRotation1](nodes.md#modulerotation1), [ModuleRotation2](nodes.md#modulerotation2), [ModuleMirror1](nodes.md#modulemirror1) and [ModuleMirror2](nodes.md#modulemirror2) cards, applied in the order of the list.
+The sequence of moves that repositions a module, given as the numbers of [ModuleTranslation](nodes.md#moduletranslation), [ModuleRotationByPoints](nodes.md#modulerotationbypoints), [ModuleRotationByFrame](nodes.md#modulerotationbyframe), [ModuleMirrorByPoints](nodes.md#modulemirrorbypoints) and [ModuleMirrorByFrame](nodes.md#modulemirrorbyframe) cards, applied in the order of the list.
 
 **Record format and fields**
 
@@ -1578,47 +1578,13 @@ ModuleRigidRod;303;1;104;2;204;;3
 
 Reading the example gives `id = 303`, `moduleIdA = 1`, `nodeA = 104`, `moduleIdB = 2`.
 
-## ModuleRotation1
-
-A rotation of a module about an axis given by two points of the main Bulk Data, optionally turning about a reference point.
-
-**Record format and fields**
-
-`ModuleRotation1;id;referenceNode;startNode;endNode;magnitude`
-
-| Position | Field | Type | Default | Meaning and conventions |
-| ---: | --- | --- | --- | --- |
-| 1 | `id` | `integer` | Required | Identifier in the namespace of this card type. |
-| 2 | `referenceNode` | `integer` | 0 | Identifier of the grid point serving as the reference for this definition. |
-| 3 | `startNode` | `integer` | Required | Grid point at the beginning of the path or directed edge. |
-| 4 | `endNode` | `integer` | Required | Grid point at the end of the path or directed edge. |
-| 5 | `magnitude` | `real` | Required | Scale of the quantity applied by this record. Its units follow the load or displacement being specified. |
-
-Accepted words: `Constant`, `Element`, `Table`.
-
-**Model diagnostics**
-
-The following messages identify invalid input for the applicable field or form.
-
-- `magnitude` — `magnitude` must not be zero.
-
-**Example record**
-
-~~~text
-ModuleRotation1;41;;920;921;90.
-~~~
-
-[Model containing this record](../../../validation/models/modules/modules_boundary_move_sol101.oos)
-
-Reading the example gives `id = 41`, `startNode = 920`, `endNode = 921`, `magnitude = 90.`.
-
-## ModuleRotation2
+## ModuleRotationByFrame
 
 A rotation of a module about an axis of a coordinate system, optionally turning about a reference point.
 
 **Record format and fields**
 
-`ModuleRotation2;id;frameId;referenceNode;axis;magnitude`
+`ModuleRotationByFrame;id;frameId;referenceNode;axis;magnitude`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
@@ -1639,12 +1605,46 @@ The following messages identify invalid input for the applicable field or form.
 **Example record**
 
 ~~~text
-ModuleRotation2;51;;920;ZAxis;-90.
+ModuleRotationByFrame;51;;920;ZAxis;-90.
 ~~~
 
 [Model containing this record](../../../validation/models/modules/modules_boundary_move_sol101.oos)
 
 Reading the example gives `id = 51`, `referenceNode = 920`, `axis = ZAxis`, `magnitude = -90.`.
+
+## ModuleRotationByPoints
+
+A rotation of a module about an axis given by two points of the main Bulk Data, optionally turning about a reference point.
+
+**Record format and fields**
+
+`ModuleRotationByPoints;id;referenceNode;startNode;endNode;magnitude`
+
+| Position | Field | Type | Default | Meaning and conventions |
+| ---: | --- | --- | --- | --- |
+| 1 | `id` | `integer` | Required | Identifier in the namespace of this card type. |
+| 2 | `referenceNode` | `integer` | 0 | Identifier of the grid point serving as the reference for this definition. |
+| 3 | `startNode` | `integer` | Required | Grid point at the beginning of the path or directed edge. |
+| 4 | `endNode` | `integer` | Required | Grid point at the end of the path or directed edge. |
+| 5 | `magnitude` | `real` | Required | Scale of the quantity applied by this record. Its units follow the load or displacement being specified. |
+
+Accepted words: `Constant`, `Element`, `Table`.
+
+**Model diagnostics**
+
+The following messages identify invalid input for the applicable field or form.
+
+- `magnitude` — `magnitude` must not be zero.
+
+**Example record**
+
+~~~text
+ModuleRotationByPoints;41;;920;921;90.
+~~~
+
+[Model containing this record](../../../validation/models/modules/modules_boundary_move_sol101.oos)
+
+Reading the example gives `id = 41`, `startNode = 920`, `endNode = 921`, `magnitude = 90.`.
 
 ## ModuleSeam
 
@@ -1860,7 +1860,7 @@ Reading the example gives `id = 1`, `positionFrameId = 1`, `position1 = 50.`, `p
 
 **Referenced records in this example**
 
-- [CylindricalFrame2](coordinate_systems.md#cylindricalframe2) via `positionFrameId = 1`, `displacementFrameId = 1`.
+- [CylindricalFrameByPoints](coordinate_systems.md#cylindricalframebypoints) via `positionFrameId = 1`, `displacementFrameId = 1`.
 
 ## NodeDefaults
 

@@ -14,28 +14,28 @@ namespace oor::analysis
 {
 
 // What a viewer draws of a model, in the basic system, every primitive with its element and every
-// point with the grid point it moves with. The rows of the grid points are those of `nodes.xyz_global()`: the live GRID
+// point with the grid point it moves with. The rows of the grid points are those of `nodes.xyz_global()`: the live Node
 // cards by increasing ID (-1 for a point that is no grid point).
 struct DisplayMeshOptions
 {
     std::optional<std::vector<base::EntityId>> elements; // only these elements (any order); nothing: all
-    bool zoffs = false;    // the vertices of the shells on their reference surface (ZOFFS along the element normal)
+    bool zoffs = false;    // the vertices of the shells on their reference surface (offset along the element normal)
     bool sections = false; // the outlines of the BarShapeProp and BeamShapeProp sections of the 1D elements drawn
 };
 
 struct DisplayMesh
 {
-    // The triangles of the shells (every 2D element: a quadrilateral split along G1-G3 into (1, 2, 3) and (1, 3, 4),
-    // the mid-side points of a ShellTria6 and ShellQuad8 covered) and of the free faces of the solids, in the order of
-    // the element IDs (the shells, then the faces of the solids).
+    // The triangles of the shells (every 2D element: a quadrilateral split along node1-node3 into (1, 2, 3) and (1, 3,
+    // 4), the mid-side points of a ShellTria6 and ShellQuad8 covered) and of the free faces of the solids, in the order
+    // of the element IDs (the shells, then the faces of the solids).
     std::vector<double> triangleVertices;   // 9 per triangle
     std::vector<std::int32_t> triangleEid;  //
-    std::vector<std::int32_t> triangleFace; // -1 for a shell, the face of a solid (from 1, format reference face order)
+    std::vector<std::int32_t> triangleFace; // -1 for a shell, the face of a solid (from 1, format face order)
     std::vector<std::int64_t> vertexGridRow;    // 3 per triangle
     std::vector<std::int32_t> vertexLocalIndex; // 3 per triangle: the place of the grid point on the card, from 1
 
     // The segments of the 1D elements between their offset ends (Bar2, Beam2: A' and B'; Rod2, Rod2InlineSection,
-    // Tube2, CurvedBeam2: GA and GB; Beam3: GA-GC and GC-GB, or GA-GB without GC).
+    // Tube2, CurvedBeam2: nodeA and nodeB; Beam3: nodeA-nodeC and nodeC-nodeB, or nodeA-nodeB without nodeC).
     std::vector<double> segmentEnds;           // 6 per segment
     std::vector<std::int32_t> segmentEid;      //
     std::vector<std::int32_t> segmentPid;      //
@@ -52,19 +52,19 @@ struct DisplayMesh
     std::vector<std::uint8_t> outlineHole;       // per ring
     std::vector<std::string> outlineType;        // per ring: the section type ("I", ...)
 
-    // The segments of the rigid elements and connections: a star from the first grid point of the card (GN of an
-    // RigidBodyStar, REFGRID of a RigidInterpolation), the chain of a RigidSpline, the sides of a RigidTriaPlate, GA-GB
-    // of the others.
+    // The segments of the rigid elements and connections: a star from the first grid point of the card (independentNode
+    // of a RigidBodyStar, referenceNode of a RigidInterpolation), the chain of a RigidSpline, the sides of a
+    // RigidTriaPlate, nodeA-nodeB of the others.
     std::vector<double> connectionEnds;           // 6 per segment
     std::vector<std::int32_t> connectionEid;      //
     std::vector<std::uint8_t> connectionKind;     // an index in connectionKinds()
     std::vector<std::int64_t> connectionGridRows; // 2 per segment
 
-    // The masses: PointMassInertia at its centre of gravity, PointMassMatrix at its grid point, MassDofProperty and
+    // The masses: PointMassInertia at its centre of gravity, PointMassMatrix at its grid point, MassDof and
     // MassDofInline between their grid points.
     std::vector<double> massPosition;      // 3 per mass
     std::vector<std::int32_t> massEid;     //
-    // M of PointMassInertia, M11 of PointMassMatrix, M of MassDofInline or of the MassProp of a MassDofProperty
+    // M of PointMassInertia, mass11 of PointMassMatrix, M of MassDofInline or of the MassProp of a MassDof
     std::vector<double> mass;
     std::vector<std::int64_t> massGridRow; //
 

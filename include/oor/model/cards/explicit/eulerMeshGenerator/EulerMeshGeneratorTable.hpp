@@ -18,16 +18,17 @@ struct EulerMeshGeneratorFormat
     [[nodiscard]] static std::optional<EulerMeshGeneratorCard> read(FieldReader& reader);
     static void write(const EulerMeshGeneratorCard& card, FieldWriter& writer);
 
-    // Gives the fields whose default depends on another field the value of that field (X0, Y0, Z0 of a BOX mesh from
-    // the reference point; TID-Y, TID-Z from TID-X; NBY, NBZ from NBX; NPY, NPZ from NPX), where they are blank. The
-    // reader and the Python constructor both call it, so a card built in memory is the card the text reads back as.
+    // Gives the fields whose default depends on another field the value of that field (originX, originY, originZ of a
+    // Box mesh from the reference point; resizeTableIdY, resizeTableIdZ from resizeTableIdX; cubeCountY, cubeCountZ
+    // from cubeCountX; partitionCountY, partitionCountZ from partitionCountX), where they are blank. The reader and the
+    // Python constructor both call it, so a card built in memory is the card the text reads back as.
     static void resolveDefaults(EulerMeshGeneratorCard& card);
 };
 
-// All the EulerMeshGenerator cards. The MID is unique among the EulerMeshGenerator cards (IdSpace::PerCardType) and is
+// All the EulerMeshGenerator cards. The id is unique among the EulerMeshGenerator cards (IdSpace::PerCardType) and is
 // in the category EulerMesh, which an EulerLagrangeCoupling, an EulerBarrier or a flow boundary names. An
-// EulerMeshGenerator names a property (EulerProp or EulerRegionProp), another mesh (SUBMESH), tables of resizing, a
-// coordinate system and the BIAS cards of the three directions.
+// EulerMeshGenerator names a property (EulerProp or EulerRegionProp), another mesh (subMeshId), tables of resizing, a
+// coordinate system and the EulerMeshBias cards of the three directions.
 class EulerMeshGeneratorTable final : public TypedTable<EulerMeshGeneratorTable, EulerMeshGeneratorCard>
 {
 public:

@@ -56,7 +56,7 @@
         ]
       }
     },
-    "FixedBoundaryDofs": {
+    "ReductionFixedDofs": {
       "fields": [],
       "group": {
         "name": "pairs",
@@ -76,7 +76,7 @@
         ]
       }
     },
-    "FixedBoundaryDofs1": {
+    "ReductionFixedDofList": {
       "fields": [
         {
           "name": "components",
@@ -98,7 +98,7 @@
         ]
       }
     },
-    "FreeBoundaryDofs": {
+    "ReductionFreeDofs": {
       "fields": [],
       "group": {
         "name": "pairs",
@@ -118,7 +118,7 @@
         ]
       }
     },
-    "FreeBoundaryDofs1": {
+    "ReductionFreeDofList": {
       "fields": [
         {
           "name": "components",
@@ -402,7 +402,7 @@
         ]
       }
     },
-    "SuperelementDesignResp2": {
+    "SuperelementDesignRespCombined": {
       "fields": [
         {
           "name": "id",
@@ -506,7 +506,7 @@
             }
           },
           {
-            "key": "DesignResp1",
+            "key": "DesignRespStructural",
             "name": "responses",
             "fields": [],
             "list": {
@@ -557,7 +557,7 @@
             }
           },
           {
-            "key": "DesignPropRelation1",
+            "key": "DesignPropRelationLinear",
             "name": "propRelations",
             "fields": [],
             "list": {
@@ -580,7 +580,7 @@
             }
           },
           {
-            "key": "DesignElemRelation1",
+            "key": "DesignElemRelationLinear",
             "name": "elemRelations",
             "fields": [],
             "list": {
@@ -603,7 +603,7 @@
             }
           },
           {
-            "key": "DesignMatRelation1",
+            "key": "DesignMatRelationLinear",
             "name": "matRelations",
             "fields": [],
             "list": {
@@ -626,7 +626,7 @@
             }
           },
           {
-            "key": "DesignPropRelation2",
+            "key": "DesignPropRelationEquation",
             "name": "propRelations2",
             "fields": [],
             "list": {
@@ -649,7 +649,7 @@
             }
           },
           {
-            "key": "DesignElemRelation2",
+            "key": "DesignElemRelationEquation",
             "name": "elemRelations2",
             "fields": [],
             "list": {
@@ -672,7 +672,7 @@
             }
           },
           {
-            "key": "DesignMatRelation2",
+            "key": "DesignMatRelationEquation",
             "name": "matRelations2",
             "fields": [],
             "list": {
@@ -697,7 +697,7 @@
         ]
       }
     },
-    "SuperelementDesignResp3": {
+    "SuperelementDesignRespUserRoutine": {
       "fields": [
         {
           "name": "id",
@@ -778,7 +778,7 @@
             }
           },
           {
-            "key": "DesignResp1",
+            "key": "DesignRespStructural",
             "name": "responses",
             "fields": [],
             "list": {
@@ -829,7 +829,7 @@
             }
           },
           {
-            "key": "DesignPropRelation1",
+            "key": "DesignPropRelationLinear",
             "name": "propRelations",
             "fields": [],
             "list": {
@@ -852,7 +852,7 @@
             }
           },
           {
-            "key": "DesignElemRelation1",
+            "key": "DesignElemRelationLinear",
             "name": "elemRelations",
             "fields": [],
             "list": {
@@ -875,7 +875,7 @@
             }
           },
           {
-            "key": "DesignMatRelation1",
+            "key": "DesignMatRelationLinear",
             "name": "matRelations",
             "fields": [],
             "list": {
@@ -898,7 +898,7 @@
             }
           },
           {
-            "key": "DesignPropRelation2",
+            "key": "DesignPropRelationEquation",
             "name": "propRelations2",
             "fields": [],
             "list": {
@@ -921,7 +921,7 @@
             }
           },
           {
-            "key": "DesignElemRelation2",
+            "key": "DesignElemRelationEquation",
             "name": "elemRelations2",
             "fields": [],
             "list": {
@@ -944,7 +944,7 @@
             }
           },
           {
-            "key": "DesignMatRelation2",
+            "key": "DesignMatRelationEquation",
             "name": "matRelations2",
             "fields": [],
             "list": {
@@ -1135,7 +1135,7 @@
         ]
       }
     },
-    "SuperelementFixedDofSet1": {
+    "SuperelementFixedDofSetList": {
       "fields": [
         {
           "name": "superelementId",
@@ -1221,7 +1221,7 @@
         ]
       }
     },
-    "SuperelementFreeDofSet1": {
+    "SuperelementFreeDofSetList": {
       "fields": [
         {
           "name": "superelementId",
@@ -1307,7 +1307,7 @@
         ]
       }
     },
-    "SuperelementGeneralizedDofSet1": {
+    "SuperelementGeneralizedDofSetList": {
       "fields": [
         {
           "name": "superelementId",
@@ -1666,7 +1666,7 @@
         ]
       }
     },
-    "SuperelementUserDofSet1": {
+    "SuperelementUserDofSetList": {
       "fields": [
         {
           "name": "superelementId",

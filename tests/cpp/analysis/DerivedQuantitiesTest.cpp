@@ -138,7 +138,7 @@ TEST_CASE("the eigenvalues of a general solid state have the right invariants", 
 
 TEST_CASE("the surface of a shell is a fibre or the mean of two, by place", "[analysis][derived]")
 {
-    // two elements, Z1 and Z2 each: oxx oyy txy
+    // two elements, fiberDistance1 and fiberDistance2 each: oxx oyy txy
     const auto table = shells({10, 0, 0, 30, 20, 5, 50, 0, 0, -40, 0, 0}, {10, 10, 20, 20}, {1, 2, 1, 2});
     const auto z2 = DerivedQuantities::surface(*table, Surface::Z2);
     REQUIRE(z2->data()->layers == std::vector<std::int32_t>{2, 2});

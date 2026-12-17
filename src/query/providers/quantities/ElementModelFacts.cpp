@@ -51,7 +51,7 @@ std::optional<model::IsoMatCard> isotropicMaterial(const model::Model& model, ba
 }
 
 // The corners of a shell element card: their grid points and the thicknesses the card gives them (negative: blank),
-// with TFLAG (1: the thicknesses are fractions of the thickness of the property).
+// with thicknessFlag (1: the thicknesses are fractions of the thickness of the property).
 struct ShellCorners
 {
     std::size_t count = 0;
@@ -127,10 +127,10 @@ const ShellFacts& ElementModelFacts::shell(std::int32_t resultEid)
         if (shell.membraneMatId <= 0 || (shell.bendingMatId != 0 && shell.bendingMatId != shell.membraneMatId) ||
             shell.couplingMatId != 0 || std::fabs(shell.bendingStiffnessRatio - 1.0) > 1e-12)
         {
-            facts.why =
-                "the ShellProp " + std::to_string(card.pid) +
-                " does not have one material for membrane and bending with the plain bending stiffness (MID1 = MID2, "
-                "12I/T**3 = 1, no MID4)";
+            facts.why = "the ShellProp " + std::to_string(card.pid) +
+                        " does not have one material for membrane and bending with the plain bending stiffness "
+                        "(membraneMatId = bendingMatId, "
+                        "12I/T**3 = 1, no MID4)";
             break;
         }
         std::string why;
@@ -214,8 +214,8 @@ const ElementModelFacts::ShellPlaces& ElementModelFacts::shellPlaces(std::int32_
         places.ok = true;
         for (std::size_t corner = 0; corner < corners->count; ++corner)
         {
-            // a blank corner thickness, and every corner of a laminate, has the thickness of the property; TFLAG 1
-            // gives the corner thicknesses as fractions of it
+            // a blank corner thickness, and every corner of a laminate, has the thickness of the property;
+            // thicknessFlag 1 gives the corner thicknesses as fractions of it
             const double given = corners->thickness[corner];
             const double here =
                 laminate || given < 0.0 ? thickness : (corners->thicknessFlag == 1 ? given * thickness : given);

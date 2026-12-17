@@ -80,11 +80,11 @@ double given(double value)
     return value > 0.0 ? value : NOT_A_NUMBER;
 }
 
-// elementAllowables: the allowables the margins use for each element (and ply), resolved without results (the
-// building blocks for the plugin packages; a companion package). The rules are those of `margins` and come
-// from the same functions (MaterialAllowables.hpp): the caller's allowables by element, property, material or for all,
-// else the IsoMat field (ST in tension, SC in compression), the OrthoMat2D of each ply (the failure index is limited to
-// 1), the caller's pair (Ta, Sa) for a fastener.
+// elementAllowables: the allowables the margins use for each element (and ply), resolved without results (the building
+// blocks for the plugin packages; a companion package). The rules are those of `margins` and come from the same
+// functions (MaterialAllowables.hpp): the caller's allowables by element, property, material or for all, else the
+// IsoMat field (tensionAllowable in tension, compressionAllowable in compression), the OrthoMat2D of each ply (the
+// failure index is limited to 1), the caller's pair (Ta, Sa) for a fastener.
 class ElementAllowablesQuery final : public QueryBase
 {
 public:
@@ -186,7 +186,8 @@ public:
     }
 
 private:
-    // ST, SC, SS of an IsoMat (IsoMat) into the first three columns (NaN for a blank field or another material card).
+    // tensionAllowable, compressionAllowable, shearAllowable of an IsoMat (IsoMat) into the first three columns (NaN
+    // for a blank field or another material card).
     static void readIsoMat(const model::Model& model, std::int32_t mid, std::array<double, 12>& raw)
     {
         if (const auto fields = isoMatStressLimits(model, mid))
@@ -197,8 +198,9 @@ private:
         }
     }
 
-    // The plies of the laminate of an element, one row each, with the allowables of their OrthoMat2D and the SB of the
-    // laminate; `bond`: the bonding index is judged (against 1, when the laminate has an SB).
+    // The plies of the laminate of an element, one row each, with the allowables of their OrthoMat2D and the
+    // bondAllowable of the laminate; `bond`: the bonding index is judged (against 1, when the laminate has a
+    // bondAllowable).
     static void addPlies(const model::Model& model, AllowableRows& rows, const CallerAllowables& caller,
                          std::int32_t eid, std::uint16_t elementType, std::int32_t pid, bool bond)
     {
@@ -232,9 +234,10 @@ private:
             if (bond)
             {
                 const bool hasBond = laminate->bondAllowable > 0.0;
-                const std::string source = byCaller  ? "caller"
-                                           : hasBond ? "bonding index (CompProp SB)"
-                                                     : "no SB (the laminate gives no allowable interlaminar shear)";
+                const std::string source =
+                    byCaller  ? "caller"
+                    : hasBond ? "bonding index (CompProp bondAllowable)"
+                              : "no bondAllowable (the laminate gives no allowable interlaminar shear)";
                 rows.add(eid, card, pid, number, ply.globalId, ply.material,
                          byCaller.value_or(hasBond ? 1.0 : NOT_A_NUMBER), source, raw,
                          material ? std::optional<bool>(material->strainAllowables) : std::nullopt);
@@ -257,11 +260,14 @@ private:
         info.family = "T1";
         info.description =
             "The allowables the margins use for each element (and ply), without results (what margins "
-            "divides by, for a caller who forms its own): criterion \"vonMises\" or \"maxPrincipal\" (the IsoMat ST), "
-            "\"minPrincipal\" (the IsoMat SC), \"composite\" (one row per ply: the allowables of its OrthoMat2D, the "
+            "divides by, for a caller who forms its own): criterion \"vonMises\" or \"maxPrincipal\" (the IsoMat "
+            "tensionAllowable), "
+            "\"minPrincipal\" (the IsoMat compressionAllowable), \"composite\" (one row per ply: the allowables of its "
+            "OrthoMat2D, the "
             "failure "
             "index limited to 1), \"bond\" (one row per ply: the bonding index limited to 1, when the laminate has an "
-            "SB, given in `sb`), \"fastener\" (the pair Ta, Sa the caller gives). allowables: as in margins, by "
+            "bondAllowable, given in `sb`), \"fastener\" (the pair Ta, Sa the caller gives). allowables: as in "
+            "margins, by "
             "(\"element\", elementId), (\"property\", propId), (\"material\", mid) or one value for all, and they come "
             "first. "
             "allowable is the value the margins compare with; allowableSource says where it comes from, or why there "

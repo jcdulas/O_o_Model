@@ -17,18 +17,19 @@
 namespace oor::model
 {
 
-// The first and the last integration point when the fields are blank (the format reference: INT1 = 1, INTN = 4).
+// The first and the last integration point when the fields are blank (the format: firstPoint = 1, lastPoint = 4).
 inline constexpr std::int32_t INITIAL_STATE_FIRST_POINT = 1;
 inline constexpr std::int32_t INITIAL_STATE_LAST_POINT = 4;
 
-// format reference fields 1 to 6: EID1  EID2  INT1  INTN  LAY1  LAYN. The elements are the range from EID1 to EID2 (the
-// elements of the range that exist: a gap is skipped, as in every THRU range), the integration points INT1 to INTN of
-// each, and the layers LAY1 to LAYN of a beam or shell (zero or blank when the model has none).
+// format fields 1 to 6: firstElemId  lastElemId  firstPoint  lastPoint  firstLayer  lastLayer. The elements are the
+// range from firstElemId to lastElemId (the elements of the range that exist: a gap is skipped, as in every Through
+// range), the integration points firstPoint to lastPoint of each, and the layers firstLayer to lastLayer of a beam or
+// shell (zero or blank when the model has none).
 struct InitialStateRange
 {
     base::EntityId firstElemId = 0; // the first element, required
     base::EntityId lastElemId =
-        0; // the last element: stored resolved (EID1 when the field is blank), so it is always written
+        0; // the last element: stored resolved (firstElemId when the field is blank), so it is always written
     std::int32_t firstPoint = INITIAL_STATE_FIRST_POINT; // the first integration point
     std::int32_t lastPoint = INITIAL_STATE_LAST_POINT;   // the last integration point
     std::int32_t firstLayer = 0;                         // the first layer, 0 when blank
@@ -37,7 +38,7 @@ struct InitialStateRange
     [[nodiscard]] bool operator==(const InitialStateRange&) const noexcept = default;
 };
 
-// Reads fields 1 to 6. A zero EID2 is a blank one (a last element of 0 would be below the first).
+// Reads fields 1 to 6. A zero lastElemId is a blank one (a last element of 0 would be below the first).
 [[nodiscard]] inline InitialStateRange readInitialStateRange(FieldReader& reader)
 {
     InitialStateRange range;
@@ -52,7 +53,8 @@ struct InitialStateRange
     return range;
 }
 
-// Writes fields 1 to 6: EID2 always (it holds a default that depends on EID1), the others unless they are blank.
+// Writes fields 1 to 6: lastElemId always (it holds a default that depends on firstElemId), the others unless they are
+// blank.
 inline void writeInitialStateRange(FieldWriter& writer, const InitialStateRange& range)
 {
     writer.integer(1, range.firstElemId);
@@ -98,7 +100,7 @@ inline void writeInitialStateRange(FieldWriter& writer, const InitialStateRange&
     return std::nullopt;
 }
 
-// The elements of a range are the two ends of a THRU list: each is an element the model may lack.
+// The elements of a range are the two ends of a Through list: each is an element the model may lack.
 inline void visitInitialStateRange(ReferenceVisitor& visitor, InitialStateRange& range)
 {
     visitId(visitor, "firstElemId", ReferenceTarget::ElementInRange, range.firstElemId);

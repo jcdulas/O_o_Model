@@ -19,7 +19,7 @@ struct ModuleLabelFormat
     static void write(const ModuleLabelCard& card, FieldWriter& writer);
 };
 
-// All the ModuleLabel cards. The MID is the ID, unique among them (IdSpace::PerCardType, category Other: one label for
+// All the ModuleLabel cards. The id is the ID, unique among them (IdSpace::PerCardType, category Other: one label for
 // each module). A module is not a card of the model, so the card names no other card. One column for each field.
 class ModuleLabelTable final : public TypedTable<ModuleLabelTable, ModuleLabelCard>
 {

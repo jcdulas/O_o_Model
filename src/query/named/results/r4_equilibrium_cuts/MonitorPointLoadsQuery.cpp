@@ -36,13 +36,15 @@ protected:
         const QueryArguments& arguments = context.arguments();
         const std::int64_t system = context.resultantSystem();
         if (system != 0 || context.selection().hasFrame())
-            throw QueryError("monitorPointLoads gives the loads along the CD axes of each point: it takes no frame");
+            throw QueryError(
+                "monitorPointLoads gives the loads along the displacementFrameId axes of each point: it takes no "
+                "frame");
         MonitorRequest request;
         request.names = arguments.texts("names");
         for (const std::string& card : arguments.texts("cards"))
         {
-            // a card type ("MonitorIntegratedLoad1") or its keyword in the standard dictionary
-            // ("MonitorIntegratedLoad1")
+            // a card type ("MonitorIntegratedLoad") or its keyword in the standard dictionary
+            // ("MonitorIntegratedLoad")
             request.cards.push_back(card);
         }
         MonitorLoadSet set;
@@ -171,21 +173,23 @@ private:
         info.resultQuery = true;
         info.description =
             "The integrated loads of the monitor points, for each point, side, contribution, subcase and step, along "
-            "the CD axes of the point and about its point. They are read from the monitor point table "
-            "of the results (the named result `monitorPointLoads`): a MonitorIntegratedLoad1 gives its "
+            "the displacementFrameId axes of the point and about its point. They are read from the monitor point table "
+            "of the results (the named result `monitorPointLoads`): a MonitorIntegratedLoad gives its "
             "structural contributions (inertial, external, flexible increment, gust) and its aerodynamic ones "
             "(flexible increment, gust), with their totals (totalAero = flexible + gust; total = "
-            "inertial + external + flexible + gust on the structure); a MonitorNodeForceSum3 gives its `resultant`. A "
-            "MonitorNodeForceSum3 that "
+            "inertial + external + flexible + gust on the structure); a MonitorNodeForceSum gives its `resultant`. A "
+            "MonitorNodeForceSum that "
             "the results do not store is computed from the grid point forces (the forces of the "
-            "elements of ELEMSET at the grid points of GRIDSET and the loads XFLAG does not exclude; it needs the "
-            "model). `pointX pointY pointZ` is the point in the basic system (null when its CP is not 0 and no "
+            "elements of elementSetId at the grid points of nodeSetId and the loads excludedForces does not exclude; "
+            "it needs the "
+            "model). `pointX pointY pointZ` is the point in the basic system (null when its positionFrameId is not 0 "
+            "and no "
             "model gives the system). A component the point does not monitor is null.";
         info.parameters = {
             parameter("names", ParameterKind::TextList, "None", "the monitor points to give, by name (None: all)"),
             parameter(
                 "cards", ParameterKind::TextList, "None",
-                "the card types to give: \"MonitorIntegratedLoad1\", \"MonitorElemLoad2\", \"MonitorNodeForceSum3\", "
+                "the card types to give: \"MonitorIntegratedLoad\", \"MonitorElemLoad\", \"MonitorNodeForceSum\", "
                 "\"AeroControlSurface\" (a hinge moment), or their keywords (None: all)")};
         info.defaultSort = "name, side, contribution, subcase, [step]";
         ColumnListBuilder columns;

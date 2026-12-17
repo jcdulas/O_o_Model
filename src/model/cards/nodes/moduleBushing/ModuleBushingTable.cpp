@@ -12,10 +12,11 @@ std::optional<ModuleBushingCard> ModuleBushingFormat::read(FieldReader& reader)
 {
     ModuleBushingCard card;
     card.id = reader.requiredInteger(1, "id");
-    card.propId = reader.integer(2, "propId", card.id); // format reference: PID defaults to EID
+    card.propId = reader.integer(2, "propId", card.id); // format: propId defaults to id
     card.nodeA = reader.requiredInteger(3, "nodeA");
     card.nodeB = reader.integer(4, "nodeB", 0); // blank: grounded
-    // Field 5 is GO (an integer) or X1 (a real); X2 and X3 only count when X1 is there, as for the Bushing.
+    // Field 5 is orientationNode (an integer) or position1 (a real); position2 and position3 only count when position1
+    // is there, as for the Bushing.
     if (const auto orientation = reader.integerOrReal(5, "orientationNode/position1"))
     {
         if (std::holds_alternative<std::int32_t>(*orientation))
@@ -105,14 +106,14 @@ void ModuleBushingFormat::write(const ModuleBushingCard& card, FieldWriter& writ
     }
     else if (card.hasVector())
     {
-        // X2 and X3 are only read when X1 is there: the three are written together.
+        // position2 and position3 are only read when position1 is there: the three are written together.
         writer.real(5, card.orientationVector[0]);
         writer.real(6, card.orientationVector[1]);
         writer.real(7, card.orientationVector[2]);
     }
     if (card.frameId != ModuleBushingCard::NO_FRAME_ID)
         writer.integer(8, card.frameId);
-    // S is a static default (0.5): a blank is 0.5, and a written 0.0 must stay 0.0.
+    // offsetFraction is a static default (0.5): a blank is 0.5, and a written 0.0 must stay 0.0.
     writer.realUnlessDefault(9, card.offsetFraction, ModuleBushingCard::DEFAULT_OFFSET_FRACTION);
     writer.integerUnlessDefault(10, card.offsetFrameId, ModuleBushingCard::NO_OFFSET_FRAME_ID);
     writer.realUnlessDefault(11, card.offsets[0], 0.0);
@@ -155,8 +156,9 @@ void ModuleBushingTable::visitReferences(std::uint32_t row, ReferenceVisitor& vi
     visitId(visitor, "propId", ReferenceTarget::Property, card.propId);
     visitBoundaryId(visitor, "nodeA", ReferenceTarget::Node, card.moduleIdA, card.nodeA);
     visitBoundaryId(visitor, "nodeB", ReferenceTarget::Node, card.moduleIdB, card.nodeB);
-    // GO, CID and OCID are in module MODC; CID 0 is the basic system and NO_FRAME_ID is blank, neither is a card (the
-    // same for OCID), and visitBoundaryId skips an ID that is not positive.
+    // orientationNode, frameId and offsetFrameId are in module orientationModuleId; frameId 0 is the basic system and
+    // NO_FRAME_ID is blank, neither is a card (the same for offsetFrameId), and visitBoundaryId skips an ID that is not
+    // positive.
     visitBoundaryId(visitor, "orientationNode", ReferenceTarget::Node, card.orientationModuleId, card.orientationNode);
     visitBoundaryId(visitor, "frameId", ReferenceTarget::Coordinate, card.orientationModuleId, card.frameId);
     visitBoundaryId(visitor, "offsetFrameId", ReferenceTarget::Coordinate, card.orientationModuleId,

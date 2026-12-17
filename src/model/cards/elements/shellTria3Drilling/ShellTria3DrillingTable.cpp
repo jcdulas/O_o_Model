@@ -9,13 +9,13 @@ std::optional<ShellTria3DrillingCard> ShellTria3DrillingFormat::read(FieldReader
 {
     ShellTria3DrillingCard card;
     card.id = reader.requiredInteger(1, "id");
-    card.propId = reader.integer(2, "propId", card.id); // format reference: PID defaults to EID
+    card.propId = reader.integer(2, "propId", card.id); // format: propId defaults to id
     for (int index = 0; index < 3; ++index)
     {
         static constexpr const char* NAMES[3] = {"node1", "node2", "node3"};
         card.nodes[static_cast<std::size_t>(index)] = reader.requiredInteger(3 + index, NAMES[index]);
     }
-    // Field 6 is THETA (a real) or MCID (an integer).
+    // Field 6 is materialAngle (a real) or matFrameId (an integer).
     if (const auto angleOrSystem = reader.integerOrReal(6, "materialAngle/matFrameId"))
     {
         if (std::holds_alternative<std::int32_t>(*angleOrSystem))

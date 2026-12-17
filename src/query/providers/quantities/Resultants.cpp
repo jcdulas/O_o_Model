@@ -315,11 +315,11 @@ namespace
 // ---- the reactions
 // ---------------------------------------------------------------------------------------------------
 
-// Reactions, first way: the SPC force table of the result file.
+// Reactions, first way: the constraint force table of the result file.
 class SinglePointConstrForceTableProvider final : public ResultantProvider
 {
 public:
-    [[nodiscard]] std::string name() const override { return "SPC force table of the result file"; }
+    [[nodiscard]] std::string name() const override { return "constraint force table of the result file"; }
     [[nodiscard]] Outcome provide(const ResultQueryContext& context, const ResultantRequest& request,
                                   ResultantSet& sink) const override
     {
@@ -327,7 +327,8 @@ public:
         sortTables(tables);
         if (tables.empty())
             return {0,
-                    "the result file has no SPC force table (output of SPCFORCES was not requested, or the subcases "
+                    "the result file has no constraint force table (output of SinglePointConstrForceOutput was not "
+                    "requested, or the subcases "
                     "asked for have none)"};
         ResultNodePositions positions(context);
         Outcome outcome;
@@ -358,7 +359,7 @@ public:
         std::vector<TableRef> tables = context.resultantTables(results::ResultKind::NodePointForces);
         sortTables(tables);
         if (tables.empty())
-            return {0, "the result file has no grid point force table (output of GPFORCE was not requested)"};
+            return {0, "the result file has no grid point force table (output of NodeForceOutput was not requested)"};
         ResultNodePositions positions(context);
         Outcome outcome;
         bool anyLabel = false;
@@ -383,7 +384,7 @@ public:
 // ---- the applied loads
 // -------------------------------------------------------------------------------------------------
 
-// Applied loads, first way: the applied-load table (OLOAD) of the result file.
+// Applied loads, first way: the applied-load table (AppliedLoadOutput) of the result file.
 class AppliedLoadTableProvider final : public ResultantProvider
 {
 public:
@@ -394,7 +395,7 @@ public:
         std::vector<TableRef> tables = context.resultantTables(results::ResultKind::AppliedLoads);
         sortTables(tables);
         if (tables.empty())
-            return {0, "the result file has no applied-load table (output of OLOAD was not requested)"};
+            return {0, "the result file has no applied-load table (output of AppliedLoadOutput was not requested)"};
         ResultNodePositions positions(context);
         Outcome outcome;
         for (const TableRef& ref : tables)

@@ -9,17 +9,16 @@ namespace oor::model
 
 // One SpringOffsetExplicit card: a spring with offsets, for the SOL 700 explicit solver only.
 //
-// Card layout:
-//   SpringOffsetExplicit  EID  PID  G1  G2
+// Record: SpringOffsetExplicit;id;propId;node1;node2
 //
-// PID names a SpringOffsetProp, a property card: the reference is a property reference and resolves. All
-// four fields are required positive integers. The format reference says nothing about the two grid points being
+// propId names a SpringOffsetProp, a property card: the reference is a property reference and resolves. All
+// four fields are required positive integers. The format says nothing about the two grid points being
 // different, so the card does not require it.
 struct SpringOffsetExplicitCard
 {
     base::EntityId id = 0;
     base::EntityId propId = 0;
-    std::array<base::EntityId, 2> nodes = {}; // G1 and G2
+    std::array<base::EntityId, 2> nodes = {}; // node1 and node2
 };
 
 } // namespace oor::model

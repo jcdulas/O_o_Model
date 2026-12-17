@@ -27,7 +27,7 @@ std::optional<MonitorChordNormalCoeffsCard> MonitorChordNormalCoeffsFormat::read
     card.label = reader.spanText(2, 8);
     card.momentChordFraction =
         reader.real(MOMENT_CHORD_FRACTION_FIELD, "momentChordFraction", DEFAULT_MOMENT_CHORD_FRACTION);
-    // The CAERIDs fill the fields from the tenth on; a blank field is the padding of a continuation line. The word ALL
+    // The CAERIDs fill the fields from the tenth on; a blank field is the padding of a continuation line. The word All
     // is the first of them, and the only one.
     const int last = reader.lastUsedField();
     for (int field = FIRST_AERO_PANEL_FIELD; field <= last && !reader.failed(); ++field)
@@ -108,8 +108,8 @@ void MonitorChordNormalCoeffsTable::keepRows(const std::vector<std::uint32_t>& r
 
 void MonitorChordNormalCoeffsTable::visitReferences(std::uint32_t row, ReferenceVisitor& visitor)
 {
-    // The format reference supports AeroLiftingPanel1 elements only; the target is every aerodynamic element, and a
-    // rule between cards says which ones are AeroLiftingPanel1.
+    // The format supports AeroLiftingPanel elements only; the target is every aerodynamic element, and a
+    // rule between cards says which ones are AeroLiftingPanel.
     for (base::EntityId& id : m_cards.edit(row).aeroPanelIds)
         visitId(visitor, "aeroPanelIds", ReferenceTarget::AeroElement, id);
 }

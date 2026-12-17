@@ -9,7 +9,7 @@
 namespace oor::model
 {
 
-// The problem with the MACH of a parametric force, if there is one. The format reference gives a real of zero or more
+// The problem with the machNumber of a parametric force, if there is one. The format gives a real of zero or more
 // other than 1.0 for the three cards: zero is the incompressible limit, and 1.0 is neither subsonic nor supersonic. A
 // value above 1.0 is allowed (it needs the supersonic aerodynamic option of the program, which the card cannot know).
 [[nodiscard]] inline std::optional<CardProblem> checkForceMach(double mach)

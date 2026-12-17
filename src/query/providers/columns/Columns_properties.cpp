@@ -4,19 +4,18 @@
 #include "oor/base/text/DigitSets.hpp"
 #include "oor/base/text/TextUtilities.hpp"
 #include "oor/model/cards/properties/axisymHarmonicProp/AxisymHarmonicPropTable.hpp"
-#include "oor/model/cards/properties/axisymShellProp/AxisymShellPropTable.hpp"
 #include "oor/model/cards/properties/barProp/BarPropTable.hpp"
 #include "oor/model/cards/properties/barPropNonlinear/BarPropNonlinearTable.hpp"
 #include "oor/model/cards/properties/barShapeProp/BarShapePropTable.hpp"
+#include "oor/model/cards/properties/beam3Prop/Beam3PropTable.hpp"
 #include "oor/model/cards/properties/beamLumpedAreaProp/BeamLumpedAreaPropTable.hpp"
 #include "oor/model/cards/properties/beamProp/BeamPropTable.hpp"
-#include "oor/model/cards/properties/beamProp3/BeamProp3Table.hpp"
 #include "oor/model/cards/properties/beamShapeProp/BeamShapePropTable.hpp"
-#include "oor/model/cards/properties/bushProp/BushPropTable.hpp"
-#include "oor/model/cards/properties/bushProp1D/BushProp1DTable.hpp"
-#include "oor/model/cards/properties/bushProp2D/BushProp2DTable.hpp"
-#include "oor/model/cards/properties/bushProp2DFreq/BushProp2DFreqTable.hpp"
-#include "oor/model/cards/properties/bushPropFreq/BushPropFreqTable.hpp"
+#include "oor/model/cards/properties/bushing1DProp/Bushing1DPropTable.hpp"
+#include "oor/model/cards/properties/bushing2DProp/Bushing2DPropTable.hpp"
+#include "oor/model/cards/properties/bushing2DPropFreq/Bushing2DPropFreqTable.hpp"
+#include "oor/model/cards/properties/bushingProp/BushingPropTable.hpp"
+#include "oor/model/cards/properties/bushingPropFreq/BushingPropFreqTable.hpp"
 #include "oor/model/cards/properties/compProp/CompPropTable.hpp"
 #include "oor/model/cards/properties/compPropExplicit/CompPropExplicitTable.hpp"
 #include "oor/model/cards/properties/compPropFreqDamping/CompPropFreqDampingTable.hpp"
@@ -30,12 +29,12 @@
 #include "oor/model/cards/properties/fastenerProp/FastenerPropTable.hpp"
 #include "oor/model/cards/properties/fastenerPropFreq/FastenerPropFreqTable.hpp"
 #include "oor/model/cards/properties/gapProp/GapPropTable.hpp"
-#include "oor/model/cards/properties/heatCapacityProp5/HeatCapacityProp5Table.hpp"
+#include "oor/model/cards/properties/heatCapacityProp/HeatCapacityPropTable.hpp"
 #include "oor/model/cards/properties/massProp/MassPropTable.hpp"
 #include "oor/model/cards/properties/nonStructMass/NonStructMassTable.hpp"
-#include "oor/model/cards/properties/nonStructMass1/NonStructMass1Table.hpp"
+#include "oor/model/cards/properties/nonStructMassList/NonStructMassListTable.hpp"
 #include "oor/model/cards/properties/nonStructMassLumped/NonStructMassLumpedTable.hpp"
-#include "oor/model/cards/properties/nonStructMassLumped1/NonStructMassLumped1Table.hpp"
+#include "oor/model/cards/properties/nonStructMassLumpedList/NonStructMassLumpedListTable.hpp"
 #include "oor/model/cards/properties/nonStructMassUnion/NonStructMassUnionTable.hpp"
 #include "oor/model/cards/properties/perforatedShellProp/PerforatedShellPropTable.hpp"
 #include "oor/model/cards/properties/planeCompProp/PlaneCompPropTable.hpp"
@@ -48,6 +47,7 @@
 #include "oor/model/cards/properties/rodPropNonlinear/RodPropNonlinearTable.hpp"
 #include "oor/model/cards/properties/shearPanelProp/ShearPanelPropTable.hpp"
 #include "oor/model/cards/properties/shearPanelPropNonlinear/ShearPanelPropNonlinearTable.hpp"
+#include "oor/model/cards/properties/shellAxisymProp/ShellAxisymPropTable.hpp"
 #include "oor/model/cards/properties/shellProp/ShellPropTable.hpp"
 #include "oor/model/cards/properties/shellPropNodal/ShellPropNodalTable.hpp"
 #include "oor/model/cards/properties/shellPropNonlinear/ShellPropNonlinearTable.hpp"
@@ -103,18 +103,18 @@ void registerPropertiesColumns(StoredColumnCatalogue& catalogue)
             { return exportVariableColumn(model->template table<NonStructMassTable>().targetValuesColumn()); });
     }
     {
-        using model::NonStructMass1Table;
-        const std::uint16_t type = model::typeIndexOf<NonStructMass1Table>();
+        using model::NonStructMassListTable;
+        const std::uint16_t type = model::typeIndexOf<NonStructMassListTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<NonStructMass1Table>().idColumn()); });
+                       { return exportColumn(model->template table<NonStructMassListTable>().idColumn()); });
         registerColumn(catalogue, type, "type",
-                       [](const auto& model) { return nonStructMassTypeColumn<NonStructMass1Table>(model); });
+                       [](const auto& model) { return nonStructMassTypeColumn<NonStructMassListTable>(model); });
         registerColumn(catalogue, type, "nonStructMass", [](const auto& model)
-                       { return exportColumn(model->template table<NonStructMass1Table>().nonStructMassColumn()); });
+                       { return exportColumn(model->template table<NonStructMassListTable>().nonStructMassColumn()); });
         registerColumn(catalogue, type, "all", [](const auto& model)
-                       { return exportColumn(model->template table<NonStructMass1Table>().allColumn()); });
+                       { return exportColumn(model->template table<NonStructMassListTable>().allColumn()); });
         registerColumn(catalogue, type, "runs", [](const auto& model)
-                       { return exportVariableColumn(model->template table<NonStructMass1Table>().runsColumn()); });
+                       { return exportVariableColumn(model->template table<NonStructMassListTable>().runsColumn()); });
     }
     {
         using model::NonStructMassUnionTable;
@@ -139,34 +139,34 @@ void registerPropertiesColumns(StoredColumnCatalogue& catalogue)
             { return exportVariableColumn(model->template table<NonStructMassLumpedTable>().targetValuesColumn()); });
     }
     {
-        using model::NonStructMassLumped1Table;
-        const std::uint16_t type = model::typeIndexOf<NonStructMassLumped1Table>();
+        using model::NonStructMassLumpedListTable;
+        const std::uint16_t type = model::typeIndexOf<NonStructMassLumpedListTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<NonStructMassLumped1Table>().idColumn()); });
+                       { return exportColumn(model->template table<NonStructMassLumpedListTable>().idColumn()); });
         registerColumn(catalogue, type, "type",
-                       [](const auto& model) { return nonStructMassTypeColumn<NonStructMassLumped1Table>(model); });
+                       [](const auto& model) { return nonStructMassTypeColumn<NonStructMassLumpedListTable>(model); });
         registerColumn(
             catalogue, type, "nonStructMass", [](const auto& model)
-            { return exportColumn(model->template table<NonStructMassLumped1Table>().nonStructMassColumn()); });
+            { return exportColumn(model->template table<NonStructMassLumpedListTable>().nonStructMassColumn()); });
         registerColumn(catalogue, type, "all", [](const auto& model)
-                       { return exportColumn(model->template table<NonStructMassLumped1Table>().allColumn()); });
+                       { return exportColumn(model->template table<NonStructMassLumpedListTable>().allColumn()); });
         registerColumn(
             catalogue, type, "runs", [](const auto& model)
-            { return exportVariableColumn(model->template table<NonStructMassLumped1Table>().runsColumn()); });
+            { return exportVariableColumn(model->template table<NonStructMassLumpedListTable>().runsColumn()); });
     }
     {
-        using model::AxisymShellPropTable;
-        const std::uint16_t type = model::typeIndexOf<AxisymShellPropTable>();
+        using model::ShellAxisymPropTable;
+        const std::uint16_t type = model::typeIndexOf<ShellAxisymPropTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<AxisymShellPropTable>().idColumn()); });
+                       { return exportColumn(model->template table<ShellAxisymPropTable>().idColumn()); });
         registerColumn(catalogue, type, "matId", [](const auto& model)
-                       { return exportColumn(model->template table<AxisymShellPropTable>().matIdColumn()); });
+                       { return exportColumn(model->template table<ShellAxisymPropTable>().matIdColumn()); });
         registerColumn(catalogue, type, "thickness1", [](const auto& model)
-                       { return exportColumn(model->template table<AxisymShellPropTable>().thickness1Column()); });
+                       { return exportColumn(model->template table<ShellAxisymPropTable>().thickness1Column()); });
         registerColumn(catalogue, type, "thickness2", [](const auto& model)
-                       { return exportColumn(model->template table<AxisymShellPropTable>().thickness2Column()); });
+                       { return exportColumn(model->template table<ShellAxisymPropTable>().thickness2Column()); });
         registerColumn(catalogue, type, "analysisType", [](const auto& model)
-                       { return exportColumn(model->template table<AxisymShellPropTable>().analysisTypeColumn()); });
+                       { return exportColumn(model->template table<ShellAxisymPropTable>().analysisTypeColumn()); });
     }
     {
         using model::AxisymHarmonicPropTable;
@@ -293,34 +293,34 @@ void registerPropertiesColumns(StoredColumnCatalogue& catalogue)
                        { return exportColumn(model->template table<BeamPropTable>().neutralAxisColumn()); });
     }
     {
-        using model::BeamProp3Table;
-        const std::uint16_t type = model::typeIndexOf<BeamProp3Table>();
+        using model::Beam3PropTable;
+        const std::uint16_t type = model::typeIndexOf<Beam3PropTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<BeamProp3Table>().idColumn()); });
+                       { return exportColumn(model->template table<Beam3PropTable>().idColumn()); });
         registerColumn(catalogue, type, "matId", [](const auto& model)
-                       { return exportColumn(model->template table<BeamProp3Table>().matIdColumn()); });
+                       { return exportColumn(model->template table<Beam3PropTable>().matIdColumn()); });
         registerColumn(catalogue, type, "section", [](const auto& model)
-                       { return exportColumn(model->template table<BeamProp3Table>().sectionColumn()); });
+                       { return exportColumn(model->template table<Beam3PropTable>().sectionColumn()); });
         registerColumn(catalogue, type, "stressPoints", [](const auto& model)
-                       { return exportColumn(model->template table<BeamProp3Table>().stressPointsColumn()); });
+                       { return exportColumn(model->template table<Beam3PropTable>().stressPointsColumn()); });
         registerColumn(catalogue, type, "stressOutput", [](const auto& model)
-                       { return exportColumn(model->template table<BeamProp3Table>().stressOutputColumn()); });
+                       { return exportColumn(model->template table<Beam3PropTable>().stressOutputColumn()); });
         registerColumn(catalogue, type, "shearFactor", [](const auto& model)
-                       { return exportColumn(model->template table<BeamProp3Table>().shearFactorColumn()); });
+                       { return exportColumn(model->template table<Beam3PropTable>().shearFactorColumn()); });
         registerColumn(catalogue, type, "neutralAxis", [](const auto& model)
-                       { return exportColumn(model->template table<BeamProp3Table>().neutralAxisColumn()); });
+                       { return exportColumn(model->template table<Beam3PropTable>().neutralAxisColumn()); });
         registerColumn(catalogue, type, "nsmCenter", [](const auto& model)
-                       { return exportColumn(model->template table<BeamProp3Table>().nsmCenterColumn()); });
+                       { return exportColumn(model->template table<Beam3PropTable>().nsmCenterColumn()); });
         registerColumn(catalogue, type, "nsmInertia", [](const auto& model)
-                       { return exportColumn(model->template table<BeamProp3Table>().nsmInertiaColumn()); });
+                       { return exportColumn(model->template table<Beam3PropTable>().nsmInertiaColumn()); });
         registerColumn(catalogue, type, "warpingCoefficient", [](const auto& model)
-                       { return exportColumn(model->template table<BeamProp3Table>().warpingCoefficientColumn()); });
+                       { return exportColumn(model->template table<Beam3PropTable>().warpingCoefficientColumn()); });
         registerColumn(catalogue, type, "gaussStress", [](const auto& model)
-                       { return exportColumn(model->template table<BeamProp3Table>().gaussStressColumn()); });
+                       { return exportColumn(model->template table<Beam3PropTable>().gaussStressColumn()); });
         registerColumn(catalogue, type, "warpingGiven", [](const auto& model)
-                       { return exportColumn(model->template table<BeamProp3Table>().warpingGivenColumn()); });
+                       { return exportColumn(model->template table<Beam3PropTable>().warpingGivenColumn()); });
         registerColumn(catalogue, type, "warping", [](const auto& model)
-                       { return exportColumn(model->template table<BeamProp3Table>().warpingColumn()); });
+                       { return exportColumn(model->template table<Beam3PropTable>().warpingColumn()); });
     }
     {
         using model::BeamShapePropTable;
@@ -384,107 +384,110 @@ void registerPropertiesColumns(StoredColumnCatalogue& catalogue)
                        { return exportColumn(model->template table<CurvedBeamPropTable>().centerZColumn()); });
     }
     {
-        using model::BushProp2DFreqTable;
-        const std::uint16_t type = model::typeIndexOf<BushProp2DFreqTable>();
+        using model::Bushing2DPropFreqTable;
+        const std::uint16_t type = model::typeIndexOf<Bushing2DPropFreqTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<BushProp2DFreqTable>().idColumn()); });
+                       { return exportColumn(model->template table<Bushing2DPropFreqTable>().idColumn()); });
         registerColumn(
             catalogue, type, "stiffnessTableIds", [](const auto& model)
-            { return exportColumn(model->template table<BushProp2DFreqTable>().stiffnessTableIdsColumn()); });
-        registerColumn(catalogue, type, "dampingTableIds", [](const auto& model)
-                       { return exportColumn(model->template table<BushProp2DFreqTable>().dampingTableIdsColumn()); });
+            { return exportColumn(model->template table<Bushing2DPropFreqTable>().stiffnessTableIdsColumn()); });
+        registerColumn(
+            catalogue, type, "dampingTableIds", [](const auto& model)
+            { return exportColumn(model->template table<Bushing2DPropFreqTable>().dampingTableIdsColumn()); });
         registerColumn(catalogue, type, "massTableIds", [](const auto& model)
-                       { return exportColumn(model->template table<BushProp2DFreqTable>().massTableIdsColumn()); });
+                       { return exportColumn(model->template table<Bushing2DPropFreqTable>().massTableIdsColumn()); });
     }
     {
-        using model::BushPropTable;
-        const std::uint16_t type = model::typeIndexOf<BushPropTable>();
+        using model::BushingPropTable;
+        const std::uint16_t type = model::typeIndexOf<BushingPropTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<BushPropTable>().idColumn()); });
+                       { return exportColumn(model->template table<BushingPropTable>().idColumn()); });
         registerColumn(catalogue, type, "stiffness", [](const auto& model)
-                       { return exportColumn(model->template table<BushPropTable>().stiffnessColumn()); });
+                       { return exportColumn(model->template table<BushingPropTable>().stiffnessColumn()); });
         registerColumn(catalogue, type, "damping", [](const auto& model)
-                       { return exportColumn(model->template table<BushPropTable>().dampingColumn()); });
+                       { return exportColumn(model->template table<BushingPropTable>().dampingColumn()); });
         registerColumn(catalogue, type, "structuralDamping", [](const auto& model)
-                       { return exportColumn(model->template table<BushPropTable>().structuralDampingColumn()); });
+                       { return exportColumn(model->template table<BushingPropTable>().structuralDampingColumn()); });
         registerColumn(catalogue, type, "recovery", [](const auto& model)
-                       { return exportColumn(model->template table<BushPropTable>().recoveryColumn()); });
+                       { return exportColumn(model->template table<BushingPropTable>().recoveryColumn()); });
         registerColumn(catalogue, type, "mass", [](const auto& model)
-                       { return exportColumn(model->template table<BushPropTable>().massColumn()); });
+                       { return exportColumn(model->template table<BushingPropTable>().massColumn()); });
         registerColumn(catalogue, type, "thermal", [](const auto& model)
-                       { return exportColumn(model->template table<BushPropTable>().thermalColumn()); });
+                       { return exportColumn(model->template table<BushingPropTable>().thermalColumn()); });
     }
     {
-        using model::BushProp1DTable;
-        const std::uint16_t type = model::typeIndexOf<BushProp1DTable>();
+        using model::Bushing1DPropTable;
+        const std::uint16_t type = model::typeIndexOf<Bushing1DPropTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<BushProp1DTable>().idColumn()); });
+                       { return exportColumn(model->template table<Bushing1DPropTable>().idColumn()); });
         registerColumn(catalogue, type, "stiffness", [](const auto& model)
-                       { return exportColumn(model->template table<BushProp1DTable>().stiffnessColumn()); });
+                       { return exportColumn(model->template table<Bushing1DPropTable>().stiffnessColumn()); });
         registerColumn(catalogue, type, "damping", [](const auto& model)
-                       { return exportColumn(model->template table<BushProp1DTable>().dampingColumn()); });
+                       { return exportColumn(model->template table<Bushing1DPropTable>().dampingColumn()); });
         registerColumn(catalogue, type, "mass", [](const auto& model)
-                       { return exportColumn(model->template table<BushProp1DTable>().massColumn()); });
+                       { return exportColumn(model->template table<Bushing1DPropTable>().massColumn()); });
         registerColumn(catalogue, type, "stressFactor", [](const auto& model)
-                       { return exportColumn(model->template table<BushProp1DTable>().stressFactorColumn()); });
+                       { return exportColumn(model->template table<Bushing1DPropTable>().stressFactorColumn()); });
         registerColumn(catalogue, type, "strainFactor", [](const auto& model)
-                       { return exportColumn(model->template table<BushProp1DTable>().strainFactorColumn()); });
+                       { return exportColumn(model->template table<Bushing1DPropTable>().strainFactorColumn()); });
         registerColumn(catalogue, type, "groups", [](const auto& model)
-                       { return exportColumn(model->template table<BushProp1DTable>().groupsColumn()); });
+                       { return exportColumn(model->template table<Bushing1DPropTable>().groupsColumn()); });
         registerColumn(catalogue, type, "shockType", [](const auto& model)
-                       { return exportColumn(model->template table<BushProp1DTable>().shockTypeColumn()); });
+                       { return exportColumn(model->template table<Bushing1DPropTable>().shockTypeColumn()); });
         registerColumn(catalogue, type, "shock", [](const auto& model)
-                       { return exportColumn(model->template table<BushProp1DTable>().shockColumn()); });
+                       { return exportColumn(model->template table<Bushing1DPropTable>().shockColumn()); });
         registerColumn(catalogue, type, "shockIds", [](const auto& model)
-                       { return exportColumn(model->template table<BushProp1DTable>().shockIdsColumn()); });
+                       { return exportColumn(model->template table<Bushing1DPropTable>().shockIdsColumn()); });
         registerColumn(catalogue, type, "springType", [](const auto& model)
-                       { return exportColumn(model->template table<BushProp1DTable>().springTypeColumn()); });
+                       { return exportColumn(model->template table<Bushing1DPropTable>().springTypeColumn()); });
         registerColumn(catalogue, type, "springIds", [](const auto& model)
-                       { return exportColumn(model->template table<BushProp1DTable>().springIdsColumn()); });
+                       { return exportColumn(model->template table<Bushing1DPropTable>().springIdsColumn()); });
         registerColumn(catalogue, type, "damperType", [](const auto& model)
-                       { return exportColumn(model->template table<BushProp1DTable>().damperTypeColumn()); });
+                       { return exportColumn(model->template table<Bushing1DPropTable>().damperTypeColumn()); });
         registerColumn(catalogue, type, "damperIds", [](const auto& model)
-                       { return exportColumn(model->template table<BushProp1DTable>().damperIdsColumn()); });
+                       { return exportColumn(model->template table<Bushing1DPropTable>().damperIdsColumn()); });
         registerColumn(catalogue, type, "generalIds", [](const auto& model)
-                       { return exportColumn(model->template table<BushProp1DTable>().generalIdsColumn()); });
+                       { return exportColumn(model->template table<Bushing1DPropTable>().generalIdsColumn()); });
     }
     {
-        using model::BushProp2DTable;
-        const std::uint16_t type = model::typeIndexOf<BushProp2DTable>();
+        using model::Bushing2DPropTable;
+        const std::uint16_t type = model::typeIndexOf<Bushing2DPropTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<BushProp2DTable>().idColumn()); });
+                       { return exportColumn(model->template table<Bushing2DPropTable>().idColumn()); });
     }
     {
-        using model::BushPropFreqTable;
-        const std::uint16_t type = model::typeIndexOf<BushPropFreqTable>();
+        using model::BushingPropFreqTable;
+        const std::uint16_t type = model::typeIndexOf<BushingPropFreqTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<BushPropFreqTable>().idColumn()); });
-        registerColumn(catalogue, type, "stiffnessTableIds", [](const auto& model)
-                       { return exportColumn(model->template table<BushPropFreqTable>().stiffnessTableIdsColumn()); });
+                       { return exportColumn(model->template table<BushingPropFreqTable>().idColumn()); });
+        registerColumn(
+            catalogue, type, "stiffnessTableIds", [](const auto& model)
+            { return exportColumn(model->template table<BushingPropFreqTable>().stiffnessTableIdsColumn()); });
         registerColumn(catalogue, type, "dampingTableIds", [](const auto& model)
-                       { return exportColumn(model->template table<BushPropFreqTable>().dampingTableIdsColumn()); });
+                       { return exportColumn(model->template table<BushingPropFreqTable>().dampingTableIdsColumn()); });
         registerColumn(
             catalogue, type, "structuralDampingTableIds", [](const auto& model)
-            { return exportColumn(model->template table<BushPropFreqTable>().structuralDampingTableIdsColumn()); });
+            { return exportColumn(model->template table<BushingPropFreqTable>().structuralDampingTableIdsColumn()); });
         registerColumn(
             catalogue, type, "nonlinearForceTableIds", [](const auto& model)
-            { return exportColumn(model->template table<BushPropFreqTable>().nonlinearForceTableIdsColumn()); });
+            { return exportColumn(model->template table<BushingPropFreqTable>().nonlinearForceTableIdsColumn()); });
         registerColumn(
             catalogue, type, "forceDeflectionRule", [](const auto& model)
-            { return exportColumn(model->template table<BushPropFreqTable>().forceDeflectionRuleColumn()); });
+            { return exportColumn(model->template table<BushingPropFreqTable>().forceDeflectionRuleColumn()); });
         registerColumn(catalogue, type, "fuseMode", [](const auto& model)
-                       { return exportColumn(model->template table<BushPropFreqTable>().fuseModeColumn()); });
+                       { return exportColumn(model->template table<BushingPropFreqTable>().fuseModeColumn()); });
         registerColumn(catalogue, type, "direction", [](const auto& model)
-                       { return exportColumn(model->template table<BushPropFreqTable>().directionColumn()); });
+                       { return exportColumn(model->template table<BushingPropFreqTable>().directionColumn()); });
         registerColumn(catalogue, type, "fuseOption", [](const auto& model)
-                       { return exportColumn(model->template table<BushPropFreqTable>().fuseOptionColumn()); });
+                       { return exportColumn(model->template table<BushingPropFreqTable>().fuseOptionColumn()); });
         registerColumn(catalogue, type, "bounds", [](const auto& model)
-                       { return exportColumn(model->template table<BushPropFreqTable>().boundsColumn()); });
+                       { return exportColumn(model->template table<BushingPropFreqTable>().boundsColumn()); });
         registerColumn(
             catalogue, type, "fuseStiffnessRetention", [](const auto& model)
-            { return exportColumn(model->template table<BushPropFreqTable>().fuseStiffnessRetentionColumn()); });
-        registerColumn(catalogue, type, "largeRotationEndA", [](const auto& model)
-                       { return exportColumn(model->template table<BushPropFreqTable>().largeRotationEndAColumn()); });
+            { return exportColumn(model->template table<BushingPropFreqTable>().fuseStiffnessRetentionColumn()); });
+        registerColumn(
+            catalogue, type, "largeRotationEndA", [](const auto& model)
+            { return exportColumn(model->template table<BushingPropFreqTable>().largeRotationEndAColumn()); });
     }
     {
         using model::CompPropTable;
@@ -601,14 +604,14 @@ void registerPropertiesColumns(StoredColumnCatalogue& catalogue)
                        { return exportColumn(model->template table<DamperPropTable>().dampingColumn()); });
     }
     {
-        using model::HeatCapacityProp5Table;
-        const std::uint16_t type = model::typeIndexOf<HeatCapacityProp5Table>();
+        using model::HeatCapacityPropTable;
+        const std::uint16_t type = model::typeIndexOf<HeatCapacityPropTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<HeatCapacityProp5Table>().idColumn()); });
+                       { return exportColumn(model->template table<HeatCapacityPropTable>().idColumn()); });
         registerColumn(catalogue, type, "matId", [](const auto& model)
-                       { return exportColumn(model->template table<HeatCapacityProp5Table>().matIdColumn()); });
+                       { return exportColumn(model->template table<HeatCapacityPropTable>().matIdColumn()); });
         registerColumn(catalogue, type, "heatCapacity", [](const auto& model)
-                       { return exportColumn(model->template table<HeatCapacityProp5Table>().heatCapacityColumn()); });
+                       { return exportColumn(model->template table<HeatCapacityPropTable>().heatCapacityColumn()); });
     }
     {
         using model::DamperPropFreqTable;

@@ -14,17 +14,18 @@ namespace
 
 constexpr std::array<std::string_view, 3> SECTION_KEYWORDS{"Units", "DeterministicLoad", "SweepLoad"};
 
-constexpr int TONES_PER_LINE = 2;  // a DETLOAD line has two bands: fields 3 to 5 and 6 to 8
-constexpr int FIELDS_PER_TONE = 3; // Fi, Gi or Hi, Bi
+constexpr int TONES_PER_LINE = 2;  // a DeterministicLoad line has two bands: fields 3 to 5 and 6 to 8
+constexpr int FIELDS_PER_TONE = 3; // bandFrequency<i>, bandAmplitude<i> or Hi, bandWidth<i>
 constexpr int UNIT_NAME_LAST_FIELD = 9;
 
-// The OFFSET (or MIN) of a blank field: 0.0, and the second peak of a constant amplitude cycle, -1.0, for TYPE CONST.
+// The offset (or MIN) of a blank field: 0.0, and the second peak of a constant amplitude cycle, -1.0, for historyKind
+// ConstantLoad.
 double defaultOffset(const std::optional<FatigueLoadType>& type) noexcept
 {
     return type == FatigueLoadType::Const ? -1.0 : 0.0;
 }
 
-// The first format reference field of the band `position` (0 or 1) of a DETLOAD line.
+// The first format field of the band `position` (0 or 1) of a DeterministicLoad line.
 constexpr int toneFormatField(int position) noexcept
 {
     return 3 + position * FIELDS_PER_TONE;
@@ -62,7 +63,7 @@ void readTones(FieldReader& reader, const LineSection& section, FatigueLoadCard&
     }
     if (card.tones.empty() && !reader.failed())
         reader.error("card.missing-field",
-                     "a DETLOAD line needs at least one band, " + std::string("bandFrequency") + " and " +
+                     "a DeterministicLoad line needs at least one band, " + std::string("bandFrequency") + " and " +
                          std::string("bandAmplitude"),
                      "bandFrequency");
 }
@@ -185,7 +186,7 @@ std::optional<CardProblem> FatigueLoadFormat::check(const FatigueLoadCard& card)
     if (card.units && (!card.tones.empty() || card.sweep))
         return CardProblem{
             "card.bad-value",
-            "a UNITS line belongs to the format of SOL 101 and 103, DETLOAD and SWEEP lines to the format "
+            "a Units line belongs to the format of SOL 101 and 103, DeterministicLoad and sweep lines to the format "
             "of SOL 108 and 111: a card has one of them",
             "Units"};
     if (card.units)
@@ -337,8 +338,9 @@ void FatigueLoadTable::visitReferences(std::uint32_t row, ReferenceVisitor& visi
     FatigueLoadCard& card = m_cards.edit(row);
     if (const std::optional<ReferenceTarget> target = fatigueLoadTidTarget(card))
         card.tableId = visitor.visit("tableId", *target, card.tableId);
-    // The LCID of a random load names the RandomSpectralDensity cards of the set; a negative one is the correlation of
-    // the inputs of a time history converted by a TimeToSpectrum, and 0 a constant offset: not references.
+    // The loadCaseId of a random load names the RandomSpectralDensity cards of the set; a negative one is the
+    // correlation of the inputs of a time history converted by a TimeToSpectrum, and 0 a constant offset: not
+    // references.
     if (card.type == FatigueLoadType::Psd && card.loadCaseId > 0)
         card.loadCaseId = visitor.visit("loadCaseId", ReferenceTarget::RandomSet, card.loadCaseId);
 }

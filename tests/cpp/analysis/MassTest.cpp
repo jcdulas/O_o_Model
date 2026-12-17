@@ -99,9 +99,10 @@ TEST_CASE("the thickness of a shell is the mean of its corner thicknesses", "[an
     REQUIRE(mass(model, 10) == Approx(RHO * 2.5));
 }
 
-TEST_CASE("a ShellPropNodal weighs the mean of the thicknesses it states, or the thickness of the element when T1 is "
-          "blank",
-          "[analysis][mass]")
+TEST_CASE(
+    "a ShellPropNodal weighs the mean of the thicknesses it states, or the thickness of the element when thickness1 is "
+    "blank",
+    "[analysis][mass]")
 {
     // SOL 700 shells: T1 to T4 at the grid points (1, 2, 3, 4: mean 2.5), a property with none and an element that
     // has 3.
@@ -115,7 +116,7 @@ TEST_CASE("a ShellPropNodal weighs the mean of the thicknesses it states, or the
 
 TEST_CASE("a laminate weighs the sum of density times thickness of its plies", "[analysis][mass]")
 {
-    // Two materials: 0.001 and 0.004; plies 1 and 2 thick; NSM 0.5; the area is 6.
+    // Two materials: 0.001 and 0.004; plies 1 and 2 thick; NonStructMass 0.5; the area is 6.
     const model::Model model = readModelText(
         std::string(MATERIAL) + "IsoMat;2;1.E+5;;0.3;0.004\nCompProp;5;;0.5;;;;;;1;1.;0.;;2;2.;90.\n" +
         grid(1, 0, 0, 0) + grid(2, 3, 0, 0) + grid(3, 3, 2, 0) + grid(4, 0, 2, 0) + "ShellQuad4;10;5;1;2;3;4\n");
@@ -128,7 +129,7 @@ TEST_CASE("a laminate weighs the sum of density times thickness of its plies", "
     const MassGroups groups = MassCalculator::group(model, MassCalculator::allElements(model), MassGrouping::Material);
     REQUIRE(groups.byId.at(1).mass() == Approx(6.0 * RHO));
     REQUIRE(groups.byId.at(2).mass() == Approx(6.0 * 0.008));
-    REQUIRE(groups.byId.at(0).mass() == Approx(6.0 * 0.5)); // the NSM belongs to no material
+    REQUIRE(groups.byId.at(0).mass() == Approx(6.0 * 0.5)); // the NonStructMass belongs to no material
 }
 
 TEST_CASE("a symmetric laminate counts the mirrored plies", "[analysis][mass]")
@@ -172,7 +173,7 @@ TEST_CASE("a fluid solid is not structural mass", "[analysis][mass]")
     REQUIRE(mass(model, 10) == 0.0);
 }
 
-TEST_CASE("rods, tubes and bars weigh density times area plus NSM, times length", "[analysis][mass]")
+TEST_CASE("rods, tubes and bars weigh density times area plus NonStructMass, times length", "[analysis][mass]")
 {
     const model::Model model = readModelText(std::string(MATERIAL) +
                                              "RodProp;1;1;2.;;;0.1\n"
@@ -187,23 +188,23 @@ TEST_CASE("rods, tubes and bars weigh density times area plus NSM, times length"
     REQUIRE(mass(model, 11) == Approx((RHO * std::numbers::pi / 4.0 * 7.0 + 0.25) * 4.0));
     REQUIRE(mass(model, 12) == Approx((RHO * 0.5 + 0.25) * 3.0));
     REQUIRE(mass(model, 13) == Approx((RHO * 3.0 + 0.2) * 3.0));
-    // A BarShapeProp ROD of radius 1: the area from the section formula.
+    // A BarShapeProp Rod of radius 1: the area from the section formula.
     REQUIRE(mass(model, 14) == Approx((RHO * std::numbers::pi + 0.3) * 4.0));
     requireVec(massOf(model, 11).center.front(), 0.0, 2.0, 0.0);
 }
 
 TEST_CASE("a tapered beam weighs the trapezoid of its stations and sits at their centre", "[analysis][mass]")
 {
-    // The area goes from 2 to 4 over a beam 6 long, and the NSM from 0 to 0.5.
+    // The area goes from 2 to 4 over a beam 6 long, and the NonStructMass from 0 to 0.5.
     const model::Model model =
         readModelText(std::string(MATERIAL) + "BeamProp;1;1;2.;1.;1.;0.;1.;0.;No;1.;4.;1.;1.;0.;1.;0.5\n" +
                       grid(1, 0, 0, 0) + grid(2, 6, 0, 0) + "Beam2;10;1;1;2;0.;;0.;1.\n");
     const ElementMasses masses = massOf(model, 10);
     const double structural = RHO * 3.0 * 6.0; // the mean area is 3
-    const double nonStructural = 0.25 * 6.0;   // the mean NSM is 0.25
+    const double nonStructural = 0.25 * 6.0;   // the mean nonStructMass is 0.25
     REQUIRE(masses.structural.front() == Approx(structural));
     REQUIRE(masses.nonStructural.front() == Approx(nonStructural));
-    // A(x) = 2 + 2x: the integral of x A over the integral of A is 5/9; NSM(x) = x / 2: 2/3.
+    // A(x) = 2 + 2x: the integral of x A over the integral of A is 5/9; nonStructMass(x) = x / 2: 2/3.
     const double structuralX = 6.0 * 5.0 / 9.0;
     const double nonStructuralX = 6.0 * 2.0 / 3.0;
     requireVec(masses.center.front(),
@@ -214,8 +215,8 @@ TEST_CASE("a tapered beam weighs the trapezoid of its stations and sits at their
 
 TEST_CASE("the non-structural mass of a beam sits at the offset the property gives", "[analysis][mass]")
 {
-    // M1A = M1B = 1 puts the NSM 1 away along the element y axis, which for the orientation vector z is the basic z.
-    // The beam is 4 long along x with a uniform area 1 and a NonStructMass of 0.5 per unit length.
+    // M1A = M1B = 1 puts the NonStructMass 1 away along the element y axis, which for the orientation vector z is the
+    // basic z. The beam is 4 long along x with a uniform area 1 and a NonStructMass of 0.5 per unit length.
     const model::Model model = readModelText(
         std::string(MATERIAL) + "BeamProp;1;1;1.;1.;1.;0.;1.;0.5;No;1.;1.;1.;1.;0.;1.;0.5;;1.;1.;;;;;;;1.;0.;1.;0.\n" +
         grid(1, 0, 0, 0) + grid(2, 4, 0, 0) + "Beam2;10;1;1;2;0.;;0.;1.\n");
@@ -235,15 +236,16 @@ TEST_CASE("the non-structural mass of a beam sits at the offset the property giv
     REQUIRE(properties.inertiaAtReference(1, 1) == Approx(iyy));
 }
 
-TEST_CASE("the mass of an offset beam is between its grid points under ModelParams OffsetDefinition ELMOFF, on its "
-          "offsets else",
-          "[analysis][mass]")
+TEST_CASE(
+    "the mass of an offset beam is between its grid points under ModelParams OffsetDefinition ElemOffsetsOnly, on its "
+    "offsets else",
+    "[analysis][mass]")
 {
     // The tapered beam of the test above, from (0, 0, 0) to (6, 0, 0), offset at end B by (0, 0, 1): the length between
     // the offset ends is the square root of 37, and its mass is that length's whatever OFFDEF. A point at a fraction of
-    // that length (the structural mass at 5/9, the NSM at 2/3) is at the same fraction between the grid points under
-    // ElemOffsetsOnly (no ModelParams, the solver's default), between the offset ends under ElemOffsetZ and
-    // LoadRecoveryOffsets.
+    // that length (the structural mass at 5/9, the NonStructMass at 2/3) is at the same fraction between the grid
+    // points under ElemOffsetsOnly (no ModelParams, the solver's default), between the offset ends under ElemOffsetZ
+    // and LoadRecoveryOffsets.
     const std::string beam = std::string(MATERIAL) + "BeamProp;1;1;2.;1.;1.;0.;1.;0.;No;1.;4.;1.;1.;0.;1.;0.5\n" +
                              grid(1, 0, 0, 0) + grid(2, 6, 0, 0) + "Beam2;10;1;1;2;0.;;1.;0.;;;;;;;;;1.\n";
     const double length = std::sqrt(37.0);
@@ -279,7 +281,7 @@ TEST_CASE("the mass of a Bar2 and of a Beam3 with offsets follows ModelParams Of
     // A Bar2 from (0, 0, 0) to (2, 0, 0) offset by (0, 0.03, 0.05) at both ends, and a Beam3 from (0, 0, 0) to
     // (4, 0, 0) through (2, 0, 0) offset by (0, 0, 0.5) at its three points.
     const std::string deck = std::string(MATERIAL) + "BarProp;1;1;2.;1.;1.;1.\n" +
-                             "BeamProp3;6;1;0.1;0.01;0.02;0.;0.03;0.05;0.5;0.;0.;0.5;-0.5;0.;0.;-0.5\n" +
+                             "Beam3Prop;6;1;0.1;0.01;0.02;0.;0.03;0.05;0.5;0.;0.;0.5;-0.5;0.;0.;-0.5\n" +
                              grid(1, 0, 0, 0) + grid(2, 2, 0, 0) + grid(3, 4, 0, 0) +
                              "Bar2;10;1;1;2;0.;;1.;0.;;;;0.;0.03;0.05;0.;0.03;0.05\n"
                              "Beam3;11;6;1;3;2;;0.;1.;0.;0.;0.;0.5;0.;0.;0.5;0.;0.;0.5\n";
@@ -294,8 +296,9 @@ TEST_CASE("the mass of a Bar2 and of a Beam3 with offsets follows ModelParams Of
     REQUIRE(mass(onOffsets, 11) == Approx(mass(atGrids, 11)).epsilon(1e-14));
 }
 
-TEST_CASE("the mass of a shell with a ZOFFS is on its grid point plane under ELMOFF, on its reference plane else",
-          "[analysis][mass]")
+TEST_CASE(
+    "the mass of a shell with a offset is on its grid point plane under ElemOffsetsOnly, on its reference plane else",
+    "[analysis][mass]")
 {
     // ElemOffsetsOnly: the mass properties are not modified by the offset; LoadRecoveryOffsets and its variants keep
     // the mass effects (ElemOffsetZ).
@@ -320,7 +323,7 @@ TEST_CASE("the mass of a shell with a ZOFFS is on its grid point plane under ELM
 }
 
 TEST_CASE(
-    "ModelParams OffsetDefinition is read from the last card that gives it, and a value the format reference does not "
+    "ModelParams OffsetDefinition is read from the last card that gives it, and a value the format does not "
     "list is an "
     "error",
     "[analysis][mass]")
@@ -342,7 +345,8 @@ TEST_CASE(
 
 TEST_CASE("a PointMassInertia is a mass at its offset with its inertia about its own centre", "[analysis][mass]")
 {
-    // 2 at the grid point (1, 2, 3) shifted by (0.5, 0, 0); I11 = 1, I22 = 2, I33 = 3, I21 = 0.1.
+    // 2 at the grid point (1, 2, 3) shifted by (0.5, 0, 0); inertia11 = 1, inertia22 = 2, inertia33 = 3, inertia21 =
+    // 0.1.
     const model::Model model = readModelText(grid(1, 1, 2, 3) + "PointMassInertia;10;1;;2.;0.5;0.;0.;1.;0.1;2.;0.;0.;3.\n");
     const ElementMasses masses = massOf(model, 10);
     REQUIRE(masses.mass.front() == 2.0);
@@ -350,7 +354,7 @@ TEST_CASE("a PointMassInertia is a mass at its offset with its inertia about its
     REQUIRE(masses.inertia.size() == 1);
     const base::Mat3& tensor = masses.inertia.front().tensor;
     REQUIRE(tensor(0, 0) == 1.0);
-    REQUIRE(tensor(0, 1) == -0.1); // the card's I21 is the integral of the product: the tensor has its negative
+    REQUIRE(tensor(0, 1) == -0.1); // the card's inertia21 is the integral of the product: the tensor has its negative
     REQUIRE(tensor(1, 1) == 2.0);
     REQUIRE(tensor(2, 2) == 3.0);
 
@@ -372,8 +376,8 @@ TEST_CASE("a PointMassInertia is a mass at its offset with its inertia about its
 TEST_CASE("the coordinate system of a PointMassInertia turns its offset and its inertia", "[analysis][mass]")
 {
     // System 5: x along the basic y axis and y along the negative basic x axis. The offset (1, 0, 0) is basic (0, 1, 0)
-    // and the inertia I11 = 1 (about the local x) is the basic Iyy.
-    const model::Model model = readModelText("RectFrame2;5;;0.;0.;0.;0.;0.;1.;0.;1.;0.\n" + grid(1, 0, 0, 0) +
+    // and the inertia inertia11 = 1 (about the local x) is the basic Iyy.
+    const model::Model model = readModelText("RectFrameByPoints;5;;0.;0.;0.;0.;0.;1.;0.;1.;0.\n" + grid(1, 0, 0, 0) +
                                              "PointMassInertia;10;1;5;2.;1.;0.;0.;1.;0.;2.;0.;0.;3.\n"
                                              "PointMassInertia;11;1;-1;4.;7.;8.;9.\n");
     const ElementMasses turned = massOf(model, 10);
@@ -382,7 +386,7 @@ TEST_CASE("the coordinate system of a PointMassInertia turns its offset and its 
     REQUIRE(tensor(1, 1) == Approx(1.0)); // the local x is the basic y
     REQUIRE(tensor(0, 0) == Approx(2.0)); // the local y is the negative basic x
     REQUIRE(tensor(2, 2) == Approx(3.0));
-    // CID -1: X1, X2, X3 are the position, not an offset.
+    // frameId -1: X1, X2, X3 are the position, not an offset.
     requireVec(massOf(model, 11).center.front(), 7.0, 8.0, 9.0);
 }
 
@@ -410,7 +414,7 @@ TEST_CASE("scalar masses count on translations, are inertias on rotations and no
         readModelText("MassProp;7;2.5\n" + grid(1, 0, 0, 0) + grid(2, 2, 0, 0) + "ScalarPoint;100\nScalarPoint;101\n" +
                       "MassDofInline;10;4.;1;1\n"
                       "MassDofInline;11;3.;1;5\n"
-                      "MassDofProperty;12;7;1;1;2;1\n"
+                      "MassDof;12;7;1;1;2;1\n"
                       "MassScalarInline;13;9.;100;101\n"
                       "MassDofInline;14;6.;100;;101\n"
                       "MassDofInline;15;2.;1;4\n");
@@ -437,8 +441,8 @@ TEST_CASE("scalar masses count on translations, are inertias on rotations and no
 TEST_CASE("a bush and a fastener carry the mass of their property, the others have none", "[analysis][mass]")
 {
     const model::Model model = readModelText(
-        "BushProp;1;Stiffness;1.;1.;1.;1.;1.;1.;Mass;0.5\nSpringProp;2;100.\n" + grid(1, 0, 0, 0) + grid(2, 2, 0, 0) +
-        "Bushing;10;1;1;2;;0.;0.;1.\nSpringDofProperty;11;2;1;1;2;1\nRigidBodyStar;12;1;123456;2\n");
+        "BushingProp;1;Stiffness;1.;1.;1.;1.;1.;1.;Mass;0.5\nSpringProp;2;100.\n" + grid(1, 0, 0, 0) +
+        grid(2, 2, 0, 0) + "Bushing;10;1;1;2;;0.;0.;1.\nSpringDof;11;2;1;1;2;1\nRigidBodyStar;12;1;123456;2\n");
     REQUIRE(mass(model, 10) == 0.5);
     requireVec(massOf(model, 10).center.front(), 1.0, 0.0, 0.0);
     REQUIRE(mass(model, 11) == 0.0);
@@ -466,7 +470,8 @@ TEST_CASE("a model's mass properties follow from point masses: centre, parallel 
     REQUIRE(about.inertiaAtReference(2, 2) == Approx(2.0));
 }
 
-TEST_CASE("the weight factor multiplies every mass and inertia, and PARAM,WeightToMass is found", "[analysis][mass]")
+TEST_CASE("the weight factor multiplies every mass and inertia, and Parameter WeightToMass is found",
+          "[analysis][mass]")
 {
     const model::Model model =
         readModelText(std::string(MATERIAL) + "Parameter;WeightToMass;0.00259\nShellProp;1;1;2.\n" + grid(1, 0, 0, 0) +
@@ -528,28 +533,30 @@ std::string nsmDeck()
            "ShellQuad4;35;3;13;14;16;15\nBar2;41;5;1;2;0.;;0.;1.\nBar2;42;5;3;4;0.;;0.;1.\n"
            "Rod2InlineSection;51;5;6;1;0.5\n"
            // set 1: a property, a second property; set 2: CompProp counts as ShellProp, all of them
-           "NonStructMass;1;ShellProp;1;0.1\nNonStructMass;1;ShellProp;2;0.2\nNonStructMass1;2;CompProp;0.05;All\n"
+           "NonStructMass;1;ShellProp;1;0.1\nNonStructMass;1;ShellProp;2;0.2\nNonStructMassList;2;CompProp;0.05;All\n"
            // set 3: elements by ID; set 4: lumped on a property; set 5: one lumped mass on two properties
            "NonStructMass;3;Element;10;0.3;30;0.7\nNonStructMassLumped;4;ShellProp;1;12.\n"
-           "NonStructMassLumped1;5;ShellProp;14.;1;2\n"
-           // set 6: THRU with and without BY; set 7: sets added; set 8: line elements
-           "NonStructMass1;6;Element;0.1;10;Through;30;By;10\nNonStructMass1;7;Element;0.1;10;Through;30\n"
+           "NonStructMassLumpedList;5;ShellProp;14.;1;2\n"
+           // set 6: Through with and without By; set 7: sets added; set 8: line elements
+           "NonStructMassList;6;Element;0.1;10;Through;30;By;10\nNonStructMassList;7;Element;0.1;10;Through;30\n"
            "NonStructMassUnion;9;1;3\n"
-           "NonStructMass;8;BarProp;5;0.2\nNonStructMassLumped;10;BarProp;5;1.5\nNonStructMass1;11;Rod2InlineSection;0.3;"
+           "NonStructMass;8;BarProp;5;0.2\nNonStructMassLumped;10;BarProp;5;1.5\nNonStructMassList;11;"
+           "Rod2InlineSection;0.3;"
            "All\n"
            "NonStructMass;12;Element;41;0.1\n"
            // set 13: ids that do not exist; set 14: shared by two cards; set 15: every element
-           "NonStructMass;13;ShellProp;99;5.\nNonStructMass;14;ShellProp;1;0.1\nNonStructMass1;14;ShellProp;0.1;2\n"
-           "NonStructMass1;15;Element;0.01;All\n"
+           "NonStructMass;13;ShellProp;99;5.\nNonStructMass;14;ShellProp;1;0.1\nNonStructMassList;14;ShellProp;0.1;2\n"
+           "NonStructMassList;15;Element;0.01;All\n"
            // set 16: a lumped mass on a shell and a bar
-           "NonStructMassLumped1;16;Element;1.;10;41\n";
+           "NonStructMassLumpedList;16;Element;1.;10;41\n";
 }
 
 } // namespace
 
-TEST_CASE("NonStructMass and NonStructMass1 put a mass per unit area or length on the elements of a property or on "
-          "elements",
-          "[analysis][mass]")
+TEST_CASE(
+    "NonStructMass and NonStructMassList put a mass per unit area or length on the elements of a property or on "
+    "elements",
+    "[analysis][mass]")
 {
     const model::Model model = readModelText(nsmDeck());
     const double base10 = mass(model, 10);
@@ -560,7 +567,7 @@ TEST_CASE("NonStructMass and NonStructMass1 put a mass per unit area or length o
     REQUIRE(mass(model, 30, 1) == Approx(mass(model, 30) + 0.2 * 2.0));
     REQUIRE(mass(model, 35, 1) == Approx(mass(model, 35)));
     REQUIRE(mass(model, 41, 1) == Approx(mass(model, 41)));
-    // Set 2: CompProp ALL is every shell property: the CompProp element and the ShellProp
+    // Set 2: CompProp All is every shell property: the CompProp element and the ShellProp
     // ones.
     REQUIRE(mass(model, 35, 2) == Approx(mass(model, 35) + 0.05 * 2.0));
     REQUIRE(mass(model, 10, 2) == Approx(base10 + 0.05 * 2.0));
@@ -580,24 +587,25 @@ TEST_CASE("NonStructMass and NonStructMass1 put a mass per unit area or length o
     REQUIRE(massOf(model, 10, 1).nonStructural.front() == Approx(0.1 * 2.0));
 }
 
-TEST_CASE("THRU and BY list the elements of a range, with the IDs between the ends that exist", "[analysis][mass]")
+TEST_CASE("Through and By list the elements of a range, with the IDs between the ends that exist", "[analysis][mass]")
 {
     const model::Model model = readModelText(nsmDeck());
-    // 10 THRU 30 BY 10 is 10, 20, 30; without BY every element with an ID from 10 to 30: also 15.
+    // 10 Through 30 By 10 is 10, 20, 30; without By every element with an ID from 10 to 30: also 15.
     REQUIRE(mass(model, 20, 6) == Approx(mass(model, 20) + 0.1 * 2.0));
     REQUIRE(mass(model, 15, 6) == Approx(mass(model, 15)));
     REQUIRE(mass(model, 15, 7) == Approx(mass(model, 15) + 0.1 * 8.0));
     REQUIRE(mass(model, 35, 7) == Approx(mass(model, 35)));
 }
 
-TEST_CASE("a THRU to the end of the ID range is matched through the elements of the model and not ID by ID",
+TEST_CASE("a Through to the end of the ID range is matched through the elements of the model and not ID by ID",
           "[analysis][mass][robustness]")
 {
-    // "10 THRU 2147483647" would be two billion lookups (or 8 GB of IDs); it is matched as the elements in the range.
+    // "10 Through 2147483647" would be two billion lookups (or 8 nodeB of IDs); it is matched as the elements in the
+    // range.
     const model::Model model = readModelText(nsmDeck() +
-                                             "NonStructMass1;17;Element;0.1;10;Through;2147483647\n"
-                                             "NonStructMass1;18;ShellProp;0.1;2;Through;99999999\n"
-                                             "NonStructMass1;19;Element;0.1;20;Through;2147483647;By;10\n");
+                                             "NonStructMassList;17;Element;0.1;10;Through;2147483647\n"
+                                             "NonStructMassList;18;ShellProp;0.1;2;Through;99999999\n"
+                                             "NonStructMassList;19;Element;0.1;20;Through;2147483647;By;10\n");
     // set 17: every element from 10 on, as set 7 does up to 30
     REQUIRE(mass(model, 15, 17) == Approx(mass(model, 15) + 0.1 * 8.0));
     REQUIRE(mass(model, 35, 17) == Approx(mass(model, 35) + 0.1 * 2.0));
@@ -605,15 +613,17 @@ TEST_CASE("a THRU to the end of the ID range is matched through the elements of 
     REQUIRE(mass(model, 30, 18) == Approx(mass(model, 30) + 0.1 * 2.0));
     REQUIRE(mass(model, 35, 18) == Approx(mass(model, 35) + 0.1 * 2.0));
     REQUIRE(mass(model, 15, 18) == Approx(mass(model, 15)));
-    // set 19: BY 10 from 20 is 20, 30, ...: not 15 nor 35
+    // set 19: By 10 from 20 is 20, 30, ...: not 15 nor 35
     REQUIRE(mass(model, 20, 19) == Approx(mass(model, 20) + 0.1 * 2.0));
     REQUIRE(mass(model, 30, 19) == Approx(mass(model, 30) + 0.1 * 2.0));
     REQUIRE(mass(model, 15, 19) == Approx(mass(model, 15)));
     REQUIRE(mass(model, 35, 19) == Approx(mass(model, 35)));
 }
 
-TEST_CASE("NonStructMassLumped and NonStructMassLumped1 spread a mass over the elements in proportion to their area or "
-          "length", "[analysis][mass]")
+TEST_CASE(
+    "NonStructMassLumped and NonStructMassLumpedList spread a mass over the elements in proportion to their area or "
+    "length",
+    "[analysis][mass]")
 {
     const model::Model model = readModelText(nsmDeck());
     // Set 4: 12 over the elements of ShellProp 1: the areas are 2, 2 and 8, so 2, 2 and 8 of the mass.
@@ -640,12 +650,12 @@ TEST_CASE("NonStructMassUnion adds sets, cards of one set ID all apply, an ID th
     // Set 9 is set 1 plus set 3.
     REQUIRE(mass(model, 10, 9) == Approx(mass(model, 10) + 0.1 * 2.0 + 0.3 * 2.0));
     REQUIRE(mass(model, 30, 9) == Approx(mass(model, 30) + 0.2 * 2.0 + 0.7 * 2.0));
-    // Set 14: a NonStructMass card and a NonStructMass1 card with the same set ID.
+    // Set 14: a NonStructMass card and a NonStructMassList card with the same set ID.
     REQUIRE(mass(model, 10, 14) == Approx(mass(model, 10) + 0.1 * 2.0));
     REQUIRE(mass(model, 30, 14) == Approx(mass(model, 30) + 0.1 * 2.0));
     // Set 13 names a property that does not exist.
     REQUIRE(totalOf(model, 13).sums.mass() == Approx(totalOf(model).sums.mass()));
-    // ELEMENT ALL: every element that has an area or a length.
+    // Element All: every element that has an area or a length.
     REQUIRE(mass(model, 41, 15) == Approx(mass(model, 41) + 0.01 * 2.0));
     REQUIRE(mass(model, 10, 15) == Approx(mass(model, 10) + 0.01 * 2.0));
     const std::vector<base::EntityId> sets = NonStructuralMass::setIds(model);

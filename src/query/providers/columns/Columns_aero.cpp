@@ -2,10 +2,10 @@
 // One block a card type: its type index, then a getter a column.
 
 #include "oor/base/text/TextUtilities.hpp"
-#include "oor/model/cards/aero/aeroBeamSpline2/AeroBeamSpline2Table.hpp"
-#include "oor/model/cards/aero/aeroBeamSpline5/AeroBeamSpline5Table.hpp"
-#include "oor/model/cards/aero/aeroBody2/AeroBody2Table.hpp"
-#include "oor/model/cards/aero/aeroBodyProp2/AeroBodyProp2Table.hpp"
+#include "oor/model/cards/aero/aeroBeamSpline/AeroBeamSplineTable.hpp"
+#include "oor/model/cards/aero/aeroBeamSplineBoxList/AeroBeamSplineBoxListTable.hpp"
+#include "oor/model/cards/aero/aeroBody/AeroBodyTable.hpp"
+#include "oor/model/cards/aero/aeroBodyProp/AeroBodyPropTable.hpp"
 #include "oor/model/cards/aero/aeroBoxList/AeroBoxListTable.hpp"
 #include "oor/model/cards/aero/aeroComponent/AeroComponentTable.hpp"
 #include "oor/model/cards/aero/aeroComponentUnion/AeroComponentUnionTable.hpp"
@@ -17,36 +17,36 @@
 #include "oor/model/cards/aero/aeroDivergence/AeroDivergenceTable.hpp"
 #include "oor/model/cards/aero/aeroDownwash/AeroDownwashTable.hpp"
 #include "oor/model/cards/aero/aeroFactorList/AeroFactorListTable.hpp"
-#include "oor/model/cards/aero/aeroFiniteBeamSpline7/AeroFiniteBeamSpline7Table.hpp"
-#include "oor/model/cards/aero/aeroFiniteSurfaceSpline6/AeroFiniteSurfaceSpline6Table.hpp"
+#include "oor/model/cards/aero/aeroFiniteBeamSpline/AeroFiniteBeamSplineTable.hpp"
+#include "oor/model/cards/aero/aeroFiniteSurfaceSpline/AeroFiniteSurfaceSplineTable.hpp"
 #include "oor/model/cards/aero/aeroFlutter/AeroFlutterTable.hpp"
 #include "oor/model/cards/aero/aeroFlutterFactors/AeroFlutterFactorsTable.hpp"
 #include "oor/model/cards/aero/aeroForceVector/AeroForceVectorTable.hpp"
 #include "oor/model/cards/aero/aeroGust/AeroGustTable.hpp"
 #include "oor/model/cards/aero/aeroLabelList/AeroLabelListTable.hpp"
-#include "oor/model/cards/aero/aeroLiftingPanel1/AeroLiftingPanel1Table.hpp"
-#include "oor/model/cards/aero/aeroLiftingPanelProp1/AeroLiftingPanelProp1Table.hpp"
-#include "oor/model/cards/aero/aeroMachBoxPanel3/AeroMachBoxPanel3Table.hpp"
-#include "oor/model/cards/aero/aeroMachBoxProp3/AeroMachBoxProp3Table.hpp"
-#include "oor/model/cards/aero/aeroMachFreqPairs2/AeroMachFreqPairs2Table.hpp"
-#include "oor/model/cards/aero/aeroMachFreqTable1/AeroMachFreqTable1Table.hpp"
+#include "oor/model/cards/aero/aeroLiftingPanel/AeroLiftingPanelTable.hpp"
+#include "oor/model/cards/aero/aeroLiftingPanelProp/AeroLiftingPanelPropTable.hpp"
+#include "oor/model/cards/aero/aeroMachBoxPanel/AeroMachBoxPanelTable.hpp"
+#include "oor/model/cards/aero/aeroMachBoxProp/AeroMachBoxPropTable.hpp"
+#include "oor/model/cards/aero/aeroMachFreqPairs/AeroMachFreqPairsTable.hpp"
+#include "oor/model/cards/aero/aeroMachFreqTable/AeroMachFreqTableTable.hpp"
 #include "oor/model/cards/aero/aeroNode/AeroNodeTable.hpp"
 #include "oor/model/cards/aero/aeroNodeScale/AeroNodeScaleTable.hpp"
-#include "oor/model/cards/aero/aeroPistonPanel5/AeroPistonPanel5Table.hpp"
-#include "oor/model/cards/aero/aeroPistonProp5/AeroPistonProp5Table.hpp"
+#include "oor/model/cards/aero/aeroPistonPanel/AeroPistonPanelTable.hpp"
+#include "oor/model/cards/aero/aeroPistonProp/AeroPistonPropTable.hpp"
 #include "oor/model/cards/aero/aeroPressureVector/AeroPressureVectorTable.hpp"
 #include "oor/model/cards/aero/aeroQuad4/AeroQuad4Table.hpp"
 #include "oor/model/cards/aero/aeroRigidSpline/AeroRigidSplineTable.hpp"
 #include "oor/model/cards/aero/aeroRigidTrimVariable/AeroRigidTrimVariableTable.hpp"
 #include "oor/model/cards/aero/aeroSplineCurveBlend/AeroSplineCurveBlendTable.hpp"
-#include "oor/model/cards/aero/aeroSplineEquation3/AeroSplineEquation3Table.hpp"
+#include "oor/model/cards/aero/aeroSplineEquation/AeroSplineEquationTable.hpp"
 #include "oor/model/cards/aero/aeroSplineRelaxation/AeroSplineRelaxationTable.hpp"
 #include "oor/model/cards/aero/aeroSplineStripBlend/AeroSplineStripBlendTable.hpp"
 #include "oor/model/cards/aero/aeroStaticParams/AeroStaticParamsTable.hpp"
-#include "oor/model/cards/aero/aeroStripPanel4/AeroStripPanel4Table.hpp"
-#include "oor/model/cards/aero/aeroStripProp4/AeroStripProp4Table.hpp"
-#include "oor/model/cards/aero/aeroSurfaceSpline1/AeroSurfaceSpline1Table.hpp"
-#include "oor/model/cards/aero/aeroSurfaceSpline4/AeroSurfaceSpline4Table.hpp"
+#include "oor/model/cards/aero/aeroStripPanel/AeroStripPanelTable.hpp"
+#include "oor/model/cards/aero/aeroStripProp/AeroStripPropTable.hpp"
+#include "oor/model/cards/aero/aeroSurfaceSpline/AeroSurfaceSplineTable.hpp"
+#include "oor/model/cards/aero/aeroSurfaceSplineBoxList/AeroSurfaceSplineBoxListTable.hpp"
 #include "oor/model/cards/aero/aeroTria3/AeroTria3Table.hpp"
 #include "oor/model/cards/aero/aeroTrim/AeroTrimTable.hpp"
 #include "oor/model/cards/aero/aeroTrim2/AeroTrim2Table.hpp"
@@ -77,7 +77,7 @@ void registerAeroColumns(StoredColumnCatalogue& catalogue)
         registerColumn(catalogue, type, "listKind",
                        [](const auto& model)
                        {
-                           // The neutral card name of the list kind (AeroBoxList or IdListSet1).
+                           // The neutral card name of the list kind (AeroBoxList or IdList).
                            return exportCardValues(
                                model->template table<AeroComponentTable>(),
                                [](const model::AeroComponentCard& card)
@@ -451,78 +451,78 @@ void registerAeroColumns(StoredColumnCatalogue& catalogue)
                        { return exportColumn(model->template table<AeroTria3Table>().idColumn()); });
     }
     {
-        using model::AeroLiftingPanel1Table;
-        const std::uint16_t type = model::typeIndexOf<AeroLiftingPanel1Table>();
+        using model::AeroLiftingPanelTable;
+        const std::uint16_t type = model::typeIndexOf<AeroLiftingPanelTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<AeroLiftingPanel1Table>().idColumn()); });
+                       { return exportColumn(model->template table<AeroLiftingPanelTable>().idColumn()); });
         registerColumn(catalogue, type, "propId", [](const auto& model)
-                       { return exportColumn(model->template table<AeroLiftingPanel1Table>().propIdColumn()); });
+                       { return exportColumn(model->template table<AeroLiftingPanelTable>().propIdColumn()); });
         registerColumn(
             catalogue, type, "positionFrameId", [](const auto& model)
-            { return exportColumn(model->template table<AeroLiftingPanel1Table>().positionFrameIdColumn()); });
+            { return exportColumn(model->template table<AeroLiftingPanelTable>().positionFrameIdColumn()); });
         registerColumn(catalogue, type, "spanBoxCount", [](const auto& model)
-                       { return exportColumn(model->template table<AeroLiftingPanel1Table>().spanBoxCountColumn()); });
+                       { return exportColumn(model->template table<AeroLiftingPanelTable>().spanBoxCountColumn()); });
         registerColumn(catalogue, type, "chordBoxCount", [](const auto& model)
-                       { return exportColumn(model->template table<AeroLiftingPanel1Table>().chordBoxCountColumn()); });
+                       { return exportColumn(model->template table<AeroLiftingPanelTable>().chordBoxCountColumn()); });
         registerColumn(
             catalogue, type, "spanDivisionListId", [](const auto& model)
-            { return exportColumn(model->template table<AeroLiftingPanel1Table>().spanDivisionListIdColumn()); });
+            { return exportColumn(model->template table<AeroLiftingPanelTable>().spanDivisionListIdColumn()); });
         registerColumn(
             catalogue, type, "chordDivisionListId", [](const auto& model)
-            { return exportColumn(model->template table<AeroLiftingPanel1Table>().chordDivisionListIdColumn()); });
+            { return exportColumn(model->template table<AeroLiftingPanelTable>().chordDivisionListIdColumn()); });
         registerColumn(
             catalogue, type, "interferenceGroupId", [](const auto& model)
-            { return exportColumn(model->template table<AeroLiftingPanel1Table>().interferenceGroupIdColumn()); });
+            { return exportColumn(model->template table<AeroLiftingPanelTable>().interferenceGroupIdColumn()); });
         registerColumn(catalogue, type, "point1", [](const auto& model)
-                       { return exportColumn(model->template table<AeroLiftingPanel1Table>().point1Column()); });
+                       { return exportColumn(model->template table<AeroLiftingPanelTable>().point1Column()); });
         registerColumn(catalogue, type, "rootChord", [](const auto& model)
-                       { return exportColumn(model->template table<AeroLiftingPanel1Table>().rootChordColumn()); });
+                       { return exportColumn(model->template table<AeroLiftingPanelTable>().rootChordColumn()); });
         registerColumn(catalogue, type, "point4", [](const auto& model)
-                       { return exportColumn(model->template table<AeroLiftingPanel1Table>().point4Column()); });
+                       { return exportColumn(model->template table<AeroLiftingPanelTable>().point4Column()); });
         registerColumn(catalogue, type, "tipChord", [](const auto& model)
-                       { return exportColumn(model->template table<AeroLiftingPanel1Table>().tipChordColumn()); });
+                       { return exportColumn(model->template table<AeroLiftingPanelTable>().tipChordColumn()); });
     }
     {
-        using model::AeroBody2Table;
-        const std::uint16_t type = model::typeIndexOf<AeroBody2Table>();
+        using model::AeroBodyTable;
+        const std::uint16_t type = model::typeIndexOf<AeroBodyTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<AeroBody2Table>().idColumn()); });
+                       { return exportColumn(model->template table<AeroBodyTable>().idColumn()); });
         registerColumn(catalogue, type, "propId", [](const auto& model)
-                       { return exportColumn(model->template table<AeroBody2Table>().propIdColumn()); });
+                       { return exportColumn(model->template table<AeroBodyTable>().propIdColumn()); });
         registerColumn(catalogue, type, "positionFrameId", [](const auto& model)
-                       { return exportColumn(model->template table<AeroBody2Table>().positionFrameIdColumn()); });
+                       { return exportColumn(model->template table<AeroBodyTable>().positionFrameIdColumn()); });
         registerColumn(catalogue, type, "slenderElemCount", [](const auto& model)
-                       { return exportColumn(model->template table<AeroBody2Table>().slenderElemCountColumn()); });
+                       { return exportColumn(model->template table<AeroBodyTable>().slenderElemCountColumn()); });
         registerColumn(catalogue, type, "interferenceElemCount", [](const auto& model)
-                       { return exportColumn(model->template table<AeroBody2Table>().interferenceElemCountColumn()); });
+                       { return exportColumn(model->template table<AeroBodyTable>().interferenceElemCountColumn()); });
         registerColumn(catalogue, type, "slenderListId", [](const auto& model)
-                       { return exportColumn(model->template table<AeroBody2Table>().slenderListIdColumn()); });
+                       { return exportColumn(model->template table<AeroBodyTable>().slenderListIdColumn()); });
         registerColumn(catalogue, type, "interferenceListId", [](const auto& model)
-                       { return exportColumn(model->template table<AeroBody2Table>().interferenceListIdColumn()); });
+                       { return exportColumn(model->template table<AeroBodyTable>().interferenceListIdColumn()); });
         registerColumn(catalogue, type, "interferenceGroupId", [](const auto& model)
-                       { return exportColumn(model->template table<AeroBody2Table>().interferenceGroupIdColumn()); });
+                       { return exportColumn(model->template table<AeroBodyTable>().interferenceGroupIdColumn()); });
         registerColumn(catalogue, type, "point1", [](const auto& model)
-                       { return exportColumn(model->template table<AeroBody2Table>().point1Column()); });
+                       { return exportColumn(model->template table<AeroBodyTable>().point1Column()); });
         registerColumn(catalogue, type, "length", [](const auto& model)
-                       { return exportColumn(model->template table<AeroBody2Table>().lengthColumn()); });
+                       { return exportColumn(model->template table<AeroBodyTable>().lengthColumn()); });
     }
     {
-        using model::AeroMachBoxPanel3Table;
-        const std::uint16_t type = model::typeIndexOf<AeroMachBoxPanel3Table>();
+        using model::AeroMachBoxPanelTable;
+        const std::uint16_t type = model::typeIndexOf<AeroMachBoxPanelTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<AeroMachBoxPanel3Table>().idColumn()); });
+                       { return exportColumn(model->template table<AeroMachBoxPanelTable>().idColumn()); });
     }
     {
-        using model::AeroStripPanel4Table;
-        const std::uint16_t type = model::typeIndexOf<AeroStripPanel4Table>();
+        using model::AeroStripPanelTable;
+        const std::uint16_t type = model::typeIndexOf<AeroStripPanelTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<AeroStripPanel4Table>().idColumn()); });
+                       { return exportColumn(model->template table<AeroStripPanelTable>().idColumn()); });
     }
     {
-        using model::AeroPistonPanel5Table;
-        const std::uint16_t type = model::typeIndexOf<AeroPistonPanel5Table>();
+        using model::AeroPistonPanelTable;
+        const std::uint16_t type = model::typeIndexOf<AeroPistonPanelTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<AeroPistonPanel5Table>().idColumn()); });
+                       { return exportColumn(model->template table<AeroPistonPanelTable>().idColumn()); });
     }
     {
         using model::AeroControlScheduleTable;
@@ -621,81 +621,77 @@ void registerAeroColumns(StoredColumnCatalogue& catalogue)
                        { return exportColumn(model->template table<AeroGustTable>().velocityColumn()); });
     }
     {
-        using model::AeroMachFreqTable1Table;
-        const std::uint16_t type = model::typeIndexOf<AeroMachFreqTable1Table>();
-        registerColumn(
-            catalogue, type, "machs", [](const auto& model)
-            { return exportVariableColumn(model->template table<AeroMachFreqTable1Table>().machsColumn()); });
+        using model::AeroMachFreqTableTable;
+        const std::uint16_t type = model::typeIndexOf<AeroMachFreqTableTable>();
+        registerColumn(catalogue, type, "machs", [](const auto& model)
+                       { return exportVariableColumn(model->template table<AeroMachFreqTableTable>().machsColumn()); });
         registerColumn(
             catalogue, type, "frequencies", [](const auto& model)
-            { return exportVariableColumn(model->template table<AeroMachFreqTable1Table>().frequenciesColumn()); });
+            { return exportVariableColumn(model->template table<AeroMachFreqTableTable>().frequenciesColumn()); });
     }
     {
-        using model::AeroMachFreqPairs2Table;
-        const std::uint16_t type = model::typeIndexOf<AeroMachFreqPairs2Table>();
-        registerColumn(
-            catalogue, type, "pairs", [](const auto& model)
-            { return exportVariableColumn(model->template table<AeroMachFreqPairs2Table>().pairsColumn()); });
+        using model::AeroMachFreqPairsTable;
+        const std::uint16_t type = model::typeIndexOf<AeroMachFreqPairsTable>();
+        registerColumn(catalogue, type, "pairs", [](const auto& model)
+                       { return exportVariableColumn(model->template table<AeroMachFreqPairsTable>().pairsColumn()); });
     }
     {
-        using model::AeroLiftingPanelProp1Table;
-        const std::uint16_t type = model::typeIndexOf<AeroLiftingPanelProp1Table>();
+        using model::AeroLiftingPanelPropTable;
+        const std::uint16_t type = model::typeIndexOf<AeroLiftingPanelPropTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<AeroLiftingPanelProp1Table>().idColumn()); });
+                       { return exportColumn(model->template table<AeroLiftingPanelPropTable>().idColumn()); });
         registerColumn(catalogue, type, "bodies", [](const auto& model)
-                       { return exportColumn(model->template table<AeroLiftingPanelProp1Table>().bodiesColumn()); });
+                       { return exportColumn(model->template table<AeroLiftingPanelPropTable>().bodiesColumn()); });
     }
     {
-        using model::AeroBodyProp2Table;
-        const std::uint16_t type = model::typeIndexOf<AeroBodyProp2Table>();
+        using model::AeroBodyPropTable;
+        const std::uint16_t type = model::typeIndexOf<AeroBodyPropTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<AeroBodyProp2Table>().idColumn()); });
+                       { return exportColumn(model->template table<AeroBodyPropTable>().idColumn()); });
         registerColumn(catalogue, type, "orientation", [](const auto& model)
-                       { return exportColumn(model->template table<AeroBodyProp2Table>().orientationColumn()); });
+                       { return exportColumn(model->template table<AeroBodyPropTable>().orientationColumn()); });
         registerColumn(catalogue, type, "width", [](const auto& model)
-                       { return exportColumn(model->template table<AeroBodyProp2Table>().widthColumn()); });
+                       { return exportColumn(model->template table<AeroBodyPropTable>().widthColumn()); });
         registerColumn(catalogue, type, "aspectRatio", [](const auto& model)
-                       { return exportColumn(model->template table<AeroBodyProp2Table>().aspectRatioColumn()); });
+                       { return exportColumn(model->template table<AeroBodyPropTable>().aspectRatioColumn()); });
         registerColumn(
             catalogue, type, "slenderHalfWidthListId", [](const auto& model)
-            { return exportColumn(model->template table<AeroBodyProp2Table>().slenderHalfWidthListIdColumn()); });
+            { return exportColumn(model->template table<AeroBodyPropTable>().slenderHalfWidthListIdColumn()); });
         registerColumn(
             catalogue, type, "interferenceHalfWidthListId", [](const auto& model)
-            { return exportColumn(model->template table<AeroBodyProp2Table>().interferenceHalfWidthListIdColumn()); });
+            { return exportColumn(model->template table<AeroBodyPropTable>().interferenceHalfWidthListIdColumn()); });
         registerColumn(catalogue, type, "angleListId1", [](const auto& model)
-                       { return exportColumn(model->template table<AeroBodyProp2Table>().angleListId1Column()); });
+                       { return exportColumn(model->template table<AeroBodyPropTable>().angleListId1Column()); });
         registerColumn(catalogue, type, "angleListId2", [](const auto& model)
-                       { return exportColumn(model->template table<AeroBodyProp2Table>().angleListId2Column()); });
+                       { return exportColumn(model->template table<AeroBodyPropTable>().angleListId2Column()); });
         registerColumn(
             catalogue, type, "angleList1FirstElem", [](const auto& model)
-            { return exportColumn(model->template table<AeroBodyProp2Table>().angleList1FirstElemColumn()); });
-        registerColumn(
-            catalogue, type, "angleList1LastElem", [](const auto& model)
-            { return exportColumn(model->template table<AeroBodyProp2Table>().angleList1LastElemColumn()); });
+            { return exportColumn(model->template table<AeroBodyPropTable>().angleList1FirstElemColumn()); });
+        registerColumn(catalogue, type, "angleList1LastElem", [](const auto& model)
+                       { return exportColumn(model->template table<AeroBodyPropTable>().angleList1LastElemColumn()); });
         registerColumn(
             catalogue, type, "angleList2FirstElem", [](const auto& model)
-            { return exportColumn(model->template table<AeroBodyProp2Table>().angleList2FirstElemColumn()); });
-        registerColumn(
-            catalogue, type, "angleList2LastElem", [](const auto& model)
-            { return exportColumn(model->template table<AeroBodyProp2Table>().angleList2LastElemColumn()); });
+            { return exportColumn(model->template table<AeroBodyPropTable>().angleList2FirstElemColumn()); });
+        registerColumn(catalogue, type, "angleList2LastElem", [](const auto& model)
+                       { return exportColumn(model->template table<AeroBodyPropTable>().angleList2LastElemColumn()); });
     }
     {
-        using model::AeroMachBoxProp3Table;
-        const std::uint16_t type = model::typeIndexOf<AeroMachBoxProp3Table>();
+        using model::AeroMachBoxPropTable;
+        const std::uint16_t type = model::typeIndexOf<AeroMachBoxPropTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<AeroMachBoxProp3Table>().idColumn()); });
+                       { return exportColumn(model->template table<AeroMachBoxPropTable>().idColumn()); });
     }
     {
-        using model::AeroStripProp4Table;
-        const std::uint16_t type = model::typeIndexOf<AeroStripProp4Table>();
+        using model::AeroStripPropTable;
+        const std::uint16_t type = model::typeIndexOf<AeroStripPropTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<AeroStripProp4Table>().idColumn()); });
+                       { return exportColumn(model->template table<AeroStripPropTable>().idColumn()); });
     }
     {
-        using model::AeroPistonProp5Table;
-        const std::uint16_t type = model::typeIndexOf<AeroPistonProp5Table>();
+        using model::AeroPistonPropTable;
+        const std::uint16_t type = model::typeIndexOf<AeroPistonPropTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<AeroPistonProp5Table>().idColumn()); });
+                       { return exportColumn(model->template table<AeroPistonPropTable>().idColumn()); });
     }
     {
         using model::AeroSplineStripBlendTable;
@@ -710,79 +706,79 @@ void registerAeroColumns(StoredColumnCatalogue& catalogue)
                        { return exportColumn(model->template table<AeroSplineCurveBlendTable>().idColumn()); });
     }
     {
-        using model::AeroSurfaceSpline1Table;
-        const std::uint16_t type = model::typeIndexOf<AeroSurfaceSpline1Table>();
+        using model::AeroSurfaceSplineTable;
+        const std::uint16_t type = model::typeIndexOf<AeroSurfaceSplineTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<AeroSurfaceSpline1Table>().idColumn()); });
+                       { return exportColumn(model->template table<AeroSurfaceSplineTable>().idColumn()); });
         registerColumn(catalogue, type, "aeroPanelId", [](const auto& model)
-                       { return exportColumn(model->template table<AeroSurfaceSpline1Table>().aeroPanelIdColumn()); });
+                       { return exportColumn(model->template table<AeroSurfaceSplineTable>().aeroPanelIdColumn()); });
         registerColumn(catalogue, type, "firstBox", [](const auto& model)
-                       { return exportColumn(model->template table<AeroSurfaceSpline1Table>().firstBoxColumn()); });
+                       { return exportColumn(model->template table<AeroSurfaceSplineTable>().firstBoxColumn()); });
         registerColumn(catalogue, type, "lastBox", [](const auto& model)
-                       { return exportColumn(model->template table<AeroSurfaceSpline1Table>().lastBoxColumn()); });
+                       { return exportColumn(model->template table<AeroSurfaceSplineTable>().lastBoxColumn()); });
         registerColumn(catalogue, type, "nodeSetId", [](const auto& model)
-                       { return exportColumn(model->template table<AeroSurfaceSpline1Table>().nodeSetIdColumn()); });
+                       { return exportColumn(model->template table<AeroSurfaceSplineTable>().nodeSetIdColumn()); });
         registerColumn(
             catalogue, type, "linearFlexibility", [](const auto& model)
-            { return exportColumn(model->template table<AeroSurfaceSpline1Table>().linearFlexibilityColumn()); });
+            { return exportColumn(model->template table<AeroSurfaceSplineTable>().linearFlexibilityColumn()); });
         registerColumn(catalogue, type, "method", [](const auto& model)
-                       { return exportColumn(model->template table<AeroSurfaceSpline1Table>().methodColumn()); });
+                       { return exportColumn(model->template table<AeroSurfaceSplineTable>().methodColumn()); });
         registerColumn(catalogue, type, "usage", [](const auto& model)
-                       { return exportColumn(model->template table<AeroSurfaceSpline1Table>().usageColumn()); });
+                       { return exportColumn(model->template table<AeroSurfaceSplineTable>().usageColumn()); });
         registerColumn(catalogue, type, "elemCountX", [](const auto& model)
-                       { return exportColumn(model->template table<AeroSurfaceSpline1Table>().elemCountXColumn()); });
+                       { return exportColumn(model->template table<AeroSurfaceSplineTable>().elemCountXColumn()); });
         registerColumn(catalogue, type, "elemCountY", [](const auto& model)
-                       { return exportColumn(model->template table<AeroSurfaceSpline1Table>().elemCountYColumn()); });
+                       { return exportColumn(model->template table<AeroSurfaceSplineTable>().elemCountYColumn()); });
     }
     {
-        using model::AeroBeamSpline2Table;
-        const std::uint16_t type = model::typeIndexOf<AeroBeamSpline2Table>();
+        using model::AeroBeamSplineTable;
+        const std::uint16_t type = model::typeIndexOf<AeroBeamSplineTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<AeroBeamSpline2Table>().idColumn()); });
+                       { return exportColumn(model->template table<AeroBeamSplineTable>().idColumn()); });
         registerColumn(catalogue, type, "aeroPanelId", [](const auto& model)
-                       { return exportColumn(model->template table<AeroBeamSpline2Table>().aeroPanelIdColumn()); });
+                       { return exportColumn(model->template table<AeroBeamSplineTable>().aeroPanelIdColumn()); });
         registerColumn(catalogue, type, "firstBox", [](const auto& model)
-                       { return exportColumn(model->template table<AeroBeamSpline2Table>().firstBoxColumn()); });
+                       { return exportColumn(model->template table<AeroBeamSplineTable>().firstBoxColumn()); });
         registerColumn(catalogue, type, "lastBox", [](const auto& model)
-                       { return exportColumn(model->template table<AeroBeamSpline2Table>().lastBoxColumn()); });
+                       { return exportColumn(model->template table<AeroBeamSplineTable>().lastBoxColumn()); });
         registerColumn(catalogue, type, "nodeSetId", [](const auto& model)
-                       { return exportColumn(model->template table<AeroBeamSpline2Table>().nodeSetIdColumn()); });
+                       { return exportColumn(model->template table<AeroBeamSplineTable>().nodeSetIdColumn()); });
         registerColumn(
             catalogue, type, "linearFlexibility", [](const auto& model)
-            { return exportColumn(model->template table<AeroBeamSpline2Table>().linearFlexibilityColumn()); });
+            { return exportColumn(model->template table<AeroBeamSplineTable>().linearFlexibilityColumn()); });
         registerColumn(
             catalogue, type, "bendingTorsionRatio", [](const auto& model)
-            { return exportColumn(model->template table<AeroBeamSpline2Table>().bendingTorsionRatioColumn()); });
+            { return exportColumn(model->template table<AeroBeamSplineTable>().bendingTorsionRatioColumn()); });
         registerColumn(catalogue, type, "frameId", [](const auto& model)
-                       { return exportColumn(model->template table<AeroBeamSpline2Table>().frameIdColumn()); });
+                       { return exportColumn(model->template table<AeroBeamSplineTable>().frameIdColumn()); });
         registerColumn(
             catalogue, type, "rotationFlexibilityX", [](const auto& model)
-            { return exportColumn(model->template table<AeroBeamSpline2Table>().rotationFlexibilityXColumn()); });
+            { return exportColumn(model->template table<AeroBeamSplineTable>().rotationFlexibilityXColumn()); });
         registerColumn(
             catalogue, type, "rotationFlexibilityY", [](const auto& model)
-            { return exportColumn(model->template table<AeroBeamSpline2Table>().rotationFlexibilityYColumn()); });
+            { return exportColumn(model->template table<AeroBeamSplineTable>().rotationFlexibilityYColumn()); });
         registerColumn(catalogue, type, "usage", [](const auto& model)
-                       { return exportColumn(model->template table<AeroBeamSpline2Table>().usageColumn()); });
+                       { return exportColumn(model->template table<AeroBeamSplineTable>().usageColumn()); });
     }
     {
-        using model::AeroSplineEquation3Table;
-        const std::uint16_t type = model::typeIndexOf<AeroSplineEquation3Table>();
+        using model::AeroSplineEquationTable;
+        const std::uint16_t type = model::typeIndexOf<AeroSplineEquationTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<AeroSplineEquation3Table>().idColumn()); });
+                       { return exportColumn(model->template table<AeroSplineEquationTable>().idColumn()); });
         // The component of the box the equation gives, and its terms: the grid point, its component and the
         // coefficient of each.
         registerColumn(catalogue, type, "component",
                        [](const auto& model)
                        {
-                           return exportCardValues(model->template table<AeroSplineEquation3Table>(),
-                                                   [](const model::AeroSplineEquation3Card& card)
+                           return exportCardValues(model->template table<AeroSplineEquationTable>(),
+                                                   [](const model::AeroSplineEquationCard& card)
                                                    { return card.component; });
                        });
         registerColumn(catalogue, type, "nodes",
                        [](const auto& model)
                        {
-                           return exportCardLists(model->template table<AeroSplineEquation3Table>(),
-                                                  [](const model::AeroSplineEquation3Card& card)
+                           return exportCardLists(model->template table<AeroSplineEquationTable>(),
+                                                  [](const model::AeroSplineEquationCard& card)
                                                   {
                                                       std::vector<base::EntityId> nodes;
                                                       for (const auto& point : card.points)
@@ -793,8 +789,8 @@ void registerAeroColumns(StoredColumnCatalogue& catalogue)
         registerColumn(catalogue, type, "components",
                        [](const auto& model)
                        {
-                           return exportCardLists(model->template table<AeroSplineEquation3Table>(),
-                                                  [](const model::AeroSplineEquation3Card& card)
+                           return exportCardLists(model->template table<AeroSplineEquationTable>(),
+                                                  [](const model::AeroSplineEquationCard& card)
                                                   {
                                                       std::vector<std::int32_t> components;
                                                       for (const auto& point : card.points)
@@ -805,8 +801,8 @@ void registerAeroColumns(StoredColumnCatalogue& catalogue)
         registerColumn(catalogue, type, "coefficients",
                        [](const auto& model)
                        {
-                           return exportCardLists(model->template table<AeroSplineEquation3Table>(),
-                                                  [](const model::AeroSplineEquation3Card& card)
+                           return exportCardLists(model->template table<AeroSplineEquationTable>(),
+                                                  [](const model::AeroSplineEquationCard& card)
                                                   {
                                                       std::vector<double> coefficients;
                                                       for (const auto& point : card.points)
@@ -816,78 +812,88 @@ void registerAeroColumns(StoredColumnCatalogue& catalogue)
                        });
     }
     {
-        using model::AeroSurfaceSpline4Table;
-        const std::uint16_t type = model::typeIndexOf<AeroSurfaceSpline4Table>();
+        using model::AeroSurfaceSplineBoxListTable;
+        const std::uint16_t type = model::typeIndexOf<AeroSurfaceSplineBoxListTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<AeroSurfaceSpline4Table>().idColumn()); });
-        registerColumn(catalogue, type, "aeroPanelId", [](const auto& model)
-                       { return exportColumn(model->template table<AeroSurfaceSpline4Table>().aeroPanelIdColumn()); });
+                       { return exportColumn(model->template table<AeroSurfaceSplineBoxListTable>().idColumn()); });
+        registerColumn(
+            catalogue, type, "aeroPanelId", [](const auto& model)
+            { return exportColumn(model->template table<AeroSurfaceSplineBoxListTable>().aeroPanelIdColumn()); });
         registerColumn(
             catalogue, type, "aeroBoxListId", [](const auto& model)
-            { return exportColumn(model->template table<AeroSurfaceSpline4Table>().aeroBoxListIdColumn()); });
-        registerColumn(catalogue, type, "nodeSetId", [](const auto& model)
-                       { return exportColumn(model->template table<AeroSurfaceSpline4Table>().nodeSetIdColumn()); });
+            { return exportColumn(model->template table<AeroSurfaceSplineBoxListTable>().aeroBoxListIdColumn()); });
+        registerColumn(
+            catalogue, type, "nodeSetId", [](const auto& model)
+            { return exportColumn(model->template table<AeroSurfaceSplineBoxListTable>().nodeSetIdColumn()); });
         registerColumn(
             catalogue, type, "linearFlexibility", [](const auto& model)
-            { return exportColumn(model->template table<AeroSurfaceSpline4Table>().linearFlexibilityColumn()); });
+            { return exportColumn(model->template table<AeroSurfaceSplineBoxListTable>().linearFlexibilityColumn()); });
         registerColumn(catalogue, type, "method", [](const auto& model)
-                       { return exportColumn(model->template table<AeroSurfaceSpline4Table>().methodColumn()); });
+                       { return exportColumn(model->template table<AeroSurfaceSplineBoxListTable>().methodColumn()); });
         registerColumn(catalogue, type, "usage", [](const auto& model)
-                       { return exportColumn(model->template table<AeroSurfaceSpline4Table>().usageColumn()); });
-        registerColumn(catalogue, type, "elemCountX", [](const auto& model)
-                       { return exportColumn(model->template table<AeroSurfaceSpline4Table>().elemCountXColumn()); });
-        registerColumn(catalogue, type, "elemCountY", [](const auto& model)
-                       { return exportColumn(model->template table<AeroSurfaceSpline4Table>().elemCountYColumn()); });
-        registerColumn(catalogue, type, "functionKind", [](const auto& model)
-                       { return exportColumn(model->template table<AeroSurfaceSpline4Table>().functionKindColumn()); });
-        registerColumn(catalogue, type, "coreRadius", [](const auto& model)
-                       { return exportColumn(model->template table<AeroSurfaceSpline4Table>().coreRadiusColumn()); });
+                       { return exportColumn(model->template table<AeroSurfaceSplineBoxListTable>().usageColumn()); });
+        registerColumn(
+            catalogue, type, "elemCountX", [](const auto& model)
+            { return exportColumn(model->template table<AeroSurfaceSplineBoxListTable>().elemCountXColumn()); });
+        registerColumn(
+            catalogue, type, "elemCountY", [](const auto& model)
+            { return exportColumn(model->template table<AeroSurfaceSplineBoxListTable>().elemCountYColumn()); });
+        registerColumn(
+            catalogue, type, "functionKind", [](const auto& model)
+            { return exportColumn(model->template table<AeroSurfaceSplineBoxListTable>().functionKindColumn()); });
+        registerColumn(
+            catalogue, type, "coreRadius", [](const auto& model)
+            { return exportColumn(model->template table<AeroSurfaceSplineBoxListTable>().coreRadiusColumn()); });
     }
     {
-        using model::AeroBeamSpline5Table;
-        const std::uint16_t type = model::typeIndexOf<AeroBeamSpline5Table>();
+        using model::AeroBeamSplineBoxListTable;
+        const std::uint16_t type = model::typeIndexOf<AeroBeamSplineBoxListTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<AeroBeamSpline5Table>().idColumn()); });
-        registerColumn(catalogue, type, "aeroPanelId", [](const auto& model)
-                       { return exportColumn(model->template table<AeroBeamSpline5Table>().aeroPanelIdColumn()); });
-        registerColumn(catalogue, type, "aeroBoxListId", [](const auto& model)
-                       { return exportColumn(model->template table<AeroBeamSpline5Table>().aeroBoxListIdColumn()); });
+                       { return exportColumn(model->template table<AeroBeamSplineBoxListTable>().idColumn()); });
+        registerColumn(
+            catalogue, type, "aeroPanelId", [](const auto& model)
+            { return exportColumn(model->template table<AeroBeamSplineBoxListTable>().aeroPanelIdColumn()); });
+        registerColumn(
+            catalogue, type, "aeroBoxListId", [](const auto& model)
+            { return exportColumn(model->template table<AeroBeamSplineBoxListTable>().aeroBoxListIdColumn()); });
         registerColumn(catalogue, type, "nodeSetId", [](const auto& model)
-                       { return exportColumn(model->template table<AeroBeamSpline5Table>().nodeSetIdColumn()); });
+                       { return exportColumn(model->template table<AeroBeamSplineBoxListTable>().nodeSetIdColumn()); });
         registerColumn(
             catalogue, type, "linearFlexibility", [](const auto& model)
-            { return exportColumn(model->template table<AeroBeamSpline5Table>().linearFlexibilityColumn()); });
+            { return exportColumn(model->template table<AeroBeamSplineBoxListTable>().linearFlexibilityColumn()); });
         registerColumn(
             catalogue, type, "bendingTorsionRatio", [](const auto& model)
-            { return exportColumn(model->template table<AeroBeamSpline5Table>().bendingTorsionRatioColumn()); });
+            { return exportColumn(model->template table<AeroBeamSplineBoxListTable>().bendingTorsionRatioColumn()); });
         registerColumn(catalogue, type, "frameId", [](const auto& model)
-                       { return exportColumn(model->template table<AeroBeamSpline5Table>().frameIdColumn()); });
+                       { return exportColumn(model->template table<AeroBeamSplineBoxListTable>().frameIdColumn()); });
         registerColumn(
             catalogue, type, "rotationFlexibilityX", [](const auto& model)
-            { return exportColumn(model->template table<AeroBeamSpline5Table>().rotationFlexibilityXColumn()); });
+            { return exportColumn(model->template table<AeroBeamSplineBoxListTable>().rotationFlexibilityXColumn()); });
         registerColumn(
             catalogue, type, "rotationFlexibilityY", [](const auto& model)
-            { return exportColumn(model->template table<AeroBeamSpline5Table>().rotationFlexibilityYColumn()); });
+            { return exportColumn(model->template table<AeroBeamSplineBoxListTable>().rotationFlexibilityYColumn()); });
         registerColumn(catalogue, type, "usage", [](const auto& model)
-                       { return exportColumn(model->template table<AeroBeamSpline5Table>().usageColumn()); });
+                       { return exportColumn(model->template table<AeroBeamSplineBoxListTable>().usageColumn()); });
         registerColumn(catalogue, type, "method", [](const auto& model)
-                       { return exportColumn(model->template table<AeroBeamSpline5Table>().methodColumn()); });
-        registerColumn(catalogue, type, "functionKind", [](const auto& model)
-                       { return exportColumn(model->template table<AeroBeamSpline5Table>().functionKindColumn()); });
-        registerColumn(catalogue, type, "coreRadius", [](const auto& model)
-                       { return exportColumn(model->template table<AeroBeamSpline5Table>().coreRadiusColumn()); });
+                       { return exportColumn(model->template table<AeroBeamSplineBoxListTable>().methodColumn()); });
+        registerColumn(
+            catalogue, type, "functionKind", [](const auto& model)
+            { return exportColumn(model->template table<AeroBeamSplineBoxListTable>().functionKindColumn()); });
+        registerColumn(
+            catalogue, type, "coreRadius", [](const auto& model)
+            { return exportColumn(model->template table<AeroBeamSplineBoxListTable>().coreRadiusColumn()); });
     }
     {
-        using model::AeroFiniteSurfaceSpline6Table;
-        const std::uint16_t type = model::typeIndexOf<AeroFiniteSurfaceSpline6Table>();
+        using model::AeroFiniteSurfaceSplineTable;
+        const std::uint16_t type = model::typeIndexOf<AeroFiniteSurfaceSplineTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<AeroFiniteSurfaceSpline6Table>().idColumn()); });
+                       { return exportColumn(model->template table<AeroFiniteSurfaceSplineTable>().idColumn()); });
     }
     {
-        using model::AeroFiniteBeamSpline7Table;
-        const std::uint16_t type = model::typeIndexOf<AeroFiniteBeamSpline7Table>();
+        using model::AeroFiniteBeamSplineTable;
+        const std::uint16_t type = model::typeIndexOf<AeroFiniteBeamSplineTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<AeroFiniteBeamSpline7Table>().idColumn()); });
+                       { return exportColumn(model->template table<AeroFiniteBeamSplineTable>().idColumn()); });
     }
     {
         using model::AeroUserSplineTable;

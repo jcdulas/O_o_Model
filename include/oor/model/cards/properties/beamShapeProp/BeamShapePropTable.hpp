@@ -20,13 +20,13 @@ struct BeamShapePropFormat
     [[nodiscard]] static std::optional<BeamShapePropCard> read(FieldReader& reader);
     static void write(const BeamShapePropCard& card, FieldWriter& writer);
 
-    // Gives a value to each dimension and NSM that is NaN in a station after end A, as the format says: at X/XB = 1.0
-    // the value of end A, in between the linear interpolation of the two ends. Returns false when a value is blank in a
-    // station but no station is at X/XB = 1.0.
+    // Gives a value to each dimension and NonStructMass that is NaN in a station after end A, as the format says: at
+    // X/XB = 1.0 the value of end A, in between the linear interpolation of the two ends. Returns false when a value is
+    // blank in a station but no station is at X/XB = 1.0.
     [[nodiscard]] static bool resolveBlankValues(std::vector<BeamShapePropStation>& stations);
 };
 
-// All the BeamShapeProp cards. The stations of every card are four lists in CSR form (X/XB, output flag, NSM,
+// All the BeamShapeProp cards. The stations of every card are four lists in CSR form (X/XB, output flag, nonStructMass,
 // dimensions): the row of a card gives where its stations begin and how many there are; the dimensions of all its
 // stations follow each other (station after station, as many per station as the section has).
 class BeamShapePropTable final : public TypedTable<BeamShapePropTable, BeamShapePropCard>

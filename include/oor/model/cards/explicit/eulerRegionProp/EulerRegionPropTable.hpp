@@ -20,8 +20,8 @@ struct EulerRegionPropFormat
 };
 
 // All the EulerRegionProp cards. An EulerRegionProp is a property: its ID is in the space every property type shares
-// (IdSpace::Property). Its SID names an EulerInitialRegions (the initial regions) and its SID2 a body force (an
-// EulerBodyForceSet).
+// (IdSpace::Property). Its initialRegionsId names an EulerInitialRegions (the initial regions) and its bodyForceSetId a
+// body force (an EulerBodyForceSet).
 class EulerRegionPropTable final : public TypedTable<EulerRegionPropTable, EulerRegionPropCard>
 {
 public:

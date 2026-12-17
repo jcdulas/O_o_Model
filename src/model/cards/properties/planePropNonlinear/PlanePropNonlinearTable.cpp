@@ -77,7 +77,7 @@ void PlanePropNonlinearTable::visitReferences(std::uint32_t row, ReferenceVisito
 {
     if (const base::EntityId matId = m_matId.get(row); matId > 0)
         m_matId.set(row, visitor.visit("matId", ReferenceTarget::Material, matId));
-    // A negative CID is an axes combination, not a system; zero is the basic system.
+    // A negative frameId is an axes combination, not a system; zero is the basic system.
     if (const base::EntityId frameId = m_frameId.get(row); frameId > 0)
         m_frameId.set(row, visitor.visit("frameId", ReferenceTarget::Coordinate, frameId));
 }

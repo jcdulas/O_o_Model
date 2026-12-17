@@ -65,7 +65,7 @@ std::optional<BucklingEigenMethodCard> BucklingEigenMethodFormat::read(FieldRead
     card.lowerEigenvalue = reader.requiredReal(3, "lowerEigenvalue");
     card.upperEigenvalue = reader.requiredReal(4, "upperEigenvalue");
     card.estimatedModeCount = reader.integer(5, "estimatedModeCount", 0);
-    // A blank NDP or NDN is 3 * NEP (format reference): stored resolved.
+    // A blank desiredPositiveModeCount or desiredNegativeModeCount is 3 * estimatedModeCount (format): stored resolved.
     card.desiredPositiveModeCount = reader.integer(6, "desiredPositiveModeCount", 3 * card.estimatedModeCount);
     card.desiredNegativeModeCount = reader.integer(7, "desiredNegativeModeCount", 3 * card.estimatedModeCount);
     if (!reader.isBlank(8))
@@ -121,7 +121,8 @@ void BucklingEigenMethodFormat::write(const BucklingEigenMethodCard& card, Field
         writer.text(2, methodWord(card.method));
     writer.real(3, card.lowerEigenvalue);
     writer.real(4, card.upperEigenvalue);
-    // NDP and NDN depend on NEP when blank: they are written whenever they have a value.
+    // desiredPositiveModeCount and desiredNegativeModeCount depend on estimatedModeCount when blank: they are written
+    // whenever they have a value.
     if (card.estimatedModeCount != 0)
         writer.integer(5, card.estimatedModeCount);
     if (card.desiredPositiveModeCount != 0)
@@ -137,7 +138,7 @@ void BucklingEigenMethodFormat::write(const BucklingEigenMethodCard& card, Field
 
 void BucklingEigenMethodTable::visitReferences(std::uint32_t row, ReferenceVisitor& visitor)
 {
-    // G is a grid or a scalar point, which may be named without a ScalarPoint.
+    // normNode is a grid or a scalar point, which may be named without a ScalarPoint.
     if (m_normNode.get(row) != 0)
         m_normNode.set(row, visitor.visit("normNode", ReferenceTarget::ScalarOrGridPoint, m_normNode.get(row)));
 }

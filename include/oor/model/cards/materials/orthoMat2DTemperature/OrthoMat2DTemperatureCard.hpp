@@ -6,17 +6,17 @@ namespace oor::model
 {
 
 // One OrthoMat2DTemperature card: the temperature dependent properties of an OrthoMat2D. Each field holds the ID of a
-// TABLEMi (0 when blank: the property does not depend on the temperature) that modifies the property of the same name
-// on the OrthoMat2D with the same MID.
+// TableMaterial (0 when blank: the property does not depend on the temperature) that modifies the property of the same
+// name on the OrthoMat2D with the same id.
 //
-// Card layout:
-//   OrthoMat2DTemperature  MID  T(E1)   T(E2)   T(NU12)   T(G12)   T(G1Z)   T(G2Z)   T(RHO)
-//                          T(A1)   T(A2)   (blank) T(XT)  T(XC)    T(YT)    T(YC)    T(S)
-//                          T(GE)  T(F12)
-// The cell of field 11 is blank (the OrthoMat2D keeps TREF there: the format reference grid draws it).
+// Record: OrthoMat2DTemperature;id;youngsModulus1TableId;youngsModulus2TableId;poissonRatio12TableId;
+//     shearModulus12TableId;shearModulus1ZTableId;shearModulus2ZTableId;densityTableId;thermalExpansion1TableId;
+//     thermalExpansion2TableId;tensionStrength1TableId;compressionStrength1TableId;tensionStrength2TableId;
+//     compressionStrength2TableId;shearStrengthTableId;structuralDampingTableId;interactionTerm12TableId
+// The cell of field 11 is blank (the OrthoMat2D keeps referenceTemperature there: the format grid draws it).
 //
 // The T(A1) and T(A2) table IDs may be negative: a negative ID is a table of thermal strains rather than of expansion
-// coefficients; it names the TABLEMi that has that negative ID.
+// coefficients; it names the TableMaterial that has that negative ID.
 struct OrthoMat2DTemperatureCard
 {
     base::EntityId id = 0; // the OrthoMat2D that the card extends

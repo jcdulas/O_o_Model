@@ -1,8 +1,8 @@
 #include "AeroQuerySupport.hpp"
 #include "oor/model/cards/aero/aeroFlutter/AeroFlutterTable.hpp"
 #include "oor/model/cards/aero/aeroFlutterFactors/AeroFlutterFactorsTable.hpp"
-#include "oor/model/cards/aero/aeroMachFreqPairs2/AeroMachFreqPairs2Table.hpp"
-#include "oor/model/cards/aero/aeroMachFreqTable1/AeroMachFreqTable1Table.hpp"
+#include "oor/model/cards/aero/aeroMachFreqPairs/AeroMachFreqPairsTable.hpp"
+#include "oor/model/cards/aero/aeroMachFreqTable/AeroMachFreqTableTable.hpp"
 #include "oor/query/QueryErrors.hpp"
 #include "oor/query/named/TableBuilder.hpp"
 #include "oor/query/named/common/CardList.hpp"
@@ -19,7 +19,7 @@ namespace oor::query
 namespace
 {
 
-// The numbers of the AeroFlutterFactors card with this SID (the THRU form expanded); an empty list when no
+// The numbers of the AeroFlutterFactors card with this id (the Through form expanded); an empty list when no
 // AeroFlutterFactors has it.
 std::vector<double> factorsOf(const model::Model& model, base::EntityId sid)
 {
@@ -32,7 +32,7 @@ std::vector<double> factorsOf(const model::Model& model, base::EntityId sid)
 }
 
 // aeroFlutterCasesTable: the AeroFlutter cards with the numbers their AeroFlutterFactors lists hold (detail "cases"),
-// or the pairs of Mach number and reduced frequency of the AeroMachFreqTable1 and AeroMachFreqPairs2 cards (detail
+// or the pairs of Mach number and reduced frequency of the AeroMachFreqTable and AeroMachFreqPairs cards (detail
 // "machFrequency").
 class FlutterCasesTableQuery final : public QueryBase
 {
@@ -80,8 +80,8 @@ private:
             sid[row] = card.id;
             method[row] = model::FLUTTER_METHOD_WORDS[static_cast<std::size_t>(card.method)];
             interpolation[row] = model::FLUTTER_INTERPOLATION_WORDS[static_cast<std::size_t>(card.interpolationMethod)];
-            // field 7 is the largest frequency (OMAX) of the sweep methods, the number of roots (NVALUE) of the others;
-            // a blank NVALUE is the default the analysis computes
+            // field 7 is the largest frequency (maxFrequency) of the sweep methods, the number of roots
+            // (eigenvalueCount) of the others; a blank eigenvalueCount is the default the analysis computes
             rootCount[row] = card.eigenvalueCount;
             rootCountValid[row] = !model::isSweepMethod(card.method) && card.eigenvalueCount > 0 ? 1 : 0;
             epsilon[row] = card.epsilon;
@@ -111,13 +111,13 @@ private:
         return builder.finish();
     }
 
-    // The pairs the aerodynamic matrices are computed at: an AeroMachFreqTable1 card gives every Mach number with every
-    // reduced frequency of the same card (the Mach numbers in the outer loop), an AeroMachFreqPairs2 card gives the
+    // The pairs the aerodynamic matrices are computed at: an AeroMachFreqTable card gives every Mach number with every
+    // reduced frequency of the same card (the Mach numbers in the outer loop), an AeroMachFreqPairs card gives the
     // pairs themselves.
     [[nodiscard]] std::shared_ptr<const QueryTable> pairs(const model::Model& model) const
     {
         std::vector<double> mach, frequency;
-        for (const model::AeroMachFreqTable1Card& card : aero::cardsOf<model::AeroMachFreqTable1Table>(model))
+        for (const model::AeroMachFreqTableCard& card : aero::cardsOf<model::AeroMachFreqTableTable>(model))
         {
             for (const double number : card.machs)
             {
@@ -128,9 +128,9 @@ private:
                 }
             }
         }
-        for (const model::AeroMachFreqPairs2Card& card : aero::cardsOf<model::AeroMachFreqPairs2Table>(model))
+        for (const model::AeroMachFreqPairsCard& card : aero::cardsOf<model::AeroMachFreqPairsTable>(model))
         {
-            for (const model::AeroMachFreqPairs2Pair& pair : card.pairs)
+            for (const model::AeroMachFreqPairsPair& pair : card.pairs)
             {
                 mach.push_back(pair.mach);
                 frequency.push_back(pair.frequency);
@@ -150,24 +150,29 @@ private:
         info.name = "aeroFlutterCasesTable";
         info.family = "T10";
         info.description =
-            "`detail=\"cases\"` (the default): the FLUTTER cards, one row for each. `subcases` are the subcases whose "
-            "Case Control FMETHOD selects the card. The three lists are the numbers of the AeroFlutterFactors cards it "
+            "`detail=\"cases\"` (the default): the AeroFlutter cards, one row for each. `subcases` are the subcases "
+            "whose "
+            "Case Control FlutterMethodSelection selects the card. The three lists are the numbers of the "
+            "AeroFlutterFactors cards it "
             "names (the "
-            "THRU form expanded by the formula of the format reference; empty when the AeroFlutterFactors is missing): "
+            "Through form expanded by the formula of the format; empty when the AeroFlutterFactors is missing): "
             "the density "
             "ratios, the "
-            "Mach numbers, and the reduced frequencies (K, KE) or the velocities (the PK methods). `rootCount` is "
-            "NVALUE, null when blank and for the sweep methods (PKS, PKNLS), whose field 7 is OMAX. "
-            "`detail=\"machFrequency\"`: the pairs of Mach number and reduced frequency of the AeroMachFreqTable1 "
+            "Mach numbers, and the reduced frequencies (the K methods) or the velocities (the PK methods). `rootCount` "
+            "is "
+            "eigenvalueCount, null when blank and for the sweep methods (PkMethodSweep, PkMethodNoLoopSweep), whose "
+            "field 7 is maxFrequency. "
+            "`detail=\"machFrequency\"`: the pairs of Mach number and reduced frequency of the AeroMachFreqTable "
             "cards (every "
             "Mach number of a card with every frequency of the same card, the Mach numbers in the outer loop) and then "
-            "of the AeroMachFreqPairs2 cards, in the order of the cards; it is not about one case, and `setIds` does "
+            "of the AeroMachFreqPairs cards, in the order of the cards; it is not about one case, and `setIds` does "
             "not apply.";
-        info.parameters = {parameter("setIds", ParameterKind::IdList, "None", "the FLUTTER sets to list"),
+        info.parameters = {parameter("setIds", ParameterKind::IdList, "None", "the AeroFlutter sets to list"),
                            parameter("detail", ParameterKind::Text, "\"cases\"", "\"cases\" or \"machFrequency\"")};
         info.detailParameter = "detail";
-        info.defaultSort = "setId; for machFrequency, the order of the cards (AeroMachFreqTable1, then "
-                           "AeroMachFreqPairs2)";
+        info.defaultSort =
+            "setId; for machFrequency, the order of the cards (AeroMachFreqTable, then "
+            "AeroMachFreqPairs)";
         ColumnListBuilder caseColumns;
         caseColumns.int32("setId").intList("subcases").dictionary("method").realList("densityRatios").realList("machs");
         caseColumns.realList("velocitiesOrFrequencies").dictionary("interpolation").int32("rootCount");

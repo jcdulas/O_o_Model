@@ -142,12 +142,12 @@ add_library(oor_analysis STATIC
     validation/aero/AeroCardMissingCheck.cpp
     validation/aero/BodyElementsCheck.cpp
     validation/aero/BodyGroupCheck.cpp
-    validation/aero/AeroMachBoxPanel3ListsCheck.cpp
+    validation/aero/AeroMachBoxPanelListsCheck.cpp
     validation/aero/LinkTrimCheck.cpp
     validation/aero/MachOneCheck.cpp
     validation/aero/AeroLiftingPanelPropBodyGroupCheck.cpp
     validation/aero/AeroLiftingPanelPropBodyKindCheck.cpp
-    validation/aero/AeroSplineEquation3ComponentCheck.cpp
+    validation/aero/AeroSplineEquationComponentCheck.cpp
     validation/aero/SplineBodyCheck.cpp
     validation/aero/SplineSetSizeCheck.cpp
     validation/aero/StripIdsCheck.cpp
@@ -212,9 +212,9 @@ add_library(oor_analysis STATIC
     validation/compatibility/DistributionPropertyTypeCheck.cpp
     validation/compatibility/FatigueEventIdRepeatedCheck.cpp
     validation/compatibility/FrfComponentNameCheck.cpp
-    validation/compatibility/NonlinearBushForceTablesKindCheck.cpp
+    validation/compatibility/NonlinearBushingForceTablesKindCheck.cpp
     validation/compatibility/MonitorNameCheck.cpp
-    validation/compatibility/BushProp2DFreqPropertyTypeCheck.cpp
+    validation/compatibility/Bushing2DPropFreqPropertyTypeCheck.cpp
     validation/compatibility/RigidAxisymConnectionPointsCheck.cpp
     validation/compatibility/RotorIdRepeatedCheck.cpp
     validation/compatibility/TiltingPadBearingPropServiceCheck.cpp
@@ -305,12 +305,12 @@ add_library(oor_analysis STATIC
     validation/loads/ForceOnScalarPointCheck.cpp
     validation/loads/HeatZeroFluxCheck.cpp
     validation/loads/LoadCombinationCycleCheck.cpp
-    validation/loads/MultiPointConstrValueWithoutEquationCheck.cpp
+    validation/loads/MultiPointConstrValueByLoadWithoutEquationCheck.cpp
     validation/loads/ShellPressureLoadNoElementCheck.cpp
     validation/loads/FacePressureLoadSolidFaceCheck.cpp
     validation/loads/PressureOnUnsupportedElementCheck.cpp
     validation/loads/RegisterLoadChecks.cpp
-    validation/loads/TransientTableLoad1NoFunctionCheck.cpp
+    validation/loads/TransientTableLoadNoFunctionCheck.cpp
     validation/loads/UnusedLoadSetCheck.cpp
     validation/loads/ZeroGravityCheck.cpp
     validation/loads/ZeroMagnitudeCheck.cpp

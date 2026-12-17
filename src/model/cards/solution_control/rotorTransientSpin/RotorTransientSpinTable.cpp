@@ -101,7 +101,7 @@ void RotorTransientSpinTable::keepRows(const std::vector<std::uint32_t>& rows)
 void RotorTransientSpinTable::visitReferences(std::uint32_t row, ReferenceVisitor& visitor)
 {
     RotorTransientSpinCard& card = m_cards.edit(row);
-    // The rotor and its grid points are in the residual structure only when ROTRSEID is 0.
+    // The rotor and its grid points are in the residual structure only when rotorSuperelementId is 0.
     visitRotor(visitor, "rotorId", card.rotorId, card.rotorSuperelementId);
     m_rotorId.set(row, card.rotorId);
     if (card.rotorSuperelementId == 0)

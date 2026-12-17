@@ -1,7 +1,7 @@
 #include "oor/analysis/validation/compatibility/CompatibilityChecks.hpp"
 #include "oor/analysis/validation/engine/ValidationSupport.hpp"
 #include "oor/model/cards/thermal/forcedConvection/ForcedConvectionTable.hpp"
-#include "oor/model/cards/thermal/heatSurfaceProperty/HeatSurfacePropertyTable.hpp"
+#include "oor/model/cards/thermal/heatSurfacePointOrLine/HeatSurfacePointOrLineTable.hpp"
 
 namespace oor::analysis
 {
@@ -9,15 +9,15 @@ namespace oor::analysis
 namespace
 {
 
-// A ForcedConvection (forced convection) whose surface element is not a HeatSurfaceProperty of type FTUBE (
-// a ForcedConvection goes with the FTUBE HeatSurfaceProperty of the same EID). A surface element that does not exist is
-// the business of ref.unresolved.
+// A ForcedConvection (forced convection) whose surface element is not a HeatSurfacePointOrLine of type
+// ForcedConvectionTube ( a ForcedConvection goes with the ForcedConvectionTube HeatSurfacePointOrLine of the same id).
+// A surface element that does not exist is the business of ref.unresolved.
 class ForcedConvectionSurfaceTypeCheck final : public ValidationCheck
 {
 public:
     static constexpr CheckInfo INFO{"compat.forced-convection-surface-type", base::Severity::Error, "compatibility",
                                     "A forced convection card names a surface element that is not a property-defined "
-                                    "heat surface of type FTUBE."};
+                                    "heat surface of type ForcedConvectionTube."};
 
     [[nodiscard]] const CheckInfo& info() const noexcept override { return INFO; }
 
@@ -31,9 +31,9 @@ public:
                 const std::optional<model::CardLocation> surface = model.locate(base::IdSpace::SurfaceElement, card.id);
                 if (!surface)
                     return;
-                const std::string tube = std::string("HeatSurfaceProperty");
+                const std::string tube = std::string("HeatSurfacePointOrLine");
                 const std::string typeField = std::string("kind");
-                if (!isType<model::HeatSurfacePropertyTable>(*surface))
+                if (!isType<model::HeatSurfacePointOrLineTable>(*surface))
                 {
                     sink.reportCard(where, "id",
                                     "surface element " + std::to_string(card.id) + " is a " +
@@ -43,7 +43,7 @@ public:
                                         " ForcedConvectionTube with the same " + std::string("id"));
                     return;
                 }
-                const std::string type = cardAt<model::HeatSurfacePropertyTable>(model, *surface).kind;
+                const std::string type = cardAt<model::HeatSurfacePointOrLineTable>(model, *surface).kind;
                 if (type != "ForcedConvectionTube")
                     sink.reportCard(where, "id",
                                     "the " + tube + " " + std::to_string(card.id) + " is of " + typeField + " " + type +

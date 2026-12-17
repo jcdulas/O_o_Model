@@ -47,7 +47,8 @@ std::optional<ModuleBoltCard> ModuleBoltFormat::read(FieldReader& reader)
                              "blank",
                          "");
     }
-    // The lines after the first: TOP and BOTTOM start a list, and a line with no keyword goes on with the list above.
+    // The lines after the first: topList and bottomList start a list, and a line with no keyword goes on with the list
+    // above.
     const std::vector<ContactSection> sections = splitContactSections(reader, {TOP, BOTTOM});
     for (const ContactSection& section : sections)
     {
@@ -91,7 +92,7 @@ std::optional<CardProblem> ModuleBoltFormat::check(const ModuleBoltCard& card)
         return problem;
     if (const auto problem = checkBoundaryModule(card.bottomModuleId, "bottomModuleId"))
         return problem;
-    // MODC above 0 is the module of one of the two sides.
+    // controlModuleId above 0 is the module of one of the two sides.
     if (card.controlModuleId > 0 && card.controlModuleId != card.topModuleId &&
         card.controlModuleId != card.bottomModuleId)
         return CardProblem{"card.bad-value",
@@ -111,7 +112,7 @@ std::optional<CardProblem> ModuleBoltFormat::check(const ModuleBoltCard& card)
         return problem;
     if (const auto problem = checkGrids(card.bottomNodes, "bottomNodes"))
         return problem;
-    // The control grid point is not in the BOTTOM list; with the modules, that is a question of the same module.
+    // The control grid point is not in the bottomList list; with the modules, that is a question of the same module.
     if (card.controlModuleId == card.bottomModuleId &&
         std::find(card.bottomNodes.begin(), card.bottomNodes.end(), card.controlNode) != card.bottomNodes.end())
         return CardProblem{"card.bad-value",

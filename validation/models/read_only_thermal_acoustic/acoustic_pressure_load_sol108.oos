@@ -3,7 +3,7 @@
 # O_o_Model test model: acoustic pressure load of an acoustic program (read only)
 #
 # Covers:
-#   - cards: ACLOAD
+#   - cards: AcousticPressureLoadMatrices
 #   - solution: SOL 108 (direct frequency response of the plate and cavity
 #     of acoustics/plate_cavity_model.inc)
 #   - outputs: none brought back (read-only deck)
@@ -31,5 +31,5 @@ Parameter;PostprocessingFile;-1
 # The external matrices of units 41 and 42, scaled by 1.5 + 0.0 i, first
 # load case of the file.
 AcousticPressureLoadMatrices;21;41;42;1.5;0.;1
-FreqLinearSteps1;41;50.;50.;9
+FreqLinearSteps;41;50.;50.;9
 Include;../acoustics/plate_cavity_model.oos

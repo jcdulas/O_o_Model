@@ -19,7 +19,7 @@ struct AxisymConePressureLoadFormat
 };
 
 // All the AxisymConePressureLoad cards. The ID is a load set ID shared by many cards (IdSpace::Group, category Load).
-// RID1 and RID2 name AxisymConeRing cards, points of the node ID space (node references).
+// ringId1 and ringId2 name AxisymConeRing cards, points of the node ID space (node references).
 class AxisymConePressureLoadTable final : public TypedTable<AxisymConePressureLoadTable, AxisymConePressureLoadCard>
 {
 public:

@@ -14,10 +14,11 @@ namespace
 {
 
 constexpr int FIRST_TERM_FIELD = 9; // the first field of the first continuation line
-constexpr int FIELDS_PER_TERM = 8;  // a term is a line of its own: G, C, N, A, B and three blank fields
+constexpr int FIELDS_PER_TERM =
+    8; // a term is a line of its own: node, components, harmonic, realValue, imaginaryValue and three blank fields
 constexpr int HEADER_FIELDS = 5;
 
-// Ni of the format reference: blank gives NO_HARMONIC, a number (zero included) is the harmonic.
+// harmonic<i> of the format: blank gives NO_HARMONIC, a number (zero included) is the harmonic.
 std::int32_t readHarmonic(FieldReader& reader, int field, const char* name)
 {
     return reader.integer(field, name, DirectMatrixAxisymCard::NO_HARMONIC);
@@ -96,7 +97,7 @@ std::optional<CardProblem> DirectMatrixAxisymFormat::check(const DirectMatrixAxi
                 "card.bad-value",
                 std::string(CardProblem::FIELD) + " must be 1 (square), 2 (rectangular) or 6 (symmetric)",
                 "matrixShape"};
-        // The format reference lists the single precision forms only.
+        // The format lists the single precision forms only.
         if (card.inputType != 1 && card.inputType != 3)
             return CardProblem{"card.bad-value",
                                std::string(CardProblem::FIELD) + " must be 1 (real) or 3 (complex), single precision",
@@ -127,7 +128,8 @@ std::optional<CardProblem> DirectMatrixAxisymFormat::check(const DirectMatrixAxi
         if (!std::isfinite(term.real) || !std::isfinite(term.imaginary))
             return CardProblem{"card.bad-value", "a term of the matrix must be a finite number", "realValue"};
         if (!card.imaginary && term.imaginary != 0.0)
-            return CardProblem{"card.bad-value", "a column of a real matrix has no imaginary parts (B is blank)",
+            return CardProblem{"card.bad-value",
+                               "a column of a real matrix has no imaginary parts (imaginaryValue is blank)",
                                "imaginaryValue"};
     }
     return std::nullopt;

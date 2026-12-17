@@ -6,8 +6,8 @@ namespace oor::model
 namespace
 {
 
-// The parameters of SOLs 101 and 400, then those of SOL 700. IGLUE and JGLUE are in both with the same
-// kind. A table ID or a grid ID is an integer.
+// The parameters of SOLs 101 and 400, then those of SOL 700. glueOption and glueSeparationOption are in both with the
+// same kind. A table ID or a grid ID is an integer.
 constexpr ContactParameterRule RULES[] = {
     // SOLs 101 and 400.
     {"AugmentationDistance", ContactParameterKind::Real},
@@ -19,7 +19,7 @@ constexpr ContactParameterRule RULES[] = {
     {"HardSoftRatio", ContactParameterKind::Real},
     // The stiffness of a glued contact (the FGC parameters): a normal and a tangential stiffness, their variants for
     // the
-    // rotations and for the start (integers in the format reference), and the grid points of the rotation centres.
+    // rotations and for the start (integers in the format), and the grid points of the rotation centres.
     {"GlueStiffnessOption", ContactParameterKind::Integer},
     {"GlueNormalStiffness", ContactParameterKind::Real},
     {"GlueTangentStiffness", ContactParameterKind::Real},
@@ -77,7 +77,7 @@ constexpr ContactParameterRule RULES[] = {
     {"InitialMonitor", ContactParameterKind::Real},
 };
 
-// The ID (BCGPID) is field 1 and field 2 is blank: the first pair is at field 3.
+// The ID (id) is field 1 and field 2 is blank: the first pair is at field 3.
 constexpr int FIRST_PAIR_FIELD = 3;
 
 } // namespace

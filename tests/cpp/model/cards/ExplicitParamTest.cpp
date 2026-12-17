@@ -1,7 +1,7 @@
 // Checks of the ExplicitParam card: one card type with 80 documented entries, typed in a catalogue. The catalogue
 // is checked against a line typed for every entry, the card keeps unknown names as written, the references of its
 // values are visited and renumbered, and each rule of an entry (kinds, words, ranges, the values that go together)
-// refuses what the format reference forbids.
+// refuses what the format forbids.
 
 #include "oor/model/cards/explicit/explicitParam/ExplicitParamCatalogue.hpp"
 #include "oor/model/cards/explicit/explicitParam/ExplicitParamTable.hpp"
@@ -24,9 +24,9 @@ using namespace oor::testing;
 namespace
 {
 
-// One line for every entry of the format reference, and one for every option of CONTACT and every keyword of SMP: each
-// gives values of the right kind for its entry, chosen for these tests. Every setting is given once, so that a deck of
-// all the lines has no repeated setting.
+// One line for every entry of the format, and one for every option of ContactOutput and every keyword of
+// SharedMemoryParallel: each gives values of the right kind for its entry, chosen for these tests. Every setting is
+// given once, so that a deck of all the lines has no repeated setting.
 const std::vector<std::string>& entryLines()
 {
     static const std::vector<std::string> LINES = {
@@ -157,16 +157,18 @@ std::string fieldOf(const std::optional<CardProblem>& problem)
 
 } // namespace
 
-TEST_CASE("the ExplicitParam catalogue lists the names of the format reference with their forms",
-          "[model][cards][explicit][dyparam]")
+TEST_CASE("the ExplicitParam catalogue lists the names of the format with their forms",
+          "[model][cards][explicit][explicitParam]")
 {
     const ExplicitParamCatalogue& catalogue = ExplicitParamCatalogue::instance();
-    // 79 names: 78 headings of one name each, and ExplicitParam,SMP with its two headings (BATCHSIZ and CPUINFO).
+    // 79 names: 78 headings of one name each, and ExplicitParam,SharedMemoryParallel with its two headings (BatchSize
+    // and ProcessorInformation).
     REQUIRE(catalogue.entries().size() == 79);
     std::size_t forms = 0;
     for (const ExplicitParamEntry& entry : catalogue.entries())
         forms += entry.forms.size();
-    REQUIRE(forms == 90); // CONTACT has 11 options and SMP 2 keywords, the other 77 names one layout
+    REQUIRE(forms ==
+            90); // ContactOutput has 11 options and SharedMemoryParallel 2 keywords, the other 77 names one layout
 
     const ExplicitParamEntry* contact = catalogue.find("ContactDefaults");
     REQUIRE(contact != nullptr);
@@ -212,8 +214,8 @@ TEST_CASE("the ExplicitParam catalogue lists the names of the format reference w
     }
 }
 
-TEST_CASE("every entry of the format reference reads from its line, in the form of its name",
-          "[model][cards][explicit][dyparam]")
+TEST_CASE("every entry of the format reads from its line, in the form of its name",
+          "[model][cards][explicit][explicitParam]")
 {
     const std::vector<std::string>& lines = entryLines();
     const Model model = readBulk(entryDeck());
@@ -232,8 +234,9 @@ TEST_CASE("every entry of the format reference reads from its line, in the form 
         REQUIRE(form != nullptr);
         covered.insert(settingOf(*entry, *form));
 
-        // The values with every blank replaced by its default are values of the entry as well. (Not for SMP, where the
-        // default of VALUE2 applies without the word CPULOOPS that goes with it.)
+        // The values with every blank replaced by its default are values of the entry as well. (Not for
+        // SharedMemoryParallel, where the default of cpuLoopCount applies without the word cpuLoopsWord that goes with
+        // it.)
         if (entry->name != "SharedMemoryParallel")
         {
             const ExplicitParamCard resolved = cardWith(card.entryName, resolveExplicitParamValues(card));
@@ -249,7 +252,7 @@ TEST_CASE("every entry of the format reference reads from its line, in the form 
     requireRoundTrip(model);
 }
 
-TEST_CASE("a name alone is a card exactly where no value is required", "[model][cards][explicit][dyparam]")
+TEST_CASE("a name alone is a card exactly where no value is required", "[model][cards][explicit][explicitParam]")
 {
     const ExplicitParamCatalogue& catalogue = ExplicitParamCatalogue::instance();
     for (const ExplicitParamEntry& entry : catalogue.entries())
@@ -266,7 +269,7 @@ TEST_CASE("a name alone is a card exactly where no value is required", "[model][
 }
 
 TEST_CASE("an ExplicitParam keeps its values as given, with the kind of each, and an unknown name as written",
-          "[model][cards][explicit][dyparam]")
+          "[model][cards][explicit][explicitParam]")
 {
     const Model model = readBulk(
         "ExplicitParam;AutoCoupling;On;;;0.005;Average\n"
@@ -287,7 +290,7 @@ TEST_CASE("an ExplicitParam keeps its values as given, with the kind of each, an
     REQUIRE((step.values.size() == 1 && step.values[0].kind == ExplicitParamValueKind::Real &&
              step.values[0].realValue == 1.0));
 
-    // A name the format reference does not list is any number of values of any kind.
+    // A name the format does not list is any number of values of any kind.
     const ExplicitParamCard mine = cardAt<ExplicitParamTable>(model, 2);
     REQUIRE(mine.entryName == "myparam");
     REQUIRE(mine.values.size() == 5);
@@ -320,14 +323,14 @@ TEST_CASE("an ExplicitParam keeps its values as given, with the kind of each, an
     REQUIRE(cardAt<ExplicitParamTable>(again).values[0].kind == ExplicitParamValueKind::Real);
 }
 
-TEST_CASE("a setting is the last card of its name with the format reference defaults for the blank values",
-          "[model][cards][explicit][dyparam]")
+TEST_CASE("a setting is the last card of its name with the format defaults for the blank values",
+          "[model][cards][explicit][explicitParam]")
 {
     const Model model = readBulk(
         "ExplicitParam;EulerCubeBlocks;1200;3\nExplicitParam;HydrostaticInitialGravity;9.8\nExplicitParam;"
         "HydrostaticInitialGravity;9.81\nExplicitParam;MYPARAM;3");
 
-    // NBY and NBZ are NBX when blank.
+    // cubeCountY and cubeCountZ are cubeCountX when blank.
     const std::optional<ExplicitParamSetting> cubes = explicitParamSetting(model, "EulerCubeBlocks");
     REQUIRE(cubes.has_value());
     REQUIRE(cubes->fromDeck);
@@ -358,8 +361,8 @@ TEST_CASE("a setting is the last card of its name with the format reference defa
     REQUIRE((mine.has_value() && mine->fromDeck && mine->values.size() == 1 && mine->values[0].integerValue == 3));
 }
 
-TEST_CASE("the tables, the grid points and the MATRIGs an ExplicitParam names are references",
-          "[model][cards][explicit][dyparam]")
+TEST_CASE("the tables, the grid points and the RigidMat cards an ExplicitParam names are references",
+          "[model][cards][explicit][explicitParam]")
 {
     Model model = readBulk(
         "ExplicitParam;CouplingSubcycleMaxTime;30\n"
@@ -367,7 +370,7 @@ TEST_CASE("the tables, the grid points and the MATRIGs an ExplicitParam names ar
         "ExplicitParam;RigidBodyMerge1;RigidMat(1);RigidAssembly(5);RigidMat(8)\n"
         "ExplicitParam;RigidBodyMerge;RigidAssembly(9);RigidMat(1)\n"
         "ExplicitParam;OccupantAccelerationOutput;0.001\n"
-        "TableDynamic1;30;;;0.;1.;1.;1.;EndTable\n"
+        "TableDynamic;30;;;0.;1.;1.;1.;EndTable\n"
         "Node;10;;0.;0.;0.\n"
         "Node;20;;1.;0.;0.\n"
         "RigidMat;1\n"
@@ -382,7 +385,7 @@ TEST_CASE("the tables, the grid points and the MATRIGs an ExplicitParam names ar
     model.table<ExplicitParamTable>().visitReferences(1, grids);
     REQUIRE(grids.fields == std::vector<std::string>{"monitoredGrid", "monitoredGrid"});
     REQUIRE(grids.targets == std::vector<ReferenceTarget>{ReferenceTarget::Node, ReferenceTarget::Node});
-    // A RigidMat is named MR<id>; an FR<id> is an assembly (the new one of a MATRMERG does not exist) and is not
+    // A RigidMat is named MR<id>; an FR<id> is an assembly (the new one of a MatrixMergeKind does not exist) and is not
     // visited.
     RecordingVisitor merge;
     model.table<ExplicitParamTable>().visitReferences(2, merge);
@@ -417,9 +420,10 @@ TEST_CASE("the tables, the grid points and the MATRIGs an ExplicitParam names ar
 }
 
 TEST_CASE("a card tells the setting it gives, and the settings given several times are kept as cards",
-          "[model][cards][explicit][dyparam]")
+          "[model][cards][explicit][explicitParam]")
 {
-    // CONTACT is one setting per option, SMP one per entity and keyword, a merge of rigid bodies as many as needed.
+    // ContactOutput is one setting per option, SharedMemoryParallel one per entity and keyword, a merge of rigid bodies
+    // as many as needed.
     const Model model = readBulk(
         "ExplicitParam;HydrostaticInitialGravity;9.8\n"
         "ExplicitParam;HydrostaticInitialGravity;9.81\n"
@@ -449,7 +453,7 @@ TEST_CASE("a card tells the setting it gives, and the settings given several tim
     REQUIRE_FALSE(identity(9).has_value()); // a name the catalogue does not know has no setting
 }
 
-TEST_CASE("the values of every entry are refused when they break its rules", "[model][cards][explicit][dyparam]")
+TEST_CASE("the values of every entry are refused when they break its rules", "[model][cards][explicit][explicitParam]")
 {
     // The name and the number of values.
     expectInvalid("ExplicitParam", "entryName");
@@ -489,7 +493,7 @@ TEST_CASE("the values of every entry are refused when they break its rules", "[m
     expectInvalid("ExplicitParam;CouplingSubcycleMaxTime;0", "maxTimeTable");
     expectInvalid("ExplicitParam;CouplingSubcycleMaxTime;1.5", "maxTimeTable");
 
-    // CONTACT: the option picks the layout.
+    // ContactOutput: the option picks the layout.
     expectInvalid("ExplicitParam;ContactDefaults", "contactOption");
     expectInvalid("ExplicitParam;ContactDefaults;NOPE", "contactOption");
     expectInvalid("ExplicitParam;ContactDefaults;VersionKind", "contactVersion");
@@ -503,7 +507,7 @@ TEST_CASE("the values of every entry are refused when they break its rules", "[m
     expectInvalid("ExplicitParam;ContactDefaults;Force;10;10.;SOME", "forceKind");
     expectInvalid("ExplicitParam;ContactDefaults;LimitsKind;1.;2.;3.;4.;5.;6.;7.", ""); // a value too many
 
-    // SMP: the keyword picks the layout, the entity is one of the words of that layout.
+    // SharedMemoryParallel: the keyword picks the layout, the entity is one of the words of that layout.
     expectInvalid("ExplicitParam;SharedMemoryParallel;BeamEntities", "settingKey");
     expectInvalid("ExplicitParam;SharedMemoryParallel;BeamEntities;OTHER", "settingKey");
     expectInvalid("ExplicitParam;SharedMemoryParallel;WALLS;BatchSize", "entityKind");
@@ -529,7 +533,7 @@ TEST_CASE("the values of every entry are refused when they break its rules", "[m
 }
 
 TEST_CASE("the check of an ExplicitParam refuses what would not read back as the same card",
-          "[model][cards][explicit][dyparam]")
+          "[model][cards][explicit][explicitParam]")
 {
     // User-defined names and values retain their spelling and length; text remains distinct from numbers.
     REQUIRE_FALSE(ExplicitParamFormat::check(cardWith("TOOLONGNAME", {})).has_value());

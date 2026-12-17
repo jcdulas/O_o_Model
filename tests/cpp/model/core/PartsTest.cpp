@@ -168,7 +168,7 @@ TEST_CASE("the active and passive sub-models of a TPA are parts with no number t
 {
     Model model = readModelText(
         "[model]\n"
-        "TypedListSet3;1;Node;1\n"
+        "TypedIdList;1;Node;1\n"
         "[model;PassivePart]\n"
         "Node;1;;0.;0.;0.\n"
         "[model;ActivePart]\n"

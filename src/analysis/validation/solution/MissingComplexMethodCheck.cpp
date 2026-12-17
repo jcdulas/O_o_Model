@@ -7,7 +7,7 @@ namespace oor::analysis
 namespace
 {
 
-// A complex eigenvalue solution (SOL 107, 110) with no CMETHOD command.
+// A complex eigenvalue solution (SOL 107, 110) with no ComplexEigenMethodSelection command.
 class MissingComplexMethodCheck final : public ValidationCheck
 {
 public:

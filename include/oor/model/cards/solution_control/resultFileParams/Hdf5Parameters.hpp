@@ -104,7 +104,7 @@ inline constexpr std::array<Hdf5ParameterInfo, 11> HDF5_PARAMETER_CATALOGUE{{
      9,
      "",
      "an integer from 1 to 9",
-     "the compression level (the GZIP method fixes it at 3)"},
+     "the compression level (the GzipCompression method fixes it at 3)"},
     {"InputData",
      Hdf5ParameterKind::Word,
      {"Yes", "No"},
@@ -144,7 +144,7 @@ inline constexpr std::array<Hdf5ParameterInfo, 11> HDF5_PARAMETER_CATALOGUE{{
      0,
      "0",
      "-1, 0, 1 or 2",
-     "whether the model input data go to a file of their own (2 writes only them; -1 follows the PARAM that writes "
+     "whether the model input data go to a file of their own (2 writes only them; -1 follows the Parameter that writes "
      "the GEOM3 and GEOM4 tables to the binary result file)"},
     {"NodeElementTables",
      Hdf5ParameterKind::Integer,
@@ -165,7 +165,8 @@ inline constexpr std::array<Hdf5ParameterInfo, 11> HDF5_PARAMETER_CATALOGUE{{
      0,
      "-1",
      "-1, 0 or 1",
-     "whether the GEOM3 and GEOM4 data blocks are written (-1 follows the PARAM that writes them to the binary result "
+     "whether the GEOM3 and GEOM4 data blocks are written (-1 follows the Parameter that writes them to the binary "
+     "result "
      "file)"},
     {"RunInformation",
      Hdf5ParameterKind::Word,

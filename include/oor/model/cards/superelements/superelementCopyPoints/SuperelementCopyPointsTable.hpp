@@ -19,8 +19,8 @@ struct SuperelementCopyPointsFormat
     static void write(const SuperelementCopyPointsCard& card, FieldWriter& writer);
 };
 
-// All the SuperelementCopyPoints cards, filed under the number of the secondary superelement (SSID below 10000:
-// IdSpace::Group, category Superelement). The cards are kept whole next to a column of their numbers.
+// All the SuperelementCopyPoints cards, filed under the number of the secondary superelement (superelementId below
+// 10000: IdSpace::Group, category Superelement). The cards are kept whole next to a column of their numbers.
 class SuperelementCopyPointsTable final : public TypedTable<SuperelementCopyPointsTable, SuperelementCopyPointsCard>
 {
 public:
@@ -40,8 +40,8 @@ public:
     [[nodiscard]] base::EntityId idAtRow(std::uint32_t row) const { return m_number.get(row); }
     // Gives the card another number and keeps its code. A number of 10000 or more would not fit the field (UsageError).
     void setIdAtRow(std::uint32_t row, base::EntityId id);
-    // PSID is a superelement (its sign is the mirror flag, not part of the number); the points are those of the card's
-    // own model.
+    // primarySuperelementId is a superelement (its sign is the mirror flag, not part of the number); the points are
+    // those of the card's own model.
     void visitReferences(std::uint32_t row, ReferenceVisitor& visitor) override;
 
     [[nodiscard]] Column<base::EntityId>& numberColumn() noexcept { return m_number; }

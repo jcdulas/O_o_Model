@@ -10,7 +10,7 @@ namespace
 
 constexpr int MAX_POINTS = 3;
 constexpr int PAIR_FIELDS = 2;
-constexpr int FIRST_PAIR_FIELD = 2;         // the layout of the format: IDP1 right after the IDF
+constexpr int FIRST_PAIR_FIELD = 2;         // the layout of the format: pointId1 right after the fluidPointId
 constexpr int SHIFTED_FIRST_PAIR_FIELD = 3; // the layout of the d07d2 deck: a blank field 2 first
 
 } // namespace
@@ -19,7 +19,7 @@ std::vector<AxisymFluidPressurePointCard> AxisymFluidPressurePointFormat::readAl
 {
     std::vector<AxisymFluidPressurePointCard> points;
     const base::EntityId fluidPoint = reader.requiredInteger(1, "fluidPointId");
-    // A blank IDP1 is not valid in the layout of the format, so a blank field 2 can only be the other layout.
+    // A blank pointId1 is not valid in the layout of the format, so a blank field 2 can only be the other layout.
     const int firstField = reader.isBlank(FIRST_PAIR_FIELD) ? SHIFTED_FIRST_PAIR_FIELD : FIRST_PAIR_FIELD;
     const int lastField = firstField + MAX_POINTS * PAIR_FIELDS - 1;
     for (int index = 0; index < MAX_POINTS && !reader.failed(); ++index)
@@ -101,7 +101,7 @@ void AxisymFluidPressurePointTable::keepRows(const std::vector<std::uint32_t>& r
 
 void AxisymFluidPressurePointTable::visitReferences(std::uint32_t row, ReferenceVisitor& visitor)
 {
-    // The IDF names an AxisymFluidRing fluid point, which is a point of the node ID space.
+    // The fluidPointId names an AxisymFluidRing fluid point, which is a point of the node ID space.
     if (const base::EntityId fluidPoint = m_fluidPointId.get(row); fluidPoint > 0)
         m_fluidPointId.set(row, visitor.visit("fluidPointId", ReferenceTarget::Node, fluidPoint));
 }

@@ -1,9 +1,9 @@
 // Checks of the free-body and load cards: FreeBodyLoad and FreeBodyLoadSubcase (an equilibrated free-body load case and
-// its subsystem, both named), HydrostaticCavityLoad and HydrostaticLoad (hydrostatic pressure loads, whose CID/GRD
+// its subsystem, both named), HydrostaticCavityLoad and HydrostaticLoad (hydrostatic pressure loads, whose frameId/GRD
 // field is a coordinate system or minus a grid point), ImperfectionGeometry (a geometric imperfection that an
 // ImperfectionCase names), TemperatureTimeGroup and TimeTemperatureLoad (a group of grid points and the time-dependent
 // temperature of the group) and TransferPathSetup (the set-up of a transfer path analysis). Per card: the fields in
-// their format reference positions, the defaults, the references the card lists and what each one points to, the
+// their format positions, the defaults, the references the card lists and what each one points to, the
 // renumbering of the spaces the card owns and of the ones it names, the refused values and the round trip through the
 // three formats. The generic tests of CardRoundTripTest.cpp read, write and copy every sample; this file covers what
 // each card means.
@@ -88,7 +88,7 @@ const std::string POINTS_TEXT = "Node;1;;0.;0.;0.\nNode;2;;1.;0.;0.\nNode;10;;2.
 // ---------------------------------------------------------------------------------------------------------------------
 
 TEST_CASE("a FreeBodyLoad is named and not numbered, keeps its names as written and has its label on a second line",
-          "[model][cards][fbodyld]")
+          "[model][cards][freeBodyLoad]")
 {
     Model model = readBulk(
         "FreeBodyLoad;FLAPLD;FLAPSB;LOADS OF THE INNER FLAP\nFreeBodyLoad;TailLd;TailSb\n"
@@ -109,7 +109,7 @@ TEST_CASE("a FreeBodyLoad is named and not numbered, keeps its names as written 
     // free format the label is the first field of the line.
 }
 
-TEST_CASE("free body loads preserve long labels, names and quoted text", "[model][cards][fbodyld]")
+TEST_CASE("free body loads preserve long labels, names and quoted text", "[model][cards][freeBodyLoad]")
 {
     const std::string longest = "ONE TWO THREE FOUR FIVE SIX SEVEN EIGHT NINE TEN ELEVEN TWELVE X";
     REQUIRE(longest.size() == 64);
@@ -145,7 +145,7 @@ TEST_CASE("free body loads preserve long labels, names and quoted text", "[model
     oor::testing::requireModelFileRoundTrip(readModelText("FreeBodyLoad;A;B;" + longest + "Y", true));
 }
 
-TEST_CASE("a FreeBodyLoad is edited in place, deleted, and a repeated name is reported", "[model][cards][fbodyld]")
+TEST_CASE("a FreeBodyLoad is edited in place, deleted, and a repeated name is reported", "[model][cards][freeBodyLoad]")
 {
     Model model = readBulk("FreeBodyLoad;FLAPLD;FLAPSB\nFreeBodyLoad;TAILLD;TAILSB");
     FreeBodyLoadCard edited = cardAt<FreeBodyLoadTable>(model, 1);
@@ -174,11 +174,11 @@ TEST_CASE("a FreeBodyLoad is edited in place, deleted, and a repeated name is re
 // ---------------------------------------------------------------------------------------------------------------------
 
 TEST_CASE("a FreeBodyLoadSubcase names a set of grid points and a set of elements and leaves out types of force",
-          "[model][cards][fbodysb]")
+          "[model][cards][freeBodyLoadSubcase]")
 {
     Model model = readBulk(POINTS_TEXT +
-                           "IdListSet1;1;10;11\n"
-                           "IdListSet1;2;1;2\n"
+                           "IdList;1;10;11\n"
+                           "IdList;2;1;2\n"
                            "FreeBodyLoadSubcase;FLAP;2;1;SLP;INNER FLAP\n"
                            "FreeBodyLoadSubcase;Tail;2\n"
                            "FreeBodyLoadSubcase;Low;1;2;d");
@@ -189,7 +189,7 @@ TEST_CASE("a FreeBodyLoadSubcase names a set of grid points and a set of element
     REQUIRE((sampleCard.excludedForces == "SLP" && sampleCard.label == "INNER FLAP"));
     const FreeBodyLoadSubcaseCard bare = cardAt<FreeBodyLoadSubcaseTable>(model, 1);
     REQUIRE((bare.names == "Tail" && bare.nodeSetId == 2 &&
-             bare.elementSetId == 0)); // a blank ELEMSET: no element contributes
+             bare.elementSetId == 0)); // a blank elementSetId: no element contributes
     REQUIRE((bare.excludedForces.empty() && bare.label.empty()));
     REQUIRE(cardAt<FreeBodyLoadSubcaseTable>(model, 2).excludedForces ==
             "D"); // any case is read, the letters are kept in upper case
@@ -220,11 +220,11 @@ TEST_CASE("a FreeBodyLoadSubcase names a set of grid points and a set of element
 }
 
 TEST_CASE("a FreeBodyLoadSubcase writes its layout and refuses what the format does not allow",
-          "[model][cards][fbodysb]")
+          "[model][cards][freeBodyLoadSubcase]")
 {
     Model model = readBulk("FreeBodyLoadSubcase;FLAP;2;1;SLP;INNER FLAP\nFreeBodyLoadSubcase;Tail;2");
 
-    // the blank ELEMSET and XFLAG are blank fields
+    // the blank elementSetId and excludedForces are blank fields
 
     // The flag is a combination of the six letters.
     for (const std::string flag : {"S", "M", "A", "L", "P", "D", "SM", "ALP", "SMALPD", "DDDD"})
@@ -238,7 +238,7 @@ TEST_CASE("a FreeBodyLoadSubcase writes its layout and refuses what the format d
     FreeBodyLoadSubcaseCard edited = cardAt<FreeBodyLoadSubcaseTable>(model, 0);
     edited.excludedForces = "SMALPDSMA"; // repeated allowed flags have no field-width limit
     REQUIRE_FALSE(FreeBodyLoadSubcaseFormat::check(edited).has_value());
-    edited.excludedForces = "C"; // C is a letter of the MonitorNodeForceSum3 and not of this card
+    edited.excludedForces = "C"; // C is a letter of the MonitorNodeForceSum and not of this card
     REQUIRE(fieldOf(FreeBodyLoadSubcaseFormat::check(edited)) == "excludedForces");
     edited.excludedForces = "SM";
     edited.nodeSetId = 0;
@@ -266,7 +266,7 @@ TEST_CASE("a FreeBodyLoadSubcase writes its layout and refuses what the format d
     requireRoundTrip(readBulk("FreeBodyLoadSubcase;WING;1;;SMALPDSMA"));
     oor::testing::requireModelFileRoundTrip(readModelText("FreeBodyLoadSubcase;ABCDEFGHIJKLMNOPQ;1", true));
 
-    // The format reference does not say that NAMES is unique, but a FreeBodyLoad names a subsystem by it: a repeat is a
+    // The format does not say that names is unique, but a FreeBodyLoad names a subsystem by it: a repeat is a
     // warning.
     const Model twice = readModelText("[model]\nFreeBodyLoadSubcase;A;1\nFreeBodyLoadSubcase;A;2\n");
     REQUIRE_FALSE(twice.diagnostics().hasErrors());
@@ -283,7 +283,7 @@ TEST_CASE("a FreeBodyLoadSubcase writes its layout and refuses what the format d
 // ---------------------------------------------------------------------------------------------------------------------
 
 TEST_CASE("a HydrostaticCavityLoad has the layout of the format, resolves its defaults and is a load of its set",
-          "[model][cards][hydroc]")
+          "[model][cards][hydrostaticCavityLoad]")
 {
     Model model = readBulk(
         "HydrostaticCavityLoad;2101;2201;3.5;12.5;;1;;2301;0.;7.5\n"
@@ -299,7 +299,7 @@ TEST_CASE("a HydrostaticCavityLoad has the layout of the format, resolves its de
     REQUIRE((sampleCard.frameOrNode == 2301 && sampleCard.baseHeight == 0.0 && sampleCard.heightAbove == 7.5));
     const HydrostaticCavityLoadCard bare = cardAt<HydrostaticCavityLoadTable>(model, 1);
     REQUIRE((bare.id == 100001 && bare.propId == 100011 && bare.nominalPressure == 0.0 &&
-             bare.gravity == 1.0)); // PNOM 0.0, G 1.0
+             bare.gravity == 1.0)); // nominalPressure 0.0, G 1.0
     REQUIRE((bare.punchOption == 0 && bare.punchPressureLoads == 0 && bare.overrideOption == 0));
     REQUIRE((bare.frameOrNode == 0 && bare.baseHeight == 0.0 && bare.heightAbove == 0.0));
     const HydrostaticCavityLoadCard full = cardAt<HydrostaticCavityLoadTable>(model, 2);
@@ -315,7 +315,7 @@ TEST_CASE("a HydrostaticCavityLoad has the layout of the format, resolves its de
 
     // The static defaults are blank fields.
 
-    // A zero is not a blank: G may be zero (PNOM alone is applied) and stays zero.
+    // A zero is not a blank: G may be zero (nominalPressure alone is applied) and stays zero.
     const Model zero = readBulk("HydrostaticCavityLoad;1;2;;0.");
     REQUIRE((cardAt<HydrostaticCavityLoadTable>(zero).gravity == 0.0 &&
              cardAt<HydrostaticCavityLoadTable>(zero).nominalPressure == 0.0));
@@ -323,11 +323,12 @@ TEST_CASE("a HydrostaticCavityLoad has the layout of the format, resolves its de
     requireRoundTrip(zero);
 }
 
-TEST_CASE("a HydrostaticCavityLoad names a property and a coordinate system, or a grid point when CID/GRD is negative",
-          "[model][cards][hydroc]")
+TEST_CASE(
+    "a HydrostaticCavityLoad names a property and a coordinate system, or a grid point when frameId/GRD is negative",
+    "[model][cards][hydrostaticCavityLoad]")
 {
     Model model = readBulk(
-        "IsoMat;1;2.1E+11;;0.3\nSolidProp;2201;1\nNode;2401;;0.;0.;0.\nRectFrame2;2301\n"
+        "IsoMat;1;2.1E+11;;0.3\nSolidProp;2201;1\nNode;2401;;0.;0.;0.\nRectFrameByPoints;2301\n"
         "HydrostaticCavityLoad;2101;2201;;;;1;;2301\n"
         "HydrostaticCavityLoad;2102;2201;;;;;;-2401\n"
         "HydrostaticCavityLoad;2103;2201");
@@ -369,7 +370,7 @@ TEST_CASE("a HydrostaticCavityLoad names a property and a coordinate system, or 
 }
 
 TEST_CASE("a HydrostaticCavityLoad is edited in place and refuses what the format does not allow",
-          "[model][cards][hydroc]")
+          "[model][cards][hydrostaticCavityLoad]")
 {
     Model model = readBulk("HydrostaticCavityLoad;1;2\nHydrostaticCavityLoad;3;4");
     HydrostaticCavityLoadCard edited = cardAt<HydrostaticCavityLoadTable>(model, 1);
@@ -413,7 +414,7 @@ TEST_CASE("a HydrostaticCavityLoad is edited in place and refuses what the forma
 // ---------------------------------------------------------------------------------------------------------------------
 
 TEST_CASE("a HydrostaticLoad has the layout of the format, requires its density and resolves its defaults",
-          "[model][cards][hydros]")
+          "[model][cards][hydrostaticLoad]")
 {
     Model model = readBulk(
         "HydrostaticLoad;3101;4.5;0.375;12.5;3201;;1;;3301;;62.5;3401\n"
@@ -447,7 +448,7 @@ TEST_CASE("a HydrostaticLoad has the layout of the format, requires its density 
     REQUIRE((second.heightAbove == 47.5 && second.controlNodeSetId == 0));
     requireRoundTrip(model);
 
-    // PNOM and G are blank at their defaults, RHO is always written
+    // nominalPressure and G are blank at their defaults, RHO is always written
 
     // RHO is required and above zero.
     expectInvalid("HydrostaticLoad;3101;4.5", "density");
@@ -456,20 +457,20 @@ TEST_CASE("a HydrostaticLoad has the layout of the format, requires its density 
     expectInvalid("HydrostaticLoad;3101;;abc", "density");
 }
 
-TEST_CASE("a HydrostaticLoad names the sets of its elements, grid points and control grids, and a system or a grid "
-          "point",
-          "[model][cards][hydros]")
+TEST_CASE(
+    "a HydrostaticLoad names the sets of its elements, grid points and control grids, and a system or a grid "
+    "point",
+    "[model][cards][hydrostaticLoad]")
 {
     // The set 3201 lists the elements of the interface and the set 3202 their grid points: the reference check looks
     // up each member, so the deck has the elements 1 and 2 (any element does: a point mass needs no property) beside
     // the grid points 10 and 11.
-    Model model =
-        readBulk(POINTS_TEXT +
-                 "PointMassInertia;1;1;;1.\nPointMassInertia;2;2;;1.\n"
-                 "RectFrame2;3301\nIdListSet1;3201;1;2\nIdListSet1;3202;10;11\nIdListSet1;3401;1\nIdListSet1;3402;2\n"
-                 "HydrostaticLoad;3101;4.5;0.375;12.5;3201;;1;;3301;;62.5;3401\n"
-                 "HydrostaticLoad;3102;;0.375;;3201;3202;;;-10;;;3402\n"
-                 "HydrostaticLoad;3103;;0.375");
+    Model model = readBulk(POINTS_TEXT +
+                           "PointMassInertia;1;1;;1.\nPointMassInertia;2;2;;1.\n"
+                           "RectFrameByPoints;3301\nIdList;3201;1;2\nIdList;3202;10;11\nIdList;3401;1\nIdList;3402;2\n"
+                           "HydrostaticLoad;3101;4.5;0.375;12.5;3201;;1;;3301;;62.5;3401\n"
+                           "HydrostaticLoad;3102;;0.375;;3201;3202;;;-10;;;3402\n"
+                           "HydrostaticLoad;3103;;0.375");
     REQUIRE(unresolvedIn(model) == 0);
     // The fields in the order of the card; a blank one is not visited.
     REQUIRE(usesOf<HydrostaticLoadTable>(model, 0) == Uses{{"elementSetId", ReferenceTarget::Set, 3201},
@@ -481,7 +482,7 @@ TEST_CASE("a HydrostaticLoad names the sets of its elements, grid points and con
                                                            {"controlNodeSetId", ReferenceTarget::Set, 3402}});
     REQUIRE(usesOf<HydrostaticLoadTable>(model, 2).empty());
 
-    // The sets and the systems and grid points follow their renumbering, the sign of CID/GRD stays.
+    // The sets and the systems and grid points follow their renumbering, the sign of frameId/GRD stays.
     Renumbering::apply(model, RenumberSpace::Set, Renumbering::offset(1000));
     REQUIRE((cardAt<HydrostaticLoadTable>(model, 0).elementSetId == 4201 &&
              cardAt<HydrostaticLoadTable>(model, 0).controlNodeSetId == 4401));
@@ -500,7 +501,8 @@ TEST_CASE("a HydrostaticLoad names the sets of its elements, grid points and con
     REQUIRE(unresolvedIn(readBulk("HydrostaticLoad;3101;;0.375;;3201;3202")) == 2);
 }
 
-TEST_CASE("a HydrostaticLoad is edited in place and refuses what the format does not allow", "[model][cards][hydros]")
+TEST_CASE("a HydrostaticLoad is edited in place and refuses what the format does not allow",
+          "[model][cards][hydrostaticLoad]")
 {
     Model model = readBulk("HydrostaticLoad;1;;0.375\nHydrostaticLoad;2;;0.5");
     HydrostaticLoadCard edited = cardAt<HydrostaticLoadTable>(model, 1);
@@ -549,7 +551,7 @@ TEST_CASE("a HydrostaticLoad is edited in place and refuses what the format does
 // ---------------------------------------------------------------------------------------------------------------------
 
 TEST_CASE("an ImperfectionGeometry has a line for each group and resolves the defaults that a group leaves blank",
-          "[model][cards][impgeom]")
+          "[model][cards][imperfectionGeometry]")
 {
     Model model = readBulk(
         "ImperfectionGeometry;4001;;;;;2;5;1;;0.0125;61;;2;5;3;;0.0375;61\n"
@@ -559,7 +561,7 @@ TEST_CASE("an ImperfectionGeometry has a line for each group and resolves the de
     REQUIRE((ImperfectionGeometryTable::INFO.category == CardCategory::ImperfectionGeometry &&
              ImperfectionGeometryTable::INFO.idSpace == base::IdSpace::PerCardType));
 
-    // A card with no default of its own: the blank SETID and MODID of its groups are 0 and -1.
+    // A card with no default of its own: the blank subcaseNodeSetId and moduleId of its groups are 0 and -1.
     const ImperfectionGeometryCard sampleCard = cardAt<ImperfectionGeometryTable>(model, 0);
     REQUIRE((sampleCard.id == 4001 && sampleCard.nodeSetId == 0 && sampleCard.scaleFactor == 0.0 &&
              sampleCard.fileUnit == 0 && sampleCard.moduleId == -1));
@@ -587,9 +589,10 @@ TEST_CASE("an ImperfectionGeometry has a line for each group and resolves the de
     // The fields that default to the card are resolved, so they are always written; the others are blank at 0.
 }
 
-TEST_CASE("an ImperfectionGeometry keeps a group's explicit zero over the default of the card, and a blank line is a "
-          "group",
-          "[model][cards][impgeom]")
+TEST_CASE(
+    "an ImperfectionGeometry keeps a group's explicit zero over the default of the card, and a blank line is a "
+    "group",
+    "[model][cards][imperfectionGeometry]")
 {
     const Model zero = readBulk("ImperfectionGeometry;1;;0.5;;;1;1;1;;0.;;;2;2;2");
     const ImperfectionGeometryCard card = cardAt<ImperfectionGeometryTable>(zero);
@@ -613,11 +616,11 @@ TEST_CASE("an ImperfectionGeometry keeps a group's explicit zero over the defaul
 }
 
 TEST_CASE("an ImperfectionGeometry names the sets of its groups, is named by an ImperfectionCase and renumbers",
-          "[model][cards][impgeom]")
+          "[model][cards][imperfectionGeometry]")
 {
     Model model = readBulk(POINTS_TEXT +
-                           "IdListSet1;100051;1;2\n"
-                           "IdListSet1;100052;10;11\n"
+                           "IdList;100051;1;2\n"
+                           "IdList;100052;10;11\n"
                            "ImperfectionGeometry;100001;100051;0.5;7;2;1;1;1;;;;;2;1;3;100052;;8;-1\n"
                            "ImperfectionGeometry;100002;;;;;1;1;1;;;3\n"
                            "ImperfectionCase;5;100001;Through;100002\n"
@@ -629,8 +632,8 @@ TEST_CASE("an ImperfectionGeometry names the sets of its groups, is named by an 
                                                                 {"nodeSetId", ReferenceTarget::Set, 100052}});
     REQUIRE(usesOf<ImperfectionGeometryTable>(model, 1).empty());
 
-    // The IMPFIDi of an ImperfectionCase are ImperfectionGeometry IDs now: they resolve, and follow a renumbering of
-    // the ImperfectionGeometry.
+    // The imperfectionIds<i> of an ImperfectionCase are ImperfectionGeometry IDs now: they resolve, and follow a
+    // renumbering of the ImperfectionGeometry.
     REQUIRE(usesOf<ImperfectionCaseTable>(model, 0) ==
             Uses{{"imperfectionIds", ReferenceTarget::ImperfectionGeometry, 100001},
                  {"imperfectionIds", ReferenceTarget::ImperfectionGeometry, 100002}});
@@ -658,7 +661,7 @@ TEST_CASE("an ImperfectionGeometry names the sets of its groups, is named by an 
 }
 
 TEST_CASE("an ImperfectionGeometry is edited in place and refuses what the format does not allow",
-          "[model][cards][impgeom]")
+          "[model][cards][imperfectionGeometry]")
 {
     Model model = readBulk("ImperfectionGeometry;1;;;;;1;1;1\nImperfectionGeometry;2;;;;;1;1;1");
     ImperfectionGeometryCard edited = cardAt<ImperfectionGeometryTable>(model, 1);
@@ -696,7 +699,8 @@ TEST_CASE("an ImperfectionGeometry is edited in place and refuses what the forma
     expectInvalid("ImperfectionGeometry;1;;x;;;1", "scaleFactor");
     expectInvalid("ImperfectionGeometry;1;;;-1;;1", "fileUnit");
     expectInvalid("ImperfectionGeometry;1;;;;-2;1", "moduleId");
-    // The groups after the five fixed fields: SUBCASE, STEP, MODEINC, SETID, SCALE, UNIT and MODID.
+    // The groups after the five fixed fields: SubcaseStart, step, modeIncrement, subcaseNodeSetId, subcaseScaleFactor,
+    // subcaseFileUnit and moduleId.
     const std::string head = "ImperfectionGeometry;1;;;;;";
     expectInvalid(head + "-1", "subcase");
     expectInvalid(head + "1;-1", "step");
@@ -713,9 +717,10 @@ TEST_CASE("an ImperfectionGeometry is edited in place and refuses what the forma
 // TemperatureTimeGroup
 // ---------------------------------------------------------------------------------------------------------------------
 
-TEST_CASE("a TemperatureTimeGroup lists grid points with THRU and BY over any number of lines and keeps the runs as "
-          "written",
-          "[model][cards][tmpset]")
+TEST_CASE(
+    "a TemperatureTimeGroup lists grid points with Through and By over any number of lines and keeps the runs as "
+    "written",
+    "[model][cards][temperatureTimeGroup]")
 {
     Model model = readBulk(
         "TemperatureTimeGroup;5001;120;Through;156;By;6;;;170;174;181;186;;;;;190;Through;199;;;;;;210;212;215;221;228;"
@@ -745,7 +750,7 @@ TEST_CASE("a TemperatureTimeGroup lists grid points with THRU and BY over any nu
             std::vector<ContactRun>{{1, 100, 5}, {200, 300, 1}, {400, 400, 1}, {500, 500, 1}});
     requireRoundTrip(model);
 
-    // A THRU over a million grid points is one run.
+    // A Through over a million grid points is one run.
     const Model large = readBulk("TemperatureTimeGroup;1;1;Through;1000000");
     REQUIRE(cardAt<TemperatureTimeGroupTable>(large).grids == std::vector<ContactRun>{{1, 1000000, 1}});
     requireRoundTrip(large);
@@ -754,7 +759,7 @@ TEST_CASE("a TemperatureTimeGroup lists grid points with THRU and BY over any nu
 }
 
 TEST_CASE("a TemperatureTimeGroup names its grid points, and its ID is the group that a TimeTemperatureLoad names",
-          "[model][cards][tmpset]")
+          "[model][cards][temperatureTimeGroup]")
 {
     Model model = readBulk(POINTS_TEXT + "TemperatureTimeGroup;5001;1;Through;5;10\nTemperatureTimeGroup;5002;11");
     // A single grid point is a Node, the two ends of a range are NodeInRange (the points between them need not exist).
@@ -779,7 +784,7 @@ TEST_CASE("a TemperatureTimeGroup names its grid points, and its ID is the group
 }
 
 TEST_CASE("a TemperatureTimeGroup is edited in place and refuses what the format does not allow",
-          "[model][cards][tmpset]")
+          "[model][cards][temperatureTimeGroup]")
 {
     Model model = readBulk("TemperatureTimeGroup;1;10\nTemperatureTimeGroup;2;20");
     TemperatureTimeGroupCard edited = cardAt<TemperatureTimeGroupTable>(model, 1);
@@ -824,14 +829,15 @@ TEST_CASE("a TemperatureTimeGroup is edited in place and refuses what the format
 // TimeTemperatureLoad
 // ---------------------------------------------------------------------------------------------------------------------
 
-TEST_CASE("a TimeTemperatureLoad is a temperature set that names a TemperatureTimeGroup and a TABLED, or every grid "
-          "point with -1",
-          "[model][cards][ttemp]")
+TEST_CASE(
+    "a TimeTemperatureLoad is a temperature set that names a TemperatureTimeGroup and a TableDynamic, or every grid "
+    "point with -1",
+    "[model][cards][timeTemperatureLoad]")
 {
     Model model = readBulk(POINTS_TEXT +
                            "TemperatureTimeGroup;5001;1;2\n"
-                           "TableDynamic1;7001;;;0.;1.;1.;2.;EndTable\n"
-                           "TableDynamic1;7002;;;0.;0.;1.;1.;EndTable\n"
+                           "TableDynamic;7001;;;0.;1.;1.;2.;EndTable\n"
+                           "TableDynamic;7002;;;0.;0.;1.;1.;EndTable\n"
                            "TimeTemperatureLoad;6001;5001;7001\n"
                            "TimeTemperatureLoad;6002;-1;7002\n"
                            "NodeTemperatureLoad;6001;1;20.");
@@ -852,7 +858,8 @@ TEST_CASE("a TimeTemperatureLoad is a temperature set that names a TemperatureTi
     REQUIRE(usesOf<TimeTemperatureLoadTable>(model, 1) ==
             Uses{{"tableId", ReferenceTarget::DynamicTable, 7002}}); // -1 names no TemperatureTimeGroup
 
-    // The set number is a load set, like the SID of the TEMP of the same set: one renumbering moves both.
+    // The set number is a load set, like the id of the NodeTemperatureLoad of the same set: one renumbering moves
+    // both.
     REQUIRE(Renumbering::apply(model, RenumberSpace::LoadCombinationSet, Renumbering::offset(100)) == 3);
     REQUIRE((cardAt<TimeTemperatureLoadTable>(model, 0).id == 6101 &&
              cardAt<TimeTemperatureLoadTable>(model, 1).id == 6102));
@@ -873,7 +880,7 @@ TEST_CASE("a TimeTemperatureLoad is a temperature set that names a TemperatureTi
 }
 
 TEST_CASE("a TimeTemperatureLoad is edited in place and refuses what the format does not allow",
-          "[model][cards][ttemp]")
+          "[model][cards][timeTemperatureLoad]")
 {
     Model model = readBulk("TimeTemperatureLoad;1;-1;5\nTimeTemperatureLoad;2;7;6");
     TimeTemperatureLoadCard edited = cardAt<TimeTemperatureLoadTable>(model, 1);
@@ -914,7 +921,7 @@ TEST_CASE("a TimeTemperatureLoad is edited in place and refuses what the format 
 // ---------------------------------------------------------------------------------------------------------------------
 
 TEST_CASE("a TransferPathSetup has the pairs of a response type and a set of grid points over any number of lines",
-          "[model][cards][tpadefn]")
+          "[model][cards][transferPathSetup]")
 {
     Model model = readBulk(
         "TransferPathSetup;8001;8101;;DA;8201;P;8301\n"
@@ -923,7 +930,8 @@ TEST_CASE("a TransferPathSetup has the pairs of a response type and a set of gri
     REQUIRE((TransferPathSetupTable::INFO.category == CardCategory::TransferPathSet &&
              TransferPathSetupTable::INFO.idSpace == base::IdSpace::PerCardType));
     const TransferPathSetupCard sampleCard = cardAt<TransferPathSetupTable>(model, 0);
-    REQUIRE((sampleCard.id == 8001 && sampleCard.nodeSetId == 8101 && sampleCard.unit == 24)); // a blank UNIT is 24
+    REQUIRE((sampleCard.id == 8001 && sampleCard.nodeSetId == 8101 &&
+             sampleCard.unit == 24)); // a blank subcaseFileUnit is 24
     REQUIRE((sampleCard.responses == std::vector<TransferPathSetupResponse>{{"DA", 8201}, {"P", 8301}}));
     const TransferPathSetupCard bare = cardAt<TransferPathSetupTable>(model, 1);
     REQUIRE((bare.id == 100001 && bare.nodeSetId == 100011 && bare.unit == 24));
@@ -941,13 +949,13 @@ TEST_CASE("a TransferPathSetup has the pairs of a response type and a set of gri
              std::vector<TransferPathSetupResponse>{{"DA", 10}, {"V", 11}}));
 }
 
-TEST_CASE("a TransferPathSetup names the TypedListSet3 of its interface grid points and of each response, and the Case "
-          "Control names it",
-          "[model][cards][tpadefn]")
+TEST_CASE(
+    "a TransferPathSetup names the TypedIdList of its interface grid points and of each response, and the Case "
+    "Control names it",
+    "[model][cards][transferPathSetup]")
 {
     Model model = readBulk(
-        POINTS_TEXT +
-        "IdListSet1;8101;1;2\nIdListSet1;8201;10\nIdListSet1;8301;11\nTransferPathSetup;8001;8101;;DA;8201;P;8301");
+        POINTS_TEXT + "IdList;8101;1;2\nIdList;8201;10\nIdList;8301;11\nTransferPathSetup;8001;8101;;DA;8201;P;8301");
     REQUIRE(unresolvedIn(model) == 0);
     REQUIRE(usesOf<TransferPathSetupTable>(model, 0) == Uses{{"nodeSetId", ReferenceTarget::Set, 8101},
                                                              {"outputSet", ReferenceTarget::Set, 8201},
@@ -967,7 +975,7 @@ TEST_CASE("a TransferPathSetup names the TypedListSet3 of its interface grid poi
 }
 
 TEST_CASE("a TransferPathSetup is edited in place and refuses what the format does not allow",
-          "[model][cards][tpadefn]")
+          "[model][cards][transferPathSetup]")
 {
     Model model = readBulk("TransferPathSetup;1;2;;;3\nTransferPathSetup;4;5;;;6");
     TransferPathSetupCard edited = cardAt<TransferPathSetupTable>(model, 1);

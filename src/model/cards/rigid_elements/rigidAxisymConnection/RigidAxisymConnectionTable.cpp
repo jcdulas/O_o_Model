@@ -29,7 +29,7 @@ std::optional<CardProblem> RigidAxisymConnectionFormat::check(const RigidAxisymC
 {
     if (card.id <= 0 || card.id >= RigidAxisymConnectionCard::ID_LIMIT)
         return CardProblem{"card.bad-id", "the element ID must be an integer from 1 to 99999999", "id"};
-    // G3D is meant to be above 100,000,000, but small numbers are common: any positive number is accepted.
+    // node3D is meant to be above 100,000,000, but small numbers are common: any positive number is accepted.
     if (const auto problem = checkRequiredId(card.node3D, "node3D"))
         return problem;
     if (card.axisymNode <= 0 || card.axisymNode >= RigidAxisymConnectionCard::ID_LIMIT)

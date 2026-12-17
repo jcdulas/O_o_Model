@@ -82,7 +82,7 @@
   ], "group": {"name": "memberSets", "firstSlot": 2, "period": 1, "fields": [
     {"name": "memberSetId", "offset": 0, "kind": "integer"}
   ]}},
-  "MultiPointConstrValue": {"fields": [
+  "MultiPointConstrValueByLoad": {"fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "dependentNode1", "slot": 2, "kind": "integer"},
     {"name": "dependentComponents1", "slot": 3, "kind": "integer", "default": "0"},

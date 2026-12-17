@@ -8,10 +8,12 @@ namespace oor::analysis
 namespace
 {
 
-// The PNAME or FID of a DVPREL, the MPNAME of a DVMREL and the CPNAME of a DVCREL must be a field of the card they
-// drive (T on a RodProp, A(B) on a BarProp with no end B, the 12I/T**3 of a ShellProp by name): the relation drives
-// nothing the model can write. The functions of each card type that has them say which names and positions are fields
-// (model/design); a card type without functions is not judged, since the library does not know its fields.
+// The fieldName or FID of a DesignPropRelationLinear or DesignPropRelationEquation, the fieldName of a
+// DesignMatRelationLinear or DesignMatRelationEquation and the fieldName of a DesignElemRelationLinear or
+// DesignElemRelationEquation must be a field of the card they drive (T on a RodProp, A(B) on a BarProp with no end B,
+// the 12I/T**3 of a ShellProp by name): the relation drives nothing the model can write. The functions of each card
+// type that has them say which names and positions are fields (model/design); a card type without functions is not
+// judged, since the library does not know its fields.
 class RelationTargetCheck final : public ValidationCheck
 {
 public:
@@ -32,7 +34,7 @@ public:
                                 : relation.targetKind == model::DesignTargetKind::Material ? "mpNameValue"
                                                                                            : "cpNameValue";
             sink.reportCard(model::CardLocation{relation.cardType, relation.row}, field, relation.problem,
-                            "name a field of the card, by its name in the format reference or by its position");
+                            "name a field of the card, by its name in the format or by its position");
         }
     }
 };

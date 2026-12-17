@@ -23,8 +23,8 @@ struct NonlinearStaticParamsFormat
 
 // All the NonlinearStaticParams cards. The ID is the one the NonlinearStaticParams command of the Case Control selects:
 // it is unique among the NonlinearStaticParams cards (IdSpace::PerCardType) and shared in the category NonlinearStatic
-// with the ArcLengthParams card of the same ID. A field that is not given is NO_INTEGER in its column, a real (EPSU,
-// EPSP, EPSW) NaN.
+// with the ArcLengthParams card of the same ID. A field that is not given is NO_INTEGER in its column, a real
+// (epsilonU, epsilonP, epsilonW) NaN.
 class NonlinearStaticParamsTable final : public TypedTable<NonlinearStaticParamsTable, NonlinearStaticParamsCard>
 {
 public:

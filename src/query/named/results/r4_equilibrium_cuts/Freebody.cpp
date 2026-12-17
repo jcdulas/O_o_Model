@@ -35,7 +35,8 @@ protected:
         auto cut = std::make_shared<CutDefinition>(geometry.freebody(*elements, arguments.ids("nodes")));
         if (!hasLoadPath(context, *cut))
             throw QueryError(
-                "the free body has no grid point in common with the rest of the model and no rigid element or MPC "
+                "the free body has no grid point in common with the rest of the model and no rigid element or "
+                "MultiPointConstr "
                 "equation links it to the rest (give `nodes`)");
         const std::int64_t system = context.resultantSystem();
         ResultantRequest request;
@@ -84,7 +85,8 @@ private:
             "The free body made of `elements`: the force and moment that its elements push on the grid points where "
             "it is cut from the rest of the model (the grid points it shares with other elements, or `nodes`), added "
             "up about `point` (the centroid of those grid points by default) in the basic system or along the axes of "
-            "the coordinate system `frame`. They come from the grid point forces, with the rigid elements and MPC "
+            "the coordinate system `frame`. They come from the grid point forces, with the rigid elements and "
+            "MultiPointConstr "
             "equations that link the body to the rest counted from the multiPointConstrForce rows of their grid "
             "points in the body when no other one acts there, or from their own rows when the multiPointConstrForce "
             "rows are split by relation (a row per relation and grid point, `elementIds` the relation); what is not "

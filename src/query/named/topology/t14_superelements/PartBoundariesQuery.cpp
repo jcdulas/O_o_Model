@@ -71,13 +71,14 @@ private:
             "else 0, "
             "the residual structure; downstreamNodeId null where that superelement has no point there and the solver "
             "creates "
-            "one). source says what made it a boundary point: `automatic` (SuperelementBulkOptions METHOD = AUTO: "
+            "one). source says what made it a boundary point: `automatic` (SuperelementBulkOptions method = Automatic: "
             "within the tolerance "
             "of a grid point of the residual structure or of another part searched automatically, after the "
             "SuperelementLocation and "
-            "SuperelementMirrorPlane placement; the tolerance is the SuperelementConnection TOL between the two, else "
-            "their SuperelementBulkOptions TOL, else PARAM "
-            "CONFAC), `SuperelementBoundarySearch` (the search restricted to the points of a "
+            "SuperelementMirrorPlane placement; the tolerance is the SuperelementConnection tolerance between the two, "
+            "else "
+            "their SuperelementBulkOptions tolerance, else parameter "
+            "ConnectionTolerance), `SuperelementBoundarySearch` (the search restricted to the points of a "
             "SuperelementBoundarySearch), "
             "`SuperelementConnection` (a pair of a SuperelementConnection), `SuperelementExternalBoundary` (a point of "
             "an external "
@@ -92,7 +93,7 @@ private:
             "SuperelementExternalBoundary components of an "
             "external one, `0` for a scalar point); distance the distance after placement to the downstream point (to "
             "the nearest point it joins when the solver creates the downstream one), null without a location (a list "
-            "superelement, a SuperelementCopyPoints, a SuperelementConnection with LOC = NO, a scalar point). "
+            "superelement, a SuperelementCopyPoints, a SuperelementConnection with location = No, a scalar point). "
             "Auxiliary models have no boundary.";
         info.parameters = {
             parameter("partIds", ParameterKind::IdList, "None", "keep the points of these superelements")};

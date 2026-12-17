@@ -1,10 +1,10 @@
 #include "ThermalQuerySupport.hpp"
 #include "oor/model/cards/thermal/heatSurfaceNodes/HeatSurfaceNodesTable.hpp"
-#include "oor/model/cards/thermal/heatSurfaceProperty/HeatSurfacePropertyTable.hpp"
+#include "oor/model/cards/thermal/heatSurfacePointOrLine/HeatSurfacePointOrLineTable.hpp"
 #include "oor/model/cards/thermal/heatSurfaceSide/HeatSurfaceSideTable.hpp"
 #include "oor/model/cards/thermal/radiationCavity/RadiationCavityTable.hpp"
-#include "oor/model/cards/thermal/radiationCavityList/RadiationCavityListTable.hpp"
-#include "oor/model/cards/thermal/radiationCavitySet/RadiationCavitySetTable.hpp"
+#include "oor/model/cards/thermal/radiationCavityElems/RadiationCavityElemsTable.hpp"
+#include "oor/model/cards/thermal/radiationCavitySelection/RadiationCavitySelectionTable.hpp"
 #include "oor/model/cards/thermal/radiationProp/RadiationPropTable.hpp"
 #include "oor/model/cards/thermal/radiationToSpace/RadiationToSpaceTable.hpp"
 #include "oor/query/named/TableBuilder.hpp"
@@ -57,10 +57,10 @@ base::EntityId radiationMaterialOf(const model::Model& model, model::CardLocatio
         front = card.frontRadiationPropId;
         back = card.backRadiationPropId;
     }
-    else if (where.table == model::typeIndexOf<model::HeatSurfacePropertyTable>())
+    else if (where.table == model::typeIndexOf<model::HeatSurfacePointOrLineTable>())
     {
-        const model::HeatSurfacePropertyCard card =
-            static_cast<const model::HeatSurfacePropertyTable&>(table).card(where.row);
+        const model::HeatSurfacePointOrLineCard card =
+            static_cast<const model::HeatSurfacePointOrLineTable&>(table).card(where.row);
         front = card.frontRadiationPropId;
         back = card.backRadiationPropId;
     }
@@ -68,8 +68,8 @@ base::EntityId radiationMaterialOf(const model::Model& model, model::CardLocatio
 }
 
 // radiationTable: the surface elements that radiate: those of a RadiationToSpace (radiation to an ambient point) and
-// those of a RadiationCavityList (the elements of a cavity), with the radiation material of the element, the ambient
-// element of a RadiationCavity and the cavities of a RadiationCavitySet.
+// those of a RadiationCavityElems (the elements of a cavity), with the radiation material of the element, the ambient
+// element of a RadiationCavity and the cavities of a RadiationCavitySelection.
 class RadiationTableQuery final : public QueryBase
 {
 public:
@@ -94,10 +94,10 @@ public:
             const auto found = model.locateInType(model::typeIndexOf<model::RadiationPropTable>(), row.material);
             if (!found)
                 return;
-            const model::RadiationPropCard radm =
+            const model::RadiationPropCard radiationPropCard =
                 static_cast<const model::RadiationPropTable&>(*model.findTable(found->table)).card(found->row);
-            row.absorptivity = radm.absorptivity.value_or(NOT_A_NUMBER);
-            row.emissivity = radm.emissivity.empty() ? NOT_A_NUMBER : radm.emissivity.front();
+            row.absorptivity = radiationPropCard.absorptivity.value_or(NOT_A_NUMBER);
+            row.emissivity = radiationPropCard.emissivity.empty() ? NOT_A_NUMBER : radiationPropCard.emissivity.front();
         };
         if (const auto* table = model.findTable<model::RadiationToSpaceTable>())
         {
@@ -122,13 +122,13 @@ public:
                 }
             }
         }
-        if (const auto* table = model.findTable<model::RadiationCavityListTable>())
+        if (const auto* table = model.findTable<model::RadiationCavityElemsTable>())
         {
             for (std::uint32_t at = 0; at < table->rows().rowCount(); ++at)
             {
                 if (!table->rows().isAlive(at))
                     continue;
-                const model::RadiationCavityListCard card = table->card(at);
+                const model::RadiationCavityElemsCard card = table->card(at);
                 for (const base::EntityId eid : thermal::existingIdsOfRuns(card.elements, surfaces.ids()))
                 {
                     if (!asked(eid))
@@ -136,7 +136,7 @@ public:
                     Row row;
                     row.eid = eid;
                     row.rank = 1;
-                    row.card = "RadiationCavityList";
+                    row.card = "RadiationCavityElems";
                     row.cavity = card.cavityId;
                     fillMaterial(row);
                     rows.push_back(row);
@@ -161,7 +161,7 @@ public:
                 rows.push_back(row);
             }
         }
-        if (const auto* table = model.findTable<model::RadiationCavitySetTable>(); table != nullptr && !wanted)
+        if (const auto* table = model.findTable<model::RadiationCavitySelectionTable>(); table != nullptr && !wanted)
         {
             for (std::uint32_t at = 0; at < table->rows().rowCount(); ++at)
             {
@@ -172,7 +172,7 @@ public:
                     Row row;
                     row.eidValid = false;
                     row.rank = 3;
-                    row.card = "RadiationCavitySet";
+                    row.card = "RadiationCavitySelection";
                     row.cavity = cavity;
                     rows.push_back(row);
                 }
@@ -241,24 +241,28 @@ private:
         info.family = "T11";
         info.description =
             "The radiating surface elements: a row for each element a RadiationToSpace (card RadiationToSpace: "
-            "ambientNode "
-            "NODAMB, viewFactor FAMB, controlNode CNTRLND) or a RadiationCavityList (card RadiationCavityList: cavity "
-            "ICAVITY) "
-            "names, a row for the ambient element of a RadiationCavity (card RadiationCavity: elementId ELEAMB, "
+            "ambientNode, "
+            "ambientViewFactor and controlNode) or a RadiationCavityElems (card RadiationCavityElems: "
+            "cavityId) "
+            "names, a row for the ambient element of a RadiationCavity (card RadiationCavity: its ambientElemId, "
             "cavity), and a "
             "row "
-            "for each cavity of a RadiationCavitySet (card RadiationCavitySet: no elementId). "
+            "for each cavity of a RadiationCavitySelection (card RadiationCavitySelection: no elementId). "
             "radiationMatId is the RadiationProp of the front face of the surface element (its back face when the "
             "front has "
             "none), "
-            "absorptivity and emissivity the ABSORP and the first EMIS of that RADM; a value that does not apply is "
+            "absorptivity and emissivity are the absorptivity and the first emissivity of that RadiationProp; a value "
+            "that does not "
+            "apply is "
             "null. "
-            "An element that does not exist is not listed. A negative EID of a RadiationToSpace (the back face) is "
+            "An element that does not exist is not listed. A negative element ID of a RadiationToSpace (the back face) "
+            "is "
             "listed by its "
             "ID.";
         info.parameters = {parameter("elementIds", ParameterKind::IdList, "None", "keep these surface elements")};
-        info.defaultSort = "elementId (the cards without one last), then RadiationToSpace, RadiationCavityList, "
-                           "RadiationCavity";
+        info.defaultSort =
+            "elementId (the cards without one last), then RadiationToSpace, RadiationCavityElems, "
+            "RadiationCavity";
         ColumnListBuilder columns;
         columns.int32("elementId").dictionary("card").int32("ambientNode").real("viewFactor").int32("controlNode");
         columns.int32("radiationMatId").reals("absorptivity emissivity").int32("cavity");

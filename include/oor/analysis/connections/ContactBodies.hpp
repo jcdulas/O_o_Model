@@ -14,8 +14,8 @@ namespace oor::analysis
 enum class ContactBodySource : std::uint8_t
 {
     ContactBody,        // over a ContactElemSurface, a ContactPropertyRegion or (SOL 700) a ContactMaterialRegion
-    ContactBody1,       // over a ContactElemSurface or a ContactPropertyRegion
-    ContactFaceRegion,  // a list of elements (FACE and GRID forms)
+    ContactBodyWithParams, // over a ContactElemSurface or a ContactPropertyRegion
+    ContactFaceRegion,     // a list of elements (Face and Node forms)
     ContactNodeRegion,  // grid points only, a secondary body (node-to-segment contact)
     ContactElemSurface, // a region named by a ContactSet
     SlidelineSegments   // a line named by a ContactSlideline or a ContactSet: grid points joined by straight segments
@@ -27,13 +27,13 @@ enum class ContactBodySource : std::uint8_t
 // One contact body: what the contact search reads of it.
 struct ContactBody
 {
-    base::EntityId id = 0; // the BID of a body, the ID of a ContactElemSurface or SlidelineSegments region
+    base::EntityId id = 0; // the boundaryId of a body, the ID of a ContactElemSurface or SlidelineSegments region
     ContactBodySource source = ContactBodySource::ContactBody;
     model::CardLocation card;
-    // A rigid body has no structural element and plays no part in the components: BEHAV RIGID, SYMM or HEAT (format
-    // reference ContactBody, ContactBody1: a symmetry body and a heat-rigid body are rigid surfaces), the RIGID form of
-    // a ContactFaceRegion, or a ContactBody whose BSID is not a surface made of elements (a ContactBoxRegion, a
-    // ContactSegment, a ContactEllipsoidList, ...).
+    // A rigid body has no structural element and plays no part in the components: behavior Rigid, Symmetric or
+    //  HeatTransfer (format ContactBody, ContactBodyWithParams: a symmetry body and a heat-rigid body are rigid
+    //  surfaces), the Rigid form of a ContactFaceRegion, or a ContactBody whose surfaceId is not a surface made of
+    //  elements (a ContactBoxRegion, a ContactSegment, a ContactEllipsoidList, ...).
     bool isRigid = false;
     // The shells and solids of the body, in increasing order of the location; the other elements a list names (beams,
     // bars) are left out: the search is between surfaces.
@@ -45,21 +45,21 @@ struct ContactBody
     std::vector<model::CardLocation> definitionCards;
 };
 
-// The contact bodies of a model (ContactBody, ContactBody1, ContactFaceRegion, ContactNodeRegion: one ID space, the
-// BID) and the regions that the legacy tables name instead of bodies (ContactElemSurface for a ContactSet,
+// The contact bodies of a model (ContactBody, ContactBodyWithParams, ContactFaceRegion, ContactNodeRegion: one ID
+// space, the id) and the regions that the legacy tables name instead of bodies (ContactElemSurface for a ContactSet,
 // SlidelineSegments for a ContactSlideline or a ContactSet). Read once; immutable.
 //
-// format reference ContactFaceRegion: when a ContactPair names a ContactFaceRegion, its FACEIDs are ignored, so a
-// ContactFaceRegion is the elements it lists and the search uses their outer faces. An entry of IDTYPE SET (a
-// TypedListSet3 of elements) is not read yet: the body has the elements it lists by ID.
+// the format of ContactFaceRegion: when a ContactPair names a ContactFaceRegion, its FACEIDs are ignored, so a
+// ContactFaceRegion is the elements it lists and the search uses their outer faces. An entry of idType Set (a
+// TypedIdList of elements) is not read yet: the body has the elements it lists by ID.
 class ContactBodies
 {
 public:
     [[nodiscard]] static ContactBodies read(const model::Model& model);
 
-    // The bodies, by increasing BID.
+    // The bodies, by increasing boundaryId.
     [[nodiscard]] const std::vector<ContactBody>& bodies() const noexcept { return m_bodies; }
-    // The body of a BID; null when no body has it.
+    // The body of a boundaryId; null when no body has it.
     [[nodiscard]] const ContactBody* findBody(base::EntityId id) const noexcept;
     // The ContactElemSurface region of an ID (else its SlidelineSegments line when `orLine`); null when there is none.
     [[nodiscard]] const ContactBody* findRegion(base::EntityId id, bool orLine) const noexcept;
@@ -67,7 +67,7 @@ public:
     [[nodiscard]] const ContactBody* findLine(base::EntityId id) const noexcept;
 
 private:
-    std::vector<ContactBody> m_bodies;  // by BID
+    std::vector<ContactBody> m_bodies;  // by boundaryId
     std::vector<ContactBody> m_regions; // the ContactElemSurface regions, by ID
     std::vector<ContactBody> m_lines;   // the SlidelineSegments lines, by ID
 };

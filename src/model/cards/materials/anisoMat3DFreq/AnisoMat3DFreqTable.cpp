@@ -8,9 +8,10 @@ namespace oor::model
 namespace
 {
 
-constexpr int FIRST_STIFFNESS_FIELD = 2;     // G11 to G66: fields 2 to 22
-constexpr int FIELD_DAMPING = 31;            // the GE of the element
-constexpr int FIRST_DAMPING_TERM_FIELD = 33; // GE11 to GE66: fields 33 to 53
+constexpr int FIRST_STIFFNESS_FIELD = 2; // stiffness11TableId to stiffness66TableId: fields 2 to 22
+constexpr int FIELD_DAMPING = 31;        // the structuralDampingTableId of the element
+constexpr int FIRST_DAMPING_TERM_FIELD =
+    33; // structuralDamping11TableId to structuralDamping66TableId: fields 33 to 53
 
 constexpr const char* STIFFNESS_NAMES[AnisoMat3DFreqCard::TERMS] = {
     "stiffness11TableId", "stiffness12TableId", "stiffness13TableId", "stiffness14TableId", "stiffness15TableId",
@@ -103,7 +104,7 @@ void AnisoMat3DFreqTable::setIdAtRow(std::uint32_t row, base::EntityId id)
 
 void AnisoMat3DFreqTable::visitReferences(std::uint32_t row, ReferenceVisitor& visitor)
 {
-    // The ID is the one of the AnisoMat3D that the card extends; the tables are TABLEDi cards.
+    // The ID is the one of the AnisoMat3D that the card extends; the tables are TableDynamic cards.
     AnisoMat3DFreqCard& card = m_cards.edit(row);
     card.id = visitor.visit("id", ReferenceTarget::Material, card.id);
     m_id.set(row, card.id);

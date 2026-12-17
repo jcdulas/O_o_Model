@@ -13,7 +13,7 @@ namespace oor::model
 namespace
 {
 
-constexpr int LAST_HEAD_FIELD = 6;      // NMLSPD
+constexpr int LAST_HEAD_FIELD = 6;      // nominalSpeed
 constexpr int LAST_HEAD_LINE_FIELD = 8; // fields 7 and 8 are blank cells of the first line
 constexpr int FIRST_SECTION_FIELD = 9;  // the sections begin on the second line
 
@@ -62,9 +62,9 @@ std::optional<UserElemServiceCard> UserElemServiceFormat::read(FieldReader& read
             break;
         }
     }
-    // The lines after the first begin a section each when their first field is INT, REAL or CHAR (or their second, when
-    // the first is blank). A line that begins no section goes on with the one above it; before the first section there
-    // is none.
+    // The lines after the first begin a section each when their first field is IntegerBlock, RealBlock or TextBlock (or
+    // their second, when the first is blank). A line that begins no section goes on with the one above it; before the
+    // first section there is none.
     const std::vector<ContactSection> sections = splitContactSections(
         reader, {USER_ELEM_SERVICE_INTEGER_WORD, USER_ELEM_SERVICE_REAL_WORD, USER_ELEM_SERVICE_CHARACTER_WORD});
     if (sections.front().last > LAST_HEAD_LINE_FIELD)
@@ -178,7 +178,7 @@ void UserElemServiceTable::setIdAtRow(std::uint32_t row, base::EntityId id)
 
 void UserElemServiceTable::visitReferences(std::uint32_t row, ReferenceVisitor& visitor)
 {
-    // The ID is the one of the BushProp2D the card extends. The ID column follows the card (a companion owns its ID:
+    // The ID is the one of the Bushing2DProp the card extends. The ID column follows the card (a companion owns its ID:
     // the renumbering of the properties moves both).
     UserElemServiceCard& card = m_cards.edit(row);
     card.id = visitor.visit("id", ReferenceTarget::Property, card.id);

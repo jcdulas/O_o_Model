@@ -16,27 +16,28 @@
 namespace oor::model
 {
 
-// What the five non-structural mass cards (NonStructMass, NonStructMass1, NonStructMassLumped, NonStructMassLumped1,
-// NonStructMassUnion) have in common: the TYPE word that says what the IDs are, the (ID, VALUE) pairs of NonStructMass
-// and NonStructMassLumped, and the ID lists of NonStructMass1 and NonStructMassLumped1 with their THRU, BY and ALL. One
-// kind of value used by a family of cards: each card still reads, writes and checks its own fields.
+// What the five non-structural mass cards (NonStructMass, NonStructMassList, NonStructMassLumped,
+// NonStructMassLumpedList, NonStructMassUnion) have in common: the type word that says what the IDs are, the (ID,
+// targetValue) pairs of NonStructMass and NonStructMassLumped, and the ID lists of NonStructMassList and
+// NonStructMassLumpedList with their Through, By and All. One kind of value used by a family of cards: each card still
+// reads, writes and checks its own fields.
 
-// The properties and elements a non-structural mass can be put on (the TYPE field). A card keeps the neutral name of
+// The properties and elements a non-structural mass can be put on (the kind field). A card keeps the neutral name of
 // the card type (ShellProp, CompProp, CompPropGlobal, BarProp, BarShapeProp, BeamProp, BeamShapeProp,
-// BeamLumpedAreaProp, RodProp, Rod2InlineSection, CurvedBeamProp, ShearPanelProp, TubeProp, ConicalShellProp,
-// CrackTipProp2D), or the plain word ELEMENT; the deck writes their keywords (ShellProp, ...).
+// BeamLumpedAreaProp, RodProp, Rod2InlineSection, CurvedBeamProp, ShearPanelProp, TubeProp, ShellConicalProp,
+// CrackTip2DProp), or the plain word Element; the deck writes their keywords (ShellProp, ...).
 inline constexpr std::string_view NON_STRUCT_MASS_ELEMENT = "Element";
 [[nodiscard]] bool isNonStructMassType(std::string_view type) noexcept;
-// True for the types whose IDs are element IDs (ELEMENT and Rod2InlineSection).
+// True for the types whose IDs are element IDs (Element and Rod2InlineSection).
 [[nodiscard]] bool nonStructMassTypeIsElement(std::string_view type) noexcept;
 // Reads the TYPE field: a neutral card name (or Element), or the word as written after an error when it is not a type.
 [[nodiscard]] std::string readNonStructMassType(FieldReader& reader, int field);
 [[nodiscard]] std::optional<CardProblem> checkNonStructMassType(const std::string& type);
-// What an ID of a card of this TYPE refers to: an element (ELEMENT, Rod2InlineSection), a property, or nothing the
-// library has (CrackTipProp2D).
+// What an ID of a card of this TYPE refers to: an element (Element, Rod2InlineSection), a property, or nothing the
+// library has (CrackTip2DProp).
 [[nodiscard]] ReferenceTarget nonStructMassTarget(std::string_view type) noexcept;
 
-// One (ID, VALUE) pair of NonStructMass and NonStructMassLumped.
+// One (ID, targetValue) pair of NonStructMass and NonStructMassLumped.
 struct NonStructMassPair
 {
     base::EntityId id = 0;
@@ -51,8 +52,8 @@ struct NonStructMassPair
 void writeNonStructMassPairs(FieldWriter& writer, int first, const std::vector<NonStructMassPair>& pairs);
 [[nodiscard]] std::optional<CardProblem> checkNonStructMassPairs(const std::vector<NonStructMassPair>& pairs);
 
-// A run of the ID list of NonStructMass1 and NonStructMassLumped1: one ID (first == last), "first THRU last", or "first
-// THRU last BY by".
+// A run of the ID list of NonStructMassList and NonStructMassLumpedList: one ID (first == last), "first through last",
+// or "first through last increment by".
 struct NonStructMassRun
 {
     base::EntityId first = 0;
@@ -62,8 +63,8 @@ struct NonStructMassRun
     [[nodiscard]] bool operator==(const NonStructMassRun&) const noexcept = default;
 };
 
-// The IDs of NonStructMass1 and NonStructMassLumped1: the word ALL (every property of the type, every element), or the
-// runs as written.
+// The IDs of NonStructMassList and NonStructMassLumpedList: the word All (every property of the type, every element),
+// or the runs as written.
 struct NonStructMassIdList
 {
     bool all = false;
@@ -76,8 +77,8 @@ struct NonStructMassIdList
 void writeNonStructMassIds(FieldWriter& writer, int first, const NonStructMassIdList& ids);
 [[nodiscard]] std::optional<CardProblem> checkNonStructMassIds(const NonStructMassIdList& ids);
 
-// The IDs the runs stand for (a THRU range stands for every ID of it that is a multiple of BY from the first; the
-// property or element need not exist), in the order of the card. Empty for ALL. More than base::MAX_EXPANDED_IDS
+// The IDs the runs stand for (a Through range stands for every ID of it that is a multiple of By from the first; the
+// property or element need not exist), in the order of the card. Empty for All. More than base::MAX_EXPANDED_IDS
 // IDs is a LimitExceededError.
 [[nodiscard]] std::vector<base::EntityId> expandNonStructMassIds(const NonStructMassIdList& ids);
 
@@ -85,7 +86,7 @@ void writeNonStructMassIds(FieldWriter& writer, int first, const NonStructMassId
 [[nodiscard]] std::vector<std::array<base::EntityId, 3>> toTriples(const std::vector<NonStructMassRun>& runs);
 [[nodiscard]] std::vector<NonStructMassRun> toNonStructMassRuns(std::span<const std::array<base::EntityId, 3>> triples);
 
-// Visits the IDs of a column of runs with the target of the type: every end of every run, none of the BY increments.
+// Visits the IDs of a column of runs with the target of the type: every end of every run, none of the By increments.
 void visitNonStructMassRuns(VariableLengthColumn<std::array<base::EntityId, 3>>& column, std::uint32_t row,
                             ReferenceVisitor& visitor, std::string_view type);
 

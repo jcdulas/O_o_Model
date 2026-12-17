@@ -4,15 +4,15 @@
 #include "oor/model/cards/constraints/multiPointConstr/MultiPointConstrTable.hpp"
 #include "oor/model/cards/elements/beam2/Beam2Table.hpp"
 #include "oor/model/cards/elements/bushing/BushingTable.hpp"
-#include "oor/model/cards/elements/damperDofProperty/DamperDofPropertyTable.hpp"
+#include "oor/model/cards/elements/damperDof/DamperDofTable.hpp"
 #include "oor/model/cards/elements/damperDofInline/DamperDofInlineTable.hpp"
-#include "oor/model/cards/elements/massDofProperty/MassDofPropertyTable.hpp"
+#include "oor/model/cards/elements/massDof/MassDofTable.hpp"
 #include "oor/model/cards/elements/massDofInline/MassDofInlineTable.hpp"
 #include "oor/model/cards/elements/rod2/Rod2Table.hpp"
 #include "oor/model/cards/elements/rod2InlineSection/Rod2InlineSectionTable.hpp"
-#include "oor/model/cards/elements/springDofProperty/SpringDofPropertyTable.hpp"
+#include "oor/model/cards/elements/springDof/SpringDofTable.hpp"
 #include "oor/model/cards/elements/springDofInline/SpringDofInlineTable.hpp"
-#include "oor/model/cards/properties/bushProp/BushPropTable.hpp"
+#include "oor/model/cards/properties/bushingProp/BushingPropTable.hpp"
 #include "oor/model/cards/properties/rodProp/RodPropTable.hpp"
 
 #include <algorithm>
@@ -35,7 +35,7 @@ bool startsWithAny(std::string_view name, std::initializer_list<std::string_view
                        [&](std::string_view prefix) { return name.starts_with(prefix); });
 }
 
-// The components of a two-point scalar element at a node: C1 at G1, C2 at G2.
+// The components of a two-point scalar element at a node: C1 at node1, C2 at node2.
 template <typename TableT>
 ComponentSet scalarComponents(const model::Model& model, model::CardLocation card, base::EntityId node)
 {
@@ -49,7 +49,7 @@ ComponentSet scalarComponents(const model::Model& model, model::CardLocation car
 }
 
 // The components of a rod: a rod carries an axial force and, with a torsion constant J, a torque; without one (J blank
-// or 0, format reference RodProp and Rod2InlineSection) it acts on the translations only. A Tube2 always has a torsion
+// or 0, the format of RodProp and Rod2InlineSection) it acts on the translations only. A Tube2 always has a torsion
 // constant (from its section).
 ComponentSet rodComponents(const model::Model& model, model::CardLocation card, std::string_view name)
 {
@@ -71,9 +71,9 @@ ComponentSet bushComponents(const model::Model& model, model::CardLocation card)
 {
     const model::BushingCard bush = model.findTable<model::BushingTable>()->card(card.row);
     const auto property = model.locatePropertyOf(card.table, bush.propId);
-    if (!property || property->table != model::typeIndexOf<model::BushPropTable>())
+    if (!property || property->table != model::typeIndexOf<model::BushingPropTable>())
         return ALL_SIX;
-    const model::BushPropCard values = model.findTable<model::BushPropTable>()->card(property->row);
+    const model::BushingPropCard values = model.findTable<model::BushingPropTable>()->card(property->row);
     ComponentSet components = 0;
     for (std::size_t index = 0; index < 6; ++index)
     {
@@ -133,9 +133,8 @@ ComponentSet EntityDofs::at(const model::Model& model, const ModelEntity& entity
     case ElementRole::Solid:
         return TRANSLATIONS;
     case ElementRole::Shell:
-        return startsWithAny(name, {"AxisymQuad", "AxisymTria", "PlaneStrain", "PlaneStress"})
-                   ? TRANSLATIONS
-                   : ALL_SIX;
+        return startsWithAny(name, {"AxisymQuad9", "AxisymTria", "PlaneStrain", "PlaneStress"}) ? TRANSLATIONS
+                                                                                                : ALL_SIX;
     case ElementRole::Line:
         if (name == "Beam2")
         {
@@ -145,11 +144,11 @@ ComponentSet EntityDofs::at(const model::Model& model, const ModelEntity& entity
         }
         return name == "Rod2" || name == "Rod2InlineSection" ? rodComponents(model, entity.card, name) : ALL_SIX;
     case ElementRole::Mass:
-        if (name == "MassDofProperty")
-            return scalarComponents<model::MassDofPropertyTable>(model, entity.card, node);
+        if (name == "MassDof")
+            return scalarComponents<model::MassDofTable>(model, entity.card, node);
         if (name == "MassDofInline")
             return scalarComponents<model::MassDofInlineTable>(model, entity.card, node);
-        if (name == "MassScalarProperty" || name == "MassScalarInline")
+        if (name == "MassScalar" || name == "MassScalarInline")
             return SCALAR;
         return ALL_SIX;
     case ElementRole::Rigid:
@@ -171,16 +170,16 @@ ComponentSet EntityDofs::at(const model::Model& model, const ModelEntity& entity
                 return TRANSLATIONS;
             return ALL_SIX;
         }
-        if (name == "SpringDofProperty")
-            return scalarComponents<model::SpringDofPropertyTable>(model, entity.card, node);
+        if (name == "SpringDof")
+            return scalarComponents<model::SpringDofTable>(model, entity.card, node);
         if (name == "SpringDofInline")
             return scalarComponents<model::SpringDofInlineTable>(model, entity.card, node);
-        if (name == "DamperDofProperty")
-            return scalarComponents<model::DamperDofPropertyTable>(model, entity.card, node);
+        if (name == "DamperDof")
+            return scalarComponents<model::DamperDofTable>(model, entity.card, node);
         if (name == "DamperDofInline")
             return scalarComponents<model::DamperDofInlineTable>(model, entity.card, node);
-        if (name == "SpringScalarProperty" || name == "SpringScalarInline" || name == "DamperScalarProperty" || name == "DamperScalarInline" ||
-            name == "HeatCapacity2")
+        if (name == "SpringScalar" || name == "SpringScalarInline" || name == "DamperScalar" ||
+            name == "DamperScalarInline" || name == "HeatCapacity2")
             return SCALAR;
         if (name == "Bushing")
             return bushComponents(model, entity.card);

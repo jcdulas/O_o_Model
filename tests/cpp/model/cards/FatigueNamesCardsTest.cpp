@@ -1,7 +1,7 @@
 // Checks of the fatigue and file name cards: the fatigue entries (FatigueDefinition, FatigueEvent, FatigueLoad,
 // FatigueParams, FatigueSequence, FatigueProp, TimeToSpectrum), the file names and the HDF5 output entries
 // (UserFileName, ResultFileModules, ModuleResultFileParams, ResultFileParams), the TableTimeHistoryFile table, and the
-// MicromechanicsCompositeMat that now names its UserFileName. Per card: the fields in their format reference positions,
+// MicromechanicsCompositeMat that now names its UserFileName. Per card: the fields in their format positions,
 // the defaults, the formats of the format that one card reads (told apart by their fields), the references and what
 // each points to, the renumbering of the spaces the cards own, the refused values and the round trip through a model
 // file. The generic tests of CardRoundTripTest.cpp read, write and copy every sample; this file covers what each card
@@ -95,12 +95,12 @@ using Ids = std::vector<base::EntityId>;
 // ---------------------------------------------------------------------------------------------------------------------
 
 TEST_CASE(
-    "the fields of a continuation line of the fatigue cards are numbered from the format reference field 2 of their "
+    "the fields of a continuation line of the fatigue cards are numbered from the format field 2 of their "
     "line",
     "[model][cards][fatigue]")
 {
-    // The format reference counts the card name as field 1, the reader does not: the ID is reader field 1, the first
-    // field of the first continuation line (format reference field 2, where a section has its keyword) is reader
+    // The format counts the card name as field 1, the reader does not: the ID is reader field 1, the first
+    // field of the first continuation line (format field 2, where a section has its keyword) is reader
     // field 9.
     REQUIRE(fatigueField(0, 2) == 1);
     REQUIRE(fatigueField(0, 9) == 8);
@@ -174,8 +174,10 @@ TEST_CASE("a UserFileName is found by the cards that name a file and follows its
 // FatigueProp
 // ---------------------------------------------------------------------------------------------------------------------
 
-TEST_CASE("a FatigueProp has the format reference defaults and needs a roughness for the finishes KROUGH and KSURFC",
-          "[model][cards][fatigue]")
+TEST_CASE(
+    "a FatigueProp has the format defaults and needs a roughness for the finishes RoughnessFactor and "
+    "SurfaceFinishFactor",
+    "[model][cards][fatigue]")
 {
     Model model = readBulk(
         "FatigueProp;92001;GroundSurface;;;1.35\n"
@@ -264,7 +266,7 @@ TEST_CASE("a FatigueEvent lists FatigueLoad cards over the lines and may end wit
     REQUIRE(cardAt<FatigueEventTable>(model, 4).fatigueLoadIds.size() == 15);
     requireRoundTrip(model);
 
-    // The name has the line after the last line of loads, in fields 3 to 9 of the format after the keyword NAME.
+    // The name has the line after the last line of loads, in fields 3 to 9 of the format after the keyword entryName.
 
     const Visited visited = visitedBy<FatigueEventTable>(model, 0);
     REQUIRE(visited.fields == std::vector<std::string>{"fatigueLoadIds", "fatigueLoadIds"});
@@ -284,7 +286,7 @@ TEST_CASE("a FatigueEvent lists FatigueLoad cards over the lines and may end wit
 // FatigueLoad
 // ---------------------------------------------------------------------------------------------------------------------
 
-TEST_CASE("a FatigueLoad of SOL 101 and 103 has a table or a file, its defaults, and the UNITS line",
+TEST_CASE("a FatigueLoad of SOL 101 and 103 has a table or a file, its defaults, and the Units line",
           "[model][cards][fatigue]")
 {
     Model model = readBulk(
@@ -306,7 +308,8 @@ TEST_CASE("a FatigueLoad of SOL 101 and 103 has a table or a file, its defaults,
     const FatigueLoadCard units = cardAt<FatigueLoadTable>(model, 1);
     REQUIRE((units.type == FatigueLoadType::Db && units.units.has_value()));
     REQUIRE((units.units->equivalentUnits == 3.5 && units.units->name == "Orbits"));
-    // The defaults: LDM and SCALE 1.0, OFFSET 0.0, and -1.0 for the second peak of a constant amplitude cycle.
+    // The defaults: referenceLoadMagnitude and SCALE 1.0, offset 0.0, and -1.0 for the second peak of a constant
+    // amplitude cycle.
     const FatigueLoadCard bare = cardAt<FatigueLoadTable>(model, 2);
     REQUIRE((bare.referenceLoadMagnitude == 1.0 && bare.scaleFactor == 1.0 && bare.offset == 0.0 && !bare.type));
     const FatigueLoadCard peaks = cardAt<FatigueLoadTable>(model, 3);
@@ -324,7 +327,8 @@ TEST_CASE("a FatigueLoad of SOL 101 and 103 has a table or a file, its defaults,
 
     // The offset depends on the type, so it is always written; the other defaults are blanks.
 
-    // The cards of the two formats are told apart by their lines: a UNITS line, or the DETLOAD and SWEEP lines.
+    // The cards of the two formats are told apart by their lines: a UNITS line, or the DeterministicLoad and sweep
+    // lines.
     FatigueLoadCard mixed = units;
     mixed.tones.push_back(FatigueLoadTone{10.0, 1.0, std::nullopt});
     REQUIRE(std::string_view(FatigueLoadFormat::check(mixed)->field) == "Units");
@@ -333,7 +337,7 @@ TEST_CASE("a FatigueLoad of SOL 101 and 103 has a table or a file, its defaults,
 
     expectInvalid("FatigueLoad;0;1;1", "id");
     expectInvalid("FatigueLoad;5;1", "loadCaseId"); // no default
-    expectInvalid("FatigueLoad;5;;1", "tableId");   // a table or a file is needed for a blank TYPE
+    expectInvalid("FatigueLoad;5;;1", "tableId");   // a table or a file is needed for a blank weldLocation
     expectInvalid("FatigueLoad;5;;1;;;;Decibel", "tableId");
     expectInvalid("FatigueLoad;5;;1;;;;LoadHistoryFile", "tableId");
     expectInvalid("FatigueLoad;5;1;1;;;;WAVE", "historyKind");
@@ -346,7 +350,8 @@ TEST_CASE("a FatigueLoad of SOL 101 and 103 has a table or a file, its defaults,
     expectInvalid("FatigueLoad;5;1;1;;;;;;Units;;;DeterministicLoad;1;1.;1.", "Units");
 }
 
-TEST_CASE("a FatigueLoad of SOL 108 and 111 has the DETLOAD and SWEEP lines of its type", "[model][cards][fatigue]")
+TEST_CASE("a FatigueLoad of SOL 108 and 111 has the DeterministicLoad and sweep lines of its type",
+          "[model][cards][fatigue]")
 {
     Model model = readBulk(
         "FatigueLoad;92009;;3;;1.;;SineLoad;;DeterministicLoad;3;15.;4.;;25.;5.;;40.;8.\n"
@@ -374,7 +379,7 @@ TEST_CASE("a FatigueLoad of SOL 108 and 111 has the DETLOAD and SWEEP lines of i
              sweep.sweep->passes == 3));
     REQUIRE(
         (sweep.sweep->frfUnit == FatigueLoadQuantity::Force && sweep.sweep->loadUnit == FatigueLoadQuantity::Velocity));
-    // The defaults of the second line of a SWEEP: HZ, 50 sine waves, and A for the two units.
+    // The defaults of the second line of a sweep: HZ, 50 sine waves, and A for the two units.
     const FatigueLoadCard defaults = cardAt<FatigueLoadTable>(model, 3);
     REQUIRE((defaults.sweep->type == FatigueLoadSweepType::Hz && defaults.sweep->count == 50 &&
              defaults.sweep->rate == 1.0 && defaults.sweep->passes == 2));
@@ -384,12 +389,13 @@ TEST_CASE("a FatigueLoad of SOL 108 and 111 has the DETLOAD and SWEEP lines of i
     REQUIRE((both.tones.size() == 1 && both.sweep.has_value() && both.sweep->count == 10));
     requireRoundTrip(model);
 
-    // The lines are written in the order of the format: DETLOAD, then SWEEP and its second line.
+    // The lines are written in the order of the format: DeterministicLoad, then sweep and its second line.
 
-    // (the defaults SCALE 1.0, SWTYPE HZ and SWNUM 50 are blanks; the OFFSET is always written)
+    // (the defaults SCALE 1.0, sweepKind HZ and sweepNumber 50 are blanks; the offset is always written)
 
-    // What TID and LCID name depends on the type. A PSD load names the RandomSpectralDensity set of its LCID, and the
-    // file of a time history of a TimeToSpectrum by its TID with a negative LCID, which is not a reference.
+    // What tableId and loadCaseIds name depends on the type. A PSD load names the RandomSpectralDensity set of its
+    // loadCaseIds, and the file of a time history of a TimeToSpectrum by its tableId with a negative loadCaseIds, which
+    // is not a reference.
     REQUIRE(visitedBy<FatigueLoadTable>(model, 0).fields.empty());
     const Visited psd = visitedBy<FatigueLoadTable>(model, 5);
     REQUIRE(psd.fields == std::vector<std::string>{"tableId"});
@@ -435,7 +441,7 @@ TEST_CASE("a FatigueLoad names a table, a file, or a random set, and the referen
              table.targets == std::vector<ReferenceTarget>{ReferenceTarget::FatigueTable}));
     REQUIRE(visitedBy<FatigueLoadTable>(model, 1).targets ==
             std::vector<ReferenceTarget>{ReferenceTarget::UserDefinedName});
-    REQUIRE(visitedBy<FatigueLoadTable>(model, 3).fields.empty()); // CONST ignores its table and names no file
+    REQUIRE(visitedBy<FatigueLoadTable>(model, 3).fields.empty()); // ConstantLoad ignores its table and names no file
 
     // A table that no card has, and a file that no UserFileName names, are reported; so is a RandomSpectralDensity set
     // that does not exist.
@@ -485,7 +491,8 @@ TEST_CASE("a FatigueSequence lists events and repeats, in the format of SOL 101,
     REQUIRE((full.items[0] == FatigueSequenceItem{92011, 4.0} && full.items[3] == FatigueSequenceItem{92014, 9.0}));
     REQUIRE(full.items[4] == FatigueSequenceItem{92015, 1.0}); // a blank Ni is 1.0
     REQUIRE((full.units.has_value() && full.units->equivalentUnits == 3.5 && full.units->name == "Orbits"));
-    // The format of SOL 108 and 111: TUNIT and LDM in the places after the blank METHOD.
+    // The format of SOL 108 and 111: timeUnit and referenceLoadMagnitude in the places after the blank
+    // EigenMethodSelection.
     const FatigueSequenceCard random = cardAt<FatigueSequenceTable>(model, 2);
     REQUIRE((random.timeUnit == FatigueSequenceTimeUnit::Hrs && random.referenceLoadMagnitude == 2.5 &&
              random.combinationMethod == 0 && random.eventOutput == 1));
@@ -497,7 +504,7 @@ TEST_CASE("a FatigueSequence lists events and repeats, in the format of SOL 101,
              cardAt<FatigueSequenceTable>(model, 5).units->name.empty()));
     requireRoundTrip(model);
 
-    // Each FIDi is an event or a sequence; a number that is neither is reported.
+    // Each eventOrSequenceId<i> is an event or a sequence; a number that is neither is reported.
     const Visited visited = visitedBy<FatigueSequenceTable>(model, 1);
     REQUIRE(visited.fields == std::vector<std::string>(5, "functionId1"));
     REQUIRE(visited.targets == std::vector<ReferenceTarget>(5, ReferenceTarget::FatigueEvent));
@@ -543,7 +550,8 @@ TEST_CASE("a FatigueEvent is named by a FatigueSequence and the numbers of both 
     REQUIRE(unresolvedIn(readBulk("FatigueSequence;30;;;;;1;22;2.")) == 1);
     REQUIRE(unresolvedIn(readBulk("FatigueSequence;30;;;;;1;31;2.\nFatigueSequence;31;;;;;1;30;1.")) == 0);
 
-    // The events and the sequences are renumbered together, and every FIDi and FLOADi follows.
+    // The events and the sequences are renumbered together, and every eventOrSequenceId<i> and fatigueLoadId<i>
+    // follows.
     Renumbering::apply(model, RenumberSpace::FatigueLoad, Renumbering::offset(100));
     REQUIRE(cardAt<FatigueEventTable>(model, 0).fatigueLoadIds == Ids{107, 113});
     Renumbering::apply(model, RenumberSpace::FatigueEvent, Renumbering::offset(1000));
@@ -564,7 +572,7 @@ TEST_CASE("a FatigueEvent is named by a FatigueSequence and the numbers of both 
 // FatigueDefinition
 // ---------------------------------------------------------------------------------------------------------------------
 
-TEST_CASE("a FatigueDefinition reads the sections of both formats, the ELSET with or without properties",
+TEST_CASE("a FatigueDefinition reads the sections of both formats, the ElemSet with or without properties",
           "[model][cards][fatigue]")
 {
     Model model = readBulk(
@@ -590,17 +598,18 @@ TEST_CASE("a FatigueDefinition reads the sections of both formats, the ELSET wit
     REQUIRE((full.topStressCount == 50.0 && full.fatiguePropIds == 3 && full.topDamageCount == 25.0 &&
              full.maxEntities == 10 && full.maxOutputEntities == 200));
     REQUIRE((full.hotSpotCount == 2 && full.hotSpotGate == 1));
-    // Three pairs to a line; the fourth is in the first pair of the next line, and a blank PFTGIDi stays blank.
+    // Three pairs to a line; the fourth is in the first pair of the next line, and a blank fatiguePropIds<i> stays
+    // blank.
     REQUIRE(full.elemSets == std::vector<FatigueDefinitionPair>{{14, 3}, {15, 4}, {16, 0}, {17, 5}});
     REQUIRE(full.spotWelds == std::vector<FatigueDefinitionPair>{{18, 6}, {19, 0}});
     REQUIRE(full.seamWelds.size() == 2);
     REQUIRE((full.seamWelds[0] ==
              FatigueDefinitionSeam{20, 7, 21, FatigueDefinitionWeld::Fillet, FatigueDefinitionWeldLocation::Toe}));
-    // A blank TYPEi is TOE, and ROOT when the WELDi is LASER; it is stored resolved.
+    // A blank weldLocation<i> is TOE, and RootWeld when the weldType<i> is LaserWeld; it is stored resolved.
     REQUIRE((full.seamWelds[1] ==
              FatigueDefinitionSeam{22, 0, 23, FatigueDefinitionWeld::Laser, FatigueDefinitionWeldLocation::Root}));
     REQUIRE(full.excludedElemSetIds == Ids{30, 31, 32, 33, 34, 35, 36, 37}); // seven to a line
-    // The format of SOL 108 and 111: the ELSIDi are in the places of the pairs, with the properties blank.
+    // The format of SOL 108 and 111: the elemSetIds<i> are in the places of the pairs, with the properties blank.
     const FatigueDefinitionCard random = cardAt<FatigueDefinitionTable>(model, 4);
     REQUIRE((random.topStressCount == 80.0 &&
              random.elemSets == std::vector<FatigueDefinitionPair>{{14, 0}, {15, 0}, {16, 0}, {17, 0}}));
@@ -643,10 +652,10 @@ TEST_CASE("a FatigueDefinition names its properties and its sets, and the refere
         "PointMassInertia;2;4;;1.\n"
         "PointMassInertia;3;4;;1.\n"
         "PointMassInertia;5;4;;1.\n"
-        "IdListSet1;14;1;2\n"
-        "IdListSet1;15;3\n"
-        "IdListSet1;21;4\n"
-        "IdListSet1;30;5\n"
+        "IdList;14;1;2\n"
+        "IdList;15;3\n"
+        "IdList;21;4\n"
+        "IdList;30;5\n"
         "FatigueProp;3\n"
         "FatigueProp;4\n"
         "FatigueProp;5\n"
@@ -691,7 +700,7 @@ TEST_CASE("a FatigueParams refuses what its format does not allow", "[model][car
     expectInvalid("FatigueParams;5;StressLifeMethod;;;6", "logLevel");
     expectInvalid("FatigueParams;5;StressLifeMethod;;;;3", "layer");
     expectInvalid("FatigueParams;5;;;;;;Stress;;;;;;;;;Strain", "strainResults"); // one of the two flags
-    expectInvalid("FatigueParams;5;;;;;;Strain", "strainResults");                // the strain is not valid for TYPE SN
+    expectInvalid("FatigueParams;5;;;;;;Strain", "strainResults"); // the strain is not valid for weldLocation SN
     expectInvalid("FatigueParams;5;;;;;;Stress;StandardCorrection", "combination"); // a spot weld word
     expectInvalid("FatigueParams;5;;;;;;Stress;;Simple", "meanStressCorrection");
     expectInvalid("FatigueParams;5;;;;;;Stress;BAD", "combination");
@@ -746,11 +755,11 @@ TEST_CASE("a FatigueParams refuses what its format does not allow", "[model][car
     REQUIRE_FALSE(FatigueParamsFormat::check(card).has_value());
 }
 
-TEST_CASE("a FatigueParams names the coordinate system of its NAVG line when OUTPUT is positive",
+TEST_CASE("a FatigueParams names the coordinate system of its NodeAverage line when output is positive",
           "[model][cards][fatigue]")
 {
     Model model = readBulk(
-        "RectFrame2;12\nFatigueParams;5;;;;;;NodeAverage;GeometryOption;12\nFatigueParams;6;;;;;;NodeAverage;;-"
+        "RectFrameByPoints;12\nFatigueParams;5;;;;;;NodeAverage;GeometryOption;12\nFatigueParams;6;;;;;;NodeAverage;;-"
         "1\nFatigueParams;7;;;;;;"
         "NodeAverage\nFatigueParams;8");
     REQUIRE(unresolvedIn(model) == 0);
@@ -791,7 +800,7 @@ TEST_CASE("a TimeToSpectrum has events, deletions and a channel map in sections"
             std::vector<TimeToSpectrumEvent>{{92011, 3.0, 1.5}, {92012, 1.5, 0.75}, {92013, 3.0, 1.5}});
     REQUIRE(sampleCard.deletions == std::vector<TimeToSpectrumDeletion>{{92011, {{0.4, 1.6}}}});
     REQUIRE(sampleCard.channels == std::vector<TimeToSpectrumChannel>{{1, 4}, {2, 6}, {3, 8}});
-    // The defaults: HANNING, CSV, NO, 0, no overlap.
+    // The defaults: HanningWindow, CSV, No, 0, no overlap.
     const TimeToSpectrumCard bare = cardAt<TimeToSpectrumTable>(model, 1);
     REQUIRE((bare.window == TimeToSpectrumWindow::Hanning && bare.format == TimeToSpectrumFileFormat::Csv &&
              !bare.meanStress && bare.skipCount == 0));
@@ -1015,7 +1024,7 @@ TEST_CASE("a TableTimeHistoryFile is a dynamic table that reads a channel of a f
              dac.windows.size() == 2));
     REQUIRE((dac.windows[0].start.time == 2.5 && dac.windows[0].end.time == 17.5 && dac.windows[1].start.time == 40.0 &&
              dac.windows[1].end.time == 72.5));
-    // A negative UID makes the pairs the parts to leave out; its sign stays on the card.
+    // A negative userNumber makes the pairs the parts to leave out; its sign stays on the card.
     REQUIRE((cardAt<TableTimeHistoryFileTable>(model, 2).externalFileId == -92011 &&
              cardAt<TableTimeHistoryFileTable>(model, 2).fileType == TableTimeHistoryFileFileType::LoadHistoryFile));
     const TableTimeHistoryFileCard full = cardAt<TableTimeHistoryFileTable>(model, 3);
@@ -1027,27 +1036,27 @@ TEST_CASE("a TableTimeHistoryFile is a dynamic table that reads a channel of a f
     REQUIRE((full.windows[3].start.time == 40.0 && full.windows[3].end.time == 50.0));
     REQUIRE((cardAt<TableTimeHistoryFileTable>(model, 4).totalTime == 12.5 &&
              cardAt<TableTimeHistoryFileTable>(model, 4).windows.empty()));
-    REQUIRE(cardAt<TableTimeHistoryFileTable>(model, 5).windows.empty()); // ENDT alone is no pair
-    // ENDT in the field of the end of a pair: the pair has a start and no end.
+    REQUIRE(cardAt<TableTimeHistoryFileTable>(model, 5).windows.empty()); // tableEnd alone is no pair
+    // tableEnd in the field of the end of a pair: the pair has a start and no end.
     REQUIRE(cardAt<TableTimeHistoryFileTable>(model, 6).windows.size() == 1);
     REQUIRE((cardAt<TableTimeHistoryFileTable>(model, 6).windows[0].start.time == 1.0 &&
              !cardAt<TableTimeHistoryFileTable>(model, 6).windows[0].end.time));
     requireRoundTrip(model);
 
-    // It is a table of the dynamic space: a TransientTableLoad1 finds it as it finds a TableDynamic1, and the numbers
+    // It is a table of the dynamic space: a TransientTableLoad finds it as it finds a TableDynamic, and the numbers
     // are shared.
-    const std::string load = "TransientTableLoad1;1;2;;;;7\n";
+    const std::string load = "TransientTableLoad;1;2;;;;7\n";
     const std::size_t withHistoryFile =
         unresolvedIn(readBulk(load + "UserFileName;3300;f.rsp\nTableTimeHistoryFile;7;;;3300"));
-    REQUIRE(withHistoryFile == unresolvedIn(readBulk(load + "TableDynamic1;7;;;0.;1.;1.;2.;EndTable")));
+    REQUIRE(withHistoryFile == unresolvedIn(readBulk(load + "TableDynamic;7;;;0.;1.;1.;2.;EndTable")));
     REQUIRE(unresolvedIn(readBulk(load + "TableTimeHistoryFile;7;;;3300")) ==
             withHistoryFile + 1); // and the UserFileName 3300 is missing
-    REQUIRE_THROWS_AS(readBulk("TableDynamic1;5;;;0.;1.;1.;2.;EndTable\nTableTimeHistoryFile;5;;;3300"),
+    REQUIRE_THROWS_AS(readBulk("TableDynamic;5;;;0.;1.;1.;2.;EndTable\nTableTimeHistoryFile;5;;;3300"),
                       base::DeckError);
     REQUIRE_THROWS_AS(readBulk("TableTimeHistoryFile;5;;;3300\nTableUserRoutine;5;grp"), base::DeckError);
-    REQUIRE_NOTHROW(readBulk("TableDynamic1;6;;;0.;1.;1.;2.;EndTable\nTableTimeHistoryFile;5;;;3300"));
+    REQUIRE_NOTHROW(readBulk("TableDynamic;6;;;0.;1.;1.;2.;EndTable\nTableTimeHistoryFile;5;;;3300"));
 
-    // The UID is a UserFileName, by its absolute value, and follows its renumbering with its sign.
+    // The userNumber is a UserFileName, by its absolute value, and follows its renumbering with its sign.
     Model named = readBulk("UserFileName;3300;f.rsp\nTableTimeHistoryFile;7;;;3300\nTableTimeHistoryFile;8;;;-3300");
     REQUIRE(unresolvedIn(named) == 0);
     const Visited visited = visitedBy<TableTimeHistoryFileTable>(named, 1);
@@ -1076,7 +1085,7 @@ TEST_CASE("a TableTimeHistoryFile is a dynamic table that reads a channel of a f
     expectInvalid("TableTimeHistoryFile;5;;;5;;-1", "channel");
     expectInvalid("TableTimeHistoryFile;5;;;5;;;0.", "totalTime");
     expectInvalid("TableTimeHistoryFile;5;;;5;;;;MAYBE", "punch");
-    expectInvalid("TableTimeHistoryFile;5;;;5;;;;;0.;1.", "tableEnd"); // the pairs end with ENDT
+    expectInvalid("TableTimeHistoryFile;5;;;5;;;;;0.;1.", "tableEnd"); // the pairs end with tableEnd
     expectInvalid("TableTimeHistoryFile;5;;;5;;;;;0.;1.;EndTable;2.", "tableEnd");
     expectInvalid("TableTimeHistoryFile;5;;;5;;;;;0.;1.;EndTable;;;;;;3.;4.", "tableEnd");
     expectInvalid("TableTimeHistoryFile;5;;;5;;;;;0.;A;EndTable", "windowEnd");

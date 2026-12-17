@@ -3,13 +3,13 @@
 # O_o_Model test model: slideline contact with friction (SOL 106)
 #
 # Covers:
-#   - cards: BCONP, BLSEG, BWIDTH, BFRIC, BOUTPUT
+#   - cards: ContactSlideline, SlidelineSegments, SlidelineWidth, SlidelineFriction, SlidelineOutput
 #   - solution: SOL 106 (nonlinear static, slideline contact in the x-y plane)
-#   - outputs: displacements, SPC forces, the slideline contact results of
+#   - outputs: displacements, constraint forces, the slideline contact results of
 #     the secondary grid points
 # Run notes:
 #   - the upper block hangs from its top edge, which is pushed down and
-#     sideways by enforced displacements (SPCD): no free body before contact
+#     sideways by enforced displacements (EnforcedMotionConstr): no free body before contact
 # Written for this project, to exercise the reader.
 # How to run it, what to bring back: validation/models/README.md.
 # ============================================================================
@@ -27,11 +27,11 @@ SubcaseStart;1
 LabelText;upper block pressed on the lower block and dragged
 [model]
 Parameter;PostprocessingFile;-1
-# Two membrane blocks in the x-y plane (PSHELL with a membrane material only,
-# 10 mm thick), steel. Units: mm, N, t. All grid points keep only T1 and T2.
+# Two membrane blocks in the x-y plane (ShellProp with a membrane material only,
+# 10 mm thick), steel. Units: mm, N, t. All grid points keep only thickness1 and thickness2.
 IsoMat;1;2.1E+5;;0.3;7.85E-9
 ShellProp;1;1;10.
-# Lower block 40 x 10 (4 x 1 CQUAD4), clamped on its bottom edge
+# Lower block 40 x 10 (4 x 1 ShellQuad4), clamped on its bottom edge
 Node;101;;0.;0.;0.;;3456
 Node;102;;10.;0.;0.;;3456
 Node;103;;20.;0.;0.;;3456
@@ -47,8 +47,8 @@ ShellQuad4;2;1;102;103;108;107
 ShellQuad4;3;1;103;104;109;108
 ShellQuad4;4;1;104;105;110;109
 SinglePointConstrList;1;12;101;Through;105
-# Upper block 20 x 10 (2 x 1 CQUAD4) resting on the lower one with its own
-# grid points; its top edge is moved by SPCD (down 0.01 mm, along x 0.002 mm)
+# Upper block 20 x 10 (2 x 1 ShellQuad4) resting on the lower one with its own
+# grid points; its top edge is moved by EnforcedMotionConstr (down 0.01 mm, along x 0.002 mm)
 Node;201;;10.;10.;0.;;3456
 Node;202;;20.;10.;0.;;3456
 Node;203;;30.;10.;0.;;3456

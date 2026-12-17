@@ -16,14 +16,14 @@ namespace oor::model
 {
 
 // The ID lists of the contact cards (ContactElemSurface, SlidelineSegments, SlidelineOutput, ContactPropertyRegion,
-// ContactNodeRegion, ContactTable1, ContactBeamRadius): IDs, with "a THRU b" and, on the cards that have it, "a THRU b
-// BY n". Unlike the lists of the heat transfer cards, a range may go down: the format reference gives
+// ContactNodeRegion, ContactPairList, ContactBeamRadius): IDs, with "a Through b" and, on the cards that have it, "a
+// Through b By n". Unlike the lists of the heat transfer cards, a range may go down: the format gives
 // ContactElemSurface, SlidelineSegments and SlidelineOutput the increment 1 for ascending numbers and -1 for descending
-// ones when BY is left out. One kind of value used inside one family: each card still reads and writes its own fields
+// ones when By is left out. One kind of value used inside one family: each card still reads and writes its own fields
 // and says what its IDs refer to.
 
-// One entry of the list: a single ID (first == last), "first THRU last" or "first THRU last BY by". `by` is stored
-// resolved (1 or -1 when BY is blank) and written only when it is not that default.
+// One entry of the list: a single ID (first == last), "first Through last" or "first Through last By by". `by` is
+// stored resolved (1 or -1 when By is blank) and written only when it is not that default.
 struct ContactRun
 {
     base::EntityId first = 0;
@@ -41,15 +41,15 @@ struct ContactRunRules
     bool allowDescending = true;
 };
 
-// Reads the list in fields `first` to `last`: IDs, blank fields skipped, "THRU" and (with `rules.allowBy`) "BY".
+// Reads the list in fields `first` to `last`: IDs, blank fields skipped, "Through" and (with `rules.allowBy`) "By".
 [[nodiscard]] std::vector<ContactRun> readContactRuns(FieldReader& reader, int first, int last, const char* name,
                                                       const ContactRunRules& rules);
 
 // Writes the runs from field `first` on, one field after the other; returns the next free field. A range stays on one
-// line (the solver reads the THRU form field by field).
+// line (the solver reads the Through form field by field).
 int writeContactRuns(FieldWriter& writer, int first, const std::vector<ContactRun>& runs);
 
-// The first problem of a list: no zero or negative ID, a range goes the way its increment says, BY is not zero.
+// The first problem of a list: no zero or negative ID, a range goes the way its increment says, By is not zero.
 [[nodiscard]] std::optional<CardProblem> checkContactRuns(const std::vector<ContactRun>& runs, const char* name,
                                                           const ContactRunRules& rules);
 

@@ -20,7 +20,7 @@ struct CrackTip2DFormat
 };
 
 // All the CrackTip2D elements: the nodes are one column of 18 IDs per element, 0 for a blank field (an (N, 18) NumPy
-// view without copy). The ID is an element ID, in the space every element shares; PID names a CrackTipProp2D.
+// view without copy). The ID is an element ID, in the space every element shares; propId names a CrackTip2DProp.
 class CrackTip2DTable final : public TypedTable<CrackTip2DTable, CrackTip2DCard>
 {
 public:

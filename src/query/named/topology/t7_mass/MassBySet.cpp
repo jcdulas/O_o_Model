@@ -1,6 +1,6 @@
 #include "oor/analysis/validation/engine/ValidationSupport.hpp"
 #include "oor/base/ids/IdRangeExpansion.hpp"
-#include "oor/model/cards/sets/idListSet1/IdListSet1Table.hpp"
+#include "oor/model/cards/sets/idList/IdListTable.hpp"
 #include "oor/model/core/CardRegistry.hpp"
 #include "oor/model/references/ReferenceChecker.hpp"
 #include "oor/query/QueryErrors.hpp"
@@ -18,7 +18,7 @@ namespace oor::query
 namespace
 {
 
-// The element IDs a named set stands for: the IDs given, or the members of the IdListSet1 cards with this ID.
+// The element IDs a named set stands for: the IDs given, or the members of the IdList cards with this ID.
 std::vector<std::int32_t> membersOf(const model::Model& model, const NamedIdSet& set)
 {
     std::vector<std::int32_t> ids;
@@ -32,15 +32,15 @@ std::vector<std::int32_t> membersOf(const model::Model& model, const NamedIdSet&
             bool found = false;
             for (const model::CardLocation location : model::cardsOfSet(model, model::CardCategory::Set, *sid))
             {
-                if (location.table != model::typeIndexOf<model::IdListSet1Table>())
+                if (location.table != model::typeIndexOf<model::IdListTable>())
                     continue;
                 found = true;
-                const model::IdListSet1Card card =
-                    static_cast<const model::IdListSet1Table&>(*model.findTable(location.table)).card(location.row);
+                const model::IdListCard card =
+                    static_cast<const model::IdListTable&>(*model.findTable(location.table)).card(location.row);
                 std::uint64_t count = ids.size();
                 for (const model::IdRun& run : card.ids)
                     count += base::idRangeCount(run.first, run.last);
-                base::requireExpandable(count, "massBySet: the IdListSet1 " + std::to_string(*set.setId));
+                base::requireExpandable(count, "massBySet: the IdList " + std::to_string(*set.setId));
                 for (const model::IdRun& run : card.ids)
                 {
                     for (std::int64_t id = run.first; id <= run.last; ++id)
@@ -48,7 +48,7 @@ std::vector<std::int32_t> membersOf(const model::Model& model, const NamedIdSet&
                 }
             }
             if (!found)
-                throw QueryError("massBySet: there is no IdListSet1 with the ID " + std::to_string(*set.setId));
+                throw QueryError("massBySet: there is no IdList with the ID " + std::to_string(*set.setId));
         }
     }
     std::sort(ids.begin(), ids.end());
@@ -129,11 +129,11 @@ public:
     {
         const std::vector<NamedIdSet> sets = run.arguments.idSets("sets");
         if (sets.empty())
-            throw QueryError("massBySet: give the sets: a dict {name: element IDs} or a list of IdListSet1 IDs");
-        // The members of each set (an IdListSet1 that does not exist is an error whatever the model holds), then the
-        // masses of the elements of the sets alone: an element's mass does not depend on the other elements (the NSM of
-        // the Case Control is resolved over the model by MassSetting), so each set's sum, over its members in the order
-        // of their IDs, is the one the masses of every element gave.
+            throw QueryError("massBySet: give the sets: a dict {name: element IDs} or a list of IdList IDs");
+        // The members of each set (an IdList that does not exist is an error whatever the model holds), then the
+        // masses of the elements of the sets alone: an element's mass does not depend on the other elements (the
+        // NonStructMass of the Case Control is resolved over the model by MassSetting), so each set's sum, over its
+        // members in the order of their IDs, is the one the masses of every element gave.
         std::vector<std::vector<std::int32_t>> members;
         members.reserve(sets.size());
         std::vector<std::int32_t> asked;
@@ -179,13 +179,13 @@ private:
         info.name = "massBySet";
         info.family = "T7";
         info.description =
-            "The mass of named sets of elements: `sets` is a dict {name: element IDs} or a list of IdListSet1 IDs (the "
+            "The mass of named sets of elements: `sets` is a dict {name: element IDs} or a list of IdList IDs (the "
             "set "
             "is then "
             "named by its ID). One row for each set, also one that holds no element. IDs that are not elements are "
             "ignored.";
-        info.parameters = {parameter("sets", ParameterKind::IdSets, "(required)",
-                                     "{name: element IDs}, or IdListSet1 IDs")};
+        info.parameters = {
+            parameter("sets", ParameterKind::IdSets, "(required)", "{name: element IDs}, or IdList IDs")};
         info.defaultSort = "-mass";
         ColumnListBuilder columns;
         columns.text("set").int64("elementCount").reals("structuralMass nonstructuralMass mass cx cy cz");

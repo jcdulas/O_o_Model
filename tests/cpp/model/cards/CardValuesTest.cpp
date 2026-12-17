@@ -1,4 +1,4 @@
-// Checks of what each card type reads: the values, the defaults and the dependent defaults the format reference
+// Checks of what each card type reads: the values, the defaults and the dependent defaults the format
 // describes.
 
 #include "oor/model/cards/constraints/singlePointConstrList/SinglePointConstrListTable.hpp"
@@ -29,7 +29,7 @@ Model readBulk(const std::string& cards)
 
 } // namespace
 
-TEST_CASE("GRID reads its fields and defaults the coordinate systems to 0", "[model][cards]")
+TEST_CASE("Node reads its fields and defaults the coordinate systems to 0", "[model][cards]")
 {
     const Model model = readBulk("Node;5;;1.5;-2.5;1.E+3");
     const NodeTable& grid = *model.findTable<NodeTable>();
@@ -42,7 +42,7 @@ TEST_CASE("GRID reads its fields and defaults the coordinate systems to 0", "[mo
     REQUIRE(card.xyz.z == 1000.0);
 }
 
-TEST_CASE("MAT1 fills in the blank one of E, G and NU", "[model][cards]")
+TEST_CASE("IsoMat fills in the blank one of E, shearModulus and poissonRatio", "[model][cards]")
 {
     const Model model = readBulk("IsoMat;1;2.1E+11;;0.3\nIsoMat;2;2.1E+11;8.1E+10\nIsoMat;3;;8.E+10;0.25");
     const IsoMatTable& mat = *model.findTable<IsoMatTable>();
@@ -63,7 +63,7 @@ TEST_CASE("ShellProp defaults", "[model][cards]")
     REQUIRE(card.membraneMatId == 1);
 }
 
-TEST_CASE("CompProp resolves Z0 and repeats the previous ply", "[model][cards]")
+TEST_CASE("CompProp resolves bottomOffset and repeats the previous ply", "[model][cards]")
 {
     const Model model = readBulk("CompProp;10;;;;;;;;1;0.1;0.;Yes;;;45.\nCompProp;11;;;;;;;Symmetry;2;0.25;0.");
     const CompPropTable& table = *model.findTable<CompPropTable>();
@@ -80,7 +80,7 @@ TEST_CASE("CompProp resolves Z0 and repeats the previous ply", "[model][cards]")
     REQUIRE(symmetric.bottomOffset == Approx(-0.25));
 }
 
-TEST_CASE("ShellQuad4 takes an integer in field 7 as MCID and a real as THETA", "[model][cards]")
+TEST_CASE("ShellQuad4 takes an integer in field 7 as matFrameId and a real as materialAngle", "[model][cards]")
 {
     const Model model = readBulk("ShellQuad4;1;1;1;2;3;4;;7\nShellQuad4;2;1;1;2;3;4;30.");
     const ShellQuad4Table& table = *model.findTable<ShellQuad4Table>();
@@ -92,14 +92,14 @@ TEST_CASE("ShellQuad4 takes an integer in field 7 as MCID and a real as THETA", 
     REQUIRE(byTheta.thetaInDegrees == 30.0);
 }
 
-TEST_CASE("ShellQuad4 PID defaults to EID and repeated nodes are refused", "[model][cards]")
+TEST_CASE("ShellQuad4 propId defaults to id and repeated nodes are refused", "[model][cards]")
 {
     const Model model = readBulk("ShellQuad4;9;;1;2;3;4");
     REQUIRE(model.findTable<ShellQuad4Table>()->card(0).propId == 9);
     REQUIRE_THROWS_AS(readBulk("ShellQuad4;9;1;1;2;3;1"), base::DeckError);
 }
 
-TEST_CASE("SinglePointConstrList keeps singles and THRU ranges in order", "[model][cards]")
+TEST_CASE("SinglePointConstrList keeps singles and Through ranges in order", "[model][cards]")
 {
     const Model model = readBulk("SinglePointConstrList;3;123;1;2;10;Through;20;30");
     const SinglePointConstrListCard card = model.findTable<SinglePointConstrListTable>()->card(0);
@@ -116,7 +116,7 @@ TEST_CASE("cards of one load set share the set ID without clashing", "[model][ca
     REQUIRE(model.findTable<PointForceLoadTable>()->rows().aliveCount() == 2);
 }
 
-TEST_CASE("PARAM recognises integers, reals, words and complex values", "[model][cards]")
+TEST_CASE("Parameter recognises integers, reals, words and complex values", "[model][cards]")
 {
     const Model model = readBulk(
         "Parameter;PostprocessingFile;-1\nParameter;WeightToMass;0.00259\nParameter;AutoSingularityConstr;"

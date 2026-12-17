@@ -3,17 +3,17 @@
 # O_o_Model test model: external aero mesh, blended splines (SOL 144)
 #
 # Covers:
-#   - cards: AEGRID AEQUAD4 AETRIA3 AESCALE SPLINE6 SPLINE7 SPLINRB SPBLND1
-#     SPBLND2 SPRELAX AEFORCE AEPARM UXVEC TRIM2
+#   - cards: AeroNode AeroQuad4 AeroTria3 AeroNodeScale AeroFiniteSurfaceSpline AeroFiniteBeamSpline AeroRigidSpline AeroSplineStripBlend
+#     AeroSplineCurveBlend AeroSplineRelaxation AeroForceVector AeroController AeroControlVector AeroTrim2
 #   - solution: SOL 144 (restrained static trim driven by user supplied force
 #     vectors on an external aerodynamic mesh: no aerodynamic theory runs on
-#     an AEGRID mesh, every load comes from AEFORCE and DMIK)
-#   - outputs: displacements, CQUAD4 stresses, trim variables
+#     an AeroNode mesh, every load comes from AeroForceVector and DirectMatrixAeroK)
+#   - outputs: displacements, ShellQuad4 stresses, trim variables
 # Run notes:
-#   - the aerodynamic mesh is given in metres and scaled to mm by AESCALE;
+#   - the aerodynamic mesh is given in metres and scaled to mm by AeroNodeScale;
 #     the wing mesh has three splines blended twice (strip based, then curve
 #     based), the flap mesh a rigid body spline relaxed near the wing
-#   - no AESTAT: the intercept load comes from the UXVEC with INTERCPT = 1
+#   - no AeroRigidTrimVariable: the intercept load comes from the AeroControlVector with Intercept = 1
 # Written for this project, to exercise the reader.
 # How to run it, what to bring back: validation/models/README.md.
 # ============================================================================
@@ -71,19 +71,19 @@ AeroTria3;6102;2;5101;5104;5103
 AeroTria3;6103;2;5103;5104;5106
 AeroTria3;6104;2;5103;5106;5105
 # Wing splines. Three splines on the same wing points: a finite beam spline
-# (SPLINE7, on the AEGRID list), a finite surface spline whose virtual surface
-# is the aero mesh (SPLINE6, on the AEQUAD4 list) and one whose virtual
-# surface is the structural CQUAD4 mesh (SPLINE6, translations only). 130 is
+# (AeroFiniteBeamSpline, on the AeroNode list), a finite surface spline whose virtual surface
+# is the aero mesh (AeroFiniteSurfaceSpline, on the AeroQuad4 list) and one whose virtual
+# surface is the structural ShellQuad4 mesh (AeroFiniteSurfaceSpline, translations only). 130 is
 # the weighted average of the first two, 140 blends 130 near the root curve
 # with the third one outboard.
-IdListSet1;112;1;Through;15
+IdList;112;1;Through;15
 AeroBoxList;111;5001;Through;5015
 AeroBoxList;126;6001;Through;6008
 AeroBoxList;127;1;Through;8
-RectFrame2;20;;100.;0.;0.;100.;0.;1.;200.;0.;0.
-AeroFiniteBeamSpline7;110;;111;112;0.;1.;20;Both;FiniteBeamSpline6
-AeroFiniteSurfaceSpline6;120;;126;112;0.;FiniteSurfaceSpline6;Both;AeroMesh;126
-AeroFiniteSurfaceSpline6;125;;126;112;0.;FiniteSurfaceSpline3;Both;Structure;127;3;3;VibrationSimple3
+RectFrameByPoints;20;;100.;0.;0.;100.;0.;1.;200.;0.;0.
+AeroFiniteBeamSpline;110;;111;112;0.;1.;20;Both;FiniteBeamSpline6
+AeroFiniteSurfaceSpline;120;;126;112;0.;FiniteSurfaceSpline6;Both;AeroMesh;126
+AeroFiniteSurfaceSpline;125;;126;112;0.;FiniteSurfaceSpline3;Both;Structure;127;3;3;VibrationSimple3
 AeroSplineStripBlend;130;110;120;WeightedAverage;0.5
 AeroBoxList;141;5001;5002;5003
 AeroSplineCurveBlend;140;130;125;Linear;141;400.;1.E+3
@@ -93,7 +93,7 @@ AeroBoxList;151;5101;Through;5106
 AeroRigidSpline;150;;151;Both;12;123456
 AeroBoxList;152;5009;5012;5015
 AeroSplineRelaxation;150;140;152;100.
-# User controllers on the external mesh. No AESTAT: the UXVEC 2001 carries
+# User controllers on the external mesh. No AeroRigidTrimVariable: the AeroControlVector 2001 carries
 # the intercept (base) load, the others the load of a unit controller.
 AeroController;2101;ALPHAU;RAD
 AeroController;2102;FLAPU;RAD
@@ -101,7 +101,7 @@ AeroControlVector;2001;Intercept;1.
 AeroControlVector;2002;ALPHAU;1.;Intercept;0.
 AeroControlVector;2003;FLAPU;1.;Intercept;0.
 # Force vectors on the aerodynamic points (component 3), per unit dynamic
-# pressure (the AERO mesh option always multiplies by the dynamic pressure).
+# pressure (the AeroUnsteadyParams mesh option always multiplies by the dynamic pressure).
 AeroForceVector;0.5;Symmetric;Asymmetric;2001;AeroMesh;;BASEF
 AeroForceVector;0.5;Symmetric;Asymmetric;2002;AeroMesh;;ALPHF
 AeroForceVector;0.5;Symmetric;Asymmetric;2003;AeroMesh;;FLAPF

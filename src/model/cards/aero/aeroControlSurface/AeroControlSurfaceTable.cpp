@@ -80,8 +80,8 @@ std::optional<CardProblem> AeroControlSurfaceFormat::check(const AeroControlSurf
         return problem;
     if (const auto problem = checkOptionalId(card.boxListId2, "boxListId2"))
         return problem;
-    // The second component is a pair, as the first one is: CID2 alone (not 0) has no boxes, ALID2 alone has no hinge
-    // line.
+    // The second component is a pair, as the first one is: frameId2 alone (not 0) has no boxes, boxListId2 alone has no
+    // hinge line.
     if (card.frameId2 > 0 && card.boxListId2 == 0)
         return CardProblem{"card.missing-field", "{field} is required with {field:frameId2}", "boxListId2"};
     if (card.boxListId2 > 0 && card.frameId2 == 0)
@@ -106,8 +106,8 @@ std::optional<CardProblem> AeroControlSurfaceFormat::check(const AeroControlSurf
         return problem;
     if (const auto problem = checkOptionalId(card.upperLimitTableId, "upperLimitTableId"))
         return problem;
-    // a position limit is the constant of PLLIM or PULIM or the table of TQLLIM or TQULIM. The constant
-    // that is still the default counts as not given.
+    // a position limit is the constant of deflectionLowerLimit or deflectionUpperLimit or the table of
+    // lowerLimitTableId or upperLimitTableId. The constant that is still the default counts as not given.
     if (card.lowerLimitTableId > 0 &&
         card.deflectionLowerLimit != AeroControlSurfaceCard::DEFAULT_DEFLECTION_LOWER_LIMIT)
         return CardProblem{"card.bad-value", "{field} cannot be given together with {field:deflectionLowerLimit}",

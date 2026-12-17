@@ -1,8 +1,8 @@
 // Checks of the cards of the control surfaces and the trim: AeroControlSurface, AeroControlSurfaceNodes,
 // AeroRigidTrimVariable and AeroController (the trim variables, found by label), AeroTrimLink (the ID or the word
-// ALWAYS), the components AeroComponent and AeroComponentUnion (found by name), AeroTrim2 (values that are numbers or
+// Always), the components AeroComponent and AeroComponentUnion (found by name), AeroTrim2 (values that are numbers or
 // words), AeroControlVector, AeroControlSchedule and AeroLabelList. Each card is tested on the fields of its format
-// reference layout, its defaults, the references it lists and the renumbering of its ID space, the values it refuses
+//  layout, its defaults, the references it lists and the renumbering of its ID space, the values it refuses
 // and the round trip through the three formats.
 
 #include "oor/model/cards/aero/aeroComponent/AeroComponentTable.hpp"
@@ -65,7 +65,7 @@ TEST_CASE("an AeroRigidTrimVariable and an AeroController name a trim variable b
     requireLiteralRoundTrip("AeroController;4101;FANPWR;KN12345678", "KN12345678");
 }
 
-TEST_CASE("an AeroControlSurface has its fields in the positions of the format reference and keeps its limits resolved",
+TEST_CASE("an AeroControlSurface has its fields in the positions of the format and keeps its limits resolved",
           "[model][cards][aero]")
 {
     const Model model = readBulk(
@@ -79,7 +79,8 @@ TEST_CASE("an AeroControlSurface has its fields in the positions of the format r
     REQUIRE((sampleCard.frameId2 == 7301 && sampleCard.boxListId2 == 7401 && sampleCard.effectiveness == 1.0 &&
              sampleCard.linearDownwash == AeroControlSurfaceDownwash::Computed));
     REQUIRE((sampleCard.referenceChord == 12.5 && sampleCard.referenceArea == 240.0));
-    // A blank PLLIM or PULIM is the quarter turn: the card holds the number, and writes a blank for it.
+    // A blank deflectionLowerLimit or deflectionUpperLimit is the quarter turn: the card holds the number, and writes a
+    // blank for it.
     REQUIRE((sampleCard.deflectionLowerLimit == AeroControlSurfaceCard::DEFAULT_DEFLECTION_LOWER_LIMIT &&
              sampleCard.deflectionUpperLimit == AeroControlSurfaceCard::DEFAULT_DEFLECTION_UPPER_LIMIT));
     REQUIRE((sampleCard.hingeMomentLowerLimit == -2.5e4 && sampleCard.hingeMomentUpperLimit == 1.5e4 &&
@@ -91,7 +92,7 @@ TEST_CASE("an AeroControlSurface has its fields in the positions of the format r
     REQUIRE((!minimal.hingeMomentLowerLimit && !minimal.hingeMomentUpperLimit && minimal.lowerLimitTableId == 0 &&
              minimal.upperLimitTableId == 0));
 
-    // A CID2 of 0 with no ALID2 is no second component, like a blank.
+    // A frameId2 of 0 with no boxListId2 is no second component, like a blank.
     const AeroControlSurfaceCard fromDeck = cardAt<AeroControlSurfaceTable>(model, 2);
     REQUIRE((fromDeck.label == "rudder" && fromDeck.frameId1 == 7320 && fromDeck.boxListId1 == 7420 &&
              fromDeck.frameId2 == 0));
@@ -115,7 +116,7 @@ TEST_CASE("an AeroControlSurface lists its coordinate systems, boxes and tables,
     Model model = readBulk(
         "AeroControlSurface;7001;ELEV;7300;7400;7301;7401;;;12.5;240.;;;-2.5E+4;1.5E+4;7501;7502\n"
         "AeroControlSurface;7002;AILERON;7310;7410\n"
-        "RectFrame2;7300;;0.;0.;0.;0.;0.;1.;1.;0.;0.\n"
+        "RectFrameByPoints;7300;;0.;0.;0.;0.;0.;1.;1.;0.;0.\n"
         "AeroBoxList;7400;1001");
     RecordingVisitor visitor;
     model.table<AeroControlSurfaceTable>().visitReferences(0, visitor);
@@ -157,7 +158,7 @@ TEST_CASE("an AeroControlSurface refuses what its rules and ranges forbid", "[mo
     expectInvalid("AeroControlSurface;1;ELEV;100", "boxListId1");
     expectInvalid("AeroControlSurface;1;ELEV;100;100;200", "boxListId2"); // a second component is a pair
     expectInvalid("AeroControlSurface;1;ELEV;100;100;;201", "frameId2");
-    expectInvalid("AeroControlSurface;1;ELEV;100;100;0;201", "frameId2"); // CID2 written as 0 is no system
+    expectInvalid("AeroControlSurface;1;ELEV;100;100;0;201", "frameId2"); // frameId2 written as 0 is no system
     expectInvalid("AeroControlSurface;1;ELEV;100;100;;;0.", "effectiveness");
     expectInvalid("AeroControlSurface;1;ELEV;100;100;;;;SIDEWAYS", "linearDownwash");
     expectInvalid("AeroControlSurface;1;ELEV;100;100;;;;;0.", "referenceChord");
@@ -172,7 +173,7 @@ TEST_CASE("an AeroControlSurface refuses what its rules and ranges forbid", "[mo
              cardAt<AeroControlSurfaceTable>(mixed).upperLimitTableId == 6));
 }
 
-TEST_CASE("an AeroControlSurfaceNodes lists the grids of a control surface in IdListSet1 cards", "[model][cards][aero]")
+TEST_CASE("an AeroControlSurfaceNodes lists the grids of a control surface in IdList cards", "[model][cards][aero]")
 {
     Model model = readBulk("AeroControlSurfaceNodes;6101;ELEV;6106;6107\nAeroControlSurfaceNodes;6101;RUDDER;6108");
     const AeroControlSurfaceNodesCard both = cardAt<AeroControlSurfaceNodesTable>(model, 0);
@@ -190,7 +191,7 @@ TEST_CASE("an AeroControlSurfaceNodes lists the grids of a control surface in Id
     visitor = RecordingVisitor{};
     model.table<AeroControlSurfaceNodesTable>().visitReferences(1, visitor);
     REQUIRE(visitor.fields == std::vector<std::string>{"nodeSetId1"});
-    REQUIRE(unresolvedIn(model) == 3); // no IdListSet1 is in this deck
+    REQUIRE(unresolvedIn(model) == 3); // no IdList is in this deck
 
     Renumbering::apply(model, RenumberSpace::Set, Renumbering::offset(10));
     REQUIRE((cardAt<AeroControlSurfaceNodesTable>(model, 0).nodeSetId1 == 6116 &&
@@ -203,7 +204,7 @@ TEST_CASE("an AeroControlSurfaceNodes lists the grids of a control surface in Id
     expectInvalid("AeroControlSurfaceNodes;6101;ELEV;6106;-1", "nodeSetId2");
 }
 
-TEST_CASE("an AeroTrimLink has its ID as a number or the word ALWAYS and keeps which one it was",
+TEST_CASE("an AeroTrimLink has its ID as a number or the word Always and keeps which one it was",
           "[model][cards][aero]")
 {
     const Model model = readBulk(
@@ -219,7 +220,7 @@ TEST_CASE("an AeroTrimLink has its ID as a number or the word ALWAYS and keeps w
     REQUIRE((every.terms[2] == LabeledValue{"SPOIL", 0.125} && every.terms[3] == LabeledValue{"TABL", -1.0}));
     REQUIRE(every.terms[4].label == "ANGLEB");
     const AeroTrimLinkCard zero = cardAt<AeroTrimLinkTable>(model, 2);
-    REQUIRE((zero.id == 0 && !zero.always));                 // 0 and ALWAYS mean the same and are written as they were
+    REQUIRE((zero.id == 0 && !zero.always));                 // 0 and Always mean the same and are written as they were
     REQUIRE(cardAt<AeroTrimLinkTable>(model, 3).id == 4201); // several cards share an ID: one relation per card
     requireRoundTrip(model);
 
@@ -228,7 +229,7 @@ TEST_CASE("an AeroTrimLink has its ID as a number or the word ALWAYS and keeps w
     RecordingVisitor visitor;
     editable.table<AeroTrimLinkTable>().visitReferences(1, visitor);
     REQUIRE(visitor.fields.empty());
-    // A positive ID is no longer the word ALWAYS.
+    // A positive ID is no longer the word Always.
     editable.table<AeroTrimLinkTable>().setIdAtRow(1, 7);
     REQUIRE((cardAt<AeroTrimLinkTable>(editable, 1).id == 7 && !cardAt<AeroTrimLinkTable>(editable, 1).always));
 
@@ -244,12 +245,12 @@ TEST_CASE("an AeroTrimLink has its ID as a number or the word ALWAYS and keeps w
     requireLiteralRoundTrip("AeroTrimLink;10;AIL;Long mixedCase.label;1.", "Long mixedCase.label");
 }
 
-TEST_CASE("an AeroComponent is found by its name and its IDs name the cards of its LISTTYPE", "[model][cards][aero]")
+TEST_CASE("an AeroComponent is found by its name and its IDs name the cards of its listKind", "[model][cards][aero]")
 {
     Model model = readBulk(
         "AeroComponent;FIN;AeroBoxList;4301;4302\n"
         "AeroComponent;WgCA;AeroPanels;100001;101001\n"
-        "AeroComponent;R_FLAPS;IdListSet1;4310\n"
+        "AeroComponent;R_FLAPS;IdList;4310\n"
         "AeroComponent;CMPA;ComponentId;4501;4502\n"
         "AeroComponent;Wing2;AeroBoxList;4303");
     const AeroComponentCard fin = cardAt<AeroComponentTable>(model, 0);
@@ -268,7 +269,7 @@ TEST_CASE("an AeroComponent is found by its name and its IDs name the cards of i
     REQUIRE(cardAt<AeroComponentTable>(longList).ids == std::vector<base::EntityId>{1, 2, 3, 4, 5, 6, 7, 8, 9});
     requireRoundTrip(longList);
 
-    // What the IDs refer to depends on the LISTTYPE; component numbers belong to no card.
+    // What the IDs refer to depends on the listKind; component numbers belong to no card.
     RecordingVisitor visitor;
     model.table<AeroComponentTable>().visitReferences(0, visitor);
     REQUIRE(visitor.fields == std::vector<std::string>{"listIds", "listIds"});
@@ -304,7 +305,7 @@ TEST_CASE("an AeroComponent is found by its name and its IDs name the cards of i
     expectInvalid("AeroComponent;WING;AeroBoxList", "listIds");
     expectInvalid("AeroComponent;WING;AeroBoxList;0", "listIds");
     expectInvalid("AeroComponent;WING;AeroBoxList;1;;3", "listIds");     // no blank between two IDs
-    expectInvalid("AeroComponent;WING;AeroBoxList;1;THRU;5", "listIds"); // THRU is not part of the layout
+    expectInvalid("AeroComponent;WING;AeroBoxList;1;THRU;5", "listIds"); // Through is not part of the layout
 }
 
 TEST_CASE("an AeroComponentUnion joins components by name", "[model][cards][aero]")
@@ -332,7 +333,7 @@ TEST_CASE("an AeroComponentUnion joins components by name", "[model][cards][aero
     requireLiteralRoundTrip("AeroComponentUnion;TAILS;Long mixedCase.label", "Long mixedCase.label");
 }
 
-TEST_CASE("an AeroTrim2 has AEQR in field 8 and its variables from field 9, with numbers or words",
+TEST_CASE("an AeroTrim2 has equivalentAspectRatio in field 8 and its variables from field 9, with numbers or words",
           "[model][cards][aero]")
 {
     Model model = readModelText(
@@ -362,9 +363,10 @@ TEST_CASE("an AeroTrim2 has AEQR in field 8 and its variables from field 9, with
     REQUIRE(std::get<TrimState>(words.variables[4].value) == TrimState::Free);
     requireRoundTrip(model);
 
-    // AEQR is field 8 of the first line and the pairs start the continuation line: not the layout of an AeroTrim.
+    // equivalentAspectRatio is field 8 of the first line and the pairs start the continuation line: not the layout of
+    // an AeroTrim.
 
-    // The Case Control TRIM selects an AeroTrim2 as it selects an AeroTrim, and a renumbering follows it.
+    // The Case Control TrimSelection selects an AeroTrim2 as it selects an AeroTrim, and a renumbering follows it.
     REQUIRE(unresolvedIn(model) == 0);
     Model dangling = readModelText("[case]\nTrimSelection;9\n[model]\nAeroTrim2;4621;0.5;10.\n", true);
     REQUIRE(unresolvedIn(dangling) == 1);
@@ -375,7 +377,7 @@ TEST_CASE("an AeroTrim2 has AEQR in field 8 and its variables from field 9, with
     REQUIRE((cardAt<AeroTrim2Table>(model, 0).id == 4631 && cardAt<AeroTrim2Table>(model, 2).id == 4633));
     REQUIRE(globalCommand(model, "TrimSelection") == 4632);
 
-    // MACH may be 0.0 (the format reference says not negative), but not 1.0.
+    // machNumber may be 0.0 (the format says not negative), but not 1.0.
     REQUIRE(cardAt<AeroTrim2Table>(readBulk("AeroTrim2;31;0.;100.")).machNumber == 0.0);
 
     expectInvalid("AeroTrim2;0;0.9;100.", "id");
@@ -421,7 +423,8 @@ TEST_CASE("an AeroControlVector has its pairs from field 9 and may repeat a labe
     requireLiteralRoundTrip("AeroControlVector;1001;Long mixedCase.label;1.", "Long mixedCase.label");
 }
 
-TEST_CASE("an AeroControlSchedule names a control surface and the AEFACT lists of its schedule", "[model][cards][aero]")
+TEST_CASE("an AeroControlSchedule names a control surface and the AeroFactorList lists of its schedule",
+          "[model][cards][aero]")
 {
     Model model = readBulk(
         "AeroControlSchedule;4901;4950;4932;4934;4938\n"
@@ -481,7 +484,7 @@ TEST_CASE("an AeroLabelList is a list of names with no blank inside", "[model][c
     REQUIRE(cardAt<AeroLabelListTable>(model, 2).names ==
             std::vector<std::string>{"A", "B", "C", "D", "E", "F", "G", "H", "I"});
     requireRoundTrip(model);
-    REQUIRE_THROWS_AS(readBulk("AeroLabelList;101;A\nAeroLabelList;101;B"), base::DeckError); // the SID is unique
+    REQUIRE_THROWS_AS(readBulk("AeroLabelList;101;A\nAeroLabelList;101;B"), base::DeckError); // the id is unique
 
     expectInvalid("AeroLabelList;0;A", "id");
     expectInvalid("AeroLabelList;101", "names");
@@ -489,7 +492,9 @@ TEST_CASE("an AeroLabelList is a list of names with no blank inside", "[model][c
     requireLiteralRoundTrip("AeroLabelList;101;Long mixedCase.label", "Long mixedCase.label");
 }
 
-TEST_CASE("the Case Control CSSCHD and AEUXREF select a schedule and a control vector", "[model][cards][aero]")
+TEST_CASE(
+    "the Case Control ControlScheduleSelection and AeroReferenceControlVector select a schedule and a control vector",
+    "[model][cards][aero]")
 {
     const std::string cards =
         "AeroControlSchedule;4901;4950;4932;4934;4938\n"

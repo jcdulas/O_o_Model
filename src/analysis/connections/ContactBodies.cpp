@@ -5,7 +5,7 @@
 #include "oor/analysis/frames/StoredFrames.hpp"
 #include "oor/analysis/validation/engine/ValidationSupport.hpp"
 #include "oor/model/cards/nonlinear_contact/contactBody/ContactBodyTable.hpp"
-#include "oor/model/cards/nonlinear_contact/contactBody1/ContactBody1Table.hpp"
+#include "oor/model/cards/nonlinear_contact/contactBodyWithParams/ContactBodyWithParamsTable.hpp"
 #include "oor/model/cards/nonlinear_contact/contactElemSurface/ContactElemSurfaceTable.hpp"
 #include "oor/model/cards/nonlinear_contact/contactFaceRegion/ContactFaceRegionTable.hpp"
 #include "oor/model/cards/nonlinear_contact/contactMaterialRegion/ContactMaterialRegionTable.hpp"
@@ -45,8 +45,8 @@ bool isSurfaceType(std::uint16_t type) noexcept
     return dimension == 2 || dimension == 3;
 }
 
-// format reference ContactBody and ContactBody1, BEHAV: Deformable (DEFORM) is a deformable body; Rigid, Symmetric (a
-// symmetry rigid body) and HeatTransfer (a heat-rigid body) are rigid surfaces.
+// the format of ContactBody and ContactBodyWithParams, behavior: Deformable (AxialDeformationLoad) is a deformable
+// body; Rigid, Symmetric (a symmetry rigid body) and HeatTransfer (a heat-rigid body) are rigid surfaces.
 bool isRigidBehaviour(const std::string& behav) noexcept
 {
     return behav != "Deformable";
@@ -65,21 +65,21 @@ const ContactBody* findIn(const std::vector<ContactBody>& bodies, base::EntityId
     return found != bodies.end() && found->id == id ? &*found : nullptr;
 }
 
-// Reads the element sets the BSID of a body names (ContactElemSurface, ContactPropertyRegion, ContactMaterialRegion),
-// each once.
+// Reads the element sets the surfaceId of a body names (ContactElemSurface, ContactPropertyRegion,
+// ContactMaterialRegion), each once.
 class SurfaceReader
 {
 public:
     explicit SurfaceReader(const model::Model& model) : m_model(model) {}
 
     // The elements of a ContactElemSurface, a ContactPropertyRegion or a ContactMaterialRegion with this ID (one ID
-    // space: format reference ContactElemSurface, ContactPropertyRegion, ContactMaterialRegion), with the card; nothing
+    // space: the format of ContactElemSurface, ContactPropertyRegion, ContactMaterialRegion), with the card; nothing
     // when the ID is none of them (a ContactBoxRegion, a ContactSegment, a rigid surface, or nothing).
     [[nodiscard]] std::optional<std::pair<model::CardLocation, std::vector<model::CardLocation>>> read(
         base::EntityId id)
     {
         if (const auto location = m_model.locateInType(model::typeIndexOf<model::ContactElemSurfaceTable>(), id))
-            return std::make_pair(*location, bsurfElements(*location));
+            return std::make_pair(*location, contactElemSurfaceElements(*location));
         if (const auto location = m_model.locateInType(model::typeIndexOf<model::ContactPropertyRegionTable>(), id))
         {
             const model::ContactPropertyRegionCard card =
@@ -97,7 +97,7 @@ public:
         return std::nullopt;
     }
 
-    [[nodiscard]] std::vector<model::CardLocation> bsurfElements(model::CardLocation location) const
+    [[nodiscard]] std::vector<model::CardLocation> contactElemSurfaceElements(model::CardLocation location) const
     {
         const model::ContactElemSurfaceCard card =
             m_model.findTable<model::ContactElemSurfaceTable>()->card(location.row);
@@ -118,7 +118,7 @@ public:
     }
 
 private:
-    // format reference ContactPropertyRegion: every element that has one of the listed properties.
+    // the format of ContactPropertyRegion: every element that has one of the listed properties.
     [[nodiscard]] std::vector<model::CardLocation> elementsWithProperty(const std::set<base::EntityId>& properties)
     {
         prepareProperties();
@@ -133,7 +133,7 @@ private:
         return elements;
     }
 
-    // format reference ContactMaterialRegion: every element whose property has one of the listed materials.
+    // the format of ContactMaterialRegion: every element whose property has one of the listed materials.
     [[nodiscard]] std::vector<model::CardLocation> elementsWithMaterial(const std::vector<base::EntityId>& materials)
     {
         prepareProperties();
@@ -199,8 +199,8 @@ std::string_view contactBodySourceName(ContactBodySource source) noexcept
     {
     case ContactBodySource::ContactBody:
         return "ContactBody";
-    case ContactBodySource::ContactBody1:
-        return "ContactBody1";
+    case ContactBodySource::ContactBodyWithParams:
+        return "ContactBodyWithParams";
     case ContactBodySource::ContactFaceRegion:
         return "ContactFaceRegion";
     case ContactBodySource::ContactNodeRegion:
@@ -243,16 +243,17 @@ ContactBodies ContactBodies::read(const model::Model& model)
                                              body.isRigid = isRigidBehaviour(card.behavior);
                                              bodyOver(std::move(body), card.surfaceId);
                                          });
-    forEachCard<model::ContactBody1Table>(model,
-                                          [&](const model::ContactBody1Card& card, model::CardLocation where)
-                                          {
-                                              ContactBody body;
-                                              body.id = card.id;
-                                              body.source = ContactBodySource::ContactBody1;
-                                              body.card = where;
-                                              body.isRigid = isRigidBehaviour(card.behavior);
-                                              bodyOver(std::move(body), card.surfaceId);
-                                          });
+    forEachCard<model::ContactBodyWithParamsTable>(
+        model,
+        [&](const model::ContactBodyWithParamsCard& card, model::CardLocation where)
+        {
+            ContactBody body;
+            body.id = card.id;
+            body.source = ContactBodySource::ContactBodyWithParams;
+            body.card = where;
+            body.isRigid = isRigidBehaviour(card.behavior);
+            bodyOver(std::move(body), card.surfaceId);
+        });
     forEachCard<model::ContactFaceRegionTable>(model,
                                                [&](const model::ContactFaceRegionCard& card, model::CardLocation where)
                                                {
@@ -285,9 +286,9 @@ ContactBodies ContactBodies::read(const model::Model& model)
     std::stable_sort(result.m_bodies.begin(), result.m_bodies.end(), byId);
 
     // The regions of the legacy tables, read only when a table names them.
-    const bool hasBctset = model.findTable<model::ContactSetTable>() != nullptr;
-    const bool hasBconp = model.findTable<model::ContactSlidelineTable>() != nullptr;
-    if (hasBctset)
+    const bool hasContactSet = model.findTable<model::ContactSetTable>() != nullptr;
+    const bool hasContactSlideline = model.findTable<model::ContactSlidelineTable>() != nullptr;
+    if (hasContactSet)
     {
         forEachCard<model::ContactElemSurfaceTable>(
             model,
@@ -297,12 +298,12 @@ ContactBodies ContactBodies::read(const model::Model& model)
                 region.id = card.id;
                 region.source = ContactBodySource::ContactElemSurface;
                 region.card = where;
-                region.elements = surfaces.bsurfElements(where);
+                region.elements = surfaces.contactElemSurfaceElements(where);
                 result.m_regions.push_back(std::move(region));
             });
         std::stable_sort(result.m_regions.begin(), result.m_regions.end(), byId);
     }
-    if (hasBctset || hasBconp)
+    if (hasContactSet || hasContactSlideline)
     {
         forEachCard<model::SlidelineSegmentsTable>(
             model,

@@ -1,6 +1,6 @@
 #include "oor/analysis/validation/design/DesignChecks.hpp"
 #include "oor/analysis/validation/engine/ValidationSupport.hpp"
-#include "oor/model/cards/optimisation/designResp1/DesignResp1Table.hpp"
+#include "oor/model/cards/optimisation/designRespStructural/DesignRespStructuralTable.hpp"
 
 #include <optional>
 #include <string>
@@ -18,27 +18,30 @@ bool isInteger(const DesignValue& value, int lowest = 1, int highest = 100000000
     return value.isInteger() && value.integer >= lowest && value.integer <= highest;
 }
 
-// What ATTA and ATTB must be for the types of response whose attributes the format reference gives as a code or a
+// What attributeA and attributeB must be for the types of response whose attributes the format gives as a code or a
 // number. The types it does not list (the frequency, random, flutter, aeroelastic and
 // fatigue responses, whose attributes are frequencies, words or sets) are not judged.
 //
-//   WEIGHT                      ATTA and ATTB a row and a column from 1 to 6, or blank
-//   VOLUME                      both blank
-//   FRMASS, COMP                ATTB blank
-//   EIGN, FREQ, LAMA, CEIG      ATTA the mode number (an integer); the ATTB of a CEIG is ALPHA or OMEGA
-//   DISP, SPCFORCE, GPFORCE     ATTA the component, 1 to 6 (an integer)
-//   STRESS, STRAIN, FORCE, ESE  ATTA the item code (an integer); ATTB blank, or the mode number
-//   CSTRESS, CSTRAIN, CFAILURE, CSTRAT   ATTA the item code (an integer); ATTB blank, or the ply or lamina number
-//   TOTSE                       ATTA blank
+//   Weight                      attributeA and attributeB a row and a column from 1 to 6, or blank
+//   Volume                      both blank
+//   FractionalMass, TotalCompliance                attributeB blank
+//   Eigenvalue, Frequency, BucklingFactor, ComplexEigenvalue      attributeA the mode number (an integer); the
+//     attributeB of a ComplexEigenvalue is Alpha or Omega
+//   Displacement, ConstraintForce, NodeForce     attributeA the component, 1 to 6 (an integer)
+//   Stress, Strain, ElemForce, ElemStrainEnergy  attributeA the item code (an integer);
+//     attributeB blank, or the mode number
+//   CompositeStress, CompositeStrain, CompositeFailure, CompositeStrengthRatio   attributeA the item code (an integer);
+//     attributeB blank, or the ply or lamina number
+//   TotalStrainEnergy                       attributeA blank
 //
-// SPCFORCE and GPFORCE take no ATTB.
+// ConstraintForce and NodeForceOutput take no attributeB.
 struct Problem
 {
     std::string field; // "attributeA" or "attributeB"
     std::string message;
 };
 
-std::optional<Problem> problemWith(const model::Model&, const model::DesignResp1Card& card)
+std::optional<Problem> problemWith(const model::Model&, const model::DesignRespStructuralCard& card)
 {
     const std::string& type = card.responseKind;
     const DesignValue& a = card.attributeA;
@@ -81,7 +84,7 @@ std::optional<Problem> problemWith(const model::Model&, const model::DesignResp1
         if (!isInteger(a))
             return atta("the number of the mode (an integer above zero)");
         if (type == "ComplexEigenvalue" && !b.isBlank() && !b.isWord("Alpha") && !b.isWord("Omega"))
-            return attb("ALPHA, OMEGA or blank");
+            return attb("Alpha, Omega or blank");
     }
     else if (type == "Displacement" || type == "ConstraintForce" || type == "NodeForce")
     {
@@ -110,8 +113,8 @@ std::optional<Problem> problemWith(const model::Model&, const model::DesignResp1
     return std::nullopt;
 }
 
-// The ATTA and ATTB of a DesignResp1 must fit its type of response: a mode number where the type wants an item code, a
-// real where it wants a component, an attribute where the type takes none.
+// The attributeA and attributeB of a DesignRespStructural must fit its type of response: a mode number where the type
+// wants an item code, a real where it wants a component, an attribute where the type takes none.
 class ResponseAttributesCheck final : public ValidationCheck
 {
 public:
@@ -122,9 +125,9 @@ public:
 
     void run(const ValidationContext& context, FindingSink& sink) const override
     {
-        forEachCard<model::DesignResp1Table>(
+        forEachCard<model::DesignRespStructuralTable>(
             context.model(),
-            [&](const model::DesignResp1Card& card, model::CardLocation where)
+            [&](const model::DesignRespStructuralCard& card, model::CardLocation where)
             {
                 if (const std::optional<Problem> problem = problemWith(context.model(), card))
                     sink.reportCard(where, problem->field, problem->message,

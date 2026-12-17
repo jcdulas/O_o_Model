@@ -35,7 +35,7 @@ std::optional<RigidMeshConnectionCard> RigidMeshConnectionFormat::read(FieldRead
                                                                  RIGID_MESH_CONNECTION_GAP_MEASURE_WORDS,
                                                                  RigidMeshConnectionGapMeasure::Distance);
     card.gapValue = reader.real(GAP_VALUE_FIELD, "gapValue", RigidMeshConnectionCard::DEFAULT_GAP_VALUE);
-    // The format draws a blank cell after OPTION and a blank line before CLSGAP.
+    // The format draws a blank cell after option and a blank line before closeGaps.
     requireBlankFields(reader, {7, 8, 9, 10, 11, 12, 13, 14, 15, 16}, LAST_FIELD);
     if (!reader.failed())
         reader.report(check(card));
@@ -103,8 +103,8 @@ void RigidMeshConnectionTable::setIdAtRow(std::uint32_t row, base::EntityId id)
 void RigidMeshConnectionTable::visitReferences(std::uint32_t row, ReferenceVisitor& visitor)
 {
     RigidMeshConnectionCard& card = m_cards.edit(row);
-    // With STYPE GRID, SID is an IdListSet1 or a ContactNodeRegion: two kinds of card the card cannot tell apart, so it
-    // is left alone.
+    // With secondaryType Node, secondaryId is an IdList or a ContactNodeRegion: two kinds of card the card cannot tell
+    // apart, so it is left alone.
     if (card.secondaryType == RigidMeshConnectionSecondary::Surface)
         visitId(visitor, "secondaryId", ReferenceTarget::ContactSurface, card.secondaryId);
     visitId(visitor, "primaryId", ReferenceTarget::ContactSurface, card.primaryId);

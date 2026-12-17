@@ -42,7 +42,7 @@ Reading the example gives `id = 31`, `resistanceTableId = 32`, `reactanceTableId
 
 **Referenced records in this example**
 
-- [TableDynamic1](tables.md#tabledynamic1) via `resistanceTableId = 32`, `reactanceTableId = 33`.
+- [TableDynamic](tables.md#tabledynamic) via `resistanceTableId = 32`, `reactanceTableId = 33`.
 
 ## AcousticAxisymFluid2
 
@@ -320,55 +320,6 @@ AcousticSlot4;201;21;31;32;22
 
 Reading the example gives `id = 201`, `slotPoint1 = 21`, `slotPoint2 = 31`, `slotPoint3 = 32`.
 
-## AxisymQuad
-
-An axisymmetric quadrilateral element with four corners, up to four edge points and an optional centre point.
-
-**Record format and fields**
-
-`AxisymQuad;id;propId;node1;node2;node3;node4;node5;node6;node7;node8;node9;materialAngle;matFrameId`
-
-| Position | Field | Type | Default | Meaning and conventions |
-| ---: | --- | --- | --- | --- |
-| 1 | `id` | `integer` | Required | Identifier in the element namespace. |
-| 2 | `propId` | `integer` | Required | Identifier of the property from which the element obtains its section or constitutive data. |
-| 3 | `node1` | `integer` | — | Grid point to which this entry applies. Entry 1. |
-| 4 | `node2` | `integer` | — | Grid point to which this entry applies. Entry 2. |
-| 5 | `node3` | `integer` | — | Grid point to which this entry applies. Entry 3. |
-| 6 | `node4` | `integer` | — | Grid point to which this entry applies. Entry 4. |
-| 7 | `node5` | `integer` | — | Grid point to which this entry applies. Entry 5. |
-| 8 | `node6` | `integer` | — | Grid point to which this entry applies. Entry 6. |
-| 9 | `node7` | `integer` | — | Grid point to which this entry applies. Entry 7. |
-| 10 | `node8` | `integer` | — | Grid point to which this entry applies. Entry 8. |
-| 11 | `node9` | `integer` | — | Grid point to which this entry applies. Entry 9. |
-| 12 | `materialAngle` | `real` | — | Angle defining the material orientation relative to the reference element axes. Alternative to `matFrameId`. |
-| 13 | `matFrameId` | `integer` | — | Coordinate system defining the material directions. Alternative to `materialAngle`. |
-
-**Model diagnostics**
-
-The following messages identify invalid input for the applicable field or form.
-
-- `id` — the element ID must be a positive integer.
-- `propId` — the property ID must be a positive integer.
-- `node1` — the corner grid points must be positive integers.
-- `node5` — the grid point IDs must not be negative.
-- `node1` — the grid points of an element must all be different.
-
-**Example record**
-
-~~~text
-AxisymQuad;1;1;1;2;5;4
-~~~
-
-[Model containing this record](../../../validation/models/nonlinear_elements/sol400_axisymmetric_cohesive.oos)
-
-Reading the example gives `id = 1`, `propId = 1`, `node1 = 1`, `node2 = 2`.
-
-**Referenced records in this example**
-
-- [PlanePropNonlinear](properties.md#planepropnonlinear) via `propId = 1`.
-- [Node](nodes.md#node) via `node1 = 1`, `node2 = 2`, `node3 = 5`, `node4 = 4`.
-
 ## AxisymQuad4
 
 A four-node axisymmetric quadrilateral ring element.
@@ -458,6 +409,55 @@ Reading the example gives `id = 202`, `propId = 3`, `node1 = 205`, `node2 = 206`
 - [SolidProp](properties.md#solidprop) via `propId = 3`.
 - [Node](nodes.md#node) via `node1 = 205`, `node2 = 206`, `node3 = 207`, `node4 = 208`, `node5 = 209`, `node6 = 210`, `node7 = 211`, `node8 = 212`.
 
+## AxisymQuad9
+
+An axisymmetric quadrilateral element with four corners, up to four edge points and an optional centre point.
+
+**Record format and fields**
+
+`AxisymQuad9;id;propId;node1;node2;node3;node4;node5;node6;node7;node8;node9;materialAngle;matFrameId`
+
+| Position | Field | Type | Default | Meaning and conventions |
+| ---: | --- | --- | --- | --- |
+| 1 | `id` | `integer` | Required | Identifier in the element namespace. |
+| 2 | `propId` | `integer` | Required | Identifier of the property from which the element obtains its section or constitutive data. |
+| 3 | `node1` | `integer` | — | Grid point to which this entry applies. Entry 1. |
+| 4 | `node2` | `integer` | — | Grid point to which this entry applies. Entry 2. |
+| 5 | `node3` | `integer` | — | Grid point to which this entry applies. Entry 3. |
+| 6 | `node4` | `integer` | — | Grid point to which this entry applies. Entry 4. |
+| 7 | `node5` | `integer` | — | Grid point to which this entry applies. Entry 5. |
+| 8 | `node6` | `integer` | — | Grid point to which this entry applies. Entry 6. |
+| 9 | `node7` | `integer` | — | Grid point to which this entry applies. Entry 7. |
+| 10 | `node8` | `integer` | — | Grid point to which this entry applies. Entry 8. |
+| 11 | `node9` | `integer` | — | Grid point to which this entry applies. Entry 9. |
+| 12 | `materialAngle` | `real` | — | Angle defining the material orientation relative to the reference element axes. Alternative to `matFrameId`. |
+| 13 | `matFrameId` | `integer` | — | Coordinate system defining the material directions. Alternative to `materialAngle`. |
+
+**Model diagnostics**
+
+The following messages identify invalid input for the applicable field or form.
+
+- `id` — the element ID must be a positive integer.
+- `propId` — the property ID must be a positive integer.
+- `node1` — the corner grid points must be positive integers.
+- `node5` — the grid point IDs must not be negative.
+- `node1` — the grid points of an element must all be different.
+
+**Example record**
+
+~~~text
+AxisymQuad9;1;1;1;2;5;4
+~~~
+
+[Model containing this record](../../../validation/models/nonlinear_elements/sol400_axisymmetric_cohesive.oos)
+
+Reading the example gives `id = 1`, `propId = 1`, `node1 = 1`, `node2 = 2`.
+
+**Referenced records in this example**
+
+- [PlanePropNonlinear](properties.md#planepropnonlinear) via `propId = 1`.
+- [Node](nodes.md#node) via `node1 = 1`, `node2 = 2`, `node3 = 5`, `node4 = 4`.
+
 ## AxisymTria
 
 An axisymmetric triangular element with three corners and up to three edge points.
@@ -504,13 +504,13 @@ Reading the example gives `id = 4`, `propId = 40`, `node1 = 4`, `node2 = 5`.
 - [AxisymHarmonicProp](properties.md#axisymharmonicprop) via `propId = 40`.
 - [Node](nodes.md#node) via `node1 = 4`, `node2 = 5`, `node3 = 10`.
 
-## AxisymTria6
+## AxisymTria6InlineMat
 
 An axisymmetric triangular cross-section ring element with up to six grid points.
 
 **Record format and fields**
 
-`AxisymTria6;id;matId;node1;node2;node3;node4;node5;node6;materialAngle`
+`AxisymTria6InlineMat;id;matId;node1;node2;node3;node4;node5;node6;materialAngle`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
@@ -537,10 +537,10 @@ The following messages identify invalid input for the applicable field or form.
 **Example record**
 
 ~~~text
-AxisymTria6;1;1;11;12;13;16;19;15
+AxisymTria6InlineMat;1;1;11;12;13;16;19;15
 ~~~
 
-[Model containing this record](../../../validation/models/linear_loads/static_axisymmetric_ploadx1.oos)
+[Model containing this record](../../../validation/models/linear_loads/static_axisymmetric_traction.oos)
 
 Reading the example gives `id = 1`, `matId = 1`, `node1 = 11`, `node2 = 12`.
 
@@ -598,7 +598,7 @@ The following messages identify invalid input for the applicable field or form.
 Bar2;1;1;1;2;0.;;0.;1.
 ~~~
 
-[Model containing this record](../../../validation/models/aero_models/sol106_superelement_cload.oos)
+[Model containing this record](../../../validation/models/aero_models/sol106_superelement_load_combination.oos)
 
 Reading the example gives `id = 1`, `propId = 1`, `nodeA = 1`, `nodeB = 2`.
 
@@ -878,7 +878,7 @@ Reading the example gives `id = 3`, `propId = 3`, `nodeA = 5`, `nodeB = 6`.
 
 **Referenced records in this example**
 
-- [BeamProp3](properties.md#beamprop3) via `propId = 3`.
+- [Beam3Prop](properties.md#beam3prop) via `propId = 3`.
 - [Node](nodes.md#node) via `nodeA = 5`, `nodeB = 6`, `nodeC = 7`.
 
 ## BeamArbitrarySectionProp
@@ -997,7 +997,7 @@ Reading the example gives `id = 101`, `propId = 101`, `nodeA = 101`, `nodeB = 10
 
 **Referenced records in this example**
 
-- [BushProp](properties.md#bushprop) via `propId = 101`.
+- [BushingProp](properties.md#bushingprop) via `propId = 101`.
 - [Node](nodes.md#node) via `nodeA = 101`, `nodeB = 102`.
 
 ## Bushing1D
@@ -1169,7 +1169,7 @@ The material of the interface cohesive zone elements that simulate the onset and
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
 | 1 | `id` | `integer` | Required | Identifier in the material namespace. |
-| 2 | `cohesiveModel` | `integer` | — | A TableStress1 or TableStressTemperature of cohesive energy against temperature, 0 for none. |
+| 2 | `cohesiveModel` | `integer` | — | A TableStress or TableStressTemperature of cohesive energy against temperature, 0 for none. |
 | 3 | `tableId` | `integer` | 0 | Identifier of the tabulated function to evaluate. |
 | 4 | `cohesiveEnergy` | `real` | — | Energy associated with separation of the cohesive interface. |
 | 5 | `criticalOpening` | `real` | — | Critical opening distance. |
@@ -1318,59 +1318,6 @@ Reading the example gives `id = 3`, `propId = 5`, `node1 = 4`, `node2 = 5`.
 
 - [CohesiveProp](elements.md#cohesiveprop) via `propId = 5`.
 
-## ConicalShellProp
-
-The property of the conical shell elements ([ShellConical2](elements.md#shellconical2)).
-
-**Record format and fields**
-
-`ConicalShellProp;id;matId1;thickness1;matId2;inertia;matId3;thickness2;nonStructMass;fiberDistance1;fiberDistance2;<phiAngles>`
-
-| Position | Field | Type | Default | Meaning and conventions |
-| ---: | --- | --- | --- | --- |
-| 1 | `id` | `integer` | Required | Identifier in the property namespace. |
-| 2 | `matId1` | `integer` | 0 | Identifier addressing material data. |
-| 3 | `thickness1` | `real` | 0.0 | Through-thickness dimension, in model length units. Entry 1. |
-| 4 | `matId2` | `integer` | 0 | Identifier addressing material data. |
-| 5 | `inertia` | `real` | 0.0 | Moment of inertia per unit width. |
-| 6 | `matId3` | `integer` | 0 | Identifier addressing material data. |
-| 7 | `thickness2` | `real` | 0.0 | Through-thickness dimension, in model length units. Entry 2. |
-| 8 | `nonStructMass` | `real` | 0.0 | Additional mass distributed with the element or property; its geometric basis follows the section definition. |
-| 9 | `fiberDistance1` | `real` | — | Fiber distance 1 (length). |
-| 10 | `fiberDistance2` | `real` | — | Fiber distance 2 (length). |
-
-**Repeated group `phiAngles`**. Repeat these fields in order for each entry.
-
-| Position | Field | Type | Default | Meaning and conventions |
-| ---: | --- | --- | --- | --- |
-| 1 | `phiAngle` | `real` | — | Angular coordinate or orientation denoted by phi in the local geometry. |
-
-**Model diagnostics**
-
-The following messages identify invalid input for the applicable field or form.
-
-- `id` — the property ID must be a positive integer.
-- `matId1` — the material IDs must not be negative.
-- `thickness1` — `matId1` and `thickness1` must both be given or both be zero or blank.
-- `inertia` — `matId2` and `inertia` must both be given or both be zero or blank.
-- `thickness2` — `matId3` and `thickness2` must both be given or both be zero or blank.
-- `thickness1` — the thicknesses `thickness1` and `thickness2` must not be negative.
-- `phiAngle` — the card has at most 14 azimuthal coordinates `phiAngle`.
-
-**Example record**
-
-~~~text
-ConicalShellProp;1;1;2.;1;0.6667;1;1.6667;;1.;-1.;0.;90.
-~~~
-
-[Model containing this record](../../../validation/models/axisymmetric_conical/conical_shell_free_modes.oos)
-
-Reading the example gives `id = 1`, `matId1 = 1`, `thickness1 = 2.`, `matId2 = 1`.
-
-**Referenced records in this example**
-
-- [IsoMat](materials.md#isomat) via `matId1 = 1`, `matId2 = 1`, `matId3 = 1`.
-
 ## ConnectorSearchControl
 
 Values of the parameters of the connector search that apply to a group of connector elements ([Fastener](elements.md#fastener), [Seam](elements.md#seam), [Weld](elements.md#weld)) and override the ones of the [ConnectorSearchParams](elements.md#connectorsearchparams) card for them.
@@ -1518,8 +1465,48 @@ Reading the example gives `id = 10`, `propId = 1`, `node1 = 1`, `node2 = 2`.
 
 **Referenced records in this example**
 
-- [CrackTipProp2D](elements.md#cracktipprop2d) via `propId = 1`.
+- [CrackTip2DProp](elements.md#cracktip2dprop) via `propId = 1`.
 - [Node](nodes.md#node) via `node1 = 1`, `node2 = 2`, `node3 = 3`, `node4 = 4`, `node5 = 5`, `node6 = 6`, `node7 = 7`.
+
+## CrackTip2DProp
+
+The property of a [CrackTip2D](elements.md#cracktip2d) crack tip element.
+
+**Record format and fields**
+
+`CrackTip2DProp;id;matId;thickness;planeCondition;nonStructMass;gammaCoefficient;phiAngle`
+
+| Position | Field | Type | Default | Meaning and conventions |
+| ---: | --- | --- | --- | --- |
+| 1 | `id` | `integer` | Required | Identifier in the property namespace. |
+| 2 | `matId` | `integer` | Required | Material identifier used to retrieve the constitutive data. |
+| 3 | `thickness` | `real` | Required | Through-thickness dimension, in model length units. |
+| 4 | `planeCondition` | `integer` | — | Selects the in-plane kinematic or stress assumption. |
+| 5 | `nonStructMass` | `real` | 0.0 | Additional mass distributed with the element or property; its geometric basis follows the section definition. |
+| 6 | `gammaCoefficient` | `real` | — | Coefficient in the relation for gamma. |
+| 7 | `phiAngle` | `real` | — | Angular coordinate or orientation denoted by phi in the local geometry. |
+
+Accepted words: `Constant`, `Element`, `Table`.
+
+**Model diagnostics**
+
+The following messages identify invalid input for the applicable field or form.
+
+- `planeCondition` — `planeCondition` must be 0 (plane strain) or 1 (plane stress).
+
+**Example record**
+
+~~~text
+CrackTip2DProp;1;1;1.;0
+~~~
+
+[Model containing this record](../../../validation/models/solution_control/sol101_crack_tip_elements.oos)
+
+Reading the example gives `id = 1`, `matId = 1`, `thickness = 1.`, `planeCondition = 0`.
+
+**Referenced records in this example**
+
+- [IsoMat](materials.md#isomat) via `matId = 1`.
 
 ## CrackTip3D
 
@@ -1617,56 +1604,16 @@ Reading the example gives `id = 20`, `propId = 2`, `node1 = 101`, `node2 = 102`.
 
 **Referenced records in this example**
 
-- [CrackTipProp3D](elements.md#cracktipprop3d) via `propId = 2`.
+- [CrackTip3DProp](elements.md#cracktip3dprop) via `propId = 2`.
 - [Node](nodes.md#node) via `node1 = 101`, `node2 = 102`, `node3 = 103`, `node4 = 104`, `node5 = 105`, `node6 = 106`, `node7 = 107`, `node19 = 119`, `node20 = 120`, `node21 = 121`, `node22 = 122`, `node23 = 123`, `node24 = 124`, `node25 = 125`.
 
-## CrackTipProp2D
-
-The property of a [CrackTip2D](elements.md#cracktip2d) crack tip element.
-
-**Record format and fields**
-
-`CrackTipProp2D;id;matId;thickness;planeCondition;nonStructMass;gammaCoefficient;phiAngle`
-
-| Position | Field | Type | Default | Meaning and conventions |
-| ---: | --- | --- | --- | --- |
-| 1 | `id` | `integer` | Required | Identifier in the property namespace. |
-| 2 | `matId` | `integer` | Required | Material identifier used to retrieve the constitutive data. |
-| 3 | `thickness` | `real` | Required | Through-thickness dimension, in model length units. |
-| 4 | `planeCondition` | `integer` | — | Selects the in-plane kinematic or stress assumption. |
-| 5 | `nonStructMass` | `real` | 0.0 | Additional mass distributed with the element or property; its geometric basis follows the section definition. |
-| 6 | `gammaCoefficient` | `real` | — | Coefficient in the relation for gamma. |
-| 7 | `phiAngle` | `real` | — | Angular coordinate or orientation denoted by phi in the local geometry. |
-
-Accepted words: `Constant`, `Element`, `Table`.
-
-**Model diagnostics**
-
-The following messages identify invalid input for the applicable field or form.
-
-- `planeCondition` — `planeCondition` must be 0 (plane strain) or 1 (plane stress).
-
-**Example record**
-
-~~~text
-CrackTipProp2D;1;1;1.;0
-~~~
-
-[Model containing this record](../../../validation/models/solution_control/sol101_crack_tip_elements.oos)
-
-Reading the example gives `id = 1`, `matId = 1`, `thickness = 1.`, `planeCondition = 0`.
-
-**Referenced records in this example**
-
-- [IsoMat](materials.md#isomat) via `matId = 1`.
-
-## CrackTipProp3D
+## CrackTip3DProp
 
 The property of a [CrackTip3D](elements.md#cracktip3d) crack tip element.
 
 **Record format and fields**
 
-`CrackTipProp3D;id;matId;gammaCoefficient;phiAngle`
+`CrackTip3DProp;id;matId;gammaCoefficient;phiAngle`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
@@ -1680,7 +1627,7 @@ Accepted words: `Constant`, `Element`, `Table`.
 **Example record**
 
 ~~~text
-CrackTipProp3D;2;1
+CrackTip3DProp;2;1
 ~~~
 
 [Model containing this record](../../../validation/models/solution_control/sol101_crack_tip_elements.oos)
@@ -1736,6 +1683,86 @@ Reading the example gives `id = 10`, `propId = 4`, `nodeA = 11`, `nodeB = 12`.
 **Referenced records in this example**
 
 - [Node](nodes.md#node) via `nodeA = 11`, `nodeB = 12`.
+
+## DamperDof
+
+A scalar damper that refers to a [DamperProp](properties.md#damperprop) property.
+
+**Record format and fields**
+
+`DamperDof;id;propId;node1;components1;node2;components2`
+
+| Position | Field | Type | Default | Meaning and conventions |
+| ---: | --- | --- | --- | --- |
+| 1 | `id` | `integer` | Required | Identifier in the element namespace. |
+| 2 | `propId` | `integer` | same as id | Identifier of the property from which the element obtains its section or constitutive data. |
+| 3 | `node1` | `integer` | 0 | Identifier addressing scalar or grid point data. |
+| 4 | `components1` | `integer` | 0 | Degrees of freedom selected at the associated points. For structural grid points, digits 1–3 denote translations and 4–6 denote rotations. Entry 1. |
+| 5 | `node2` | `integer` | 0 | Identifier addressing scalar or grid point data. |
+| 6 | `components2` | `integer` | 0 | Degrees of freedom selected at the associated points. For structural grid points, digits 1–3 denote translations and 4–6 denote rotations. Entry 2. |
+
+**Model diagnostics**
+
+The following messages identify invalid input for the applicable field or form.
+
+- `id` — the element ID must be a positive integer.
+- `propId` — the property ID must be a positive integer.
+- `node1` — the point IDs must not be negative.
+- `components1` — `components1` must be a component from 0 to 6.
+- `components2` — `components2` must be a component from 0 to 6.
+
+**Example record**
+
+~~~text
+DamperDof;102;12;102;1;101;1
+~~~
+
+[Model containing this record](../../../validation/models/linear_elements/frequency_dependent_freq.oos)
+
+Reading the example gives `id = 102`, `propId = 12`, `node1 = 102`, `components1 = 1`.
+
+## DamperDofExplicit
+
+The scalar damper that names a property, with the coordinate system its direction is given in.
+
+**Record format and fields**
+
+`DamperDofExplicit;id;propId;node1;components1;node2;components2;frameId;follow`
+
+| Position | Field | Type | Default | Meaning and conventions |
+| ---: | --- | --- | --- | --- |
+| 1 | `id` | `integer` | Required | Identifier in the element namespace. |
+| 2 | `propId` | `integer` | same as id | Identifier of the property from which the element obtains its section or constitutive data. |
+| 3 | `node1` | `integer` | 0 | Identifier addressing scalar or grid point data. |
+| 4 | `components1` | `integer` | 0 | Degrees of freedom selected at the associated points. For structural grid points, digits 1–3 denote translations and 4–6 denote rotations. Entry 1. |
+| 5 | `node2` | `integer` | 0 | Identifier addressing scalar or grid point data. |
+| 6 | `components2` | `integer` | 0 | Degrees of freedom selected at the associated points. For structural grid points, digits 1–3 denote translations and 4–6 denote rotations. Entry 2. |
+| 7 | `frameId` | `integer` | 0 | Coordinate system in which this entry is expressed. |
+| 8 | `follow` | `text` | — | Specifies whether the direction or attachment follows the changing configuration. |
+
+Accepted words: `CoordinateFrame`, `Follow`.
+
+**Model diagnostics**
+
+The following messages identify invalid input for the applicable field or form.
+
+- `id` — the element ID must be a positive integer.
+- `propId` — the property ID must be a positive integer.
+- `node1` — the point ID `node1` must not be negative.
+- `components1` — `components1` must be 0 or a list of the digits 1 to 6, each at most once.
+- `node2` — the point ID `node2` must not be negative.
+- `components2` — `components2` must be 0 or a list of the digits 1 to 6, each at most once.
+- `frameId` — the coordinate system ID must not be negative.
+
+**Example record**
+
+~~~text
+DamperDofExplicit;4004;4104;3013;3;3023;3
+~~~
+
+[Model containing this record](../../../validation/models/explicit_structures/hinged_flap_discrete.oos)
+
+Reading the example gives `id = 4004`, `propId = 4104`, `node1 = 3013`, `components1 = 3`.
 
 ## DamperDofInline
 
@@ -1815,22 +1842,20 @@ DamperDofInlineExplicit;4003;0.005;3012;3
 
 Reading the example gives `id = 4003`, `damping = 0.005`, `node1 = 3012`, `components1 = 3`.
 
-## DamperDofProperty
+## DamperScalar
 
-A scalar damper that refers to a [DamperProp](properties.md#damperprop) property.
+A scalar damper between two scalar points, with a [DamperProp](properties.md#damperprop) property.
 
 **Record format and fields**
 
-`DamperDofProperty;id;propId;node1;components1;node2;components2`
+`DamperScalar;id;propId;scalarPoint1;scalarPoint2`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
 | 1 | `id` | `integer` | Required | Identifier in the element namespace. |
 | 2 | `propId` | `integer` | same as id | Identifier of the property from which the element obtains its section or constitutive data. |
-| 3 | `node1` | `integer` | 0 | Identifier addressing scalar or grid point data. |
-| 4 | `components1` | `integer` | 0 | Degrees of freedom selected at the associated points. For structural grid points, digits 1–3 denote translations and 4–6 denote rotations. Entry 1. |
-| 5 | `node2` | `integer` | 0 | Identifier addressing scalar or grid point data. |
-| 6 | `components2` | `integer` | 0 | Degrees of freedom selected at the associated points. For structural grid points, digits 1–3 denote translations and 4–6 denote rotations. Entry 2. |
+| 3 | `scalarPoint1` | `integer` | 0 | Identifier addressing scalar or grid point data. |
+| 4 | `scalarPoint2` | `integer` | 0 | Identifier addressing scalar or grid point data. |
 
 **Model diagnostics**
 
@@ -1838,62 +1863,18 @@ The following messages identify invalid input for the applicable field or form.
 
 - `id` — the element ID must be a positive integer.
 - `propId` — the property ID must be a positive integer.
-- `node1` — the point IDs must not be negative.
-- `components1` — `components1` must be a component from 0 to 6.
-- `components2` — `components2` must be a component from 0 to 6.
+- `scalarPoint1` — the scalar point IDs must not be negative.
+- `scalarPoint2` — the two scalar points must be different.
 
 **Example record**
 
 ~~~text
-DamperDofProperty;102;12;102;1;101;1
+DamperScalar;1807;187;1803;1804
 ~~~
 
-[Model containing this record](../../../validation/models/linear_elements/frequency_dependent_freq.oos)
+[Model containing this record](../../../validation/models/common/elements_model.oos)
 
-Reading the example gives `id = 102`, `propId = 12`, `node1 = 102`, `components1 = 1`.
-
-## DamperDofPropertyExplicit
-
-The scalar damper that names a property, with the coordinate system its direction is given in.
-
-**Record format and fields**
-
-`DamperDofPropertyExplicit;id;propId;node1;components1;node2;components2;frameId;follow`
-
-| Position | Field | Type | Default | Meaning and conventions |
-| ---: | --- | --- | --- | --- |
-| 1 | `id` | `integer` | Required | Identifier in the element namespace. |
-| 2 | `propId` | `integer` | same as id | Identifier of the property from which the element obtains its section or constitutive data. |
-| 3 | `node1` | `integer` | 0 | Identifier addressing scalar or grid point data. |
-| 4 | `components1` | `integer` | 0 | Degrees of freedom selected at the associated points. For structural grid points, digits 1–3 denote translations and 4–6 denote rotations. Entry 1. |
-| 5 | `node2` | `integer` | 0 | Identifier addressing scalar or grid point data. |
-| 6 | `components2` | `integer` | 0 | Degrees of freedom selected at the associated points. For structural grid points, digits 1–3 denote translations and 4–6 denote rotations. Entry 2. |
-| 7 | `frameId` | `integer` | 0 | Coordinate system in which this entry is expressed. |
-| 8 | `follow` | `text` | — | Specifies whether the direction or attachment follows the changing configuration. |
-
-Accepted words: `CoordinateFrame`, `Follow`.
-
-**Model diagnostics**
-
-The following messages identify invalid input for the applicable field or form.
-
-- `id` — the element ID must be a positive integer.
-- `propId` — the property ID must be a positive integer.
-- `node1` — the point ID `node1` must not be negative.
-- `components1` — `components1` must be 0 or a list of the digits 1 to 6, each at most once.
-- `node2` — the point ID `node2` must not be negative.
-- `components2` — `components2` must be 0 or a list of the digits 1 to 6, each at most once.
-- `frameId` — the coordinate system ID must not be negative.
-
-**Example record**
-
-~~~text
-DamperDofPropertyExplicit;4004;4104;3013;3;3023;3
-~~~
-
-[Model containing this record](../../../validation/models/explicit_structures/hinged_flap_discrete.oos)
-
-Reading the example gives `id = 4004`, `propId = 4104`, `node1 = 3013`, `components1 = 3`.
+Reading the example gives `id = 1807`, `propId = 187`, `scalarPoint1 = 1803`, `scalarPoint2 = 1804`.
 
 ## DamperScalarInline
 
@@ -1933,40 +1914,6 @@ DamperScalarInline;1808;0.2;1804
 
 Reading the example gives `id = 1808`, `damping = 0.2`, `scalarPoint1 = 1804`.
 
-## DamperScalarProperty
-
-A scalar damper between two scalar points, with a [DamperProp](properties.md#damperprop) property.
-
-**Record format and fields**
-
-`DamperScalarProperty;id;propId;scalarPoint1;scalarPoint2`
-
-| Position | Field | Type | Default | Meaning and conventions |
-| ---: | --- | --- | --- | --- |
-| 1 | `id` | `integer` | Required | Identifier in the element namespace. |
-| 2 | `propId` | `integer` | same as id | Identifier of the property from which the element obtains its section or constitutive data. |
-| 3 | `scalarPoint1` | `integer` | 0 | Identifier addressing scalar or grid point data. |
-| 4 | `scalarPoint2` | `integer` | 0 | Identifier addressing scalar or grid point data. |
-
-**Model diagnostics**
-
-The following messages identify invalid input for the applicable field or form.
-
-- `id` — the element ID must be a positive integer.
-- `propId` — the property ID must be a positive integer.
-- `scalarPoint1` — the scalar point IDs must not be negative.
-- `scalarPoint2` — the two scalar points must be different.
-
-**Example record**
-
-~~~text
-DamperScalarProperty;1807;187;1803;1804
-~~~
-
-[Model containing this record](../../../validation/models/common/elements_model.oos)
-
-Reading the example gives `id = 1807`, `propId = 187`, `scalarPoint1 = 1803`, `scalarPoint2 = 1804`.
-
 ## ElemGeneration
 
 Defines how elements are generated from a field of grid points.
@@ -1998,7 +1945,7 @@ Accepted words: `Constant`, `Element`, `Hexa20`, `Hexa8`, `Quad4`, `Quad8`, `Tab
 ElemGeneration;Quad4;21;1;31
 ~~~
 
-[Model containing this record](../../../validation/models/read_only_linear_elements/cards_outside_qrg.oos)
+[Model containing this record](../../../validation/models/read_only_linear_elements/plot_and_extension_cards.oos)
 
 Reading the example gives `kind = Quad4`, `firstElemId = 21`, `propId = 1`, `gridFieldId = 31`.
 
@@ -2043,7 +1990,7 @@ The following messages identify invalid input for the applicable field or form.
 Fastener;2001;1;Elements;1;101;951
 ~~~
 
-[Model containing this record](../../../validation/models/fasteners/cfast_forms.oos)
+[Model containing this record](../../../validation/models/fasteners/fastener_forms.oos)
 
 Reading the example gives `id = 2001`, `propId = 1`, `kind = Elements`, `patchIdA = 1`.
 
@@ -2176,7 +2123,7 @@ Reading the example gives `id = 103`.
 
 ## HeatCapacity2
 
-A damper (heat capacity, for heat transfer analysis) between two points, with a [HeatCapacityProp5](properties.md#heatcapacityprop5) property.
+A damper (heat capacity, for heat transfer analysis) between two points, with a [HeatCapacityProp](properties.md#heatcapacityprop) property.
 
 **Record format and fields**
 
@@ -2210,7 +2157,7 @@ Reading the example gives `id = 202`, `propId = 2`, `node1 = 2`.
 
 **Referenced records in this example**
 
-- [HeatCapacityProp5](properties.md#heatcapacityprop5) via `propId = 2`.
+- [HeatCapacityProp](properties.md#heatcapacityprop) via `propId = 2`.
 
 ## LineInterface
 
@@ -2233,6 +2180,7 @@ Accepted words: `Constant`, `Element`, `Linear`, `NodeList`, `Quadratic`, `Table
 The following messages identify invalid input for the applicable field or form.
 
 - `boundaryList` — the card needs at least two boundaries in its `boundaryList`.
+- `boundaryList` — the boundaryId of a boundary must not be zero.
 
 **Example record**
 
@@ -2245,6 +2193,43 @@ LineInterface;431;NodeList;boundaries=(1,2)
 Reading the example gives `id = 431`, `kind = NodeList`, `boundaryList = boundaries=(1,2)`.
 
 boundaryList is boundaries=(id, id(Linear), id(Quadratic), ...). A bare ID uses Linear interpolation; the sign identifies an independent boundary. All names use exact case.
+
+## MassDof
+
+A scalar mass element that refers to a [MassProp](properties.md#massprop) property.
+
+**Record format and fields**
+
+`MassDof;id;propId;node1;components1;node2;components2`
+
+| Position | Field | Type | Default | Meaning and conventions |
+| ---: | --- | --- | --- | --- |
+| 1 | `id` | `integer` | Required | Identifier in the element namespace. |
+| 2 | `propId` | `integer` | same as id | Identifier of the property from which the element obtains its section or constitutive data. |
+| 3 | `node1` | `integer` | 0 | Identifier addressing scalar or grid point data. |
+| 4 | `components1` | `integer` | 0 | Degrees of freedom selected at the associated points. For structural grid points, digits 1–3 denote translations and 4–6 denote rotations. Entry 1. |
+| 5 | `node2` | `integer` | 0 | Identifier addressing scalar or grid point data. |
+| 6 | `components2` | `integer` | 0 | Degrees of freedom selected at the associated points. For structural grid points, digits 1–3 denote translations and 4–6 denote rotations. Entry 2. |
+
+**Model diagnostics**
+
+The following messages identify invalid input for the applicable field or form.
+
+- `id` — the element ID must be a positive integer.
+- `propId` — the property ID must be a positive integer.
+- `node1` — the point IDs must not be negative.
+- `components1` — `components1` must be a component from 0 to 6.
+- `components2` — `components2` must be a component from 0 to 6.
+
+**Example record**
+
+~~~text
+MassDof;502;8;503;5
+~~~
+
+[Model containing this record](../../../validation/models/mass_geometry/mass_gpwg_elements.oos)
+
+Reading the example gives `id = 502`, `propId = 8`, `node1 = 503`, `components1 = 5`.
 
 ## MassDofInline
 
@@ -2282,22 +2267,20 @@ MassDofInline;504;0.004;503;5
 
 Reading the example gives `id = 504`, `mass = 0.004`, `node1 = 503`, `components1 = 5`.
 
-## MassDofProperty
+## MassScalar
 
-A scalar mass element that refers to a [MassProp](properties.md#massprop) property.
+A scalar mass element between two scalar points, with a [MassProp](properties.md#massprop) property.
 
 **Record format and fields**
 
-`MassDofProperty;id;propId;node1;components1;node2;components2`
+`MassScalar;id;propId;scalarPoint1;scalarPoint2`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
 | 1 | `id` | `integer` | Required | Identifier in the element namespace. |
 | 2 | `propId` | `integer` | same as id | Identifier of the property from which the element obtains its section or constitutive data. |
-| 3 | `node1` | `integer` | 0 | Identifier addressing scalar or grid point data. |
-| 4 | `components1` | `integer` | 0 | Degrees of freedom selected at the associated points. For structural grid points, digits 1–3 denote translations and 4–6 denote rotations. Entry 1. |
-| 5 | `node2` | `integer` | 0 | Identifier addressing scalar or grid point data. |
-| 6 | `components2` | `integer` | 0 | Degrees of freedom selected at the associated points. For structural grid points, digits 1–3 denote translations and 4–6 denote rotations. Entry 2. |
+| 3 | `scalarPoint1` | `integer` | 0 | Identifier addressing scalar or grid point data. |
+| 4 | `scalarPoint2` | `integer` | 0 | Identifier addressing scalar or grid point data. |
 
 **Model diagnostics**
 
@@ -2305,19 +2288,18 @@ The following messages identify invalid input for the applicable field or form.
 
 - `id` — the element ID must be a positive integer.
 - `propId` — the property ID must be a positive integer.
-- `node1` — the point IDs must not be negative.
-- `components1` — `components1` must be a component from 0 to 6.
-- `components2` — `components2` must be a component from 0 to 6.
+- `scalarPoint1` — the scalar point IDs must not be negative.
+- `scalarPoint2` — the two scalar points must be different.
 
 **Example record**
 
 ~~~text
-MassDofProperty;502;8;503;5
+MassScalar;202;22;201;202
 ~~~
 
-[Model containing this record](../../../validation/models/mass_geometry/mass_gpwg_elements.oos)
+[Model containing this record](../../../validation/models/linear_elements/special_elements_modes.oos)
 
-Reading the example gives `id = 502`, `propId = 8`, `node1 = 503`, `components1 = 5`.
+Reading the example gives `id = 202`, `propId = 22`, `scalarPoint1 = 201`, `scalarPoint2 = 202`.
 
 ## MassScalarInline
 
@@ -2356,89 +2338,6 @@ MassScalarInline;1812;0.001;1803
 [Model containing this record](../../../validation/models/common/elements_model.oos)
 
 Reading the example gives `id = 1812`, `mass = 0.001`, `scalarPoint1 = 1803`.
-
-## MassScalarProperty
-
-A scalar mass element between two scalar points, with a [MassProp](properties.md#massprop) property.
-
-**Record format and fields**
-
-`MassScalarProperty;id;propId;scalarPoint1;scalarPoint2`
-
-| Position | Field | Type | Default | Meaning and conventions |
-| ---: | --- | --- | --- | --- |
-| 1 | `id` | `integer` | Required | Identifier in the element namespace. |
-| 2 | `propId` | `integer` | same as id | Identifier of the property from which the element obtains its section or constitutive data. |
-| 3 | `scalarPoint1` | `integer` | 0 | Identifier addressing scalar or grid point data. |
-| 4 | `scalarPoint2` | `integer` | 0 | Identifier addressing scalar or grid point data. |
-
-**Model diagnostics**
-
-The following messages identify invalid input for the applicable field or form.
-
-- `id` — the element ID must be a positive integer.
-- `propId` — the property ID must be a positive integer.
-- `scalarPoint1` — the scalar point IDs must not be negative.
-- `scalarPoint2` — the two scalar points must be different.
-
-**Example record**
-
-~~~text
-MassScalarProperty;202;22;201;202
-~~~
-
-[Model containing this record](../../../validation/models/linear_elements/special_elements_modes.oos)
-
-Reading the example gives `id = 202`, `propId = 22`, `scalarPoint1 = 201`, `scalarPoint2 = 202`.
-
-## PlaneStrainQuad
-
-A fully nonlinear plane strain quadrilateral element ([PlanePropNonlinear](properties.md#planepropnonlinear) or [PlaneCompProp](properties.md#planecompprop) property) with four corners, up to four edge points and an optional centre point.
-
-**Record format and fields**
-
-`PlaneStrainQuad;id;propId;node1;node2;node3;node4;node5;node6;node7;node8;node9;materialAngle;matFrameId`
-
-| Position | Field | Type | Default | Meaning and conventions |
-| ---: | --- | --- | --- | --- |
-| 1 | `id` | `integer` | Required | Identifier in the element namespace. |
-| 2 | `propId` | `integer` | Required | Identifier of the property from which the element obtains its section or constitutive data. |
-| 3 | `node1` | `integer` | — | Grid point to which this entry applies. Entry 1. |
-| 4 | `node2` | `integer` | — | Grid point to which this entry applies. Entry 2. |
-| 5 | `node3` | `integer` | — | Grid point to which this entry applies. Entry 3. |
-| 6 | `node4` | `integer` | — | Grid point to which this entry applies. Entry 4. |
-| 7 | `node5` | `integer` | — | Grid point to which this entry applies. Entry 5. |
-| 8 | `node6` | `integer` | — | Grid point to which this entry applies. Entry 6. |
-| 9 | `node7` | `integer` | — | Grid point to which this entry applies. Entry 7. |
-| 10 | `node8` | `integer` | — | Grid point to which this entry applies. Entry 8. |
-| 11 | `node9` | `integer` | — | Grid point to which this entry applies. Entry 9. |
-| 12 | `materialAngle` | `real` | — | Angle defining the material orientation relative to the reference element axes. Alternative to `matFrameId`. |
-| 13 | `matFrameId` | `integer` | — | Coordinate system defining the material directions. Alternative to `materialAngle`. |
-
-**Model diagnostics**
-
-The following messages identify invalid input for the applicable field or form.
-
-- `id` — the element ID must be a positive integer.
-- `propId` — the property ID must be a positive integer.
-- `node1` — the corner grid points must be positive integers.
-- `node5` — the grid point IDs must not be negative.
-- `node1` — the grid points of an element must all be different.
-
-**Example record**
-
-~~~text
-PlaneStrainQuad;20;20;21;22;23;24;25;26;27;28;29
-~~~
-
-[Model containing this record](../../../validation/models/nonlinear_elements/sol400_plane_strain_cohesive.oos)
-
-Reading the example gives `id = 20`, `propId = 20`, `node1 = 21`, `node2 = 22`.
-
-**Referenced records in this example**
-
-- [PlanePropNonlinear](properties.md#planepropnonlinear) via `propId = 20`.
-- [Node](nodes.md#node) via `node1 = 21`, `node2 = 22`, `node3 = 23`, `node4 = 24`, `node5 = 25`, `node6 = 26`, `node7 = 27`, `node8 = 28`, `node9 = 29`.
 
 ## PlaneStrainQuad4
 
@@ -2528,6 +2427,55 @@ Reading the example gives `id = 4`, `propId = 1`, `node1 = 14`, `node2 = 15`.
 
 - [PlaneProp](properties.md#planeprop) via `propId = 1`.
 - [Node](nodes.md#node) via `node1 = 14`, `node2 = 15`, `node3 = 16`, `node4 = 17`, `node5 = 18`, `node6 = 19`, `node7 = 20`, `node8 = 21`.
+
+## PlaneStrainQuad9
+
+A fully nonlinear plane strain quadrilateral element ([PlanePropNonlinear](properties.md#planepropnonlinear) or [PlaneCompProp](properties.md#planecompprop) property) with four corners, up to four edge points and an optional centre point.
+
+**Record format and fields**
+
+`PlaneStrainQuad9;id;propId;node1;node2;node3;node4;node5;node6;node7;node8;node9;materialAngle;matFrameId`
+
+| Position | Field | Type | Default | Meaning and conventions |
+| ---: | --- | --- | --- | --- |
+| 1 | `id` | `integer` | Required | Identifier in the element namespace. |
+| 2 | `propId` | `integer` | Required | Identifier of the property from which the element obtains its section or constitutive data. |
+| 3 | `node1` | `integer` | — | Grid point to which this entry applies. Entry 1. |
+| 4 | `node2` | `integer` | — | Grid point to which this entry applies. Entry 2. |
+| 5 | `node3` | `integer` | — | Grid point to which this entry applies. Entry 3. |
+| 6 | `node4` | `integer` | — | Grid point to which this entry applies. Entry 4. |
+| 7 | `node5` | `integer` | — | Grid point to which this entry applies. Entry 5. |
+| 8 | `node6` | `integer` | — | Grid point to which this entry applies. Entry 6. |
+| 9 | `node7` | `integer` | — | Grid point to which this entry applies. Entry 7. |
+| 10 | `node8` | `integer` | — | Grid point to which this entry applies. Entry 8. |
+| 11 | `node9` | `integer` | — | Grid point to which this entry applies. Entry 9. |
+| 12 | `materialAngle` | `real` | — | Angle defining the material orientation relative to the reference element axes. Alternative to `matFrameId`. |
+| 13 | `matFrameId` | `integer` | — | Coordinate system defining the material directions. Alternative to `materialAngle`. |
+
+**Model diagnostics**
+
+The following messages identify invalid input for the applicable field or form.
+
+- `id` — the element ID must be a positive integer.
+- `propId` — the property ID must be a positive integer.
+- `node1` — the corner grid points must be positive integers.
+- `node5` — the grid point IDs must not be negative.
+- `node1` — the grid points of an element must all be different.
+
+**Example record**
+
+~~~text
+PlaneStrainQuad9;20;20;21;22;23;24;25;26;27;28;29
+~~~
+
+[Model containing this record](../../../validation/models/nonlinear_elements/sol400_plane_strain_cohesive.oos)
+
+Reading the example gives `id = 20`, `propId = 20`, `node1 = 21`, `node2 = 22`.
+
+**Referenced records in this example**
+
+- [PlanePropNonlinear](properties.md#planepropnonlinear) via `propId = 20`.
+- [Node](nodes.md#node) via `node1 = 21`, `node2 = 22`, `node3 = 23`, `node4 = 24`, `node5 = 25`, `node6 = 26`, `node7 = 27`, `node8 = 28`, `node9 = 29`.
 
 ## PlaneStrainTria3
 
@@ -2872,7 +2820,7 @@ The following messages identify invalid input for the applicable field or form.
 PlotQuad4;12;2;3;6;5
 ~~~
 
-[Model containing this record](../../../validation/models/read_only_linear_elements/cards_outside_qrg.oos)
+[Model containing this record](../../../validation/models/read_only_linear_elements/plot_and_extension_cards.oos)
 
 Reading the example gives `id = 12`, `node1 = 2`, `node2 = 3`, `node3 = 6`.
 
@@ -2946,7 +2894,7 @@ The following messages identify invalid input for the applicable field or form.
 PlotTria3;11;1;2;5
 ~~~
 
-[Model containing this record](../../../validation/models/read_only_linear_elements/cards_outside_qrg.oos)
+[Model containing this record](../../../validation/models/read_only_linear_elements/plot_and_extension_cards.oos)
 
 Reading the example gives `id = 11`, `node1 = 1`, `node2 = 2`, `node3 = 5`.
 
@@ -3184,7 +3132,6 @@ The following messages identify invalid input for the applicable field or form.
 - `startNode` — the alternate format gives coordinates, not the grid points `startNode` and `endNode`.
 - `startNode` — `startNode` is required and must be a positive integer.
 - `endNode` — `endNode` is required and must be a positive integer.
-- `startX` — the format with the grid points `startNode` and `endNode` has no coordinates.
 
 **Example record**
 
@@ -3311,11 +3258,11 @@ Reading the example gives `id = 32`, `propId = 30`, `node1 = 302`, `node2 = 304`
 
 **Referenced records in this example**
 
-- [AxisymShellProp](properties.md#axisymshellprop) via `propId = 30`.
+- [ShellAxisymProp](properties.md#shellaxisymprop) via `propId = 30`.
 
 ## ShellConical2
 
-An axisymmetric conical shell element between two rings, with a [ConicalShellProp](elements.md#conicalshellprop) property.
+An axisymmetric conical shell element between two rings, with a [ShellConicalProp](elements.md#shellconicalprop) property.
 
 **Record format and fields**
 
@@ -3349,8 +3296,61 @@ Reading the example gives `id = 1`, `propId = 1`, `ringIdA = 1`, `ringIdB = 2`.
 
 **Referenced records in this example**
 
-- [ConicalShellProp](elements.md#conicalshellprop) via `propId = 1`.
+- [ShellConicalProp](elements.md#shellconicalprop) via `propId = 1`.
 - [AxisymConeRing](nodes.md#axisymconering) via `ringIdA = 1`, `ringIdB = 2`.
+
+## ShellConicalProp
+
+The property of the conical shell elements ([ShellConical2](elements.md#shellconical2)).
+
+**Record format and fields**
+
+`ShellConicalProp;id;matId1;thickness1;matId2;inertia;matId3;thickness2;nonStructMass;fiberDistance1;fiberDistance2;<phiAngles>`
+
+| Position | Field | Type | Default | Meaning and conventions |
+| ---: | --- | --- | --- | --- |
+| 1 | `id` | `integer` | Required | Identifier in the property namespace. |
+| 2 | `matId1` | `integer` | 0 | Identifier addressing material data. |
+| 3 | `thickness1` | `real` | 0.0 | Through-thickness dimension, in model length units. Entry 1. |
+| 4 | `matId2` | `integer` | 0 | Identifier addressing material data. |
+| 5 | `inertia` | `real` | 0.0 | Moment of inertia per unit width. |
+| 6 | `matId3` | `integer` | 0 | Identifier addressing material data. |
+| 7 | `thickness2` | `real` | 0.0 | Through-thickness dimension, in model length units. Entry 2. |
+| 8 | `nonStructMass` | `real` | 0.0 | Additional mass distributed with the element or property; its geometric basis follows the section definition. |
+| 9 | `fiberDistance1` | `real` | — | Fiber distance 1 (length). |
+| 10 | `fiberDistance2` | `real` | — | Fiber distance 2 (length). |
+
+**Repeated group `phiAngles`**. Repeat these fields in order for each entry.
+
+| Position | Field | Type | Default | Meaning and conventions |
+| ---: | --- | --- | --- | --- |
+| 1 | `phiAngle` | `real` | — | Angular coordinate or orientation denoted by phi in the local geometry. |
+
+**Model diagnostics**
+
+The following messages identify invalid input for the applicable field or form.
+
+- `id` — the property ID must be a positive integer.
+- `matId1` — the material IDs must not be negative.
+- `thickness1` — `matId1` and `thickness1` must both be given or both be zero or blank.
+- `inertia` — `matId2` and `inertia` must both be given or both be zero or blank.
+- `thickness2` — `matId3` and `thickness2` must both be given or both be zero or blank.
+- `thickness1` — the thicknesses `thickness1` and `thickness2` must not be negative.
+- `phiAngle` — the card has at most 14 azimuthal coordinates `phiAngle`.
+
+**Example record**
+
+~~~text
+ShellConicalProp;1;1;2.;1;0.6667;1;1.6667;;1.;-1.;0.;90.
+~~~
+
+[Model containing this record](../../../validation/models/axisymmetric_conical/conical_shell_free_modes.oos)
+
+Reading the example gives `id = 1`, `matId1 = 1`, `thickness1 = 2.`, `matId2 = 1`.
+
+**Referenced records in this example**
+
+- [IsoMat](materials.md#isomat) via `matId1 = 1`, `matId2 = 1`, `matId3 = 1`.
 
 ## ShellQuad4
 
@@ -3494,7 +3494,7 @@ The following messages identify invalid input for the applicable field or form.
 ShellQuad8;1;6;1;2;3;4;5;6;7;8
 ~~~
 
-[Model containing this record](../../../validation/models/nonlinear_sol400/sol106_hyperelastic_plplane.oos)
+[Model containing this record](../../../validation/models/nonlinear_sol400/sol106_hyperelastic_plane.oos)
 
 Reading the example gives `id = 1`, `propId = 6`, `node1 = 1`, `node2 = 2`.
 
@@ -3634,7 +3634,7 @@ The following messages identify invalid input for the applicable field or form.
 ShellTria6;2;6;11;12;13;14;15;16
 ~~~
 
-[Model containing this record](../../../validation/models/nonlinear_sol400/sol106_hyperelastic_plplane.oos)
+[Model containing this record](../../../validation/models/nonlinear_sol400/sol106_hyperelastic_plane.oos)
 
 Reading the example gives `id = 2`, `propId = 6`, `node1 = 11`, `node2 = 12`.
 
@@ -3969,6 +3969,90 @@ Reading the example gives `id = 72`, `propId = 7`, `node1 = 24`, `node2 = 25`.
 - [SolidProp](properties.md#solidprop) via `propId = 7`.
 - [Node](nodes.md#node) via `node1 = 24`, `node2 = 25`, `node3 = 26`, `node4 = 27`.
 
+## SpringDof
+
+A scalar spring that refers to a [SpringProp](properties.md#springprop) property.
+
+**Record format and fields**
+
+`SpringDof;id;propId;node1;components1;node2;components2`
+
+| Position | Field | Type | Default | Meaning and conventions |
+| ---: | --- | --- | --- | --- |
+| 1 | `id` | `integer` | Required | Identifier in the element namespace. |
+| 2 | `propId` | `integer` | same as id | Identifier of the property from which the element obtains its section or constitutive data. |
+| 3 | `node1` | `integer` | 0 | Identifier addressing scalar or grid point data. |
+| 4 | `components1` | `integer` | 0 | Degrees of freedom selected at the associated points. For structural grid points, digits 1–3 denote translations and 4–6 denote rotations. Entry 1. |
+| 5 | `node2` | `integer` | 0 | Identifier addressing scalar or grid point data. |
+| 6 | `components2` | `integer` | 0 | Degrees of freedom selected at the associated points. For structural grid points, digits 1–3 denote translations and 4–6 denote rotations. Entry 2. |
+
+**Model diagnostics**
+
+The following messages identify invalid input for the applicable field or form.
+
+- `id` — the element ID must be a positive integer.
+- `propId` — the property ID must be a positive integer.
+- `node1` — the point IDs must not be negative.
+- `components1` — `components1` must be a component from 0 to 6.
+- `components2` — `components2` must be a component from 0 to 6.
+
+**Example record**
+
+~~~text
+SpringDof;201;201;201;1
+~~~
+
+[Model containing this record](../../../validation/models/nonlinear_sol400/sol400_nonlinear_elements.oos)
+
+Reading the example gives `id = 201`, `propId = 201`, `node1 = 201`, `components1 = 1`.
+
+## SpringDofExplicit
+
+The scalar spring that names a property, with the coordinate system its direction is given in.
+
+**Record format and fields**
+
+`SpringDofExplicit;id;propId;node1;components1;node2;components2;frameId;follow`
+
+| Position | Field | Type | Default | Meaning and conventions |
+| ---: | --- | --- | --- | --- |
+| 1 | `id` | `integer` | Required | Identifier in the element namespace. |
+| 2 | `propId` | `integer` | same as id | Identifier of the property from which the element obtains its section or constitutive data. |
+| 3 | `node1` | `integer` | 0 | Identifier addressing scalar or grid point data. |
+| 4 | `components1` | `integer` | 0 | Degrees of freedom selected at the associated points. For structural grid points, digits 1–3 denote translations and 4–6 denote rotations. Entry 1. |
+| 5 | `node2` | `integer` | 0 | Identifier addressing scalar or grid point data. |
+| 6 | `components2` | `integer` | 0 | Degrees of freedom selected at the associated points. For structural grid points, digits 1–3 denote translations and 4–6 denote rotations. Entry 2. |
+| 7 | `frameId` | `integer` | 0 | Coordinate system in which this entry is expressed. |
+| 8 | `follow` | `text` | — | Specifies whether the direction or attachment follows the changing configuration. |
+
+Accepted words: `CoordinateFrame`.
+
+**Model diagnostics**
+
+The following messages identify invalid input for the applicable field or form.
+
+- `id` — the element ID must be a positive integer.
+- `propId` — the property ID must be a positive integer.
+- `node1` — the point ID `node1` must not be negative.
+- `components1` — `components1` must be 0 or a list of the digits 1 to 6, each at most once.
+- `node2` — the point ID `node2` must not be negative.
+- `components2` — `components2` must be 0 or a list of the digits 1 to 6, each at most once.
+- `frameId` — the coordinate system ID must not be negative.
+
+**Example record**
+
+~~~text
+SpringDofExplicit;11;10;2;1;1;1
+~~~
+
+[Model containing this record](../../../validation/models/nonlinear_elements/sol700_explicit_springs.oos)
+
+Reading the example gives `id = 11`, `propId = 10`, `node1 = 2`, `components1 = 1`.
+
+**Referenced records in this example**
+
+- [SpringPropTable](properties.md#springproptable) via `propId = 10`.
+
 ## SpringDofInline
 
 A scalar spring that holds its own stiffness (no property).
@@ -4051,90 +4135,6 @@ SpringDofInlineExplicit;4001;50.;3012;3
 
 Reading the example gives `id = 4001`, `stiffness = 50.`, `node1 = 3012`, `components1 = 3`.
 
-## SpringDofProperty
-
-A scalar spring that refers to a [SpringProp](properties.md#springprop) property.
-
-**Record format and fields**
-
-`SpringDofProperty;id;propId;node1;components1;node2;components2`
-
-| Position | Field | Type | Default | Meaning and conventions |
-| ---: | --- | --- | --- | --- |
-| 1 | `id` | `integer` | Required | Identifier in the element namespace. |
-| 2 | `propId` | `integer` | same as id | Identifier of the property from which the element obtains its section or constitutive data. |
-| 3 | `node1` | `integer` | 0 | Identifier addressing scalar or grid point data. |
-| 4 | `components1` | `integer` | 0 | Degrees of freedom selected at the associated points. For structural grid points, digits 1–3 denote translations and 4–6 denote rotations. Entry 1. |
-| 5 | `node2` | `integer` | 0 | Identifier addressing scalar or grid point data. |
-| 6 | `components2` | `integer` | 0 | Degrees of freedom selected at the associated points. For structural grid points, digits 1–3 denote translations and 4–6 denote rotations. Entry 2. |
-
-**Model diagnostics**
-
-The following messages identify invalid input for the applicable field or form.
-
-- `id` — the element ID must be a positive integer.
-- `propId` — the property ID must be a positive integer.
-- `node1` — the point IDs must not be negative.
-- `components1` — `components1` must be a component from 0 to 6.
-- `components2` — `components2` must be a component from 0 to 6.
-
-**Example record**
-
-~~~text
-SpringDofProperty;201;201;201;1
-~~~
-
-[Model containing this record](../../../validation/models/nonlinear_sol400/sol400_nonlinear_elements.oos)
-
-Reading the example gives `id = 201`, `propId = 201`, `node1 = 201`, `components1 = 1`.
-
-## SpringDofPropertyExplicit
-
-The scalar spring that names a property, with the coordinate system its direction is given in.
-
-**Record format and fields**
-
-`SpringDofPropertyExplicit;id;propId;node1;components1;node2;components2;frameId;follow`
-
-| Position | Field | Type | Default | Meaning and conventions |
-| ---: | --- | --- | --- | --- |
-| 1 | `id` | `integer` | Required | Identifier in the element namespace. |
-| 2 | `propId` | `integer` | same as id | Identifier of the property from which the element obtains its section or constitutive data. |
-| 3 | `node1` | `integer` | 0 | Identifier addressing scalar or grid point data. |
-| 4 | `components1` | `integer` | 0 | Degrees of freedom selected at the associated points. For structural grid points, digits 1–3 denote translations and 4–6 denote rotations. Entry 1. |
-| 5 | `node2` | `integer` | 0 | Identifier addressing scalar or grid point data. |
-| 6 | `components2` | `integer` | 0 | Degrees of freedom selected at the associated points. For structural grid points, digits 1–3 denote translations and 4–6 denote rotations. Entry 2. |
-| 7 | `frameId` | `integer` | 0 | Coordinate system in which this entry is expressed. |
-| 8 | `follow` | `text` | — | Specifies whether the direction or attachment follows the changing configuration. |
-
-Accepted words: `CoordinateFrame`.
-
-**Model diagnostics**
-
-The following messages identify invalid input for the applicable field or form.
-
-- `id` — the element ID must be a positive integer.
-- `propId` — the property ID must be a positive integer.
-- `node1` — the point ID `node1` must not be negative.
-- `components1` — `components1` must be 0 or a list of the digits 1 to 6, each at most once.
-- `node2` — the point ID `node2` must not be negative.
-- `components2` — `components2` must be 0 or a list of the digits 1 to 6, each at most once.
-- `frameId` — the coordinate system ID must not be negative.
-
-**Example record**
-
-~~~text
-SpringDofPropertyExplicit;11;10;2;1;1;1
-~~~
-
-[Model containing this record](../../../validation/models/nonlinear_elements/sol700_explicit_springs.oos)
-
-Reading the example gives `id = 11`, `propId = 10`, `node1 = 2`, `components1 = 1`.
-
-**Referenced records in this example**
-
-- [SpringPropTable](properties.md#springproptable) via `propId = 10`.
-
 ## SpringOffsetExplicit
 
 Defines a discrete spring with offsets between its attachment points in an explicit model.
@@ -4174,6 +4174,40 @@ Reading the example gives `id = 21`, `propId = 20`, `node1 = 3`, `node2 = 4`.
 - [SpringOffsetProp](properties.md#springoffsetprop) via `propId = 20`.
 - [Node](nodes.md#node) via `node1 = 3`, `node2 = 4`.
 
+## SpringScalar
+
+A scalar spring between two scalar points, with a [SpringProp](properties.md#springprop) property.
+
+**Record format and fields**
+
+`SpringScalar;id;propId;scalarPoint1;scalarPoint2`
+
+| Position | Field | Type | Default | Meaning and conventions |
+| ---: | --- | --- | --- | --- |
+| 1 | `id` | `integer` | Required | Identifier in the element namespace. |
+| 2 | `propId` | `integer` | same as id | Identifier of the property from which the element obtains its section or constitutive data. |
+| 3 | `scalarPoint1` | `integer` | 0 | Identifier addressing scalar or grid point data. |
+| 4 | `scalarPoint2` | `integer` | 0 | Identifier addressing scalar or grid point data. |
+
+**Model diagnostics**
+
+The following messages identify invalid input for the applicable field or form.
+
+- `id` — the element ID must be a positive integer.
+- `propId` — the property ID must be a positive integer.
+- `scalarPoint1` — the scalar point IDs must not be negative.
+- `scalarPoint2` — the two scalar points must be different.
+
+**Example record**
+
+~~~text
+SpringScalar;204;23;201;202
+~~~
+
+[Model containing this record](../../../validation/models/linear_elements/special_elements_modes.oos)
+
+Reading the example gives `id = 204`, `propId = 23`, `scalarPoint1 = 201`, `scalarPoint2 = 202`.
+
 ## SpringScalarInline
 
 A scalar spring between two scalar points, with its own stiffness (no property).
@@ -4211,40 +4245,6 @@ SpringScalarInline;203;500.;203
 [Model containing this record](../../../validation/models/nonlinear_sol400/sol400_nonlinear_elements.oos)
 
 Reading the example gives `id = 203`, `stiffness = 500.`, `scalarPoint1 = 203`.
-
-## SpringScalarProperty
-
-A scalar spring between two scalar points, with a [SpringProp](properties.md#springprop) property.
-
-**Record format and fields**
-
-`SpringScalarProperty;id;propId;scalarPoint1;scalarPoint2`
-
-| Position | Field | Type | Default | Meaning and conventions |
-| ---: | --- | --- | --- | --- |
-| 1 | `id` | `integer` | Required | Identifier in the element namespace. |
-| 2 | `propId` | `integer` | same as id | Identifier of the property from which the element obtains its section or constitutive data. |
-| 3 | `scalarPoint1` | `integer` | 0 | Identifier addressing scalar or grid point data. |
-| 4 | `scalarPoint2` | `integer` | 0 | Identifier addressing scalar or grid point data. |
-
-**Model diagnostics**
-
-The following messages identify invalid input for the applicable field or form.
-
-- `id` — the element ID must be a positive integer.
-- `propId` — the property ID must be a positive integer.
-- `scalarPoint1` — the scalar point IDs must not be negative.
-- `scalarPoint2` — the two scalar points must be different.
-
-**Example record**
-
-~~~text
-SpringScalarProperty;204;23;201;202
-~~~
-
-[Model containing this record](../../../validation/models/linear_elements/special_elements_modes.oos)
-
-Reading the example gives `id = 204`, `propId = 23`, `scalarPoint1 = 201`, `scalarPoint2 = 202`.
 
 ## Tube2
 
@@ -5357,7 +5357,7 @@ The following messages identify invalid input for the applicable field or form.
 ViscousDamper2;7;7;2;3
 ~~~
 
-[Model containing this record](../../../validation/models/card_namespaces/namespace_conm2_cvisc.oos)
+[Model containing this record](../../../validation/models/card_namespaces/namespace_mass_damper.oos)
 
 Reading the example gives `id = 7`, `propId = 7`, `node1 = 2`, `node2 = 3`.
 
@@ -5511,7 +5511,7 @@ The following messages identify invalid input for the applicable field or form.
 **Example record**
 
 ~~~text
-Weld;1001;2;901;PartPatch;;;;11;12
+Weld;3004;2;954;PartPatch;;;;41;42
 ~~~
 
-[Model containing this record](../../../validation/models/fasteners/cweld_forms.oos)
+[Model containing this record](../../../validation/models/fasteners/fastener_search_options.oos)

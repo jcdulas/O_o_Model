@@ -51,8 +51,8 @@ std::vector<ElementRun> readElementRuns(FieldReader& reader, int first, const ch
 
 int writeElementRuns(FieldWriter& writer, int first, const std::vector<ElementRun>& runs, bool compress)
 {
-    // With compression, elements that follow each other are one run: 1, 2, 3, 4 is "1 THRU 4". Two elements stay two
-    // elements (a THRU would not be shorter).
+    // With compression, elements that follow each other are one run: 1, 2, 3, 4 is "1 Through 4". Two elements stay two
+    // elements (a Through would not be shorter).
     std::vector<ElementRun> merged;
     for (const ElementRun& run : runs)
     {
@@ -73,7 +73,7 @@ int writeElementRuns(FieldWriter& writer, int first, const std::vector<ElementRu
         }
         if (asRange)
         {
-            // "first THRU last" stays on one line.
+            // "first Through last" stays on one line.
             const int position = (field - 1) % FIELDS_PER_LINE;
             if (position + 3 > FIELDS_PER_LINE)
                 field += FIELDS_PER_LINE - position;

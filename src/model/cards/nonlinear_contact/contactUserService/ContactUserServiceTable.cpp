@@ -17,7 +17,7 @@ constexpr std::string_view INT = "IntegerData";
 constexpr std::string_view REAL = "RealData";
 constexpr std::string_view CHAR = "TextData";
 
-// The name of the field of the list that starts with `keyword` (INT, REAL or CHAR).
+// The name of the field of the list that starts with `keyword` (IntegerData, RealData or TextData).
 const char* listFieldName(std::string_view keyword) noexcept
 {
     if (keyword == INT)
@@ -38,11 +38,11 @@ std::optional<ContactUserServiceCard> ContactUserServiceFormat::read(FieldReader
     ContactUserServiceCard card;
     card.bodyId = reader.requiredInteger(1, "bodyId");
     // The kind is a body card, by its neutral card name.
-    card.bodyKind = readKeyword(reader, 2, "bodyKind", {"ContactBody", "ContactBody1"}, "");
+    card.bodyKind = readKeyword(reader, 2, "bodyKind", {"ContactBody", "ContactBodyWithParams"}, "");
     if (reader.isBlank(2))
         reader.error("card.missing-field",
                      "a " + std::string(reader.cardName()) + " needs " + std::string("bodyKind") + ", " +
-                         std::string("ContactBody") + " or " + std::string("ContactBody1"),
+                         std::string("ContactBody") + " or " + std::string("ContactBodyWithParams"),
                      "bodyKind");
     card.groupName = std::string(reader.word(3));
     card.userRoutineName = std::string(reader.word(4));
@@ -59,7 +59,7 @@ std::optional<ContactUserServiceCard> ContactUserServiceFormat::read(FieldReader
                              "integerData");
             continue;
         }
-        // Each list is given once: a second one would replace or add to the first, and the format reference has no such
+        // Each list is given once: a second one would replace or add to the first, and the format has no such
         // thing.
         if (std::find(seen.begin(), seen.end(), section.keyword) != seen.end())
             reader.error("card.bad-value", section.keyword + " is given twice", listFieldName(section.keyword));
@@ -84,10 +84,10 @@ std::optional<CardProblem> ContactUserServiceFormat::check(const ContactUserServ
 {
     if (card.bodyId <= 0)
         return CardProblem{"card.bad-id", std::string(CardProblem::FIELD) + " must be a positive integer", "bodyId"};
-    if (card.bodyKind != "ContactBody" && card.bodyKind != "ContactBody1")
+    if (card.bodyKind != "ContactBody" && card.bodyKind != "ContactBodyWithParams")
         return CardProblem{"card.bad-value",
                            std::string(CardProblem::FIELD) + " must be " + CardProblem::cardNamed("ContactBody") +
-                               " or " + CardProblem::cardNamed("ContactBody1"),
+                               " or " + CardProblem::cardNamed("ContactBodyWithParams"),
                            "bodyKind"};
     if (const auto problem = checkNameWord(card.groupName, "groupName"))
         return problem;

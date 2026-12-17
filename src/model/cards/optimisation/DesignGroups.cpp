@@ -15,7 +15,7 @@ namespace
 // The fields of one line of the card: the keyword and then the values.
 constexpr int FIELDS_PER_LINE = 8;
 constexpr int VALUES_PER_LINE = 7;
-constexpr int COMPONENT_VALUES_PER_LINE = 6; // three pairs and a blank field, as the format reference draws DNODE
+constexpr int COMPONENT_VALUES_PER_LINE = 6; // three pairs and a blank field, as the format draws DNODE
 
 int valuesPerLine(GroupContent content) noexcept
 {
@@ -42,8 +42,8 @@ std::optional<std::size_t> indexOfKeyword(std::span<const GroupKeyword> keywords
     return std::nullopt;
 }
 
-// "DesignVar, DesignConstants or DesignResp1": the keywords of a card, for a message; `labelOf` gives the label of one
-// keyword.
+// "DesignVar, DesignConstants or DesignRespStructural": the keywords of a card, for a message; `labelOf` gives the
+// label of one keyword.
 template <typename LabelOf>
 std::string keywordPhrase(std::span<const GroupKeyword> keywords, const LabelOf& labelOf)
 {

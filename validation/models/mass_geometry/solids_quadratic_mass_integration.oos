@@ -4,15 +4,15 @@
 # integration (SOL 101)
 #
 # Validates:
-#   - the lumped mass the solver puts on the grid points of a distorted CHEXA (20
-#     nodes) and a distorted CPENTA (15 nodes) under GRAV with PARAM COUPMASS
-#     at its default (the applied loads, OLOAD, of subcase 1 are the masses
+#   - the lumped mass the solver puts on the grid points of a distorted SolidHexa (20
+#     nodes) and a distorted SolidPenta (15 nodes) under GravityLoad with Parameter CoupledMass
+#     at its default (the applied loads, AppliedLoadOutput, of subcase 1 are the masses
 #     times the acceleration): the corners and the mid-side points
 #   - the stresses at the corners and the centre of the same elements under a
-#     force (subcase 2), PSOLID IN and ISOP blank: the default integration of
-#     each (the CHEXA 3 x 3 x 3 with reduced shear, the CPENTA)
+#     force (subcase 2), SolidProp integration and integrationOrder blank: the default integration of
+#     each (the SolidHexa 3 x 3 x 3 with reduced shear, the SolidPenta)
 # Run notes:
-#   - PARAM,GRDPNT,0 prints the grid point weight (the total mass to compare)
+#   - Parameter WeightReferenceNode,0 prints the grid point weight (the total mass to compare)
 # Written for this project, to exercise the reader.
 # How to run it, what to bring back: validation/models/README.md.
 # ============================================================================
@@ -35,7 +35,7 @@ StaticLoadSelection;2
 Parameter;PostprocessingFile;-1
 Parameter;WeightReferenceNode;0
 ResultFileParams;Precision;64;CompressionMethod;GzipCompression
-# A CHEXA (grid points 101 to 120) and a CPENTA (201 to 215), apart, both
+# A SolidHexa (grid points 101 to 120) and a SolidPenta (201 to 215), apart, both
 # distorted (the corners out of a box, some mid-side points off their straight
 # edges), clamped on their bottom faces. Steel; units: mm, N, tonne.
 IsoMat;1;2.1E+5;;0.3;7.85E-9

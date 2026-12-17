@@ -14,7 +14,7 @@ namespace
 {
 
 // The keyword of a statement a finding is filed under, as the deck writes it: a kind of Case Control section by the
-// command that opens it ("subcase": SUBCASE, "global": GLOBAL), an Executive Control or File Management statement
+// command that opens it ("subcase": SubcaseStart, "global": GLOBAL), an Executive Control or File Management statement
 // ("SolutionSequence": SOL), a word of the deck structure ("SectionBegin": BEGIN); the name as it is otherwise.
 
 } // namespace

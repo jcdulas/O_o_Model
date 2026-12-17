@@ -8,7 +8,7 @@ namespace oor::model
 namespace
 {
 
-// The terms (Si, IDi) follow S0 from field 3 without a break between the lines.
+// The terms (caseScale<i>, caseIds<i>) follow overallScale from field 3 without a break between the lines.
 constexpr int FIRST_TERM_FIELD = 3;
 
 } // namespace

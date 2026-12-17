@@ -108,7 +108,7 @@ std::optional<RotorInitialBendCard> RotorInitialBendFormat::read(FieldReader& re
         case RowKind::Unbcord:
             if (card.planeVector)
             {
-                reader.error("card.bad-value", "UNBCORD has one row", "lineKeyword");
+                reader.error("card.bad-value", "UnbalanceFrame has one row", "lineKeyword");
                 break;
             }
             card.planeVector = RotorPlaneVector{{reader.requiredReal(line + 1, "coordinate1"),
@@ -176,7 +176,8 @@ std::optional<CardProblem> RotorInitialBendFormat::check(const RotorInitialBendC
             return problem;
     }
     if (card.bearings.empty())
-        return CardProblem{"card.missing-field", "the card needs a BRGDPR row: a pair of rotor and stator grid points",
+        return CardProblem{"card.missing-field",
+                           "the card needs a BearingDeflectionProfile row: a pair of rotor and stator grid points",
                            "rotorNode"};
     for (const RotorBearingPair& pair : card.bearings)
     {

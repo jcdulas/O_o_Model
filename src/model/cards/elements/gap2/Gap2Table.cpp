@@ -9,10 +9,11 @@ std::optional<Gap2Card> Gap2Format::read(FieldReader& reader)
 {
     Gap2Card card;
     card.id = reader.requiredInteger(1, "id");
-    card.propId = reader.integer(2, "propId", card.id); // format reference: PID defaults to EID
+    card.propId = reader.integer(2, "propId", card.id); // format: propId defaults to id
     card.nodeA = reader.requiredInteger(3, "nodeA");
     card.nodeB = reader.requiredInteger(4, "nodeB");
-    // Field 5 is GO (an integer) or X1 (a real); a blank one is the vector form, whose X2 and X3 may still be there.
+    // Field 5 is orientationNode (an integer) or orientation1 (a real); a blank one is the vector form, whose
+    // orientation2 and orientation3 may still be there.
     const auto orientation = reader.integerOrReal(5, "orientationNode/orientation1");
     if (orientation && std::holds_alternative<std::int32_t>(*orientation))
     {
@@ -67,7 +68,7 @@ void Gap2Format::write(const Gap2Card& card, FieldWriter& writer)
     }
     else if (card.hasVector())
     {
-        // The three components are written together, as the format reference lays them out.
+        // The three components are written together, as the format lays them out.
         writer.real(5, card.orientation[0]);
         writer.real(6, card.orientation[1]);
         writer.real(7, card.orientation[2]);
@@ -126,7 +127,7 @@ void Gap2Table::visitReferences(std::uint32_t row, ReferenceVisitor& visitor)
     m_nodeB.set(row, visitor.visit("nodeB", ReferenceTarget::Node, m_nodeB.get(row)));
     if (const base::EntityId orientationNode = m_orientationNode.get(row); orientationNode > 0)
         m_orientationNode.set(row, visitor.visit("orientationNode", ReferenceTarget::Node, orientationNode));
-    // CID 0 is the basic system and NO_FRAME_ID is blank: neither refers to a card.
+    // frameId 0 is the basic system and NO_FRAME_ID is blank: neither refers to a card.
     if (const base::EntityId frameId = m_frameId.get(row); frameId > 0)
         m_frameId.set(row, visitor.visit("frameId", ReferenceTarget::Coordinate, frameId));
 }

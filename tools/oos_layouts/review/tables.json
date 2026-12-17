@@ -1,7 +1,7 @@
 {
   "description": "Reviewed card layouts of the tables family (src/model/cards/tables).",
   "cards": {
-    "TableDynamic1": {
+    "TableDynamic": {
       "fields": [
         {
           "name": "id",
@@ -37,7 +37,7 @@
         ]
       }
     },
-    "TableDynamic2": {
+    "TableDynamicShifted": {
       "fields": [
         {
           "name": "id",
@@ -69,7 +69,7 @@
         ]
       }
     },
-    "TableDynamic3": {
+    "TableDynamicScaled": {
       "fields": [
         {
           "name": "id",
@@ -105,7 +105,7 @@
         ]
       }
     },
-    "TableDynamic4": {
+    "TableDynamicPolynomial": {
       "fields": [
         {
           "name": "id",
@@ -146,7 +146,7 @@
         ]
       }
     },
-    "TableDynamic5": {
+    "TableDynamicTwoVariables": {
       "fields": [
         {
           "name": "id",
@@ -217,7 +217,7 @@
         }
       ]
     },
-    "TableHeat1": {
+    "TableHeat": {
       "fields": [
         {
           "name": "id",
@@ -269,7 +269,7 @@
         ]
       }
     },
-    "TableMaterial1": {
+    "TableMaterial": {
       "fields": [
         {
           "name": "id",
@@ -305,7 +305,7 @@
         ]
       }
     },
-    "TableMaterial2": {
+    "TableMaterialShifted": {
       "fields": [
         {
           "name": "id",
@@ -337,7 +337,7 @@
         ]
       }
     },
-    "TableMaterial3": {
+    "TableMaterialScaled": {
       "fields": [
         {
           "name": "id",
@@ -373,7 +373,7 @@
         ]
       }
     },
-    "TableMaterial4": {
+    "TableMaterialPolynomial": {
       "fields": [
         {
           "name": "id",
@@ -414,7 +414,7 @@
         ]
       }
     },
-    "TableModalDamping1": {
+    "TableModalDamping": {
       "fields": [
         {
           "name": "id",
@@ -446,7 +446,7 @@
         ]
       }
     },
-    "TableMultiVariable0": {
+    "TableOneVariable": {
       "fields": [
         {
           "name": "id",
@@ -500,7 +500,7 @@
         ]
       }
     },
-    "TableMultiVariable1": {
+    "TableMultiVariableOrdered": {
       "fields": [
         {
           "name": "id",
@@ -696,7 +696,7 @@
         }
       ]
     },
-    "TableMultiVariable2": {
+    "TableMultiVariableByPoint": {
       "fields": [
         {
           "name": "id",
@@ -892,7 +892,7 @@
         }
       ]
     },
-    "TableRandomSpectrum1": {
+    "TableRandomSpectrum": {
       "fields": [
         {
           "name": "id",
@@ -988,7 +988,7 @@
         ]
       }
     },
-    "TableStress1": {
+    "TableStress": {
       "fields": [
         {
           "name": "id",

@@ -11,7 +11,7 @@ namespace oor::model
 namespace
 {
 
-constexpr int FIRST_ANAND_FIELD = 3; // PREXF; the nine constants are in fields 3 to 11
+constexpr int FIRST_ANAND_FIELD = 3; // preExponentialFactor; the nine constants are in fields 3 to 11
 
 constexpr const char* ANAND_NAMES[ViscoPlasticMatCard::ANAND_CONSTANTS] = {
     "preExponentialFactor",  "activationEnergy",      "stressMultiplier",
@@ -33,7 +33,7 @@ std::optional<ViscoPlasticMatCard> ViscoPlasticMatFormat::read(FieldReader& read
     }
     else
     {
-        // a common deck leaves A blank for the user subroutine, which is the same as A = 0.0.
+        // a common deck leaves A blank for the user subroutine, which is the same as rateCoefficient = 0.0.
         card.rateCoefficient = reader.real(2, "rateCoefficient", 0.0);
         card.rateTableId = reader.integer(3, "rateTableId", 0);
         card.stressExponent = reader.real(4, "stressExponent", 0.0);
@@ -72,7 +72,10 @@ std::optional<CardProblem> ViscoPlasticMatFormat::check(const ViscoPlasticMatCar
                                CardProblem::fieldNamed("timeExponent") + " must be finite numbers",
                            "rateCoefficient"};
     if (card.rateTableId < 0)
-        return CardProblem{"card.bad-id", std::string(CardProblem::FIELD) + " must be the ID of a TABL3Di, or blank",
+        return CardProblem{"card.bad-id",
+                           std::string(CardProblem::FIELD) +
+                               " must be the ID of a TableOneVariable, TableMultiVariableOrdered or "
+                               "TableMultiVariableByPoint, or blank",
                            "rateTableId"};
     if (card.userSubroutineFlag != 0 && card.userSubroutineFlag != 1)
         return CardProblem{"card.bad-value", std::string(CardProblem::FIELD) + " must be 0 or 1", "userSubroutineFlag"};
@@ -126,8 +129,9 @@ void ViscoPlasticMatTable::setIdAtRow(std::uint32_t row, base::EntityId id)
 
 void ViscoPlasticMatTable::visitReferences(std::uint32_t row, ReferenceVisitor& visitor)
 {
-    // The ID is the one of the material that the card extends; IT3D names a TableMultiVariable0, TableMultiVariable1 or
-    // TableMultiVariable2 (0 when blank, and not in use by the Anand model, whose card leaves it at 0).
+    // The ID is the one of the material that the card extends; rateTableId names a TableOneVariable,
+    // TableMultiVariableOrdered or TableMultiVariableByPoint (0 when blank, and not in use by the Anand model, whose
+    // card leaves it at 0).
     ViscoPlasticMatCard& card = m_cards.edit(row);
     card.id = visitor.visit("id", ReferenceTarget::Material, card.id);
     m_id.set(row, card.id);

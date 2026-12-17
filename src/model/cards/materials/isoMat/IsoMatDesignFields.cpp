@@ -84,9 +84,11 @@ double readField(const IsoMatCard& card, const DesignFieldFacts& facts)
     }
 }
 
-// The one of E, G and NU that the card left blank, if exactly one was and it still holds the value the other two give
-// (G = E/(2(1+NU)), E = 2(1+NU)G, NU = E/(2G) - 1); none when the card gave all three,
-// or only one of E and G (NU is then 0 and nothing is derived), or when the value was edited since.
+// The one of youngsModulus, shearModulus and poissonRatio that the card left blank, if exactly one was and it still
+// holds the value the other two give (shearModulus = youngsModulus/(2(1+poissonRatio)), youngsModulus =
+// 2(1+poissonRatio)shearModulus, poissonRatio = youngsModulus/(2G) - 1); none when the card gave all three, or only one
+// of youngsModulus and shearModulus (poissonRatio is then 0 and nothing is derived), or when the value was edited
+// since.
 std::uint8_t derivedField(const IsoMatCard& card)
 {
     switch (card.blankFields)
@@ -109,8 +111,9 @@ std::uint8_t derivedField(const IsoMatCard& card)
     }
 }
 
-// The card stores E, G and NU resolved, so the one the card left blank follows the other two when they are designed,
-// as the solver derives it again (a field that is designed itself is left as the relation gives it).
+// The card stores youngsModulus, shearModulus and poissonRatio resolved, so the one the card left blank follows the
+// other two when they are designed, as the solver derives it again (a field that is designed itself is left as the
+// relation gives it).
 void writeFields(IsoMatCard& card, std::span<const DesignFieldValue> values)
 {
     const std::uint8_t derived = derivedField(card);

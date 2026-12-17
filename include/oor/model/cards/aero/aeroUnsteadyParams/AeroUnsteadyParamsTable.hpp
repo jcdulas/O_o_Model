@@ -21,7 +21,7 @@ struct AeroUnsteadyParamsFormat
 
 // All the AeroUnsteadyParams cards. The card has no ID (IdSpace::None, category Aero) and a deck may hold one:
 // `finishRead` reports a second one, as it does for the FluidStructureInterface and AxisymFluidSymmetry cards. Its
-// ACSID is a coordinate system (ReferenceTarget::Coordinate). A blank VELOCITY is a NaN in its column.
+// aeroFrameId is a coordinate system (ReferenceTarget::Coordinate). A blank velocity is a NaN in its column.
 class AeroUnsteadyParamsTable final : public TypedTable<AeroUnsteadyParamsTable, AeroUnsteadyParamsCard>
 {
 public:

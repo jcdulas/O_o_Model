@@ -272,8 +272,8 @@ namespace
 
 // The second derivatives of A, B and D with respect to the thicknesses of two plies. The faces of
 // the layers are affine in the thicknesses: with the thickness of layer m, the top of layer k moves by s + [m <= k]
-// and its bottom by s + [m < k], s the slope of the bottom of the stack (0 for a given Z0, -1/2 for a blank one). So
-// A is linear, and for two layers m <= n
+// and its bottom by s + [m < k], s the slope of the bottom of the stack (0 for a given bottomOffset, -1/2 for a blank
+// one). So A is linear, and for two layers m <= n
 //   d2 B / dt_m dt_n = sum_k Q_k (c_top(k) - c_bottom(k)),
 //   d2 D / dt_m dt_n = 2 sum_k Q_k (c_top(k) top_k - c_bottom(k) bottom_k),
 // c_top(k) = (s + [m <= k]) (s + [n <= k]), c_bottom(k) = (s + [m < k]) (s + [n < k]). The two factors are equal

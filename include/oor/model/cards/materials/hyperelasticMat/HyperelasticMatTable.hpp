@@ -19,14 +19,15 @@ struct HyperelasticMatFormat
     [[nodiscard]] static std::optional<HyperelasticMatCard> read(FieldReader& reader);
     static void write(const HyperelasticMatCard& card, FieldWriter& writer);
 
-    // The word of a model (MOONEY, OGDEN, ..., GHEM6) and the model of a word in any case (nothing for another word).
+    // The word of a model (MooneyRivlin, Ogden, ..., GeneralHyperelasticModel6) and the model of a word in any case
+    // (nothing for another word).
     [[nodiscard]] static const char* modelWord(HyperelasticMatModel model) noexcept;
     [[nodiscard]] static std::optional<HyperelasticMatModel> parseModel(std::string_view text) noexcept;
 };
 
 // All the HyperelasticMat cards. The ID is a material ID, in the space every material type shares (IdSpace::Material).
-// The five experiment tables are references to TableStress1 cards (ReferenceTarget::StressTable). K is NaN for a card
-// that has none.
+// The five experiment tables are references to TableStress cards (ReferenceTarget::StressTable). bulkModulus is NaN for
+// a card that has none.
 class HyperelasticMatTable final : public TypedTable<HyperelasticMatTable, HyperelasticMatCard>
 {
 public:

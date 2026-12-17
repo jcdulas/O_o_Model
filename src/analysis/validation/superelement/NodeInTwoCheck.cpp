@@ -21,8 +21,8 @@ struct ListedRun
 
 // A grid point that the SuperelementInteriorNodes lists of two superelements name: a point is interior to one
 // superelement only (a point that two lists of the same superelement name is not at fault). The lists are the runs as
-// written, a THRU range included, so that a range over millions of points costs one comparison. The finding is on the
-// later card of the pair, with the first point they share.
+// written, a Through range included, so that a range over millions of points costs one comparison. The finding is on
+// the later card of the pair, with the first point they share.
 class NodeInTwoCheck final : public ValidationCheck
 {
 public:

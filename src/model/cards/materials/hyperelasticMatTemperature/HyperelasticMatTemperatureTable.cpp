@@ -23,7 +23,7 @@ constexpr const char* COEFFICIENT_C_NAMES[20] = {
 constexpr int MOONEY_COEFFICIENT_D_FIELDS[5] = {11, 20, 29, 38, 47};
 constexpr int OGDEN_COEFFICIENT_D_FIELDS[5] = {9, 10, 11, 12, 13};
 constexpr int OGDEN_EXAMPLE_COEFFICIENT_D_FIELDS[5] = {33, 34, 35, 36,
-                                                       37}; // where a common deck of the OGDEN form has them
+                                                       37}; // where a common deck of the Ogden form has them
 constexpr int BOYCE_COEFFICIENT_D_FIELDS[5] = {17, 18, 19, 20, 21};
 constexpr const char* COEFFICIENT_D_NAMES[5] = {"coefficientD1TableId", "coefficientD2TableId", "coefficientD3TableId",
                                                 "coefficientD4TableId", "coefficientD5TableId"};
@@ -289,7 +289,7 @@ void HyperelasticMatTemperatureTable::setIdAtRow(std::uint32_t row, base::Entity
 void HyperelasticMatTemperatureTable::visitReferences(std::uint32_t row, ReferenceVisitor& visitor)
 {
     HyperelasticMatTemperatureCard& card = m_cards.edit(row);
-    // The ID is the one of the HyperelasticMat that the card extends; the tables are TABLEMi cards.
+    // The ID is the one of the HyperelasticMat that the card extends; the tables are TableMaterial cards.
     card.id = visitor.visit("id", ReferenceTarget::Material, card.id);
     m_id.set(row, card.id);
     const auto visitTable = [&](base::EntityId& table, const char* field)

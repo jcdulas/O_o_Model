@@ -8,10 +8,11 @@ namespace oor::model
 // One SphericalDetonation card (SOL 700): the ignition point of a spherical detonation wave. An Euler element of a high
 // explosive detonates when the wave that left the point at the given time reaches it.
 //
-// Card layout: SphericalDetonation  DID  MID  X  Y  Z  VEL  TIME  fields 1 to 7
-// DID numbers the detonation. MID is the EulerMat of the exploding material (required). X, Y and Z are the coordinates
-// of the point, VEL the speed of the wave and TIME the detonation time; each is zero when blank, and VEL and TIME are
-// not negative (the format draws the limit as zero or more: the default of both is zero).
+// Record: SphericalDetonation;id;matId;pointX;pointY;pointZ;detonationSpeed;detonationTime
+// id numbers the detonation. matId is the EulerMat of the exploding material (required). pointX, pointY and pointZ are
+// the coordinates of the point, detonationSpeed the speed of the wave and detonationTime the detonation time; each is
+// zero when blank, and detonationSpeed and detonationTime are not negative (the format draws the limit as zero or more:
+// the default of both is zero).
 struct SphericalDetonationCard
 {
     base::EntityId id = 0;    // unique among the SphericalDetonation cards

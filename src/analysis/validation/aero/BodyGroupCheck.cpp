@@ -1,8 +1,8 @@
 #include "oor/analysis/validation/aero/AeroChecks.hpp"
 #include "oor/analysis/validation/engine/ValidationContext.hpp"
 #include "oor/analysis/validation/engine/ValidationSupport.hpp"
-#include "oor/model/cards/aero/aeroBody2/AeroBody2Table.hpp"
-#include "oor/model/cards/aero/aeroLiftingPanel1/AeroLiftingPanel1Table.hpp"
+#include "oor/model/cards/aero/aeroBody/AeroBodyTable.hpp"
+#include "oor/model/cards/aero/aeroLiftingPanel/AeroLiftingPanelTable.hpp"
 
 #include <string>
 #include <unordered_set>
@@ -13,8 +13,8 @@ namespace oor::analysis
 namespace
 {
 
-// All the AeroLiftingPanel1 and AeroBody2 cards of one group (IGID) interact, and elements of different groups are
-// uncoupled (format reference): a body whose group no panel has interacts with nothing. Information, not a fault (a
+// All the AeroLiftingPanel and AeroBody cards of one group (interferenceGroupId) interact, and elements of different
+// groups are uncoupled (format): a body whose group no panel has interacts with nothing. Information, not a fault (a
 // model of a body alone is legal); a model with no panel is not judged.
 class BodyGroupCheck final : public ValidationCheck
 {
@@ -28,20 +28,20 @@ public:
     {
         const model::Model& model = context.model();
         std::unordered_set<base::EntityId> panelGroups;
-        forEachCard<model::AeroLiftingPanel1Table>(model,
-                                                   [&](const model::AeroLiftingPanel1Card& card, model::CardLocation)
-                                                   { panelGroups.insert(card.interferenceGroupId); });
+        forEachCard<model::AeroLiftingPanelTable>(model,
+                                                  [&](const model::AeroLiftingPanelCard& card, model::CardLocation)
+                                                  { panelGroups.insert(card.interferenceGroupId); });
         if (panelGroups.empty())
             return;
-        forEachCard<model::AeroBody2Table>(
+        forEachCard<model::AeroBodyTable>(
             model,
-            [&](const model::AeroBody2Card& card, model::CardLocation where)
+            [&](const model::AeroBodyCard& card, model::CardLocation where)
             {
                 if (!panelGroups.contains(card.interferenceGroupId))
                 {
                     sink.reportCard(
                         where, "interferenceGroupId",
-                        "no " + std::string("AeroLiftingPanel1") + " panel is in the group " +
+                        "no " + std::string("AeroLiftingPanel") + " panel is in the group " +
                             std::to_string(card.interferenceGroupId) + ": the body interacts with nothing",
                         "give the body the " + std::string("interferenceGroupId") + " of the panels it interacts with");
                 }

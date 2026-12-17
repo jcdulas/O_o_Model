@@ -9,8 +9,8 @@
 namespace oor::model
 {
 
-// The ROTSEP field of a HybridDampingRotorOptions: whether the rotor stiffness, mass and structural damping are taken
-// out of the hybrid damping calculation. The enumerators are numbered in the order of ROTOR_SEPARATION_WORDS.
+// The rotorSeparation field of a HybridDampingRotorOptions: whether the rotor stiffness, mass and structural damping
+// are taken out of the hybrid damping calculation. The enumerators are numbered in the order of ROTOR_SEPARATION_WORDS.
 enum class RotorSeparation : std::uint8_t
 {
     No,
@@ -20,16 +20,21 @@ enum class RotorSeparation : std::uint8_t
 inline constexpr std::array<std::string_view, 2> ROTOR_SEPARATION_WORDS{"No", "Yes"};
 
 // One HybridDampingRotorOptions card: the parameter damping (structural, material and Rayleigh) of a Case Control
-// RSDAMP or SEDAMP, and the HybridDamping entry of the hybrid modal damping.
+// RotorDampingSelection or SuperelementDampingSelection, and the HybridDamping entry of the hybrid modal damping.
 //
-// Card layout: HybridDampingRotorOptions  ID  G  ALPHA1  ALPHA2  HYBRID  GEFACT  ROTSEP  fields 1 to 7
-//                                        W3  W4  WH                           fields 9 to 11
-// The Case Control RSDAMP (residual structure) and SEDAMP (a superelement) name the card by its ID; once selected, its
-// values, defaults included, replace the damping the PARAM entries give. A blank real is the format
-// reference default: G, ALPHA1, ALPHA2, W3, W4 and WH are 0.0 and GEFACT is 1.0. HYBRID is the number of a
-// HybridDamping (0 when blank: no hybrid damping). W3, W4 and WH are the average frequencies, in radians per unit time,
-// with which the structural, material and hybrid damping of a transient response are turned into equivalent viscous
-// damping: 0.0 means no such damping, and they must not be negative.
+// Record: HybridDampingRotorOptions;id;structuralDamping;alphaCoefficient1;alphaCoefficient2;hybridDampingId;
+//     structuralDampingFactor;rotorSeparation;structuralDampingFrequency;materialDampingFrequency;
+//     hybridDampingFrequency
+// The Case Control RotorDampingSelection (residual structure) and SuperelementDampingSelection (a superelement) name
+// the card by its ID; once selected, its values, defaults included, replace the damping the Parameter entries give. A
+// blank real is the format
+//  default: structuralDamping, alphaCoefficient1, alphaCoefficient2, structuralDampingFrequency,
+//    materialDampingFrequency and hybridDampingFrequency are 0.0 and structuralDampingFactor is 1.0. hybridDampingId is
+//    the number of a
+// HybridDamping (0 when blank: no hybrid damping). structuralDampingFrequency, materialDampingFrequency and
+// hybridDampingFrequency are the average frequencies, in radians per unit time, with which the structural, material and
+// hybrid damping of a transient response are turned into equivalent viscous damping: 0.0 means no such damping, and
+// they must not be negative.
 struct HybridDampingRotorOptionsCard
 {
     base::EntityId id = 0;                // unique among the HybridDampingRotorOptions cards

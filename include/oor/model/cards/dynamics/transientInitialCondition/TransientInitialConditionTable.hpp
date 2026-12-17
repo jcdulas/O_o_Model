@@ -19,8 +19,8 @@ struct TransientInitialConditionFormat
 };
 
 // All the TransientInitialCondition cards. The ID is a set ID shared by the TransientInitialCondition cards
-// (IdSpace::Group, category InitialCondition: the IC command selects the set). G is a grid, scalar or extra point
-// (ScalarOrGridPoint), except for C = -1 where it is a modal coordinate: no reference.
+// (IdSpace::Group, category InitialCondition: the InitialConditionSelection command selects the set). node is a grid,
+// scalar or extra point (ScalarOrGridPoint), except for components = -1 where it is a modal coordinate: no reference.
 class TransientInitialConditionTable final
     : public TypedTable<TransientInitialConditionTable, TransientInitialConditionCard>
 {

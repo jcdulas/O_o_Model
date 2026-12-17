@@ -3,13 +3,13 @@
 # O_o_Model test model: externally evaluated spline (read only, SOL 144)
 #
 # Covers:
-#   - cards: SPLINEX AELISTC
+#   - cards: AeroUserSpline AeroLabelList
 #   - solution: SOL 144 (restrained static aeroelastic trim of the plate wing,
-#     one CAERO1 panel splined by an external spline)
+#     one AeroLiftingPanel panel splined by an external spline)
 #   - outputs: none (read and written by the library, not run)
 # Run notes:
-#   - READ ONLY: a SPLINEX is evaluated by a user supplied spline server (the
-#     GROUP SPLNSRV1 here); the project has no such program, so the solver
+#   - READ ONLY: an AeroUserSpline is evaluated by a user supplied spline server (the
+#     groupName SPLNSRV1 here); the project has no such program, so the solver
 #     cannot run this deck as it stands
 # Written for this project, to exercise the reader.
 # How to run it, what to bring back: validation/models/README.md.
@@ -30,14 +30,14 @@ AeroRigidTrimVariable;1301;AngleOfAttack
 AeroTrim;1;0.5;2.E-4;AngleOfAttack;0.05
 Include;../aero_models/plate_wing.oos
 # One doublet-lattice panel over the plate (4 x 4 boxes).
-AeroLiftingPanelProp1;1000
-AeroLiftingPanel1;1001;1000;;4;4;;;1;0.;0.;0.;200.;0.;1.E+3;0.;200.
+AeroLiftingPanelProp;1000
+AeroLiftingPanel;1001;1000;;4;4;;;1;0.;0.;0.;200.;0.;1.E+3;0.;200.
 # The external spline: dependent points are the boxes of the panel, the
 # independent points the plate grid points; the integer, real and name lists
 # are data for the spline server only.
-IdListSet1;1100;1;Through;15
+IdList;1100;1;Through;15
 AeroComponent;WINGA;AeroPanels;1001
-AeroComponent;WINGS;IdListSet1;1100
+AeroComponent;WINGS;IdList;1100
 AeroBoxList;1201;2;4
 AeroFactorList;1202;0.5;1.
 AeroLabelList;1203;TPS;SMOOTH

@@ -10,23 +10,23 @@
 namespace oor::analysis
 {
 
-// The automatic search of the boundary of part superelements (SuperelementBulkOptions METHOD = AUTO,
-// SuperelementBoundarySearch, SuperelementExcludedNodes, CONFAC): every grid point of a part that is within the
-// tolerance of a grid point of the residual structure or of another part searched automatically, once both are placed,
-// is joined to it. Points of one part never join each other; the grid points of the residual structure take part
-// whether elements use them or not; scalar points have no location and need a SuperelementConnection.
-// SuperelementBoundarySearch restricts the points of SEIDA that are searched against SEIDB (or all others) to its list;
-// SuperelementExcludedNodes keeps its points of SEIDA from joining SEIDB (or any other). The tolerance of each pair of
-// superelements is SuperelementCatalogue::searchTolerance.
+// The automatic search of the boundary of part superelements (SuperelementBulkOptions method = Automatic,
+// SuperelementBoundarySearch, SuperelementExcludedNodes, ConnectionTolerance): every grid point of a part that is
+// within the tolerance of a grid point of the residual structure or of another part searched automatically, once both
+// are placed, is joined to it. Points of one part never join each other; the grid points of the residual structure take
+// part whether elements use them or not; scalar points have no location and need a SuperelementConnection.
+// SuperelementBoundarySearch restricts the points of superelementIdA that are searched against superelementIdB (or all
+// others) to its list; SuperelementExcludedNodes keeps its points of superelementIdA from joining superelementIdB (or
+// any other). The tolerance of each pair of superelements is SuperelementCatalogue::searchTolerance.
 //
 // The pairs are found with a PointCellIndex: time proportional to the number of points.
 class AutomaticBoundarySearch
 {
 public:
     // `residualPoints`: the grid points of the residual structure; `searched`: the placed points of each superelement
-    // whose boundary is searched (the parts and images with METHOD = AUTO; for an external superelement the points of
-    // its SuperelementExternalBoundary). The links go from the point of the superelement with the larger number (the
-    // upstream one) to the point it coincides with, by ascending (superelement, point).
+    // whose boundary is searched (the parts and images with EigenMethodSelection = Automatic; for an external
+    // superelement the points of its SuperelementExternalBoundary). The links go from the point of the superelement
+    // with the larger number (the upstream one) to the point it coincides with, by ascending (superelement, point).
     [[nodiscard]] static std::vector<BoundaryLink> search(const SuperelementCatalogue& catalogue,
                                                           const PlacedPoints& residualPoints,
                                                           const std::map<base::EntityId, PlacedPoints>& searched);

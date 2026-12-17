@@ -34,8 +34,9 @@ protected:
             throw QueryError("tolerance is a relative difference, not negative");
         const model::Model& model = *context.modelPointer();
         // the mass of the model as the grid point weight generator computes it: the non-structural mass of the Case
-        // Control set, in the units of the deck. The table of the file is not multiplied by PARAM,WeightToMass (it
-        // holds the weight of the deck's units: with a WTMASS other than 1 it is the model mass divided by WTMASS).
+        // Control set, in the units of the deck. The table of the file is not multiplied by Parameter WeightToMass (it
+        // holds the weight of the deck's units: with a WeightToMass other than 1 it is the model mass divided by
+        // WeightToMass).
         const MassSetting setting(model, context.exec().pool());
         const analysis::MassOptions options = setting.options();
         const analysis::MassTotals totals = analysis::MassCalculator::total(
@@ -48,7 +49,7 @@ protected:
             if (context.selection().onMissing == OnMissing::Raise)
                 throw QuantityUnavailableError(
                     "no way of obtaining the mass of the result file gave it: the result file has no grid "
-                    "point weight table (PARAM,WeightReferenceNode was not requested)");
+                    "point weight table (Parameter WeightReferenceNode was not requested)");
             return emptyTable(info().defaultColumns());
         }
         double size = 0.0;
@@ -150,7 +151,8 @@ private:
         info.description =
             "The mass and the centre of gravity of the model (the mass of the elements and the non-structural mass, in "
             "the units "
-            "of the deck: the table of the file is not multiplied by PARAM,WeightToMass either) against those of the "
+            "of the deck: the table of the file is not multiplied by Parameter WeightToMass either) against those of "
+            "the "
             "grid "
             "point weight table of the result file (the mean of the three translational "
             "masses of the rigid body mass matrix, and the centre of gravity from the table, measured from its "

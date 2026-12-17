@@ -1,12 +1,12 @@
 [executive]
 # ============================================================================
-# O_o_Model test model: static element tables at the centres, SORT1
+# O_o_Model test model: static element tables at the centres, SortByPoint
 #
 # Covers:
 #   - solution: SOL 101 (linear statics) of the shared element model of
 #     common/elements_model.inc, two subcases
-#   - outputs: the real SORT1 stresses, strains and forces at the element
-#     centres (CENTER: CQUAD4 type 33, CQUADR 228, CTRIAR 227) of every
+#   - outputs: the real SortByPoint stresses, strains and forces at the element
+#     centres (CenterOnly: ShellQuad4 type 33, ShellQuad4Drilling 228, ShellTria3Drilling 227) of every
 #     element family of the model, with the ply tables of the laminates
 # Run notes:
 #   - the centre twin of results_static/static_elements_sort1.oos, which asks

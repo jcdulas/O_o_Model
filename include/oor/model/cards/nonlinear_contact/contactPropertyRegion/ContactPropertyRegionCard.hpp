@@ -9,12 +9,12 @@ namespace oor::model
 {
 
 // One ContactPropertyRegion card: a 3D contact region made of all the elements that have one of the listed properties;
-// the BSID of a ContactBody or ContactBody1 names it. Use properties of one kind only (all shell, all solid or all
-// beam).
+// the surfaceId of a ContactBody or ContactBodyWithParams names it. Use properties of one kind only (all shell, all
+// solid or all beam).
 //
-// Card layout: ContactPropertyRegion  ID  IP1  IP2  IP3  ...        or  BCPROP  ID  IP1  THRU  IP2  IP3  ...
-// over as many continuation lines as needed. The THRU form is the one whose field 3 is THRU, and THRU may appear in
-// fields 3 to 7; the ranges go up and have no BY.
+// Record: ContactPropertyRegion;id;<properties: propId>
+// ... over as many continuation lines as needed. The Through form is the one whose field 3 is Through, and Through may
+// appear in fields 3 to 7; the ranges go up and have no By.
 struct ContactPropertyRegionCard
 {
     // unique among ContactElemSurface, ContactBoxRegion, ContactPropertyRegion and ContactMaterialRegion

@@ -7,8 +7,7 @@ namespace oor::model
 
 // One scalar damper property of a DamperProp card.
 //
-// Card layout (a card defines one to four properties, each of two fields):
-//   DamperProp  PID1  B1  PID2  B2  PID3  B3  PID4  B4
+// Record: DamperProp;id1;damping1;id2;damping2;id3;damping3;id4;damping4
 //
 // A card with several properties gives one DamperPropCard value each, written as a card of its own, so that every
 // property can be renumbered or deleted alone (as a SpringProp with two springs is).

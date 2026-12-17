@@ -1,11 +1,11 @@
 #include "oor/analysis/validation/engine/ValidationSupport.hpp"
 #include "oor/analysis/validation/loads/LoadChecks.hpp"
 #include "oor/model/cards/loads/pointForceLoad/PointForceLoadTable.hpp"
-#include "oor/model/cards/loads/pointForceLoad1/PointForceLoad1Table.hpp"
-#include "oor/model/cards/loads/pointForceLoad2/PointForceLoad2Table.hpp"
+#include "oor/model/cards/loads/pointForceLoadAlongLine/PointForceLoadAlongLineTable.hpp"
+#include "oor/model/cards/loads/pointForceLoadNormal/PointForceLoadNormalTable.hpp"
 #include "oor/model/cards/loads/pointMomentLoad/PointMomentLoadTable.hpp"
-#include "oor/model/cards/loads/pointMomentLoad1/PointMomentLoad1Table.hpp"
-#include "oor/model/cards/loads/pointMomentLoad2/PointMomentLoad2Table.hpp"
+#include "oor/model/cards/loads/pointMomentLoadAlongLine/PointMomentLoadAlongLineTable.hpp"
+#include "oor/model/cards/loads/pointMomentLoadNormal/PointMomentLoadNormalTable.hpp"
 
 namespace oor::analysis
 {
@@ -13,8 +13,8 @@ namespace oor::analysis
 namespace
 {
 
-// A force or a moment on a scalar point: it has a single component and no direction, so FORCE and MOMENT cannot act
-// there (ScalarPointLoad is the load of a scalar point).
+// A force or a moment on a scalar point: it has a single component and no direction, so PointForceLoad and
+// PointMomentLoad cannot act there (ScalarPointLoad is the load of a scalar point).
 class ForceOnScalarPointCheck final : public ValidationCheck
 {
 public:
@@ -28,10 +28,10 @@ public:
     {
         scan<model::PointForceLoadTable>(context, sink);
         scan<model::PointMomentLoadTable>(context, sink);
-        scan<model::PointForceLoad1Table>(context, sink);
-        scan<model::PointForceLoad2Table>(context, sink);
-        scan<model::PointMomentLoad1Table>(context, sink);
-        scan<model::PointMomentLoad2Table>(context, sink);
+        scan<model::PointForceLoadAlongLineTable>(context, sink);
+        scan<model::PointForceLoadNormalTable>(context, sink);
+        scan<model::PointMomentLoadAlongLineTable>(context, sink);
+        scan<model::PointMomentLoadNormalTable>(context, sink);
     }
 
 private:

@@ -28,7 +28,7 @@ typename TableT::CardType cardOf(const model::Model& model, model::CardLocation 
 
 // The position in the 21 values of an AnisoMat3D card (the upper triangle of the 6 x 6 matrix by rows) of the term
 // (row, column).
-std::size_t mat9Index(std::size_t row, std::size_t column) noexcept
+std::size_t anisoMat3DIndex(std::size_t row, std::size_t column) noexcept
 {
     if (column < row)
         std::swap(row, column);
@@ -123,7 +123,7 @@ std::optional<PlaneMaterial> MaterialProperties::planeStress(const model::Model&
                               0.0,
                               0.0,
                               card.shearModulus12};
-        // a G1Z or G2Z blank or zero means no transverse shear flexibility, an infinite
+        // a shearModulus1Z or shearModulus2Z blank or zero means no transverse shear flexibility, an infinite
         // modulus.
         const auto transverse = [](const std::optional<double>& modulus)
         { return modulus && *modulus > 0.0 ? *modulus : std::numeric_limits<double>::infinity(); };
@@ -138,7 +138,8 @@ std::optional<PlaneMaterial> MaterialProperties::planeStress(const model::Model&
         // transverse shear moduli are the yz and zx terms.
         constexpr std::size_t IN_PLANE[3] = {0, 1, 3};
         constexpr std::size_t THROUGH = 2;
-        const auto term = [&](std::size_t row, std::size_t column) { return card.stiffness[mat9Index(row, column)]; };
+        const auto term = [&](std::size_t row, std::size_t column)
+        { return card.stiffness[anisoMat3DIndex(row, column)]; };
         for (std::size_t row = 0; row < 3; ++row)
         {
             for (std::size_t column = 0; column < 3; ++column)

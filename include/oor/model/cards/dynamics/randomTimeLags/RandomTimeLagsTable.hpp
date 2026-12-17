@@ -19,7 +19,7 @@ struct RandomTimeLagsFormat
 };
 
 // All the RandomTimeLags cards. The ID is a set ID shared by the RandomSpectralDensity and RandomTimeLags cards
-// (IdSpace::Group, category Random: the RANDOM command selects the set).
+// (IdSpace::Group, category Random: the RandomAnalysisSelection command selects the set).
 class RandomTimeLagsTable final : public TypedTable<RandomTimeLagsTable, RandomTimeLagsCard>
 {
 public:

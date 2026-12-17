@@ -1,5 +1,5 @@
-// The geometry of the RigidBodySearched: the element has no connectivity, only the grid or point GS where the solver
-// starts its search, so its only node is GS and every quantity is NaN.
+// The geometry of the RigidBodySearched: the element has no connectivity, only the grid or point spotNode where the
+// solver starts its search, so its only node is spotNode and every quantity is NaN.
 
 #include "oor/analysis/adjacency/MeshAdjacency.hpp"
 #include "oor/analysis/geometry/ElementGeometry.hpp"

@@ -18,7 +18,7 @@ struct TableGustSpectrumFormat
     static void write(const TableGustSpectrumCard& card, FieldWriter& writer);
 };
 
-// All the TableGustSpectrum cards. The ID is a random table ID, in the ID space that TableRandomSpectrum1 shares
+// All the TableGustSpectrum cards. The ID is a random table ID, in the ID space that TableRandomSpectrum shares
 // (IdSpace::RandomTable).
 class TableGustSpectrumTable final : public TypedTable<TableGustSpectrumTable, TableGustSpectrumCard>
 {

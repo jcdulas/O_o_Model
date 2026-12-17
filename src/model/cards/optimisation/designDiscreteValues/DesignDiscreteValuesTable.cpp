@@ -13,7 +13,7 @@ namespace
 
 constexpr int FIRST_VALUE_FIELD = 2;
 constexpr int FIELDS_PER_LINE = 8;
-constexpr int RANGE_FIELDS = 5; // first THRU last BY increment
+constexpr int RANGE_FIELDS = 5; // first through last stepKeyword increment
 
 // How close to a whole number of increments the end of a range has to be to count as reached, in increments.
 constexpr double ROUNDING = 1.0e-9;

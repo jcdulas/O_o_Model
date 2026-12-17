@@ -46,7 +46,7 @@
     "integrationOrder": "Specifies the integration order for the associated solid elements.",
     "elementFunction": "Selects the element formulation associated with the property."
   },
-  "AcousticAbsorberBrickProp": {
+  "AcousticAbsorberHexaProp": {
     "synthesize": "Selects between an equivalent response derived from tables and directly supplied coefficients.",
     "damping": "Equivalent damping per unit surface area.",
     "stiffness": "Equivalent stiffness per unit surface area.",
@@ -78,11 +78,11 @@
   "FluidStructureControl": {
     "frequency": "Number of coupling updates per time step. This is an integer update rate."
   },
-  "GeneralFrame3": {
+  "GeneralFrame": {
     "matrixForm": "Selects whether angles are supplied by equations or by multidimensional tables.",
     "methodName": "Rotation convention and axis sequence used to construct the moving frame."
   },
-  "TableMultiVariable0": {
+  "TableOneVariable": {
     "smoothing": "Smoothing option for interpolation along the independent variable."
   },
   "GeneralMatrix": {
@@ -97,7 +97,7 @@
     "node1": "First endpoint of the rod. The vector from node1 to node2 defines its local axial direction.",
     "node2": "Second endpoint of the rod. Its distance from node1 is the undeformed element length."
   },
-  "DesignResp2": {
+  "DesignRespCombined": {
     "function": "Built-in function of every argument value, in the place of an equation: Sum, Average, SumOfSquares, RootSumSquare, Maximum, Minimum, or an envelope of the arguments for a constraint of an optimisation. KreisselmeierSteinhauser is a smooth maximum never below the largest argument; PNorm is the p-norm of the arguments. Alternative to `equationId`.",
     "methodName": "Side of a KreisselmeierSteinhauser function: Maximum or blank for its smooth maximum, Minimum for its smooth minimum, never above the smallest argument. Otherwise the method of BetaFunction or MatchedResponses.",
     "constant1": "Parameter of a KreisselmeierSteinhauser function (50 when blank) or exponent of a PNorm (6 when blank, at least 2): the larger, the closer to the largest argument. Otherwise coefficient 1 of BetaFunction or MatchedResponses (1.0 when blank).",

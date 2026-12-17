@@ -7,7 +7,7 @@ namespace
 {
 
 constexpr int FIRST_AREA_FIELD = 17;
-constexpr int FIELDS_PER_AREA = 8; // one lumped area per line: Y Z C MID and four blank fields
+constexpr int FIELDS_PER_AREA = 8; // one lumped area per line: areaY areaZ C matId and four blank fields
 
 } // namespace
 
@@ -45,7 +45,7 @@ std::optional<BeamLumpedAreaPropCard> BeamLumpedAreaPropFormat::read(FieldReader
         area.y = reader.requiredReal(field, "areaY");
         area.z = reader.requiredReal(field + 1, "areaZ");
         area.fraction = reader.real(field + 2, "areaFraction", 0.0);
-        area.matId = reader.integer(field + 3, "areaMatId", card.matId); // a blank MIDi is MID
+        area.matId = reader.integer(field + 3, "areaMatId", card.matId); // a blank matId<i> is matId
         for (int offset = 4; offset < FIELDS_PER_AREA; ++offset)
         {
             if (!reader.isBlank(field + offset))
@@ -124,7 +124,7 @@ void BeamLumpedAreaPropFormat::write(const BeamLumpedAreaPropCard& card, FieldWr
         writer.real(field, area.y);
         writer.real(field + 1, area.z);
         writer.realUnlessDefault(field + 2, area.fraction, 0.0);
-        writer.integer(field + 3, area.matId); // a blank MIDi is MID: always written
+        writer.integer(field + 3, area.matId); // a blank matId<i> is matId: always written
         field += FIELDS_PER_AREA;
     }
 }

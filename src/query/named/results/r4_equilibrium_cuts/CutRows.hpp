@@ -39,9 +39,10 @@ void turnRows(std::vector<ResultantRow>& rows, const base::Mat3& axes);
 // The same to the axes of the coordinate system `system` of the model (0: nothing changes).
 void turnRowsToSystem(const ResultQueryContext& context, std::vector<ResultantRow>& rows, std::int64_t system);
 
-// True when something carries load across the cut: a grid point of the cut, or a rigid element or an MPC equation (of
-// any set) that links the side to the rest (a part hung on a rigid element has no grid point in common with the rest).
-// `connections` keeps the rigid elements and MPC equations of the model for the cuts of a call (made on first use).
+// True when something carries load across the cut: a grid point of the cut, or a rigid element or a multipoint
+// constraint equation (of any set) that links the side to the rest (a part hung on a rigid element has no grid point in
+// common with the rest). `connections` keeps the rigid elements and multipoint constraint equations of the model for
+// the cuts of a call (made on first use).
 [[nodiscard]] bool hasLoadPath(const ResultQueryContext& context, const CutDefinition& cut,
                                std::unique_ptr<CutConnections>* connections = nullptr);
 

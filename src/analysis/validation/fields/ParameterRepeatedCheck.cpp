@@ -36,14 +36,14 @@ std::string describe(const model::ParameterCard& card)
     return "";
 }
 
-// A parameter of the format reference given twice with different values: the solver takes the last card, so the first
+// A parameter of the format given twice with different values: the solver takes the last card, so the first
 // is dead text. Only the parameters the catalogue knows are judged (the names of a pre-processor may be repeated on
 // purpose), and each model on its own (a part superelement has parameters of its own).
 class ParameterRepeatedCheck final : public ValidationCheck
 {
 public:
     static constexpr CheckInfo INFO{"field.parameter-repeated", base::Severity::Warning, "fields",
-                                    "A parameter of the format reference is given twice with different values."};
+                                    "A parameter of the format is given twice with different values."};
 
     [[nodiscard]] const CheckInfo& info() const noexcept override { return INFO; }
 

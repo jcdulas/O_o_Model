@@ -12,22 +12,22 @@
 namespace oor::analysis
 {
 
-// Which card the boxes come from, by its card type. An AeroLiftingPanel1 is a lattice of chord boxes; an
-// AeroStripPanel4 and an AeroPistonPanel5 are made of strips, which are boxes that span the whole chord (one chordwise
+// Which card the boxes come from, by its card type. An AeroLiftingPanel is a lattice of chord boxes; an
+// AeroStripPanel and an AeroPistonPanel are made of strips, which are boxes that span the whole chord (one chordwise
 // box).
 enum class AeroPanelKind : std::uint8_t
 {
-    AeroLiftingPanel1,
-    AeroStripPanel4,
-    AeroPistonPanel5
+    AeroLiftingPanel,
+    AeroStripPanel,
+    AeroPistonPanel
 };
 
-// The card type of a kind of panel ("AeroLiftingPanel1"); a message names it by its keyword (model::cardLabel).
+// The card type of a kind of panel ("AeroLiftingPanel"); a message names it by its keyword (model::cardLabel).
 [[nodiscard]] std::string_view aeroPanelKindName(AeroPanelKind kind) noexcept;
 
 // The boxes of one macro element in the basic system, one entry in each array per box, in the order of the box IDs: the
 // box with the span index s and the chord index c (counted from the leading edge and from the inboard edge) has the ID
-// `eid + s * chordBoxes + c`, which is how the format reference numbers them.
+// `eid + s * chordBoxes + c`, which is how the format numbers them.
 //
 // The four corners of a box are numbered as the panel is: 1 and 2 on the inboard side (leading edge, trailing edge), 3
 // and 4 on the outboard side (trailing edge, leading edge), so that the right-hand normal of 1-2-3-4 points up for a
@@ -44,7 +44,7 @@ enum class AeroPanelKind : std::uint8_t
 struct AeroPanelBoxes
 {
     base::EntityId eid = 0; // the macro element that owns the boxes
-    AeroPanelKind kind = AeroPanelKind::AeroLiftingPanel1;
+    AeroPanelKind kind = AeroPanelKind::AeroLiftingPanel;
     std::int32_t chordBoxes = 0;
     std::int32_t spanBoxes = 0;
 
@@ -65,26 +65,27 @@ struct AeroPanelBoxes
     [[nodiscard]] std::size_t boxCount() const noexcept { return boxId.size(); }
 };
 
-// The boxes of the panel with this EID (an AeroLiftingPanel1, AeroStripPanel4 or AeroPistonPanel5). The leading edge
-// points are taken from their system CP to the basic system; point 2 is X12 behind point 1 and point 3 X43 behind point
-// 4 along the x axis of the aerodynamic coordinate system (the ACSID of the AeroUnsteadyParams card, else of the
-// AeroStaticParams card, else the basic system). The division points are the equal fractions of NSPAN and NCHORD, or
-// the values of the AeroFactorList LSPAN and LCHORD, used as they are (the first and last need not be 0 and 1). Throws
-// GeometryError when there is no such panel, a division list is missing or has fewer than two points, the panel has
-// more than a million boxes (a mistyped count) or its last box ID would be above the largest ID, and
-// CoordinateSystemError when a coordinate system cannot be resolved.
+// The boxes of the panel with this id (an AeroLiftingPanel, AeroStripPanel or AeroPistonPanel). The leading edge points
+// are taken from their system positionFrameId to the basic system; point 2 is rootChord behind point 1 and point 3
+// tipChord behind point 4 along the x axis of the aerodynamic coordinate system (the aeroFrameId of the
+// AeroUnsteadyParams card, else of the AeroStaticParams card, else the basic system). The division points are the equal
+// fractions of spanBoxCount and chordBoxCount, or the values of the AeroFactorList spanDivisionListId and
+// chordDivisionListId, used as they are (the first and last need not be 0 and 1). Throws GeometryError when there is no
+// such panel, a division list is missing or has fewer than two points, the panel has more than a million boxes (a
+// mistyped count) or its last box ID would be above the largest ID, and CoordinateSystemError when a coordinate system
+// cannot be resolved.
 [[nodiscard]] AeroPanelBoxes aeroPanelBoxes(const model::Model& model, base::EntityId eid);
 
-// The boxes of every AeroLiftingPanel1, AeroStripPanel4 and AeroPistonPanel5 panel of the model, ordered by EID; a
-// panel whose boxes cannot be made (the problem the function above throws for) is left out and its EID is put in
+// The boxes of every AeroLiftingPanel, AeroStripPanel and AeroPistonPanel panel of the model, ordered by id; a
+// panel whose boxes cannot be made (the problem the function above throws for) is left out and its id is put in
 // `skipped` when it is given.
 [[nodiscard]] std::vector<AeroPanelBoxes> allAeroPanelBoxes(const model::Model& model,
                                                             std::vector<base::EntityId>* skipped = nullptr);
 
-// What the outline of a panel card needs from the model, for the cards that have no box geometry (AeroBody2 and
-// AeroMachBoxPanel3) and for the table of panels: the points of the card in the basic system and the direction of the
-// flow. The chords of a panel run along that direction, so the span of an AeroLiftingPanel1, AeroMachBoxPanel3,
-// AeroStripPanel4 or AeroPistonPanel5 is the distance between its two chords (the part of the vector from point 1 to
+// What the outline of a panel card needs from the model, for the cards that have no box geometry (AeroBody and
+// AeroMachBoxPanel) and for the table of panels: the points of the card in the basic system and the direction of the
+// flow. The chords of a panel run along that direction, so the span of an AeroLiftingPanel, AeroMachBoxPanel,
+// AeroStripPanel or AeroPistonPanel is the distance between its two chords (the part of the vector from point 1 to
 // point 4 that is perpendicular to the flow), and its area the trapezoid (x12 + x43) / 2 times that span, which is the
 // sum of the areas of its boxes.
 class PanelFrame
@@ -98,8 +99,8 @@ public:
     // A point given in the system `cp` of its card, in the basic system. Throws CoordinateSystemError when the system
     // cannot be resolved.
     [[nodiscard]] base::Vec3 toBasic(base::EntityId cp, const base::Vec3& point);
-    // The unit vector of the flow: the x axis of the aerodynamic coordinate system (the ACSID of the AeroUnsteadyParams
-    // card, else of the AeroStaticParams card, else the basic system), in the basic system. Throws
+    // The unit vector of the flow: the x axis of the aerodynamic coordinate system (the aeroFrameId of the
+    // AeroUnsteadyParams card, else of the AeroStaticParams card, else the basic system), in the basic system. Throws
     // CoordinateSystemError.
     [[nodiscard]] base::Vec3 flowDirection();
     // The distance between two chords of a panel whose leading edge points are given in the basic system.

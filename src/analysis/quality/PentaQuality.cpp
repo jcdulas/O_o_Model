@@ -4,7 +4,7 @@
 // clang-format off
 // The pentahedron (wedge): six corners and up to nine mid-side nodes.
 //
-//   aspect ratio   longest edge over shortest edge (format reference GEOMCHECK PEN_AR)
+//   aspect ratio   longest edge over shortest edge (GeometryCheck PEN_AR)
 //   interior angles  the angles of the two triangular and the three quadrilateral faces
 //   face warp      the smallest cosine between the normals at diagonally opposite corners of a quadrilateral
 //                  face (PEN_WARP)

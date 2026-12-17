@@ -28,8 +28,8 @@
 #include "oor/model/cards/solution_control/nonlinearStaticParams/NonlinearStaticParamsTable.hpp"
 #include "oor/model/cards/solution_control/nonlinearTimeSteps/NonlinearTimeStepsTable.hpp"
 #include "oor/model/cards/solution_control/referenceRotor/ReferenceRotorTable.hpp"
+#include "oor/model/cards/solution_control/residualVectorDofList/ResidualVectorDofListTable.hpp"
 #include "oor/model/cards/solution_control/residualVectorDofs/ResidualVectorDofsTable.hpp"
-#include "oor/model/cards/solution_control/residualVectorDofs1/ResidualVectorDofs1Table.hpp"
 #include "oor/model/cards/solution_control/resultFileModules/ResultFileModulesTable.hpp"
 #include "oor/model/cards/solution_control/resultMetadata/ResultMetadataTable.hpp"
 #include "oor/model/cards/solution_control/rotorAxisym/RotorAxisymTable.hpp"
@@ -442,13 +442,14 @@ void registerSolutionControlColumns(StoredColumnCatalogue& catalogue)
             { return exportVariableColumn(model->template table<ResidualVectorDofsTable>().componentColumn()); });
     }
     {
-        using model::ResidualVectorDofs1Table;
-        const std::uint16_t type = model::typeIndexOf<ResidualVectorDofs1Table>();
-        registerColumn(catalogue, type, "components", [](const auto& model)
-                       { return exportColumn(model->template table<ResidualVectorDofs1Table>().componentsColumn()); });
+        using model::ResidualVectorDofListTable;
+        const std::uint16_t type = model::typeIndexOf<ResidualVectorDofListTable>();
+        registerColumn(
+            catalogue, type, "components", [](const auto& model)
+            { return exportColumn(model->template table<ResidualVectorDofListTable>().componentsColumn()); });
         registerColumn(
             catalogue, type, "runs", [](const auto& model)
-            { return exportVariableColumn(model->template table<ResidualVectorDofs1Table>().runsColumn()); });
+            { return exportVariableColumn(model->template table<ResidualVectorDofListTable>().runsColumn()); });
     }
     {
         using model::StochasticParamsTable;

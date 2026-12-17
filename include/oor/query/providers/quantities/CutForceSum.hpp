@@ -35,8 +35,8 @@ struct CutTableSum
 // constraint forces and multiPointConstrForce.
 //
 // What links the two sides and is not counted is named, and the sum is then not complete: a connection whose
-// multiPointConstrForce rows cannot be split, an element of the side with no grid point force (a type GPFORCE does not
-// cover), a grid point of the cut with no row (GPFORCE asked for a set that leaves it out).
+// multiPointConstrForce rows cannot be split, an element of the side with no grid point force (a type NodeForceOutput
+// does not cover), a grid point of the cut with no row (NodeForceOutput asked for a set that leaves it out).
 class CutForceSum
 {
 public:
@@ -65,7 +65,8 @@ public:
         std::vector<std::uint32_t> rows;
     };
 
-    // The sum about `point` (basic system). `connections` are the cut connections of the MPC selection of the table.
+    // The sum about `point` (basic system). `connections` are the cut connections of the MultiPointConstrSelection
+    // selection of the table.
     [[nodiscard]] static CutTableSum of(const NodePointForceTable& table, const CutDefinition& cut,
                                         const std::vector<CutConnection>& connections,
                                         const std::array<double, 3>& point, const NodePositions& positions,

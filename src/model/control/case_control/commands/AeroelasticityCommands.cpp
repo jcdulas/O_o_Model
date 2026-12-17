@@ -3,7 +3,7 @@
 namespace oor::model
 {
 
-// format reference "Aerodynamic Analysis" and "Fluid-Structure Analysis": configuration, symmetry flags, trim, flutter,
+// format "Aerodynamic Analysis" and "Fluid-Structure Analysis": configuration, symmetry flags, trim, flutter,
 // gust.
 void defineAeroelasticityCommands(CommandCatalogue& commands)
 {

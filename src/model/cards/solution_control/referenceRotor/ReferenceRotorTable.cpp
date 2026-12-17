@@ -8,7 +8,7 @@ namespace oor::model
 namespace
 {
 
-// The rotors go up, with an increment that BY may give.
+// The rotors go up, with an increment that By may give.
 constexpr ContactRunRules RULES{.allowBy = true, .allowDescending = false};
 
 constexpr int FIRST_ROTOR_FIELD = 3;

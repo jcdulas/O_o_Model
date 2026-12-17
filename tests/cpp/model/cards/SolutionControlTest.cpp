@@ -1,28 +1,28 @@
-// Checks of the cards of solution control, dynamics, damping, random analysis and tables (FreqBetweenModes3 to
-// FreqModeFractions5, BucklingEigenMethod, ComplexEigenMethod, ComplexEigenPoles, TransientTimeSteps,
-// NonlinearTimeSteps, NonlinearStaticParams, ArcLengthParams, TransientInitialCondition, TF, DynamicLoadDelay,
-// DynamicLoadPhase, TableModalDamping1, TableRandomSpectrum1, TableGustSpectrum, TableDynamic5, RandomSpectralDensity,
-// RandomTimeLags, ModeTracking, ModelParams, RotordynamicParams, RotorLineNodes, CrossSpectrumPair, ResidualVectorDofs,
-// ResidualVectorDofs1, RotorUnbalanceLoad, DirectTable): the positions of the fields on the continuation lines, the
-// defaults (stored resolved or left blank), the errors by field, the references and the way the ID spaces and the Case
-// Control commands resolve and renumber.
+// Checks of the cards of solution control, dynamics, damping, random analysis and tables (FreqBetweenModes to
+// FreqModeFractions, BucklingEigenMethod, ComplexEigenMethod, ComplexEigenPoles, TransientTimeSteps,
+// NonlinearTimeSteps, NonlinearStaticParams, ArcLengthParams, TransientInitialCondition, TransferFunction,
+// DynamicLoadDelay, DynamicLoadPhase, TableModalDamping, TableRandomSpectrum, TableGustSpectrum,
+// TableDynamicTwoVariables, RandomSpectralDensity, RandomTimeLags, ModeTracking, ModelParams, RotordynamicParams,
+// RotorLineNodes, CrossSpectrumPair, ResidualVectorDofs, ResidualVectorDofList, RotorUnbalanceLoad, DirectTable): the
+// positions of the fields on the continuation lines, the defaults (stored resolved or left blank), the errors by field,
+// the references and the way the ID spaces and the Case Control commands resolve and renumber.
 
 #include "oor/model/cards/dynamics/bucklingEigenMethod/BucklingEigenMethodTable.hpp"
 #include "oor/model/cards/dynamics/complexEigenMethod/ComplexEigenMethodTable.hpp"
 #include "oor/model/cards/dynamics/complexEigenPoles/ComplexEigenPolesTable.hpp"
 #include "oor/model/cards/dynamics/dynamicLoadDelay/DynamicLoadDelayTable.hpp"
 #include "oor/model/cards/dynamics/dynamicLoadPhase/DynamicLoadPhaseTable.hpp"
-#include "oor/model/cards/dynamics/freqBetweenModes3/FreqBetweenModes3Table.hpp"
-#include "oor/model/cards/dynamics/freqModeFractions5/FreqModeFractions5Table.hpp"
-#include "oor/model/cards/dynamics/freqResponseLoad1/FreqResponseLoad1Table.hpp"
-#include "oor/model/cards/dynamics/freqSpreadAroundModes4/FreqSpreadAroundModes4Table.hpp"
+#include "oor/model/cards/dynamics/freqBetweenModes/FreqBetweenModesTable.hpp"
+#include "oor/model/cards/dynamics/freqModeFractions/FreqModeFractionsTable.hpp"
+#include "oor/model/cards/dynamics/freqResponseLoadRealImag/FreqResponseLoadRealImagTable.hpp"
+#include "oor/model/cards/dynamics/freqSpreadAroundModes/FreqSpreadAroundModesTable.hpp"
 #include "oor/model/cards/dynamics/lanczosEigenMethod/LanczosEigenMethodTable.hpp"
 #include "oor/model/cards/dynamics/randomSpectralDensity/RandomSpectralDensityTable.hpp"
 #include "oor/model/cards/dynamics/randomTimeLags/RandomTimeLagsTable.hpp"
 #include "oor/model/cards/dynamics/rotorUnbalanceLoad/RotorUnbalanceLoadTable.hpp"
 #include "oor/model/cards/dynamics/transferFunction/TransferFunctionTable.hpp"
 #include "oor/model/cards/dynamics/transientInitialCondition/TransientInitialConditionTable.hpp"
-#include "oor/model/cards/dynamics/transientTableLoad1/TransientTableLoad1Table.hpp"
+#include "oor/model/cards/dynamics/transientTableLoad/TransientTableLoadTable.hpp"
 #include "oor/model/cards/matrices/directTable/DirectTableTable.hpp"
 #include "oor/model/cards/solution_control/arcLengthParams/ArcLengthParamsTable.hpp"
 #include "oor/model/cards/solution_control/crossSpectrumPair/CrossSpectrumPairTable.hpp"
@@ -30,15 +30,15 @@
 #include "oor/model/cards/solution_control/modelParams/ModelParamsTable.hpp"
 #include "oor/model/cards/solution_control/nonlinearStaticParams/NonlinearStaticParamsTable.hpp"
 #include "oor/model/cards/solution_control/nonlinearTimeSteps/NonlinearTimeStepsTable.hpp"
+#include "oor/model/cards/solution_control/residualVectorDofList/ResidualVectorDofListTable.hpp"
 #include "oor/model/cards/solution_control/residualVectorDofs/ResidualVectorDofsTable.hpp"
-#include "oor/model/cards/solution_control/residualVectorDofs1/ResidualVectorDofs1Table.hpp"
 #include "oor/model/cards/solution_control/rotorLineNodes/RotorLineNodesTable.hpp"
 #include "oor/model/cards/solution_control/rotordynamicParams/RotordynamicParamsTable.hpp"
 #include "oor/model/cards/solution_control/transientTimeSteps/TransientTimeStepsTable.hpp"
-#include "oor/model/cards/tables/tableDynamic5/TableDynamic5Table.hpp"
+#include "oor/model/cards/tables/tableDynamicTwoVariables/TableDynamicTwoVariablesTable.hpp"
 #include "oor/model/cards/tables/tableGustSpectrum/TableGustSpectrumTable.hpp"
-#include "oor/model/cards/tables/tableModalDamping1/TableModalDamping1Table.hpp"
-#include "oor/model/cards/tables/tableRandomSpectrum1/TableRandomSpectrum1Table.hpp"
+#include "oor/model/cards/tables/tableModalDamping/TableModalDampingTable.hpp"
+#include "oor/model/cards/tables/tableRandomSpectrum/TableRandomSpectrumTable.hpp"
 #include "oor/model/control/case_control/CaseControl.hpp"
 #include "oor/model/references/ReferenceChecker.hpp"
 #include "oor/model/references/Renumbering.hpp"
@@ -133,66 +133,72 @@ constexpr double INFINITE_END = 1.0E20;
 
 // ------------------------------------------------------------------------------------------------ frequency sets
 
-TEST_CASE("FreqBetweenModes3, FreqSpreadAroundModes4 and FreqModeFractions5 have their defaults, their fields and join "
-          "the frequency sets", "[model][cards]")
+TEST_CASE(
+    "FreqBetweenModes, FreqSpreadAroundModes and FreqModeFractions have their defaults, their fields and join "
+    "the frequency sets",
+    "[model][cards]")
 {
     Model model = readBulk(
-        "FreqBetweenModes3;1;25.\n"
-        "FreqBetweenModes3;2;15.;1500.;Logarithmic;6;1.5\n"
-        "FreqSpreadAroundModes4;3\n"
-        "FreqSpreadAroundModes4;4;4.;80.;0.03;5\n"
-        "FreqModeFractions5;5;;;0.5\n"
-        "FreqModeFractions5;6;1.;9.;1.;2.;3.;4.;5.;6.;7.\n"
+        "FreqBetweenModes;1;25.\n"
+        "FreqBetweenModes;2;15.;1500.;Logarithmic;6;1.5\n"
+        "FreqSpreadAroundModes;3\n"
+        "FreqSpreadAroundModes;4;4.;80.;0.03;5\n"
+        "FreqModeFractions;5;;;0.5\n"
+        "FreqModeFractions;6;1.;9.;1.;2.;3.;4.;5.;6.;7.\n"
         "FreqList;3;1.;2.\n"
-        "FreqLinearSteps1;3;3.;1.");
-    FreqBetweenModes3Card freq3 = cardAt<FreqBetweenModes3Table>(model, 0);
-    REQUIRE(
-        (freq3.id == 1 && freq3.frequency1 == 25.0 && freq3.frequency2 == 25.0)); // a blank F2 is F1, stored resolved
-    REQUIRE((freq3.kind == FrequencySpacing::Linear && freq3.frequencyCount == 10 && freq3.clustering == 1.0));
-    freq3 = cardAt<FreqBetweenModes3Table>(model, 1);
-    REQUIRE((freq3.frequency2 == 1500.0 && freq3.kind == FrequencySpacing::Log && freq3.frequencyCount == 6 &&
-             freq3.clustering == 1.5));
-    FreqSpreadAroundModes4Card freq4 = cardAt<FreqSpreadAroundModes4Table>(model, 0);
-    REQUIRE((freq4.frequency1 == 0.0 && freq4.frequency2 == INFINITE_END && freq4.frequencySpread == 0.1 &&
-             freq4.frequencyCount == 3));
-    freq4 = cardAt<FreqSpreadAroundModes4Table>(model, 1);
-    REQUIRE((freq4.frequency1 == 4.0 && freq4.frequency2 == 80.0 && freq4.frequencySpread == 0.03 &&
-             freq4.frequencyCount == 5));
-    FreqModeFractions5Card freq5 = cardAt<FreqModeFractions5Table>(model, 0);
-    REQUIRE(
-        (freq5.frequency1 == 0.0 && freq5.frequency2 == INFINITE_END && freq5.fractions == std::vector<double>{0.5}));
-    freq5 = cardAt<FreqModeFractions5Table>(model, 1);
-    REQUIRE((freq5.frequency1 == 1.0 && freq5.frequency2 == 9.0));
-    REQUIRE(freq5.fractions == std::vector<double>{1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0});
-    // The set ID is shared with FreqList and FreqLinearSteps1: the cards of the set 3 are one FreqBetweenModes3-less
+        "FreqLinearSteps;3;3.;1.");
+    FreqBetweenModesCard freqBetweenModes = cardAt<FreqBetweenModesTable>(model, 0);
+    REQUIRE((freqBetweenModes.id == 1 && freqBetweenModes.frequency1 == 25.0 &&
+             freqBetweenModes.frequency2 == 25.0)); // a blank F2 is F1, stored resolved
+    REQUIRE((freqBetweenModes.kind == FrequencySpacing::Linear && freqBetweenModes.frequencyCount == 10 &&
+             freqBetweenModes.clustering == 1.0));
+    freqBetweenModes = cardAt<FreqBetweenModesTable>(model, 1);
+    REQUIRE((freqBetweenModes.frequency2 == 1500.0 && freqBetweenModes.kind == FrequencySpacing::Log &&
+             freqBetweenModes.frequencyCount == 6 && freqBetweenModes.clustering == 1.5));
+    FreqSpreadAroundModesCard freqSpreadAroundModes = cardAt<FreqSpreadAroundModesTable>(model, 0);
+    REQUIRE((freqSpreadAroundModes.frequency1 == 0.0 && freqSpreadAroundModes.frequency2 == INFINITE_END &&
+             freqSpreadAroundModes.frequencySpread == 0.1 && freqSpreadAroundModes.frequencyCount == 3));
+    freqSpreadAroundModes = cardAt<FreqSpreadAroundModesTable>(model, 1);
+    REQUIRE((freqSpreadAroundModes.frequency1 == 4.0 && freqSpreadAroundModes.frequency2 == 80.0 &&
+             freqSpreadAroundModes.frequencySpread == 0.03 && freqSpreadAroundModes.frequencyCount == 5));
+    FreqModeFractionsCard freqModeFractions = cardAt<FreqModeFractionsTable>(model, 0);
+    REQUIRE((freqModeFractions.frequency1 == 0.0 && freqModeFractions.frequency2 == INFINITE_END &&
+             freqModeFractions.fractions == std::vector<double>{0.5}));
+    freqModeFractions = cardAt<FreqModeFractionsTable>(model, 1);
+    REQUIRE((freqModeFractions.frequency1 == 1.0 && freqModeFractions.frequency2 == 9.0));
+    REQUIRE(freqModeFractions.fractions == std::vector<double>{1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0});
+    // The set ID is shared with FreqList and FreqLinearSteps: the cards of the set 3 are one FreqBetweenModes-less
     // set of three kinds.
     REQUIRE(cardsOfSet(model, CardCategory::Frequency, 3).size() == 3);
-    REQUIRE(model.findTable<FreqSpreadAroundModes4Table>()->INFO.idSpace == base::IdSpace::Group);
+    REQUIRE(model.findTable<FreqSpreadAroundModesTable>()->INFO.idSpace == base::IdSpace::Group);
     requireRoundTrip(model);
 
     // The defaults are left blank when written.
-    const Model plain = readBulk("FreqBetweenModes3;1;20.;30.\nFreqSpreadAroundModes4;2\nFreqModeFractions5;3;;;0.5");
+    const Model plain = readBulk("FreqBetweenModes;1;20.;30.\nFreqSpreadAroundModes;2\nFreqModeFractions;3;;;0.5");
 
     oor::testing::requireModelFileRoundTrip(plain);
 
-    expectInvalid("FreqBetweenModes3;1;-1.", "frequency1");
-    expectInvalid("FreqBetweenModes3;1;0.;30.;Logarithmic", "frequency1");
-    expectInvalid("FreqBetweenModes3;1;20.;10.", "frequency2");
-    expectInvalid("FreqBetweenModes3;1;20.;30.;Logarithmic;1", "frequencyCount");
-    expectInvalid("FreqBetweenModes3;1;20.;30.;Logarithmic;10;0.", "clustering");
-    expectInvalid("FreqBetweenModes3;1;20.;30.;CUBIC", "kind");
-    expectInvalid("FreqBetweenModes3;1", "frequency1");
-    expectInvalid("FreqSpreadAroundModes4;1;0.;10.;1.5", "frequencySpread");
-    expectInvalid("FreqSpreadAroundModes4;1;10.;5.", "frequency2");
-    expectInvalid("FreqSpreadAroundModes4;1;0.;10.;0.1;0", "frequencyCount");
-    expectInvalid("FreqModeFractions5;1", "fraction1");
-    expectInvalid("FreqModeFractions5;1;0.;10.;-1.", "fractions");
-    expectInvalid("FreqModeFractions5;1;5.;5.;1.", "frequency2");
+    expectInvalid("FreqBetweenModes;1;-1.", "frequency1");
+    expectInvalid("FreqBetweenModes;1;0.;30.;Logarithmic", "frequency1");
+    expectInvalid("FreqBetweenModes;1;20.;10.", "frequency2");
+    expectInvalid("FreqBetweenModes;1;20.;30.;Logarithmic;1", "frequencyCount");
+    expectInvalid("FreqBetweenModes;1;20.;30.;Logarithmic;10;0.", "clustering");
+    expectInvalid("FreqBetweenModes;1;20.;30.;CUBIC", "kind");
+    expectInvalid("FreqBetweenModes;1", "frequency1");
+    expectInvalid("FreqSpreadAroundModes;1;0.;10.;1.5", "frequencySpread");
+    expectInvalid("FreqSpreadAroundModes;1;10.;5.", "frequency2");
+    expectInvalid("FreqSpreadAroundModes;1;0.;10.;0.1;0", "frequencyCount");
+    expectInvalid("FreqModeFractions;1", "fraction1");
+    expectInvalid("FreqModeFractions;1;0.;10.;-1.", "fractions");
+    expectInvalid("FreqModeFractions;1;5.;5.;1.", "frequency2");
 }
 
 // ------------------------------------------------------------------------------------------------ eigenvalue methods
 
-TEST_CASE("BucklingEigenMethod resolves NDP and NDN from NEP, and its point is a node reference", "[model][cards]")
+TEST_CASE(
+    "BucklingEigenMethod resolves desiredPositiveModeCount and desiredNegativeModeCount from estimatedModeCount, and "
+    "its point is a node reference",
+    "[model][cards]")
 {
     Model model = readBulk(
         "Node;5;;0.;0.;0.\nBucklingEigenMethod;1;InverseIteration;0.;80.;15\nBucklingEigenMethod;2;SturmInverse;1.5;"
@@ -201,7 +207,7 @@ TEST_CASE("BucklingEigenMethod resolves NDP and NDN from NEP, and its point is a
     BucklingEigenMethodCard card = cardAt<BucklingEigenMethodTable>(model, 0);
     REQUIRE((card.method == BucklingMethod::Inv && card.lowerEigenvalue == 0.0 && card.upperEigenvalue == 80.0));
     REQUIRE((card.estimatedModeCount == 15 && card.desiredPositiveModeCount == 45 &&
-             card.desiredNegativeModeCount == 45)); // 3 * NEP, stored resolved
+             card.desiredNegativeModeCount == 45)); // 3 * estimatedModeCount, stored resolved
     REQUIRE((card.norm == BucklingNorm::Max && card.normNode == 0 && card.normComponent == 0));
     card = cardAt<BucklingEigenMethodTable>(model, 1);
     REQUIRE((card.method == BucklingMethod::Sinv && card.estimatedModeCount == 3 &&
@@ -245,7 +251,7 @@ TEST_CASE("ComplexEigenMethod has the lines of its search regions in the layout 
     REQUIRE((card.regions[0].omegaB == 4.5 && card.regions[0].regionWidth == 5.5 &&
              card.regions[0].estimatedModeCount == 7));
     REQUIRE(card.regions[0].desiredModeCount ==
-            21); // a blank NDJ of the inverse power method is 3 * NEJ, stored resolved
+            21); // a blank desiredModeCount of the inverse power method is 3 * estimatedModeCount, stored resolved
     REQUIRE((card.regions[1].alphaA == 12.0 && card.regions[1].omegaA == 24.0 && card.regions[1].regionWidth == 1.0));
     REQUIRE((card.regions[1].estimatedModeCount == 0 && card.regions[1].desiredModeCount == 0));
     card = cardAt<ComplexEigenMethodTable>(model, 1);
@@ -312,7 +318,8 @@ TEST_CASE("ComplexEigenPoles has one or two poles and goes with the ComplexEigen
 
 // ------------------------------------------------------------------------------------------------ time steps
 
-TEST_CASE("TSTEP has one interval a line and TSTEPNL its defaults from its method", "[model][cards]")
+TEST_CASE("TransientTimeSteps has one interval a line and NonlinearTimeSteps its defaults from its method",
+          "[model][cards]")
 {
     const Model model = readBulk(
         "TransientTimeSteps;1;12;0.002;4;8;0.02;;16;0.2;2\n"
@@ -321,18 +328,21 @@ TEST_CASE("TSTEP has one interval a line and TSTEPNL its defaults from its metho
         "NonlinearTimeSteps;3;50;0.1;;PseudoFullNewtonTangent;-1\n"
         "NonlinearTimeSteps;4;50;0.1\n"
         "NonlinearTimeSteps;5;50;0.1;;Automatic;;-5");
-    const TransientTimeStepsCard tstep = cardAt<TransientTimeStepsTable>(model);
-    REQUIRE(tstep.intervals.size() == 3);
-    REQUIRE((tstep.intervals[0].stepCount == 12 && tstep.intervals[0].timeStep == 0.002 &&
-             tstep.intervals[0].outputInterval == 4));
-    REQUIRE((tstep.intervals[1].stepCount == 8 && tstep.intervals[1].timeStep == 0.02 &&
-             tstep.intervals[1].outputInterval == 1));
-    REQUIRE((tstep.intervals[2].stepCount == 16 && tstep.intervals[2].timeStep == 0.2 &&
-             tstep.intervals[2].outputInterval == 2));
+    const TransientTimeStepsCard transientTimeStepsCard = cardAt<TransientTimeStepsTable>(model);
+    REQUIRE(transientTimeStepsCard.intervals.size() == 3);
+    REQUIRE((transientTimeStepsCard.intervals[0].stepCount == 12 &&
+             transientTimeStepsCard.intervals[0].timeStep == 0.002 &&
+             transientTimeStepsCard.intervals[0].outputInterval == 4));
+    REQUIRE((transientTimeStepsCard.intervals[1].stepCount == 8 &&
+             transientTimeStepsCard.intervals[1].timeStep == 0.02 &&
+             transientTimeStepsCard.intervals[1].outputInterval == 1));
+    REQUIRE((transientTimeStepsCard.intervals[2].stepCount == 16 &&
+             transientTimeStepsCard.intervals[2].timeStep == 0.2 &&
+             transientTimeStepsCard.intervals[2].outputInterval == 2));
     requireRoundTrip(model);
 
-    // METHOD ADAPT: KSTEP 2 and MAXITER 10, stored resolved. The tolerances that depend on the
-    // solution are not given.
+    // EigenMethodSelection adaptiveContactSurface: stiffnessUpdateStep 2 and maxIterations 10, stored resolved. The
+    // tolerances that depend on the solution are not given.
     NonlinearTimeStepsCard card = cardAt<NonlinearTimeStepsTable>(model, 0);
     REQUIRE((card.id == 1 && card.stepCount == 100 && card.timeStep == 0.02 && card.outputInterval == 1));
     REQUIRE(
@@ -349,14 +359,15 @@ TEST_CASE("TSTEP has one interval a line and TSTEPNL its defaults from its metho
     REQUIRE(
         (card.method == NonlinearTransientMethod::Pfnt && card.stiffnessUpdateStep == -1 && card.maxIterations == 25));
     REQUIRE((card.epsilonU == -0.01 && card.maxQuasiNewtonVectors == 0 &&
-             card.maxLineSearches == 0)); // the defaults of PFNT
+             card.maxLineSearches == 0)); // the defaults of PseudoFullNewtonTangent
     card = cardAt<NonlinearTimeStepsTable>(model, 3);
     REQUIRE(card.method ==
             NonlinearTransientMethod::NotGiven); // the default depends on the solution: blank stays blank
     REQUIRE((!card.stiffnessUpdateStep.has_value() && !card.maxIterations.has_value() && card.maxBisections == 5));
     card = cardAt<NonlinearTimeStepsTable>(model, 4);
-    REQUIRE((card.maxIterations == -5 &&
-             !card.maxBisections.has_value())); // a negative MAXITER: the default of MAXBIS is the solution's
+    REQUIRE(
+        (card.maxIterations == -5 &&
+         !card.maxBisections.has_value())); // a negative maxIterations: the default of maxBisections is the solution's
 
     const Model full = readBulk(
         "NonlinearTimeSteps;7;240;0.015;2;Adaptive;3;12;PW;0.01;0.002;2.E-6;4;8;3;0.3;6;4;15;0.5;20.;0.2;25.;2");
@@ -386,9 +397,11 @@ TEST_CASE("TSTEP has one interval a line and TSTEPNL its defaults from its metho
     expectInvalid("NonlinearTimeSteps;1;10;0.1;;;;;;;;;;;;;;;;1.5", "stepBounds");
 }
 
-TEST_CASE("NLPARM has its fields on three lines, blank tolerances, defaults from KMETHOD and MAXITER, and "
-          "ArcLengthParams",
-          "[model][cards]")
+TEST_CASE(
+    "NonlinearStaticParams has its fields on three lines, blank tolerances, defaults from stiffnessMethod and "
+    "maxIterations, and "
+    "ArcLengthParams",
+    "[model][cards]")
 {
     const Model model = readBulk(
         "NonlinearStaticParams;1\n"
@@ -403,18 +416,19 @@ TEST_CASE("NLPARM has its fields on three lines, blank tolerances, defaults from
              card.stiffnessMethod == StiffnessMethod::NotGiven));
     REQUIRE((!card.stiffnessUpdateStep.has_value() && card.maxIterations == 25 && card.convergenceFlags.empty() &&
              card.intermediateOutput == "No"));
-    // blank tolerances stay blank: PARAM,NonlinearTolerance applies, which a given 1.0E-2 would override
+    // blank tolerances stay blank: Parameter NonlinearTolerance applies, which a given 1.0E-2 would override
     REQUIRE((!card.epsilonU.has_value() && !card.epsilonP.has_value() && !card.epsilonW.has_value() &&
              card.maxDivergences == 3));
     REQUIRE((card.maxQuasiNewtonVectors == 25 && card.maxLineSearches == 4 && card.stressSubincrementFraction == 0.2 &&
              card.lineSearchTolerance == 0.5 && card.maxBisections == 5));
     REQUIRE((card.maxRotationRatio == 20.0 && card.rotationTolerance == 20.0 && !card.minIterations.has_value()));
-    card = cardAt<NonlinearStaticParamsTable>(model, 1); // PFNT: MAXQN and MAXLS 0
+    card = cardAt<NonlinearStaticParamsTable>(
+        model, 1); // PseudoFullNewtonTangent: maxQuasiNewtonVectors and maxLineSearches 0
     REQUIRE((card.incrementCount == 10 && card.stiffnessMethod == StiffnessMethod::Pfnt && card.maxIterations == 40));
     REQUIRE((!card.epsilonU.has_value() && !card.epsilonW.has_value() && card.maxQuasiNewtonVectors == 0 &&
              card.maxLineSearches == 0));
-    card =
-        cardAt<NonlinearStaticParamsTable>(model, 2); // a negative MAXITER: no bisection by default, MAXQN is |MAXITER|
+    card = cardAt<NonlinearStaticParamsTable>(
+        model, 2); // a negative maxIterations: no bisection by default, maxQuasiNewtonVectors is |maxIterations|
     REQUIRE((card.maxIterations == -10 && card.maxBisections == 0 && card.maxQuasiNewtonVectors == 10));
     card = cardAt<NonlinearStaticParamsTable>(model, 3);
     REQUIRE((card.incrementCount == 5 && card.timeStep == 0.1 && card.stiffnessMethod == StiffnessMethod::Iter &&
@@ -462,9 +476,10 @@ TEST_CASE("NLPARM has its fields on three lines, blank tolerances, defaults from
 }
 
 // ------------------------------------------------------------------------------------------------
-// TransientInitialCondition, TF, DynamicLoadDelay, DynamicLoadPhase
+// TransientInitialCondition, TransferFunction, DynamicLoadDelay, DynamicLoadPhase
 
-TEST_CASE("TransientInitialCondition and TF refer to points, a modal coordinate is no point", "[model][cards]")
+TEST_CASE("TransientInitialCondition and TransferFunction refer to points, a modal coordinate is no point",
+          "[model][cards]")
 {
     Model model = readBulk(
         "Node;10;;0.;0.;0.\n"
@@ -518,18 +533,18 @@ TEST_CASE("TransientInitialCondition and TF refer to points, a modal coordinate 
     expectInvalid("TransferFunction;1;2;1;3.5;4.5;5.5;3;8;5.", "termComponents");
 }
 
-TEST_CASE("DELAY and DPHASE are sets that the dynamic loads name", "[model][cards]")
+TEST_CASE("DynamicLoadDelay and DynamicLoadPhase are sets that the dynamic loads name", "[model][cards]")
 {
     Model model = readBulk(
         "Node;1;;0.;0.;0.\n"
         "Node;2;;0.;0.;0.\n"
         "DynamicLoadScale;9;1;1;1.\n"
-        "TableDynamic1;3;;;0.;1.;1.;1.;EndTable\n"
+        "TableDynamic;3;;;0.;1.;1.;1.;EndTable\n"
         "DynamicLoadDelay;5;1;1;0.5\n"
         "DynamicLoadDelay;5;2;;-1.5;1;3;0.25\n"
         "DynamicLoadPhase;6;1;1;30.\n"
-        "FreqResponseLoad1;10;9;5;;6;;3\n"
-        "TransientTableLoad1;11;9;5;;;3");
+        "FreqResponseLoadRealImag;10;9;5;;6;;3\n"
+        "TransientTableLoad;11;9;5;;;3");
     const DynamicLoadDelayCard second = cardAt<DynamicLoadDelayTable>(model, 1);
     REQUIRE((second.points[0] == 2 && second.components[0] == 0 && second.delays[0] == -1.5));
     REQUIRE(
@@ -539,23 +554,23 @@ TEST_CASE("DELAY and DPHASE are sets that the dynamic loads name", "[model][card
     REQUIRE(cardsOfSet(model, CardCategory::Delay, 5).size() == 2);
     REQUIRE(unresolvedIn(model) == 0);
     RecordingVisitor visitor;
-    model.table<FreqResponseLoad1Table>().visitReferences(0, visitor);
+    model.table<FreqResponseLoadRealImagTable>().visitReferences(0, visitor);
     REQUIRE(visitor.targets[1] == ReferenceTarget::DelaySet);
     REQUIRE(visitor.targets[2] == ReferenceTarget::PhaseSet);
     Renumbering::apply(model, RenumberSpace::Delay, Renumbering::offset(100));
     Renumbering::apply(model, RenumberSpace::Phase, Renumbering::offset(200));
     REQUIRE(cardAt<DynamicLoadDelayTable>(model).id == 105);
     REQUIRE(cardAt<DynamicLoadPhaseTable>(model).id == 206);
-    REQUIRE(cardAt<FreqResponseLoad1Table>(model).delayId == 105); // the loads follow
-    REQUIRE(cardAt<FreqResponseLoad1Table>(model).phaseId == 206);
-    REQUIRE(cardAt<TransientTableLoad1Table>(model).delayId == 105);
+    REQUIRE(cardAt<FreqResponseLoadRealImagTable>(model).delayId == 105); // the loads follow
+    REQUIRE(cardAt<FreqResponseLoadRealImagTable>(model).phaseId == 206);
+    REQUIRE(cardAt<TransientTableLoadTable>(model).delayId == 105);
     REQUIRE(unresolvedIn(model) == 0);
     Renumbering::apply(model, RenumberSpace::Node, Renumbering::offset(10));
     REQUIRE((cardAt<DynamicLoadDelayTable>(model, 1).points[0] == 12 &&
              cardAt<DynamicLoadDelayTable>(model, 1).points[1] == 11));
     model.remove(*cardsOfSet(model, CardCategory::Delay, 105).begin());
     model.remove(*cardsOfSet(model, CardCategory::Delay, 105).begin());
-    // the FreqResponseLoad1 and the TransientTableLoad1 name a DynamicLoadDelay set that is gone
+    // the FreqResponseLoadRealImag and the TransientTableLoad name a DynamicLoadDelay set that is gone
     REQUIRE(unresolvedIn(model) == 2);
     requireRoundTrip(
         readBulk("DynamicLoadDelay;5;1;1;0.5\nDynamicLoadDelay;6;2;;-1.5;1;3;0.25\nDynamicLoadPhase;7;1;1;30.;2;;4."));
@@ -571,70 +586,72 @@ TEST_CASE("DELAY and DPHASE are sets that the dynamic loads name", "[model][card
 
 // ------------------------------------------------------------------------------------------------ tables
 
-TEST_CASE("TableModalDamping1, TableRandomSpectrum1 and TableGustSpectrum have ID spaces of their own and "
-          "TableModalDamping1 and TableRandomSpectrum1 evaluate", "[model][cards]")
+TEST_CASE(
+    "TableModalDamping, TableRandomSpectrum and TableGustSpectrum have ID spaces of their own and "
+    "TableModalDamping and TableRandomSpectrum evaluate",
+    "[model][cards]")
 {
-    // A TableDynamic1, a TableModalDamping1 and a TableRandomSpectrum1 of the same ID (and a TableMaterial1: decks do),
+    // A TableDynamic, a TableModalDamping and a TableRandomSpectrum of the same ID (and a TableMaterial: decks do),
     // but one random table space.
     const Model model = readBulk(
-        "TableDynamic1;1;;;0.;0.;1.;1.;EndTable\n"
-        "TableModalDamping1;1;;0.;0.01;100.;0.02;EndTable\n"
-        "TableRandomSpectrum1;1;Logarithmic;Logarithmic;20.;0.01;50.;0.015;EndTable\n"
+        "TableDynamic;1;;;0.;0.;1.;1.;EndTable\n"
+        "TableModalDamping;1;;0.;0.01;100.;0.02;EndTable\n"
+        "TableRandomSpectrum;1;Logarithmic;Logarithmic;20.;0.01;50.;0.015;EndTable\n"
         "TableGustSpectrum;2;1;0.2;6.\n"
-        "TableModalDamping1;2;CriticalDamping;0.;0.02;EndTable");
-    REQUIRE(model.findTable<TableModalDamping1Table>()->INFO.idSpace == base::IdSpace::HybridDampingRotorOptionsTable);
-    REQUIRE(model.findTable<TableRandomSpectrum1Table>()->INFO.idSpace == base::IdSpace::RandomTable);
+        "TableModalDamping;2;CriticalDamping;0.;0.02;EndTable");
+    REQUIRE(model.findTable<TableModalDampingTable>()->INFO.idSpace == base::IdSpace::HybridDampingRotorOptionsTable);
+    REQUIRE(model.findTable<TableRandomSpectrumTable>()->INFO.idSpace == base::IdSpace::RandomTable);
     REQUIRE(model.locate(base::IdSpace::HybridDampingRotorOptionsTable, 1).has_value());
     REQUIRE(model.locate(base::IdSpace::RandomTable, 2).has_value());
-    REQUIRE_THROWS_AS(readBulk("TableRandomSpectrum1;1;;;1.;1.;2.;2.;EndTable\nTableGustSpectrum;1;1;0.2;6."),
+    REQUIRE_THROWS_AS(readBulk("TableRandomSpectrum;1;;;1.;1.;2.;2.;EndTable\nTableGustSpectrum;1;1;0.2;6."),
                       base::DeckError);
-    REQUIRE_THROWS_AS(readBulk("TableModalDamping1;1;;1.;1.;EndTable\nTableModalDamping1;1;;1.;1.;EndTable"),
+    REQUIRE_THROWS_AS(readBulk("TableModalDamping;1;;1.;1.;EndTable\nTableModalDamping;1;;1.;1.;EndTable"),
                       base::DeckError);
 
-    const TableModalDamping1Card damping = cardAt<TableModalDamping1Table>(model, 0);
+    const TableModalDampingCard damping = cardAt<TableModalDampingTable>(model, 0);
     REQUIRE((damping.kind == DampingType::G && damping.x == std::vector<double>{0.0, 100.0}));
-    REQUIRE(cardAt<TableModalDamping1Table>(model, 1).kind == DampingType::Crit);
-    const TableModalDamping1Table& dampingTable = *model.findTable<TableModalDamping1Table>();
+    REQUIRE(cardAt<TableModalDampingTable>(model, 1).kind == DampingType::Crit);
+    const TableModalDampingTable& dampingTable = *model.findTable<TableModalDampingTable>();
     REQUIRE(dampingTable.evaluateRow(0, 50.0) == Approx(0.015));
     REQUIRE(dampingTable.evaluateRow(0, 0.0) == Approx(0.01));
     REQUIRE(dampingTable.evaluateRow(0, 200.0) == Approx(0.03)); // the last segment, extended
-    REQUIRE(TableModalDamping1Table::evaluate(damping, 50.0) == Approx(0.015));
+    REQUIRE(TableModalDampingTable::evaluate(damping, 50.0) == Approx(0.015));
     std::vector<double> in = {0.0, 50.0, 100.0};
     std::vector<double> out(3);
     dampingTable.evaluateRow(0, in, out);
     REQUIRE((out[0] == Approx(0.01) && out[1] == Approx(0.015) && out[2] == Approx(0.02)));
-    const TableRandomSpectrum1Table& psd = *model.findTable<TableRandomSpectrum1Table>();
-    const TableRandomSpectrum1Card psdCard = psd.card(0);
+    const TableRandomSpectrumTable& psd = *model.findTable<TableRandomSpectrumTable>();
+    const TableRandomSpectrumCard psdCard = psd.card(0);
     REQUIRE((psdCard.xAxisKind == TableAxis::Log && psdCard.yAxisKind == TableAxis::Log));
     REQUIRE(psd.evaluateRow(0, 20.0) == Approx(0.01));
     REQUIRE(psd.evaluateRow(0, std::sqrt(20.0 * 50.0)) == Approx(std::sqrt(0.01 * 0.015))); // straight in log-log
-    REQUIRE(TableRandomSpectrum1Table::evaluate(psdCard, 50.0) == Approx(0.015));
+    REQUIRE(TableRandomSpectrumTable::evaluate(psdCard, 50.0) == Approx(0.015));
     REQUIRE(std::isnan(psd.evaluateRow(0, -1.0))); // no logarithm
     const TableGustSpectrumCard gust = cardAt<TableGustSpectrumTable>(model);
     REQUIRE((gust.id == 2 && gust.kind == 1 && gust.turbulenceScaleRatio == 0.2 && gust.gustVelocity == 6.0));
     requireRoundTrip(model);
 
-    expectInvalid("TableModalDamping1;1;FOO;0.;0.01;EndTable", "kind");
-    expectInvalid("TableModalDamping1;1;;0.;0.01;100.;0.02", "tableEnd");
-    expectInvalid("TableModalDamping1;1;;-1.;0.01;EndTable", "frequency");
-    expectInvalid("TableModalDamping1;1;;0.;0.01;5.;0.02;3.;0.01;EndTable", "x");
-    expectInvalid("TableRandomSpectrum1;1;;;1.;1.;EndTable", "x");
-    expectInvalid("TableRandomSpectrum1;1;FOO;;1.;1.;2.;2.;EndTable", "xAxisKind");
-    expectInvalid("TableRandomSpectrum1;1;Logarithmic;;0.;1.;2.;2.;EndTable", "x");
+    expectInvalid("TableModalDamping;1;FOO;0.;0.01;EndTable", "kind");
+    expectInvalid("TableModalDamping;1;;0.;0.01;100.;0.02", "tableEnd");
+    expectInvalid("TableModalDamping;1;;-1.;0.01;EndTable", "frequency");
+    expectInvalid("TableModalDamping;1;;0.;0.01;5.;0.02;3.;0.01;EndTable", "x");
+    expectInvalid("TableRandomSpectrum;1;;;1.;1.;EndTable", "x");
+    expectInvalid("TableRandomSpectrum;1;FOO;;1.;1.;2.;2.;EndTable", "xAxisKind");
+    expectInvalid("TableRandomSpectrum;1;Logarithmic;;0.;1.;2.;2.;EndTable", "x");
     expectInvalid("TableGustSpectrum;1;3;0.2;6.", "kind");
     expectInvalid("TableGustSpectrum;1;1;0.2", "gustVelocity");
 }
 
-TEST_CASE("TableDynamic5 is a dynamic table of tables, evaluated by looking them up", "[model][cards]")
+TEST_CASE("TableDynamicTwoVariables is a dynamic table of tables, evaluated by looking them up", "[model][cards]")
 {
     Model model = readBulk(
-        "TableDynamic1;101;;;0.;0.;1.;1.;EndTable\n"
-        "TableDynamic1;102;;;0.;0.;1.;2.;EndTable\n"
-        "TableDynamic5;5;0.;101;10.;102;EndTable");
-    REQUIRE(model.findTable<TableDynamic5Table>()->INFO.idSpace == base::IdSpace::DynamicTable);
+        "TableDynamic;101;;;0.;0.;1.;1.;EndTable\n"
+        "TableDynamic;102;;;0.;0.;1.;2.;EndTable\n"
+        "TableDynamicTwoVariables;5;0.;101;10.;102;EndTable");
+    REQUIRE(model.findTable<TableDynamicTwoVariablesTable>()->INFO.idSpace == base::IdSpace::DynamicTable);
     REQUIRE(model.locate(base::IdSpace::DynamicTable, 5).has_value());
-    const TableDynamic5Table& table = *model.findTable<TableDynamic5Table>();
-    const TableDynamic5Card card = table.card(0);
+    const TableDynamicTwoVariablesTable& table = *model.findTable<TableDynamicTwoVariablesTable>();
+    const TableDynamicTwoVariablesCard card = table.card(0);
     REQUIRE((card.id == 5 && card.x == std::vector<double>{0.0, 10.0} &&
              card.tables == std::vector<base::EntityId>{101, 102}));
     // f(x, y): the tables 101 and 102 give 0.5 and 1.0 at y = 0.5; between x = 0 and 10 the value is linear in x.
@@ -642,38 +659,42 @@ TEST_CASE("TableDynamic5 is a dynamic table of tables, evaluated by looking them
     REQUIRE(table.evaluateRow(model, 0, 10.0, 0.5) == Approx(1.0));
     REQUIRE(table.evaluateRow(model, 0, 5.0, 0.5) == Approx(0.75));
     REQUIRE(table.evaluateRow(model, 0, 20.0, 0.5) == Approx(1.5)); // the last segment, extended
-    REQUIRE(TableDynamic5Table::evaluate(model, card, 5.0, 0.25) == Approx(0.375));
+    REQUIRE(TableDynamicTwoVariablesTable::evaluate(model, card, 5.0, 0.25) == Approx(0.375));
     REQUIRE(std::isnan(table.evaluateRow(model, 0, std::nan(""), 0.5)));
     REQUIRE(unresolvedIn(model) == 0);
     // The tables of the pairs are dynamic table references: they renumber with the dynamic tables.
     Renumbering::apply(model, RenumberSpace::DynamicTable, Renumbering::offset(1000));
-    const TableDynamic5Card moved = cardAt<TableDynamic5Table>(model);
+    const TableDynamicTwoVariablesCard moved = cardAt<TableDynamicTwoVariablesTable>(model);
     REQUIRE((moved.id == 1005 && moved.tables == std::vector<base::EntityId>{1101, 1102}));
-    REQUIRE(model.findTable<TableDynamic5Table>()->evaluateRow(model, 0, 5.0, 0.5) == Approx(0.75));
+    REQUIRE(model.findTable<TableDynamicTwoVariablesTable>()->evaluateRow(model, 0, 5.0, 0.5) == Approx(0.75));
     requireRoundTrip(model);
-    // A table that is missing, or that is not a TABLEDi, gives NaN where it counts.
-    const Model missing = readBulk("TableDynamic1;101;;;0.;0.;1.;1.;EndTable\nTableDynamic5;5;0.;101;10.;102;EndTable");
-    REQUIRE(std::isnan(missing.findTable<TableDynamic5Table>()->evaluateRow(missing, 0, 5.0, 0.5)));
+    // A table that is missing, or that is not a TableDynamic, gives NaN where it counts.
+    const Model missing =
+        readBulk("TableDynamic;101;;;0.;0.;1.;1.;EndTable\nTableDynamicTwoVariables;5;0.;101;10.;102;EndTable");
+    REQUIRE(std::isnan(missing.findTable<TableDynamicTwoVariablesTable>()->evaluateRow(missing, 0, 5.0, 0.5)));
     REQUIRE(unresolvedIn(const_cast<Model&>(missing)) == 1);
 
-    expectInvalid("TableDynamic5;5;10.;101;0.;102;EndTable", "x");
-    expectInvalid("TableDynamic5;5;0.;101;10.;102", "tableEnd");
-    expectInvalid("TableDynamic5;5;0.;0;EndTable", "tables");
-    expectInvalid("TableDynamic5;0;0.;101;EndTable", "id");
-    expectInvalid("TableDynamic5;5;EndTable", "x");
+    expectInvalid("TableDynamicTwoVariables;5;10.;101;0.;102;EndTable", "x");
+    expectInvalid("TableDynamicTwoVariables;5;0.;101;10.;102", "tableEnd");
+    expectInvalid("TableDynamicTwoVariables;5;0.;0;EndTable", "tables");
+    expectInvalid("TableDynamicTwoVariables;0;0.;101;EndTable", "id");
+    expectInvalid("TableDynamicTwoVariables;5;EndTable", "x");
 }
 
 // ------------------------------------------------------------------------------------------------ random analysis
 
-TEST_CASE("RandomSpectralDensity and RandomTimeLags share a set that RANDOM selects, and RandomSpectralDensity names a "
-          "random table", "[model][cards]")
+TEST_CASE(
+    "RandomSpectralDensity and RandomTimeLags share a set that RandomAnalysisSelection selects, and "
+    "RandomSpectralDensity names a "
+    "random table",
+    "[model][cards]")
 {
     Model model = readBulk(
         "RandomSpectralDensity;1;1;1;4.;;4\n"
         "RandomSpectralDensity;1;1;2;2.;2.5\n"
         "RandomSpectralDensity;1;1;3\n"
         "RandomTimeLags;1;4;0.;0.4\n"
-        "TableRandomSpectrum1;4;;;1.;1.;2.;2.;EndTable");
+        "TableRandomSpectrum;4;;;1.;1.;2.;2.;EndTable");
     const RandomSpectralDensityCard auto_ = cardAt<RandomSpectralDensityTable>(model, 0);
     REQUIRE((auto_.id == 1 && auto_.subcaseJ == 1 && auto_.subcaseK == 1 && auto_.realPart == 4.0 &&
              auto_.imaginaryPart == 0.0 && auto_.tableId == 4));
@@ -687,7 +708,7 @@ TEST_CASE("RandomSpectralDensity and RandomTimeLags share a set that RANDOM sele
     REQUIRE(unresolvedIn(model) == 0);
     Renumbering::apply(model, RenumberSpace::RandomTable, Renumbering::offset(10));
     REQUIRE(cardAt<RandomSpectralDensityTable>(model, 0).tableId == 14);
-    REQUIRE(cardAt<TableRandomSpectrum1Table>(model).id == 14);
+    REQUIRE(cardAt<TableRandomSpectrumTable>(model).id == 14);
     Renumbering::apply(model, RenumberSpace::Random, Renumbering::offset(50));
     REQUIRE(cardAt<RandomSpectralDensityTable>(model, 0).id == 51);
     REQUIRE(cardAt<RandomTimeLagsTable>(model).id == 51);
@@ -715,8 +736,9 @@ TEST_CASE("ModeTracking, ModelParams and RotordynamicParams have their fields, d
         "ModelParams;ab;2\n"
         "RotordynamicParams;1;SynchronousWhirl;1;RevolutionsPerMinute;1200.;4800.;;10;1.5;2.5;3.5\n"
         "RotordynamicParams;1;;2;Frequency;;;40.");
-    const ModeTrackingCard modtrak = cardAt<ModeTrackingTable>(model, 0);
-    REQUIRE((modtrak.id == 1 && modtrak.lowRange == 3 && modtrak.highRange == 24 && modtrak.trackingFilter == 0.85));
+    const ModeTrackingCard modeTrackingCard = cardAt<ModeTrackingTable>(model, 0);
+    REQUIRE((modeTrackingCard.id == 1 && modeTrackingCard.lowRange == 3 && modeTrackingCard.highRange == 24 &&
+             modeTrackingCard.trackingFilter == 0.85));
     const ModeTrackingCard blank = cardAt<ModeTrackingTable>(model, 1);
     REQUIRE((blank.lowRange == 0 && blank.highRange == 0 && blank.trackingFilter == 0.9));
     const ModelParamsCard parameters = cardAt<ModelParamsTable>(model, 0);
@@ -742,7 +764,7 @@ TEST_CASE("ModeTracking, ModelParams and RotordynamicParams have their fields, d
     REQUIRE((statics.synchronous == RotorSynchronisation::NotGiven && statics.speedUnit == RotorSpeedUnit::Freq));
     REQUIRE((statics.speedLow == 0.0 && statics.speedHigh == 99999.0 && statics.speed == 40.0 &&
              statics.rotorSuperelementId == 0));
-    REQUIRE(cardsOfSet(model, CardCategory::Other, 1).size() >= 2); // several RotordynamicParams cards share a RID
+    REQUIRE(cardsOfSet(model, CardCategory::Other, 1).size() >= 2); // several RotordynamicParams cards share an id
     requireRoundTrip(model);
 
     expectInvalid("ModeTracking;1;5;3", "lowRange");
@@ -777,7 +799,8 @@ TEST_CASE("RotorLineNodes keeps its runs and never splits one between two lines"
     REQUIRE(
         (lines.runs.size() == 9 && lines.runs[7].first == 8 && lines.runs[7].last == 20 && lines.runs[8].first == 30));
     requireRoundTrip(model);
-    // A run that does not fit in what is left of a line goes to the next one: THRU is never the first word of a line.
+    // A run that does not fit in what is left of a line goes to the next one: Through is never the first word of a
+    // line.
     const Model packed = readBulk("RotorLineNodes;9;1;2;3;4;5;6;7;8;9;10;Through;20");
     const std::string text = writeModelText(packed);
     INFO(text);
@@ -791,8 +814,11 @@ TEST_CASE("RotorLineNodes keeps its runs and never splits one between two lines"
     expectInvalid("RotorLineNodes;1;0;2", "nodeIds");
 }
 
-TEST_CASE("RCROSS takes elements or points by the kind of response, ResidualVectorDofs and ResidualVectorDofs1 are DOF "
-          "lists", "[model][cards]")
+TEST_CASE(
+    "CrossSpectrumPair takes elements or points by the kind of response, ResidualVectorDofs and ResidualVectorDofList "
+    "are DOF "
+    "lists",
+    "[model][cards]")
 {
     Model model = readBulk(
         "Node;100;;0.;0.;0.\n"
@@ -803,8 +829,8 @@ TEST_CASE("RCROSS takes elements or points by the kind of response, ResidualVect
         "CrossSpectrumPair;2;Displacement;100;3;;102;4\n"
         "CrossSpectrumPair;3;Pressure;6000;1;Pressure;6000;1\n"
         "ResidualVectorDofs;100;1;102;2\n"
-        "ResidualVectorDofs1;3;100;101\n"
-        "ResidualVectorDofs1;12;100;Through;102");
+        "ResidualVectorDofList;3;100;101\n"
+        "ResidualVectorDofList;12;100;Through;102");
     const CrossSpectrumPairCard first = cardAt<CrossSpectrumPairTable>(model, 0);
     REQUIRE((first.id == 1 && first.responseKinds[0] == "Displacement" && first.targetIds[0] == 100 &&
              first.components[0] == 3));
@@ -812,7 +838,7 @@ TEST_CASE("RCROSS takes elements or points by the kind of response, ResidualVect
              first.curveId == 2));
     const CrossSpectrumPairCard second = cardAt<CrossSpectrumPairTable>(model, 1);
     REQUIRE((second.responseKinds[0] == "Displacement" &&
-             second.responseKinds[1] == "Displacement")); // a blank RTYPE is the other one
+             second.responseKinds[1] == "Displacement")); // a blank responseKind is the other one
     // the Rod2 200 has no property: only CrossSpectrumPair 3 names a point that need not exist
     REQUIRE(unresolvedIn(model) == 1);
     RecordingVisitor visitor;
@@ -825,7 +851,7 @@ TEST_CASE("RCROSS takes elements or points by the kind of response, ResidualVect
     const CrossSpectrumPairCard moved = cardAt<CrossSpectrumPairTable>(model, 0);
     REQUIRE((moved.targetIds[0] == 105 && moved.targetIds[1] == 1200));
     REQUIRE(cardAt<ResidualVectorDofsTable>(model).dofs[1].node == 107);
-    const ResidualVectorDofs1Card runs = cardAt<ResidualVectorDofs1Table>(model, 1);
+    const ResidualVectorDofListCard runs = cardAt<ResidualVectorDofListTable>(model, 1);
     REQUIRE(
         (runs.components == 12 && runs.nodes.size() == 1 && runs.nodes[0].first == 105 && runs.nodes[0].last == 107));
     requireRoundTrip(model);
@@ -837,15 +863,16 @@ TEST_CASE("RCROSS takes elements or points by the kind of response, ResidualVect
     expectInvalid("CrossSpectrumPair;1;Displacement;1;1;Displacement;1;1;-1", "curveId");
     requireRoundTrip(readBulk("CrossSpectrumPair;1;TOOLONGWORD;1;1;Displacement;1;1"));
     expectInvalid("ResidualVectorDofs;100;7", "components1");
-    expectInvalid("ResidualVectorDofs1;3;100;Through;50", "nodes");
+    expectInvalid("ResidualVectorDofList;3;100;Through;50", "nodes");
 }
 
-TEST_CASE("RotorUnbalanceLoad has its lines of EPOINTs, tables for its constants and joins the dynamic load sets",
-          "[model][cards]")
+TEST_CASE(
+    "RotorUnbalanceLoad has its lines of ExtraPoint cards, tables for its constants and joins the dynamic load sets",
+    "[model][cards]")
 {
     Model model = readBulk(
         "Node;4001;;0.;0.;0.\n"
-        "TableDynamic1;5;;;0.;1.;1.;1.;EndTable\n"
+        "TableDynamic;5;;;0.;1.;1.;1.;EndTable\n"
         "RotorUnbalanceLoad;4880;;0.075;4001;0.;1.;0.;;0.035;45.;;0.25;;;Mass;4101;4102;4103;4104;4105;4106;4201;4202;"
         "4203;4204;4205;4206;4301;4303;4304\n"
         "RotorUnbalanceLoad;881;;0.1;4001;0.;1.;0.\n"
@@ -946,11 +973,11 @@ TEST_CASE("the Case Control commands of the solution control resolve to their ca
         "NonlinearTimeSteps;5;10;0.1\n"
         "NonlinearStaticParams;6\n"
         "ArcLengthParams;6\n"
-        "FreqSpreadAroundModes4;7\n"
+        "FreqSpreadAroundModes;7\n"
         "FreqList;7;1.;2.\n"
         "ComplexEigenMethod;8;HessenbergMethod;;;;;4\n"
         "ComplexEigenPoles;8;-3.75;0.;2\n"
-        "TableModalDamping1;9;;0.;0.01;EndTable\n"
+        "TableModalDamping;9;;0.;0.01;EndTable\n"
         "RandomSpectralDensity;10;1;1;1.\n"
         "TransientInitialCondition;11;1;1;0.1\n"
         "LanczosEigenMethod;12;;;3\n");
@@ -958,7 +985,7 @@ TEST_CASE("the Case Control commands of the solution control resolve to their ca
     REQUIRE(cardsOfSet(model, CardCategory::TimeStep, 5).size() == 2);
     REQUIRE(cardsOfSet(model, CardCategory::Frequency, 7).size() == 2);
 
-    // SDAMPING also selects a TABLEDi (the viscoelastic material of a direct frequency response).
+    // ModalDampingSelection also selects a TableDynamic (the viscoelastic material of a direct frequency response).
     Model viscous = readModelText(
         "[executive]\n"
         "SolutionSequence;108\n"
@@ -966,17 +993,17 @@ TEST_CASE("the Case Control commands of the solution control resolve to their ca
         "ModalDampingSelection;9\n"
         "InitialConditionSelection;11\n"
         "[model]\n"
-        "TableDynamic1;9;;;0.;1.;1.;1.;EndTable\n"
+        "TableDynamic;9;;;0.;1.;1.;1.;EndTable\n"
         "NodeTemperatureLoad;11;1;20.\n"
         "Node;1\n");
     REQUIRE(unresolvedIn(viscous) == 0);
     REQUIRE(resolveReference(viscous, ReferenceTarget::HybridDampingRotorOptionsTable, 9).has_value());
 
-    // A RANDOM that names a Case Control SET is not a reference to Bulk Data.
+    // A RandomAnalysisSelection that names a Case Control SetDefinition is not a reference to Bulk Data.
     Model sets = readModelText(
         "[executive]\nSolutionSequence;111\n[case]\nSetDefinition;20;1;2\nRandomAnalysisSelection;20\nSubcaseStart;"
         "1\nRandomAnalysisSelection;99\n[model]\nNode;1\n");
-    REQUIRE(unresolvedIn(sets) == 1); // only the RANDOM = 99 of the subcase
+    REQUIRE(unresolvedIn(sets) == 1); // only the RandomAnalysisSelection = 99 of the subcase
 
     Renumbering::apply(model, RenumberSpace::TimeStep, Renumbering::offset(100));
     Renumbering::apply(model, RenumberSpace::Nonlinear, Renumbering::offset(100));
@@ -999,8 +1026,9 @@ TEST_CASE("the Case Control commands of the solution control resolve to their ca
     REQUIRE(cardAt<NonlinearTimeStepsTable>(model).id == 105);
     REQUIRE(cardAt<ArcLengthParamsTable>(model).id == 106);
 
-    // An ID that a TABLEDi and a TableModalDamping1 both have is ambiguous for SDAMPING: only the table the renumbering
-    // moves is not enough to tell, so the command is left alone; the same for IC with a temperature set.
+    // An ID that a TableDynamic and a TableModalDamping both have is ambiguous for ModalDampingSelection: only the
+    // table the renumbering moves is not enough to tell, so the command is left alone; the same for
+    // InitialConditionSelection with a temperature set.
     Model both = readModelText(
         "[executive]\n"
         "SolutionSequence;108\n"
@@ -1008,8 +1036,8 @@ TEST_CASE("the Case Control commands of the solution control resolve to their ca
         "ModalDampingSelection;9\n"
         "InitialConditionSelection;11\n"
         "[model]\n"
-        "TableDynamic1;9;;;0.;1.;1.;1.;EndTable\n"
-        "TableModalDamping1;9;;0.;0.01;EndTable\n"
+        "TableDynamic;9;;;0.;1.;1.;1.;EndTable\n"
+        "TableModalDamping;9;;0.;0.01;EndTable\n"
         "NodeTemperatureLoad;11;1;20.\n"
         "TransientInitialCondition;11;1;1;0.1\n"
         "Node;1\n");
@@ -1017,7 +1045,7 @@ TEST_CASE("the Case Control commands of the solution control resolve to their ca
     Renumbering::apply(both, RenumberSpace::InitialCondition, Renumbering::offset(100));
     REQUIRE(globalCommand(both, "ModalDampingSelection") == 9);
     REQUIRE(globalCommand(both, "InitialConditionSelection") == 11);
-    REQUIRE(cardAt<TableModalDamping1Table>(both).id == 109);
+    REQUIRE(cardAt<TableModalDampingTable>(both).id == 109);
     // Without the clash, the command follows the table that is moved.
     Model clear = readModelText(
         "[executive]\n"
@@ -1026,7 +1054,7 @@ TEST_CASE("the Case Control commands of the solution control resolve to their ca
         "ModalDampingSelection;9\n"
         "InitialConditionSelection;11\n"
         "[model]\n"
-        "TableDynamic1;9;;;0.;1.;1.;1.;EndTable\n"
+        "TableDynamic;9;;;0.;1.;1.;1.;EndTable\n"
         "NodeTemperatureLoad;11;1;20.\n"
         "Node;1\n");
     Renumbering::apply(clear, RenumberSpace::DynamicTable, Renumbering::offset(100));

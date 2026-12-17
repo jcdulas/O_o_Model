@@ -110,7 +110,8 @@ struct ResultData
     // Grid point forces and the surface grid point stresses: a row is a grid point (`ids`) of an element; this is the
     // element of each row (0 for the totals and the loads that no element carries). Empty when the rows have none.
     LabelArray<std::int32_t> elementIds;
-    LabelArray<std::int32_t> layers; // from 1: the fibre of a shell (1 = Z1, 2 = Z2), the ply, the station of a beam
+    LabelArray<std::int32_t>
+        layers; // from 1: the fibre of a shell (1 = fiberDistance1, 2 = fiberDistance2), the ply, the station of a beam
     LabelArray<double> positions;    // the position along the element (beam stations); empty when the layout has none
     std::vector<std::string> components; // one per component
     std::vector<ResultText> texts;       // the text labels of the rows (empty for most tables)

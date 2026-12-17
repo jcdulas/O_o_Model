@@ -9,7 +9,7 @@ namespace oor::model
 namespace
 {
 
-constexpr int FIRST_PROPERTY_FIELD = 9; // TYPE1; each pair takes two fields
+constexpr int FIRST_PROPERTY_FIELD = 9; // propertyKind1; each pair takes two fields
 constexpr EulerFlowBoundaryPropertyRules RULES{false};
 
 } // namespace

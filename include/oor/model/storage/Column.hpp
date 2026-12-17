@@ -49,7 +49,7 @@ template <typename T>
 
 // The rows a batch of cards adds, announced on the thread that adds them (a batch add of n cards from arrays): a column
 // that has to grow on that thread meanwhile grows at once by the rows announced, instead of doubling at every power of
-// two (on Windows each new block over about a megabyte is fresh pages of the system: a batch of 400 000 GRID with
+// two (on Windows each new block over about a megabyte is fresh pages of the system: a batch of 400 000 Node with
 // positions paid 91 ns a card against 62 for 30 000).
 class ColumnGrowth
 {

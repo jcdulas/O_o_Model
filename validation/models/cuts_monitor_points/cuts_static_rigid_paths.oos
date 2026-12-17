@@ -1,15 +1,15 @@
 [executive]
 # ============================================================================
-# O_o_Model validation deck: section cuts across rigid elements, MPC equations and springs; MONPNT3 (SOL 101)
+# O_o_Model validation deck: section cuts across rigid elements, multipoint constraint equations and springs; MonitorNodeForceSum (SOL 101)
 #
 # Validates:
-#   - the grid point forces (with multiPointConstrForce rows) and MPC forces at a cut
-#     crossed by an RBE2, an RBE3, MPC equations, a CELAS2 and a CBUSH1D, two
-#     connections at one grid point, a plate hung on an RBE2, the combinations
-#     of subcases (SUBCOM), the MONPNT3 resultants (ELEMSET, a blank ELEMSET,
-#     XFLAG S, AXES 35, a CD) and the order of the rows of their MP3F table
+#   - the grid point forces (with multiPointConstrForce rows) and multipoint constraint forces at a cut
+#     crossed by a RigidBodyStar, a RigidInterpolation, multipoint constraint equations, a SpringDofInline and
+#     a Bushing1D, two connections at one grid point, a plate hung on a RigidBodyStar, the combinations of
+#     subcases (SubcaseCombination), the MonitorNodeForceSum resultants (elementSetId, a blank elementSetId,
+#     excludedForces S, outputAxes 35, a displacementFrameId) and the order of the rows of their MP3F table
 # Run notes:
-#   - PARAM,MPTUNIT,40 with the ASSIGN writes the monitor tables to
+#   - Parameter MonitorPointUnit,40 with the FileAssignment writes the monitor tables to
 #     cuts_static_monitor.data
 # Written for this project, to exercise the reader.
 # How to run it, what to bring back: validation/models/README.md.
@@ -17,7 +17,7 @@
 FileAssignment;RESULTS='cuts_static_monitor.data';FileUnit=40;FileForm=Unformatted
 SolutionSequence;101
 [case]
-TitleText;O_o_Model validation: section cuts and MONPNT3 (statics)
+TitleText;O_o_Model validation: section cuts and MonitorNodeForceSum (statics)
 BulkEcho;Sorted
 SinglePointConstrSelection;1
 MultiPointConstrSelection;50
@@ -41,7 +41,7 @@ SubcaseCombination;10
 LabelText;1.5 x subcase 1 + 1.0 x subcase 3
 SubcaseCombinationFactors;1.5,0.,1.
 SubcaseCombination;11
-LabelText;two factors for three subcases (QRG SUBSEQ remark 4)
+LabelText;two factors for three subcases (SubcaseCombinationFactors)
 SubcaseCombinationFactors;-1.,1.
 [model]
 Parameter;PostprocessingFile;-1

@@ -7,7 +7,7 @@
 // isoparametric one of the hexahedron whose top face is collapsed to the apex (mid-side nodes included); for a planar
 // base it is a third of the base area times the height. The centre is the average of the five corners.
 //
-// The element coordinate system is the one of the format reference: Xe = (G1+G2+G5)/3 - (G3+G4+G5)/3,
+// The element coordinate system is the one of the format: Xe = (G1+G2+G5)/3 - (G3+G4+G5)/3,
 // V = (G2+G3+G5)/3 - (G1+G4+G5)/3, Ze = Xe x V and Ye = Ze x Xe.
 
 namespace oor::analysis::detail

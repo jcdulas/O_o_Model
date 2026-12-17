@@ -16,11 +16,12 @@
 #include <vector>
 
 // The one kind of value the user dummy elements share: the list of fields that follow the identification numbers of a
-// CDUMi connection card (grid points, then the additional fields Ai) and of a PDUMi property card (the additional
-// fields Aj). Each field may be blank, an integer or a real, and what it means is decided by the user's own element
-// routines, which the library does not have. The list is therefore kept as one ordered sequence in the positions of the
-// card, a blank included (a grid point left out in the middle of a connection card keeps the positions of the fields
-// after it), and every card still reads, writes and checks its own fields by hand.
+// UserDefined1 to UserDefined9 connection card (grid points, then the additional fields Ai) and of a UserDefined1Prop
+// to UserDefined9Prop property card (the additional fields Aj). Each field may be blank, an integer or a real, and what
+// it means is decided by the user's own element routines, which the library does not have. The list is therefore kept
+// as one ordered sequence in the positions of the card, a blank included (a grid point left out in the middle of a
+// connection card keeps the positions of the fields after it), and every card still reads, writes and checks its own
+// fields by hand.
 namespace oor::model
 {
 
@@ -87,7 +88,7 @@ inline void writeDummyFields(FieldWriter& writer, int firstField, const DummyFie
     }
 }
 
-// The problem with the values of the list, if there is one. The format reference leaves the meaning of the fields to
+// The problem with the values of the list, if there is one. The format leaves the meaning of the fields to
 // the user's routines (the user code checks every field), so the only rule is the
 // one that every real has: a number that every format can write and read back.
 [[nodiscard]] inline std::optional<CardProblem> checkDummyFields(const DummyFieldList& fields, const char* name)
@@ -109,8 +110,9 @@ inline void dropTrailingBlankFields(DummyFieldList& fields)
 
 // How many fields at the start of the list are grid points: the run of positive integers, which ends at the first
 // blank, real or integer that is not positive. A connection card cannot say where its grid points end and its
-// additional fields begin: that is the NG of the ADUMi of the same number, which the reader does not have. So the run
-// takes the integer additional fields that follow the last grid point, with no blank or real between, for grid points.
+// additional fields begin: that is the nodeCount of the UserDefined1Attributes to UserDefined9Attributes of the same
+// number, which the reader does not have. So the run takes the integer additional fields that follow the last grid
+// point, with no blank or real between, for grid points.
 [[nodiscard]] inline std::size_t leadingGridCount(const DummyFieldList& fields) noexcept
 {
     std::size_t count = 0;

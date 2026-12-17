@@ -9,8 +9,8 @@ namespace oor::model
 namespace
 {
 
-constexpr int FIRST_SERVICE_FIELD = 9; // CSRVID1, the first field of the continuation line
-constexpr int LAST_SERVICE_FIELD = 11; // CSRVID3: the last field of the card
+constexpr int FIRST_SERVICE_FIELD = 9; // serviceId1, the first field of the continuation line
+constexpr int LAST_SERVICE_FIELD = 11; // serviceId3: the last field of the card
 constexpr std::size_t MOST_SERVICES = 3;
 
 } // namespace
@@ -84,7 +84,7 @@ void CosimulationSelectionTable::setIdAtRow(std::uint32_t row, base::EntityId id
 
 void CosimulationSelectionTable::visitReferences(std::uint32_t row, ReferenceVisitor& visitor)
 {
-    // The SID is selected by a Case Control command and names nothing: only the services are references.
+    // The id is selected by a Case Control command and names nothing: only the services are references.
     for (base::EntityId& service : m_cards.edit(row).services)
         visitId(visitor, "serviceIds", ReferenceTarget::CosimulationService, service);
 }

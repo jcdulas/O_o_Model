@@ -1,19 +1,19 @@
-// Checks of the module repositioning cards and of the mesh adaptivity cards: ModuleTranslation, ModuleRotation1,
-// ModuleRotation2, ModuleMirror1, ModuleMirror2, ModuleMoveSequence, ModuleMirrorPlane, ModuleLocation,
-// AdaptiveRefineCriterion and AdaptiveRefineControl. Per card: the fields in their format reference positions, the
-// defaults, the references it lists and what each one points to, the renumbering of the space the card owns, the
-// refused values and the round trip through the three formats. The generic tests of CardRoundTripTest.cpp read, write
-// and copy every sample; this file covers what each card means.
+// Checks of the module repositioning cards and of the mesh adaptivity cards: ModuleTranslation, ModuleRotationByPoints,
+// ModuleRotationByFrame, ModuleMirrorByPoints, ModuleMirrorByFrame, ModuleMoveSequence, ModuleMirrorPlane,
+// ModuleLocation, AdaptiveRefineCriterion and AdaptiveRefineControl. Per card: the fields in their format
+// positions, the defaults, the references it lists and what each one points to, the renumbering of the space the card
+// owns, the refused values and the round trip through the three formats. The generic tests of CardRoundTripTest.cpp
+// read, write and copy every sample; this file covers what each card means.
 
 #include "oor/model/cards/nodes/adaptiveRefineControl/AdaptiveRefineControlTable.hpp"
 #include "oor/model/cards/nodes/adaptiveRefineCriterion/AdaptiveRefineCriterionTable.hpp"
 #include "oor/model/cards/nodes/moduleLocation/ModuleLocationTable.hpp"
-#include "oor/model/cards/nodes/moduleMirror1/ModuleMirror1Table.hpp"
-#include "oor/model/cards/nodes/moduleMirror2/ModuleMirror2Table.hpp"
+#include "oor/model/cards/nodes/moduleMirrorByFrame/ModuleMirrorByFrameTable.hpp"
+#include "oor/model/cards/nodes/moduleMirrorByPoints/ModuleMirrorByPointsTable.hpp"
 #include "oor/model/cards/nodes/moduleMirrorPlane/ModuleMirrorPlaneTable.hpp"
 #include "oor/model/cards/nodes/moduleMoveSequence/ModuleMoveSequenceTable.hpp"
-#include "oor/model/cards/nodes/moduleRotation1/ModuleRotation1Table.hpp"
-#include "oor/model/cards/nodes/moduleRotation2/ModuleRotation2Table.hpp"
+#include "oor/model/cards/nodes/moduleRotationByFrame/ModuleRotationByFrameTable.hpp"
+#include "oor/model/cards/nodes/moduleRotationByPoints/ModuleRotationByPointsTable.hpp"
 #include "oor/model/cards/nodes/moduleTranslation/ModuleTranslationTable.hpp"
 #include "support/ExplicitTestSupport.hpp"
 
@@ -33,24 +33,24 @@ namespace
 {
 
 // The points and the coordinate system that the moves of the decks name: three grid points, a GeomPoint and a
-// RectFrame2.
+// RectFrameByPoints.
 const std::string POINTS_TEXT =
-    "Node;1;;0.;0.;0.\nNode;2;;1.;0.;0.\nNode;3;;0.;1.;0.\nGeomPoint;4;;0.;0.;1.\nRectFrame2;5\n";
+    "Node;1;;0.;0.;0.\nNode;2;;1.;0.;0.\nNode;3;;0.;1.;0.\nGeomPoint;4;;0.;0.;1.\nRectFrameByPoints;5\n";
 
-// One move of each kind, with and without the optional fields. The MVIDs are all different, as the format reference
+// One move of each kind, with and without the optional fields. The MVIDs are all different, as the format
 // asks (one number space for the five kinds).
 const std::string MOVES_TEXT =
     "ModuleTranslation;10;1;2\n"
     "ModuleTranslation;11;2;3;2.5\n"
-    "ModuleRotation1;20;;1;2;90.\n"
-    "ModuleRotation1;21;4;1;2;-30.\n"
-    "ModuleRotation2;30;;;ZAxis;45.\n"
-    "ModuleRotation2;31;5;3;MinusXAxis;15.5\n"
-    "ModuleMirror1;40;1;2;3\n"
-    "ModuleMirror2;50;;;PlaneXy\n"
-    "ModuleMirror2;51;5;4;PlaneZx\n";
+    "ModuleRotationByPoints;20;;1;2;90.\n"
+    "ModuleRotationByPoints;21;4;1;2;-30.\n"
+    "ModuleRotationByFrame;30;;;ZAxis;45.\n"
+    "ModuleRotationByFrame;31;5;3;MinusXAxis;15.5\n"
+    "ModuleMirrorByPoints;40;1;2;3\n"
+    "ModuleMirrorByFrame;50;;;PlaneXy\n"
+    "ModuleMirrorByFrame;51;5;4;PlaneZx\n";
 
-// A ModuleMoveSequence of nine moves: a mirror first, as the format reference asks, then the others, over two lines.
+// A ModuleMoveSequence of nine moves: a mirror first, as the format asks, then the others, over two lines.
 const std::string MOVE_SEQUENCE_TEXT = "ModuleMoveSequence;60;40;10;20;30;31;11;21;50;51\n";
 
 // The IDs that the references of a card name, as a visitor sees them.
@@ -74,19 +74,21 @@ TEST_CASE("the five moves are one category, each with a number of its own per ca
 {
     REQUIRE((ModuleTranslationTable::INFO.category == CardCategory::ModuleMove &&
              ModuleTranslationTable::INFO.idSpace == base::IdSpace::PerCardType));
-    REQUIRE((ModuleRotation1Table::INFO.category == CardCategory::ModuleMove &&
-             ModuleRotation1Table::INFO.idSpace == base::IdSpace::PerCardType));
-    REQUIRE((ModuleRotation2Table::INFO.category == CardCategory::ModuleMove &&
-             ModuleRotation2Table::INFO.idSpace == base::IdSpace::PerCardType));
-    REQUIRE((ModuleMirror1Table::INFO.category == CardCategory::ModuleMove &&
-             ModuleMirror1Table::INFO.idSpace == base::IdSpace::PerCardType));
-    REQUIRE((ModuleMirror2Table::INFO.category == CardCategory::ModuleMove &&
-             ModuleMirror2Table::INFO.idSpace == base::IdSpace::PerCardType));
+    REQUIRE((ModuleRotationByPointsTable::INFO.category == CardCategory::ModuleMove &&
+             ModuleRotationByPointsTable::INFO.idSpace == base::IdSpace::PerCardType));
+    REQUIRE((ModuleRotationByFrameTable::INFO.category == CardCategory::ModuleMove &&
+             ModuleRotationByFrameTable::INFO.idSpace == base::IdSpace::PerCardType));
+    REQUIRE((ModuleMirrorByPointsTable::INFO.category == CardCategory::ModuleMove &&
+             ModuleMirrorByPointsTable::INFO.idSpace == base::IdSpace::PerCardType));
+    REQUIRE((ModuleMirrorByFrameTable::INFO.category == CardCategory::ModuleMove &&
+             ModuleMirrorByFrameTable::INFO.idSpace == base::IdSpace::PerCardType));
     REQUIRE_THROWS_AS(readBulk("ModuleTranslation;10;1;2\nModuleTranslation;10;2;3"), base::DeckError);
-    REQUIRE_THROWS_AS(readBulk("ModuleRotation1;20;;1;2;90.\nModuleRotation1;20;;2;3;90."), base::DeckError);
-    REQUIRE_THROWS_AS(readBulk("ModuleRotation2;30;;;ZAxis;45.\nModuleRotation2;30;;;XAxis;45."), base::DeckError);
-    REQUIRE_THROWS_AS(readBulk("ModuleMirror1;40;1;2;3\nModuleMirror1;40;1;2;4"), base::DeckError);
-    REQUIRE_THROWS_AS(readBulk("ModuleMirror2;50;;;PlaneXy\nModuleMirror2;50;;;PlaneXz"), base::DeckError);
+    REQUIRE_THROWS_AS(readBulk("ModuleRotationByPoints;20;;1;2;90.\nModuleRotationByPoints;20;;2;3;90."),
+                      base::DeckError);
+    REQUIRE_THROWS_AS(readBulk("ModuleRotationByFrame;30;;;ZAxis;45.\nModuleRotationByFrame;30;;;XAxis;45."),
+                      base::DeckError);
+    REQUIRE_THROWS_AS(readBulk("ModuleMirrorByPoints;40;1;2;3\nModuleMirrorByPoints;40;1;2;4"), base::DeckError);
+    REQUIRE_THROWS_AS(readBulk("ModuleMirrorByFrame;50;;;PlaneXy\nModuleMirrorByFrame;50;;;PlaneXz"), base::DeckError);
 }
 
 TEST_CASE("a ModuleTranslation is a vector between two points and a magnitude that defaults to the length of the "
@@ -115,117 +117,119 @@ TEST_CASE("a ModuleTranslation is a vector between two points and a magnitude th
     expectInvalid("ModuleTranslation;10;1;2;abc", "magnitude");
 }
 
-TEST_CASE("a ModuleRotation1 turns about the vector from IDS to IDE, or about a reference point",
+TEST_CASE("a ModuleRotationByPoints turns about the vector from IDS to endNode, or about a reference point",
           "[model][cards][modulemove]")
 {
     Model model = readBulk(POINTS_TEXT + MOVES_TEXT);
-    const ModuleRotation1Card about = cardAt<ModuleRotation1Table>(model, 0);
+    const ModuleRotationByPointsCard about = cardAt<ModuleRotationByPointsTable>(model, 0);
     REQUIRE((about.id == 20 && about.referenceNode == 0 && about.startNode == 1 && about.endNode == 2 &&
              about.magnitude == 90.0));
-    const ModuleRotation1Card point = cardAt<ModuleRotation1Table>(model, 1);
+    const ModuleRotationByPointsCard point = cardAt<ModuleRotationByPointsTable>(model, 1);
     REQUIRE((point.referenceNode == 4 && point.startNode == 1 && point.endNode == 2 && point.magnitude == -30.0));
 
     // A blank reference point is not visited; a GeomPoint is a node.
-    REQUIRE(visitedBy<ModuleRotation1Table>(model, 0).fields == std::vector<std::string>{"startNode", "endNode"});
-    const Visited visited = visitedBy<ModuleRotation1Table>(model, 1);
+    REQUIRE(visitedBy<ModuleRotationByPointsTable>(model, 0).fields ==
+            std::vector<std::string>{"startNode", "endNode"});
+    const Visited visited = visitedBy<ModuleRotationByPointsTable>(model, 1);
     REQUIRE(visited.fields == std::vector<std::string>{"referenceNode", "startNode", "endNode"});
     REQUIRE(visited.targets == std::vector<ReferenceTarget>(3, ReferenceTarget::Node));
 
-    expectInvalid("ModuleRotation1;0;;1;2;90.", "id");
-    expectInvalid("ModuleRotation1;20;-1;1;2;90.", "referenceNode");
-    expectInvalid("ModuleRotation1;20;;0;2;90.", "startNode");
-    expectInvalid("ModuleRotation1;20;;1;2", "magnitude");    // required
-    expectInvalid("ModuleRotation1;20;;1;1;90.", "endNode");  // no axis
-    expectInvalid("ModuleRotation1;20;;1;2;0.", "magnitude"); // a rotation by nothing
+    expectInvalid("ModuleRotationByPoints;0;;1;2;90.", "id");
+    expectInvalid("ModuleRotationByPoints;20;-1;1;2;90.", "referenceNode");
+    expectInvalid("ModuleRotationByPoints;20;;0;2;90.", "startNode");
+    expectInvalid("ModuleRotationByPoints;20;;1;2", "magnitude");    // required
+    expectInvalid("ModuleRotationByPoints;20;;1;1;90.", "endNode");  // no axis
+    expectInvalid("ModuleRotationByPoints;20;;1;2;0.", "magnitude"); // a rotation by nothing
 }
 
-TEST_CASE("a ModuleRotation2 turns about an axis of a coordinate system, on either side of the axis",
+TEST_CASE("a ModuleRotationByFrame turns about an axis of a coordinate system, on either side of the axis",
           "[model][cards][modulemove]")
 {
     Model model = readBulk(POINTS_TEXT + MOVES_TEXT);
-    const ModuleRotation2Card basic = cardAt<ModuleRotation2Table>(model, 0);
-    REQUIRE((basic.id == 30 && basic.frameId == 0 && basic.referenceNode == 0 && basic.axis == ModuleRotation2Axis::Z &&
-             basic.magnitude == 45.0));
-    const ModuleRotation2Card negative = cardAt<ModuleRotation2Table>(model, 1);
-    REQUIRE((negative.frameId == 5 && negative.referenceNode == 3 && negative.axis == ModuleRotation2Axis::MinusX &&
-             negative.magnitude == 15.5));
-    for (const auto& [word, axis] :
-         std::vector<std::pair<std::string, ModuleRotation2Axis>>{{"XAxis", ModuleRotation2Axis::X},
-                                                                  {"YAxis", ModuleRotation2Axis::Y},
-                                                                  {"ZAxis", ModuleRotation2Axis::Z},
-                                                                  {"MinusXAxis", ModuleRotation2Axis::MinusX},
-                                                                  {"MinusYAxis", ModuleRotation2Axis::MinusY},
-                                                                  {"MinusZAxis", ModuleRotation2Axis::MinusZ}})
+    const ModuleRotationByFrameCard basic = cardAt<ModuleRotationByFrameTable>(model, 0);
+    REQUIRE((basic.id == 30 && basic.frameId == 0 && basic.referenceNode == 0 &&
+             basic.axis == ModuleRotationByFrameAxis::Z && basic.magnitude == 45.0));
+    const ModuleRotationByFrameCard negative = cardAt<ModuleRotationByFrameTable>(model, 1);
+    REQUIRE((negative.frameId == 5 && negative.referenceNode == 3 &&
+             negative.axis == ModuleRotationByFrameAxis::MinusX && negative.magnitude == 15.5));
+    for (const auto& [word, axis] : std::vector<std::pair<std::string, ModuleRotationByFrameAxis>>{
+             {"XAxis", ModuleRotationByFrameAxis::X},
+             {"YAxis", ModuleRotationByFrameAxis::Y},
+             {"ZAxis", ModuleRotationByFrameAxis::Z},
+             {"MinusXAxis", ModuleRotationByFrameAxis::MinusX},
+             {"MinusYAxis", ModuleRotationByFrameAxis::MinusY},
+             {"MinusZAxis", ModuleRotationByFrameAxis::MinusZ}})
     {
         INFO(word);
-        const Model each = readBulk("ModuleRotation2;30;;;" + word + ";10.");
-        REQUIRE(cardAt<ModuleRotation2Table>(each).axis == axis);
+        const Model each = readBulk("ModuleRotationByFrame;30;;;" + word + ";10.");
+        REQUIRE(cardAt<ModuleRotationByFrameTable>(each).axis == axis);
         requireRoundTrip(each);
     }
 
-    REQUIRE(visitedBy<ModuleRotation2Table>(model, 0).fields.empty()); // the basic system and no point
-    const Visited visited = visitedBy<ModuleRotation2Table>(model, 1);
+    REQUIRE(visitedBy<ModuleRotationByFrameTable>(model, 0).fields.empty()); // the basic system and no point
+    const Visited visited = visitedBy<ModuleRotationByFrameTable>(model, 1);
     REQUIRE(visited.fields == std::vector<std::string>{"frameId", "referenceNode"});
     REQUIRE(visited.targets == std::vector<ReferenceTarget>{ReferenceTarget::Coordinate, ReferenceTarget::Node});
 
-    expectInvalid("ModuleRotation2;0;;;ZAxis;45.", "id");
-    expectInvalid("ModuleRotation2;30;-1;;ZAxis;45.", "frameId");
-    expectInvalid("ModuleRotation2;30;;-1;ZAxis;45.", "referenceNode");
-    expectInvalid("ModuleRotation2;30;;;Q;45.", "axis");
-    expectInvalid("ModuleRotation2;30;;;PlaneXy;45.", "axis"); // a pair of axes belongs to a ModuleMirror2
-    expectInvalid("ModuleRotation2;30;;;;45.", "axis");        // required
-    expectInvalid("ModuleRotation2;30;;;ZAxis", "magnitude");  // required
-    expectInvalid("ModuleRotation2;30;;;ZAxis;0.", "magnitude");
+    expectInvalid("ModuleRotationByFrame;0;;;ZAxis;45.", "id");
+    expectInvalid("ModuleRotationByFrame;30;-1;;ZAxis;45.", "frameId");
+    expectInvalid("ModuleRotationByFrame;30;;-1;ZAxis;45.", "referenceNode");
+    expectInvalid("ModuleRotationByFrame;30;;;Q;45.", "axis");
+    expectInvalid("ModuleRotationByFrame;30;;;PlaneXy;45.", "axis"); // a pair of axes belongs to a ModuleMirrorByFrame
+    expectInvalid("ModuleRotationByFrame;30;;;;45.", "axis");        // required
+    expectInvalid("ModuleRotationByFrame;30;;;ZAxis", "magnitude");  // required
+    expectInvalid("ModuleRotationByFrame;30;;;ZAxis;0.", "magnitude");
 }
 
-TEST_CASE("a ModuleMirror1 mirrors in the plane of three points", "[model][cards][modulemove]")
+TEST_CASE("a ModuleMirrorByPoints mirrors in the plane of three points", "[model][cards][modulemove]")
 {
     Model model = readBulk(POINTS_TEXT + MOVES_TEXT);
-    const ModuleMirror1Card card = cardAt<ModuleMirror1Table>(model, 0);
+    const ModuleMirrorByPointsCard card = cardAt<ModuleMirrorByPointsTable>(model, 0);
     REQUIRE((card.id == 40 && card.point1 == 1 && card.point2 == 2 && card.point3 == 3));
-    const Visited visited = visitedBy<ModuleMirror1Table>(model, 0);
+    const Visited visited = visitedBy<ModuleMirrorByPointsTable>(model, 0);
     REQUIRE(visited.fields == std::vector<std::string>{"point1", "point2", "point3"});
     REQUIRE(visited.targets == std::vector<ReferenceTarget>(3, ReferenceTarget::Node));
 
-    expectInvalid("ModuleMirror1;0;1;2;3", "id");
-    expectInvalid("ModuleMirror1;40;0;2;3", "point1");
-    expectInvalid("ModuleMirror1;40;1;2", "point3");   // required
-    expectInvalid("ModuleMirror1;40;1;1;3", "point2"); // three different points
-    expectInvalid("ModuleMirror1;40;1;2;1", "point3");
+    expectInvalid("ModuleMirrorByPoints;0;1;2;3", "id");
+    expectInvalid("ModuleMirrorByPoints;40;0;2;3", "point1");
+    expectInvalid("ModuleMirrorByPoints;40;1;2", "point3");   // required
+    expectInvalid("ModuleMirrorByPoints;40;1;1;3", "point2"); // three different points
+    expectInvalid("ModuleMirrorByPoints;40;1;2;1", "point3");
 }
 
-TEST_CASE("a ModuleMirror2 mirrors in the plane of two axes of a coordinate system", "[model][cards][modulemove]")
+TEST_CASE("a ModuleMirrorByFrame mirrors in the plane of two axes of a coordinate system", "[model][cards][modulemove]")
 {
     Model model = readBulk(POINTS_TEXT + MOVES_TEXT);
-    const ModuleMirror2Card basic = cardAt<ModuleMirror2Table>(model, 0);
-    REQUIRE((basic.id == 50 && basic.frameId == 0 && basic.referenceNode == 0 && basic.axes == ModuleMirror2Axes::Xy));
-    const ModuleMirror2Card moved = cardAt<ModuleMirror2Table>(model, 1);
-    REQUIRE((moved.frameId == 5 && moved.referenceNode == 4 && moved.axes == ModuleMirror2Axes::Zx));
+    const ModuleMirrorByFrameCard basic = cardAt<ModuleMirrorByFrameTable>(model, 0);
+    REQUIRE((basic.id == 50 && basic.frameId == 0 && basic.referenceNode == 0 &&
+             basic.axes == ModuleMirrorByFrameAxes::Xy));
+    const ModuleMirrorByFrameCard moved = cardAt<ModuleMirrorByFrameTable>(model, 1);
+    REQUIRE((moved.frameId == 5 && moved.referenceNode == 4 && moved.axes == ModuleMirrorByFrameAxes::Zx));
     for (const auto& [word, axes] :
-         std::vector<std::pair<std::string, ModuleMirror2Axes>>{{"PlaneXy", ModuleMirror2Axes::Xy},
-                                                                {"PlaneXz", ModuleMirror2Axes::Xz},
-                                                                {"PlaneYz", ModuleMirror2Axes::Yz},
-                                                                {"PlaneYx", ModuleMirror2Axes::Yx},
-                                                                {"PlaneZx", ModuleMirror2Axes::Zx},
-                                                                {"PlaneZy", ModuleMirror2Axes::Zy}})
+         std::vector<std::pair<std::string, ModuleMirrorByFrameAxes>>{{"PlaneXy", ModuleMirrorByFrameAxes::Xy},
+                                                                      {"PlaneXz", ModuleMirrorByFrameAxes::Xz},
+                                                                      {"PlaneYz", ModuleMirrorByFrameAxes::Yz},
+                                                                      {"PlaneYx", ModuleMirrorByFrameAxes::Yx},
+                                                                      {"PlaneZx", ModuleMirrorByFrameAxes::Zx},
+                                                                      {"PlaneZy", ModuleMirrorByFrameAxes::Zy}})
     {
         INFO(word);
-        const Model each = readBulk("ModuleMirror2;50;;;" + word);
-        REQUIRE(cardAt<ModuleMirror2Table>(each).axes == axes);
+        const Model each = readBulk("ModuleMirrorByFrame;50;;;" + word);
+        REQUIRE(cardAt<ModuleMirrorByFrameTable>(each).axes == axes);
         requireRoundTrip(each);
     }
 
-    REQUIRE(visitedBy<ModuleMirror2Table>(model, 0).fields.empty());
-    const Visited visited = visitedBy<ModuleMirror2Table>(model, 1);
+    REQUIRE(visitedBy<ModuleMirrorByFrameTable>(model, 0).fields.empty());
+    const Visited visited = visitedBy<ModuleMirrorByFrameTable>(model, 1);
     REQUIRE(visited.fields == std::vector<std::string>{"frameId", "referenceNode"});
     REQUIRE(visited.targets == std::vector<ReferenceTarget>{ReferenceTarget::Coordinate, ReferenceTarget::Node});
 
-    expectInvalid("ModuleMirror2;0;;;PlaneXy", "id");
-    expectInvalid("ModuleMirror2;50;-2;;PlaneXy", "frameId");
-    expectInvalid("ModuleMirror2;50;;-2;PlaneXy", "referenceNode");
-    expectInvalid("ModuleMirror2;50;;;XX", "axes");
-    expectInvalid("ModuleMirror2;50;;;XAxis", "axes"); // a single axis belongs to a ModuleRotation2
-    expectInvalid("ModuleMirror2;50", "axes");         // required
+    expectInvalid("ModuleMirrorByFrame;0;;;PlaneXy", "id");
+    expectInvalid("ModuleMirrorByFrame;50;-2;;PlaneXy", "frameId");
+    expectInvalid("ModuleMirrorByFrame;50;;-2;PlaneXy", "referenceNode");
+    expectInvalid("ModuleMirrorByFrame;50;;;XX", "axes");
+    expectInvalid("ModuleMirrorByFrame;50;;;XAxis", "axes"); // a single axis belongs to a ModuleRotationByFrame
+    expectInvalid("ModuleMirrorByFrame;50", "axes");         // required
 }
 
 TEST_CASE("a ModuleMoveSequence lists the moves in order over any number of lines and names them as moves",
@@ -259,19 +263,20 @@ TEST_CASE("a ModuleMoveSequence lists the moves in order over any number of line
 
     // Renumbering the moves follows into the list and leaves the module alone.
     Renumbering::apply(model, RenumberSpace::ModuleMove, Renumbering::offset(1000));
-    REQUIRE((cardAt<ModuleTranslationTable>(model, 0).id == 1010 && cardAt<ModuleMirror2Table>(model, 1).id == 1051));
+    REQUIRE(
+        (cardAt<ModuleTranslationTable>(model, 0).id == 1010 && cardAt<ModuleMirrorByFrameTable>(model, 1).id == 1051));
     REQUIRE(cardAt<ModuleMoveSequenceTable>(model, 0).id == 60);
     REQUIRE(cardAt<ModuleMoveSequenceTable>(model, 0).moveIds ==
             std::vector<base::EntityId>{1040, 1010, 1020, 1030, 1031, 1011, 1021, 1050, 1051});
     REQUIRE(unresolvedIn(model) == 0);
     Renumbering::apply(model, RenumberSpace::Node, Renumbering::offset(100));
     REQUIRE((cardAt<ModuleTranslationTable>(model, 0).startNode == 101 &&
-             cardAt<ModuleRotation1Table>(model, 1).referenceNode == 104));
-    REQUIRE((cardAt<ModuleMirror1Table>(model, 0).point3 == 103 &&
-             cardAt<ModuleRotation2Table>(model, 1).referenceNode == 103));
+             cardAt<ModuleRotationByPointsTable>(model, 1).referenceNode == 104));
+    REQUIRE((cardAt<ModuleMirrorByPointsTable>(model, 0).point3 == 103 &&
+             cardAt<ModuleRotationByFrameTable>(model, 1).referenceNode == 103));
     Renumbering::apply(model, RenumberSpace::Coordinate, Renumbering::offset(10));
-    REQUIRE(
-        (cardAt<ModuleRotation2Table>(model, 1).frameId == 15 && cardAt<ModuleMirror2Table>(model, 1).frameId == 15));
+    REQUIRE((cardAt<ModuleRotationByFrameTable>(model, 1).frameId == 15 &&
+             cardAt<ModuleMirrorByFrameTable>(model, 1).frameId == 15));
     REQUIRE(unresolvedIn(model) == 0);
     requireRoundTrip(model);
 
@@ -295,7 +300,7 @@ TEST_CASE("a ModuleMirrorPlane and a ModuleLocation are keyed by their module an
     const ModuleLocationCard placed = cardAt<ModuleLocationTable>(model);
     REQUIRE((placed.id == 80 && placed.pointA1 == 10 && placed.pointA2 == 100 && placed.pointA3 == 120));
     REQUIRE((placed.pointB1 == 1 && placed.pointB2 == 2 && placed.pointB3 == 4));
-    // The PAi are points of the module's own Bulk Data (text in this model): no grid 10, 100 or 120 is looked up.
+    // The pointA<i> are points of the module's own Bulk Data (text in this model): no grid 10, 100 or 120 is looked up.
     REQUIRE(unresolvedIn(model) == 0);
 
     const Visited planeVisited = visitedBy<ModuleMirrorPlaneTable>(model, 0);
@@ -353,7 +358,7 @@ TEST_CASE("an AdaptiveRefineCriterion is a criterion of one of four types and up
     REQUIRE((box.kind == 3 && box.parameters[3] == 1.0 && box.parameters[4] == 2.0 && box.parameters[5] == 3.0));
     const AdaptiveRefineCriterionCard contact = cardAt<AdaptiveRefineCriterionTable>(model, 3);
     REQUIRE((contact.kind == 4 && !contact.parameters[0].has_value()));
-    REQUIRE(cardAt<AdaptiveRefineCriterionTable>(model, 4).kind == 1); // a blank TYPE is 1
+    REQUIRE(cardAt<AdaptiveRefineCriterionTable>(model, 4).kind == 1); // a blank kind is 1
     // The parameters a type ignores are kept as written, and a blank one stays blank (a zero centre or corner).
     REQUIRE(cardAt<AdaptiveRefineCriterionTable>(model, 5).parameters[5] == 9.0);
     const AdaptiveRefineCriterionCard partial = cardAt<AdaptiveRefineCriterionTable>(model, 6);
@@ -361,7 +366,7 @@ TEST_CASE("an AdaptiveRefineCriterion is a criterion of one of four types and up
     REQUIRE(visitedBy<AdaptiveRefineCriterionTable>(model, 0).fields.empty()); // names no other card
     requireRoundTrip(model);
 
-    // Only the weight of TYPE 1 has a range; for the other types F1 is a coordinate.
+    // Only the weight of kind 1 has a range; for the other types F1 is a coordinate.
     REQUIRE_NOTHROW(
         readBulk("AdaptiveRefineCriterion;1;1;0.\nAdaptiveRefineCriterion;2;1;1.\nAdaptiveRefineCriterion;3;2;-4.5;0.;"
                  "0.;2.\nAdaptiveRefineCriterion;4;3;5.;5.;5.;9.;9.;9."));
@@ -375,9 +380,11 @@ TEST_CASE("an AdaptiveRefineCriterion is a criterion of one of four types and up
     expectInvalid("AdaptiveRefineCriterion;1;3;0.;0.;0.;1.;2.;x", "parameter6");
 }
 
-TEST_CASE("an AdaptiveRefineControl has the layout of its two lines, a REPEAT that gives the default of MAXLEVEL, and "
-          "a shared ID",
-          "[model][cards][adaptivity]")
+TEST_CASE(
+    "an AdaptiveRefineControl has the layout of its two lines, a repeatCount that gives the default of maximumLevel, "
+    "and "
+    "a shared ID",
+    "[model][cards][adaptivity]")
 {
     REQUIRE((AdaptiveRefineControlTable::INFO.category == CardCategory::AdaptivitySet &&
              AdaptiveRefineControlTable::INFO.idSpace == base::IdSpace::Group));
@@ -390,17 +397,17 @@ TEST_CASE("an AdaptiveRefineControl has the layout of its two lines, a REPEAT th
     const AdaptiveRefineControlCard property = cardAt<AdaptiveRefineControlTable>(model, 0);
     REQUIRE((property.id == 1 && property.repeatCount == 10 && property.criterionId == 1));
     REQUIRE((property.regionMethod == AdaptivityRegion::Prop && property.regionId == 5 && property.snapMethod == 0));
-    REQUIRE(property.maximumLevel == 10); // a blank MAXLEVEL is REPEAT, stored resolved
+    REQUIRE(property.maximumLevel == 10); // a blank maximumLevel is repeatCount, stored resolved
     const AdaptiveRefineControlCard defaults = cardAt<AdaptiveRefineControlTable>(model, 1);
     REQUIRE((defaults.repeatCount == 6 && defaults.regionMethod == AdaptivityRegion::All && defaults.regionId == 0));
     REQUIRE((defaults.snapMethod == 0 && defaults.maximumLevel == 6));
     const AdaptiveRefineControlCard superelement = cardAt<AdaptiveRefineControlTable>(model, 2);
     REQUIRE((superelement.repeatCount == 8 && superelement.regionMethod == AdaptivityRegion::Super));
     REQUIRE((superelement.regionId == 5 && superelement.snapMethod == 1 && superelement.maximumLevel == 4));
-    // WHEREID is ignored with ALL, and kept as written.
+    // regionId is ignored with All, and kept as written.
     REQUIRE(cardAt<AdaptiveRefineControlTable>(model, 3).regionId == 5);
     const AdaptiveRefineControlCard lowest = cardAt<AdaptiveRefineControlTable>(model, 4);
-    REQUIRE((lowest.repeatCount == 6 && lowest.maximumLevel == 2)); // a MAXLEVEL below REPEAT is allowed
+    REQUIRE((lowest.repeatCount == 6 && lowest.maximumLevel == 2)); // a maximumLevel below repeatCount is allowed
     requireRoundTrip(model);
 
     // Several cards may have one ID, each with its own criterion and region.
@@ -410,7 +417,7 @@ TEST_CASE("an AdaptiveRefineControl has the layout of its two lines, a REPEAT th
              cardAt<AdaptiveRefineControlTable>(shared, 1).criterionId == 2));
     requireRoundTrip(shared);
 
-    // The edited REPEAT does not move a MAXLEVEL that was resolved from it.
+    // The edited repeatCount does not move a maximumLevel that was resolved from it.
     AdaptiveRefineControlCard edited = cardAt<AdaptiveRefineControlTable>(model, 1);
     edited.repeatCount = 9;
     REQUIRE_FALSE(AdaptiveRefineControlFormat::check(edited).has_value());
@@ -419,10 +426,10 @@ TEST_CASE("an AdaptiveRefineControl has the layout of its two lines, a REPEAT th
     REQUIRE(AdaptiveRefineControlFormat::check(edited).has_value());
 }
 
-TEST_CASE("an AdaptiveRefineControl names its criterion, and a property or a superelement according to WHEREMET",
+TEST_CASE("an AdaptiveRefineControl names its criterion, and a property or a superelement according to regionMethod",
           "[model][cards][adaptivity]")
 {
-    // Superelement 5 exists because a grid point has it as its SEID; the property 5 is a ShellProp.
+    // Superelement 5 exists because a grid point has it as its superelementId; the property 5 is a ShellProp.
     Model model = readBulk(
         "AdaptiveRefineCriterion;1;1;0.9\n"
         "AdaptiveRefineCriterion;2;4\n"
@@ -440,13 +447,13 @@ TEST_CASE("an AdaptiveRefineControl names its criterion, and a property or a sup
     REQUIRE(property.targets ==
             std::vector<ReferenceTarget>{ReferenceTarget::AdaptivityCriterion, ReferenceTarget::Property});
     const Visited everything = visitedBy<AdaptiveRefineControlTable>(model, 1);
-    REQUIRE(everything.fields == std::vector<std::string>{"criterionId"}); // WHEREID is ignored
+    REQUIRE(everything.fields == std::vector<std::string>{"criterionId"}); // regionId is ignored
     REQUIRE(everything.targets == std::vector<ReferenceTarget>{ReferenceTarget::AdaptivityCriterion});
     const Visited superelement = visitedBy<AdaptiveRefineControlTable>(model, 2);
     REQUIRE(superelement.fields == std::vector<std::string>{"criterionId", "regionId"});
     REQUIRE(superelement.targets ==
             std::vector<ReferenceTarget>{ReferenceTarget::AdaptivityCriterion, ReferenceTarget::Superelement});
-    // SUPER with a zero WHEREID is the residual structure: nothing to look up.
+    // SuperelementSelection with a zero regionId is the residual structure: nothing to look up.
     Model residual = readBulk("AdaptiveRefineControl;1;;1;Superelement");
     REQUIRE(visitedBy<AdaptiveRefineControlTable>(residual, 0).fields == std::vector<std::string>{"criterionId"});
 
@@ -487,5 +494,5 @@ TEST_CASE("an AdaptiveRefineControl names its criterion, and a property or a sup
     expectInvalid("AdaptiveRefineControl;1;;1;All;0;2", "snapMethod");
     expectInvalid("AdaptiveRefineControl;1;;1;All;0;-1", "snapMethod");
     expectInvalid("AdaptiveRefineControl;1;;1;All;0;0;0", "maximumLevel");
-    expectInvalid("AdaptiveRefineControl;1;0;1", "maximumLevel"); // a blank MAXLEVEL would be the REPEAT of 0
+    expectInvalid("AdaptiveRefineControl;1;0;1", "maximumLevel"); // a blank maximumLevel would be the repeatCount of 0
 }

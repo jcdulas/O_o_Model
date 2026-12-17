@@ -81,7 +81,7 @@ TEST_CASE("a SpringOffsetExplicit is a segment between its two grid points", "[a
     const ElementValues values = geometryOf(model, 10);
     requireVec(values.center, 1.5, 2.0, 0.0);
     REQUIRE(values.length == Approx(5.0));
-    // The format reference gives no section: no area, no volume, no normal.
+    // The format gives no section: no area, no volume, no normal.
     REQUIRE_FALSE(isDefined(values.normal));
     REQUIRE(std::isnan(values.area));
     REQUIRE(std::isnan(values.volume));
@@ -92,7 +92,7 @@ TEST_CASE("a Seam given by grid points is a segment, and one given by coordinate
 {
     const Model model = readModelText(grid(1, 1, 1, 0) + grid(2, 1, 1, 12) + "Seam;20;5;;;43;48;;;1;;2\n" +
                                       "Seam;21;5;;;43;48;;;;0.;;0.;0.;3.;4.;0.\n");
-    // The format reference: the length of the seam is the distance between GS and GE.
+    // The format: the length of the seam is the distance between spotNode and structuralDamping.
     const ElementValues segment = geometryOf(model, 20);
     REQUIRE(segment.length == Approx(12.0));
     requireVec(segment.center, 1.0, 1.0, 6.0);
@@ -106,7 +106,7 @@ TEST_CASE("an AcousticSlot3 and an AcousticSlot4 are surfaces: area, normal by t
           "thickness",
           "[analysis][geometry][crack-seam-slot]")
 {
-    // The slot points are AcousticSlotSurfacePoint cards in the format reference; they share the node IDs, so grid
+    // The slot points are AcousticSlotSurfacePoint cards in the format; they share the node IDs, so grid
     // points stand for them here.
     const Model model =
         readModelText(grid(1, 0, 0, 0) + grid(2, 2, 0, 0) + grid(3, 0, 2, 0) + grid(4, 1, 0, 0) + grid(5, 1, 1, 0) +
@@ -176,7 +176,7 @@ TEST_CASE("the crack tip elements have their nodes and no quantity", "[analysis]
     for (int id = 1; id <= 28; ++id)
         deck += grid(id, id, 0.0, 0.0);
     deck += "CrackTip2D;50;1;1;2;3;4;5;6;7;8;9;10\n";
-    // A CrackTip3D with the required G1 to G10 and G19 to G28: G number n is slot n + 2.
+    // A CrackTip3D with the required node1 to node10 and node19 to node28: node number n is slot n + 2.
     std::vector<std::string> fields(30);
     fields[0] = "51";
     fields[1] = "1";

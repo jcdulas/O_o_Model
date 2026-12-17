@@ -8,7 +8,7 @@ namespace oor::model
 namespace
 {
 
-constexpr int LAST_FIELD = 5; // IDF
+constexpr int LAST_FIELD = 5; // fluidPointId
 
 } // namespace
 
@@ -102,7 +102,7 @@ void AcousticSlotSurfacePointTable::keepRows(const std::vector<std::uint32_t>& r
 
 void AcousticSlotSurfacePointTable::visitReferences(std::uint32_t row, ReferenceVisitor& visitor)
 {
-    // The IDF names an AcousticSlotFluidPoint fluid point, which is a point of the node ID space.
+    // The fluidPointId names an AcousticSlotFluidPoint fluid point, which is a point of the node ID space.
     if (const base::EntityId fluidPoint = m_fluidPointId.get(row); fluidPoint > 0)
         m_fluidPointId.set(row, visitor.visit("fluidPointId", ReferenceTarget::Node, fluidPoint));
 }

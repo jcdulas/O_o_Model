@@ -13,14 +13,14 @@
 #include <vector>
 
 // What the queries of the aeroelastic model share: the IDs a list of runs stands for (the boxes of an AeroBoxList, the
-// points of an IdListSet1 or TypedListSet3), the cards of one type, and the subcases that select a card by a Case
+// points of an IdList or TypedIdList), the cards of one type, and the subcases that select a card by a Case
 // Control command.
 
 namespace oor::query::aero
 {
 
 // A set of IDs kept as sorted runs that neither overlap nor touch, so that the count, the first and the last ID of a
-// "1001 THRU 2000000" cost nothing and the IDs are listed only when a table needs them.
+// "1001 Through 2000000" cost nothing and the IDs are listed only when a table needs them.
 class IdRuns
 {
 public:
@@ -39,8 +39,8 @@ public:
     // This set and `other` together.
     [[nodiscard]] IdRuns united(const IdRuns& other) const;
     // The distinct IDs in increasing order. A list that holds more than `MAX_LISTED_IDS` of them is refused (a
-    // QueryError that names `what`): no table row is meant to hold a million boxes, and a damaged THRU must not exhaust
-    // the memory.
+    // QueryError that names `what`): no table row is meant to hold a million boxes, and a damaged Through must not
+    // exhaust the memory.
     [[nodiscard]] std::vector<base::EntityId> expand(const std::string& what) const;
 
     static constexpr std::int64_t MAX_LISTED_IDS = 4'000'000;
@@ -49,11 +49,11 @@ private:
     std::vector<model::IdRun> m_runs;
 };
 
-// The items of the AeroBoxList with this SID (aerodynamic boxes, or the points of an aerodynamic mesh); nothing when no
+// The items of the AeroBoxList with this id (aerodynamic boxes, or the points of an aerodynamic mesh); nothing when no
 // AeroBoxList has it.
-[[nodiscard]] std::optional<IdRuns> aelistItems(const model::Model& model, base::EntityId sid);
+[[nodiscard]] std::optional<IdRuns> aeroBoxListItems(const model::Model& model, base::EntityId sid);
 
-// The IDs of the IdListSet1 cards and the TypedListSet3 cards of grid points that have this set ID (several cards with
+// The IDs of the IdList cards and the TypedIdList cards of grid points that have this set ID (several cards with
 // one ID are one set); nothing when no such card exists.
 [[nodiscard]] std::optional<IdRuns> setMembers(const model::Model& model, base::EntityId sid);
 
@@ -67,8 +67,8 @@ template <typename TableT>
     return cards;
 }
 
-// The subcases of the Case Control whose command `command` (TRIM, FMETHOD, ...) selects each set ID, in the order of
-// the subcases. The command may be inherited from the global section.
+// The subcases of the Case Control whose command `command` (AeroTrim, FlutterMethodSelection, ...) selects each set ID,
+// in the order of the subcases. The command may be inherited from the global section.
 [[nodiscard]] std::map<base::EntityId, std::vector<std::int32_t>> subcasesSelecting(const model::Model& model,
                                                                                      std::string_view command);
 

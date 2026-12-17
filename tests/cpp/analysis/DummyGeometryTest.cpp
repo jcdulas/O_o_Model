@@ -35,8 +35,9 @@ using oor::testing::readModelText;
 namespace
 {
 
-using CdumTables = std::tuple<UserDefined1Table, UserDefined2Table, UserDefined3Table, UserDefined4Table, UserDefined5Table,
-                              UserDefined6Table, UserDefined7Table, UserDefined8Table, UserDefined9Table>;
+using UserDefinedTables =
+    std::tuple<UserDefined1Table, UserDefined2Table, UserDefined3Table, UserDefined4Table, UserDefined5Table,
+               UserDefined6Table, UserDefined7Table, UserDefined8Table, UserDefined9Table>;
 using Ids = std::vector<base::EntityId>;
 
 // Five nodes, the ones the connection of a common model names.
@@ -53,8 +54,8 @@ std::string connection(std::string_view name, int eid)
 
 } // namespace
 
-TEMPLATE_LIST_TEST_CASE("a CDUMi is attached at its grid points and has no geometry of its own", "[analysis][geometry]",
-                        CdumTables)
+TEMPLATE_LIST_TEST_CASE("a UserDefined1 to UserDefined9 is attached at its grid points and has no geometry of its own",
+                        "[analysis][geometry]", UserDefinedTables)
 {
     const std::string_view name = TestType::NAME;
     const Model model = readModelText(NODES + connection(name, 114));
@@ -83,7 +84,8 @@ TEMPLATE_LIST_TEST_CASE("a CDUMi is attached at its grid points and has no geome
     REQUIRE(std::isnan(values.materialFrame.values[0]));
 }
 
-TEMPLATE_LIST_TEST_CASE("a CDUMi is among the elements of each of its grid points", "[analysis][geometry]", CdumTables)
+TEMPLATE_LIST_TEST_CASE("a UserDefined1 to UserDefined9 is among the elements of each of its grid points",
+                        "[analysis][geometry]", UserDefinedTables)
 {
     const std::string_view name = TestType::NAME;
     const Model model =
@@ -97,9 +99,10 @@ TEMPLATE_LIST_TEST_CASE("a CDUMi is among the elements of each of its grid point
 }
 
 TEMPLATE_LIST_TEST_CASE("an integer additional field that follows the last grid point is taken for a grid point",
-                        "[analysis][geometry]", CdumTables)
+                        "[analysis][geometry]", UserDefinedTables)
 {
-    // The card cannot tell the flag 7 from a seventh grid point: the NG of the ADUMi card does (see UserDefined1Card).
+    // The card cannot tell the flag 7 from a seventh grid point: the nodeCount of the UserDefined1Attributes to
+    // UserDefined9Attributes card does (see UserDefined1Card).
     const std::string_view name = TestType::NAME;
     const Model model = readModelText(NODES + oor::testing::slotRecord(name, {"114", "108", "2", "5", "7"}));
     const auto location = model.locate(base::IdSpace::Element, 114);

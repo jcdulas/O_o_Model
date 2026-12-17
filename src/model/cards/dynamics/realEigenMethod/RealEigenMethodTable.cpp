@@ -97,7 +97,7 @@ std::optional<RealEigenMethodCard> RealEigenMethodFormat::read(FieldReader& read
     card.frequency1 = reader.optionalReal(3, "frequency1");
     card.frequency2 = reader.optionalReal(4, "frequency2");
     card.estimatedModeCount = reader.integer(5, "estimatedModeCount", 0);
-    // What a blank ND stands for depends on the method; it stays blank.
+    // What a blank desiredModeCount stands for depends on the method; it stays blank.
     card.desiredModeCount = reader.optionalInteger(6, "desiredModeCount");
     if (!reader.isBlank(7) || !reader.isBlank(8))
         reader.error("card.bad-value", "fields 7 and 8 of the card are not used", "normalization");
@@ -149,7 +149,7 @@ std::optional<CardProblem> RealEigenMethodFormat::check(const RealEigenMethodCar
     if (card.normNode < 0)
         return CardProblem{"card.bad-id",
                            "the point " + std::string(CardProblem::FIELD) + " must be a positive integer", "normNode"};
-    // Without POINT, G and C are not used; the card keeps them if they are there.
+    // Without Point, normNode and normComponent are not used; the card keeps them if they are there.
     if (card.normComponent < 0 || card.normComponent > 6)
         return CardProblem{"card.bad-value",
                            std::string(CardProblem::FIELD) + " must be a component from 1 to 6, or blank",

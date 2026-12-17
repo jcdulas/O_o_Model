@@ -110,7 +110,8 @@ std::optional<BeamPropCard> BeamPropFormat::read(FieldReader& reader)
     card.id = reader.requiredInteger(1, "id");
     card.matId = reader.requiredInteger(2, "matId");
 
-    // End A: the section properties, then the line of stress points unless the next field is the SO of a station.
+    // End A: the section properties, then the line of stress points unless the next field is the stressOutput of a
+    // station.
     BeamPropStation endA;
     endA.area = reader.requiredReal(3, SECTION_NAMES[0]);
     endA.bendingInertia1 = reader.requiredReal(4, SECTION_NAMES[1]);
@@ -130,7 +131,7 @@ std::optional<BeamPropCard> BeamPropFormat::read(FieldReader& reader)
     }
     card.stations.push_back(endA);
 
-    // The further stations: a word (SO) starts each one, a number or a blank starts the last two lines.
+    // The further stations: a word (stressOutput) starts each one, a number or a blank starts the last two lines.
     while (startsWithLetter(reader.text(field)))
     {
         if (card.stations.size() == BeamPropCard::MAX_STATIONS)

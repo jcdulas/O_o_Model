@@ -9,7 +9,7 @@ std::optional<AxisymTractionLoadCard> AxisymTractionLoadFormat::read(FieldReader
     card.id = reader.requiredInteger(1, "id");
     card.elemId = reader.requiredInteger(2, "elemId");
     card.tractionA = reader.requiredReal(3, "tractionA");
-    card.tractionB = reader.real(4, "tractionB", card.tractionA); // format reference: PB defaults to PA
+    card.tractionB = reader.real(4, "tractionB", card.tractionA); // format: tractionB defaults to tractionA
     card.nodeA = reader.requiredInteger(5, "nodeA");
     card.nodeB = reader.requiredInteger(6, "nodeB");
     card.tractionAngle = reader.real(7, "tractionAngle", 0.0);
@@ -41,7 +41,7 @@ void AxisymTractionLoadFormat::write(const AxisymTractionLoadCard& card, FieldWr
     writer.integer(1, card.id);
     writer.integer(2, card.elemId);
     writer.real(3, card.tractionA);
-    writer.real(4, card.tractionB); // depends on PA: always written
+    writer.real(4, card.tractionB); // depends on tractionA: always written
     writer.integer(5, card.nodeA);
     writer.integer(6, card.nodeB);
     writer.realUnlessDefault(7, card.tractionAngle, 0.0);

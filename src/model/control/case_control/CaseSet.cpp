@@ -169,8 +169,8 @@ private:
         return true;
     }
 
-    // Removes the members the IDs after an EXCEPT name, in one pass once the EXCEPT is over: removing them one item at
-    // a time would cost the size of the set for each ("1 THRU 5000000 EXCEPT 2, 3, 4, ..." would never end). The
+    // Removes the members the IDs after an Except name, in one pass once the Except is over: removing them one item at
+    // a time would cost the size of the set for each ("1 Through 5000000 Except 2, 3, 4, ..." would never end). The
     // exclusions come in ascending order, each starting where the one before ends or later, so the one that may hold a
     // member is the last that starts at or below it, or the one before when the member is their shared end.
     void applyExclusions()
@@ -219,7 +219,7 @@ private:
         std::int64_t high = 0;
         std::int64_t step = 1;
     };
-    std::vector<Exclusion> m_exclusions; // what the current EXCEPT names, applied when it ends
+    std::vector<Exclusion> m_exclusions; // what the current Except names, applied when it ends
     bool m_excepting = false;
     bool m_hasRange = false;
     std::int64_t m_rangeEnd = 0;

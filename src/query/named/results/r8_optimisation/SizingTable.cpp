@@ -228,8 +228,8 @@ private:
             "redistribution of "
             "the loads, bending (where the stress does not scale as `1 / thickness`) and buckling. `designVariable` "
             "is the design variable that drives the zone: the first variable of the first relation "
-            "(DesignPropRelation1, DesignPropRelation2, "
-            "DesignMatRelation1, DesignMatRelation2) on the property of the zone (on its material for "
+            "(DesignPropRelationLinear, DesignPropRelationEquation, "
+            "DesignMatRelationLinear, DesignMatRelationEquation) on the property of the zone (on its material for "
             "`by=\"material\"`, on the property of "
             "the critical element for a component) that drives a thickness, an area, a density or a non-structural "
             "mass; null when none does. `designCycle` defaults to the last cycle the results have.";

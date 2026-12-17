@@ -1,10 +1,10 @@
 #include "oor/analysis/components/LoadSets.hpp"
 
 #include "oor/model/cards/constraints/enforcedMotionConstr/EnforcedMotionConstrTable.hpp"
-#include "oor/model/cards/loads/axisymTractionLoad/AxisymTractionLoadTable.hpp"
 #include "oor/model/cards/loads/accelFieldLoad/AccelFieldLoadTable.hpp"
 #include "oor/model/cards/loads/accelNodeLoad/AccelNodeLoadTable.hpp"
 #include "oor/model/cards/loads/axialDeformationLoad/AxialDeformationLoadTable.hpp"
+#include "oor/model/cards/loads/axisymTractionLoad/AxisymTractionLoadTable.hpp"
 #include "oor/model/cards/loads/beamDistributedLoad/BeamDistributedLoadTable.hpp"
 #include "oor/model/cards/loads/defaultTemperatureLoad/DefaultTemperatureLoadTable.hpp"
 #include "oor/model/cards/loads/facePressureLoad/FacePressureLoadTable.hpp"
@@ -14,11 +14,11 @@
 #include "oor/model/cards/loads/nodeTemperatureLoad/NodeTemperatureLoadTable.hpp"
 #include "oor/model/cards/loads/plateTemperatureLoad/PlateTemperatureLoadTable.hpp"
 #include "oor/model/cards/loads/pointForceLoad/PointForceLoadTable.hpp"
-#include "oor/model/cards/loads/pointForceLoad1/PointForceLoad1Table.hpp"
-#include "oor/model/cards/loads/pointForceLoad2/PointForceLoad2Table.hpp"
+#include "oor/model/cards/loads/pointForceLoadAlongLine/PointForceLoadAlongLineTable.hpp"
+#include "oor/model/cards/loads/pointForceLoadNormal/PointForceLoadNormalTable.hpp"
 #include "oor/model/cards/loads/pointMomentLoad/PointMomentLoadTable.hpp"
-#include "oor/model/cards/loads/pointMomentLoad1/PointMomentLoad1Table.hpp"
-#include "oor/model/cards/loads/pointMomentLoad2/PointMomentLoad2Table.hpp"
+#include "oor/model/cards/loads/pointMomentLoadAlongLine/PointMomentLoadAlongLineTable.hpp"
+#include "oor/model/cards/loads/pointMomentLoadNormal/PointMomentLoadNormalTable.hpp"
 #include "oor/model/cards/loads/pointsPressureLoad/PointsPressureLoadTable.hpp"
 #include "oor/model/cards/loads/rotationalForceLoad/RotationalForceLoadTable.hpp"
 #include "oor/model/cards/loads/scalarPointLoad/ScalarPointLoadTable.hpp"
@@ -37,7 +37,7 @@ namespace oor::analysis
 namespace
 {
 
-constexpr int MAX_DEPTH = 8; // a LoadCombination of LOADs deeper than this is a loop or a mistake
+constexpr int MAX_DEPTH = 8; // a LoadCombination of LoadCombination cards deeper than this is a loop or a mistake
 
 template <typename TableT>
 std::uint16_t typeOf()
@@ -101,30 +101,30 @@ bool describe(const model::Model& model, model::CardLocation location, Elementar
         load.kind = LoadKind::Force;
         addNodes(load, {static_cast<const model::PointForceLoadTable&>(table).card(row).node});
     }
-    else if (type == typeOf<model::PointForceLoad1Table>())
+    else if (type == typeOf<model::PointForceLoadAlongLineTable>())
     {
         load.kind = LoadKind::Force;
-        addNodes(load, {static_cast<const model::PointForceLoad1Table&>(table).card(row).node});
+        addNodes(load, {static_cast<const model::PointForceLoadAlongLineTable&>(table).card(row).node});
     }
-    else if (type == typeOf<model::PointForceLoad2Table>())
+    else if (type == typeOf<model::PointForceLoadNormalTable>())
     {
         load.kind = LoadKind::Force;
-        addNodes(load, {static_cast<const model::PointForceLoad2Table&>(table).card(row).node});
+        addNodes(load, {static_cast<const model::PointForceLoadNormalTable&>(table).card(row).node});
     }
     else if (type == typeOf<model::PointMomentLoadTable>())
     {
         load.kind = LoadKind::Moment;
         addNodes(load, {static_cast<const model::PointMomentLoadTable&>(table).card(row).node});
     }
-    else if (type == typeOf<model::PointMomentLoad1Table>())
+    else if (type == typeOf<model::PointMomentLoadAlongLineTable>())
     {
         load.kind = LoadKind::Moment;
-        addNodes(load, {static_cast<const model::PointMomentLoad1Table&>(table).card(row).node});
+        addNodes(load, {static_cast<const model::PointMomentLoadAlongLineTable&>(table).card(row).node});
     }
-    else if (type == typeOf<model::PointMomentLoad2Table>())
+    else if (type == typeOf<model::PointMomentLoadNormalTable>())
     {
         load.kind = LoadKind::Moment;
-        addNodes(load, {static_cast<const model::PointMomentLoad2Table&>(table).card(row).node});
+        addNodes(load, {static_cast<const model::PointMomentLoadNormalTable&>(table).card(row).node});
     }
     else if (type == typeOf<model::ScalarPointLoadTable>())
     {
@@ -181,7 +181,7 @@ bool describe(const model::Model& model, model::CardLocation location, Elementar
     else if (type == typeOf<model::AccelNodeLoadTable>())
     {
         load.kind = LoadKind::PointAcceleration;
-        // format reference AccelNodeLoad: the grid points between the ends of a THRU need not exist; the load acts on
+        // the format of AccelNodeLoad: the grid points between the ends of a Through need not exist; the load acts on
         // those that do.
         for (const model::ContactRun& run : static_cast<const model::AccelNodeLoadTable&>(table).card(row).grids)
             addGridsInRun(model, run, load.nodes);
@@ -259,7 +259,7 @@ void expandInto(const model::Model& model, const LoadSetIndex* index, base::Enti
     }
 }
 
-// The first LOAD entry of the set `sid`, if it is a combination.
+// The first LoadCombination entry of the set `sid`, if it is a combination.
 std::optional<model::LoadCombinationCard> loadEntryOf(const model::Model& model, const LoadSetIndex& index,
                                                       base::EntityId sid)
 {
@@ -270,8 +270,8 @@ std::optional<model::LoadCombinationCard> loadEntryOf(const model::Model& model,
     return static_cast<const model::LoadCombinationTable&>(*model.findTable(loadType)).card(entries.front().row);
 }
 
-// The sets the LOAD entry `card` reaches (LoadSets::reachedSets), `factor` and `scale` those it was reached with (the S
-// of the first entry not in `factor`); `path`: the LOAD entries on the way.
+// The sets the LoadCombination entry `card` reaches (LoadSets::reachedSets), `factor` and `scale` those it was reached
+// with (the S of the first entry not in `factor`); `path`: the LoadCombination entries on the way.
 void reachInto(const model::Model& model, const LoadSetIndex& index, const model::LoadCombinationCard& card,
                double factor, double scale, std::vector<base::EntityId>& path, std::vector<ReachedSet>& out)
 {
@@ -427,11 +427,11 @@ LoadKind LoadSets::kindOfType(std::uint16_t typeIndex)
     {
         std::map<std::uint16_t, LoadKind> kinds;
         kinds[typeOf<model::PointForceLoadTable>()] = LoadKind::Force;
-        kinds[typeOf<model::PointForceLoad1Table>()] = LoadKind::Force;
-        kinds[typeOf<model::PointForceLoad2Table>()] = LoadKind::Force;
+        kinds[typeOf<model::PointForceLoadAlongLineTable>()] = LoadKind::Force;
+        kinds[typeOf<model::PointForceLoadNormalTable>()] = LoadKind::Force;
         kinds[typeOf<model::PointMomentLoadTable>()] = LoadKind::Moment;
-        kinds[typeOf<model::PointMomentLoad1Table>()] = LoadKind::Moment;
-        kinds[typeOf<model::PointMomentLoad2Table>()] = LoadKind::Moment;
+        kinds[typeOf<model::PointMomentLoadAlongLineTable>()] = LoadKind::Moment;
+        kinds[typeOf<model::PointMomentLoadNormalTable>()] = LoadKind::Moment;
         kinds[typeOf<model::ScalarPointLoadTable>()] = LoadKind::ScalarLoad;
         kinds[typeOf<model::EnforcedMotionConstrTable>()] = LoadKind::EnforcedMotion;
         kinds[typeOf<model::PointsPressureLoadTable>()] = LoadKind::Pressure;

@@ -24,7 +24,7 @@ std::optional<CardProblem> GravityLoadFormat::check(const GravityLoadCard& card)
         return CardProblem{"card.bad-id", "the load set ID must be a positive integer", "id"};
     if (card.frameId < 0)
         return CardProblem{"card.bad-value", "the coordinate system ID cannot be negative", "frameId"};
-    // format reference: at least one component of the vector is not zero.
+    // format: at least one component of the vector is not zero.
     if (card.direction[0] == 0.0 && card.direction[1] == 0.0 && card.direction[2] == 0.0)
         return CardProblem{"card.bad-value",
                            "the acceleration vector (" + std::string(CardProblem::FIELD) + ", " +

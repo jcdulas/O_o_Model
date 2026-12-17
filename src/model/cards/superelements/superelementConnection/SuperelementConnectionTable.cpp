@@ -10,7 +10,7 @@ namespace oor::model
 namespace
 {
 
-// The connections are read from the first field after the options (the format reference starts them on the second line,
+// The connections are read from the first field after the options (the format starts them on the second line,
 // field 9, and a card that starts them earlier means the same).
 constexpr int FIRST_PAIR_FIELD = 5;
 // Where the writer starts them.
@@ -25,7 +25,7 @@ int skipBlanks(const FieldReader& reader, int field, int last)
     return field;
 }
 
-// One side of a connection: a point, or "first THRU last". `field` is left after what was read.
+// One side of a connection: a point, or "first Through last". `field` is left after what was read.
 IdRun readSide(FieldReader& reader, int& field, int last, const char* name)
 {
     field = skipBlanks(reader, field, last);
@@ -64,7 +64,7 @@ void writeSide(FieldWriter& writer, int& field, const IdRun& run)
     }
 }
 
-// True when the field is the first of a line of the card, where a THRU is not accepted.
+// True when the field is the first of a line of the card, where a Through is not accepted.
 bool startsLine(int field) noexcept
 {
     return (field - 1) % FIELDS_PER_LINE == 0;
@@ -104,7 +104,7 @@ std::optional<CardProblem> SuperelementConnectionFormat::check(const Superelemen
         return problem;
     if (card.pairs.empty())
         return CardProblem{"card.missing-field",
-                           "the card needs at least one connection " + std::string(CardProblem::FIELD) + " GIDB1",
+                           "the card needs at least one connection " + std::string(CardProblem::FIELD) + " nodeIdB1",
                            "nodeIdA1"};
     for (const SuperelementConnectionPair& pair : card.pairs)
     {
@@ -133,7 +133,7 @@ void SuperelementConnectionFormat::write(const SuperelementConnectionCard& card,
     int field = FIRST_PAIR_FIELD_WRITTEN;
     for (const SuperelementConnectionPair& pair : card.pairs)
     {
-        // A THRU is never the first field of a line: a range that would put one there starts a field later.
+        // A Through is never the first field of a line: a range that would put one there starts a field later.
         if (pair.a.last != pair.a.first)
         {
             while (startsLine(field + 1) || startsLine(field + 4))

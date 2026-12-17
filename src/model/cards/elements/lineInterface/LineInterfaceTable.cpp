@@ -23,8 +23,8 @@ bool isDigit(char character) noexcept
     return character >= '0' && character <= '9';
 }
 
-// One item of the boundary expression, blanks already removed: id or id(Linear) or id(Quadratic), the BID with an
-// optional sign.
+// One item of the boundary expression, blanks already removed: id or id(Linear) or id(Quadratic), the boundaryId with
+// an optional sign.
 std::optional<LineInterfaceBoundary> parseItem(std::string_view item, std::string& problem)
 {
     const std::string shown = "the boundary \"" + std::string(item) + "\" of the boundary expression";
@@ -41,14 +41,14 @@ std::optional<LineInterfaceBoundary> parseItem(std::string_view item, std::strin
     const std::size_t digitCount = position - digitsBegin;
     if (digitCount == 0 || digitCount > MAX_BOUNDARY_ID_DIGITS)
     {
-        problem = shown + " must start with a non-zero integer (BID)";
+        problem = shown + " must start with a non-zero integer (boundaryId)";
         return std::nullopt;
     }
     std::int64_t value = 0;
     std::from_chars(item.data() + digitsBegin, item.data() + position, value);
     if (value == 0 || value > std::numeric_limits<base::EntityId>::max())
     {
-        problem = shown + " must have a BID that is a non-zero 32-bit integer";
+        problem = shown + " must have a boundaryId that is a non-zero 32-bit integer";
         return std::nullopt;
     }
     LineInterfaceBoundary boundary;
@@ -176,7 +176,7 @@ std::optional<CardProblem> LineInterfaceFormat::check(const LineInterfaceCard& c
     for (const LineInterfaceBoundary& boundary : card.boundaries)
     {
         if (boundary.boundaryId == 0)
-            return CardProblem{"card.bad-id", "the BID of a boundary must not be zero", "boundaryList"};
+            return CardProblem{"card.bad-id", "the boundaryId of a boundary must not be zero", "boundaryList"};
     }
     return std::nullopt;
 }

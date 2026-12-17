@@ -11,16 +11,16 @@ namespace oor::model
 // One MetadataGroup card: entities of one kind added to a named group of the meta data written to the results files (it
 // has no effect on the solution).
 //
-// Card layout: MetadataGroup  ABSTNM  ABSTID  NASTNM  NASTID1  NASTID2  NASTID3  -etc.-
-// ABSTNM names the group (up to eight characters) and ABSTID is its ID; the group is made of the entities of several
-// cards that share the ABSTID (a common deck: three cards, for a Beam2, a Bushing and a RigidInterpolation, all of the
-// group PILLAR, ID 50). NASTNM is the name of the kind of entity (up to eight characters: "Beam2", "SPC", ...) and the
-// NASTIDi are the IDs of entities of that kind, or of sets of them.
+// Record: MetadataGroup;metadataGroupName;id;entityName;<entities: entityId>
+// metadataGroupName names the group (up to eight characters) and id is its ID; the group is made of the entities of
+// several cards that share the id (a common deck: three cards, for a Beam2, a Bushing and a RigidInterpolation, all of
+// the group PILLAR, ID 50). entityName is the name of the kind of entity (up to eight characters: "Beam2",
+// "SinglePointConstr", ...) and the entityId<i> are the IDs of entities of that kind, or of sets of them.
 struct MetadataGroupCard
 {
-    std::string groupName;  // ABSTNM
-    base::EntityId id = 0;  // ABSTID
-    std::string entityName; // NASTNM
+    std::string groupName;  // metadataGroupName
+    base::EntityId id = 0;  // id
+    std::string entityName; // entityName
     std::vector<base::EntityId> entities;
 };
 

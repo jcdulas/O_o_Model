@@ -19,7 +19,8 @@ struct DesignConstantsFormat
 };
 
 // All the DesignConstants cards. A card has no ID (IdSpace::None): the constants are found by label, and the labels
-// must be unique over every DesignConstants and DesignFieldConstants card (the check `design.dtable-label-repeated`).
+// must be unique over every DesignConstants and DesignFieldConstants card (the check
+// `design.designConstantsCard-label-repeated`).
 class DesignConstantsTable final : public TypedTable<DesignConstantsTable, DesignConstantsCard>
 {
 public:

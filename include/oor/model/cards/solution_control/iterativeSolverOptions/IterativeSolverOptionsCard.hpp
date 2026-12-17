@@ -43,7 +43,7 @@ struct IterativeSolverOptionsOption
 //
 struct IterativeSolverOptionsCard
 {
-    base::EntityId id = 0; // SID
+    base::EntityId id = 0; // id
     std::vector<IterativeSolverOptionsOption> options;
 
     [[nodiscard]] bool operator==(const IterativeSolverOptionsCard&) const noexcept = default;

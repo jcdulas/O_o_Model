@@ -11,7 +11,7 @@ namespace oor::model
 namespace
 {
 
-constexpr int LAST_FIELD = 7; // MZ
+constexpr int LAST_FIELD = 7; // axialMoment
 
 // Reads "n" at the start of `text` as an integer; the rest of the text follows in `rest`.
 bool leadingInteger(std::string_view text, std::int32_t& value, std::string_view& rest)
@@ -32,7 +32,7 @@ std::optional<AxisymRingMomentLoadCard> AxisymRingMomentLoadFormat::read(FieldRe
     AxisymRingMomentLoadCard card;
     card.id = reader.requiredInteger(1, "id");
     card.ringId = reader.requiredInteger(2, "ringId");
-    // HID is a harmonic, or a sequence "Sn1Tn2".
+    // harmonicId is a harmonic, or a sequence "Sn1Tn2".
     if (const std::string_view text = reader.text(3); !text.empty() && (text.front() == 'S' || text.front() == 's'))
     {
         std::string_view rest;
@@ -67,7 +67,7 @@ std::optional<CardProblem> AxisymRingMomentLoadFormat::check(const AxisymRingMom
         return problem;
     if (const auto problem = checkRequiredId(card.ringId, "ringId"))
         return problem;
-    // The format says HID is zero or more (the first harmonic of a conical shell is 0).
+    // The format says harmonicId is zero or more (the first harmonic of a conical shell is 0).
     if (card.harmonicId < 0)
         return CardProblem{"card.bad-value", "the harmonic cannot be negative", "harmonicId"};
     if (card.isSequence() && card.harmonicEnd < card.harmonicId)

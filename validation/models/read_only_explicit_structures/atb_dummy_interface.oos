@@ -3,8 +3,8 @@
 # O_o_Model test model: SOL 700 ATB dummy interface (read-only)
 #
 # Covers:
-#   - cards: ATBSEG ATBJNT ATBACC RELEX DYPARAM (ATBAOUT, ATBHOUT, ATBTOUT)
-#     (with GRID, TLOAD1, TABLED1, TSTEPNL)
+#   - cards: OccupantSegment OccupantJoint OccupantAccelField RigidEllipsoidExternal ExplicitParam (ATBAOUT, ATBHOUT, ATBTOUT)
+#     (with Node, TransientTableLoad, TableDynamic, NonlinearTimeSteps)
 #   - solution: SOL 700,129 (explicit nonlinear transient coupled with the
 #     Articulated Total Body program)
 #   - outputs: none (read-only deck, not run)
@@ -12,7 +12,7 @@
 #   - read-only: the segments, joints and ellipsoids named here (HEAD, NECK,
 #     HN) are defined in an external ATB input file in the ATB program's own
 #     format, given to the solver through the atb option of sol700.pth; the
-#     project has no such file and the format reference does not
+#     project has no such file and the format does not
 #     describe its format
 #   - needs the explicit solver of SOL 700 in the installation (the solver
 #     spawns it; see the SOL 700 Executive Control statement)
@@ -59,8 +59,8 @@ OccupantSegment;2;NECK;;;;;;;1011;1012;1013;1014
 OccupantJoint;1;HN;1021;1022;1023;1024;;;;1031;1032;1033;1034
 # The head ellipsoid is defined by ATB.
 RigidEllipsoidExternal;HEAD;ATB
-# Sled pulse on both segments: ATBACC 5 (excitation of TLOAD1 5, load type)
+# Sled pulse on both segments: OccupantAccelField 5 (excitation of TransientTableLoad 5, load type)
 # along -x, scaled by the table 6 (20 g peak, in mm/s2).
 OccupantAccelField;5;1.96E+5;-1.;0.;0.;HEAD;NECK
-TransientTableLoad1;5;5;;;0;6
-TableDynamic1;6;;;0.;0.;0.05;1.;0.1;0.;EndTable
+TransientTableLoad;5;5;;;0;6
+TableDynamic;6;;;0.;0.;0.05;1.;0.1;0.;EndTable

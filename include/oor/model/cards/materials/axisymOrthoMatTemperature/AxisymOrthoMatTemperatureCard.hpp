@@ -6,14 +6,14 @@ namespace oor::model
 {
 
 // One AxisymOrthoMatTemperature card: the temperature dependent properties of an AxisymOrthoMat. Each field holds the
-// ID of a TABLEMi (0 when blank: the property does not depend on the temperature) that modifies the property of the
-// same name on the AxisymOrthoMat with the same MID.
+// ID of a TableMaterial (0 when blank: the property does not depend on the temperature) that modifies the property of
+// the same name on the AxisymOrthoMat with the same id.
 //
-// Card layout:
-//   AxisymOrthoMatTemperature  MID  T(EX)   T(ETH)   T(EZ)   T(NUXTH)   T(NUTHZ)   T(NUZX)   T(RHO)
-//                              (blank)  (blank) T(GZX)   T(AX)   T(ATH)     T(AZ)  (blank)   T(GE)
-// The fields follow the AxisymOrthoMat card (EZ is field 4, GZX field 11); the cells of fields 9, 10 and 15 are blank,
-// and T(EZ) is field 4.
+// Record: AxisymOrthoMatTemperature;id;youngsModulusXTableId;youngsModulusThetaTableId;youngsModulusZTableId;
+//     poissonRatioXthTableId;poissonRatioThzTableId;poissonRatioZxTableId;densityTableId;shearModulusZxTableId;
+//     thermalExpansionXTableId;thermalExpansionThetaTableId;thermalExpansionZTableId;structuralDampingTableId
+// The fields follow the AxisymOrthoMat card (youngsModulusZ is field 4, shearModulusZx field 11); the cells of fields
+// 9, 10 and 15 are blank, and T(youngsModulusZ) is field 4.
 struct AxisymOrthoMatTemperatureCard
 {
     base::EntityId id = 0; // the AxisymOrthoMat that the card extends

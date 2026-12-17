@@ -483,7 +483,7 @@ that readers can ignore does not change the version.
 | --- | --- | --- | --- |
 | Root archive `format_version` | `4` | `3`, `4` | Model/results container and result layout |
 | `/model` `format_version` | `1` | `1` when a model is requested | Native model slot layout and interpretation |
-| Table-package data contract | `80` | Checked by the receiving module | Query-table transport between Model and Solver |
+| Table-package data contract | `81` | Checked by the receiving module | Query-table transport between Model and Solver |
 
 Archive and model version constants are in `ArchiveFormat.hpp`; the table-package contract is in
 `include/oor/model/DataContract.hpp`. Changing a native slot's meaning requires a new model schema version. A change
@@ -496,4 +496,8 @@ Other kind, step, component and index names keep their existing spelling.
 
 Version 4 adds the optional native model described above. Result datasets retain the version 3 layout. This reader
 accepts versions 3 and 4; versions 1 and 2 and unknown newer versions are refused. New writes always use version 4.
+
+Version 0.7.0 of the library changed the names of some card types ([former names](former-names.md)) without a change of
+these versions. It reads the archives that hold the former names. An earlier version of the library reads the results of
+an archive written by 0.7.0, and refuses its model when a card in it has a new name.
 An older version 3 reader rejects version 4 instead of silently treating a model-bearing archive as a result-only file.

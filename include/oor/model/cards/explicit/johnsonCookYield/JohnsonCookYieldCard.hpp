@@ -12,15 +12,18 @@ inline constexpr double JOHNSON_COOK_YIELD_ROOM_TEMPERATURE = 293.0;
 
 // One JohnsonCookYield card (SOL 700): the Johnson-Cook yield model. The yield stress grows with the effective plastic
 // strain, with the strain rate and falls with the temperature, as
-//   y = (A + B p^n) (1 + C ln(rate / EPS0)) (1 - T*^m),   T* = (T - TROOM) / (TMELT - TROOM).
-// An EulerMat names the model in its YID field.
+//   y = (coefficientA + coefficientB p^n) (1 + coefficientC ln(rate / referenceStrainRate)) (1 - T*^m),   T* = (T -
+//     roomTemperature) / (meltTemperature - roomTemperature).
+// An EulerMat names the model in its id field.
 //
-// Card layout: JohnsonCookYield  YID  A     B     N     C     M     EPS0  CP  fields 1 to 8
-//                               TMELT TROOM                               fields 9 and 10
-// A is the static yield stress (not negative, required). B (0.0), C (0.0), N (1.0) and M (1.0) are the constants of the
-// formula, EPS0 the reference strain rate per unit time (greater than zero, 1.0), CP the specific heat (greater than
-// zero, 1.E20), TMELT the melt temperature (1.E20) and TROOM the room temperature (293.0). The lower case n and m of
-// the grid are N and M in the description of the fields; the card reads and reports them as N and M.
+// Record: JohnsonCookYield;id;coefficientA;coefficientB;coefficientN;coefficientC;coefficientM;referenceStrainRate;
+//     specificHeat;meltTemperature;roomTemperature
+// coefficientA is the static yield stress (not negative, required). coefficientB (0.0), coefficientC (0.0),
+// coefficientN (1.0) and coefficientM (1.0) are the constants of the formula, referenceStrainRate the reference strain
+// rate per unit time (greater than zero, 1.0), specificHeat the specific heat (greater than zero, 1.E20),
+// meltTemperature the melt temperature (1.E20) and roomTemperature the room temperature (293.0). The lower case n and m
+// of the grid are coefficientN and coefficientM in the description of the fields; the card reads and reports them as
+// coefficientN and coefficientM.
 struct JohnsonCookYieldCard
 {
     base::EntityId id = 0;                                        // unique among the yield models

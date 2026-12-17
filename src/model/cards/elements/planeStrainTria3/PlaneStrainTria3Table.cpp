@@ -7,7 +7,7 @@ std::optional<PlaneStrainTria3Card> PlaneStrainTria3Format::read(FieldReader& re
 {
     PlaneStrainTria3Card card;
     card.id = reader.requiredInteger(1, "id");
-    card.propId = reader.integer(2, "propId", card.id); // PID defaults to EID
+    card.propId = reader.integer(2, "propId", card.id); // propId defaults to id
     for (int index = 0; index < 3; ++index)
     {
         static constexpr const char* NAMES[3] = {"node1", "node2", "node3"};

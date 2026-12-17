@@ -20,7 +20,7 @@ struct AxisymFluid4Format
 };
 
 // All the AxisymFluid4 cards. The ID is an element ID, in the space every element shares (IdSpace::Element). The absent
-// RHO and B are NaN.
+// density and bulkModulus are NaN.
 class AxisymFluid4Table final : public TypedTable<AxisymFluid4Table, AxisymFluid4Card>
 {
 public:

@@ -73,7 +73,7 @@ void SuperelementGeneralizedPointCountTable::visitReferences(std::uint32_t row, 
 {
     const base::EntityId superelementId = m_superelementId.get(row);
     if (superelementId <= 0)
-        return; // ALL
+        return; // All
     m_superelementId.set(row, visitor.visit("superelementId", ReferenceTarget::Superelement, superelementId));
 }
 

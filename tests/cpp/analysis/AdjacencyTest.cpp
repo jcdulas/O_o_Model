@@ -154,8 +154,8 @@ TEST_CASE("a block of hexahedra shares faces, edges and nodes as the cube they m
     const FreeFaces faces = MeshAdjacency::freeFaces(model);
     REQUIRE(faces.nodes.size() == 16);
     REQUIRE(faces.elements.size() == 16);
-    // The faces of element 1 that are free: bottom (1 4 5 2: seen from below the corners run G1 G4 G3 G2), top, the
-    // sides x = 0 and y = 0; each has its four corners among the element's, and none has 0.
+    // The faces of element 1 that are free: bottom (1 4 5 2: seen from below the corners run node1 node4 node3 node2),
+    // top, the sides x = 0 and y = 0; each has its four corners among the element's, and none has 0.
     std::size_t ofFirst = 0;
     for (std::size_t index = 0; index < faces.nodes.size(); ++index)
     {
@@ -165,7 +165,7 @@ TEST_CASE("a block of hexahedra shares faces, edges and nodes as the cube they m
             REQUIRE(corner != 0);
     }
     REQUIRE(ofFirst == 4);
-    // The bottom face of element 1 is listed in the order of the outward normal: G1 G4 G3 G2.
+    // The bottom face of element 1 is listed in the order of the outward normal: node1 node4 node3 node2.
     const std::array<base::EntityId, 4> bottom = {1, 4, 5, 2};
     REQUIRE(std::find(faces.nodes.begin(), faces.nodes.end(), bottom) != faces.nodes.end());
 }
@@ -201,8 +201,9 @@ TEST_CASE("a shell on the face of a solid is its neighbour by face, a rod on its
 
 TEST_CASE("mid-side nodes count as nodes of an element but not as corners of its edges", "[analysis][adjacency]")
 {
-    // A ShellQuad8 and a ShellQuad4 side by side; the ShellQuad8 has a mid-side node on its right side (G6 between G2
-    // and G3), a node nobody else uses; an unrelated ShellQuad4 uses the mid-side node of the ShellQuad8 as a corner.
+    // A ShellQuad8 and a ShellQuad4 side by side; the ShellQuad8 has a mid-side node on its right side (node6 between
+    // node2 and node3), a node nobody else uses; an unrelated ShellQuad4 uses the mid-side node of the ShellQuad8 as a
+    // corner.
     const Model model = readModelText(std::string(PROPERTIES) +
                                       "Node;1;;0.;0.;0.\n"
                                       "Node;2;;1.;0.;0.\n"
@@ -233,8 +234,8 @@ TEST_CASE("two tetrahedra on one face are face neighbours, and the free faces ar
     REQUIRE(neighbours(model, 10, AdjacencyKind::Edge) == Ids{11});
     const FreeFaces faces = MeshAdjacency::freeFaces(model);
     REQUIRE(faces.nodes.size() == 6);
-    // A face of the first tetrahedron, with the outward orientation of the positive element: the one opposite to G4 is
-    // G1 G3 G2.
+    // A face of the first tetrahedron, with the outward orientation of the positive element: the one opposite to node4
+    // is node1 node3 node2.
     const std::array<base::EntityId, 4> bottom = {1, 3, 2, 0};
     REQUIRE(std::find(faces.nodes.begin(), faces.nodes.end(), bottom) != faces.nodes.end());
 }
@@ -427,13 +428,12 @@ TEST_CASE(
     REQUIRE(MeshAdjacency::freeEdges(model, &pool).nodes.size() == 520);
 }
 
-TEST_CASE("the mid-side nodes of each face follow its edges in the order of the format reference",
-          "[analysis][adjacency]")
+TEST_CASE("the mid-side nodes of each face follow its edges in the order of the format", "[analysis][adjacency]")
 {
     // A SolidHexa with its twenty nodes 1 to 20 and a SolidPenta with its fifteen 101 to 115, in card order: the format
-    // reference numbers the mid-side slots by edges in another order than the edge templates (SolidHexa G13 to G16
-    // between the two faces, then G17 to G20 on the second one; SolidPenta G10 to G12 between the triangles), so each
-    // face finds its own.
+    //  numbers the mid-side slots by edges in another order than the edge templates (SolidHexa node13 to node16 between
+    //  the two faces, then node17 to node20 on the second one; SolidPenta node10 to node12 between the triangles), so
+    //  each face finds its own.
     std::string text = PROPERTIES;
     for (int id = 1; id <= 20; ++id)
         text += grid(id, id, 0.0, 0.0);
@@ -449,8 +449,8 @@ TEST_CASE("the mid-side nodes of each face follow its edges in the order of the 
     ElementTopology::orientedFacesOf(*model.findTable(hexa), hexa, 0, corners);
     ElementTopology::orientedFaceMidSidesOf(*model.findTable(hexa), hexa, 0, midSides);
     REQUIRE(midSides.size() == corners.size());
-    // the face G1 G4 G3 G2: edges 1-4 (G12), 4-3 (G11), 3-2 (G10), 2-1 (G9); the face G5..G8: G17 to G20; the side G1
-    // G2 G6 G5: G9, G14, G17, G13
+    // the face node1 node4 node3 node2: edges 1-4 (node12), 4-3 (node11), 3-2 (node10), 2-1 (node9); the face
+    // node5..G8: node17 to node20; the side node1 node2 node6 node5: node9, node14, node17, node13
     CHECK(corners[0] == std::array<base::EntityId, 4>{1, 4, 3, 2});
     CHECK(midSides[0] == std::array<base::EntityId, 4>{12, 11, 10, 9});
     CHECK(midSides[1] == std::array<base::EntityId, 4>{17, 18, 19, 20});
@@ -462,7 +462,8 @@ TEST_CASE("the mid-side nodes of each face follow its edges in the order of the 
     midSides.clear();
     ElementTopology::orientedFacesOf(*model.findTable(penta), penta, 0, corners);
     ElementTopology::orientedFaceMidSidesOf(*model.findTable(penta), penta, 0, midSides);
-    // the triangle G1 G3 G2: G9, G8, G7; the side G1 G2 G5 G4: G7, G11, G13, G10
+    // the triangle node1 node3 node2: node9, node8, node7; the side node1 node2 node5 node4: node7, node11, node13,
+    // node10
     CHECK(midSides[0] == std::array<base::EntityId, 4>{109, 108, 107, 0});
     CHECK(corners[2] == std::array<base::EntityId, 4>{101, 102, 105, 104});
     CHECK(midSides[2] == std::array<base::EntityId, 4>{107, 111, 113, 110});

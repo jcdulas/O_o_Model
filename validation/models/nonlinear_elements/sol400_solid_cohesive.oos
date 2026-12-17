@@ -3,9 +3,9 @@
 # O_o_Model test model: solid blocks bonded by cohesive interface elements
 #
 # Covers:
-#   - cards: CIFHEX, CIFPENT (with PCOHE, MCOHE)
+#   - cards: CohesiveHexa, CohesivePenta (with CohesiveProp, CohesiveMat)
 #   - solution: SOL 400 (nonlinear static, one load step)
-#   - outputs: displacements, SPC forces, element stresses
+#   - outputs: displacements, constraint forces, element stresses
 # Run notes:
 #   - zero-thickness interfaces: the top and bottom grid points of each
 #     interface element coincide; the traction stays below the peak
@@ -35,7 +35,7 @@ IsoMat;1;2.1E+5;;0.3;7.85E-9
 SolidProp;1;1
 CohesiveProp;5;5;0;;GaussPoints;0
 CohesiveMat;5;2;;0.5;0.005;;1.
-# Region 1: two steel cubes bonded by one CIFHEX at z = 10, clamped at the
+# Region 1: two steel cubes bonded by one CohesiveHexa at z = 10, clamped at the
 # bottom and pulled along z at the top
 Node;101;;0.;0.;0.;;456
 Node;102;;10.;0.;0.;;456
@@ -61,7 +61,7 @@ PointForceLoad;1;113;;500.;0.;0.;1.
 PointForceLoad;1;114;;500.;0.;0.;1.
 PointForceLoad;1;115;;500.;0.;0.;1.
 PointForceLoad;1;116;;500.;0.;0.;1.
-# Region 2: two steel prisms bonded by one CIFPENT at z = 10, clamped at
+# Region 2: two steel prisms bonded by one CohesivePenta at z = 10, clamped at
 # the bottom and pulled along z at the top
 Node;201;;50.;0.;0.;;456
 Node;202;;60.;0.;0.;;456

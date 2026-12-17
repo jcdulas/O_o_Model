@@ -20,8 +20,8 @@ struct TransferPathSetupFormat
 };
 
 // All the TransferPathSetup cards, in the category TransferPathSet: the ID is unique per card type
-// (IdSpace::PerCardType) and is what the Case Control TPASET names. The cards are kept whole next to their ID. GRIDSET
-// and every OUTSET are Set references.
+// (IdSpace::PerCardType) and is what the Case Control TransferPathSelection names. The cards are kept whole next to
+// their ID. nodeSetId and every outputSet are Set references.
 class TransferPathSetupTable final : public TypedTable<TransferPathSetupTable, TransferPathSetupCard>
 {
 public:

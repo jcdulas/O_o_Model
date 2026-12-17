@@ -14,13 +14,14 @@ namespace oor::model
 namespace
 {
 
-constexpr int FIRST_PAIR_FIELD = 9; // the pairs of (EID, V) begin on the second line
+constexpr int FIRST_PAIR_FIELD = 9; // the pairs of (elemId, elemValue) begin on the second line
 
 // The lowest value of the coordinate system of a SolidProp (an integer of at least -2).
 constexpr double LOWEST_MATERIAL_COORD_SYSTEM = -2.0;
 
-// The names of the supported items for each kind of property. A
-// row that gives two names ("Z1, Z2", "I1, I2, I12", "K1, K2") is one entry for each.
+// The names of the supported items for each kind of property. Area row that gives two names ("FiberDistance1,
+// FiberDistance2", "BendingInertia1, BendingInertia2, ProductInertia12", "ShearFactor1, ShearFactor2") is one entry for
+// each.
 constexpr std::array<std::string_view, 8> BAR_PROP_NAMES{
     "area",          "bendingInertia1", "bendingInertia2", "productInertia12", "torsionConstant",
     "nonStructMass", "shearFactor1",    "shearFactor2"};
@@ -50,7 +51,7 @@ std::span<const std::string_view> supportedNames(DistributedPropertyType type)
         return BAR_PROP_NAMES;
     case DistributedPropertyType::BeamProp:
         return BEAM_PROP_NAMES;
-    case DistributedPropertyType::BeamProp3:
+    case DistributedPropertyType::Beam3Prop:
         return BEAM_PROP_3_NAMES;
     case DistributedPropertyType::CompProp:
     case DistributedPropertyType::CompPropGlobal:

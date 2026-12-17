@@ -52,7 +52,7 @@ const char* methodWord(NonlinearTransientMethod method)
 }
 
 // The letters of the convergence flags: displacement, load, work, vector component, length, and D
-// (CONV = D is UPD).
+// (convergenceFlags = D is UPD).
 constexpr std::string_view CONVERGENCE_LETTERS = "UPWVND";
 
 } // namespace
@@ -126,7 +126,8 @@ std::optional<CardProblem> NonlinearTimeStepsFormat::check(const NonlinearTimeSt
         return CardProblem{"card.bad-value", std::string(CardProblem::FIELD) + " must not be zero", "outputInterval"};
     if (card.stiffnessUpdateStep)
     {
-        // FNT and PFNT take -1 or 1 (a blank is the third choice); the other methods a positive count.
+        // FullNewtonTangent and PseudoFullNewtonTangent take -1 or 1 (a blank is the third choice); the other methods a
+        // positive count.
         const bool newton =
             card.method == NonlinearTransientMethod::Fnt || card.method == NonlinearTransientMethod::Pfnt;
         if (newton ? (*card.stiffnessUpdateStep != -1 && *card.stiffnessUpdateStep != 1)
@@ -203,7 +204,8 @@ void NonlinearTimeStepsFormat::write(const NonlinearTimeStepsCard& card, FieldWr
         writer.integer(7, *card.maxIterations);
     if (!card.convergenceFlags.empty())
         writer.text(8, card.convergenceFlags);
-    // EPSU, MAXQN and MAXLS follow from METHOD when blank (PFNT): written whenever they are.
+    // epsilonU, maxQuasiNewtonVectors and maxLineSearches follow from method when blank (PseudoFullNewtonTangent):
+    // written whenever they are.
     writer.real(9, card.epsilonU);
     if (card.epsilonP)
         writer.real(10, *card.epsilonP);
@@ -213,7 +215,7 @@ void NonlinearTimeStepsFormat::write(const NonlinearTimeStepsCard& card, FieldWr
     writer.integer(13, card.maxQuasiNewtonVectors);
     writer.integer(14, card.maxLineSearches);
     writer.realUnlessDefault(15, card.stressSubincrementFraction, 0.2);
-    if (card.maxBisections) // from MAXITER when blank: written whenever it has a value
+    if (card.maxBisections) // from maxIterations when blank: written whenever it has a value
         writer.integer(17, *card.maxBisections);
     writer.integerUnlessDefault(18, card.adjustInterval, 5);
     if (card.minStepsPerCycle)

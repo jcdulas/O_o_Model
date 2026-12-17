@@ -25,9 +25,9 @@ struct ContactAutoParamsFormat
     [[nodiscard]] static std::span<const ContactParameterRule> rules();
 };
 
-// All the ContactAutoParams cards. Only one is allowed in a deck or a module: the PID (0) is unique among them
-// (IdSpace::PerCardType, category Other). The cards are kept whole (CardRows); the query engine reads the PID only. The
-// IdListSet1 IDs of the primary parameters ESET, SEEDESET, SEEDGSET, PROPSET and RIGIDSET are references.
+// All the ContactAutoParams cards. Only one is allowed in a deck or a module: the id (0) is unique among them
+// (IdSpace::PerCardType, category Other). The cards are kept whole (CardRows); the query engine reads the id only. The
+// IdList IDs of the primary parameters ESET, SEEDESET, SEEDGSET, PROPSET and RIGIDSET are references.
 class ContactAutoParamsTable final : public TypedTable<ContactAutoParamsTable, ContactAutoParamsCard>
 {
 public:

@@ -2,7 +2,7 @@
 
 #include "oor/model/cards/aero/AeroBoxRanges.hpp"
 #include "oor/model/cards/sets/DofLists.hpp"
-#include "oor/model/cards/sets/idListSet1/IdListSet1Table.hpp"
+#include "oor/model/cards/sets/idList/IdListTable.hpp"
 #include "oor/model/cards/superelements/SuperelementIds.hpp"
 #include "oor/model/references/PartScopes.hpp"
 #include "oor/model/references/ReferenceChecker.hpp"
@@ -728,10 +728,11 @@ bool referenceInSpace(ReferenceTarget target, RenumberSpace space) noexcept
     return false;
 }
 
-// The targets that can name an ID of either of two spaces: IC (a TransientInitialCondition set, or a temperature set of
-// the Load category), SDAMPING (a TableModalDamping1, or a TABLEDi) and BCONTACT (a ContactTable1 or ContactTable, or a
-// ContactPair). A renumbering of one of the two spaces rewrites the reference when the ID belongs to that space and not
-// to the other one (when both have it, it cannot be told which was meant).
+// The targets that can name an ID of either of two spaces: InitialConditionSelection (a TransientInitialCondition set,
+// or a temperature set of the Load category), ModalDampingSelection (a TableModalDamping, or a TableDynamic) and
+// ContactSelection (a ContactPairList or ContactTable, or a ContactPair). A renumbering of one of the two spaces
+// rewrites the reference when the ID belongs to that space and not to the other one (when both have it, it cannot be
+// told which was meant).
 bool isEitherOfTwoSpaces(ReferenceTarget target, RenumberSpace space) noexcept
 {
     if (target == ReferenceTarget::InitialConditionSet)
@@ -766,8 +767,8 @@ std::unordered_set<base::EntityId> idsOfSpace(const Model& model, base::IdSpace 
 class Rewriter final : public ReferenceVisitor
 {
 public:
-    // `boxes` is the ranges of the aerodynamic boxes as they were before the renumbering of the CAERO cards (null for
-    // any other space): an AeroBox reference follows the card that owns the box.
+    // `boxes` is the ranges of the aerodynamic boxes as they were before the renumbering of the aerodynamic panel or
+    // body cards (null for any other space): an AeroBox reference follows the card that owns the box.
     Rewriter(const Model& model, RenumberSpace space,
              std::function<std::optional<base::EntityId>(base::EntityId)> newIdOf,
              std::unordered_set<base::EntityId> ownSets, std::unordered_set<base::EntityId> otherSets,
@@ -803,8 +804,9 @@ public:
         }
         if (target == ReferenceTarget::StressOrMultiDimensionalTable)
         {
-            // The FID of an ElastoPlasticMat names a TableStress1 or TableStressTemperature, or a TABL3Di where no
-            // stress table has the ID (the stress table wins, as when the reference is resolved).
+            // The stressStrainTableId of an ElastoPlasticMat names a TableStress or TableStressTemperature, or a
+            // TableOneVariable, TableMultiVariableOrdered or TableMultiVariableByPoint where no stress table has the ID
+            // (the stress table wins, as when the reference is resolved).
             if ((m_space == RenumberSpace::StressTable && m_ownEither.contains(id)) ||
                 (m_space == RenumberSpace::MultiDimensionalTable && m_ownEither.contains(id) &&
                  !idsOf(base::IdSpace::StressTable).contains(id)))
@@ -813,16 +815,18 @@ public:
         }
         if (target == ReferenceTarget::AeroPanelOrComponent)
         {
-            // The CAERO of an AeroSurfaceSpline4 names a CAERO panel, which follows the renumbering of the aerodynamic
-            // elements, or the component number of an aerodynamic mesh, which no renumbering changes.
+            // The aerodynamic panel or body of an AeroSurfaceSplineBoxList names an aerodynamic panel or body panel,
+            // which follows the renumbering of the aerodynamic elements, or the component number of an aerodynamic
+            // mesh, which no renumbering changes.
             if (m_space == RenumberSpace::AeroElement && m_ownEither.contains(id))
                 return m_newIdOf(id).value_or(id);
             return id;
         }
         if (target == ReferenceTarget::MaterialTable && m_space == RenumberSpace::MultiDimensionalTable)
         {
-            // A field that names a TABLEMi or a TABL3Di (the T(RHO) of a UserMatTable): the multi-dimensional tables
-            // follow it where no material table has that ID.
+            // A field that names a TableMaterial or a TableOneVariable, TableMultiVariableOrdered or
+            // TableMultiVariableByPoint (the T(RHO) of a UserMatTable): the multi-dimensional tables follow it where no
+            // material table has that ID.
             if (m_ownEither.contains(id) && !m_otherEither.contains(id))
                 return m_newIdOf(id).value_or(id);
             return id;
@@ -832,11 +836,11 @@ public:
             return id; // the ID of a multi-dimensional table that no material table has
         if (target == ReferenceTarget::FatigueTable && m_space == RenumberSpace::FatigueTable &&
             m_otherEither.contains(id) && !m_ownEither.contains(id))
-            return id; // the TID of a FatigueLoad that names a TABLEDi and no TableFatigueHistory
+            return id; // the tableId of a FatigueLoad that names a TableDynamic and no TableFatigueHistory
         if (target == ReferenceTarget::FatigueTable && m_space == RenumberSpace::DynamicTable)
         {
-            // The TID of a FatigueLoad with no TYPE is a TableFatigueHistory, or a TABLEDi where no TableFatigueHistory
-            // has that ID: the dynamic tables follow it there.
+            // The tableId of a FatigueLoad with no historyKind is a TableFatigueHistory, or a TableDynamic where no
+            // TableFatigueHistory has that ID: the dynamic tables follow it there.
             if (m_ownEither.contains(id) && !fatigueTableIds().contains(id))
                 return m_newIdOf(id).value_or(id);
             return id;
@@ -862,8 +866,8 @@ public:
         return visit(field, target, id);
     }
 
-    // The same for an ID of a part named by its kind and number (the sets of a TrimComponentCoupling in its TRMC part):
-    // it is one of this renumbering only when that part is the model renumbered.
+    // The same for an ID of a part named by its kind and number (the sets of a TrimComponentCoupling in its
+    // TrimComponent part): it is one of this renumbering only when that part is the model renumbered.
     base::EntityId visitInPart(std::string_view field, ReferenceTarget target, base::EntityId id,
                                std::string_view partKind, std::int64_t partId) override
     {
@@ -892,8 +896,9 @@ private:
         return *m_fatigueTableIds;
     }
 
-    // A box is numbered from the EID of its CAERO: it keeps its place in the card, so it follows the new EID. A box
-    // that no card owns (an AeroBoxList of grid points, a box of a card that is not there) is left as it is.
+    // A box is numbered from the id of its aerodynamic panel or body: it keeps its place in the card, so it follows
+    // the new elemId. A box that no card owns (an AeroBoxList of grid points, a box of a card that is not there) is
+    // left as it is.
     [[nodiscard]] base::EntityId renumberedBox(base::EntityId box) const
     {
         if (m_boxes == nullptr)
@@ -907,8 +912,8 @@ private:
         return base::toEntityId(moved).value_or(box);
     }
 
-    // An EXCITEID names a set of dynamic loads (DynamicLoadScale) or of static loads: it follows the renumbering of the
-    // category that has the set, and is left alone when both have one (it cannot be told which was meant).
+    // An excitationId names a set of dynamic loads (DynamicLoadScale) or of static loads: it follows the renumbering of
+    // the category that has the set, and is left alone when both have one (it cannot be told which was meant).
     [[nodiscard]] bool excitationInSpace(ReferenceTarget target, base::EntityId id) const
     {
         if (target != ReferenceTarget::ExcitationSet && target != ReferenceTarget::ExcitationDefined)
@@ -930,7 +935,7 @@ private:
     const AeroBoxRanges* m_boxes;
 };
 
-// The mapping applied to an ID of the space. A material table may have a negative ID (TableMaterial1 -5: the sign makes
+// The mapping applied to an ID of the space. A material table may have a negative ID (TableMaterial -5: the sign makes
 // the table a thermal strain table, and the T(A) field of an IsoMatTemperature, AnisoMat2DTemperature or
 // OrthoMat2DTemperature names it with the sign): the table number is the absolute value, which the mapping renumbers,
 // and the sign stays.
@@ -1051,8 +1056,9 @@ struct SetMemberPlan
 {
     // What an ID of the renumbered space is in a set; Unknown for a space that no set lists (no set follows).
     SetMemberKind kind = SetMemberKind::Unknown;
-    std::unordered_set<base::EntityId> bulkSets; // the set IDs of the IdListSet1 cards whose members follow
-    std::unordered_set<std::uint32_t> caseSets;  // the keys of the Case Control SET entries whose members follow
+    std::unordered_set<base::EntityId> bulkSets; // the set IDs of the IdList cards whose members follow
+    std::unordered_set<std::uint32_t>
+        caseSets; // the keys of the Case Control SetDefinition entries whose members follow
 };
 
 // What an ID of the space is in a set of grid points or of elements; Unknown for the other spaces.
@@ -1100,13 +1106,13 @@ SetMemberPlan planSetMembers(Model& model, RenumberSpace space)
     return plan;
 }
 
-// Rewrites the members of the IdListSet1 cards of the plan: a member written alone and the two ends of a range, each
+// Rewrites the members of the IdList cards of the plan: a member written alone and the two ends of a range, each
 // as the reference of its kind (the IDs between the ends of a range keep their numbers, as in every list of the Bulk
 // Data). The rewriter leaves a negative or zero number alone.
 void rewriteBulkSetMembers(Model& model, const SetMemberPlan& plan, Rewriter& rewriter)
 {
     const std::optional<SetMemberTargets> targets = targetsOfSetMembers(plan.kind);
-    auto* table = static_cast<IdListSet1Table*>(model.findTable(typeIndexOf<IdListSet1Table>()));
+    auto* table = static_cast<IdListTable*>(model.findTable(typeIndexOf<IdListTable>()));
     if (!targets || table == nullptr || plan.bulkSets.empty())
         return;
     for (std::uint32_t row = 0; row < table->rows().rowCount(); ++row)
@@ -1130,8 +1136,8 @@ bool isIdOfAnotherModel(const Model& model, base::IdSpace space, base::EntityId 
     return false;
 }
 
-// Rewrites the members of the Case Control SETs of the plan. A SET is stored expanded (every ID of a range is a
-// member), so each member is renumbered on its own:
+// Rewrites the members of the Case Control sets of the plan. A SetDefinition is stored expanded (every ID of a range is
+// a member), so each member is renumbered on its own:
 //  - the ID of a card of the model: its new ID;
 //  - an ID that only another model of the deck has (the Case Control selects in the parts too): unchanged, it is not
 //    one of this renumbering;
@@ -1197,8 +1203,8 @@ std::size_t rewriteModel(Model& model, RenumberSpace space, const IdMapping& map
 {
     const CardRegistry& registry = CardRegistry::instance();
 
-    // The boxes of the CAERO cards are numbered from their EIDs: the ranges are taken while the EIDs are still the old
-    // ones.
+    // The boxes of the aerodynamic panel or body cards are numbered from their EIDs: the ranges are taken while the
+    // EIDs are still the old ones.
     std::optional<AeroBoxRanges> boxes;
     if (space == RenumberSpace::AeroElement)
         boxes.emplace(model);
@@ -1212,8 +1218,8 @@ std::size_t rewriteModel(Model& model, RenumberSpace space, const IdMapping& map
         otherSets = setIdsOfCategory(model, isLoad ? CardCategory::DynamicLoad : CardCategory::Load);
     }
 
-    // The two spaces an IC or an SDAMPING may name (see isEitherOfTwoSpaces): the IDs of this one and of the other one,
-    // taken before the cards get their new IDs.
+    // The two spaces an InitialConditionSelection or a ModalDampingSelection may name (see isEitherOfTwoSpaces): the
+    // IDs of this one and of the other one, taken before the cards get their new IDs.
     std::unordered_set<base::EntityId> ownEither;
     std::unordered_set<base::EntityId> otherEither;
     switch (space)
@@ -1254,10 +1260,12 @@ std::size_t rewriteModel(Model& model, RenumberSpace space, const IdMapping& map
         ownEither = setIdsOfCategory(model, CardCategory::MultiDimensionalTable);
         otherEither = idsOfSpace(model, base::IdSpace::MaterialTable);
         break;
-    case RenumberSpace::AeroElement: // the CAERO of an AeroSurfaceSpline4 may also name an aerodynamic mesh component
+    case RenumberSpace::AeroElement: // the aerodynamic panel or body of an AeroSurfaceSplineBoxList may also name an
+                                     // aerodynamic mesh component
         ownEither = idsOfSpace(model, base::IdSpace::AeroElement);
         break;
-    case RenumberSpace::StressTable: // the FID of an ElastoPlasticMat may also name a TABL3Di
+    case RenumberSpace::StressTable: // the stressStrainTableId of an ElastoPlasticMat may also name a TableOneVariable,
+                                     // TableMultiVariableOrdered or TableMultiVariableByPoint
         ownEither = idsOfSpace(model, base::IdSpace::StressTable);
         break;
     case RenumberSpace::FatigueTable:
@@ -1308,11 +1316,12 @@ std::size_t rewriteModel(Model& model, RenumberSpace space, const IdMapping& map
                 table->visitReferences(row, rewriter);
         }
     }
-    // The members of the sets that list IDs of the space (the IdListSet1 cards do not visit them: they cannot tell
+    // The members of the sets that list IDs of the space (the IdList cards do not visit them: they cannot tell
     // what they list).
     rewriteBulkSetMembers(model, sets, rewriter);
-    // The Case Control commands that hold a set ID (SPC, LOAD, METHOD, ...) follow the cards, and so do the parameters
-    // that hold the ID of a card and the members of the SETs of grid points or elements.
+    // The Case Control commands that hold a set ID (SinglePointConstr, LoadCombination, EigenMethodSelection, ...)
+    // follow the cards, and so do the parameters that hold the ID of a card and the members of the sets of grid points
+    // or elements.
     model.control().caseControl.visitReferences(rewriter);
     visitCaseParameterReferences(model.control().caseControl, rewriter);
     rewriteCaseSetMembers(model, space, mapping, newIds, sets);
@@ -1361,8 +1370,8 @@ std::size_t renumberOne(Model& model, RenumberSpace space, const IdMapping& mapp
 }
 
 // The superelement numbers belong to the whole deck: one list of the numbers in use (the parts, the cards of the
-// family, the SEID of the grid points), one new number for each, and every model of the deck (the residual structure
-// and its parts) takes it, with the BEGIN lines of the parts.
+// family, the superelementId of the grid points), one new number for each, and every model of the deck (the residual
+// structure and its parts) takes it, with the section lines of the parts.
 std::size_t renumberSuperelements(Model& root, const IdMapping& mapping)
 {
     std::set<base::EntityId> inUse;
@@ -1490,7 +1499,8 @@ MappingFactory Renumbering::consecutive(RenumberSpace space, base::EntityId star
     {
         if (space == RenumberSpace::Superelement)
         {
-            // The numbers belong to no card in particular (a part, the SEID of a grid point): ascending order.
+            // The numbers belong to no card in particular (a part, the superelementId of a grid point): ascending
+            // order.
             auto numbered = std::make_shared<std::unordered_map<base::EntityId, base::EntityId>>();
             std::int64_t following = start;
             const SuperelementIds defined(model);

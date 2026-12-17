@@ -10,7 +10,7 @@ namespace
 {
 
 constexpr int FIRST_POINT_FIELD = 2;
-constexpr int FIELDS_PER_POINT = 3; // Gi, Ci, Ti
+constexpr int FIELDS_PER_POINT = 3; // node<i>, components<i>, temperature<i>
 constexpr int LAST_FIELD =
     FIRST_POINT_FIELD + static_cast<int>(HeatShellInitialTemperatureCard::MAX_POINTS) * FIELDS_PER_POINT - 1;
 

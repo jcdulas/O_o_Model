@@ -76,12 +76,12 @@ struct InterfaceNode
 // common node, plus the concentrated masses on its nodes, plus the structural 1D elements (rods, tubes, bars, beams,
 // bends) that are attached to it. A 1D element whose nodes are on two different components bridges them and is a
 // connection; so are the connectors (springs, dampers, bushes, gaps, fasteners, welds), the rigid elements, a mass
-// between two components, and the MPC equations: whatever acts as a connection is part of no component. A 1D element
-// with no node on a shell or a solid makes components among themselves (a frame is a component). Grid points that rigid
-// elements of zero length weld (WeldedNodes) are one point: the meshes they join are one component, and the welding
-// elements are members of it, not connections. Components are
-// numbered from 1 by decreasing element count, ties by the smallest element ID, so the numbering is deterministic and
-// does not depend on the number of threads.
+// between two components, and the multipoint constraint equations: whatever acts as a connection is part of no
+// component. A 1D element with no node on a shell or a solid makes components among themselves (a frame is a
+// component). Grid points that rigid elements of zero length weld (WeldedNodes) are one point: the meshes they join are
+// one component, and the welding elements are members of it, not connections. Components are numbered from 1 by
+// decreasing element count, ties by the smallest element ID, so the numbering is deterministic and does not depend on
+// the number of threads.
 //
 // The interface nodes of a component are its nodes that some connection uses: the solver keeps connections at the
 // assembly level, so every node they touch must stay in the boundary of the component, whether the connection links it
@@ -137,7 +137,8 @@ public:
     [[nodiscard]] std::span<const base::EntityId> nodesOf(std::int32_t id) const noexcept;
 
     [[nodiscard]] const std::vector<Connection>& connections() const noexcept { return m_connections; }
-    // The nodes of a connection (a connector's nodes, an MPC equation's grid points), in the order of the card.
+    // The nodes of a connection (a connector's nodes, a multipoint constraint equation's grid points), in the order of
+    // the card.
     [[nodiscard]] std::span<const base::EntityId> connectionNodes(std::size_t connection) const noexcept
     {
         return std::span<const base::EntityId>(m_connectionNodes)

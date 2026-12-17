@@ -10,7 +10,7 @@ namespace
 {
 
 constexpr int FIELDS_PER_LINE = 8;
-// The offsets of a group in its line: the field before the flag is the SID on the first line and blank on the others.
+// The offsets of a group in its line: the field before the flag is the id on the first line and blank on the others.
 constexpr int FLAG_OFFSET = 2;
 constexpr int DISTRIBUTION_OFFSET = 3;
 constexpr int VARIATION_COEFFICIENT_OFFSET = 4;
@@ -25,7 +25,7 @@ std::optional<CardProblem> checkDistribution(const std::string& name)
 std::string flagText(StochasticParamsFlag flag)
 {
     const std::string_view word = keywordText(STOCHASTIC_PARAMS_FLAG_WORDS, flag);
-    return flag == StochasticParamsFlag::Spcd ? CardProblem::cardNamed(word) : std::string(word);
+    return flag == StochasticParamsFlag::EnforcedMotionConstrCard ? CardProblem::cardNamed(word) : std::string(word);
 }
 
 } // namespace
@@ -38,7 +38,7 @@ std::optional<StochasticParamsCard> StochasticParamsFormat::read(FieldReader& re
     for (int line = 0; line * FIELDS_PER_LINE < last && !reader.failed(); ++line)
     {
         const int lineBase = line * FIELDS_PER_LINE;
-        // Every field of the line that is not part of the group is blank (the SID is the first field of the first
+        // Every field of the line that is not part of the group is blank (the id is the first field of the first
         // line).
         for (int offset = 1; offset <= FIELDS_PER_LINE; ++offset)
         {

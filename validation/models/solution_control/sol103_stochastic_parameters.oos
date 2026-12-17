@@ -3,9 +3,9 @@
 # O_o_Model test model: randomised model parameters (SOL 103)
 #
 # Covers:
-#   - cards: STOCHAS
+#   - cards: StochasticParams
 #   - solution: SOL 103 (normal modes of a plate whose property and material
-#     values are randomised once, STOCHASTICS request)
+#     values are randomised once, StochasticSelection request)
 #   - outputs: eigenvalues, eigenvectors
 # Run notes:
 #   - each run draws new values: the frequencies differ slightly from one
@@ -29,7 +29,7 @@ Parameter;PostprocessingFile;-1
 # coefficient of variance, 3 standard deviations) and of the material
 # entries (3 %, 2 standard deviations).
 StochasticParams;10;PropertyEntries;Gauss;0.05;3.;MaterialEntries;Gauss;0.03;2.
-# A cantilever steel plate 100 x 50 mm, 2 mm thick, 4 x 2 CQUAD4, with a
+# A cantilever steel plate 100 x 50 mm, 2 mm thick, 4 x 2 ShellQuad4, with a
 # tip mass. Units: mm, N, t, s.
 LanczosEigenMethod;1;;;4
 IsoMat;1;2.1E+5;;0.3;7.85E-9

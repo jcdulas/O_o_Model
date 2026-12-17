@@ -46,27 +46,26 @@ constexpr ParamDefault complexDefault(double real, double imaginary) noexcept
 
 } // namespace
 
-// The names of the chapter "Parameters" of the format reference, in its order, typed by hand
-// from the chapter. Per name: the kind of value, the default, and the options when the entry lists them as the
-// complete set.
+// The parameters of the format, typed by hand. Per name: the kind of value, the default, and the options when the entry
+// lists them as the complete set.
 //
 // Conventions of the typing:
 // - The kind is the one the entry states; when it states none, the one its default and its description show.
-//   `ParamType::Number` is a value the format reference writes as a number without saying integer or real;
-//   `ParamType::Any` is a parameter the format reference only says was replaced by a Case Control command, or whose
-//   value kind depends on the use.
-// - A heading that lists several names ("W3, W4, W3FL, W4FL") gives one row each, with its own default. The heading
-//   "ESLRCF, user_rc_file" names a placeholder as its second item: it has no row. In "XYUNIT, n" and "SDUNIT, n" the n
-//   is the unit number given as the value. The two defaults of "ALPHA1, ALPHA2" are the real and imaginary parts of
-//   each (see the rows).
-// - `noDefault()` is a default the format reference does not give as a value (computed by the program, equal to another
+//   `ParamType::Number` is a value the format writes as a number without saying integer or real; `ParamType::Any` is a
+//   parameter the format only says was replaced by a Case Control command, or whose value kind depends on the use.
+// - A heading that lists several names ("W3, W4, DampingReferenceFreqFluid, ElemDampingReferenceFreqFluid") gives one
+//   row each, with its own default. The heading "EquivalentLoadResponseFactor, user_rc_file" names a placeholder as its
+//   second item: it has no row. In "CurveUnit, n" and "SensitivityUnit, n" the n is the unit number given as the value.
+//   The two defaults of "RayleighMassDamping, RayleighStiffnessDamping" are the real and imaginary parts of each (see
+//   the rows).
+// - `noDefault()` is a default the format does not give as a value (computed by the program, equal to another
 // parameter,
 //   a blank string).
 // - When the default depends on the solution or the element type, the row has the general default and a comment
 //   starting with AMBIGUOUS says what differs. The other AMBIGUOUS comments are entries whose kind or options the text
 //   does not settle.
-// - The options are filled only when the entry lists them as the complete set (a table of values, or the pair YES and
-//   NO with both words in the entry); an entry that only gives a range, "see another parameter" or values that add up
+// - The options are filled only when the entry lists them as the complete set (a table of values, or the pair Yes and
+//   No with both words in the entry); an entry that only gives a range, "see another parameter" or values that add up
 //   has none.
 const std::vector<ParamInfo>& parameterCatalogueEntries()
 {
@@ -93,15 +92,15 @@ const std::vector<ParamInfo>& parameterCatalogueEntries()
         {"AeroStaticRandomSeed", ParamType::Integer, integerDefault(2)},
         {"AeroStaticTolerance", ParamType::Real, realDefault(1.0e-10)},
         {"AggregateRotations", ParamType::Text, textDefault("Yes"), "Yes|No"},
-        // The two defaults of "ALPHA1, ALPHA2" are the real and imaginary part of each: a deck gives
-        // PARAM,RayleighMassDamping,0.0,0.0 and PARAM,RayleighStiffnessDamping,0.0,0.0 (the FL pair is read the same
-        // way, by its likeness)
+        // The two defaults of "RayleighMassDamping, RayleighStiffnessDamping" are the real and imaginary part of each:
+        // a deck gives Parameter RayleighMassDamping,0.0,0.0 and Parameter RayleighStiffnessDamping,0.0,0.0 (the FL
+        // pair is read the same way, by its likeness)
         {"RayleighMassDamping", ParamType::Complex, complexDefault(0.0, 0.0)},
         {"RayleighStiffnessDamping", ParamType::Complex, complexDefault(0.0, 0.0)},
         {"RayleighMassDampingFluid", ParamType::Complex,
-         complexDefault(0.0, 0.0)}, // AMBIGUOUS: read like ALPHA1, no deck shows it
+         complexDefault(0.0, 0.0)}, // AMBIGUOUS: read like RayleighMassDamping, no deck shows it
         {"RayleighStiffnessDampingFluid", ParamType::Complex,
-         complexDefault(0.0, 0.0)}, // AMBIGUOUS: read like ALPHA2, no deck shows it
+         complexDefault(0.0, 0.0)}, // AMBIGUOUS: read like RayleighStiffnessDamping, no deck shows it
         {"AlternateReduction", ParamType::Text, textDefault("No"), "Yes|No"},
         {"ArbitrarySectionAspectRatio", ParamType::Number,
          integerDefault(2)}, // AMBIGUOUS: an aspect ratio whose default is written as the integer 2
@@ -149,7 +148,7 @@ const std::vector<ParamInfo>& parameterCatalogueEntries()
         {"FastenerRandomDelete", ParamType::Real, realDefault(0.0)},
         {"ModelCheckout", ParamType::Text, textDefault("No"), "Yes|No"},
         {"ConditionCheck", ParamType::Any,
-         textDefault("Yes")}, // AMBIGUOUS: default is YES but the text also speaks of a numeric threshold
+         textDefault("Yes")}, // AMBIGUOUS: default is Yes but the text also speaks of a numeric threshold
         {"StiffnessScale1", ParamType::Complex,
          complexDefault(1.0, 0.0)}, // AMBIGUOUS: (1.0, 0.0) read as one complex default per name
         {"StiffnessScale2", ParamType::Complex,
@@ -205,9 +204,9 @@ const std::vector<ParamInfo>& parameterCatalogueEntries()
         {"DynamicConstraintForces", ParamType::Text, textDefault("New"), "New|Old"},
         {"EigenFilter", ParamType::Real, realDefault(1.0e-13)},
         {"EnforcedMotionMethod", ParamType::Text, textDefault("Total"),
-         "Total|Absolute|Relative"}, // AMBIGUOUS: default given as TOTAL or ABS (same meaning)
+         "Total|Absolute|Relative"}, // AMBIGUOUS: default given as Total or ABS (same meaning)
         {"EnforcedMotionKind", ParamType::Text, textDefault("Total"),
-         "Total|Absolute|Relative"}, // AMBIGUOUS: default given as TOTAL or ABS (same meaning)
+         "Total|Absolute|Relative"}, // AMBIGUOUS: default given as Total or ABS (same meaning)
         {"ElemPlotPrint", ParamType::Real, realDefault(1.0e-8)},
         {"EpsilonTemperature", ParamType::Text, textDefault("Secant"), "Secant|Integral"},
         {"PivotZeroThreshold", ParamType::Real, realDefault(1.0e-8)},
@@ -285,7 +284,7 @@ const std::vector<ParamInfo>& parameterCatalogueEntries()
         {"HeatSymmetry", ParamType::Integer, integerDefault(0), "0|1"},
         {"InitialConditionOption", ParamType::Integer, integerDefault(1)},
         {"InputProcessorDebug", ParamType::Text,
-         noDefault()}, // AMBIGUOUS: default is the value of DBALL, kind inferred from that
+         noDefault()}, // AMBIGUOUS: default is the value of DatabaseAllSets, kind inferred from that
         {"InertiaRelief", ParamType::Integer, integerDefault(0), "-4|-2|-1|0"},
         {"InertiaReliefMethod", ParamType::Any,
          noDefault()}, // AMBIGUOUS: replaced by a Case Control keyword, no kind or default given
@@ -381,11 +380,11 @@ const std::vector<ParamInfo>& parameterCatalogueEntries()
         {"NoNodeForceOutput", ParamType::Integer, integerDefault(1)},
         {"NonCoupledDofs", ParamType::Integer, integerDefault(-1)},
         {"GeneralizedCount", ParamType::Integer, integerDefault(0)},
-        {"OutputCount", ParamType::Integer,
-         noDefault()}, // AMBIGUOUS: only refers to S1, S1G, S1M; no kind or default stated, kind guessed
-        {"OutputCount1", ParamType::Integer, noDefault()}, // AMBIGUOUS: same as NUMOUT
-        {"OutputCount2", ParamType::Integer, noDefault()}, // AMBIGUOUS: same as NUMOUT
-        {"OutputCount3", ParamType::Integer, noDefault()}, // AMBIGUOUS: same as NUMOUT
+        {"OutputCount", ParamType::Integer, noDefault()},  // AMBIGUOUS: only refers to S1, StressSignNode,
+                                                           // StressSignMode; no kind or default stated, kind guessed
+        {"OutputCount1", ParamType::Integer, noDefault()}, // AMBIGUOUS: same as OutputCount
+        {"OutputCount2", ParamType::Integer, noDefault()}, // AMBIGUOUS: same as OutputCount
+        {"OutputCount3", ParamType::Integer, noDefault()}, // AMBIGUOUS: same as OutputCount
         {"OutputElemOption", ParamType::Integer, integerDefault(3), "0|1|2|3"},
         {"OutputElemSet", ParamType::Integer, integerDefault(0)},
         {"OutputGeometry", ParamType::Integer, integerDefault(0)},
@@ -393,12 +392,12 @@ const std::vector<ParamInfo>& parameterCatalogueEntries()
         {"OutputNodeOption", ParamType::Integer, integerDefault(1), "0|1|2|3"},
         {"OutputNodeSet", ParamType::Integer, integerDefault(0)},
         {"OldResequencing", ParamType::Integer, integerDefault(-1),
-         "-1|1|2|3|4|5|6|8|9|10|11"}, // AMBIGUOUS: default depends on the run type (5 iterative, 6 with SUPER=2); a
-                                      // table also names option 7 that is not in the list
+         "-1|1|2|3|4|5|6|8|9|10|11"}, // AMBIGUOUS: default depends on the run type (5 iterative, 6 with
+                                      // SuperelementProcessing=2); a table also names option 7 that is not in the list
         {"OldWeldFormulation", ParamType::Text, textDefault("No"), "Yes|No"},
         {"OutputMachPrint", ParamType::Text, textDefault("No")},
         {"OutputMaxRatio", ParamType::Integer,
-         noDefault()}, // AMBIGUOUS: default is twice the machine-dependent BUFFSIZE
+         noDefault()}, // AMBIGUOUS: default is twice the machine-dependent BufferSize
         {"OutputMaterialFrame", ParamType::Text, textDefault("No"), "No|Yes|Both"},
         {"OutputMessageLevel", ParamType::Integer, integerDefault(0), "0|1"},
         {"OutputGeometryTables34", ParamType::Text, textDefault("True"), "True|False"},
@@ -415,10 +414,10 @@ const std::vector<ParamInfo>& parameterCatalogueEntries()
         {"OutputWelds", ParamType::Integer, integerDefault(-1)},
         {"OutputWeldPoints", ParamType::Integer, integerDefault(-1)},
         {"OutputDisplacementFrame", ParamType::Any,
-         noDefault()}, // AMBIGUOUS: only refers to POST; no kind or default stated
+         noDefault()}, // AMBIGUOUS: only refers to PostprocessingFile; no kind or default stated
         {"OutputDisplacementSplit", ParamType::Text, textDefault("Yes"), "Yes|No"},
         {"OutputUnit1", ParamType::Integer,
-         noDefault()}, // AMBIGUOUS: default is the value of OUNIT2, kind inferred from it
+         noDefault()}, // AMBIGUOUS: default is the value of OutputUnit2, kind inferred from it
         {"OutputUnit2", ParamType::Integer, integerDefault(12)},
         {"OutputOption", ParamType::Integer, integerDefault(0)},
         {"AcousticInfinitePropId", ParamType::Integer, noDefault()},
@@ -487,7 +486,7 @@ const std::vector<ParamInfo>& parameterCatalogueEntries()
         {"ScaledResponseSpectra", ParamType::Integer, integerDefault(-1)},
         {"SensitivityTableFile", ParamType::Integer, integerDefault(0)},
         {"SensitivityUnit", ParamType::Integer,
-         noDefault()}, // the n of the format reference heading is the unit number given as the value
+         noDefault()}, // the n of the format heading is the unit number given as the value
         {"SuperelementDifferentialStiffness", ParamType::Text, textDefault("ResidualOnly"), "ResidualOnly|All"},
         {"SuperelementMapping", ParamType::Text, textDefault("SuperelementMap"),
          "SuperelementMap|SuperelementMapAll|SuperelementMapConnected|SuperelementMapEstimate|SuperelementMapPunch"},
@@ -579,7 +578,7 @@ const std::vector<ParamInfo>& parameterCatalogueEntries()
         {"TemperatureLoadFlag", ParamType::Integer, integerDefault(0)},
         {"CurvePunch", ParamType::Text, textDefault("No"), "Yes|No"},
         {"CurveUnit", ParamType::Integer,
-         noDefault()}, // the n of the format reference heading is the unit number given as the value
+         noDefault()}, // the n of the format heading is the unit number given as the value
         {"ZeroCouplingMass", ParamType::Text, textDefault("No"), "Yes|No"},
         {"ZeroVectors", ParamType::Real, realDefault(1.0e-6)},
     };

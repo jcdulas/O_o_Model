@@ -22,8 +22,8 @@ struct MonitorGroupFormat
 };
 
 // All the MonitorGroup cards (category Other: a group is not a monitor point, and the monitor points of the model are
-// the cards of the category MonitorPoint). The group has no numeric ID (IdSpace::None): it is found by its GNAME. The
-// members are names of monitor points, not IDs. The cards are kept whole next to a column of their group names.
+// the cards of the category MonitorPoint). The group has no numeric ID (IdSpace::None): it is found by its groupName.
+// The members are names of monitor points, not IDs. The cards are kept whole next to a column of their group names.
 class MonitorGroupTable final : public TypedTable<MonitorGroupTable, MonitorGroupCard>
 {
 public:

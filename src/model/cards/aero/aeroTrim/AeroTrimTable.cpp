@@ -16,7 +16,7 @@ namespace
 constexpr int EQUIVALENT_ASPECT_RATIO_FIELD = 8;
 
 // The field of the label of pair `index` (its value is in the next field): the first two pairs are in fields 4 and 6,
-// AEQR has field 8, and the pairs after them start the continuation line at field 9.
+// equivalentAspectRatio has field 8, and the pairs after them start the continuation line at field 9.
 int labelField(std::size_t index) noexcept
 {
     return index < 2 ? 4 + 2 * static_cast<int>(index) : 9 + 2 * static_cast<int>(index - 2);

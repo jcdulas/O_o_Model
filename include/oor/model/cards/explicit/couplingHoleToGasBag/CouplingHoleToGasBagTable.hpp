@@ -19,8 +19,8 @@ struct CouplingHoleToGasBagFormat
     static void write(const CouplingHoleToGasBagCard& card, FieldWriter& writer);
 };
 
-// All the CouplingHoleToGasBag cards: the FID is unique among them (IdSpace::PerCardType, category Porosity). A
-// GasBagLeakage names it; the GBID is a GasBag and the MID an EulerMat.
+// All the CouplingHoleToGasBag cards: the id is unique among them (IdSpace::PerCardType, category Porosity). A
+// GasBagLeakage names it; the gasBagId is a GasBag and the matId an EulerMat.
 class CouplingHoleToGasBagTable final : public TypedTable<CouplingHoleToGasBagTable, CouplingHoleToGasBagCard>
 {
 public:

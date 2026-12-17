@@ -115,7 +115,7 @@ TEST_CASE("renumbering a set ID rewrites the Case Control commands that hold it"
     Renumbering::apply(model, RenumberSpace::ConstraintSet, Renumbering::offset(100));
     Renumbering::apply(model, RenumberSpace::LoadCombinationSet, Renumbering::offset(50));
     const CaseControl& control = model.control().caseControl;
-    REQUIRE(control.global().entries[1].value.integer == 110); // SPC = 10
+    REQUIRE(control.global().entries[1].value.integer == 110); // SinglePointConstrSelection = 10
     REQUIRE(control.segments()[2].entries[0].value.integer == 120);
     REQUIRE(CaseControl::ownCommand(control.segments()[1], "StaticLoadSelection")->value.integer == 55);
     REQUIRE(CaseControl::ownCommand(control.segments()[1], "EigenMethodSelection")->value.integer == 3);
@@ -125,7 +125,7 @@ TEST_CASE("renumbering a set ID rewrites the Case Control commands that hold it"
     REQUIRE(text.find("StaticLoadSelection;55\n") != std::string::npos);
     REQUIRE(text.find("EigenMethodSelection;3\n") != std::string::npos);
     REQUIRE(text.find("DisplacementOutput;All;PlotOnly\n") != std::string::npos);
-    // The SET of IDs is a SET of the Case Control, not a Bulk Data set: left alone.
+    // The SetDefinition of IDs is a SetDefinition of the Case Control, not a Bulk Data set: left alone.
     REQUIRE(text.find("SetDefinition;5;1;Through;4;9\n") != std::string::npos);
 
     Renumbering::apply(model, RenumberSpace::Method, Renumbering::offset(7));
@@ -145,8 +145,8 @@ TEST_CASE("a failed renumbering leaves the Case Control as it was", "[control][m
 TEST_CASE("the reference check reports Case Control commands that name a set that does not exist", "[control][model]")
 {
     Model model = readModelText(DECK);
-    // Every command names a set that exists. SET 5, which the displacement request of subcase 2 names, lists the grid
-    // point 9, which the deck does not have (1 Through 4 is a range, whose IDs may name nothing): one warning.
+    // Every command names a set that exists. SetDefinition 5, which the displacement request of subcase 2 names, lists
+    // the grid point 9, which the deck does not have (1 Through 4 is a range, whose IDs may name nothing): one warning.
     base::DiagnosticSink clean;
     REQUIRE(ReferenceChecker::check(model, clean) == 1);
     REQUIRE(clean.diagnostics()[0].message.find("SetDefinition 5") != std::string::npos);
@@ -156,7 +156,7 @@ TEST_CASE("the reference check reports Case Control commands that name a set tha
     control.setCommand(control.segments()[1], spc, "", {}, CaseValue::ofInteger(77));
     base::DiagnosticSink sink;
     REQUIRE(ReferenceChecker::check(model, sink) == 2);
-    REQUIRE(sink.diagnostics().size() == 2); // the command, then the member of the SET
+    REQUIRE(sink.diagnostics().size() == 2); // the command, then the member of the SetDefinition
     REQUIRE(sink.diagnostics()[0].severity == base::Severity::Warning);
     REQUIRE(sink.diagnostics()[0].code == "model.unresolved-case-control-reference");
     REQUIRE(sink.diagnostics()[0].message.find("SinglePointConstrSelection of SubcaseStart 1 refers to 77") !=
@@ -194,7 +194,8 @@ TEST_CASE("an Include in the case section survives reading and writing", "[contr
     REQUIRE(control.segments()[1].entries.size() == 2);
     REQUIRE(control.segments()[1].entries[1].kind == EntryKind::IncludeBegin);
     REQUIRE(control.segments()[2].entries[1].name == "DisplacementOutput");
-    REQUIRE(control.segments()[2].entries.size() == 3); // LOAD, DISP and the end of the included file
+    REQUIRE(control.segments()[2].entries.size() ==
+            3); // LoadCombination, DisplacementOutput and the end of the included file
     REQUIRE(control.segments()[2].entries.back().kind == EntryKind::IncludeEnd);
 
     // One file: the included records are in the text.

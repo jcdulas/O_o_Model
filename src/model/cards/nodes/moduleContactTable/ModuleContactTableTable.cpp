@@ -6,7 +6,7 @@ namespace oor::model
 namespace
 {
 
-// The pairs follow BCID from field 2, a module and an ID each, without regard to the lines.
+// The pairs follow id from field 2, a module and an ID each, without regard to the lines.
 constexpr int FIRST_PAIR_FIELD = 2;
 
 constexpr int moduleField(std::size_t index) noexcept

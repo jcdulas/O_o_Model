@@ -1,12 +1,12 @@
 // Checks of the initial conditions and the air bag heat cards of the explicit solver: InitialVelocityField,
-// InitialElemValues and InitialValuesUserRoutine (the initial conditions that the IC command selects),
-// EulerInitialRegions, InitialConditionRegion and InitialConditionValues (the initial values of the Eulerian regions),
-// GasBagSwitch (the switch of an air bag to uniform pressure), GasBagHeatTransfer, GasBagConvection and GasBagRadiation
-// (the heat transfer of an air bag surface), and the EulerRegionProp, EulerLagrangeCoupling and GasBag fields that now
-// resolve to them. Per card: the fields in their format reference positions, the defaults, the references it lists and
-// what each one points to, the renumbering of the kinds it owns, the refused values and the round trip through the
-// three formats. The generic tests of CardRoundTripTest.cpp read, write and copy every sample; this file covers what
-// each card means.
+// InitialElemValues and InitialValuesUserRoutine (the initial conditions that the InitialConditionSelection command
+// selects), EulerInitialRegions, InitialConditionRegion and InitialConditionValues (the initial values of the Eulerian
+// regions), GasBagSwitch (the switch of an air bag to uniform pressure), GasBagHeatTransfer, GasBagConvection and
+// GasBagRadiation (the heat transfer of an air bag surface), and the EulerRegionProp, EulerLagrangeCoupling and GasBag
+// fields that now resolve to them. Per card: the fields in their format positions, the defaults, the references it
+// lists and what each one points to, the renumbering of the kinds it owns, the refused values and the round trip
+// through the three formats. The generic tests of CardRoundTripTest.cpp read, write and copy every sample; this file
+// covers what each card means.
 
 #include "oor/model/cards/dynamics/initialElemValues/InitialElemValuesTable.hpp"
 #include "oor/model/cards/dynamics/initialValuesUserRoutine/InitialValuesUserRoutineTable.hpp"
@@ -55,11 +55,11 @@ const std::string SURFACE_ELEMENT =
     "ShellProp;9000;9000;0.1\n"
     "IsoMat;9000;2.1E+11;;0.3";
 
-// The points of a table of time, the TableDynamic1 that the coefficients and the radial profiles name.
+// The points of a table of time, the TableDynamic that the coefficients and the radial profiles name.
 const std::string TABLE_TEXT = ";;;0.;1.;1.;1.;EndTable";
 
-// The fields of a GasBag after its HTRID when it has nothing but its required fields (pressures and temperatures of
-// the gas).
+// The fields of a GasBag after its heatTransferId when it has nothing but its required fields (pressures and
+// temperatures of the gas).
 const std::string GAS_BAG_REST = ";;;1.E+3;297.;101325.;;;;293.";
 // One reference as a visitor sees it: the field, what it points to and the ID it holds.
 struct Seen
@@ -114,7 +114,7 @@ std::string problemField(const CardT& card)
 // ---------------------------------------------------------------------------------------------------------------------
 
 TEST_CASE("an InitialVelocityField names a grid point at the centre and a list of grid points, and renumbers them",
-          "[model][cards][tic3]")
+          "[model][cards][initialVelocityField]")
 {
     Model model = readBulk(
         "Node;1\n"
@@ -150,7 +150,7 @@ TEST_CASE("an InitialVelocityField names a grid point at the centre and a list o
     REQUIRE((cardAt<InitialVelocityFieldTable>(model, 1).node == 106 &&
              cardAt<InitialVelocityFieldTable>(model, 1).grids[0].first == 103));
     REQUIRE(unresolvedIn(model) == 0);
-    // The set IDs are the space of the initial conditions, which the IC command names.
+    // The set IDs are the space of the initial conditions, which the InitialConditionSelection command names.
     Renumbering::apply(model, RenumberSpace::InitialCondition, Renumbering::offset(1000));
     REQUIRE((cardAt<InitialVelocityFieldTable>(model, 0).id == 1007 &&
              cardAt<InitialVelocityFieldTable>(model, 1).id == 1008));
@@ -161,7 +161,7 @@ TEST_CASE("an InitialVelocityField names a grid point at the centre and a list o
     REQUIRE(unresolvedIn(model) == 1);
 }
 
-TEST_CASE("an InitialVelocityField refuses a value that is not in its layout", "[model][cards][tic3]")
+TEST_CASE("an InitialVelocityField refuses a value that is not in its layout", "[model][cards][initialVelocityField]")
 {
     expectInvalid("InitialVelocityField;0;5;;;;;;;;1", "id");
     expectInvalid("InitialVelocityField;-7;5;;;;;;;;1", "id");
@@ -171,7 +171,7 @@ TEST_CASE("an InitialVelocityField refuses a value that is not in its layout", "
     expectInvalid("InitialVelocityField;7;5;abc;;;;;;;1", "scaleFactor");
     expectInvalid("InitialVelocityField;7;5;;x;;;;;;1", "xVelocity");
     expectInvalid("InitialVelocityField;7;5;;;;;;;abc;1", "zRotation");
-    // THRU and BY: a range goes up, BY needs a range and a step with the way of the range.
+    // Through and By: a range goes up, By needs a range and a step with the way of the range.
     expectInvalid("InitialVelocityField;7;5;;;;;;;;1;2;THRY;1000", "node1");
     expectInvalid("InitialVelocityField;7;5;;;;;;;;20;Through;10", "node1");
     expectInvalid("InitialVelocityField;7;5;;;;;;;;Through;10", "Through");
@@ -202,14 +202,14 @@ TEST_CASE("an InitialVelocityField refuses a value that is not in its layout", "
 // ---------------------------------------------------------------------------------------------------------------------
 
 TEST_CASE("an InitialElemValues gives pairs of a variable and a value from field 3 on any number of lines",
-          "[model][cards][ticel]")
+          "[model][cards][initialElemValues]")
 {
     // The sets list the elements that take the initial values: the reference check looks up each member, so the deck
     // has the elements 1 and 2 (any element does: a point mass needs no property).
     Model model = readBulk(
-        "IdListSet1;40;1;2\n"
-        "IdListSet1;41;1;2\n"
-        "IdListSet1;42;1;2\n"
+        "IdList;40;1;2\n"
+        "IdList;41;1;2\n"
+        "IdList;42;1;2\n"
         "Node;1\n"
         "Node;2\n"
         "PointMassInertia;1;1;;1.\n"
@@ -242,7 +242,7 @@ TEST_CASE("an InitialElemValues gives pairs of a variable and a value from field
     // A variable the format does not list (a Lagrangian one) is kept as written.
     REQUIRE(cardAt<InitialElemValuesTable>(model, 3).variables == std::vector<InitialVariable>{{"SXX", 1.0E6}});
 
-    // The cards of a set share the SID, the ID of the table (IdSpace::Group, category InitialCondition).
+    // The cards of a set share the id, the ID of the table (IdSpace::Group, category InitialCondition).
     const InitialElemValuesTable& table = *model.findTable<InitialElemValuesTable>();
     REQUIRE((table.idAtRow(0) == 3 && table.idAtRow(2) == 3 && table.idAtRow(1) == 4));
     REQUIRE((InitialElemValuesTable::INFO.category == CardCategory::InitialCondition &&
@@ -276,7 +276,8 @@ TEST_CASE("an InitialElemValues gives pairs of a variable and a value from field
     REQUIRE(unresolvedIn(dangling) == 1);
 }
 
-TEST_CASE("an InitialElemValues refuses a missing name or value and a pair after a blank one", "[model][cards][ticel]")
+TEST_CASE("an InitialElemValues refuses a missing name or value and a pair after a blank one",
+          "[model][cards][initialElemValues]")
 {
     expectInvalid("InitialElemValues;0;40;Density;100.", "id");
     expectInvalid("InitialElemValues;3;0;Density;100.", "elementSetId");
@@ -307,15 +308,17 @@ TEST_CASE("an InitialElemValues refuses a missing name or value and a pair after
 // InitialValuesUserRoutine
 // ---------------------------------------------------------------------------------------------------------------------
 
-TEST_CASE("an InitialValuesUserRoutine has a group, the routine EXINIT, a set and the elements or grids it applies to",
-          "[model][cards][ticeuds]")
+TEST_CASE(
+    "an InitialValuesUserRoutine has a group, the routine ExternalInitialValues, a set and the elements or grids it "
+    "applies to",
+    "[model][cards][initialValuesUserRoutine]")
 {
     Model model = readBulk(
         "InitialValuesUserRoutine;12;seedgrp;ExternalInitialValues;100;Node\n"
         "InitialValuesUserRoutine;13;mygroup;;100\n"
         "InitialValuesUserRoutine;12;GROUP1;ExternalInitialValues;101;Element\n"
-        "IdListSet1;100;1;2\n"
-        "IdListSet1;101;1;2\n"
+        "IdList;100;1;2\n"
+        "IdList;101;1;2\n"
         "Node;1\n"
         "Node;2");
     const InitialValuesUserRoutineCard example = cardAt<InitialValuesUserRoutineTable>(model, 0);
@@ -339,7 +342,7 @@ TEST_CASE("an InitialValuesUserRoutine has a group, the routine EXINIT, a set an
 
     // The defaults are written as blanks (field 3 and field 5).
     const std::vector<std::string> fields = writtenFields<InitialValuesUserRoutineFormat>(defaults);
-    REQUIRE(fields.size() == 5); // COPT is the fifth field, blank at its default
+    REQUIRE(fields.size() == 5); // target is the fifth field, blank at its default
     REQUIRE((fields[0] == "13" && fields[1] == "mygroup" && fields[2].empty() && fields[3] == "100"));
     const std::vector<std::string> full = writtenFields<InitialValuesUserRoutineFormat>(example);
     REQUIRE((full.size() == 5 && full[4] == "Node"));
@@ -359,12 +362,12 @@ TEST_CASE("an InitialValuesUserRoutine has a group, the routine EXINIT, a set an
 }
 
 TEST_CASE("an InitialValuesUserRoutine refuses a group that is no name, another routine and a sixth field",
-          "[model][cards][ticeuds]")
+          "[model][cards][initialValuesUserRoutine]")
 {
     expectInvalid("InitialValuesUserRoutine;0;g;;100", "id");
     expectInvalid("InitialValuesUserRoutine;12;;;100", "group");                // no default
     requireRoundTrip(readBulk("InitialValuesUserRoutine;12;TOOLONGNAME;;100")); // more than a field
-    expectInvalid("InitialValuesUserRoutine;12;g;MYINIT;100", "routineName");   // EXINIT only
+    expectInvalid("InitialValuesUserRoutine;12;g;MYINIT;100", "routineName");   // ExternalInitialValues only
     expectInvalid("InitialValuesUserRoutine;12;g;;0", "elementSetId");
     expectInvalid("InitialValuesUserRoutine;12;g", "elementSetId"); // required
     expectInvalid("InitialValuesUserRoutine;12;g;;100;POINT", "target");
@@ -383,9 +386,9 @@ TEST_CASE("an InitialValuesUserRoutine refuses a group that is no name, another 
 namespace
 {
 
-// An EulerRegionProp with its EulerInitialRegions, the five regions of a group (one of each type, the SPHERE with a
-// material and an InitialConditionValues) and everything the regions name. The set 403 of the region of elements lists
-// the element 1 of SURFACE_ELEMENT, which the decks add: the reference check looks up each member of such a set.
+// An EulerRegionProp with its EulerInitialRegions, the five regions of a group (one of each type, the SphereShape with
+// a material and an InitialConditionValues) and everything the regions name. The set 403 of the region of elements
+// lists the element 1 of SURFACE_ELEMENT, which the decks add: the reference check looks up each member of such a set.
 const std::string REGIONS_TEXT =
     "EulerRegionProp;100;;300\n"
     "EulerInitialRegions;300;200\n"
@@ -399,15 +402,17 @@ const std::string REGIONS_TEXT =
     "CylinderShape;404;0.;0.;0.;0.;0.;1.;0.5\n"
     "ContactElemSurface;402;1\n"
     "ContactElemSurface;60;1\n"
-    "IdListSet1;403;1\n"
+    "IdList;403;1\n"
     "EulerMat;25;1.E+3;1\n"
     "GammaLawStateEquation;1;1.4\n"
     "InitialConditionValues;3;;Density;1.E+3";
 
 } // namespace
 
-TEST_CASE("an EulerInitialRegions names the group of InitialConditionRegion cards that an EulerRegionProp reaches "
-          "through it", "[model][cards][ticeul1]")
+TEST_CASE(
+    "an EulerInitialRegions names the group of InitialConditionRegion cards that an EulerRegionProp reaches "
+    "through it",
+    "[model][cards][eulerInitialRegions]")
 {
     Model model = readBulk(REGIONS_TEXT + SURFACE_ELEMENT);
     const EulerInitialRegionsCard regions = cardAt<EulerInitialRegionsTable>(model);
@@ -417,8 +422,8 @@ TEST_CASE("an EulerInitialRegions names the group of InitialConditionRegion card
     REQUIRE(unresolvedIn(model) == 0);
     requireRoundTrip(model);
 
-    // The group is a set of cards: every InitialConditionRegion that has the TSID. The EulerRegionProp names the
-    // EulerInitialRegions (it is a property: the SID is no longer a plain number).
+    // The group is a set of cards: every InitialConditionRegion that has the groupId. The EulerRegionProp names the
+    // EulerInitialRegions (it is a property: the initialRegionsId is no longer a plain number).
     REQUIRE(seenBy<EulerInitialRegionsTable>(model) ==
             std::vector<Seen>{{"regionGroupId", ReferenceTarget::EulerInitialRegions, 200}});
     REQUIRE(seenBy<EulerRegionPropTable>(model) ==
@@ -431,7 +436,7 @@ TEST_CASE("an EulerInitialRegions names the group of InitialConditionRegion card
     Model noTable = readBulk("EulerRegionProp;100;;300");
     REQUIRE(unresolvedIn(noTable) == 1); // the EulerInitialRegions does not exist
     Model noGroup = readBulk("EulerRegionProp;100;;300\nEulerInitialRegions;300;200");
-    REQUIRE(unresolvedIn(noGroup) == 1); // no InitialConditionRegion has the TSID
+    REQUIRE(unresolvedIn(noGroup) == 1); // no InitialConditionRegion has the groupId
 
     // Renumbering the EulerInitialRegions follows into the EulerRegionProp, and the group into the
     // InitialConditionRegion cards that make it.
@@ -453,9 +458,10 @@ TEST_CASE("an EulerInitialRegions names the group of InitialConditionRegion card
     expectInvalid("EulerInitialRegions;-300;200", "id");
 }
 
-TEST_CASE("an InitialConditionRegion is filed under its first TSID and names a shape by its type, a material and an "
-          "InitialConditionValues",
-          "[model][cards][ticreg]")
+TEST_CASE(
+    "an InitialConditionRegion is filed under its first groupId and names a shape by its type, a material and an "
+    "InitialConditionValues",
+    "[model][cards][initialConditionRegion]")
 {
     Model model = readBulk(REGIONS_TEXT + SURFACE_ELEMENT);
     const InitialConditionRegionCard sphere = cardAt<InitialConditionRegionTable>(model, 0);
@@ -471,17 +477,18 @@ TEST_CASE("an InitialConditionRegion is filed under its first TSID and names a s
     const InitialConditionRegionCard cylinder = cardAt<InitialConditionRegionTable>(model, 4);
     REQUIRE((cylinder.type == EulerRegionType::Cylinder && cylinder.matId == 0 && cylinder.valuesId == 3));
     REQUIRE(cylinder.level == -1.5);
-    // The cards of a group share the TSID, which is the ID of the table (IdSpace::Group); the TRID is a number of the
+    // The cards of a group share the TSID, which is the ID of the table (IdSpace::Group); the id is a number of the
     // card.
     const InitialConditionRegionTable& table = *model.findTable<InitialConditionRegionTable>();
     REQUIRE((table.idAtRow(0) == 200 && table.idAtRow(4) == 200));
     REQUIRE((InitialConditionRegionTable::INFO.category == CardCategory::EulerInitialRegions &&
              InitialConditionRegionTable::INFO.idSpace == base::IdSpace::Group));
     REQUIRE_NOTHROW(readBulk(
-        "InitialConditionRegion;1;200;Sphere;400\nInitialConditionRegion;1;200;Surface;401")); // even the same TRID
+        "InitialConditionRegion;1;200;Sphere;400\nInitialConditionRegion;1;200;Surface;401")); // even the same id
     requireRoundTrip(model);
 
-    // What the VID names depends on the TYPE, as for an EulerForceRegion; a blank MID and a blank TSID are not visited.
+    // What the shapeId names depends on the shapeType, as for an EulerForceRegion; a blank matId and a blank TSID are
+    // not visited.
     REQUIRE(seenBy<InitialConditionRegionTable>(model, 0) ==
             std::vector<Seen>{{"shapeId", ReferenceTarget::EulerRegionShape, 400},
                               {"matId", ReferenceTarget::Material, 25},
@@ -530,7 +537,7 @@ TEST_CASE("an InitialConditionRegion is filed under its first TSID and names a s
     expectInvalid("InitialConditionRegion;1;0;Sphere;400", "groupId");
     expectInvalid("InitialConditionRegion;1;200;;400", "shapeType"); // required
     expectInvalid("InitialConditionRegion;1;200;TORUS;400", "shapeType");
-    expectInvalid("InitialConditionRegion;1;200;CYLINDR;400", "shapeType"); // the word is CYLINDER
+    expectInvalid("InitialConditionRegion;1;200;Cylindre;400", "shapeType");
     expectInvalid("InitialConditionRegion;1;200;Sphere", "shapeId");
     expectInvalid("InitialConditionRegion;1;200;Sphere;0", "shapeId");
     expectInvalid("InitialConditionRegion;1;200;Sphere;400;-1", "matId");
@@ -538,19 +545,21 @@ TEST_CASE("an InitialConditionRegion is filed under its first TSID and names a s
     expectInvalid("InitialConditionRegion;1;200;Sphere;400;;;abc", "level");
 }
 
-TEST_CASE("an InitialConditionValues gives numbers, or the TableDynamic1 of the radial profiles, and the method "
-          "decides which",
-          "[model][cards][ticval]")
+TEST_CASE(
+    "an InitialConditionValues gives numbers, or the TableDynamic of the radial profiles, and the method "
+    "decides which",
+    "[model][cards][initialConditionValues]")
 {
     Model model = readBulk(
         "InitialConditionValues;3;;Density;1180.;VelocityY;12.;SpecificInternalEnergy;3.25;VelocityX;6.5\n"
         "InitialConditionValues;4;Normal;SpecificInternalEnergy;2.5E+5\n"
         "InitialConditionValues;5;Radial;SpecificInternalEnergy;31;Density;32;RadialVelocity;33;CenterX;0.5;CenterY;-0."
         "5;CenterZ;0.;Decay;2.\n"
-        "TableDynamic1;31" +
-        TABLE_TEXT + "\nTableDynamic1;32" + TABLE_TEXT + "\nTableDynamic1;33" + TABLE_TEXT);
+        "TableDynamic;31" +
+        TABLE_TEXT + "\nTableDynamic;32" + TABLE_TEXT + "\nTableDynamic;33" + TABLE_TEXT);
     const InitialConditionValuesCard example = cardAt<InitialConditionValuesTable>(model, 0);
-    REQUIRE((example.id == 3 && example.method == InitialConditionValuesMethod::Normal)); // METHOD left blank
+    REQUIRE(
+        (example.id == 3 && example.method == InitialConditionValuesMethod::Normal)); // EigenMethodSelection left blank
     REQUIRE(example.variables ==
             std::vector<InitialVariable>{
                 {"Density", 1180.0}, {"VelocityY", 12.0}, {"SpecificInternalEnergy", 3.25}, {"VelocityX", 6.5}});
@@ -559,7 +568,8 @@ TEST_CASE("an InitialConditionValues gives numbers, or the TableDynamic1 of the 
     REQUIRE(normal.variables == std::vector<InitialVariable>{{"SpecificInternalEnergy", 2.5E5}});
     const InitialConditionValuesCard radial = cardAt<InitialConditionValuesTable>(model, 2);
     REQUIRE((radial.id == 5 && radial.method == InitialConditionValuesMethod::Radial && radial.variables.size() == 7));
-    // The profiles of SIE, DENSITY and R-VEL are TableDynamic1 numbers, the centre and the decay are numbers.
+    // The profiles of specificEnergy, Density and RadialVelocity are TableDynamic numbers, the centre and the decay are
+    // numbers.
     REQUIRE((radial.variables[0] == InitialVariable{"SpecificInternalEnergy", 31.0} &&
              radial.variables[2] == InitialVariable{"RadialVelocity", 33.0}));
     REQUIRE((radial.variables[3] == InitialVariable{"CenterX", 0.5} &&
@@ -572,8 +582,8 @@ TEST_CASE("an InitialConditionValues gives numbers, or the TableDynamic1 of the 
     REQUIRE(unresolvedIn(model) == 0);
     requireRoundTrip(model);
 
-    // A radial table value is written as an integer in field 4, 6, 8 and the centre as a real; METHOD is blank for
-    // NORMAL.
+    // A radial table value is written as an integer in field 4, 6, 8 and the centre as a real; EigenMethodSelection is
+    // blank for Normal.
     const std::vector<std::string> fields = writtenFields<InitialConditionValuesFormat>(radial);
     REQUIRE((fields[0] == "5" && fields[1] == "Radial" && fields[2] == "SpecificInternalEnergy" && fields[3] == "31"));
     REQUIRE((fields[6] == "RadialVelocity" && fields[7] == "33" && fields[8] == "CenterX" && fields[9] == "0.5"));
@@ -630,7 +640,7 @@ TEST_CASE("an InitialConditionValues gives numbers, or the TableDynamic1 of the 
 // ---------------------------------------------------------------------------------------------------------------------
 
 TEST_CASE("a GasBagSwitch switches an EulerLagrangeCoupling to a GasBag after a time, with a percentage",
-          "[model][cards][gbagcou]")
+          "[model][cards][gasBagSwitch]")
 {
     Model model = readBulk(
         "GasBagSwitch;1;100;101;0.;8\nGasBagSwitch;2;100\nGasBagSwitch;3;100;101;0.02;12.5\n"
@@ -651,7 +661,7 @@ TEST_CASE("a GasBagSwitch switches an EulerLagrangeCoupling to a GasBag after a 
 
     // The defaults are blanks; the EulerLagrangeCoupling and the GasBag are fields 2 and 3.
     const std::vector<std::string> fields = writtenFields<GasBagSwitchFormat>(bare);
-    REQUIRE(fields.size() == 5); // GID, TSTART and PERCENT are blank at their defaults
+    REQUIRE(fields.size() == 5); // nodeId, startTime and validityPercent are blank at their defaults
     REQUIRE((fields[0] == "2" && fields[1] == "100"));
     REQUIRE(writtenFields<GasBagSwitchFormat>(full).size() == 5);
 
@@ -687,21 +697,22 @@ TEST_CASE("a GasBagSwitch switches an EulerLagrangeCoupling to a GasBag after a 
 namespace
 {
 
-// A coupling and a gas bag that name the set 76 of heat transfer cards (the HTRID is field 10 of an
+// A coupling and a gas bag that name the set 76 of heat transfer cards (the heatTransferId is field 10 of an
 // EulerLagrangeCoupling and field 7 of a GasBag), the cards of the set and the heat transfer cards they name, with the
 // surfaces and the table.
 const std::string HEAT_TEXT =
     "EulerLagrangeCoupling;1;10;;;;;;;;76\nGasBag;101;10;;;;;76" + GAS_BAG_REST +
     "\nGasBagHeatTransfer;101;76;;GasBagConvection;2;Table;14\nGasBagHeatTransfer;102;76;60;GasBagRadiation;3\n"
     "GasBagHeatTransfer;103;79;;GasBagConvection;2;Constant;0.5\n"
-    "GasBagConvection;2;;14;293.\nGasBagRadiation;3;0.22;;293.;5.6704E-8\nTableDynamic1;14" +
+    "GasBagConvection;2;;14;293.\nGasBagRadiation;3;0.22;;293.;5.6704E-8\nTableDynamic;14" +
     TABLE_TEXT + "\nContactElemSurface;10;1\nContactElemSurface;60;1";
 
 } // namespace
 
-TEST_CASE("a GasBagHeatTransfer is filed under its HTRID and names a surface, a GasBagConvection or a GasBagRadiation "
-          "and an area coefficient",
-          "[model][cards][heatlos]")
+TEST_CASE(
+    "a GasBagHeatTransfer is filed under its setId and names a surface, a GasBagConvection or a GasBagRadiation "
+    "and an area coefficient",
+    "[model][cards][gasBagHeatTransfer]")
 {
     Model model = readBulk(HEAT_TEXT + SURFACE_ELEMENT);
     const GasBagHeatTransferCard convection = cardAt<GasBagHeatTransferTable>(model, 0);
@@ -711,14 +722,15 @@ TEST_CASE("a GasBagHeatTransfer is filed under its HTRID and names a surface, a 
     const GasBagHeatTransferCard radiation = cardAt<GasBagHeatTransferTable>(model, 1);
     REQUIRE(
         (radiation.subsurfaceId == 60 && radiation.modelKind == HeatTransferType::Radiation && radiation.modelId == 3));
-    // A blank COEFF is CONSTANT and a blank COEFFV is 1.0, the whole area.
+    // A blank coefficientSource is Constant and a blank coefficient is 1.0, the whole area.
     REQUIRE((radiation.coefficient.source == ValueSource::Constant && radiation.coefficient.constant == 1.0));
     const GasBagHeatTransferCard constant = cardAt<GasBagHeatTransferTable>(model, 2);
     REQUIRE((constant.setId == 79 && constant.coefficient.source == ValueSource::Constant &&
              constant.coefficient.constant == 0.5));
     // The cards of a set share the HTRID, the ID of the table (IdSpace::Group); the HID is a number of the card.
-    const GasBagHeatTransferTable& heatlos = *model.findTable<GasBagHeatTransferTable>();
-    REQUIRE((heatlos.idAtRow(0) == 76 && heatlos.idAtRow(1) == 76 && heatlos.idAtRow(2) == 79));
+    const GasBagHeatTransferTable& gasBagHeatTransferCard = *model.findTable<GasBagHeatTransferTable>();
+    REQUIRE((gasBagHeatTransferCard.idAtRow(0) == 76 && gasBagHeatTransferCard.idAtRow(1) == 76 &&
+             gasBagHeatTransferCard.idAtRow(2) == 79));
     REQUIRE((GasBagHeatTransferTable::INFO.category == CardCategory::HeatLossSet &&
              GasBagHeatTransferTable::INFO.idSpace == base::IdSpace::Group));
     REQUIRE_NOTHROW(readBulk(
@@ -726,9 +738,9 @@ TEST_CASE("a GasBagHeatTransfer is filed under its HTRID and names a surface, a 
                                                                                                           // not indexed
     requireRoundTrip(model);
 
-    // The defaults are blanks: the whole surface, CONSTANT and 1.0.
+    // The defaults are blanks: the whole surface, Constant and 1.0.
     const std::vector<std::string> fields = writtenFields<GasBagHeatTransferFormat>(radiation);
-    REQUIRE(fields.size() == 7); // COEFF and COEFFV are blank at their defaults
+    REQUIRE(fields.size() == 7); // coefficientSource and coefficient are blank at their defaults
     REQUIRE((fields[0] == "102" && fields[1] == "76" && fields[2] == "60" && fields[3] == "GasBagRadiation" &&
              fields[4] == "3"));
     const std::vector<std::string> tabled = writtenFields<GasBagHeatTransferFormat>(convection);
@@ -787,7 +799,7 @@ TEST_CASE("a GasBagHeatTransfer is filed under its HTRID and names a surface, a 
     REQUIRE(unresolvedIn(model) == 2);
 }
 
-TEST_CASE("a GasBagHeatTransfer refuses a value that is not in its layout", "[model][cards][heatlos]")
+TEST_CASE("a GasBagHeatTransfer refuses a value that is not in its layout", "[model][cards][gasBagHeatTransfer]")
 {
     expectInvalid("GasBagHeatTransfer;0;76;;GasBagConvection;2", "id");
     expectInvalid("GasBagHeatTransfer;1;0;;GasBagConvection;2", "setId");
@@ -815,16 +827,17 @@ TEST_CASE("a GasBagHeatTransfer refuses a value that is not in its layout", "[mo
     REQUIRE(problemField<GasBagHeatTransferFormat>(card) == "none");
     card.coefficient = SourcedValue{ValueSource::Element, 0.0, 0};
     REQUIRE(problemField<GasBagHeatTransferFormat>(card) ==
-            "coefficientSource"); // ELEMENT is not one of the two sources
+            "coefficientSource"); // Element is not one of the two sources
 }
 
-TEST_CASE("a GasBagConvection gives a constant coefficient or the TableDynamic1 of one, and the environmental "
-          "temperature",
-          "[model][cards][htrconv]")
+TEST_CASE(
+    "a GasBagConvection gives a constant coefficient or the TableDynamic of one, and the environmental "
+    "temperature",
+    "[model][cards][gasBagConvection]")
 {
     Model model = readBulk(
         "GasBagConvection;8;;41;288.5\nGasBagConvection;9;12.5;;300.\nGasBagConvection;10;0.;;293.15\n"
-        "TableDynamic1;41" +
+        "TableDynamic;41" +
         TABLE_TEXT);
     const GasBagConvectionCard table = cardAt<GasBagConvectionTable>(model, 0);
     REQUIRE((table.id == 8 && !table.coefficient.has_value() && table.coefficientTableId == 41 &&
@@ -874,14 +887,15 @@ TEST_CASE("a GasBagConvection gives a constant coefficient or the TableDynamic1 
     expectInvalid("GasBagConvection;8;5.;;-3.", "environmentTemperature");
 }
 
-TEST_CASE("a GasBagRadiation gives a constant emissivity or the TableDynamic1 of one, the temperature and the "
-          "Boltzmann constant",
-          "[model][cards][htrrad]")
+TEST_CASE(
+    "a GasBagRadiation gives a constant emissivity or the TableDynamic of one, the temperature and the "
+    "Boltzmann constant",
+    "[model][cards][gasBagRadiation]")
 {
     Model model = readBulk(
         "GasBagRadiation;2;0.22;;293.;5.6704E-8\nGasBagRadiation;3;;14;310.;5.67E-8\nGasBagRadiation;4;0.;;293.;5.67E-"
         "8\n"
-        "TableDynamic1;14" +
+        "TableDynamic;14" +
         TABLE_TEXT);
     const GasBagRadiationCard example = cardAt<GasBagRadiationTable>(model, 0);
     REQUIRE((example.id == 2 && example.emissivity.has_value() && *example.emissivity == 0.22 &&
@@ -923,18 +937,19 @@ TEST_CASE("a GasBagRadiation gives a constant emissivity or the TableDynamic1 of
     expectInvalid("GasBagRadiation;2;0.1;;300.;0.", "stefanBoltzmann");
 }
 
-TEST_CASE("an EulerLagrangeCoupling and a GasBag name their GasBagHeatTransfer set, and an EulerRegionProp its "
-          "EulerInitialRegions, with no ID left plain",
-          "[model][cards][heatlos][ticeul1]")
+TEST_CASE(
+    "an EulerLagrangeCoupling and a GasBag name their GasBagHeatTransfer set, and an EulerRegionProp its "
+    "EulerInitialRegions, with no ID left plain",
+    "[model][cards][gasBagHeatTransfer][eulerInitialRegions]")
 {
     // The three existing cards whose plain IDs are references: the fields keep their positions, the check of the
     // values is the one it was, and the targets are the kinds the new cards define.
     const Model couple = readBulk("EulerLagrangeCoupling;1;10;;;;;;;;76");
     REQUIRE(cardAt<EulerLagrangeCouplingTable>(couple).heatTransferId == 76);
-    const Model gbag = readBulk("GasBag;101;10;;;;;76" + GAS_BAG_REST);
-    REQUIRE(cardAt<GasBagTable>(gbag).heatTransferId == 76);
-    const Model peuler1 = readBulk("EulerRegionProp;100;;300");
-    REQUIRE(cardAt<EulerRegionPropTable>(peuler1).initialRegionsId == 300);
+    const Model gasBagCard = readBulk("GasBag;101;10;;;;;76" + GAS_BAG_REST);
+    REQUIRE(cardAt<GasBagTable>(gasBagCard).heatTransferId == 76);
+    const Model eulerRegionProp = readBulk("EulerRegionProp;100;;300");
+    REQUIRE(cardAt<EulerRegionPropTable>(eulerRegionProp).initialRegionsId == 300);
     expectInvalid("EulerLagrangeCoupling;1;10;;;;;;;;-1", "heatTransferId");
     expectInvalid("GasBag;101;10;;;;;-1" + GAS_BAG_REST, "heatTransferId");
     expectInvalid("EulerRegionProp;100;;0", "initialRegionsId");

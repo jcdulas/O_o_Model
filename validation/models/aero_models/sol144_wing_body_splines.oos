@@ -3,10 +3,10 @@
 # O_o_Model test model: wing with a tip tank body, beam splines (SOL 144)
 #
 # Covers:
-#   - cards: CAERO2 PAERO2 SPLINE2 SPLINE3 SPLINE5
+#   - cards: AeroBody AeroBodyProp AeroBeamSpline AeroSplineEquation AeroBeamSplineBoxList
 #   - solution: SOL 144 (restrained static aeroelastic trim of a doublet-lattice
 #     wing with a slender body and its interference tube)
-#   - outputs: displacements, CQUAD4 stresses, trim variables, stability
+#   - outputs: displacements, ShellQuad4 stresses, trim variables, stability
 #     derivatives, aerodynamic pressures and forces
 # Run notes:
 #   - half model (symmetric about the root plane), root clamped: every trim
@@ -44,32 +44,32 @@ Bar2;313;2;14;15;0.;;0.;1.
 Bar2;314;2;15;302;0.;;0.;1.
 PointMassInertia;303;301;;0.002
 PointMassInertia;304;302;;0.002
-# Doublet-lattice wing: two CAERO1 panels (4 x 4 boxes each) up to the
+# Doublet-lattice wing: two AeroLiftingPanel panels (4 x 4 boxes each) up to the
 # interference tube of the tank, in one interference group with the body.
-AeroLiftingPanelProp1;1000;3001
-AeroLiftingPanel1;1001;1000;;4;4;;;1;0.;0.;0.;200.;0.;480.;0.;200.
-AeroLiftingPanel1;1101;1000;;4;4;;;1;0.;480.;0.;200.;0.;960.;0.;200.
+AeroLiftingPanelProp;1000;3001
+AeroLiftingPanel;1001;1000;;4;4;;;1;0.;0.;0.;200.;0.;480.;0.;200.
+AeroLiftingPanel;1101;1000;;4;4;;;1;0.;480.;0.;200.;0.;960.;0.;200.
 # Slender body of the tank: 8 body elements, 4 interference elements, half
-# widths from an AEFACT (nose at zero), one theta array for all the
+# widths from an AeroFactorList (nose at zero), one theta array for all the
 # interference elements. ZY: the tank is off the symmetry plane.
-AeroBodyProp2;3000;PlaneZy;40.;1.;3002;;3003;;1;4
-AeroBody2;3001;3000;;8;4;;;1;-100.;1.E+3;0.;400.
+AeroBodyProp;3000;PlaneZy;40.;1.;3002;;3003;;1;4
+AeroBody;3001;3000;;8;4;;;1;-100.;1.E+3;0.;400.
 AeroFactorList;3002;0.;20.;32.;38.;40.;40.;38.;24.
 AeroFactorList;3003;0.;45.;90.;135.;180.;225.;270.
 # Spline axis system: y along the span, through the mid chord.
-RectFrame2;20;;100.;0.;0.;100.;0.;1.;200.;0.;0.
-# Inboard panel: SPLINE5 beam spline on an AELIST of its 16 boxes, attached
+RectFrameByPoints;20;;100.;0.;0.;100.;0.;1.;200.;0.;0.
+# Inboard panel: AeroBeamSplineBoxList beam spline on an AeroBoxList of its 16 boxes, attached
 # to the translations of the inboard grid points.
-IdListSet1;1203;1;Through;9
+IdList;1203;1;Through;9
 AeroBoxList;1202;1001;Through;1016
-AeroBeamSpline5;1201;1001;1202;1203;0.;1.;20;-1.;-1.;Both;Beam
-# Outboard panel: SPLINE2 beam spline on the boxes 1101 to 1115; the trailing
-# edge box of the tip strip (1116) is driven by two SPLINE3 equations, its
+AeroBeamSplineBoxList;1201;1001;1202;1203;0.;1.;20;-1.;-1.;Both;Beam
+# Outboard panel: AeroBeamSpline beam spline on the boxes 1101 to 1115; the trailing
+# edge box of the tip strip (1116) is driven by two AeroSplineEquation equations, its
 # plunge from grid point 15 and its pitch from the slope between 14 and 15.
-IdListSet1;1103;7;Through;15
-AeroBeamSpline2;1102;1101;1101;1115;1103;0.;1.;20;-1.;-1.
-AeroSplineEquation3;1121;1101;1116;3;15;3;1.
-AeroSplineEquation3;1122;1101;1116;5;15;3;-0.01;;14;3;0.01
-# Tank body: SPLINE2 on the 8 slender body elements, attached to the beam.
-IdListSet1;3102;13;14;15;301;302
-AeroBeamSpline2;3101;3001;3001;3008;3102;0.;1.;;-1.;0.
+IdList;1103;7;Through;15
+AeroBeamSpline;1102;1101;1101;1115;1103;0.;1.;20;-1.;-1.
+AeroSplineEquation;1121;1101;1116;3;15;3;1.
+AeroSplineEquation;1122;1101;1116;5;15;3;-0.01;;14;3;0.01
+# Tank body: AeroBeamSpline on the 8 slender body elements, attached to the beam.
+IdList;3102;13;14;15;301;302
+AeroBeamSpline;3101;3001;3001;3008;3102;0.;1.;;-1.;0.

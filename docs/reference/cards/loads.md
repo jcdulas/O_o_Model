@@ -163,7 +163,7 @@ Enforced axial deformations of one-dimensional elements, for static analysis.
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
 | 1 | `elemId` | `integer` | — | Identifier of the element addressed by this record. |
-| 2 | `deformation` | `real` | — | Di: a positive value is an elongation. |
+| 2 | `deformation` | `real` | — | The enforced deformation: a positive value is an elongation. |
 
 **Model diagnostics**
 
@@ -337,7 +337,7 @@ Reading the example gives `id = 10`, `ringId = 5`, `harmonicId = 1`, `scaleFacto
 
 ## AxisymTractionLoad
 
-A surface traction on the side of an axisymmetric element ([ShellAxisym](elements.md#shellaxisym), [AxisymQuad](elements.md#axisymquad), [AxisymTria](elements.md#axisymtria), [AxisymTria6](elements.md#axisymtria6)).
+A surface traction on the side of an axisymmetric element ([ShellAxisym](elements.md#shellaxisym), [AxisymQuad9](elements.md#axisymquad9), [AxisymTria](elements.md#axisymtria), [AxisymTria6InlineMat](elements.md#axisymtria6inlinemat)).
 
 **Record format and fields**
 
@@ -368,13 +368,13 @@ The following messages identify invalid input for the applicable field or form.
 AxisymTractionLoad;2;1;1.;0.5;13;19;30.
 ~~~
 
-[Model containing this record](../../../validation/models/linear_loads/static_axisymmetric_ploadx1.oos)
+[Model containing this record](../../../validation/models/linear_loads/static_axisymmetric_traction.oos)
 
 Reading the example gives `id = 2`, `elemId = 1`, `tractionA = 1.`, `tractionB = 0.5`.
 
 **Referenced records in this example**
 
-- [AxisymTria6](elements.md#axisymtria6) via `elemId = 1`.
+- [AxisymTria6InlineMat](elements.md#axisymtria6inlinemat) via `elemId = 1`.
 - [Node](nodes.md#node) via `nodeA = 13`, `nodeB = 19`.
 
 ## Beam3DistributedLoad
@@ -545,7 +545,7 @@ Reading the example gives `id = 10`, `tableId1 = 19`, `loadSetId1 = 31`, `method
 
 **Referenced records in this example**
 
-- [TableDynamic1](tables.md#tabledynamic1) via `tableId1 = 19`.
+- [TableDynamic](tables.md#tabledynamic) via `tableId1 = 19`.
 
 ## CyclicHarmonicLoad
 
@@ -700,7 +700,7 @@ The following messages identify invalid input for the applicable field or form.
 FacePressureLoad;1;201;0.1;0.2;0.3;0.4
 ~~~
 
-[Model containing this record](../../../validation/models/results_static/static_pload4_forms.oos)
+[Model containing this record](../../../validation/models/results_static/static_face_pressure_forms.oos)
 
 Reading the example gives `id = 1`, `elemId = 201`, `pressure1 = 0.1`, `pressure2 = 0.2`.
 
@@ -828,7 +828,7 @@ The following messages identify invalid input for the applicable field or form.
 HeatShellInitialTemperature;10;3;12;60.;13;12;60.
 ~~~
 
-[Model containing this record](../../../validation/models/linear_loads/sol400_heat_shell_tempn1.oos)
+[Model containing this record](../../../validation/models/linear_loads/sol400_heat_shell_initial_temperature.oos)
 
 Reading the example gives `id = 10`, `node1 = 3`, `components1 = 12`, `temperature1 = 60.`.
 
@@ -865,7 +865,7 @@ Accepted words: `Constant`, `Element`, `Table`.
 HydrostaticCavityLoad;301;2;0.;9810.;;;;0;0.;100.
 ~~~
 
-[Model containing this record](../../../validation/models/linear_loads/freq_lseq_hydroc.oos)
+[Model containing this record](../../../validation/models/linear_loads/freq_load_sequence_hydrostatic_cavity.oos)
 
 Reading the example gives `id = 301`, `propId = 2`, `nominalPressure = 0.`, `gravity = 9810.`.
 
@@ -951,7 +951,7 @@ The definition of a geometric imperfection, an ID that an [ImperfectionCase](loa
 | 1 | `id` | `integer` | Required | Identifier in the namespace of this card type. |
 | 2 | `nodeSetId` | `integer` | 0 | Identifier of the set supplying the grid points. |
 | 3 | `scaleFactor` | `real` | 0.0 | Multiplier applied to the quantity specified by the entry. |
-| 4 | `fileUnit` | `integer` | 0 | The default of UNITi, 0 or above. |
+| 4 | `fileUnit` | `integer` | 0 | The default of the subcaseFileUnit fields, 0 or above. |
 | 5 | `moduleId` | `integer` | -1 | Identifier selecting the module record or set. |
 
 **Repeated group `subcases`**. Repeat these fields in order for each entry.
@@ -1470,7 +1470,7 @@ The following messages identify invalid input for the applicable field or form.
 PointForceLoad;1;3;;1.;0.;0.;1.
 ~~~
 
-[Model containing this record](../../../validation/models/card_namespaces/namespace_aefact_twice.oos)
+[Model containing this record](../../../validation/models/card_namespaces/namespace_aero_factors_twice.oos)
 
 Reading the example gives `id = 1`, `node = 3`, `magnitude = 1.`, `directionX = 0.`.
 
@@ -1478,13 +1478,13 @@ Reading the example gives `id = 1`, `node = 3`, `magnitude = 1.`, `directionX = 
 
 - [Node](nodes.md#node) via `node = 3`.
 
-## PointForceLoad1
+## PointForceLoadAlongLine
 
 A concentrated force at a grid point whose direction is the line from G1 to G2.
 
 **Record format and fields**
 
-`PointForceLoad1;id;node;magnitude;node1;node2`
+`PointForceLoadAlongLine;id;node;magnitude;node1;node2`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
@@ -1506,7 +1506,7 @@ The following messages identify invalid input for the applicable field or form.
 **Example record**
 
 ~~~text
-PointForceLoad1;11;15;100.;13;15
+PointForceLoadAlongLine;11;15;100.;13;15
 ~~~
 
 [Model containing this record](../../../validation/models/linear_loads/static_load_forms.oos)
@@ -1517,13 +1517,13 @@ Reading the example gives `id = 11`, `node = 15`, `magnitude = 100.`, `node1 = 1
 
 - [Node](nodes.md#node) via `node = 15`, `node1 = 13`, `node2 = 15`.
 
-## PointForceLoad2
+## PointForceLoadNormal
 
 A concentrated force at a grid point whose direction is the cross product of the vector from G1 to G2 with the vector from G3 to G4.
 
 **Record format and fields**
 
-`PointForceLoad2;id;node;magnitude;node1;node2;node3;node4`
+`PointForceLoadNormal;id;node;magnitude;node1;node2;node3;node4`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
@@ -1549,7 +1549,7 @@ The following messages identify invalid input for the applicable field or form.
 **Example record**
 
 ~~~text
-PointForceLoad2;11;14;50.;13;14;13;10
+PointForceLoadNormal;11;14;50.;13;14;13;10
 ~~~
 
 [Model containing this record](../../../validation/models/linear_loads/static_load_forms.oos)
@@ -1598,13 +1598,13 @@ PointMomentLoad;1;12;;100.;1.;0.;0.
 
 Reading the example gives `id = 1`, `node = 12`, `magnitude = 100.`, `directionX = 1.`.
 
-## PointMomentLoad1
+## PointMomentLoadAlongLine
 
 A concentrated moment at a grid point whose axis is the line from G1 to G2.
 
 **Record format and fields**
 
-`PointMomentLoad1;id;node;magnitude;node1;node2`
+`PointMomentLoadAlongLine;id;node;magnitude;node1;node2`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
@@ -1626,7 +1626,7 @@ The following messages identify invalid input for the applicable field or form.
 **Example record**
 
 ~~~text
-PointMomentLoad1;11;15;1.E+3;1;13
+PointMomentLoadAlongLine;11;15;1.E+3;1;13
 ~~~
 
 [Model containing this record](../../../validation/models/linear_loads/static_load_forms.oos)
@@ -1637,13 +1637,13 @@ Reading the example gives `id = 11`, `node = 15`, `magnitude = 1.E+3`, `node1 = 
 
 - [Node](nodes.md#node) via `node = 15`, `node1 = 1`, `node2 = 13`.
 
-## PointMomentLoad2
+## PointMomentLoadNormal
 
 A concentrated moment at a grid point whose axis is the cross product of the vector from G1 to G2 with the vector from G3 to G4.
 
 **Record format and fields**
 
-`PointMomentLoad2;id;node;magnitude;node1;node2;node3;node4`
+`PointMomentLoadNormal;id;node;magnitude;node1;node2;node3;node4`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
@@ -1669,7 +1669,7 @@ The following messages identify invalid input for the applicable field or form.
 **Example record**
 
 ~~~text
-PointMomentLoad2;11;13;500.;1;2;1;4
+PointMomentLoadNormal;11;13;500.;1;2;1;4
 ~~~
 
 [Model containing this record](../../../validation/models/linear_loads/static_load_forms.oos)
@@ -1863,7 +1863,7 @@ The following messages identify invalid input for the applicable field or form.
 StaticLoadSequence;10;100;200
 ~~~
 
-[Model containing this record](../../../validation/models/aero_models/sol106_superelement_cload.oos)
+[Model containing this record](../../../validation/models/aero_models/sol106_superelement_load_combination.oos)
 
 Reading the example gives `id = 10`, `excitationId = 100`, `loadId = 200`.
 
@@ -1895,7 +1895,7 @@ Accepted words: `Constant`, `Element`, `Table`.
 SuperelementLoadCombination;25;1.;2.;100
 ~~~
 
-[Model containing this record](../../../validation/models/aero_models/sol106_superelement_cload.oos)
+[Model containing this record](../../../validation/models/aero_models/sol106_superelement_load_combination.oos)
 
 Reading the example gives `id = 25`, `scaleFactor = 1.`.
 
@@ -1963,7 +1963,7 @@ Reading the example gives `id = 11`, `groupId = 101`, `tableId = 31`.
 
 **Referenced records in this example**
 
-- [TableDynamic1](tables.md#tabledynamic1) via `tableId = 31`.
+- [TableDynamic](tables.md#tabledynamic) via `tableId = 31`.
 
 ## WettedSurfaceLoad
 

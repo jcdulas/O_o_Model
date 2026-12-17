@@ -11,8 +11,8 @@ namespace oor::model
 namespace
 {
 
-constexpr int FIRST_PATCH_FIELD = 9;     // PIDA/SHIDA, then PIDB/SHIDB; GA1 to GA8 in the GRIDID format
-constexpr int FIRST_LOCATION_FIELD = 17; // XS YS ZS; GB1 to GB8 in the GRIDID format
+constexpr int FIRST_PATCH_FIELD = 9; // propIdA/SHIDA, then propIdB/SHIDB; nodeA1 to nodeA8 in the NodeIdPatch format
+constexpr int FIRST_LOCATION_FIELD = 17; // locationX locationY locationZ; nodeB1 to nodeB8 in the NodeIdPatch format
 
 bool isKnownType(const std::string& type)
 {
@@ -31,7 +31,7 @@ bool isKnownPatchShapes(const std::string& patchShapes)
            patchShapes == "TriaQuadPatch" || patchShapes == "QuadPatch" || patchShapes == "TriaPatch";
 }
 
-// True when the format of `type` has a field in the position `field` (1 is EWID).
+// True when the format of `type` has a field in the position `field` (1 is id).
 bool usesField(const std::string& type, int field)
 {
     if (field <= 6 || field == 8)
@@ -85,7 +85,7 @@ std::optional<WeldCard> WeldFormat::read(FieldReader& reader)
     else if (card.kind != "AlignedNodes")
     {
         card.patchIdA = reader.requiredInteger(FIRST_PATCH_FIELD, card.kind == "PartPatch" ? "propIdA" : "shellIdA");
-        // ELEMID: a blank SHIDB is a connection of the point GS to the patch A.
+        // ElemIdPatch: a blank shellIdB is a connection of the point spotNode to the patch A.
         card.patchIdB =
             card.kind == "ElemIdPatch"
                 ? reader.integer(FIRST_PATCH_FIELD + 1, "shellIdB", 0)
@@ -99,7 +99,7 @@ std::optional<WeldCard> WeldFormat::read(FieldReader& reader)
             }
         }
     }
-    // A field the format of this TYPE does not have must be blank: nothing is dropped silently.
+    // A field the format of this kind does not have must be blank: nothing is dropped silently.
     for (int field = 1; field <= reader.lastUsedField(); ++field)
     {
         if (!reader.isBlank(field) && !usesField(card.kind, field))
@@ -129,7 +129,7 @@ std::optional<CardProblem> WeldFormat::check(const WeldCard& card)
     if (card.matFrameId < WeldCard::NO_MAT_FRAME_ID)
         return CardProblem{"card.bad-value", "{field} must be -1 or a coordinate system ID", "matFrameId"};
 
-    // What the format of this TYPE does not have stays blank.
+    // What the format of this kind does not have stays blank.
     const bool isGrid = card.kind == "NodeIdPatch";
     const bool isAlign = card.kind == "AlignedNodes";
     const bool anyGrid =
@@ -173,7 +173,7 @@ std::optional<CardProblem> WeldFormat::check(const WeldCard& card)
             return CardProblem{"card.missing-field",
                                "{field}, {field:nodeA2} and {field:nodeA3} are required by the NodeIdPatch format",
                                "nodeA1"};
-        // SPTYP Q or T: the patch B is not given, the point GS is connected to the patch A.
+        // patchShapes QuadPatch or TriaPatch: the patch B is not given, the point spotNode is connected to the patch A.
         const bool pointToPatch = card.patchShapes == "QuadPatch" || card.patchShapes == "TriaPatch";
         if (pointToPatch &&
             std::any_of(card.patchNodesB.begin(), card.patchNodesB.end(), [](base::EntityId id) { return id != 0; }))
@@ -327,10 +327,10 @@ void WeldTable::visitReferences(std::uint32_t row, ReferenceVisitor& visitor)
         m_nodeA.set(row, visitor.visit("nodeA", ReferenceTarget::Node, nodeA));
     if (const base::EntityId nodeB = m_nodeB.get(row); nodeB > 0)
         m_nodeB.set(row, visitor.visit("nodeB", ReferenceTarget::Node, nodeB));
-    // MCID -1 is blank and 0 the basic system: neither refers to a card.
+    // matFrameId -1 is blank and 0 the basic system: neither refers to a card.
     if (const base::EntityId matFrameId = m_matFrameId.get(row); matFrameId > 0)
         m_matFrameId.set(row, visitor.visit("matFrameId", ReferenceTarget::Coordinate, matFrameId));
-    // IDA and IDB are two ShellProp properties (PARTPAT) or two shell elements (ELPAT, ELEMID).
+    // patchIdA and patchIdB are two ShellProp properties (PartPatch) or two shell elements (ElemPatch, ElemIdPatch).
     const std::string& type = m_kind.get(row);
     if (type == "PartPatch" || type == "ElemPatch" || type == "ElemIdPatch")
     {

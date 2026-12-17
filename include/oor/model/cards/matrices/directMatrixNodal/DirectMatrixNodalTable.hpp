@@ -61,8 +61,8 @@ public:
     [[nodiscard]] VariableLengthColumn<double>& imaginaryPartColumn() noexcept { return m_imaginaryPart; }
 
 private:
-    // True when the matrix `name` has its columns numbered (IFO 9 with NCOL): GJ of a column is then a column index,
-    // not a point, and a renumbering of the points leaves it alone.
+    // True when the matrix `name` has its columns numbered (matrixShape 9 with columnCount): nodeJ of a column is then
+    // a column index, not a point, and a renumbering of the points leaves it alone.
     [[nodiscard]] bool columnsAreNumbered(const std::string& name);
 
     std::optional<std::set<std::string>> m_numbered; // found on first use, forgotten by every change of the cards

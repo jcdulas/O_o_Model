@@ -1,20 +1,20 @@
 [executive]
 # ============================================================================
-# O_o_Model validation deck: shell results in the material system, PARAM,OMID,YES (SOL 101)
+# O_o_Model validation deck: shell results in the material system, Parameter OutputMaterialFrame,Yes (SOL 101)
 #
 # Validates:
-#   - the stresses, strains and forces of CQUAD4, CTRIA3, CTRIAR and CQUAD8
-#     with THETA and MCID written with PARAM,OMID,YES
-#   - the same results without OMID come from the other deck of the pair
+#   - the stresses, strains and forces of ShellQuad4, ShellTria3, ShellTria3Drilling and ShellQuad8
+#     with materialAngle and matFrameId written with Parameter OutputMaterialFrame,Yes
+#   - the same results without OutputMaterialFrame come from the other deck of the pair
 # Run notes:
-#   - run frames_shell_omid_yes.oos also with the PARAM,OMID line removed
+#   - run frames_shell_omid_yes.oos also with the Parameter OutputMaterialFrame line removed
 #     (subfolder omid_no) for the standard-form twin
 # Written for this project, to exercise the reader.
 # How to run it, what to bring back: validation/models/README.md.
 # ============================================================================
 SolutionSequence;101
 [case]
-TitleText;O_o_Model validation: shell results with PARAM,OMID,YES
+TitleText;O_o_Model validation: shell results with Parameter OMID,YES
 BulkEcho;Sorted
 SinglePointConstrSelection;1
 StaticLoadSelection;1

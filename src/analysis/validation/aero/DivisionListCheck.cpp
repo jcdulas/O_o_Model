@@ -1,11 +1,11 @@
 #include "oor/analysis/validation/aero/AeroChecks.hpp"
 #include "oor/analysis/validation/engine/ValidationContext.hpp"
 #include "oor/analysis/validation/engine/ValidationSupport.hpp"
-#include "oor/model/cards/aero/aeroBody2/AeroBody2Table.hpp"
+#include "oor/model/cards/aero/aeroBody/AeroBodyTable.hpp"
 #include "oor/model/cards/aero/aeroFactorList/AeroFactorListTable.hpp"
-#include "oor/model/cards/aero/aeroLiftingPanel1/AeroLiftingPanel1Table.hpp"
-#include "oor/model/cards/aero/aeroPistonPanel5/AeroPistonPanel5Table.hpp"
-#include "oor/model/cards/aero/aeroStripPanel4/AeroStripPanel4Table.hpp"
+#include "oor/model/cards/aero/aeroLiftingPanel/AeroLiftingPanelTable.hpp"
+#include "oor/model/cards/aero/aeroPistonPanel/AeroPistonPanelTable.hpp"
+#include "oor/model/cards/aero/aeroStripPanel/AeroStripPanelTable.hpp"
 
 #include <string>
 
@@ -17,7 +17,7 @@ namespace
 
 // The AeroFactorList that cuts a panel, a strip row or a body into boxes lists the division points, one more than there
 // are boxes: at least two, and rising, or the boxes would be empty or folded back. Only
-// a list the card uses is judged: the number of equal divisions comes first (format reference, NSPAN).
+// a list the card uses is judged: the number of equal divisions comes first (format, spanBoxCount).
 class DivisionListCheck final : public ValidationCheck
 {
 public:
@@ -31,25 +31,25 @@ public:
     void run(const ValidationContext& context, FindingSink& sink) const override
     {
         const model::Model& model = context.model();
-        forEachCard<model::AeroLiftingPanel1Table>(
+        forEachCard<model::AeroLiftingPanelTable>(
             model,
-            [&](const model::AeroLiftingPanel1Card& card, model::CardLocation where)
+            [&](const model::AeroLiftingPanelCard& card, model::CardLocation where)
             {
                 look(model, sink, where, "spanDivisionListId", card.spanBoxCount, card.spanDivisionListId);
                 look(model, sink, where, "chordDivisionListId", card.chordBoxCount, card.chordDivisionListId);
             });
-        forEachCard<model::AeroBody2Table>(
+        forEachCard<model::AeroBodyTable>(
             model,
-            [&](const model::AeroBody2Card& card, model::CardLocation where)
+            [&](const model::AeroBodyCard& card, model::CardLocation where)
             {
                 look(model, sink, where, "lsbValue", card.slenderElemCount, card.slenderListId);
                 look(model, sink, where, "lInteger", card.interferenceElemCount, card.interferenceListId);
             });
-        forEachCard<model::AeroStripPanel4Table>(
-            model, [&](const model::AeroStripPanel4Card& card, model::CardLocation where)
+        forEachCard<model::AeroStripPanelTable>(
+            model, [&](const model::AeroStripPanelCard& card, model::CardLocation where)
             { look(model, sink, where, "spanDivisionListId", card.spanBoxCount, card.spanDivisionListId); });
-        forEachCard<model::AeroPistonPanel5Table>(
-            model, [&](const model::AeroPistonPanel5Card& card, model::CardLocation where)
+        forEachCard<model::AeroPistonPanelTable>(
+            model, [&](const model::AeroPistonPanelCard& card, model::CardLocation where)
             { look(model, sink, where, "spanDivisionListId", card.spanBoxCount, card.spanDivisionListId); });
     }
 

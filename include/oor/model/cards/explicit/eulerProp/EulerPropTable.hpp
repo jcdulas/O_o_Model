@@ -20,8 +20,8 @@ struct EulerPropFormat
 };
 
 // All the EulerProp cards. An EulerProp is a property: its ID is in the space every property type shares
-// (IdSpace::Property), so an element, an EulerMeshGenerator or a HourglassSuppression that names a PID finds it. Its
-// MID is a material.
+// (IdSpace::Property), so an element, an EulerMeshGenerator or a HourglassSuppression that names an id finds it. Its
+// matId is a material.
 class EulerPropTable final : public TypedTable<EulerPropTable, EulerPropCard>
 {
 public:

@@ -3,9 +3,9 @@
 #include "../../named/topology/t10_aero/AeroQuerySupport.hpp"
 #include "oor/analysis/coordinates/CoordinateTransform.hpp"
 #include "oor/base/text/TextUtilities.hpp"
-#include "oor/model/cards/matrices/monitorElemLoad2/MonitorElemLoad2Table.hpp"
-#include "oor/model/cards/matrices/monitorIntegratedLoad1/MonitorIntegratedLoad1Table.hpp"
-#include "oor/model/cards/matrices/monitorNodeForceSum3/MonitorNodeForceSum3Table.hpp"
+#include "oor/model/cards/matrices/monitorElemLoad/MonitorElemLoadTable.hpp"
+#include "oor/model/cards/matrices/monitorIntegratedLoad/MonitorIntegratedLoadTable.hpp"
+#include "oor/model/cards/matrices/monitorNodeForceSum/MonitorNodeForceSumTable.hpp"
 #include "oor/query/named/common/NodePositions.hpp"
 #include "oor/query/providers/quantities/ElementRows.hpp"
 #include "oor/query/providers/quantities/NodePointForceSet.hpp"
@@ -67,8 +67,8 @@ std::vector<std::size_t> digitsOf(std::int64_t components)
     return digits;
 }
 
-// The card type of a card the stored table names: the table names it by its keyword ("MonitorIntegratedLoad1"), the
-// query by its card type ("MonitorIntegratedLoad1"), like the other queries.
+// The card type of a card the stored table names: the table names it by its keyword ("MonitorIntegratedLoad"), the
+// query by its card type ("MonitorIntegratedLoad"), like the other queries.
 std::string cardTypeOf(const std::string& keyword)
 {
     return keyword;
@@ -86,35 +86,35 @@ std::map<std::string, std::string> monitorCardsOf(const model::Model& model)
             if (table->rows().isAlive(row))
                 cards.emplace(table->card(row).name, std::string(card));
     };
-    addAll(model.findTable<model::MonitorIntegratedLoad1Table>(), model::MonitorIntegratedLoad1Table::NAME);
-    addAll(model.findTable<model::MonitorElemLoad2Table>(), model::MonitorElemLoad2Table::NAME);
-    addAll(model.findTable<model::MonitorNodeForceSum3Table>(), model::MonitorNodeForceSum3Table::NAME);
+    addAll(model.findTable<model::MonitorIntegratedLoadTable>(), model::MonitorIntegratedLoadTable::NAME);
+    addAll(model.findTable<model::MonitorElemLoadTable>(), model::MonitorElemLoadTable::NAME);
+    addAll(model.findTable<model::MonitorNodeForceSumTable>(), model::MonitorNodeForceSumTable::NAME);
     return cards;
 }
 
-// A row of a MonitorNodeForceSum3 load matrix that has no directory: the card and the component.
-struct MonitorNodeForceSum3Row
+// A row of a MonitorNodeForceSum load matrix that has no directory: the card and the component.
+struct MonitorNodeForceSumRow
 {
-    const model::MonitorNodeForceSum3Card* card = nullptr;
+    const model::MonitorNodeForceSumCard* card = nullptr;
     std::size_t component = 0; // 0 to 5
 };
 
-// The rows of a MonitorNodeForceSum3 matrix: the MonitorNodeForceSum3 cards in the order of the deck, as many rows per
-// card as its AXES has digits (the order the solver lists them in, an assumption that no result with several
-// MonitorNodeForceSum3 has confirmed yet).
-std::vector<MonitorNodeForceSum3Row> monitorNodeForceSum3Rows(const std::vector<model::MonitorNodeForceSum3Card>& cards)
+// The rows of a MonitorNodeForceSum matrix: the MonitorNodeForceSum cards in the order of the deck, as many rows per
+// card as its outputAxes has digits (the order the solver lists them in, an assumption that no result with several
+// MonitorNodeForceSum has confirmed yet).
+std::vector<MonitorNodeForceSumRow> monitorNodeForceSumRows(const std::vector<model::MonitorNodeForceSumCard>& cards)
 {
-    std::vector<MonitorNodeForceSum3Row> rows;
-    for (const model::MonitorNodeForceSum3Card& card : cards)
+    std::vector<MonitorNodeForceSumRow> rows;
+    for (const model::MonitorNodeForceSumCard& card : cards)
         for (const std::size_t digit : digitsOf(card.outputAxes))
-            rows.push_back(MonitorNodeForceSum3Row{&card, digit});
+            rows.push_back(MonitorNodeForceSumRow{&card, digit});
     return rows;
 }
 
-std::vector<model::MonitorNodeForceSum3Card> monitorNodeForceSum3Cards(const model::Model& model)
+std::vector<model::MonitorNodeForceSumCard> monitorNodeForceSumCards(const model::Model& model)
 {
-    std::vector<model::MonitorNodeForceSum3Card> cards;
-    if (const auto* table = model.findTable<model::MonitorNodeForceSum3Table>())
+    std::vector<model::MonitorNodeForceSumCard> cards;
+    if (const auto* table = model.findTable<model::MonitorNodeForceSumTable>())
         for (std::uint32_t row = 0; row < table->rows().rowCount(); ++row)
             if (table->rows().isAlive(row))
                 cards.push_back(table->card(row));
@@ -244,10 +244,10 @@ private:
         const model::Model* model = context.modelOf(ref.set);
         const std::map<std::string, std::string> modelCards =
             model != nullptr ? monitorCardsOf(*model) : std::map<std::string, std::string>();
-        // the names of the rows of a MonitorNodeForceSum3 matrix whose directory the file does not hold, from the deck
-        const std::vector<model::MonitorNodeForceSum3Card> deckCards =
-            model != nullptr ? monitorNodeForceSum3Cards(*model) : std::vector<model::MonitorNodeForceSum3Card>();
-        const std::vector<MonitorNodeForceSum3Row> unnamedRows = monitorNodeForceSum3Rows(deckCards);
+        // the names of the rows of a MonitorNodeForceSum matrix whose directory the file does not hold, from the deck
+        const std::vector<model::MonitorNodeForceSumCard> deckCards =
+            model != nullptr ? monitorNodeForceSumCards(*model) : std::vector<model::MonitorNodeForceSumCard>();
+        const std::vector<MonitorNodeForceSumRow> unnamedRows = monitorNodeForceSumRows(deckCards);
         std::optional<analysis::CoordinateTransform> transform;
         if (model != nullptr)
             transform.emplace(*model);
@@ -268,10 +268,10 @@ private:
             const double at = stepValues[row];
             if (!std::isnan(at) && !kept.contains(stepKey(at)))
                 continue;
-            const model::MonitorNodeForceSum3Card* deckCard = nullptr;
+            const model::MonitorNodeForceSumCard* deckCard = nullptr;
             if (name.empty() && matrixRow != nullptr)
             {
-                // a MonitorNodeForceSum3 row of the matrix, named by the deck when its MonitorNodeForceSum3 cards give
+                // a MonitorNodeForceSum row of the matrix, named by the deck when its MonitorNodeForceSum cards give
                 // as many rows
                 const auto position = static_cast<std::size_t>(integer(matrixRow, row));
                 if (position < unnamedRows.size() && unnamedRows.size() == rowsOfUnnamed(*matrixRow, *names))
@@ -412,30 +412,31 @@ private:
     }
 };
 
-// ---- a MonitorNodeForceSum3 computed from the grid point forces
+// ---- a MonitorNodeForceSum computed from the grid point forces
 // -----------------------------------------------------------------------
 
-// A MonitorNodeForceSum3 as the format reference computes it (MonitorNodeForceSum3): at the grid points of GRIDSET, the
-// grid point forces of the elements of ELEMSET (none when it is blank) and the loads XFLAG does not exclude (S the
-// singlePointConstrForce rows, M the multiPointConstrForce rows, A, L or P the appliedLoad rows, D every other type),
-// summed about (X, Y, Z) of CP and given along the axes of CD at that point. With ELEMSET the elements of one side and
-// XFLAG blank, the sum is the internal load A + B (the other side's elements reversed, at equilibrium).
-class ComputedMonitorNodeForceSum3Provider final : public MonitorProvider
+// A MonitorNodeForceSum as the format computes it (MonitorNodeForceSum): at the grid points of nodeSetId, the grid
+// point forces of the elements of elementSetId (none when it is blank) and the loads excludedForces does not exclude (S
+// the singlePointConstrForce rows, M the multiPointConstrForce rows, A, L or P the appliedLoad rows, D every other
+// type), summed about (X, Y, Z) of positionFrameId and given along the axes of displacementFrameId at that point. With
+// elementSetId the elements of one side and excludedForces blank, the sum is the internal load A + B (the other side's
+// elements reversed, at equilibrium).
+class ComputedMonitorNodeForceSumProvider final : public MonitorProvider
 {
 public:
-    [[nodiscard]] std::string name() const override { return "grid point forces of the MonitorNodeForceSum3"; }
+    [[nodiscard]] std::string name() const override { return "grid point forces of the MonitorNodeForceSum"; }
     [[nodiscard]] Outcome provide(const ResultQueryContext& context, const MonitorRequest& request,
                                   MonitorLoadSet& sink) const override
     {
         if (!context.hasModel())
-            return {0, "no model is attached to the results (the MonitorNodeForceSum3 cards are in the model)"};
+            return {0, "no model is attached to the results (the MonitorNodeForceSum cards are in the model)"};
         const model::Model& model = *context.modelPointer();
-        const auto* table = model.findTable<model::MonitorNodeForceSum3Table>();
+        const auto* table = model.findTable<model::MonitorNodeForceSumTable>();
         if (table == nullptr)
-            return {0, "the model has no MonitorNodeForceSum3"};
+            return {0, "the model has no MonitorNodeForceSum"};
         const std::shared_ptr<const NodePointForceSet> forces = NodePointForceSet::read(context);
         if (forces->empty())
-            return {0, "the result file has no grid point force table (output of GPFORCE was not requested)"};
+            return {0, "the result file has no grid point force table (output of NodeForceOutput was not requested)"};
         analysis::CoordinateTransform transform(model);
         const NodePositions positions(model, context.exec().pool());
         Outcome outcome;
@@ -443,18 +444,18 @@ public:
         {
             if (!table->rows().isAlive(cardRow))
                 continue;
-            const model::MonitorNodeForceSum3Card card = table->card(cardRow);
-            if (!request.wants(card.name, std::string(model::MonitorNodeForceSum3Table::NAME)))
+            const model::MonitorNodeForceSumCard card = table->card(cardRow);
+            if (!request.wants(card.name, std::string(model::MonitorNodeForceSumTable::NAME)))
                 continue;
             const std::optional<aero::IdRuns> grids = aero::setMembers(model, card.nodeSetId);
             if (!grids)
                 continue;
-            std::vector<base::EntityId> gridIds = grids->expand("the GRIDSET of MonitorNodeForceSum3 " + card.name);
+            std::vector<base::EntityId> gridIds = grids->expand("the nodeSetId of MonitorNodeForceSum " + card.name);
             std::set<std::int32_t> elements;
             if (card.elementSet > 0)
                 if (const std::optional<aero::IdRuns> listed = aero::setMembers(model, card.elementSet))
-                    for (const base::EntityId element : listed->expand("the ELEMSET of MonitorNodeForceSum3 " +
-                                                                       card.name))
+                    for (const base::EntityId element :
+                         listed->expand("the elementSetId of MonitorNodeForceSum " + card.name))
                         elements.insert(static_cast<std::int32_t>(element));
             const auto excluded = [&](char letter) { return card.excluded.find(letter) != std::string::npos; };
             const auto counts = [&](NodePointForceKind kind, std::int32_t element)
@@ -520,7 +521,7 @@ public:
                     load.precision = forceTable.precision;
                     load.isComplex = forceTable.isComplex;
                     load.name = card.name;
-                    load.card = std::string(model::MonitorNodeForceSum3Table::NAME);
+                    load.card = std::string(model::MonitorNodeForceSumTable::NAME);
                     load.side = "structural";
                     load.contribution = "resultant";
                     load.displacementFrameId = static_cast<std::int32_t>(card.displacementFrameId);
@@ -538,8 +539,9 @@ public:
             }
         }
         if (outcome.rows == 0)
-            outcome.reason = "the grid point forces have no row at the grid points of the MonitorNodeForceSum3 asked "
-                             "for";
+            outcome.reason =
+                "the grid point forces have no row at the grid points of the MonitorNodeForceSum asked "
+                "for";
         return outcome;
     }
 
@@ -575,7 +577,7 @@ const MonitorChain& monitorChain()
     {
         MonitorChain chain("monitor point loads");
         chain.add(std::make_unique<StoredMonitorProvider>());
-        chain.add(std::make_unique<ComputedMonitorNodeForceSum3Provider>());
+        chain.add(std::make_unique<ComputedMonitorNodeForceSumProvider>());
         return chain;
     }();
     return CHAIN;

@@ -1,13 +1,13 @@
 // Checks of the cards of an FRF based assembly: FrfComponent, FrfConnection, FrfFlexibleConnection, FrfReleasedDofs,
 // FrfSinglePointConstr, FrfExcitationDof, FrfExcitationDofList, FrfAssemblyLoadDelay, FrfAssemblyLoadScale and
-// FrfAssemblyLoadPhase. Per card: the fields in their format reference positions, the defaults, what a component named
+// FrfAssemblyLoadPhase. Per card: the fields in their format positions, the defaults, what a component named
 // by ID or by name means, the references it lists and what each one points to, the renumbering of the spaces it uses,
 // the refused values and the round trip through a model file. The generic tests of CardRoundTripTest.cpp read, write
 // and copy every sample; this file covers what each card means.
 
 #include "oor/model/cards/dynamics/acousticSourceLoad/AcousticSourceLoadTable.hpp"
-#include "oor/model/cards/dynamics/freqResponseLoad1/FreqResponseLoad1Table.hpp"
-#include "oor/model/cards/dynamics/freqResponseLoad2/FreqResponseLoad2Table.hpp"
+#include "oor/model/cards/dynamics/freqResponseLoadAmplitudePhase/FreqResponseLoadAmplitudePhaseTable.hpp"
+#include "oor/model/cards/dynamics/freqResponseLoadRealImag/FreqResponseLoadRealImagTable.hpp"
 #include "oor/model/cards/dynamics/frfAssemblyLoadDelay/FrfAssemblyLoadDelayTable.hpp"
 #include "oor/model/cards/dynamics/frfAssemblyLoadPhase/FrfAssemblyLoadPhaseTable.hpp"
 #include "oor/model/cards/dynamics/frfAssemblyLoadScale/FrfAssemblyLoadScaleTable.hpp"
@@ -39,10 +39,10 @@ const std::string COMPONENTS_TEXT =
     "FrfComponent;5;ONE;Database\nFrfComponent;15;TWO;Database\nFrfComponent;30;BODY;Database\nFrfComponent;40;WING;"
     "Database\n";
 
-// A TableDynamic1 of this number.
+// A TableDynamic of this number.
 std::string tabled(int id)
 {
-    return "TableDynamic1;" + std::to_string(id) + ";;;0.;0.;1.;1.;EndTable\n";
+    return "TableDynamic;" + std::to_string(id) + ";;;0.;0.;1.;1.;EndTable\n";
 }
 
 // The IDs that the references of a card name, as a visitor sees them.
@@ -191,7 +191,7 @@ TEST_CASE("a FrfConnection joins a point of one FRF component to a point of anot
     model.remove(*model.locateInType(typeIndexOf<FrfComponentTable>(), 1005));
     REQUIRE(unresolvedIn(model) == 1);
 
-    // The CONNID is unique among the cards.
+    // The id is unique among the cards.
     REQUIRE_THROWS_AS(readBulk("FrfConnection;10;5;100;15;200\nFrfConnection;10;6;100;15;200"), base::DeckError);
 
     expectInvalid("FrfConnection;0;5;100;15;200", "id");
@@ -244,7 +244,7 @@ TEST_CASE(
              coefficient.structuralDamping.value == 0.125));
     requireRoundTrip(model);
 
-    // The references: the components given by ID and the TABLEDi.
+    // The references: the components given by ID and the TableDynamic.
     const Visited first1 = visitedBy<FrfFlexibleConnectionTable>(model, 0);
     REQUIRE(first1.fields == std::vector<std::string>{"frfComponent1", "frfComponent2", "dampingTableId"});
     REQUIRE(first1.targets == std::vector<ReferenceTarget>{ReferenceTarget::FrfComponent, ReferenceTarget::FrfComponent,
@@ -252,10 +252,10 @@ TEST_CASE(
     const Visited second1 = visitedBy<FrfFlexibleConnectionTable>(model, 1);
     REQUIRE(second1.fields == std::vector<std::string>{"stiffnessTableId"});
     REQUIRE(second1.targets == std::vector<ReferenceTarget>{ReferenceTarget::DynamicTable});
-    const Visited tables1 = visitedBy<FrfFlexibleConnectionTable>(model, 3);
-    REQUIRE(tables1.fields ==
+    const Visited tableStress = visitedBy<FrfFlexibleConnectionTable>(model, 3);
+    REQUIRE(tableStress.fields ==
             std::vector<std::string>{"stiffnessTableId", "dampingTableId", "structuralDampingTableId"});
-    REQUIRE(tables1.targets == std::vector<ReferenceTarget>(3, ReferenceTarget::DynamicTable));
+    REQUIRE(tableStress.targets == std::vector<ReferenceTarget>(3, ReferenceTarget::DynamicTable));
     REQUIRE(unresolvedIn(model) == 0);
 
     // A table that no card has is reported; a number is not a reference.
@@ -365,7 +365,8 @@ TEST_CASE("a FrfReleasedDofs releases components of up to three points and sever
     expectInvalid("FrfReleasedDofs;10;1;5;6;7;8;9", "node3");
 }
 
-TEST_CASE("a FrfSinglePointConstr is a constraint set that the Case Control SPC selects", "[model][cards][frf]")
+TEST_CASE("a FrfSinglePointConstr is a constraint set that the Case Control SinglePointConstrSelection selects",
+          "[model][cards][frf]")
 {
     REQUIRE((FrfSinglePointConstrTable::INFO.category == CardCategory::Constraint &&
              FrfSinglePointConstrTable::INFO.idSpace == base::IdSpace::Group));
@@ -396,7 +397,7 @@ TEST_CASE("a FrfSinglePointConstr is a constraint set that the Case Control SPC 
     REQUIRE((found.has_value() && found->table == typeIndexOf<FrfSinglePointConstrTable>()));
     REQUIRE(cardsOfSet(model, CardCategory::Constraint, 10).size() == 2);
 
-    // The Case Control SPC names it, and follows its renumbering.
+    // The Case Control SinglePointConstrSelection names it, and follows its renumbering.
     Model selected = readModelText(
         "[executive]\nSolutionSequence;101\n[case]\nSubcaseStart;1\nSinglePointConstrSelection;10\n[model]"
         "\nFrfComponent;5;ONE;Database\nFrfSinglePointConstr;10;4;5;12\n",
@@ -494,7 +495,8 @@ TEST_CASE("a FrfExcitationDof names a point of the model, a component and a labe
         "FrfExcitationDof;10;3;THE SHAKER FORCE ON THE REAR MOUNT OF GEARBOX B72", true)); // 49 characters
 }
 
-TEST_CASE("a FrfExcitationDofList lists points with THRU ranges and the components they share", "[model][cards][frf]")
+TEST_CASE("a FrfExcitationDofList lists points with Through ranges and the components they share",
+          "[model][cards][frf]")
 {
     REQUIRE((FrfExcitationDofListTable::INFO.category == CardCategory::Other &&
              FrfExcitationDofListTable::INFO.idSpace == base::IdSpace::None));
@@ -555,7 +557,7 @@ TEST_CASE("a FrfExcitationDofList lists points with THRU ranges and the componen
 
 TEST_CASE(
     "a FrfAssemblyLoadDelay, a FrfAssemblyLoadScale and a FrfAssemblyLoadPhase are the delay, load and phase sets that "
-    "FreqResponseLoad1, FreqResponseLoad2 and AcousticSourceLoad name",
+    "FreqResponseLoadRealImag, FreqResponseLoadAmplitudePhase and AcousticSourceLoad name",
     "[model][cards][frf]")
 {
     // The categories and ID spaces of the cards they stand for (DynamicLoadDelay, DynamicLoadScale, DynamicLoadPhase),
@@ -577,8 +579,8 @@ TEST_CASE(
                            "FrfAssemblyLoadPhase;16;5;40;1;10.\n"
                            "FrfAssemblyLoadPhase;26;FRAME;10;2;5.\n"
                            "FrfAssemblyLoadPhase;16;TWO;7;;-45.\n"
-                           "FreqResponseLoad1;100;7;15;;16;;;;;3.\n"
-                           "FreqResponseLoad2;101;8;25;;26;;;3.;;4.\n"
+                           "FreqResponseLoadRealImag;100;7;15;;16;;;;;3.\n"
+                           "FreqResponseLoadAmplitudePhase;101;8;25;;26;;;3.;;4.\n"
                            "AcousticSourceLoad;300;7;15;;16;;;2.;1.5;0.5");
     const FrfAssemblyLoadDelayCard delay = cardAt<FrfAssemblyLoadDelayTable>(model, 0);
     REQUIRE((delay.id == 15 && delay.frfComponent == FrfComponentRef::byName("BODY") && delay.pointId == 10));
@@ -615,9 +617,9 @@ TEST_CASE(
     REQUIRE(visitedBy<FrfAssemblyLoadPhaseTable>(model, 0).fields == std::vector<std::string>{"frfComponent"});
     REQUIRE(visitedBy<FrfAssemblyLoadPhaseTable>(model, 1).fields.empty());
 
-    // The set IDs are found by the dynamic loads: the DynamicLoadDelay, the DynamicLoadPhase and the EXCITEID of a
-    // FreqResponseLoad1, a FreqResponseLoad2 and an AcousticSourceLoad name them as they name a DynamicLoadDelay, a
-    // DynamicLoadPhase and a DynamicLoadScale.
+    // The set IDs are found by the dynamic loads: the DynamicLoadDelay, the DynamicLoadPhase and the excitationId of a
+    // FreqResponseLoadRealImag, a FreqResponseLoadAmplitudePhase and an AcousticSourceLoad name them as they name a
+    // DynamicLoadDelay, a DynamicLoadPhase and a DynamicLoadScale.
     REQUIRE(unresolvedIn(model) == 0);
     const std::optional<CardLocation> delaySet = resolveReference(model, ReferenceTarget::DelaySet, 15);
     REQUIRE((delaySet.has_value() && delaySet->table == typeIndexOf<FrfAssemblyLoadDelayTable>()));
@@ -628,29 +630,29 @@ TEST_CASE(
     REQUIRE(cardsOfSet(model, CardCategory::Delay, 15).size() == 2);
     REQUIRE(cardsOfSet(model, CardCategory::DynamicLoad, 7).size() == 2);
     REQUIRE(cardsOfSet(model, CardCategory::PhaseLead, 16).size() == 2);
-    // Without the cards the same dynamic loads name nothing: the EXCITEID, the DynamicLoadDelay and the
+    // Without the cards the same dynamic loads name nothing: the excitationId, the DynamicLoadDelay and the
     // DynamicLoadPhase.
-    Model alone = readBulk("FreqResponseLoad1;100;7;15;;16;;;;;3.");
+    Model alone = readBulk("FreqResponseLoadRealImag;100;7;15;;16;;;;;3.");
     REQUIRE(unresolvedIn(alone) == 3);
 
     // A renumbering of the delays, the phases and the dynamic loads moves the sets and what names them.
     Renumbering::apply(model, RenumberSpace::Delay, Renumbering::offset(1000));
     REQUIRE((cardAt<FrfAssemblyLoadDelayTable>(model, 0).id == 1015 &&
              cardAt<FrfAssemblyLoadDelayTable>(model, 1).id == 1025));
-    REQUIRE((cardAt<FreqResponseLoad1Table>(model).delayId == 1015 &&
-             cardAt<FreqResponseLoad2Table>(model).delayId == 1025));
+    REQUIRE((cardAt<FreqResponseLoadRealImagTable>(model).delayId == 1015 &&
+             cardAt<FreqResponseLoadAmplitudePhaseTable>(model).delayId == 1025));
     REQUIRE(cardAt<AcousticSourceLoadTable>(model).delayId == 1015);
     Renumbering::apply(model, RenumberSpace::Phase, Renumbering::offset(2000));
     REQUIRE((cardAt<FrfAssemblyLoadPhaseTable>(model, 0).id == 2016 &&
              cardAt<FrfAssemblyLoadPhaseTable>(model, 1).id == 2026));
-    REQUIRE((cardAt<FreqResponseLoad1Table>(model).phaseId == 2016 &&
-             cardAt<FreqResponseLoad2Table>(model).phaseId == 2026));
+    REQUIRE((cardAt<FreqResponseLoadRealImagTable>(model).phaseId == 2016 &&
+             cardAt<FreqResponseLoadAmplitudePhaseTable>(model).phaseId == 2026));
     REQUIRE(cardAt<AcousticSourceLoadTable>(model).phaseId == 2016);
     Renumbering::apply(model, RenumberSpace::DynamicLoadSet, Renumbering::offset(3000));
     REQUIRE((cardAt<FrfAssemblyLoadScaleTable>(model, 0).id == 3007 &&
              cardAt<FrfAssemblyLoadScaleTable>(model, 1).id == 3008));
-    REQUIRE((cardAt<FreqResponseLoad1Table>(model).excitationId == 3007 &&
-             cardAt<FreqResponseLoad2Table>(model).excitationId == 3008));
+    REQUIRE((cardAt<FreqResponseLoadRealImagTable>(model).excitationId == 3007 &&
+             cardAt<FreqResponseLoadAmplitudePhaseTable>(model).excitationId == 3008));
     REQUIRE(cardAt<AcousticSourceLoadTable>(model).excitationId == 3007);
     REQUIRE(unresolvedIn(model) == 0);
     // The FRF components follow their own renumbering; the points are left to the components.

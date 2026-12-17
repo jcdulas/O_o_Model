@@ -20,7 +20,7 @@ enum class CauseKind : std::uint8_t
 {
     Element,   // a shell, a solid, a 1D element or a mass next to the zone
     Rigid,     // a rigid element
-    Mpc,       // an MPC equation
+    Mpc,       // a multipoint constraint equation
     Connection // a connector: spring, damper, bush, gap, fastener, weld
 };
 
@@ -51,9 +51,9 @@ struct EnclosedElement
 
 // The zones: a group given as an element list, with what acts on it from outside and what it
 // encloses. Its boundary points are its nodes that an outside entity acts on (an element next to it, a rigid element,
-// an MPC equation or a connector that it does not hold; for a Fastener or a Weld whose other side is outside, the grid
-// points of the element it pierces inside the zone), each with the union of the components the outside entities act on
-// there (EntityDofs) and the entities themselves.
+// a multipoint constraint equation or a connector that it does not hold; for a Fastener or a Weld whose other side is
+// outside, the grid points of the element it pierces inside the zone), each with the union of the components the
+// outside entities act on there (EntityDofs) and the entities themselves.
 class Zones
 {
 public:

@@ -20,7 +20,7 @@ struct BarArbitrarySectionPropFormat
 };
 
 // All the BarArbitrarySectionProp cards, kept whole next to a column of their PIDs. A BarArbitrarySectionProp is a
-// property (IdSpace::Property): the PID of a Bar2 finds it. It names a material and the IdListSet1 or TypedListSet3
+// property (IdSpace::Property): the id of a Bar2 finds it. It names a material and the IdList or TypedIdList
 // cards of its perimeters and branches.
 class BarArbitrarySectionPropTable final : public TypedTable<BarArbitrarySectionPropTable, BarArbitrarySectionPropCard>
 {

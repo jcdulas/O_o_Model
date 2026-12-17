@@ -18,7 +18,7 @@ enum class DesignOptimParamsKind : std::uint8_t
 };
 
 // One parameter that a DesignOptimParams card sets. `defaultValue` is the value
-// the optimisation uses when no DesignOptimParams gives the parameter; where the format reference gives one value for
+// the optimisation uses when no DesignOptimParams gives the parameter; where the format gives one value for
 // sizing and shape optimisation and another for topology optimisation (DELX, DESMAX, DXMIN, CONVDV, DELB for fatigue)
 // it is the first, the one of a model with no DesignTopologyRegion.
 struct DesignOptimParamsInfo
@@ -30,10 +30,10 @@ struct DesignOptimParamsInfo
     std::string_view note;
 };
 
-// The parameters of the format reference in the order of its table (by their neutral names).
+// The parameters of the format in the order of its table (by their neutral names).
 [[nodiscard]] std::span<const DesignOptimParamsInfo> designOptimParamsCatalogue() noexcept;
 
-// The entry of a neutral name; null for a name the format reference does not list (a deck may use such a name, as
+// The entry of a neutral name; null for a name the format does not list (a deck may use such a name, as
 // ADSCOD, which the table does not list).
 [[nodiscard]] const DesignOptimParamsInfo* findDesignOptimParam(std::string_view name) noexcept;
 

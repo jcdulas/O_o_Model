@@ -196,7 +196,7 @@ ResultQueryContext::ResultQueryContext(const QueryRun& run, const QueryInfo& inf
     if (all.empty())
         throw QueryError("the query '" + info.name +
                          "' reads results and there are none: attach a result file to the model "
-                         "(model.attach(results) or readResults(path, model=model))");
+                         "(model.attach(results) or readResults(path, model))");
     // the labels of the sets, looked up at once (one file per load case: thousands of sets)
     std::set<std::string_view> known;
     for (const ResultSet& set : all)

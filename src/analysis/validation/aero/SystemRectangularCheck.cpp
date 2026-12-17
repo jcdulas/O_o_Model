@@ -13,10 +13,10 @@ namespace oor::analysis
 namespace
 {
 
-// The aerodynamic coordinate system ACSID of an AeroUnsteadyParams or AeroStaticParams card, whose x axis is the
-// direction of the flow, is a rectangular system, and so is the RCSID of an AeroStaticParams, in which the rigid body
-// motions of the trim variables are given. A system that does not exist is `ref.unresolved`; the basic system (0) is
-// rectangular.
+// The aerodynamic coordinate system aeroFrameId of an AeroUnsteadyParams or AeroStaticParams card, whose x axis is the
+// direction of the flow, is a rectangular system, and so is the referenceFrameId of an AeroStaticParams, in which the
+// rigid body motions of the trim variables are given. A system that does not exist is `ref.unresolved`; the basic
+// system (0) is rectangular.
 class SystemRectangularCheck final : public ValidationCheck
 {
 public:
@@ -53,7 +53,7 @@ private:
         sink.reportCard(where, field,
                         "the coordinate system " + std::to_string(id) + " is a " + std::string(found->second.cardName) +
                             ", not a rectangular system",
-                        "name a " + cardLabels(model, {"RectFrame1", "RectFrame2"}) + " system");
+                        "name a " + cardLabels(model, {"RectFrameByNodes", "RectFrameByPoints"}) + " system");
     }
 };
 

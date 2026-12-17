@@ -9,23 +9,24 @@
 namespace oor::analysis
 {
 
-// The non-structural mass that a set of the cards NonStructMass, NonStructMass1, NonStructMassLumped,
-// NonStructMassLumped1 and NonStructMassUnion puts on the elements of a model.
+// The non-structural mass that a set of the cards NonStructMass, NonStructMassList, NonStructMassLumped,
+// NonStructMassLumpedList and NonStructMassUnion puts on the elements of a model.
 //
-// The set is selected by the Case Control command NSM = SID. The mass is on top of the NSM field of the property and of
-// the element:
-//   NonStructMass, NonStructMass1  VALUE is a mass per unit area (shells, shear panels) or per unit length (rods,
-//                                  tubes, bars, beams) put on
-//                 every element of the property (or on the element): the mass of an element is VALUE times its area or
+// The set is selected by the Case Control command nonStructMass = id. The mass is on top of the NonStructMass field of
+// the property and of the element:
+//   NonStructMass, NonStructMassList  targetValue is a mass per unit area (shells, shear panels) or per unit length
+//                                  (rods, tubes, bars, beams) put on
+//                 every element of the property (or on the element): the mass of an element is targetValue times its
+//                   area or
 //                 length;
-//   NonStructMassLumped, NonStructMassLumped1  VALUE is a mass, distributed over the elements of the property
-//                                              (NonStructMassLumped: of each ID; NonStructMassLumped1: of all the IDs
-//                                              of the card together) in proportion to their area or length, so that the
-//                                              mass added is VALUE;
+//   NonStructMassLumped, NonStructMassLumpedList  targetValue is a mass, distributed over the elements of the property
+//                                              (NonStructMassLumped: of each ID; NonStructMassLumpedList: of all the
+//                                              IDs of the card together) in proportion to their area or length, so that
+//                                              the mass added is targetValue;
 //   NonStructMassUnion  the set is the sum of the sets it lists; it takes precedence over cards of the same set ID.
 // CompProp and CompPropGlobal count as ShellProp, BarShapeProp as BarProp, BeamShapeProp and BeamLumpedAreaProp as
-// BeamProp, ALL is every property of the family (or every element for ELEMENT), and an ID that names nothing is ignored
-// (format reference: undefined property and element IDs are ignored). Elements without a length or an area (an arc of a
+// BeamProp, All is every property of the family (or every element for Element), and an ID that names nothing is ignored
+// (format: undefined property and element IDs are ignored). Elements without a length or an area (an arc of a
 // CurvedBeam2, the elements between scalar points) get nothing.
 class NonStructuralMass
 {
@@ -34,8 +35,8 @@ public:
     [[nodiscard]] static std::vector<base::EntityId> setIds(const model::Model& model);
     // True when a card of the model defines the set.
     [[nodiscard]] static bool exists(const model::Model& model, base::EntityId set);
-    // The set the Case Control selects with NSM = SID: the command above the subcases, else the one of the first
-    // subcase that has it; nullopt when there is none.
+    // The set the Case Control selects with NonStructMassSelection = setId: the command above the subcases, else the
+    // one of the first subcase that has it; nullopt when there is none.
     [[nodiscard]] static std::optional<base::EntityId> selectedByCaseControl(const model::Model& model);
 
     // The mass the set puts on each element. Throws MassError when the set is not defined, or when a lumped mass is

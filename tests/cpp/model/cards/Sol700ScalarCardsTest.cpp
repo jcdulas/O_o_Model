@@ -1,14 +1,14 @@
 // Checks of the SOL 700 scalar elements and properties, the failure material and the moving coordinate system:
-// SpringDofPropertyExplicit, SpringDofInlineExplicit, DamperDofPropertyExplicit, DamperDofInlineExplicit,
+// SpringDofExplicit, SpringDofInlineExplicit, DamperDofExplicit, DamperDofInlineExplicit,
 // SpringPropTable, ViscousDamperPropNonlinear, ShellPropNodal, CompPropExplicit, UserCompositeFailureMat and
-// RectFrame3. Per card: the fields in their format reference positions, the defaults, the references the card lists,
-// the renumbering of the ID spaces it takes part in, the refused values and the round trip through a model file. The
-// geometry of the four elements is in tests/cpp/analysis/Sol700ScalarGeometryTest.cpp.
+// RectFrameMoving. Per card: the fields in their format positions, the defaults, the references the card
+// lists, the renumbering of the ID spaces it takes part in, the refused values and the round trip through a model file.
+// The geometry of the four elements is in tests/cpp/analysis/Sol700ScalarGeometryTest.cpp.
 
-#include "oor/model/cards/coordinate_systems/rectFrame3/RectFrame3Table.hpp"
-#include "oor/model/cards/elements/damperDofPropertyExplicit/DamperDofPropertyExplicitTable.hpp"
+#include "oor/model/cards/coordinate_systems/rectFrameMoving/RectFrameMovingTable.hpp"
+#include "oor/model/cards/elements/damperDofExplicit/DamperDofExplicitTable.hpp"
 #include "oor/model/cards/elements/damperDofInlineExplicit/DamperDofInlineExplicitTable.hpp"
-#include "oor/model/cards/elements/springDofPropertyExplicit/SpringDofPropertyExplicitTable.hpp"
+#include "oor/model/cards/elements/springDofExplicit/SpringDofExplicitTable.hpp"
 #include "oor/model/cards/elements/springDofInlineExplicit/SpringDofInlineExplicitTable.hpp"
 #include "oor/model/cards/materials/userCompositeFailureMat/UserCompositeFailureMatTable.hpp"
 #include "oor/model/cards/properties/compPropExplicit/CompPropExplicitTable.hpp"
@@ -57,8 +57,8 @@ const std::string SUPPORT =
     "Node;8\n"
     "Node;9\n"
     "ScalarPoint;50\n"
-    "RectFrame2;7;;0.;0.;0.;0.;0.;1.;1.;0.;0.\n"
-    "TableDynamic1;10;;;0.;0.;1.;100.;EndTable\n"
+    "RectFrameByPoints;7;;0.;0.;0.;0.;0.;1.;1.;0.;0.\n"
+    "TableDynamic;10;;;0.;0.;1.;100.;EndTable\n"
     "SpringPropTable;103;10\n"
     "SpringPropTable;1002;10\n"
     "DamperProp;102;0.5\n"
@@ -66,58 +66,60 @@ const std::string SUPPORT =
 
 } // namespace
 
-TEST_CASE("a SpringDofPropertyExplicit has the fields of a SpringDofProperty and a continuation line with a coordinate "
-          "system and FOLLOW",
-          "[model][cards][sol700-scalar]")
+TEST_CASE(
+    "a SpringDofExplicit has the fields of a SpringDof and a continuation line with a coordinate "
+    "system and follow",
+    "[model][cards][sol700-scalar]")
 {
     Model model = readBulk(SUPPORT +
-                           "SpringDofPropertyExplicit;1001;103;57;1;8;1;7;CoordinateFrame\n"
-                           "SpringDofPropertyExplicit;1002;;57;1;50\n"
-                           "SpringDofPropertyExplicit;1003;103;57;321;8;12\n"
-                           "SpringDofPropertyExplicit;1004;103;9;;8;;;CoordinateFrame\n");
-    const SpringDofPropertyExplicitCard full = cardAt<SpringDofPropertyExplicitTable>(model, 0);
+                           "SpringDofExplicit;1001;103;57;1;8;1;7;CoordinateFrame\n"
+                           "SpringDofExplicit;1002;;57;1;50\n"
+                           "SpringDofExplicit;1003;103;57;321;8;12\n"
+                           "SpringDofExplicit;1004;103;9;;8;;;CoordinateFrame\n");
+    const SpringDofExplicitCard full = cardAt<SpringDofExplicitTable>(model, 0);
     REQUIRE((full.id == 1001 && full.propId == 103 && full.node1 == 57 && full.components1 == 1 && full.node2 == 8 &&
              full.components2 == 1));
     REQUIRE((full.frameId == 7 && full.follow == ScalarFollow::Cord));
-    // A blank PID is the EID, a blank end of the continuation line is "no coordinate system, nothing followed", and
+    // A blank propId is the id, a blank end of the continuation line is "no coordinate system, nothing followed", and
     // a scalar point has no component.
-    const SpringDofPropertyExplicitCard defaults = cardAt<SpringDofPropertyExplicitTable>(model, 1);
+    const SpringDofExplicitCard defaults = cardAt<SpringDofExplicitTable>(model, 1);
     REQUIRE((defaults.propId == 1002 && defaults.node2 == 50 && defaults.components2 == 0));
     REQUIRE((defaults.frameId == 0 && defaults.follow == ScalarFollow::Fixed));
     // A component is 0 or a set of the digits 1 to 6, kept in ascending order.
-    const SpringDofPropertyExplicitCard sets = cardAt<SpringDofPropertyExplicitTable>(model, 2);
+    const SpringDofExplicitCard sets = cardAt<SpringDofExplicitTable>(model, 2);
     REQUIRE((sets.components1 == 123 && sets.components2 == 12));
-    // The word of FOLLOW is read in any case, and FOLLOW does not need a CORD (the card keeps what it is given).
-    const SpringDofPropertyExplicitCard lower = cardAt<SpringDofPropertyExplicitTable>(model, 3);
+    // The word of follow is read in any case, and follow does not need a coordinate system (the card keeps what it is
+    // given).
+    const SpringDofExplicitCard lower = cardAt<SpringDofExplicitTable>(model, 3);
     REQUIRE((lower.follow == ScalarFollow::Cord && lower.components1 == 0 && lower.frameId == 0));
     REQUIRE(unresolvedIn(model) == 0);
 
     // The references: the property (a SpringProp or a SpringPropTable), the two points (grid or scalar) and the
     // coordinate system.
     RecordingVisitor visitor;
-    model.table<SpringDofPropertyExplicitTable>().visitReferences(0, visitor);
+    model.table<SpringDofExplicitTable>().visitReferences(0, visitor);
     REQUIRE(visitor.fields == std::vector<std::string>{"propId", "node1", "node2", "frameId"});
     REQUIRE(visitor.targets ==
             std::vector<ReferenceTarget>{ReferenceTarget::Property, ReferenceTarget::ScalarOrGridPoint,
                                          ReferenceTarget::ScalarOrGridPoint, ReferenceTarget::Coordinate});
     visitor = RecordingVisitor{};
-    model.table<SpringDofPropertyExplicitTable>().visitReferences(3, visitor); // a blank coordinate system names nothing
+    model.table<SpringDofExplicitTable>().visitReferences(3, visitor); // a blank coordinate system names nothing
     REQUIRE(visitor.fields == std::vector<std::string>{"propId", "node1", "node2"});
 
     // The element space is shared by every element; the three other spaces the card names follow a renumbering.
-    REQUIRE_THROWS_AS(readBulk("SpringDofPropertyExplicit;1;1;1;1;2;1\nSpringDofProperty;1;1;1;1;2;1"), base::DeckError);
+    REQUIRE_THROWS_AS(readBulk("SpringDofExplicit;1;1;1;1;2;1\nSpringDof;1;1;1;1;2;1"), base::DeckError);
     Renumbering::apply(model, RenumberSpace::Node, Renumbering::offset(1000));
-    REQUIRE((cardAt<SpringDofPropertyExplicitTable>(model, 0).node1 == 1057 &&
-             cardAt<SpringDofPropertyExplicitTable>(model, 0).node2 == 1008));
-    REQUIRE(cardAt<SpringDofPropertyExplicitTable>(model, 1).node2 == 1050); // a scalar point is in the node space
+    REQUIRE((cardAt<SpringDofExplicitTable>(model, 0).node1 == 1057 &&
+             cardAt<SpringDofExplicitTable>(model, 0).node2 == 1008));
+    REQUIRE(cardAt<SpringDofExplicitTable>(model, 1).node2 == 1050); // a scalar point is in the node space
     Renumbering::apply(model, RenumberSpace::Property, Renumbering::offset(1000));
-    REQUIRE((cardAt<SpringDofPropertyExplicitTable>(model, 0).propId == 1103 &&
-             cardAt<SpringDofPropertyExplicitTable>(model, 1).propId == 2002));
+    REQUIRE((cardAt<SpringDofExplicitTable>(model, 0).propId == 1103 &&
+             cardAt<SpringDofExplicitTable>(model, 1).propId == 2002));
     Renumbering::apply(model, RenumberSpace::Coordinate, Renumbering::offset(100));
-    REQUIRE(cardAt<SpringDofPropertyExplicitTable>(model, 0).frameId == 107);
+    REQUIRE(cardAt<SpringDofExplicitTable>(model, 0).frameId == 107);
     Renumbering::apply(model, RenumberSpace::Element, Renumbering::offset(1000));
-    REQUIRE((cardAt<SpringDofPropertyExplicitTable>(model, 0).id == 2001 &&
-             cardAt<SpringDofPropertyExplicitTable>(model, 3).id == 2004));
+    REQUIRE(
+        (cardAt<SpringDofExplicitTable>(model, 0).id == 2001 && cardAt<SpringDofExplicitTable>(model, 3).id == 2004));
     REQUIRE(unresolvedIn(model) == 0);
     requireRoundTrip(model);
 }
@@ -152,30 +154,32 @@ TEST_CASE("a SpringDofInlineExplicit has its stiffness and no S or GE, and the s
     requireRoundTrip(model);
 }
 
-TEST_CASE("a DamperDofPropertyExplicit and a DamperDofInlineExplicit are the DamperDofProperty and DamperDofInline "
-          "with the continuation line",
-          "[model][cards][sol700-scalar]")
+TEST_CASE(
+    "a DamperDofExplicit and a DamperDofInlineExplicit are the DamperDof and DamperDofInline "
+    "with the continuation line",
+    "[model][cards][sol700-scalar]")
 {
     Model model = readBulk(SUPPORT +
-                           "DamperDofPropertyExplicit;1001;102;57;1;8;1;7;CoordinateFrame\n"
-                           "DamperDofPropertyExplicit;2001;;9;2\n"
+                           "DamperDofExplicit;1001;102;57;1;8;1;7;CoordinateFrame\n"
+                           "DamperDofExplicit;2001;;9;2\n"
                            "DamperDofInlineExplicit;3001;0.5;57;1;8;1;7\n"
                            "DamperDofInlineExplicit;3002;2.5;50;;9;3\n");
-    const DamperDofPropertyExplicitCard property = cardAt<DamperDofPropertyExplicitTable>(model, 0);
+    const DamperDofExplicitCard property = cardAt<DamperDofExplicitTable>(model, 0);
     REQUIRE((property.id == 1001 && property.propId == 102 && property.node1 == 57 && property.components1 == 1));
     REQUIRE((property.node2 == 8 && property.components2 == 1 && property.frameId == 7 &&
              property.follow == ScalarFollow::Cord));
-    const DamperDofPropertyExplicitCard defaults = cardAt<DamperDofPropertyExplicitTable>(model, 1);
+    const DamperDofExplicitCard defaults = cardAt<DamperDofExplicitTable>(model, 1);
     REQUIRE((defaults.propId == 2001 && defaults.node2 == 0 && defaults.frameId == 0));
     const DamperDofInlineExplicitCard own = cardAt<DamperDofInlineExplicitTable>(model, 0);
     REQUIRE((own.id == 3001 && own.damping == 0.5 && own.node1 == 57 && own.node2 == 8 && own.components2 == 1));
-    REQUIRE((own.frameId == 7 && own.follow == ScalarFollow::Fixed)); // a CORD alone does not make the direction follow
+    REQUIRE((own.frameId == 7 &&
+             own.follow == ScalarFollow::Fixed)); // a coordinate system alone does not make the direction follow
     REQUIRE((cardAt<DamperDofInlineExplicitTable>(model, 1).damping == 2.5 &&
              cardAt<DamperDofInlineExplicitTable>(model, 1).node1 == 50));
     REQUIRE(unresolvedIn(model) == 0);
 
     RecordingVisitor visitor;
-    model.table<DamperDofPropertyExplicitTable>().visitReferences(0, visitor);
+    model.table<DamperDofExplicitTable>().visitReferences(0, visitor);
     REQUIRE(visitor.fields == std::vector<std::string>{"propId", "node1", "node2", "frameId"});
     REQUIRE(visitor.targets[0] == ReferenceTarget::Property);
     visitor = RecordingVisitor{};
@@ -183,51 +187,52 @@ TEST_CASE("a DamperDofPropertyExplicit and a DamperDofInlineExplicit are the Dam
     REQUIRE(visitor.fields == std::vector<std::string>{"node1", "node2", "frameId"});
 
     // All four SOL 700 scalar elements, and the other scalar elements, are in the one element space.
-    REQUIRE_THROWS_AS(readBulk("DamperDofPropertyExplicit;1;1;1;1\nDamperDofInlineExplicit;1;1.;1;1"), base::DeckError);
+    REQUIRE_THROWS_AS(readBulk("DamperDofExplicit;1;1;1;1\nDamperDofInlineExplicit;1;1.;1;1"), base::DeckError);
     REQUIRE_THROWS_AS(readBulk("SpringDofInlineExplicit;1;1.;1;1\nDamperDofInlineExplicit;1;1.;1;1"), base::DeckError);
     Renumbering::apply(model, RenumberSpace::Property, Renumbering::offset(10));
-    REQUIRE((cardAt<DamperDofPropertyExplicitTable>(model, 0).propId == 112 &&
-             cardAt<DamperDofPropertyExplicitTable>(model, 1).propId == 2011));
+    REQUIRE((cardAt<DamperDofExplicitTable>(model, 0).propId == 112 &&
+             cardAt<DamperDofExplicitTable>(model, 1).propId == 2011));
     requireRoundTrip(model);
 }
 
 TEST_CASE("the values the four SOL 700 scalar elements refuse are reported by field", "[model][cards][sol700-scalar]")
 {
-    expectInvalid("SpringDofPropertyExplicit;0;1;1;1;2;1", "id");
-    expectInvalid("SpringDofPropertyExplicit;1;0;1;1;2;1", "propId");
-    expectInvalid("SpringDofPropertyExplicit;1;1;-1;1;2;1", "node1");
-    expectInvalid("SpringDofPropertyExplicit;1;1;1;7;2;1", "components1");
-    expectInvalid("SpringDofPropertyExplicit;1;1;1;1;2;9", "components2");
-    expectInvalid("SpringDofPropertyExplicit;1;1;1;1;-2;1", "node2");
-    expectInvalid("SpringDofPropertyExplicit;1;;1;1;1;1", "node2"); // the two connection points must be distinct
-    expectInvalid("SpringDofPropertyExplicit;1;1;1;1;2;1;-3", "frameId");
-    expectInvalid("SpringDofPropertyExplicit;1;1;1;1;2;1;;ROTATE", "follow");
+    expectInvalid("SpringDofExplicit;0;1;1;1;2;1", "id");
+    expectInvalid("SpringDofExplicit;1;0;1;1;2;1", "propId");
+    expectInvalid("SpringDofExplicit;1;1;-1;1;2;1", "node1");
+    expectInvalid("SpringDofExplicit;1;1;1;7;2;1", "components1");
+    expectInvalid("SpringDofExplicit;1;1;1;1;2;9", "components2");
+    expectInvalid("SpringDofExplicit;1;1;1;1;-2;1", "node2");
+    expectInvalid("SpringDofExplicit;1;;1;1;1;1", "node2"); // the two connection points must be distinct
+    expectInvalid("SpringDofExplicit;1;1;1;1;2;1;-3", "frameId");
+    expectInvalid("SpringDofExplicit;1;1;1;1;2;1;;ROTATE", "follow");
     expectInvalid("SpringDofInlineExplicit;1;;1;1;2;1", "stiffness");
     expectInvalid("SpringDofInlineExplicit;1;1.;1;1;1;1", "node2");
     expectInvalid("SpringDofInlineExplicit;1;1.;1;1;2;1;;BOTH", "follow");
-    expectInvalid("DamperDofPropertyExplicit;1;1;1;1;1;1", "node2");
-    expectInvalid("DamperDofPropertyExplicit;1;1;1;0;2;1;-1", "frameId");
+    expectInvalid("DamperDofExplicit;1;1;1;1;1;1", "node2");
+    expectInvalid("DamperDofExplicit;1;1;1;0;2;1;-1", "frameId");
     expectInvalid("DamperDofInlineExplicit;1;;1;1;2;1", "damping");
     expectInvalid("DamperDofInlineExplicit;0;1.;1;1;2;1", "id");
 }
 
-TEST_CASE("a SpringDofPropertyExplicit with no coordinate system is written as one line and FOLLOW makes the "
-          "continuation line",
-          "[model][cards][sol700-scalar]")
+TEST_CASE(
+    "a SpringDofExplicit with no coordinate system is written as one line and follow makes the "
+    "continuation line",
+    "[model][cards][sol700-scalar]")
 {
-    const Model plain = readBulk("SpringDofPropertyExplicit;1;1;1;1;2;1");
+    const Model plain = readBulk("SpringDofExplicit;1;1;1;1;2;1");
 
-    const Model following = readBulk("SpringDofPropertyExplicit;1;1;1;1;2;1;;CoordinateFrame");
+    const Model following = readBulk("SpringDofExplicit;1;1;1;1;2;1;;CoordinateFrame");
 
     requireRoundTrip(plain);
     requireRoundTrip(following);
 }
 
-TEST_CASE("a SpringPropTable is a spring property of the one property space and names the TableDynamic1 of its curve",
+TEST_CASE("a SpringPropTable is a spring property of the one property space and names the TableDynamic of its curve",
           "[model][cards][sol700-scalar]")
 {
     Model model = readBulk(
-        "SpringPropTable;24;43\nSpringPropTable;25;44\nTableDynamic1;43;;;0.;0.;1.;100.;EndTable\nTableDynamic1;44;;;0."
+        "SpringPropTable;24;43\nSpringPropTable;25;44\nTableDynamic;43;;;0.;0.;1.;100.;EndTable\nTableDynamic;44;;;0."
         ";0.;"
         "1.;50.;EndTable");
     REQUIRE((cardAt<SpringPropTableTable>(model, 0).id == 24 && cardAt<SpringPropTableTable>(model, 0).tableId == 43));
@@ -257,13 +262,14 @@ TEST_CASE("a SpringPropTable is a spring property of the one property space and 
     expectInvalid("SpringPropTable;1;-2", "tableId");
 }
 
-TEST_CASE("a ViscousDamperPropNonlinear is one nonlinear damper with the TableDynamic1 of its force against the "
-          "velocity",
-          "[model][cards][sol700-scalar]")
+TEST_CASE(
+    "a ViscousDamperPropNonlinear is one nonlinear damper with the TableDynamic of its force against the "
+    "velocity",
+    "[model][cards][sol700-scalar]")
 {
     Model model = readBulk(
-        "ViscousDamperPropNonlinear;8;248\nViscousDamperPropNonlinear;9;249\nTableDynamic1;248;;;0.;0.;1.;10.;"
-        "EndTable\nTableDynamic1;249;;;0.;0.;1.;20.;EndTable");
+        "ViscousDamperPropNonlinear;8;248\nViscousDamperPropNonlinear;9;249\nTableDynamic;248;;;0.;0.;1.;10.;"
+        "EndTable\nTableDynamic;249;;;0.;0.;1.;20.;EndTable");
     REQUIRE((cardAt<ViscousDamperPropNonlinearTable>(model, 0).id == 8 &&
              cardAt<ViscousDamperPropNonlinearTable>(model, 0).tableId == 248));
     REQUIRE(rowCount<ViscousDamperPropNonlinearTable>(model) == 2); // one property to a card (the format shows one)
@@ -288,8 +294,10 @@ TEST_CASE("a ViscousDamperPropNonlinear is one nonlinear damper with the TableDy
     expectInvalid("ViscousDamperPropNonlinear;8;0", "tableId");
 }
 
-TEST_CASE("a ShellPropNodal reads its words, keeps a blank FORM blank and resolves the NUMB of the formulation",
-          "[model][cards][sol700-scalar]")
+TEST_CASE(
+    "a ShellPropNodal reads its words, keeps a blank formulation blank and resolves the integrationPointCount of the "
+    "formulation",
+    "[model][cards][sol700-scalar]")
 {
     Model model = readBulk(
         "IsoMat;2;2.1E+11;;0.3\n"
@@ -311,9 +319,9 @@ TEST_CASE("a ShellPropNodal reads its words, keeps a blank FORM blank and resolv
              example.thickness4 == 1.75));
     REQUIRE((!example.transverseShear && !example.shearLocking));
 
-    // The formulation of a blank FORM depends on the element (KEYHOFF for a ShellQuad4, C0-TRIA for a ShellTria3): it
-    // stays blank, and so do TRANSHR and SHRLCK, whose defaults depend on it. The other defaults are the ones of the
-    // format.
+    // The formulation of a blank formulation depends on the element (KeyHoff for a ShellQuad4, C0Triangle for a
+    // ShellTria3): it stays blank, and so do transverseShear and shearLocking, whose defaults depend on it. The other
+    // defaults are the ones of the format.
     const ShellPropNodalCard defaults = cardAt<ShellPropNodalTable>(model, 1);
     REQUIRE(!defaults.formulation);
     REQUIRE((defaults.quadrature == ShellPropNodalQuadrature::Gauss && defaults.integrationPointCount == 3 &&
@@ -322,11 +330,11 @@ TEST_CASE("a ShellPropNodal reads its words, keeps a blank FORM blank and resolv
              defaults.spinCorrection == ShellPropNodalSpinCorrection::No));
     REQUIRE((defaults.thickness1 == 0.0 && !defaults.transverseShear && !defaults.shearLocking));
 
-    // A blank NUMB is 1 for a membrane and 3 for the others, and a value written by the deck is kept.
+    // A blank integrationPointCount is 1 for a membrane and 3 for the others, and a value written by the deck is kept.
     REQUIRE((cardAt<ShellPropNodalTable>(model, 2).formulation == ShellPropNodalForm::Membrane &&
              cardAt<ShellPropNodalTable>(model, 2).integrationPointCount == 1));
     REQUIRE(cardAt<ShellPropNodalTable>(model, 3).integrationPointCount == 4);
-    // The triangle is C0-TRIA or CO-TRIA (a letter O): both are read.
+    // The triangle is C0Triangle or C0Triangle (a letter O): both are read.
     REQUIRE(cardAt<ShellPropNodalTable>(model, 4).formulation == ShellPropNodalForm::C0Tria);
 
     const ShellPropNodalCard full = cardAt<ShellPropNodalTable>(model, 5);
@@ -444,9 +452,11 @@ const std::vector<std::pair<int, std::string>> USER_COMPOSITE_FAILURE_FIELDS = {
 
 } // namespace
 
-TEST_CASE("a UserCompositeFailureMat reads the six lines of its format, resolves G1Z and G2Z and keeps the leading "
-          "zeros",
-          "[model][cards][sol700-scalar]")
+TEST_CASE(
+    "a UserCompositeFailureMat reads the six lines of its format, resolves shearModulus1Z and shearModulus2Z and keeps "
+    "the leading "
+    "zeros",
+    "[model][cards][sol700-scalar]")
 {
     Model model = readBulk(
         // The lines of the elastic constants, NV and S, and the four failure stresses.
@@ -479,7 +489,8 @@ TEST_CASE("a UserCompositeFailureMat reads the six lines of its format, resolves
              example.matrixTensionDegradation == "0110"));
     REQUIRE((example.matrixCompressionDegradation == "0110" && example.matrixShearDegradation == "0001"));
 
-    // A blank G1Z or G2Z is the G12 (the format for G1Z, the OrthoMat2D for G2Z), stored resolved.
+    // A blank shearModulus1Z or shearModulus2Z is the shearModulus12 (the format for shearModulus1Z, the OrthoMat2D for
+    // shearModulus2Z), stored resolved.
     const UserCompositeFailureMatCard blank = cardAt<UserCompositeFailureMatTable>(model, 1);
     REQUIRE((blank.groupName == "GRP" && blank.shearModulus12 == 0.7E6 && blank.shearModulus1Z == 0.7E6 &&
              blank.shearModulus2Z == 0.7E6));
@@ -557,8 +568,9 @@ TEST_CASE("the values a UserCompositeFailureMat refuses are reported by field", 
                   "matrixShearDegradation");
 }
 
-TEST_CASE("a RectFrame3 defines one or two moving systems from three points and shares the coordinate system space",
-          "[model][cards][sol700-scalar]")
+TEST_CASE(
+    "a RectFrameMoving defines one or two moving systems from three points and shares the coordinate system space",
+    "[model][cards][sol700-scalar]")
 {
     Model model = readBulk(
         "Node;1\n"
@@ -568,42 +580,44 @@ TEST_CASE("a RectFrame3 defines one or two moving systems from three points and 
         "Node;4310\n"
         "Node;4153\n"
         "Node;4311\n"
-        "RectFrame3;1001;1;4152;4310\n"
-        "RectFrame3;1002;1;2;3;1003;2;4153;4311\n");
-    REQUIRE(rowCount<RectFrame3Table>(model) == 3);
-    const RectFrame3Card example = cardAt<RectFrame3Table>(model, 0);
+        "RectFrameMoving;1001;1;4152;4310\n"
+        "RectFrameMoving;1002;1;2;3;1003;2;4153;4311\n");
+    REQUIRE(rowCount<RectFrameMovingTable>(model) == 3);
+    const RectFrameMovingCard example = cardAt<RectFrameMovingTable>(model, 0);
     REQUIRE((example.id == 1001 && example.nodes == std::array<base::EntityId, 3>{1, 4152, 4310}));
-    const RectFrame3Card first = cardAt<RectFrame3Table>(model, 1);
-    const RectFrame3Card second = cardAt<RectFrame3Table>(model, 2);
+    const RectFrameMovingCard first = cardAt<RectFrameMovingTable>(model, 1);
+    const RectFrameMovingCard second = cardAt<RectFrameMovingTable>(model, 2);
     REQUIRE((first.id == 1002 && first.nodes == std::array<base::EntityId, 3>{1, 2, 3}));
     REQUIRE((second.id == 1003 && second.nodes == std::array<base::EntityId, 3>{2, 4153, 4311}));
     REQUIRE(unresolvedIn(model) == 0);
 
     RecordingVisitor visitor;
-    model.table<RectFrame3Table>().visitReferences(0, visitor);
+    model.table<RectFrameMovingTable>().visitReferences(0, visitor);
     REQUIRE(visitor.fields == std::vector<std::string>{"nodes", "nodes", "nodes"});
     REQUIRE(visitor.targets == std::vector<ReferenceTarget>(3, ReferenceTarget::Node));
 
     // The coordinate system space is the one of every system.
-    REQUIRE_THROWS_AS(readBulk("RectFrame3;5;1;2;3\nRectFrame1;5;1;2;3"), base::DeckError);
-    REQUIRE_THROWS_AS(readBulk("RectFrame3;5;1;2;3\nRectFrame2;5;;0.;0.;0.;0.;0.;1.;1.;0.;0."), base::DeckError);
-    REQUIRE_THROWS_AS(readBulk("RectFrame3;5;1;2;3;5;4;5;6"), base::DeckError); // the two systems of a card
+    REQUIRE_THROWS_AS(readBulk("RectFrameMoving;5;1;2;3\nRectFrameByNodes;5;1;2;3"), base::DeckError);
+    REQUIRE_THROWS_AS(readBulk("RectFrameMoving;5;1;2;3\nRectFrameByPoints;5;;0.;0.;0.;0.;0.;1.;1.;0.;0."),
+                      base::DeckError);
+    REQUIRE_THROWS_AS(readBulk("RectFrameMoving;5;1;2;3;5;4;5;6"), base::DeckError); // the two systems of a card
 
-    const std::uint64_t before = model.table<RectFrame3Table>().version();
+    const std::uint64_t before = model.table<RectFrameMovingTable>().version();
     Renumbering::apply(model, RenumberSpace::Node, Renumbering::offset(1000));
-    REQUIRE(cardAt<RectFrame3Table>(model, 0).nodes == std::array<base::EntityId, 3>{1001, 5152, 5310});
-    REQUIRE(model.table<RectFrame3Table>().version() > before); // a cache of positions sees the change
+    REQUIRE(cardAt<RectFrameMovingTable>(model, 0).nodes == std::array<base::EntityId, 3>{1001, 5152, 5310});
+    REQUIRE(model.table<RectFrameMovingTable>().version() > before); // a cache of positions sees the change
     Renumbering::apply(model, RenumberSpace::Coordinate, Renumbering::offset(100));
-    REQUIRE((cardAt<RectFrame3Table>(model, 0).id == 1101 && cardAt<RectFrame3Table>(model, 2).id == 1103));
+    REQUIRE((cardAt<RectFrameMovingTable>(model, 0).id == 1101 && cardAt<RectFrameMovingTable>(model, 2).id == 1103));
     requireRoundTrip(model);
 
-    expectInvalid("RectFrame3;0;1;2;3", "id");
-    expectInvalid("RectFrame3;1;0;2;3", "node1");
-    expectInvalid("RectFrame3;1;1;1;3", "node2"); // the three points must be different (the format: must be unique)
-    expectInvalid("RectFrame3;1;1;2;1", "node3");
-    expectInvalid("RectFrame3;1;1;2;2", "node3");
-    expectInvalid("RectFrame3;1;1;2", "node3A");
-    expectInvalid("RectFrame3;1;1;2;3;4", "node1B");      // a second system needs all its fields
-    expectInvalid("RectFrame3;1;1;2;3;4;5;5;6", "node2"); // and follows the same rules
-    expectInvalid("RectFrame3;1;1;2;3;0;4;5;6", "id");
+    expectInvalid("RectFrameMoving;0;1;2;3", "id");
+    expectInvalid("RectFrameMoving;1;0;2;3", "node1");
+    expectInvalid("RectFrameMoving;1;1;1;3",
+                  "node2"); // the three points must be different (the format: must be unique)
+    expectInvalid("RectFrameMoving;1;1;2;1", "node3");
+    expectInvalid("RectFrameMoving;1;1;2;2", "node3");
+    expectInvalid("RectFrameMoving;1;1;2", "node3A");
+    expectInvalid("RectFrameMoving;1;1;2;3;4", "node1B");      // a second system needs all its fields
+    expectInvalid("RectFrameMoving;1;1;2;3;4;5;5;6", "node2"); // and follows the same rules
+    expectInvalid("RectFrameMoving;1;1;2;3;0;4;5;6", "id");
 }

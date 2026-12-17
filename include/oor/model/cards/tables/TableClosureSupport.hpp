@@ -7,29 +7,29 @@
 #include <span>
 #include <string>
 
-// What the multi-dimensional tables of SOL 400 (TableMultiVariable0, TableMultiVariable1, TableMultiVariable2,
+// What the multi-dimensional tables of SOL 400 (TableOneVariable, TableMultiVariableOrdered, TableMultiVariableByPoint,
 // TableScattered3D) share: the rule of the three flags that describe an independent variable, the rule of a list of
 // reals, and the line arithmetic of a card whose lists each start on a line of their own. Each helper moves one kind of
 // value; every card still lays out, reads, writes and checks its own fields by hand.
 namespace oor::model
 {
 
-// The EXTRP of a variable when the field is blank: the table is continued past both ends of its data.
+// The extrapolation of a variable when the field is blank: the table is continued past both ends of its data.
 inline constexpr int TABLE_DEFAULT_EXTRAPOLATION = 2;
 
-// The fields of one line of a card in the numbering of the format reference: a continuation line starts at field 9, 17,
+// The fields of one line of a card in the numbering of the format: a continuation line starts at field 9, 17,
 // 25, ...
 inline constexpr int TABLE_FIELDS_PER_LINE = 8;
 
 // The first field of the line that holds `field` when `field` is not the first of its line, else `field` itself. The
-// lists of a TableMultiVariable1 and a TableMultiVariable2 are laid out this way: each list of X values starts on a new
-// line, and so do the Y.
+// lists of a TableMultiVariableOrdered and a TableMultiVariableByPoint are laid out this way: each list of X values
+// starts on a new line, and so do the Y.
 [[nodiscard]] constexpr int tableLineStartAtOrAfter(int field) noexcept
 {
     return ((field - 1 + TABLE_FIELDS_PER_LINE - 1) / TABLE_FIELDS_PER_LINE) * TABLE_FIELDS_PER_LINE + 1;
 }
 
-// The problem with the KIND of an independent variable, if there is one. The format reference numbers the kinds from 1
+// The problem with the kind of an independent variable, if there is one. The format numbers the kinds from 1
 // (time and its normalised forms, the increment, the coordinates, temperature, strains, stresses, state variables,
 // ...); it says that some of them are not available in SOL 400, and does not say which numbers a deck may not use, so
 // the card checks the sign only.

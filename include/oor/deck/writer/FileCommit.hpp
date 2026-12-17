@@ -17,7 +17,7 @@ struct FileToWrite
     const std::string* text = nullptr;
 };
 
-// Where an included file goes when a deck is written with its INCLUDE structure: its path relative to the folder of
+// Where an included file goes when a deck is written with its IncludeFile structure: its path relative to the folder of
 // the main source file, under the output folder. Throws IoError when the file lies outside the folder of the main file
 // (".." or another drive) and `includeOutside` is false: a write must not go outside the target folder by accident.
 [[nodiscard]] std::filesystem::path outputPathOfInclude(const std::filesystem::path& mainSourceDirectory,

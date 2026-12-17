@@ -52,7 +52,7 @@ std::optional<CardProblem> ContactBodyChangeFormat::check(const ContactBodyChang
     {
         if (range.bodyId <= 0)
             return CardProblem{"card.bad-id", "a body ID must be a positive integer", "bodyId"};
-        // NODE has N1 > 0 and N2 > 0; ModuleEntryExclusion may begin a patch with -N1.
+        // Node has firstNode > 0 and lastNode > 0; ModuleEntryExclusion may begin a patch with -N1.
         if (range.firstNode == 0 || (range.firstNode < 0 && !exclude))
             return CardProblem{"card.bad-id", std::string(CardProblem::FIELD) + " must be a positive grid point ID",
                                "firstNode"};
@@ -130,7 +130,7 @@ void ContactBodyChangeTable::visitReferences(std::uint32_t row, ReferenceVisitor
     const auto current = m_ranges.get(row);
     std::vector<std::array<base::EntityId, 4>> ranges(current.begin(), current.end());
     bool changed = false;
-    // A minus sign on N1 marks the first range of a patch: the grid point is its absolute value.
+    // A minus sign on firstNode marks the first range of a patch: the grid point is its absolute value.
     const auto visitGrid = [&](base::EntityId& id)
     {
         const base::EntityId magnitude = id < 0 ? -id : id;

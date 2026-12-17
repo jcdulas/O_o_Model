@@ -23,7 +23,7 @@ namespace
 constexpr double DEGENERATE_LENGTH = 1.0e-12;
 
 // An orthonormal frame by three points: the origin at the first, x towards the second, z normal to the plane of the
-// three (PA1 on PB1, PA1-PA2 along PB1-PB2, the planes of the three points together).
+// three (pointA1 on pointB1, pointA1-pointA2 along pointB1-pointB2, the planes of the three points together).
 struct Frame
 {
     base::Vec3 origin;

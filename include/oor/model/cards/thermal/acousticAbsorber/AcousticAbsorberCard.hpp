@@ -10,10 +10,10 @@ namespace oor::model
 
 // One AcousticAbsorber card: a frequency-dependent acoustic absorber element on the fluid-structure boundary.
 //
-// Card layout: AcousticAbsorber  EID  PID  G1  G2  G3  G4
+// Record: AcousticAbsorber;id;propId;node1;node2;node3;node4
 // One grid point is a point impedance, two a line impedance, three a triangle and four a quadrilateral face. A blank
-// PID is EID (format reference): stored resolved and always written. `nodes` has the grid points, 0 where one is absent
-// (G1 is required).
+// propId is id (format): stored resolved and always written. `nodes` has the grid points, 0 where one is absent
+// (node1 is required).
 struct AcousticAbsorberCard
 {
     static constexpr std::size_t NODE_COUNT = 4;

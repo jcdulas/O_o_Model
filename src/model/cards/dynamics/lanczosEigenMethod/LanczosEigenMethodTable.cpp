@@ -42,7 +42,7 @@ const char* normWord(EigenvectorNorm norm)
     return "";
 }
 
-// NORM, in the field of the first line or as an option: blank is the default, a word is MASS or MAX.
+// norm, in the field of the first line or as an option: blank is the default, a word is Mass or Maximum.
 std::optional<EigenvectorNorm> parseNorm(std::string_view text)
 {
     if (text.empty())
@@ -68,13 +68,15 @@ public:
             if (!m_reader.isBlank(field))
                 readOne(m_reader.text(field));
         }
-        // F1, F2, ... form a list: a frequency cannot be given without the ones before it.
+        // segmentFrequencies1, segmentFrequencies2, ... form a list: a frequency cannot be given without the ones
+        // before it.
         for (std::size_t index = 0; index < m_frequencies.size(); ++index)
         {
             if (!m_frequencies[index])
             {
                 if (hasLaterFrequency(index))
-                    m_reader.error("card.bad-value", "F" + std::to_string(index + 1) + " is missing before a later Fi",
+                    m_reader.error("card.bad-value",
+                                   "F" + std::to_string(index + 1) + " is missing before a later segmentFrequencies<i>",
                                    "segmentFrequencies");
                 break;
             }

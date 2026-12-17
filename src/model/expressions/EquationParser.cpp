@@ -26,7 +26,7 @@ bool isReservedName(const std::string& name) noexcept
     return name == "NOT" || name == "AND" || name == "OR" || name == "XOR" || name == "XQV";
 }
 
-// Recursive descent over the tokens. The grammar follows the format reference tables of operators:
+// Recursive descent over the tokens. The grammar follows the format tables of operators:
 //
 //   equations  = equation { ";" equation } [ ";" ]
 //   equation   = name [ "(" name { "," name } ")" ] "=" expression      (the argument list: first equation only)
@@ -323,7 +323,7 @@ private:
 
     std::int32_t parseVariable(const Token& token)
     {
-        // PI alone is the number, unless an argument or a variable has that name (the format reference gives the
+        // PI alone is the number, unless an argument or a variable has that name (the format gives the
         // function PI(x), which is x times the number; a deck may write the constant alone).
         if (token.text != "PI" && !m_defined.contains(token.text))
             fail("the variable " + token.text + " is not an argument of the function and no earlier equation gives it",
@@ -388,7 +388,7 @@ std::int32_t EquationSet::addNode(ExpressionNode node)
     return static_cast<std::int32_t>(m_nodes.size() - 1);
 }
 
-// The format reference allows fewer than 32 000 non blank characters in an equation.
+// The format allows fewer than 32 000 non blank characters in an equation.
 constexpr std::size_t MAX_NON_BLANK_CHARACTERS = 32000;
 
 EquationParse parseEquations(std::string_view text)

@@ -12,12 +12,12 @@ namespace oor::model
 {
 
 // What an entry of a SuperelementLoadScale uses to find a column of the load matrix of an external superelement
-// (LBLTYPi). The words are the ones of the format reference, in the order of the enumerators; the reader also takes
-// SUBCASE for LABEL and COLUMN for COLNUM, the words the descriptions of the format use, and the card writes the first
-// word of each.
+// (labelKind<i>). The words are the ones of the format, in the order of the enumerators; the reader also takes Subcase
+// for entryLabel and Column for ColumnNumber, the words the descriptions of the format use, and the card writes the
+// first word of each.
 enum class SuperelementLoadScaleSelector : std::uint8_t
 {
-    Label,      // the string the LDLABEL Case Control command gave the column in the creation run
+    Label,      // the string the LoadLabelText Case Control command gave the column in the creation run
     SubcaseId,  // the number of the subcase of the column
     LoadId,     // the number of the load case of the column
     ColumnIndex // the number of the column (the only way for the export files of versions before 2021.4)
@@ -40,18 +40,16 @@ struct SuperelementLoadScaleEntry
 
 // One SuperelementLoadScale card: selects and scales the loads of external superelements.
 //
-// Card layout: SuperelementLoadScale  SID  S                                          the first line
-//                                    SEID1  S1  LBLTYP1                              an entry: a line
-//                                    label, or subcase, load or column number        and the line that names the column
-//                                    SEID2  S2  LBLTYP2  ...                         the next entry
-// SID is the number the Case Control LOAD command names (the EXCITEID of a TLOADi or RLOADi in a dynamic analysis), so
-// the card is a load set (IdSpace::Group, category Load). S scales every entry and each Si its superelement's load
-// vector; the format reference gives no default and a blank scale is read as 1.0, which leaves the vector as it is. The
-// two lines of an entry start at fields 9, 25, ... (the first of each continuation line): the first holds SEIDi, Si and
-// LBLTYPi (blank for LABEL), the second the label (text over the eight fields, 64 characters at most, with the rules of
-// a label of SuperelementLabel), or the integer of the other selectors. The card of the format reference replaced the
-// one of older versions (SuperelementLoadScale LIDS0 SEID LIDSE, one line); that layout is not read, and the card is
-// kept as text in a tolerant model.
+// Record: SuperelementLoadScale;id;scaleFactor;<entries: superelementId;entryScaleFactor;labelKind;labelledId>
+// id is the number the Case Control StaticLoadSelection command names (the excitationId of a TransientTableLoad or
+// TransientFormulaLoad or FreqResponseLoadRealImag or FreqResponseLoadAmplitudePhase in a dynamic analysis), so the
+// card is a load set (IdSpace::Group, category Load). scaleFactor scales every entry and each scaleFactors<i> its
+// superelement's load vector; the format gives no default and a blank scale is read as 1.0, which leaves the vector as
+// it is. The two lines of an entry start at fields 9, 25, ... (the first of each continuation line): the first holds
+// superelementId<i>, scaleFactors<i> and labelKind<i> (blank for entryLabel), the second the label (text over the eight
+// fields, 64 characters at most, with the rules of a label of SuperelementLabel), or the integer of the other
+// selectors. The card of the format replaced the one of older versions (SuperelementLoadScale LIDS0 superelementId
+// LIDSE, one line); that layout is not read, and the card is kept as text in a tolerant model.
 struct SuperelementLoadScaleCard
 {
     base::EntityId id = 0;

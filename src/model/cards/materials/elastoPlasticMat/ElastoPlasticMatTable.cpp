@@ -65,7 +65,7 @@ bool lineHasValues(const FieldReader& reader, int first)
     return false;
 }
 
-// Reports an error when a field of `first` to `last` is not blank (the cells the format reference leaves empty in a
+// Reports an error when a field of `first` to `last` is not blank (the cells the format leaves empty in a
 // group).
 void requireBlankRange(FieldReader& reader, int first, int last, const char* group)
 {
@@ -251,7 +251,7 @@ std::optional<ElastoPlasticMatCard> ElastoPlasticMatFormat::read(FieldReader& re
             card.yieldCriterion = *yield;
         else
             reader.error("card.bad-value",
-                         std::string("yieldCriterion") + " is not a yield criterion of the format reference: \"" +
+                         std::string("yieldCriterion") + " is not a yield criterion of the format: \"" +
                              std::string(word) + "\"",
                          "yieldCriterion");
     }
@@ -260,10 +260,10 @@ std::optional<ElastoPlasticMatCard> ElastoPlasticMatFormat::read(FieldReader& re
         if (const auto hardening = parseHardening(word))
             card.workHardening = *hardening;
         else
-            reader.error("card.bad-value",
-                         std::string("workHardening") + " is not a hardening rule of the format reference: \"" +
-                             std::string(word) + "\"",
-                         "workHardening");
+            reader.error(
+                "card.bad-value",
+                std::string("workHardening") + " is not a hardening rule of the format: \"" + std::string(word) + "\"",
+                "workHardening");
     }
     if (!reader.isBlank(7))
         reader.error("card.bad-value",
@@ -349,7 +349,8 @@ std::optional<ElastoPlasticMatCard> ElastoPlasticMatFormat::read(FieldReader& re
             for (std::size_t index = 0; index < 7; ++index)
                 values[index] = reader.real(position + 1 + static_cast<int>(index), CHABOCHE_NAMES[index], 0.0);
             position += LINE;
-            // The second line (QM, MU, ETA) has a blank first field, a keyword never has.
+            // The second line (memoryHardeningLimit, memoryHardeningCoefficient, memoryEvolutionFactor) has a blank
+            // first field, a keyword never has.
             if (position <= last && reader.isBlank(position) && lineHasValues(reader, position))
             {
                 for (std::size_t index = 7; index < 10; ++index)
@@ -428,7 +429,7 @@ std::optional<CardProblem> ElastoPlasticMatFormat::check(const ElastoPlasticMatC
                                std::string(CardProblem::FIELD) + " must be blank for a perfectly plastic material",
                                "hardeningSlope"};
     }
-    // A group goes with the model it is for (format reference).
+    // A group goes with the model it is for (format).
     if (card.anisotropy && card.yieldCriterion != ElastoPlasticMatYield::Hill &&
         card.yieldCriterion != ElastoPlasticMatYield::Barlat)
         return CardProblem{"card.bad-value",
@@ -709,7 +710,8 @@ void ElastoPlasticMatTable::keepRows(const std::vector<std::uint32_t>& rows)
 
 void ElastoPlasticMatTable::visitReferences(std::uint32_t row, ReferenceVisitor& visitor)
 {
-    // The ID is the one of the material that the card extends; FID and RTID are TableStress1 cards.
+    // The ID is the one of the material that the card extends; stressStrainTableId and strainRateTableId are
+    // TableStress cards.
     m_id.set(row, visitor.visit("id", ReferenceTarget::Material, m_id.get(row)));
     if (const base::EntityId stressStrainTable = m_stressStrainTableId.get(row); stressStrainTable > 0)
         m_stressStrainTableId.set(

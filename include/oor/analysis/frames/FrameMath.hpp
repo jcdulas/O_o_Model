@@ -71,7 +71,7 @@ namespace oor::analysis
 }
 
 // The rotation Q of the polar decomposition M = Q P (P symmetric positive definite) of a matrix: the rotation closest
-// to M. It is how the format reference chooses the element axes of a hexahedron and a tetrahedron "as close as possible" to the
+// to M. It is how the format chooses the element axes of a hexahedron and a tetrahedron "as close as possible" to the
 // vectors R, S and T that join the middles of opposite faces or edges. Newton's iteration Q <- (Q + Q^-T) / 2; NaN when
 // M is singular or has a negative determinant.
 [[nodiscard]] inline base::Mat3 polarRotation(const base::Mat3& matrix) noexcept

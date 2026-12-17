@@ -44,7 +44,7 @@ std::optional<CardProblem> Bushing2DFormat::check(const Bushing2DCard& card)
         return problem;
     if (const auto problem = checkRequiredId(card.propId, "propId"))
         return problem;
-    // GA and GB are two grids that coincide: the same ID twice is not that.
+    // nodeA and nodeB are two grids that coincide: the same ID twice is not that.
     if (const auto problem = checkInterfaceNodes(card.nodes, Bushing2DCard::NODE_COUNT, true, BUSH_ELEM_2D_NODE_NAMES))
         return problem;
     if (card.frameId < 0)

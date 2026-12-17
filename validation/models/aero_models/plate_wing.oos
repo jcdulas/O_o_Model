@@ -1,6 +1,6 @@
 # Structural model shared by the decks of aero_models/ (INCLUDEd): a flat
 # aluminium plate wing, chord 200 mm along x, span 1000 mm along y, 4 x 2
-# CQUAD4, root clamped (SPC set 1), two tip masses. Grid points 1 to 15 are
+# ShellQuad4, root clamped (SinglePointConstr set 1), two tip masses. Grid points 1 to 15 are
 # numbered chordwise (x = 0, 100, 200) then spanwise (y = 0 to 1000 by 250).
 # Units: mm, N, tonne, s.
 IsoMat;1;7.E+4;;0.33;2.7E-9

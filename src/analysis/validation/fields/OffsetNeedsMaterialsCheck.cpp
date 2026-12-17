@@ -14,8 +14,8 @@ namespace oor::analysis
 namespace
 {
 
-// format reference, ShellProp: MID1 and MID2 must be given when the connection entry has an offset (ZOFFS): the offset
-// couples membrane and bending.
+// format, ShellProp: membraneMatId and bendingMatId must be given when the connection entry has an offset (offset): the
+// offset couples membrane and bending.
 class OffsetNeedsMaterialsCheck final : public ValidationCheck
 {
 public:
@@ -49,8 +49,8 @@ private:
                 const std::optional<model::CardLocation> property = model.locatePropertyOf(where.table, card.propId);
                 if (!property || !isType<model::ShellPropTable>(*property))
                     return;
-                const model::ShellPropCard pshell = cardAt<model::ShellPropTable>(model, *property);
-                if (pshell.membraneMatId > 0 && pshell.bendingMatId > 0)
+                const model::ShellPropCard shell = cardAt<model::ShellPropTable>(model, *property);
+                if (shell.membraneMatId > 0 && shell.bendingMatId > 0)
                     return;
                 const std::string shellProp = std::string("ShellProp");
                 sink.reportCard(where, "offset",

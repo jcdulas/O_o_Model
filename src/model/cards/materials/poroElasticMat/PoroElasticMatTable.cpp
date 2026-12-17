@@ -22,7 +22,8 @@ bool isFiniteNonNegative(double value)
     return std::isfinite(value) && value >= 0.0;
 }
 
-// MIKI and DELANY are semi-empirical models of a porosity of 1: no viscosity and no porosity are asked for.
+// MikiModel and DelanyBazleyModel are semi-empirical models of a porosity of 1: no viscosity and no porosity are asked
+// for.
 bool isSemiEmpirical(const std::string& option)
 {
     return option == "MikiModel" || option == "DelanyBazleyModel";
@@ -71,7 +72,7 @@ std::optional<CardProblem> PoroElasticMatFormat::check(const PoroElasticMatCard&
             return problem;
     }
     // the skeleton is left out of the rigid and the semi-empirical models; the others need it (the
-    // lumped one may have its density in SRHO instead).
+    // lumped one may have its density in solidDensity instead).
     const bool needsSkeleton =
         card.simplifiedModel.empty() || (card.simplifiedModel == "LumpedMass" && card.solidDensity == 0.0);
     if (card.solidMatId != 0 && (card.simplifiedModel == "Rigid" || isSemiEmpirical(card.simplifiedModel)))
@@ -90,7 +91,7 @@ std::optional<CardProblem> PoroElasticMatFormat::check(const PoroElasticMatCard&
     if (card.solidDensity != 0.0 && card.simplifiedModel != "LumpedMass")
         return CardProblem{
             "card.bad-value",
-            std::string(CardProblem::FIELD) + " is for " + CardProblem::fieldNamed("simplifiedModel") + " LUMPED",
+            std::string(CardProblem::FIELD) + " is for " + CardProblem::fieldNamed("simplifiedModel") + " LumpedMass",
             "solidDensity"};
     if (!isSemiEmpirical(card.simplifiedModel))
     {

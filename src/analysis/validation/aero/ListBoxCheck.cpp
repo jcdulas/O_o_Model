@@ -3,7 +3,7 @@
 #include "oor/analysis/validation/engine/ValidationSupport.hpp"
 #include "oor/model/cards/aero/AeroBoxRanges.hpp"
 #include "oor/model/cards/aero/aeroBoxList/AeroBoxListTable.hpp"
-#include "oor/model/cards/aero/aeroFiniteSurfaceSpline6/AeroFiniteSurfaceSpline6Table.hpp"
+#include "oor/model/cards/aero/aeroFiniteSurfaceSpline/AeroFiniteSurfaceSplineTable.hpp"
 #include "oor/model/cards/aero/aeroNode/AeroNodeTable.hpp"
 #include "oor/model/cards/aero/aeroQuad4/AeroQuad4Table.hpp"
 #include "oor/model/cards/aero/aeroTria3/AeroTria3Table.hpp"
@@ -20,11 +20,11 @@ namespace
 
 // The items of an AeroBoxList are the boxes of the panels (a control surface, a spline, a component), the (x, y) points
 // of a Mach box surface, or the points and elements of an aerodynamic mesh (AeroNode, AeroQuad4, AeroTria3). An item
-// that none of them has moves nothing: the format reference does not call it an error, so this is a warning. A model
-// with no panel and no aerodynamic mesh has nothing to compare with (a deck split in several files) and is not judged.
-// Two AeroBoxLists hold other numbers and are not judged either: the VSLIST of an AeroFiniteSurfaceSpline6 whose VSTYPE
-// is STRUC lists structural shell elements, and the AeroBoxList of an AeroUserSpline is data for the spline server,
-// which has no meaning to the solver.
+// that none of them has moves nothing: the format does not call it an error, so this is a warning. A model with no
+// panel and no aerodynamic mesh has nothing to compare with (a deck split in several files) and is not judged. Two
+// AeroBoxLists hold other numbers and are not judged either: the surfaceElemListId of an AeroFiniteSurfaceSpline whose
+// surfaceKind is Structure lists structural shell elements, and the AeroBoxList of an AeroUserSpline is data for the
+// spline server, which has no meaning to the solver.
 class ListBoxCheck final : public ValidationCheck
 {
 public:
@@ -49,11 +49,11 @@ public:
         if (boxes.ranges().empty() && meshIds.empty())
             return;
         std::unordered_set<base::EntityId> otherLists;
-        forEachCard<model::AeroFiniteSurfaceSpline6Table>(
+        forEachCard<model::AeroFiniteSurfaceSplineTable>(
             model,
-            [&](const model::AeroFiniteSurfaceSpline6Card& card, model::CardLocation)
+            [&](const model::AeroFiniteSurfaceSplineCard& card, model::CardLocation)
             {
-                if (card.surfaceKind == model::AeroFiniteSurfaceSpline6SurfaceType::Struc)
+                if (card.surfaceKind == model::AeroFiniteSurfaceSplineSurfaceType::Struc)
                     otherLists.insert(card.surfaceElemListId);
             });
         forEachCard<model::AeroUserSplineTable>(model, [&](const model::AeroUserSplineCard& card, model::CardLocation)

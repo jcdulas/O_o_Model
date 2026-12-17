@@ -9,7 +9,7 @@ namespace oor::model
 namespace
 {
 
-// FLOAD1 is format reference field 3 of the first line; a loads line has seven (fields 3 to 9).
+// fatigueLoadIds is format field 3 of the first line; a loads line has seven (fields 3 to 9).
 constexpr int LOADS_PER_LINE = 7;
 constexpr int FIRST_LOAD_FORMAT_FIELD = 3;
 
@@ -37,7 +37,8 @@ std::optional<FatigueEventCard> FatigueEventFormat::read(FieldReader& reader)
         const std::string_view keyword = line == 0 ? std::string_view{} : reader.text(fatigueField(line, 2));
         if (!keyword.empty())
         {
-            // The line of the event name: the keyword NAME and the name in fields 3 to 9, the last line of the card.
+            // The line of the event name: the keyword entryName and the name in fields 3 to 9, the last line of the
+            // card.
             if (!(keyword == "Name"))
             {
                 reader.error("card.bad-value",

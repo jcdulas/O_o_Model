@@ -6,7 +6,7 @@ Read field positions from left to right within each table. A dash means the layo
 
 ## AxisymHarmonicProp
 
-The properties of the linear axisymmetric harmonic elements [AxisymQuad](elements.md#axisymquad) and [AxisymTria](elements.md#axisymtria).
+The properties of the linear axisymmetric harmonic elements [AxisymQuad9](elements.md#axisymquad9) and [AxisymTria](elements.md#axisymtria).
 
 **Record format and fields**
 
@@ -31,38 +31,6 @@ AxisymHarmonicProp;7;1;0;1
 [Model containing this record](../../../validation/models/rotordynamics/rotor_axisymmetric_sol107.oos)
 
 Reading the example gives `id = 7`, `matId = 1`, `frameId = 0`, `harmonicIndex = 1`.
-
-**Referenced records in this example**
-
-- [IsoMat](materials.md#isomat) via `matId = 1`.
-
-## AxisymShellProp
-
-The property of the axisymmetric line element [ShellAxisym](elements.md#shellaxisym).
-
-**Record format and fields**
-
-`AxisymShellProp;id;matId;thickness1;thickness2;analysisType`
-
-| Position | Field | Type | Default | Meaning and conventions |
-| ---: | --- | --- | --- | --- |
-| 1 | `id` | `integer` | Required | Identifier in the property namespace. |
-| 2 | `matId` | `integer` | Required | Material identifier used to retrieve the constitutive data. |
-| 3 | `thickness1` | `real` | — | Through-thickness dimension, in model length units. Entry 1. |
-| 4 | `thickness2` | `real` | 0.0 | Through-thickness dimension, in model length units. Entry 2. |
-| 5 | `analysisType` | `text` | — | Selects the analysis type for AxisymShellProp. |
-
-Accepted words: `Constant`, `Element`, `Heat`, `Structural`, `StructuralAndHeat`, `Table`.
-
-**Example record**
-
-~~~text
-AxisymShellProp;30;1;2.;;Structural
-~~~
-
-[Model containing this record](../../../validation/models/nonlinear_elements/sol400_axisymmetric_cohesive.oos)
-
-Reading the example gives `id = 30`, `matId = 1`, `thickness1 = 2.`, `analysisType = Structural`.
 
 **Referenced records in this example**
 
@@ -112,7 +80,7 @@ The following messages identify invalid input for the applicable field or form.
 BarProp;8;1;20.;40.;30.;50.
 ~~~
 
-[Model containing this record](../../../validation/models/card_namespaces/namespace_celas2_cbar.oos)
+[Model containing this record](../../../validation/models/card_namespaces/namespace_spring_bar.oos)
 
 Reading the example gives `id = 8`, `matId = 1`, `area = 20.`, `bendingInertia1 = 40.`.
 
@@ -202,6 +170,150 @@ BarShapeProp;107;1;;Box;20.;15.;1.5;2.
 [Model containing this record](../../../validation/models/sections/sections_model.oos)
 
 Reading the example gives `id = 107`, `matId = 1`, `kind = Box`.
+
+## Beam3Prop
+
+The property of a three-node beam element ([Beam3](elements.md#beam3)).
+
+**Record format and fields**
+
+`Beam3Prop;id;matId;area;bendingInertiaZ;bendingInertiaY;productInertiaYZ;torsionConstant;nonStructMass;stressPointCy;stressPointCz;stressPointDy;stressPointDz;stressPointEy;stressPointEz;stressPointFy;stressPointFz;stressOutputEndB;areaEndB;bendingInertiaZEndB;bendingInertiaYEndB;productInertiaYZEndB;torsionConstantEndB;nonStructMassEndB;stressPointCyEndB;stressPointCzEndB;stressPointDyEndB;stressPointDzEndB;stressPointEyEndB;stressPointEzEndB;stressPointFyEndB;stressPointFzEndB;stressOutputNodeC;areaNodeC;bendingInertiaZNodeC;bendingInertiaYNodeC;productInertiaYZNodeC;torsionConstantNodeC;nonStructMassNodeC;stressPointCyNodeC;stressPointCzNodeC;stressPointDyNodeC;stressPointDzNodeC;stressPointEyNodeC;stressPointEzNodeC;stressPointFyNodeC;stressPointFzNodeC;shearFactorY;shearFactorZ;neutralAxisY;neutralAxisZ;neutralAxisYEndB;neutralAxisZEndB;neutralAxisYNodeC;neutralAxisZNodeC;nsmCenterY;nsmCenterZ;nsmCenterYEndB;nsmCenterZEndB;nsmCenterYNodeC;nsmCenterZNodeC;nsmInertiaY;nsmInertiaZ;nsmInertiaYZ;nsmInertiaYEndB;nsmInertiaZEndB;nsmInertiaYZEndB;nsmInertiaYNodeC;nsmInertiaZNodeC;nsmInertiaYZNodeC;warpingCoefficient;warpingCoefficientEndB;warpingCoefficientNodeC;stressLocation;warpingAtC;warpingGradientYAtC;warpingGradientZAtC;warpingAtD;warpingGradientYAtD;warpingGradientZAtD;warpingAtE;warpingGradientYAtE;warpingGradientZAtE;warpingAtF;warpingGradientYAtF;warpingGradientZAtF;warpingAtCEndB;warpingGradientYAtCEndB;warpingGradientZAtCEndB;warpingAtDEndB;warpingGradientYAtDEndB;warpingGradientZAtDEndB;warpingAtEEndB;warpingGradientYAtEEndB;warpingGradientZAtEEndB;warpingAtFEndB;warpingGradientYAtFEndB;warpingGradientZAtFEndB;warpingAtCNodeC;warpingGradientYAtCNodeC;warpingGradientZAtCNodeC;warpingAtDNodeC;warpingGradientYAtDNodeC;warpingGradientZAtDNodeC;warpingAtENodeC;warpingGradientYAtENodeC;warpingGradientZAtENodeC;warpingAtFNodeC;warpingGradientYAtFNodeC;warpingGradientZAtFNodeC`
+
+| Position | Field | Type | Default | Meaning and conventions |
+| ---: | --- | --- | --- | --- |
+| 1 | `id` | `integer` | Required | Identifier in the property namespace. |
+| 2 | `matId` | `integer` | Required | Material identifier used to retrieve the constitutive data. |
+| 3 | `area` | `real` | Required | Surface or cross-sectional measure, in squared model length units. |
+| 4 | `bendingInertiaZ` | `real` | Required | Second moment of the section area for bending about the indicated local axis (length to the fourth power). |
+| 5 | `bendingInertiaY` | `real` | Required | Second moment of the section area for bending about the indicated local axis (length to the fourth power). |
+| 6 | `productInertiaYZ` | `real` | 0.0 | Product of section area about the local bending axes (length to the fourth power). |
+| 7 | `torsionConstant` | `real` | — | Section constant multiplying the shear modulus in torsional rigidity (length to the fourth power). |
+| 8 | `nonStructMass` | `real` | 0.0 | Additional mass distributed with the element or property; its geometric basis follows the section definition. |
+| 9 | `stressPointCy` | `real` | 0.0 | Local y coordinate of stress-recovery point C in the cross-section (length). |
+| 10 | `stressPointCz` | `real` | 0.0 | Local z coordinate of stress-recovery point C in the cross-section (length). |
+| 11 | `stressPointDy` | `real` | 0.0 | Local y coordinate of stress-recovery point D in the cross-section (length). |
+| 12 | `stressPointDz` | `real` | 0.0 | Local z coordinate of stress-recovery point D in the cross-section (length). |
+| 13 | `stressPointEy` | `real` | 0.0 | Local y coordinate of stress-recovery point E in the cross-section (length). |
+| 14 | `stressPointEz` | `real` | 0.0 | Local z coordinate of stress-recovery point E in the cross-section (length). |
+| 15 | `stressPointFy` | `real` | 0.0 | Local y coordinate of stress-recovery point F in the cross-section (length). |
+| 16 | `stressPointFz` | `real` | 0.0 | Local z coordinate of stress-recovery point F in the cross-section (length). |
+| 17 | `stressOutputEndB` | `text` | — | Controls stress recovery at the specified section location at end B. |
+| 18 | `areaEndB` | `real` | — | Cross-sectional area at end B (length squared). |
+| 19 | `bendingInertiaZEndB` | `real` | — | Second moment of the section area for bending about the indicated local axis at end B (length to the fourth power). |
+| 20 | `bendingInertiaYEndB` | `real` | — | Second moment of the section area for bending about the indicated local axis at end B (length to the fourth power). |
+| 21 | `productInertiaYZEndB` | `real` | — | Product of section area about the local bending axes at end B (length to the fourth power). |
+| 22 | `torsionConstantEndB` | `real` | — | Section torsion constant at end B; it multiplies the shear modulus in the torsional rigidity. |
+| 23 | `nonStructMassEndB` | `real` | — | Additional mass per unit member length at end B. |
+| 24 | `stressPointCyEndB` | `real` | 0.0 | Local y coordinate of stress-recovery point C at end B in the cross-section (length). |
+| 25 | `stressPointCzEndB` | `real` | 0.0 | Local z coordinate of stress-recovery point C at end B in the cross-section (length). |
+| 26 | `stressPointDyEndB` | `real` | 0.0 | Local y coordinate of stress-recovery point D at end B in the cross-section (length). |
+| 27 | `stressPointDzEndB` | `real` | 0.0 | Local z coordinate of stress-recovery point D at end B in the cross-section (length). |
+| 28 | `stressPointEyEndB` | `real` | 0.0 | Local y coordinate of stress-recovery point E at end B in the cross-section (length). |
+| 29 | `stressPointEzEndB` | `real` | 0.0 | Local z coordinate of stress-recovery point E at end B in the cross-section (length). |
+| 30 | `stressPointFyEndB` | `real` | 0.0 | Local y coordinate of stress-recovery point F at end B in the cross-section (length). |
+| 31 | `stressPointFzEndB` | `real` | 0.0 | Local z coordinate of stress-recovery point F at end B in the cross-section (length). |
+| 32 | `stressOutputNodeC` | `text` | — | Controls stress recovery at the specified section location at node C. |
+| 33 | `areaNodeC` | `real` | — | Cross-sectional area at node C (length squared). |
+| 34 | `bendingInertiaZNodeC` | `real` | — | Second moment of the section area for bending about the indicated local axis at node C (length to the fourth power). |
+| 35 | `bendingInertiaYNodeC` | `real` | — | Second moment of the section area for bending about the indicated local axis at node C (length to the fourth power). |
+| 36 | `productInertiaYZNodeC` | `real` | — | Product of section area about the local bending axes at node C (length to the fourth power). |
+| 37 | `torsionConstantNodeC` | `real` | — | Section torsion constant at node C; it multiplies the shear modulus in the torsional rigidity. |
+| 38 | `nonStructMassNodeC` | `real` | — | Additional mass per unit member length at node C. |
+| 39 | `stressPointCyNodeC` | `real` | 0.0 | Local y coordinate of stress-recovery point C at node C in the cross-section (length). |
+| 40 | `stressPointCzNodeC` | `real` | 0.0 | Local z coordinate of stress-recovery point C at node C in the cross-section (length). |
+| 41 | `stressPointDyNodeC` | `real` | 0.0 | Local y coordinate of stress-recovery point D at node C in the cross-section (length). |
+| 42 | `stressPointDzNodeC` | `real` | 0.0 | Local z coordinate of stress-recovery point D at node C in the cross-section (length). |
+| 43 | `stressPointEyNodeC` | `real` | 0.0 | Local y coordinate of stress-recovery point E at node C in the cross-section (length). |
+| 44 | `stressPointEzNodeC` | `real` | 0.0 | Local z coordinate of stress-recovery point E at node C in the cross-section (length). |
+| 45 | `stressPointFyNodeC` | `real` | 0.0 | Local y coordinate of stress-recovery point F at node C in the cross-section (length). |
+| 46 | `stressPointFzNodeC` | `real` | 0.0 | Local z coordinate of stress-recovery point F at node C in the cross-section (length). |
+| 47 | `shearFactorY` | `real` | 1.0 | Shear effectiveness factors in the local y and z directions. |
+| 48 | `shearFactorZ` | `real` | 1.0 | Correction multiplying the section shear response in local z. |
+| 49 | `neutralAxisY` | `real` | — | Local Y coordinate of the elastic neutral axis (length). |
+| 50 | `neutralAxisZ` | `real` | — | Local Z coordinate of the elastic neutral axis (length). |
+| 51 | `neutralAxisYEndB` | `real` | — | Local Y coordinate of the elastic neutral axis at end B (length). |
+| 52 | `neutralAxisZEndB` | `real` | — | Local Z coordinate of the elastic neutral axis at end B (length). |
+| 53 | `neutralAxisYNodeC` | `real` | — | Local Y coordinate of the elastic neutral axis at node C (length). |
+| 54 | `neutralAxisZNodeC` | `real` | — | Local Z coordinate of the elastic neutral axis at node C (length). |
+| 55 | `nsmCenterY` | `real` | — | Local Y coordinate of the centre of nonstructural mass (length). |
+| 56 | `nsmCenterZ` | `real` | — | Local Z coordinate of the centre of nonstructural mass (length). |
+| 57 | `nsmCenterYEndB` | `real` | — | Local Y coordinate of the centre of nonstructural mass at end B (length). |
+| 58 | `nsmCenterZEndB` | `real` | — | Local Z coordinate of the centre of nonstructural mass at end B (length). |
+| 59 | `nsmCenterYNodeC` | `real` | — | Local Y coordinate of the centre of nonstructural mass at node C (length). |
+| 60 | `nsmCenterZNodeC` | `real` | — | Local Z coordinate of the centre of nonstructural mass at node C (length). |
+| 61 | `nsmInertiaY` | `real` | — | Sectional mass moment or product of inertia of the nonstructural mass, about the indicated local axes. |
+| 62 | `nsmInertiaZ` | `real` | — | Sectional mass moment or product of inertia of the nonstructural mass, about the indicated local axes. |
+| 63 | `nsmInertiaYZ` | `real` | — | Sectional mass moment or product of inertia of the nonstructural mass, about the indicated local axes. |
+| 64 | `nsmInertiaYEndB` | `real` | — | Sectional mass moment or product of inertia of the nonstructural mass at end B, about the indicated local axes. |
+| 65 | `nsmInertiaZEndB` | `real` | — | Sectional mass moment or product of inertia of the nonstructural mass at end B, about the indicated local axes. |
+| 66 | `nsmInertiaYZEndB` | `real` | — | Sectional mass moment or product of inertia of the nonstructural mass at end B, about the indicated local axes. |
+| 67 | `nsmInertiaYNodeC` | `real` | — | Sectional mass moment or product of inertia of the nonstructural mass at node C, about the indicated local axes. |
+| 68 | `nsmInertiaZNodeC` | `real` | — | Sectional mass moment or product of inertia of the nonstructural mass at node C, about the indicated local axes. |
+| 69 | `nsmInertiaYZNodeC` | `real` | — | Sectional mass moment or product of inertia of the nonstructural mass at node C, about the indicated local axes. |
+| 70 | `warpingCoefficient` | `real` | — | Section coefficient for restrained warping. |
+| 71 | `warpingCoefficientEndB` | `real` | — | Section coefficient for restrained warping at end B. |
+| 72 | `warpingCoefficientNodeC` | `real` | — | Section coefficient for restrained warping at node C. |
+| 73 | `stressLocation` | `text` | — | Location in the element or section at which stress is evaluated. |
+| 74 | `warpingAtC` | `real` | — | Section warping function at recovery point C. |
+| 75 | `warpingGradientYAtC` | `real` | — | Derivative of the section warping function in local Y at recovery point C. |
+| 76 | `warpingGradientZAtC` | `real` | — | Derivative of the section warping function in local Z at recovery point C. |
+| 77 | `warpingAtD` | `real` | — | Section warping function at recovery point D. |
+| 78 | `warpingGradientYAtD` | `real` | — | Derivative of the section warping function in local Y at recovery point D. |
+| 79 | `warpingGradientZAtD` | `real` | — | Derivative of the section warping function in local Z at recovery point D. |
+| 80 | `warpingAtE` | `real` | — | Section warping function at recovery point E. |
+| 81 | `warpingGradientYAtE` | `real` | — | Derivative of the section warping function in local Y at recovery point E. |
+| 82 | `warpingGradientZAtE` | `real` | — | Derivative of the section warping function in local Z at recovery point E. |
+| 83 | `warpingAtF` | `real` | — | Section warping function at recovery point F. |
+| 84 | `warpingGradientYAtF` | `real` | — | Derivative of the section warping function in local Y at recovery point F. |
+| 85 | `warpingGradientZAtF` | `real` | — | Derivative of the section warping function in local Z at recovery point F. |
+| 86 | `warpingAtCEndB` | `real` | — | Section warping function at recovery point C at end B. |
+| 87 | `warpingGradientYAtCEndB` | `real` | — | Derivative of the section warping function in local Y at recovery point C at end B. |
+| 88 | `warpingGradientZAtCEndB` | `real` | — | Derivative of the section warping function in local Z at recovery point C at end B. |
+| 89 | `warpingAtDEndB` | `real` | — | Section warping function at recovery point D at end B. |
+| 90 | `warpingGradientYAtDEndB` | `real` | — | Derivative of the section warping function in local Y at recovery point D at end B. |
+| 91 | `warpingGradientZAtDEndB` | `real` | — | Derivative of the section warping function in local Z at recovery point D at end B. |
+| 92 | `warpingAtEEndB` | `real` | — | Section warping function at recovery point E at end B. |
+| 93 | `warpingGradientYAtEEndB` | `real` | — | Derivative of the section warping function in local Y at recovery point E at end B. |
+| 94 | `warpingGradientZAtEEndB` | `real` | — | Derivative of the section warping function in local Z at recovery point E at end B. |
+| 95 | `warpingAtFEndB` | `real` | — | Section warping function at recovery point F at end B. |
+| 96 | `warpingGradientYAtFEndB` | `real` | — | Derivative of the section warping function in local Y at recovery point F at end B. |
+| 97 | `warpingGradientZAtFEndB` | `real` | — | Derivative of the section warping function in local Z at recovery point F at end B. |
+| 98 | `warpingAtCNodeC` | `real` | — | Section warping function at recovery point C at node C. |
+| 99 | `warpingGradientYAtCNodeC` | `real` | — | Derivative of the section warping function in local Y at recovery point C at node C. |
+| 100 | `warpingGradientZAtCNodeC` | `real` | — | Derivative of the section warping function in local Z at recovery point C at node C. |
+| 101 | `warpingAtDNodeC` | `real` | — | Section warping function at recovery point D at node C. |
+| 102 | `warpingGradientYAtDNodeC` | `real` | — | Derivative of the section warping function in local Y at recovery point D at node C. |
+| 103 | `warpingGradientZAtDNodeC` | `real` | — | Derivative of the section warping function in local Z at recovery point D at node C. |
+| 104 | `warpingAtENodeC` | `real` | — | Section warping function at recovery point E at node C. |
+| 105 | `warpingGradientYAtENodeC` | `real` | — | Derivative of the section warping function in local Y at recovery point E at node C. |
+| 106 | `warpingGradientZAtENodeC` | `real` | — | Derivative of the section warping function in local Z at recovery point E at node C. |
+| 107 | `warpingAtFNodeC` | `real` | — | Section warping function at recovery point F at node C. |
+| 108 | `warpingGradientYAtFNodeC` | `real` | — | Derivative of the section warping function in local Y at recovery point F at node C. |
+| 109 | `warpingGradientZAtFNodeC` | `real` | — | Derivative of the section warping function in local Z at recovery point F at node C. |
+
+Accepted words: `GaussPoints`, `Nodes`, `Yes`, `YesSameAsEndA`.
+
+**Model diagnostics**
+
+The following messages identify invalid input for the applicable field or form.
+
+- `id` — the property ID must be a positive integer.
+- `matId` — the material ID must be a positive integer.
+- `warpingAtC` — a warping value needs the warping fields to be given.
+
+**Example record**
+
+~~~text
+Beam3Prop;3;1;20.;40.;30.;0.;50.;0.001
+~~~
+
+[Model containing this record](../../../validation/models/mass_geometry/mass_gpwg_elements.oos)
+
+Reading the example gives `id = 3`, `matId = 1`, `area = 20.`, `bendingInertiaZ = 40.`.
+
+**Referenced records in this example**
+
+- [IsoMat](materials.md#isomat) via `matId = 1`.
 
 ## BeamLumpedAreaProp
 
@@ -471,150 +583,6 @@ BeamProp;2;1;20.;40.;30.;0.;50.
 
 [Model containing this record](../../../validation/models/mass_geometry/geometry_orientation_cd.oos)
 
-## BeamProp3
-
-The property of a three-node beam element ([Beam3](elements.md#beam3)).
-
-**Record format and fields**
-
-`BeamProp3;id;matId;area;bendingInertiaZ;bendingInertiaY;productInertiaYZ;torsionConstant;nonStructMass;stressPointCy;stressPointCz;stressPointDy;stressPointDz;stressPointEy;stressPointEz;stressPointFy;stressPointFz;stressOutputEndB;areaEndB;bendingInertiaZEndB;bendingInertiaYEndB;productInertiaYZEndB;torsionConstantEndB;nonStructMassEndB;stressPointCyEndB;stressPointCzEndB;stressPointDyEndB;stressPointDzEndB;stressPointEyEndB;stressPointEzEndB;stressPointFyEndB;stressPointFzEndB;stressOutputNodeC;areaNodeC;bendingInertiaZNodeC;bendingInertiaYNodeC;productInertiaYZNodeC;torsionConstantNodeC;nonStructMassNodeC;stressPointCyNodeC;stressPointCzNodeC;stressPointDyNodeC;stressPointDzNodeC;stressPointEyNodeC;stressPointEzNodeC;stressPointFyNodeC;stressPointFzNodeC;shearFactorY;shearFactorZ;neutralAxisY;neutralAxisZ;neutralAxisYEndB;neutralAxisZEndB;neutralAxisYNodeC;neutralAxisZNodeC;nsmCenterY;nsmCenterZ;nsmCenterYEndB;nsmCenterZEndB;nsmCenterYNodeC;nsmCenterZNodeC;nsmInertiaY;nsmInertiaZ;nsmInertiaYZ;nsmInertiaYEndB;nsmInertiaZEndB;nsmInertiaYZEndB;nsmInertiaYNodeC;nsmInertiaZNodeC;nsmInertiaYZNodeC;warpingCoefficient;warpingCoefficientEndB;warpingCoefficientNodeC;stressLocation;warpingAtC;warpingGradientYAtC;warpingGradientZAtC;warpingAtD;warpingGradientYAtD;warpingGradientZAtD;warpingAtE;warpingGradientYAtE;warpingGradientZAtE;warpingAtF;warpingGradientYAtF;warpingGradientZAtF;warpingAtCEndB;warpingGradientYAtCEndB;warpingGradientZAtCEndB;warpingAtDEndB;warpingGradientYAtDEndB;warpingGradientZAtDEndB;warpingAtEEndB;warpingGradientYAtEEndB;warpingGradientZAtEEndB;warpingAtFEndB;warpingGradientYAtFEndB;warpingGradientZAtFEndB;warpingAtCNodeC;warpingGradientYAtCNodeC;warpingGradientZAtCNodeC;warpingAtDNodeC;warpingGradientYAtDNodeC;warpingGradientZAtDNodeC;warpingAtENodeC;warpingGradientYAtENodeC;warpingGradientZAtENodeC;warpingAtFNodeC;warpingGradientYAtFNodeC;warpingGradientZAtFNodeC`
-
-| Position | Field | Type | Default | Meaning and conventions |
-| ---: | --- | --- | --- | --- |
-| 1 | `id` | `integer` | Required | Identifier in the property namespace. |
-| 2 | `matId` | `integer` | Required | Material identifier used to retrieve the constitutive data. |
-| 3 | `area` | `real` | Required | Surface or cross-sectional measure, in squared model length units. |
-| 4 | `bendingInertiaZ` | `real` | Required | Second moment of the section area for bending about the indicated local axis (length to the fourth power). |
-| 5 | `bendingInertiaY` | `real` | Required | Second moment of the section area for bending about the indicated local axis (length to the fourth power). |
-| 6 | `productInertiaYZ` | `real` | 0.0 | Product of section area about the local bending axes (length to the fourth power). |
-| 7 | `torsionConstant` | `real` | — | Section constant multiplying the shear modulus in torsional rigidity (length to the fourth power). |
-| 8 | `nonStructMass` | `real` | 0.0 | Additional mass distributed with the element or property; its geometric basis follows the section definition. |
-| 9 | `stressPointCy` | `real` | 0.0 | Local y coordinate of stress-recovery point C in the cross-section (length). |
-| 10 | `stressPointCz` | `real` | 0.0 | Local z coordinate of stress-recovery point C in the cross-section (length). |
-| 11 | `stressPointDy` | `real` | 0.0 | Local y coordinate of stress-recovery point D in the cross-section (length). |
-| 12 | `stressPointDz` | `real` | 0.0 | Local z coordinate of stress-recovery point D in the cross-section (length). |
-| 13 | `stressPointEy` | `real` | 0.0 | Local y coordinate of stress-recovery point E in the cross-section (length). |
-| 14 | `stressPointEz` | `real` | 0.0 | Local z coordinate of stress-recovery point E in the cross-section (length). |
-| 15 | `stressPointFy` | `real` | 0.0 | Local y coordinate of stress-recovery point F in the cross-section (length). |
-| 16 | `stressPointFz` | `real` | 0.0 | Local z coordinate of stress-recovery point F in the cross-section (length). |
-| 17 | `stressOutputEndB` | `text` | — | Controls stress recovery at the specified section location at end B. |
-| 18 | `areaEndB` | `real` | — | Cross-sectional area at end B (length squared). |
-| 19 | `bendingInertiaZEndB` | `real` | — | Second moment of the section area for bending about the indicated local axis at end B (length to the fourth power). |
-| 20 | `bendingInertiaYEndB` | `real` | — | Second moment of the section area for bending about the indicated local axis at end B (length to the fourth power). |
-| 21 | `productInertiaYZEndB` | `real` | — | Product of section area about the local bending axes at end B (length to the fourth power). |
-| 22 | `torsionConstantEndB` | `real` | — | Section torsion constant at end B; it multiplies the shear modulus in the torsional rigidity. |
-| 23 | `nonStructMassEndB` | `real` | — | Additional mass per unit member length at end B. |
-| 24 | `stressPointCyEndB` | `real` | 0.0 | Local y coordinate of stress-recovery point C at end B in the cross-section (length). |
-| 25 | `stressPointCzEndB` | `real` | 0.0 | Local z coordinate of stress-recovery point C at end B in the cross-section (length). |
-| 26 | `stressPointDyEndB` | `real` | 0.0 | Local y coordinate of stress-recovery point D at end B in the cross-section (length). |
-| 27 | `stressPointDzEndB` | `real` | 0.0 | Local z coordinate of stress-recovery point D at end B in the cross-section (length). |
-| 28 | `stressPointEyEndB` | `real` | 0.0 | Local y coordinate of stress-recovery point E at end B in the cross-section (length). |
-| 29 | `stressPointEzEndB` | `real` | 0.0 | Local z coordinate of stress-recovery point E at end B in the cross-section (length). |
-| 30 | `stressPointFyEndB` | `real` | 0.0 | Local y coordinate of stress-recovery point F at end B in the cross-section (length). |
-| 31 | `stressPointFzEndB` | `real` | 0.0 | Local z coordinate of stress-recovery point F at end B in the cross-section (length). |
-| 32 | `stressOutputNodeC` | `text` | — | Controls stress recovery at the specified section location at node C. |
-| 33 | `areaNodeC` | `real` | — | Cross-sectional area at node C (length squared). |
-| 34 | `bendingInertiaZNodeC` | `real` | — | Second moment of the section area for bending about the indicated local axis at node C (length to the fourth power). |
-| 35 | `bendingInertiaYNodeC` | `real` | — | Second moment of the section area for bending about the indicated local axis at node C (length to the fourth power). |
-| 36 | `productInertiaYZNodeC` | `real` | — | Product of section area about the local bending axes at node C (length to the fourth power). |
-| 37 | `torsionConstantNodeC` | `real` | — | Section torsion constant at node C; it multiplies the shear modulus in the torsional rigidity. |
-| 38 | `nonStructMassNodeC` | `real` | — | Additional mass per unit member length at node C. |
-| 39 | `stressPointCyNodeC` | `real` | 0.0 | Local y coordinate of stress-recovery point C at node C in the cross-section (length). |
-| 40 | `stressPointCzNodeC` | `real` | 0.0 | Local z coordinate of stress-recovery point C at node C in the cross-section (length). |
-| 41 | `stressPointDyNodeC` | `real` | 0.0 | Local y coordinate of stress-recovery point D at node C in the cross-section (length). |
-| 42 | `stressPointDzNodeC` | `real` | 0.0 | Local z coordinate of stress-recovery point D at node C in the cross-section (length). |
-| 43 | `stressPointEyNodeC` | `real` | 0.0 | Local y coordinate of stress-recovery point E at node C in the cross-section (length). |
-| 44 | `stressPointEzNodeC` | `real` | 0.0 | Local z coordinate of stress-recovery point E at node C in the cross-section (length). |
-| 45 | `stressPointFyNodeC` | `real` | 0.0 | Local y coordinate of stress-recovery point F at node C in the cross-section (length). |
-| 46 | `stressPointFzNodeC` | `real` | 0.0 | Local z coordinate of stress-recovery point F at node C in the cross-section (length). |
-| 47 | `shearFactorY` | `real` | 1.0 | Shear effectiveness factors in the local y and z directions. |
-| 48 | `shearFactorZ` | `real` | 1.0 | Correction multiplying the section shear response in local z. |
-| 49 | `neutralAxisY` | `real` | — | Local Y coordinate of the elastic neutral axis (length). |
-| 50 | `neutralAxisZ` | `real` | — | Local Z coordinate of the elastic neutral axis (length). |
-| 51 | `neutralAxisYEndB` | `real` | — | Local Y coordinate of the elastic neutral axis at end B (length). |
-| 52 | `neutralAxisZEndB` | `real` | — | Local Z coordinate of the elastic neutral axis at end B (length). |
-| 53 | `neutralAxisYNodeC` | `real` | — | Local Y coordinate of the elastic neutral axis at node C (length). |
-| 54 | `neutralAxisZNodeC` | `real` | — | Local Z coordinate of the elastic neutral axis at node C (length). |
-| 55 | `nsmCenterY` | `real` | — | Local Y coordinate of the centre of nonstructural mass (length). |
-| 56 | `nsmCenterZ` | `real` | — | Local Z coordinate of the centre of nonstructural mass (length). |
-| 57 | `nsmCenterYEndB` | `real` | — | Local Y coordinate of the centre of nonstructural mass at end B (length). |
-| 58 | `nsmCenterZEndB` | `real` | — | Local Z coordinate of the centre of nonstructural mass at end B (length). |
-| 59 | `nsmCenterYNodeC` | `real` | — | Local Y coordinate of the centre of nonstructural mass at node C (length). |
-| 60 | `nsmCenterZNodeC` | `real` | — | Local Z coordinate of the centre of nonstructural mass at node C (length). |
-| 61 | `nsmInertiaY` | `real` | — | Sectional mass moment or product of inertia of the nonstructural mass, about the indicated local axes. |
-| 62 | `nsmInertiaZ` | `real` | — | Sectional mass moment or product of inertia of the nonstructural mass, about the indicated local axes. |
-| 63 | `nsmInertiaYZ` | `real` | — | Sectional mass moment or product of inertia of the nonstructural mass, about the indicated local axes. |
-| 64 | `nsmInertiaYEndB` | `real` | — | Sectional mass moment or product of inertia of the nonstructural mass at end B, about the indicated local axes. |
-| 65 | `nsmInertiaZEndB` | `real` | — | Sectional mass moment or product of inertia of the nonstructural mass at end B, about the indicated local axes. |
-| 66 | `nsmInertiaYZEndB` | `real` | — | Sectional mass moment or product of inertia of the nonstructural mass at end B, about the indicated local axes. |
-| 67 | `nsmInertiaYNodeC` | `real` | — | Sectional mass moment or product of inertia of the nonstructural mass at node C, about the indicated local axes. |
-| 68 | `nsmInertiaZNodeC` | `real` | — | Sectional mass moment or product of inertia of the nonstructural mass at node C, about the indicated local axes. |
-| 69 | `nsmInertiaYZNodeC` | `real` | — | Sectional mass moment or product of inertia of the nonstructural mass at node C, about the indicated local axes. |
-| 70 | `warpingCoefficient` | `real` | — | Section coefficient for restrained warping. |
-| 71 | `warpingCoefficientEndB` | `real` | — | Section coefficient for restrained warping at end B. |
-| 72 | `warpingCoefficientNodeC` | `real` | — | Section coefficient for restrained warping at node C. |
-| 73 | `stressLocation` | `text` | — | Location in the element or section at which stress is evaluated. |
-| 74 | `warpingAtC` | `real` | — | Section warping function at recovery point C. |
-| 75 | `warpingGradientYAtC` | `real` | — | Derivative of the section warping function in local Y at recovery point C. |
-| 76 | `warpingGradientZAtC` | `real` | — | Derivative of the section warping function in local Z at recovery point C. |
-| 77 | `warpingAtD` | `real` | — | Section warping function at recovery point D. |
-| 78 | `warpingGradientYAtD` | `real` | — | Derivative of the section warping function in local Y at recovery point D. |
-| 79 | `warpingGradientZAtD` | `real` | — | Derivative of the section warping function in local Z at recovery point D. |
-| 80 | `warpingAtE` | `real` | — | Section warping function at recovery point E. |
-| 81 | `warpingGradientYAtE` | `real` | — | Derivative of the section warping function in local Y at recovery point E. |
-| 82 | `warpingGradientZAtE` | `real` | — | Derivative of the section warping function in local Z at recovery point E. |
-| 83 | `warpingAtF` | `real` | — | Section warping function at recovery point F. |
-| 84 | `warpingGradientYAtF` | `real` | — | Derivative of the section warping function in local Y at recovery point F. |
-| 85 | `warpingGradientZAtF` | `real` | — | Derivative of the section warping function in local Z at recovery point F. |
-| 86 | `warpingAtCEndB` | `real` | — | Section warping function at recovery point C at end B. |
-| 87 | `warpingGradientYAtCEndB` | `real` | — | Derivative of the section warping function in local Y at recovery point C at end B. |
-| 88 | `warpingGradientZAtCEndB` | `real` | — | Derivative of the section warping function in local Z at recovery point C at end B. |
-| 89 | `warpingAtDEndB` | `real` | — | Section warping function at recovery point D at end B. |
-| 90 | `warpingGradientYAtDEndB` | `real` | — | Derivative of the section warping function in local Y at recovery point D at end B. |
-| 91 | `warpingGradientZAtDEndB` | `real` | — | Derivative of the section warping function in local Z at recovery point D at end B. |
-| 92 | `warpingAtEEndB` | `real` | — | Section warping function at recovery point E at end B. |
-| 93 | `warpingGradientYAtEEndB` | `real` | — | Derivative of the section warping function in local Y at recovery point E at end B. |
-| 94 | `warpingGradientZAtEEndB` | `real` | — | Derivative of the section warping function in local Z at recovery point E at end B. |
-| 95 | `warpingAtFEndB` | `real` | — | Section warping function at recovery point F at end B. |
-| 96 | `warpingGradientYAtFEndB` | `real` | — | Derivative of the section warping function in local Y at recovery point F at end B. |
-| 97 | `warpingGradientZAtFEndB` | `real` | — | Derivative of the section warping function in local Z at recovery point F at end B. |
-| 98 | `warpingAtCNodeC` | `real` | — | Section warping function at recovery point C at node C. |
-| 99 | `warpingGradientYAtCNodeC` | `real` | — | Derivative of the section warping function in local Y at recovery point C at node C. |
-| 100 | `warpingGradientZAtCNodeC` | `real` | — | Derivative of the section warping function in local Z at recovery point C at node C. |
-| 101 | `warpingAtDNodeC` | `real` | — | Section warping function at recovery point D at node C. |
-| 102 | `warpingGradientYAtDNodeC` | `real` | — | Derivative of the section warping function in local Y at recovery point D at node C. |
-| 103 | `warpingGradientZAtDNodeC` | `real` | — | Derivative of the section warping function in local Z at recovery point D at node C. |
-| 104 | `warpingAtENodeC` | `real` | — | Section warping function at recovery point E at node C. |
-| 105 | `warpingGradientYAtENodeC` | `real` | — | Derivative of the section warping function in local Y at recovery point E at node C. |
-| 106 | `warpingGradientZAtENodeC` | `real` | — | Derivative of the section warping function in local Z at recovery point E at node C. |
-| 107 | `warpingAtFNodeC` | `real` | — | Section warping function at recovery point F at node C. |
-| 108 | `warpingGradientYAtFNodeC` | `real` | — | Derivative of the section warping function in local Y at recovery point F at node C. |
-| 109 | `warpingGradientZAtFNodeC` | `real` | — | Derivative of the section warping function in local Z at recovery point F at node C. |
-
-Accepted words: `GaussPoints`, `Nodes`, `Yes`, `YesSameAsEndA`.
-
-**Model diagnostics**
-
-The following messages identify invalid input for the applicable field or form.
-
-- `id` — the property ID must be a positive integer.
-- `matId` — the material ID must be a positive integer.
-- `warpingAtC` — a warping value needs the warping fields to be given.
-
-**Example record**
-
-~~~text
-BeamProp3;3;1;20.;40.;30.;0.;50.;0.001
-~~~
-
-[Model containing this record](../../../validation/models/mass_geometry/mass_gpwg_elements.oos)
-
-Reading the example gives `id = 3`, `matId = 1`, `area = 20.`, `bendingInertiaZ = 40.`.
-
-**Referenced records in this example**
-
-- [IsoMat](materials.md#isomat) via `matId = 1`.
-
 ## BeamShapeProp
 
 A beam property given by the dimensions of its cross-section, possibly different at several stations along the element.
@@ -860,13 +828,254 @@ BeamShapeProp;207;1;;Box;20.;15.;1.5;2.
 
 [Model containing this record](../../../validation/models/sections/sections_model.oos)
 
-## BushProp
+## Bushing1DProp
+
+The property of a rod type spring-and-damper ([Bushing1D](elements.md#bushing1d)).
+
+**Record format and fields**
+
+`Bushing1DProp;id;stiffness;damping;mass;stressFactor;strainFactor;<keyed sections>`
+
+| Position | Field | Type | Default | Meaning and conventions |
+| ---: | --- | --- | --- | --- |
+| 1 | `id` | `integer` | Required | Identifier in the property namespace. |
+| 2 | `stiffness` | `real` | 0.0 | Elastic restoring coefficient relating generalized force to the associated displacement. |
+| 3 | `damping` | `real` | 0.0 | Dissipative coefficient of the selected connection, material or response law. |
+| 4 | `mass` | `real` | 0.0 | Inertial mass associated with the selected component or body. |
+| 5 | `stressFactor` | `real` | 0.0 | Multiplier for stress. |
+| 6 | `strainFactor` | `real` | 0.0 | Multiplier for strain. |
+
+**Keyed sections in `behaviors`**
+
+Begin each section with its key, then write its fixed fields and any counted list.
+
+**Section `ShockAbsorber`**
+
+| Position | Field | Type | Default | Meaning and conventions |
+| ---: | --- | --- | --- | --- |
+| 1 | `kind` | `text` | — | Selects the kind for shockAbsorber. |
+| 2 | `dampingTension` | `real` | — | Damping on the tensile branch of the force–velocity relation. |
+| 3 | `dampingCompression` | `real` | — | Damping on the compressive branch of the force–velocity relation. |
+| 4 | `velocityExponentTension` | `real` | — | Exponent on velocity in the tensile damping law. |
+| 5 | `velocityExponentCompression` | `real` | — | Exponent on velocity in the compressive damping law. |
+| 6 | `scaleTableId` | `integer` | — | Table supplying the variation of scale. |
+| 7 | `scaleTensionEquationId` | `integer` | — | Identifier selecting the scale tension equation record or set. |
+| 8 | `scaleCompressionEquationId` | `integer` | — | Identifier selecting the scale compression equation record or set. |
+| 9 | `scaleTensionDerivativeEquationId` | `integer` | — | Identifier selecting the scale tension derivative equation record or set. |
+| 10 | `scaleCompressionDerivativeEquationId` | `integer` | — | Identifier selecting the scale compression derivative equation record or set. |
+
+**Section `Spring`**
+
+| Position | Field | Type | Default | Meaning and conventions |
+| ---: | --- | --- | --- | --- |
+| 1 | `kind` | `text` | — | Selects the kind for spring. |
+| 2 | `tensionCurveId` | `integer` | — | Identifier selecting the tension curve record or set. |
+| 3 | `compressionCurveId` | `integer` | — | Identifier selecting the compression curve record or set. |
+| 4 | `tensionDisplacementDerivativeId` | `integer` | — | Identifier selecting the tension displacement derivative record or set. |
+| 5 | `compressionDisplacementDerivativeId` | `integer` | — | Identifier selecting the compression displacement derivative record or set. |
+
+**Section `Damper`**
+
+| Position | Field | Type | Default | Meaning and conventions |
+| ---: | --- | --- | --- | --- |
+| 1 | `kind` | `text` | — | Selects the kind for damper. |
+| 2 | `tensionCurveId` | `integer` | — | Identifier selecting the tension curve record or set. |
+| 3 | `compressionCurveId` | `integer` | — | Identifier selecting the compression curve record or set. |
+| 4 | `tensionVelocityDerivativeId` | `integer` | — | Identifier selecting the tension velocity derivative record or set. |
+| 5 | `compressionVelocityDerivativeId` | `integer` | — | Identifier selecting the compression velocity derivative record or set. |
+
+**Section `General`**
+
+| Position | Field | Type | Default | Meaning and conventions |
+| ---: | --- | --- | --- | --- |
+| 1 | `kind` | `text` | — | Selects the kind for general. |
+| 2 | `tensionCurveId` | `integer` | — | Identifier selecting the tension curve record or set. |
+| 3 | `compressionCurveId` | `integer` | — | Identifier selecting the compression curve record or set. |
+| 4 | `tensionDisplacementDerivativeId` | `integer` | — | Identifier selecting the tension displacement derivative record or set. |
+| 5 | `compressionDisplacementDerivativeId` | `integer` | — | Identifier selecting the compression displacement derivative record or set. |
+| 6 | `tensionVelocityDerivativeId` | `integer` | — | Identifier selecting the tension velocity derivative record or set. |
+| 7 | `compressionVelocityDerivativeId` | `integer` | — | Identifier selecting the compression velocity derivative record or set. |
+
+Accepted words: `Damper`, `Equation`, `General`, `ShockAbsorber`, `Spring`, `Table`.
+
+**Model diagnostics**
+
+The following messages identify invalid input for the applicable field or form.
+
+- `id` — the property ID must be a positive integer.
+- `scaleTableId` — the table and equation IDs must not be negative.
+
+**Example record**
+
+~~~text
+Bushing1DProp;20;5.E+4;2.;;0.5;2.
+~~~
+
+[Model containing this record](../../../validation/models/common/elements_model.oos)
+
+Reading the example gives `id = 20`, `stiffness = 5.E+4`, `damping = 2.`, `stressFactor = 0.5`.
+
+## Bushing2DProp
+
+The linear and nonlinear properties of the two-dimensional bush [Bushing2D](elements.md#bushing2d).
+
+**Record format and fields**
+
+Forms: `squeezeFilm`, `crossTerms`, `plain`.
+
+### Bushing2DProp: squeezeFilm
+
+Form `squeezeFilm`, when `secondLineOption` is `SqueezeFilm`.
+
+`Bushing2DProp;id;stiffness11;stiffness22;damping11;damping22;mass11;mass22;secondLineOption;bearingDiameter;bearingLength;bearingClearance;bearingModel;viscosity;vaporPressure;portCount;pressure1;portAngle1;pressure2;portAngle2;offset1;offset2`
+
+| Position | Field | Type | Default | Meaning and conventions |
+| ---: | --- | --- | --- | --- |
+| 1 | `id` | `integer` | Required | Identifier in the property namespace. |
+| 2 | `stiffness11` | `real` | Required | Elastic restoring coefficient relating generalized force to the associated displacement. Entry 11. |
+| 3 | `stiffness22` | `real` | Required | Elastic restoring coefficient relating generalized force to the associated displacement. Entry 22. |
+| 4 | `damping11` | `real` | 0.0 | Dissipative coefficient of the selected connection, material or response law. Entry 11. |
+| 5 | `damping22` | `real` | 0.0 | Dissipative coefficient of the selected connection, material or response law. Entry 22. |
+| 6 | `mass11` | `real` | 0.0 | Inertial mass associated with the selected component or body. Entry 11. |
+| 7 | `mass22` | `real` | 0.0 | Inertial mass associated with the selected component or body. Entry 22. |
+| 8 | `secondLineOption` | `text` | — | Selects the second line option for Bushing2DProp. |
+| 9 | `bearingDiameter` | `real` | Required | Bearing diameter (length). |
+| 10 | `bearingLength` | `real` | Required | Bearing length (length). |
+| 11 | `bearingClearance` | `real` | Required | Clearance between the bearing and journal surfaces (length). |
+| 12 | `bearingModel` | `text` | Long | Selects the formulation used to evaluate the bearing response. |
+| 13 | `viscosity` | `real` | Required | Viscous response coefficient in the selected constitutive or flow law. |
+| 14 | `vaporPressure` | `real` | Required | Vapor pressure (force per area). |
+| 15 | `portCount` | `integer` | Required | Number of port entries. |
+| 16 | `pressure1` | `real` | Required | Normal force per unit area, in the model’s pressure units. Entry 1. |
+| 17 | `portAngle1` | `real` | Required | Angular position of lubricant port 1 around the bearing. |
+| 18 | `pressure2` | `real` | — | Normal force per unit area, in the model’s pressure units. Entry 2. |
+| 19 | `portAngle2` | `real` | — | Angular position of lubricant port 2 around the bearing. |
+| 20 | `offset1` | `real` | 0.0 | Shift from the reference location or value in the convention of this entry. Entry 1. |
+| 21 | `offset2` | `real` | 0.0 | Shift from the reference location or value in the convention of this entry. Entry 2. |
+
+### Bushing2DProp: crossTerms
+
+Form `crossTerms`, when `secondLineOption` is `Cross`.
+
+`Bushing2DProp;id;stiffness11;stiffness22;damping11;damping22;mass11;mass22;secondLineOption;stiffness12;stiffness21;damping12;damping21;mass12;mass21`
+
+| Position | Field | Type | Default | Meaning and conventions |
+| ---: | --- | --- | --- | --- |
+| 1 | `id` | `integer` | Required | Identifier in the property namespace. |
+| 2 | `stiffness11` | `real` | Required | Elastic restoring coefficient relating generalized force to the associated displacement. Entry 11. |
+| 3 | `stiffness22` | `real` | Required | Elastic restoring coefficient relating generalized force to the associated displacement. Entry 22. |
+| 4 | `damping11` | `real` | 0.0 | Dissipative coefficient of the selected connection, material or response law. Entry 11. |
+| 5 | `damping22` | `real` | 0.0 | Dissipative coefficient of the selected connection, material or response law. Entry 22. |
+| 6 | `mass11` | `real` | 0.0 | Inertial mass associated with the selected component or body. Entry 11. |
+| 7 | `mass22` | `real` | 0.0 | Inertial mass associated with the selected component or body. Entry 22. |
+| 8 | `secondLineOption` | `text` | — | Selects the second line option for Bushing2DProp. |
+| 9 | `stiffness12` | `real` | 0.0 | Elastic restoring coefficient relating generalized force to the associated displacement. Entry 12. |
+| 10 | `stiffness21` | `real` | 0.0 | Elastic restoring coefficient relating generalized force to the associated displacement. Entry 21. |
+| 11 | `damping12` | `real` | 0.0 | Dissipative coefficient of the selected connection, material or response law. Entry 12. |
+| 12 | `damping21` | `real` | 0.0 | Dissipative coefficient of the selected connection, material or response law. Entry 21. |
+| 13 | `mass12` | `real` | 0.0 | Inertial mass associated with the selected component or body. Entry 12. |
+| 14 | `mass21` | `real` | 0.0 | Inertial mass associated with the selected component or body. Entry 21. |
+
+### Bushing2DProp: plain
+
+Form `plain`, for every other record.
+
+`Bushing2DProp;id;stiffness11;stiffness22;damping11;damping22;mass11;mass22`
+
+| Position | Field | Type | Default | Meaning and conventions |
+| ---: | --- | --- | --- | --- |
+| 1 | `id` | `integer` | Required | Identifier in the property namespace. |
+| 2 | `stiffness11` | `real` | Required | Elastic restoring coefficient relating generalized force to the associated displacement. Entry 11. |
+| 3 | `stiffness22` | `real` | Required | Elastic restoring coefficient relating generalized force to the associated displacement. Entry 22. |
+| 4 | `damping11` | `real` | 0.0 | Dissipative coefficient of the selected connection, material or response law. Entry 11. |
+| 5 | `damping22` | `real` | 0.0 | Dissipative coefficient of the selected connection, material or response law. Entry 22. |
+| 6 | `mass11` | `real` | 0.0 | Inertial mass associated with the selected component or body. Entry 11. |
+| 7 | `mass22` | `real` | 0.0 | Inertial mass associated with the selected component or body. Entry 22. |
+
+Accepted words: `Constant`, `Cross`, `Element`, `Long`, `Short`, `SqueezeFilm`, `Table`.
+
+**Model diagnostics**
+
+The following messages identify invalid input for the applicable field or form.
+
+- `crossCoupling` — the card has the SqueezeFilm option or the Cross option, not both.
+
+**Example record**
+
+~~~text
+Bushing2DProp;21;1.E+4;1.E+4;1.;1.
+~~~
+
+[Model containing this record](../../../validation/models/linear_elements/rotor_bush2d_freq.oos)
+
+## Bushing2DPropFreq
+
+The frequency dependent stiffness, damping and mass of the [Bushing2DProp](properties.md#bushing2dprop) with the same ID, each term given by the [TableDynamic](tables.md#tabledynamic) that holds its variation against frequency.
+
+**Record format and fields**
+
+`Bushing2DPropFreq;id;<keyed sections>`
+
+| Position | Field | Type | Default | Meaning and conventions |
+| ---: | --- | --- | --- | --- |
+| 1 | `id` | `integer` | Required | Identifier in the namespace of this card type. |
+
+**Keyed sections in `lines`**
+
+Begin each section with its key, then write its fixed fields and any counted list.
+
+**Section `Stiffness`**
+
+| Position | Field | Type | Default | Meaning and conventions |
+| ---: | --- | --- | --- | --- |
+| 1 | `stiffnessTableId11` | `integer` | — | Table supplying the variation of stiffness. |
+| 2 | `stiffnessTableId22` | `integer` | — | Table supplying the variation of stiffness. |
+| 3 | `stiffnessTableId12` | `integer` | — | Table supplying the variation of stiffness. |
+| 4 | `stiffnessTableId21` | `integer` | — | Table supplying the variation of stiffness. |
+
+**Section `Damping`**
+
+| Position | Field | Type | Default | Meaning and conventions |
+| ---: | --- | --- | --- | --- |
+| 1 | `dampingTableId11` | `integer` | — | Table supplying the variation of damping. |
+| 2 | `dampingTableId22` | `integer` | — | Table supplying the variation of damping. |
+| 3 | `dampingTableId12` | `integer` | — | Table supplying the variation of damping. |
+| 4 | `dampingTableId21` | `integer` | — | Table supplying the variation of damping. |
+
+**Section `Mass`**
+
+| Position | Field | Type | Default | Meaning and conventions |
+| ---: | --- | --- | --- | --- |
+| 1 | `massTableId11` | `integer` | — | Table supplying the variation of mass. |
+| 2 | `massTableId22` | `integer` | — | Table supplying the variation of mass. |
+| 3 | `massTableId12` | `integer` | — | Table supplying the variation of mass. |
+| 4 | `massTableId21` | `integer` | — | Table supplying the variation of mass. |
+
+Accepted words: `Damping`, `Mass`, `Stiffness`.
+
+**Model diagnostics**
+
+The following messages identify invalid input for the applicable field or form.
+
+- `id` — the property ID must be a positive integer.
+
+**Example record**
+
+~~~text
+Bushing2DPropFreq;21;Stiffness;22;22
+~~~
+
+[Model containing this record](../../../validation/models/linear_elements/rotor_bush2d_freq.oos)
+
+Reading the example gives `id = 21`.
+
+## BushingProp
 
 The property of a generalized spring-and-damper ([Bushing](elements.md#bushing)).
 
 **Record format and fields**
 
-`BushProp;id;<keyed sections>`
+`BushingProp;id;<keyed sections>`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
@@ -943,261 +1152,20 @@ The following messages identify invalid input for the applicable field or form.
 **Example record**
 
 ~~~text
-BushProp;34;Stiffness;100.;100.;100.;100.;100.;100.
+BushingProp;34;Stiffness;100.;100.;100.;100.;100.;100.
 ~~~
 
 [Model containing this record](../../../validation/models/modules/modules_connectors_sol101.oos)
 
 Reading the example gives `id = 34`.
 
-## BushProp1D
+## BushingPropFreq
 
-The property of a rod type spring-and-damper ([Bushing1D](elements.md#bushing1d)).
-
-**Record format and fields**
-
-`BushProp1D;id;stiffness;damping;mass;stressFactor;strainFactor;<keyed sections>`
-
-| Position | Field | Type | Default | Meaning and conventions |
-| ---: | --- | --- | --- | --- |
-| 1 | `id` | `integer` | Required | Identifier in the property namespace. |
-| 2 | `stiffness` | `real` | 0.0 | Elastic restoring coefficient relating generalized force to the associated displacement. |
-| 3 | `damping` | `real` | 0.0 | Dissipative coefficient of the selected connection, material or response law. |
-| 4 | `mass` | `real` | 0.0 | Inertial mass associated with the selected component or body. |
-| 5 | `stressFactor` | `real` | 0.0 | Multiplier for stress. |
-| 6 | `strainFactor` | `real` | 0.0 | Multiplier for strain. |
-
-**Keyed sections in `behaviors`**
-
-Begin each section with its key, then write its fixed fields and any counted list.
-
-**Section `ShockAbsorber`**
-
-| Position | Field | Type | Default | Meaning and conventions |
-| ---: | --- | --- | --- | --- |
-| 1 | `kind` | `text` | — | Selects the kind for shockAbsorber. |
-| 2 | `dampingTension` | `real` | — | Damping on the tensile branch of the force–velocity relation. |
-| 3 | `dampingCompression` | `real` | — | Damping on the compressive branch of the force–velocity relation. |
-| 4 | `velocityExponentTension` | `real` | — | Exponent on velocity in the tensile damping law. |
-| 5 | `velocityExponentCompression` | `real` | — | Exponent on velocity in the compressive damping law. |
-| 6 | `scaleTableId` | `integer` | — | Table supplying the variation of scale. |
-| 7 | `scaleTensionEquationId` | `integer` | — | Identifier selecting the scale tension equation record or set. |
-| 8 | `scaleCompressionEquationId` | `integer` | — | Identifier selecting the scale compression equation record or set. |
-| 9 | `scaleTensionDerivativeEquationId` | `integer` | — | Identifier selecting the scale tension derivative equation record or set. |
-| 10 | `scaleCompressionDerivativeEquationId` | `integer` | — | Identifier selecting the scale compression derivative equation record or set. |
-
-**Section `Spring`**
-
-| Position | Field | Type | Default | Meaning and conventions |
-| ---: | --- | --- | --- | --- |
-| 1 | `kind` | `text` | — | Selects the kind for spring. |
-| 2 | `tensionCurveId` | `integer` | — | Identifier selecting the tension curve record or set. |
-| 3 | `compressionCurveId` | `integer` | — | Identifier selecting the compression curve record or set. |
-| 4 | `tensionDisplacementDerivativeId` | `integer` | — | Identifier selecting the tension displacement derivative record or set. |
-| 5 | `compressionDisplacementDerivativeId` | `integer` | — | Identifier selecting the compression displacement derivative record or set. |
-
-**Section `Damper`**
-
-| Position | Field | Type | Default | Meaning and conventions |
-| ---: | --- | --- | --- | --- |
-| 1 | `kind` | `text` | — | Selects the kind for damper. |
-| 2 | `tensionCurveId` | `integer` | — | Identifier selecting the tension curve record or set. |
-| 3 | `compressionCurveId` | `integer` | — | Identifier selecting the compression curve record or set. |
-| 4 | `tensionVelocityDerivativeId` | `integer` | — | Identifier selecting the tension velocity derivative record or set. |
-| 5 | `compressionVelocityDerivativeId` | `integer` | — | Identifier selecting the compression velocity derivative record or set. |
-
-**Section `General`**
-
-| Position | Field | Type | Default | Meaning and conventions |
-| ---: | --- | --- | --- | --- |
-| 1 | `kind` | `text` | — | Selects the kind for general. |
-| 2 | `tensionCurveId` | `integer` | — | Identifier selecting the tension curve record or set. |
-| 3 | `compressionCurveId` | `integer` | — | Identifier selecting the compression curve record or set. |
-| 4 | `tensionDisplacementDerivativeId` | `integer` | — | Identifier selecting the tension displacement derivative record or set. |
-| 5 | `compressionDisplacementDerivativeId` | `integer` | — | Identifier selecting the compression displacement derivative record or set. |
-| 6 | `tensionVelocityDerivativeId` | `integer` | — | Identifier selecting the tension velocity derivative record or set. |
-| 7 | `compressionVelocityDerivativeId` | `integer` | — | Identifier selecting the compression velocity derivative record or set. |
-
-Accepted words: `Damper`, `Equation`, `General`, `ShockAbsorber`, `Spring`, `Table`.
-
-**Model diagnostics**
-
-The following messages identify invalid input for the applicable field or form.
-
-- `id` — the property ID must be a positive integer.
-- `scaleTableId` — the table and equation IDs must not be negative.
-
-**Example record**
-
-~~~text
-BushProp1D;20;5.E+4;2.;;0.5;2.
-~~~
-
-[Model containing this record](../../../validation/models/common/elements_model.oos)
-
-Reading the example gives `id = 20`, `stiffness = 5.E+4`, `damping = 2.`, `stressFactor = 0.5`.
-
-## BushProp2D
-
-The linear and nonlinear properties of the two-dimensional bush [Bushing2D](elements.md#bushing2d).
+The frequency dependent or nonlinear properties of the [BushingProp](properties.md#bushingprop) with the same ID.
 
 **Record format and fields**
 
-Forms: `squeezeFilm`, `crossTerms`, `plain`.
-
-### BushProp2D: squeezeFilm
-
-Form `squeezeFilm`, when `secondLineOption` is `SqueezeFilm`.
-
-`BushProp2D;id;stiffness11;stiffness22;damping11;damping22;mass11;mass22;secondLineOption;bearingDiameter;bearingLength;bearingClearance;bearingModel;viscosity;vaporPressure;portCount;pressure1;portAngle1;pressure2;portAngle2;offset1;offset2`
-
-| Position | Field | Type | Default | Meaning and conventions |
-| ---: | --- | --- | --- | --- |
-| 1 | `id` | `integer` | Required | Identifier in the property namespace. |
-| 2 | `stiffness11` | `real` | Required | Elastic restoring coefficient relating generalized force to the associated displacement. Entry 11. |
-| 3 | `stiffness22` | `real` | Required | Elastic restoring coefficient relating generalized force to the associated displacement. Entry 22. |
-| 4 | `damping11` | `real` | 0.0 | Dissipative coefficient of the selected connection, material or response law. Entry 11. |
-| 5 | `damping22` | `real` | 0.0 | Dissipative coefficient of the selected connection, material or response law. Entry 22. |
-| 6 | `mass11` | `real` | 0.0 | Inertial mass associated with the selected component or body. Entry 11. |
-| 7 | `mass22` | `real` | 0.0 | Inertial mass associated with the selected component or body. Entry 22. |
-| 8 | `secondLineOption` | `text` | — | Selects the second line option for BushProp2D. |
-| 9 | `bearingDiameter` | `real` | Required | Bearing diameter (length). |
-| 10 | `bearingLength` | `real` | Required | Bearing length (length). |
-| 11 | `bearingClearance` | `real` | Required | Clearance between the bearing and journal surfaces (length). |
-| 12 | `bearingModel` | `text` | Long | Selects the formulation used to evaluate the bearing response. |
-| 13 | `viscosity` | `real` | Required | Viscous response coefficient in the selected constitutive or flow law. |
-| 14 | `vaporPressure` | `real` | Required | Vapor pressure (force per area). |
-| 15 | `portCount` | `integer` | Required | Number of port entries. |
-| 16 | `pressure1` | `real` | Required | Normal force per unit area, in the model’s pressure units. Entry 1. |
-| 17 | `portAngle1` | `real` | Required | Angular position of lubricant port 1 around the bearing. |
-| 18 | `pressure2` | `real` | — | Normal force per unit area, in the model’s pressure units. Entry 2. |
-| 19 | `portAngle2` | `real` | — | Angular position of lubricant port 2 around the bearing. |
-| 20 | `offset1` | `real` | 0.0 | Shift from the reference location or value in the convention of this entry. Entry 1. |
-| 21 | `offset2` | `real` | 0.0 | Shift from the reference location or value in the convention of this entry. Entry 2. |
-
-### BushProp2D: crossTerms
-
-Form `crossTerms`, when `secondLineOption` is `Cross`.
-
-`BushProp2D;id;stiffness11;stiffness22;damping11;damping22;mass11;mass22;secondLineOption;stiffness12;stiffness21;damping12;damping21;mass12;mass21`
-
-| Position | Field | Type | Default | Meaning and conventions |
-| ---: | --- | --- | --- | --- |
-| 1 | `id` | `integer` | Required | Identifier in the property namespace. |
-| 2 | `stiffness11` | `real` | Required | Elastic restoring coefficient relating generalized force to the associated displacement. Entry 11. |
-| 3 | `stiffness22` | `real` | Required | Elastic restoring coefficient relating generalized force to the associated displacement. Entry 22. |
-| 4 | `damping11` | `real` | 0.0 | Dissipative coefficient of the selected connection, material or response law. Entry 11. |
-| 5 | `damping22` | `real` | 0.0 | Dissipative coefficient of the selected connection, material or response law. Entry 22. |
-| 6 | `mass11` | `real` | 0.0 | Inertial mass associated with the selected component or body. Entry 11. |
-| 7 | `mass22` | `real` | 0.0 | Inertial mass associated with the selected component or body. Entry 22. |
-| 8 | `secondLineOption` | `text` | — | Selects the second line option for BushProp2D. |
-| 9 | `stiffness12` | `real` | 0.0 | Elastic restoring coefficient relating generalized force to the associated displacement. Entry 12. |
-| 10 | `stiffness21` | `real` | 0.0 | Elastic restoring coefficient relating generalized force to the associated displacement. Entry 21. |
-| 11 | `damping12` | `real` | 0.0 | Dissipative coefficient of the selected connection, material or response law. Entry 12. |
-| 12 | `damping21` | `real` | 0.0 | Dissipative coefficient of the selected connection, material or response law. Entry 21. |
-| 13 | `mass12` | `real` | 0.0 | Inertial mass associated with the selected component or body. Entry 12. |
-| 14 | `mass21` | `real` | 0.0 | Inertial mass associated with the selected component or body. Entry 21. |
-
-### BushProp2D: plain
-
-Form `plain`, for every other record.
-
-`BushProp2D;id;stiffness11;stiffness22;damping11;damping22;mass11;mass22`
-
-| Position | Field | Type | Default | Meaning and conventions |
-| ---: | --- | --- | --- | --- |
-| 1 | `id` | `integer` | Required | Identifier in the property namespace. |
-| 2 | `stiffness11` | `real` | Required | Elastic restoring coefficient relating generalized force to the associated displacement. Entry 11. |
-| 3 | `stiffness22` | `real` | Required | Elastic restoring coefficient relating generalized force to the associated displacement. Entry 22. |
-| 4 | `damping11` | `real` | 0.0 | Dissipative coefficient of the selected connection, material or response law. Entry 11. |
-| 5 | `damping22` | `real` | 0.0 | Dissipative coefficient of the selected connection, material or response law. Entry 22. |
-| 6 | `mass11` | `real` | 0.0 | Inertial mass associated with the selected component or body. Entry 11. |
-| 7 | `mass22` | `real` | 0.0 | Inertial mass associated with the selected component or body. Entry 22. |
-
-Accepted words: `Constant`, `Cross`, `Element`, `Long`, `Short`, `SqueezeFilm`, `Table`.
-
-**Model diagnostics**
-
-The following messages identify invalid input for the applicable field or form.
-
-- `crossCoupling` — the card has the SqueezeFilm option or the Cross option, not both.
-
-**Example record**
-
-~~~text
-BushProp2D;21;1.E+4;1.E+4;1.;1.
-~~~
-
-[Model containing this record](../../../validation/models/linear_elements/rotor_bush2d_freq.oos)
-
-## BushProp2DFreq
-
-The frequency dependent stiffness, damping and mass of the [BushProp2D](properties.md#bushprop2d) with the same ID, each term given by the [TableDynamic1](tables.md#tabledynamic1) that holds its variation against frequency.
-
-**Record format and fields**
-
-`BushProp2DFreq;id;<keyed sections>`
-
-| Position | Field | Type | Default | Meaning and conventions |
-| ---: | --- | --- | --- | --- |
-| 1 | `id` | `integer` | Required | Identifier in the namespace of this card type. |
-
-**Keyed sections in `lines`**
-
-Begin each section with its key, then write its fixed fields and any counted list.
-
-**Section `Stiffness`**
-
-| Position | Field | Type | Default | Meaning and conventions |
-| ---: | --- | --- | --- | --- |
-| 1 | `stiffnessTableId11` | `integer` | — | Table supplying the variation of stiffness. |
-| 2 | `stiffnessTableId22` | `integer` | — | Table supplying the variation of stiffness. |
-| 3 | `stiffnessTableId12` | `integer` | — | Table supplying the variation of stiffness. |
-| 4 | `stiffnessTableId21` | `integer` | — | Table supplying the variation of stiffness. |
-
-**Section `Damping`**
-
-| Position | Field | Type | Default | Meaning and conventions |
-| ---: | --- | --- | --- | --- |
-| 1 | `dampingTableId11` | `integer` | — | Table supplying the variation of damping. |
-| 2 | `dampingTableId22` | `integer` | — | Table supplying the variation of damping. |
-| 3 | `dampingTableId12` | `integer` | — | Table supplying the variation of damping. |
-| 4 | `dampingTableId21` | `integer` | — | Table supplying the variation of damping. |
-
-**Section `Mass`**
-
-| Position | Field | Type | Default | Meaning and conventions |
-| ---: | --- | --- | --- | --- |
-| 1 | `massTableId11` | `integer` | — | Table supplying the variation of mass. |
-| 2 | `massTableId22` | `integer` | — | Table supplying the variation of mass. |
-| 3 | `massTableId12` | `integer` | — | Table supplying the variation of mass. |
-| 4 | `massTableId21` | `integer` | — | Table supplying the variation of mass. |
-
-Accepted words: `Damping`, `Mass`, `Stiffness`.
-
-**Model diagnostics**
-
-The following messages identify invalid input for the applicable field or form.
-
-- `id` — the property ID must be a positive integer.
-
-**Example record**
-
-~~~text
-BushProp2DFreq;21;Stiffness;22;22
-~~~
-
-[Model containing this record](../../../validation/models/linear_elements/rotor_bush2d_freq.oos)
-
-Reading the example gives `id = 21`.
-
-## BushPropFreq
-
-The frequency dependent or nonlinear properties of the [BushProp](properties.md#bushprop) with the same ID.
-
-**Record format and fields**
-
-`BushPropFreq;id;<keyed sections>`
+`BushingPropFreq;id;<keyed sections>`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
@@ -1275,7 +1243,7 @@ The following messages identify invalid input for the applicable field or form.
 **Example record**
 
 ~~~text
-BushPropFreq;101;Stiffness;111;111;111
+BushingPropFreq;101;Stiffness;111;111;111
 ~~~
 
 [Model containing this record](../../../validation/models/nonlinear_sol400/sol400_nonlinear_elements.oos)
@@ -1284,7 +1252,7 @@ Reading the example gives `id = 101`.
 
 **Referenced records in this example**
 
-- [BushProp](properties.md#bushprop) via `id = 101`.
+- [BushingProp](properties.md#bushingprop) via `id = 101`.
 
 ## CompProp
 
@@ -1397,7 +1365,7 @@ Reading the example gives `id = 3`, `structuralDamping = 33`.
 **Referenced records in this example**
 
 - [CompProp](properties.md#compprop) via `id = 3`.
-- [TableDynamic1](tables.md#tabledynamic1) via `structuralDamping = 33`.
+- [TableDynamic](tables.md#tabledynamic) via `structuralDamping = 33`.
 
 ## CompPropGlobal
 
@@ -1539,7 +1507,7 @@ The following messages identify invalid input for the applicable field or form.
 CompSolidProp;1;0;13;;;;;1;1;0.5;0.;;;;;2;2;0.5;0.
 ~~~
 
-[Model containing this record](../../../validation/models/read_only_materials/sol101_layered_solid_pcomps.oos)
+[Model containing this record](../../../validation/models/read_only_materials/sol101_layered_solid_composite.oos)
 
 Reading the example gives `id = 1`, `matFrameId = 0`, `stackingDirection = 13`.
 
@@ -1751,7 +1719,7 @@ Reading the example gives `id = 12`, `dampingTableId = 13`.
 
 **Referenced records in this example**
 
-- [TableDynamic1](tables.md#tabledynamic1) via `dampingTableId = 13`.
+- [TableDynamic](tables.md#tabledynamic) via `dampingTableId = 13`.
 
 ## FastenerProp
 
@@ -1791,7 +1759,7 @@ The following messages identify invalid input for the applicable field or form.
 FastenerProp;1;3.;-1;;2.E+4;1.E+4;1.E+4;100.;100.;100.
 ~~~
 
-[Model containing this record](../../../validation/models/fasteners/cfast_forms.oos)
+[Model containing this record](../../../validation/models/fasteners/fastener_forms.oos)
 
 Reading the example gives `id = 1`, `diameter = 3.`, `matFrameId = -1`, `translationalStiffness1 = 2.E+4`.
 
@@ -1914,13 +1882,13 @@ GapProp;5;0.;0.;1.E+5;0.001;1.E+3
 
 Reading the example gives `id = 5`, `initialOpening = 0.`, `preload = 0.`, `closedStiffness = 1.E+5`.
 
-## HeatCapacityProp5
+## HeatCapacityProp
 
 The property of a [HeatCapacity2](elements.md#heatcapacity2) (a heat transfer damper: the mass that multiplies the heat capacity of a [HeatIsoMat](thermal.md#heatisomat) or [HeatAnisoMat](thermal.md#heatanisomat) material).
 
 **Record format and fields**
 
-`HeatCapacityProp5;id;matId;heatCapacity`
+`HeatCapacityProp;id;matId;heatCapacity`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
@@ -1938,7 +1906,7 @@ The following messages identify invalid input for the applicable field or form.
 **Example record**
 
 ~~~text
-HeatCapacityProp5;2;1;1.E-6
+HeatCapacityProp;2;1;1.E-6
 ~~~
 
 [Model containing this record](../../../validation/models/linear_elements/heat_capacity_transient.oos)
@@ -2000,7 +1968,7 @@ A set of non-structural mass, given per unit area or length on properties or ele
 | 1 | `targetId` | `integer` | — | Identifier selecting the target record or set. |
 | 2 | `targetValue` | `real` | — | Prescribed value sought during the update. |
 
-Accepted words: `All`, `BarProp`, `BarShapeProp`, `BeamLumpedAreaProp`, `BeamProp`, `BeamShapeProp`, `By`, `CompProp`, `CompPropGlobal`, `ConicalShellProp`, `CrackTipProp2D`, `CurvedBeamProp`, `Element`, `Rod2InlineSection`, `RodProp`, `ShearPanelProp`, `ShellProp`, `Through`, `TubeProp`.
+Accepted words: `All`, `BarProp`, `BarShapeProp`, `BeamLumpedAreaProp`, `BeamProp`, `BeamShapeProp`, `By`, `CompProp`, `CompPropGlobal`, `CrackTip2DProp`, `CurvedBeamProp`, `Element`, `Rod2InlineSection`, `RodProp`, `ShearPanelProp`, `ShellConicalProp`, `ShellProp`, `Through`, `TubeProp`.
 
 **Model diagnostics**
 
@@ -2018,18 +1986,18 @@ NonStructMass;10;ShellProp;31;5.E-9
 
 Reading the example gives `id = 10`, `type = ShellProp`.
 
-## NonStructMass1
+## NonStructMassList
 
 Assigns one nonstructural mass value to a list of properties or elements.
 
 **Record format and fields**
 
-`NonStructMass1;id;type;nonStructMass;<targets>`
+`NonStructMassList;id;type;nonStructMass;<targets>`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
 | 1 | `id` | `integer` | Required | Set identifier shared by entries in the same group. |
-| 2 | `type` | `text` | — | Selects the type for NonStructMass1. |
+| 2 | `type` | `text` | — | Selects the type for NonStructMassList. |
 | 3 | `nonStructMass` | `real` | Required | Additional mass distributed with the element or property; its geometric basis follows the section definition. |
 
 **Repeated group `targets`**. Repeat these fields in order for each entry.
@@ -2038,7 +2006,7 @@ Assigns one nonstructural mass value to a list of properties or elements.
 | ---: | --- | --- | --- | --- |
 | 1 | `targetId` | `any` | — | Identifier selecting the target record or set. |
 
-Accepted words: `All`, `BarProp`, `BarShapeProp`, `BeamLumpedAreaProp`, `BeamProp`, `BeamShapeProp`, `By`, `CompProp`, `CompPropGlobal`, `ConicalShellProp`, `CrackTipProp2D`, `CurvedBeamProp`, `Element`, `Rod2InlineSection`, `RodProp`, `ShearPanelProp`, `ShellProp`, `Through`, `TubeProp`.
+Accepted words: `All`, `BarProp`, `BarShapeProp`, `BeamLumpedAreaProp`, `BeamProp`, `BeamShapeProp`, `By`, `CompProp`, `CompPropGlobal`, `CrackTip2DProp`, `CurvedBeamProp`, `Element`, `Rod2InlineSection`, `RodProp`, `ShearPanelProp`, `ShellConicalProp`, `ShellProp`, `Through`, `TubeProp`.
 
 **Model diagnostics**
 
@@ -2049,7 +2017,7 @@ The following messages identify invalid input for the applicable field or form.
 **Example record**
 
 ~~~text
-NonStructMass1;11;Element;2.E-9;301;302
+NonStructMassList;11;Element;2.E-9;301;302
 ~~~
 
 [Model containing this record](../../../validation/models/linear_elements/special_elements_modes.oos)
@@ -2076,7 +2044,7 @@ A set of lumped non-structural mass, given as a total on properties or elements.
 | 1 | `targetId` | `integer` | — | Identifier selecting the target record or set. |
 | 2 | `targetValue` | `real` | — | Prescribed value sought during the update. |
 
-Accepted words: `All`, `BarProp`, `BarShapeProp`, `BeamLumpedAreaProp`, `BeamProp`, `BeamShapeProp`, `By`, `CompProp`, `CompPropGlobal`, `ConicalShellProp`, `CrackTipProp2D`, `CurvedBeamProp`, `Element`, `Rod2InlineSection`, `RodProp`, `ShearPanelProp`, `ShellProp`, `Through`, `TubeProp`.
+Accepted words: `All`, `BarProp`, `BarShapeProp`, `BeamLumpedAreaProp`, `BeamProp`, `BeamShapeProp`, `By`, `CompProp`, `CompPropGlobal`, `CrackTip2DProp`, `CurvedBeamProp`, `Element`, `Rod2InlineSection`, `RodProp`, `ShearPanelProp`, `ShellConicalProp`, `ShellProp`, `Through`, `TubeProp`.
 
 **Model diagnostics**
 
@@ -2094,18 +2062,18 @@ NonStructMassLumped;12;BarProp;32;1.E-4
 
 Reading the example gives `id = 12`, `type = BarProp`.
 
-## NonStructMassLumped1
+## NonStructMassLumpedList
 
 The alternate form of [NonStructMassLumped](properties.md#nonstructmasslumped), one lumped non-structural mass shared by a list of properties or elements.
 
 **Record format and fields**
 
-`NonStructMassLumped1;id;type;nonStructMass;<targets>`
+`NonStructMassLumpedList;id;type;nonStructMass;<targets>`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
 | 1 | `id` | `integer` | Required | Set identifier shared by entries in the same group. |
-| 2 | `type` | `text` | — | Selects the type for NonStructMassLumped1. |
+| 2 | `type` | `text` | — | Selects the type for NonStructMassLumpedList. |
 | 3 | `nonStructMass` | `real` | Required | Additional mass distributed with the element or property; its geometric basis follows the section definition. |
 
 **Repeated group `targets`**. Repeat these fields in order for each entry.
@@ -2114,7 +2082,7 @@ The alternate form of [NonStructMassLumped](properties.md#nonstructmasslumped), 
 | ---: | --- | --- | --- | --- |
 | 1 | `targetId` | `any` | — | Identifier selecting the target record or set. |
 
-Accepted words: `All`, `BarProp`, `BarShapeProp`, `BeamLumpedAreaProp`, `BeamProp`, `BeamShapeProp`, `By`, `CompProp`, `CompPropGlobal`, `ConicalShellProp`, `CrackTipProp2D`, `CurvedBeamProp`, `Element`, `Rod2InlineSection`, `RodProp`, `ShearPanelProp`, `ShellProp`, `Through`, `TubeProp`.
+Accepted words: `All`, `BarProp`, `BarShapeProp`, `BeamLumpedAreaProp`, `BeamProp`, `BeamShapeProp`, `By`, `CompProp`, `CompPropGlobal`, `CrackTip2DProp`, `CurvedBeamProp`, `Element`, `Rod2InlineSection`, `RodProp`, `ShearPanelProp`, `ShellConicalProp`, `ShellProp`, `Through`, `TubeProp`.
 
 **Model diagnostics**
 
@@ -2125,7 +2093,7 @@ The following messages identify invalid input for the applicable field or form.
 **Example record**
 
 ~~~text
-NonStructMassLumped1;13;Element;1.E-4;303;304
+NonStructMassLumpedList;13;Element;1.E-4;303;304
 ~~~
 
 [Model containing this record](../../../validation/models/linear_elements/special_elements_modes.oos)
@@ -2202,7 +2170,7 @@ Reading the example gives `id = 20`, `matId = 21`, `thickness = 8.E-4`, `holeSpa
 
 ## PlaneCompProp
 
-The property of a plane strain or axisymmetric composite, which a [PlaneStrainQuad](elements.md#planestrainquad), [ShellQuad4](elements.md#shellquad4), [ShellQuad8](elements.md#shellquad8) or [AxisymQuad](elements.md#axisymquad) names.
+The property of a plane strain or axisymmetric composite, which a [PlaneStrainQuad9](elements.md#planestrainquad9), [ShellQuad4](elements.md#shellquad4), [ShellQuad8](elements.md#shellquad8) or [AxisymQuad9](elements.md#axisymquad9) names.
 
 **Record format and fields**
 
@@ -2264,7 +2232,7 @@ The following messages identify invalid input for the applicable field or form.
 PlaneCompProp;32;1;;;ImplicitStructural;FourNodeElems;AxisymComposite;Linear;;;;3201;33;0.5;0.;;3202;34;0.5;0.
 ~~~
 
-[Model containing this record](../../../validation/models/nonlinear_materials/sol400_axisymmetric_mats3_plcomp.oos)
+[Model containing this record](../../../validation/models/nonlinear_materials/sol400_axisymmetric_stress_dependent_composite.oos)
 
 Reading the example gives `id = 32`, `direction = 1`, `analysisType = ImplicitStructural`.
 
@@ -2340,7 +2308,7 @@ Reading the example gives `id = 1`, `matId = 3`.
 
 ## PlanePropNonlinearExt
 
-The nonlinear extension of the [PlanePropNonlinear](properties.md#planepropnonlinear) with the same property ID, for the plane stress, plane strain and axisymmetric elements ([ShellQuad4](elements.md#shellquad4), [PlaneStrainQuad](elements.md#planestrainquad), [ShellQuad8](elements.md#shellquad8), [ShellTria3](elements.md#shelltria3), [ShellTria6](elements.md#shelltria6), [AxisymQuad](elements.md#axisymquad), [AxisymTria](elements.md#axisymtria)) that name it.
+The nonlinear extension of the [PlanePropNonlinear](properties.md#planepropnonlinear) with the same property ID, for the plane stress, plane strain and axisymmetric elements ([ShellQuad4](elements.md#shellquad4), [PlaneStrainQuad9](elements.md#planestrainquad9), [ShellQuad8](elements.md#shellquad8), [ShellTria3](elements.md#shelltria3), [ShellTria6](elements.md#shelltria6), [AxisymQuad9](elements.md#axisymquad9), [AxisymTria](elements.md#axisymtria)) that name it.
 
 **Record format and fields**
 
@@ -2435,7 +2403,7 @@ A spatial distribution of one datum of a property.
 | 1 | `elemId` | `integer` | — | Identifier of the element addressed by this record. |
 | 2 | `elemValue` | `number` | — | Value assigned at the individual element. |
 
-Accepted words: `BarProp`, `BeamProp`, `BeamProp3`, `CompProp`, `CompPropGlobal`, `Constant`, `Element`, `RodProp`, `ShearPanelProp`, `ShellProp`, `SolidProp`, `Table`, `TubeProp`, `area`, `bendingInertia1`, `bendingInertia2`, `bendingInertiaY`, `bendingInertiaZ`, `bendingStiffnessRatio`, `bondAllowable`, `bottomOffset`, `extensionalFactor1`, `extensionalFactor2`, `fiberDistance1`, `fiberDistance2`, `matFrameId`, `nonStructMass`, `outerDiameter`, `outerDiameter2`, `plyAngle`, `plyStressOutput`, `plyThickness`, `productInertia12`, `productInertiaYZ`, `referenceTemperature`, `shearFactor1`, `shearFactor2`, `shearFactorY`, `shearFactorZ`, `shearThicknessRatio`, `structuralDamping`, `thickness`, `torsionConstant`, `warpingCoefficient`.
+Accepted words: `BarProp`, `Beam3Prop`, `BeamProp`, `CompProp`, `CompPropGlobal`, `Constant`, `Element`, `RodProp`, `ShearPanelProp`, `ShellProp`, `SolidProp`, `Table`, `TubeProp`, `area`, `bendingInertia1`, `bendingInertia2`, `bendingInertiaY`, `bendingInertiaZ`, `bendingStiffnessRatio`, `bondAllowable`, `bottomOffset`, `extensionalFactor1`, `extensionalFactor2`, `fiberDistance1`, `fiberDistance2`, `matFrameId`, `nonStructMass`, `outerDiameter`, `outerDiameter2`, `plyAngle`, `plyStressOutput`, `plyThickness`, `productInertia12`, `productInertiaYZ`, `referenceTemperature`, `shearFactor1`, `shearFactor2`, `shearFactorY`, `shearFactorZ`, `shearThicknessRatio`, `structuralDamping`, `thickness`, `torsionConstant`, `warpingCoefficient`.
 
 **Example record**
 
@@ -2469,7 +2437,7 @@ A spatial distribution of one material of a property.
 | 1 | `elemId` | `integer` | — | Identifier of the element addressed by this record. |
 | 2 | `elemMatId` | `integer` | — | Identifier selecting the element material record or set. |
 
-Accepted words: `BarProp`, `BeamProp`, `BeamProp3`, `CompProp`, `CompPropGlobal`, `Constant`, `Element`, `RodProp`, `ShearPanelProp`, `ShellProp`, `SolidProp`, `Table`, `TubeProp`.
+Accepted words: `BarProp`, `Beam3Prop`, `BeamProp`, `CompProp`, `CompPropGlobal`, `Constant`, `Element`, `RodProp`, `ShearPanelProp`, `ShellProp`, `SolidProp`, `Table`, `TubeProp`.
 
 **Example record**
 
@@ -2584,9 +2552,9 @@ The following messages identify invalid input for the applicable field or form.
 
 - `id` — the property ID must be a positive integer.
 - `matId` — the material ID must be a positive integer.
-- `thickness` — T must not be negative.
-- `extensionalFactor1` — F1 must not be negative.
-- `extensionalFactor2` — F2 must not be negative.
+- `thickness` — thickness must not be negative.
+- `extensionalFactor1` — extensionalFactor1 must not be negative.
+- `extensionalFactor2` — extensionalFactor2 must not be negative.
 
 **Example record**
 
@@ -2643,6 +2611,38 @@ Reading the example gives `id = 401`, `matId = 1`, `analysisType = ImplicitStruc
 
 - [ShearPanelProp](properties.md#shearpanelprop) via `id = 401`.
 
+## ShellAxisymProp
+
+The property of the axisymmetric line element [ShellAxisym](elements.md#shellaxisym).
+
+**Record format and fields**
+
+`ShellAxisymProp;id;matId;thickness1;thickness2;analysisType`
+
+| Position | Field | Type | Default | Meaning and conventions |
+| ---: | --- | --- | --- | --- |
+| 1 | `id` | `integer` | Required | Identifier in the property namespace. |
+| 2 | `matId` | `integer` | Required | Material identifier used to retrieve the constitutive data. |
+| 3 | `thickness1` | `real` | — | Through-thickness dimension, in model length units. Entry 1. |
+| 4 | `thickness2` | `real` | 0.0 | Through-thickness dimension, in model length units. Entry 2. |
+| 5 | `analysisType` | `text` | — | Selects the analysis type for ShellAxisymProp. |
+
+Accepted words: `Constant`, `Element`, `Heat`, `Structural`, `StructuralAndHeat`, `Table`.
+
+**Example record**
+
+~~~text
+ShellAxisymProp;30;1;2.;;Structural
+~~~
+
+[Model containing this record](../../../validation/models/nonlinear_elements/sol400_axisymmetric_cohesive.oos)
+
+Reading the example gives `id = 30`, `matId = 1`, `thickness1 = 2.`, `analysisType = Structural`.
+
+**Referenced records in this example**
+
+- [IsoMat](materials.md#isomat) via `matId = 1`.
+
 ## ShellProp
 
 Defines the membrane, bending and transverse-shear material associations and the reference thickness of a shell.
@@ -2672,7 +2672,7 @@ Designable field descriptors: thickness, shearThicknessRatio, nonStructMass, fib
 The following messages identify invalid input for the applicable field or form.
 
 - `id` — the property ID must be a positive integer.
-- `thickness` — T must not be negative.
+- `thickness` — thickness must not be negative.
 
 **Example record**
 
@@ -2784,7 +2784,7 @@ Accepted words: `AssumedStrain`, `AxisymComposite`, `AxisymSolid`, `Bar`, `Beam`
 ShellPropNonlinear;1;;;ImplicitHeat;FourNodeElems;;;ThickShell;Linear
 ~~~
 
-[Model containing this record](../../../validation/models/dynamics/heat_shell_sloadn1_sol400.oos)
+[Model containing this record](../../../validation/models/dynamics/heat_shell_nodal_load_sol400.oos)
 
 Reading the example gives `id = 1`, `analysisType = ImplicitHeat`.
 
@@ -2832,7 +2832,7 @@ Reading the example gives `id = 3`, `matId = 9`, `matFrameId = 40`.
 **Referenced records in this example**
 
 - [AnisoMat3D](materials.md#anisomat3d) via `matId = 9`.
-- [GeneralFrame3](coordinate_systems.md#generalframe3) via `matFrameId = 40`.
+- [GeneralFrame](coordinate_systems.md#generalframe) via `matFrameId = 40`.
 
 ## SolidPropHyperelastic
 
@@ -2888,7 +2888,7 @@ The property of a translational spring element [SpringOffsetExplicit](elements.m
 | 5 | `loadingTableId` | `integer` | 0 | Identifier addressing dynamic table data. |
 | 6 | `unloadingTableId` | `integer` | 0 | Identifier addressing dynamic table data. |
 
-Accepted words: `Constant`, `Element`, `Table`, `TableDynamic1`.
+Accepted words: `Constant`, `Element`, `Table`, `TableDynamic`.
 
 **Example record**
 
@@ -2970,11 +2970,11 @@ Reading the example gives `id = 201`, `stiffnessTableId = 111`.
 
 **Referenced records in this example**
 
-- [TableDynamic1](tables.md#tabledynamic1) via `stiffnessTableId = 111`.
+- [TableDynamic](tables.md#tabledynamic) via `stiffnessTableId = 111`.
 
 ## SpringPropTable
 
-The property of a springwhose force-deflection curve is a [TableDynamic1](tables.md#tabledynamic1).
+The property of a springwhose force-deflection curve is a [TableDynamic](tables.md#tabledynamic).
 
 **Record format and fields**
 
@@ -2985,7 +2985,7 @@ The property of a springwhose force-deflection curve is a [TableDynamic1](tables
 | 1 | `id` | `integer` | Required | Identifier in the property namespace. |
 | 2 | `tableId` | `integer` | Required | Identifier of the tabulated function to evaluate. |
 
-Accepted words: `TableDynamic1`.
+Accepted words: `TableDynamic`.
 
 **Model diagnostics**
 
@@ -3005,7 +3005,7 @@ Reading the example gives `id = 10`, `tableId = 12`.
 
 **Referenced records in this example**
 
-- [TableDynamic1](tables.md#tabledynamic1) via `tableId = 12`.
+- [TableDynamic](tables.md#tabledynamic) via `tableId = 12`.
 
 ## TiltingPadBearingProp
 
@@ -3202,17 +3202,17 @@ Begin each section with its key, then write its fixed fields and any counted lis
 | ---: | --- | --- | --- | --- |
 | 1 | `textData` | `text` | — | Payload passed in the declared type and order to the consumer of the record. |
 
-Accepted words: `BushProp2D`, `Constant`, `Element`, `Frequency`, `IntegerBlock`, `NoMassDependence`, `RealBlock`, `Table`, `TextBlock`.
+Accepted words: `Bushing2DProp`, `Constant`, `Element`, `Frequency`, `IntegerBlock`, `NoMassDependence`, `RealBlock`, `Table`, `TextBlock`.
 
 **Example record**
 
 ~~~text
-UserElemService;50;BushProp2D;ELEMENT;UBEAR;Frequency;60.;RealBlock;2;0.05;0.01
+UserElemService;50;Bushing2DProp;ELEMENT;UBEAR;Frequency;60.;RealBlock;2;0.05;0.01
 ~~~
 
 [Model containing this record](../../../validation/models/read_only_user_defined/sol400_user_services.oos)
 
-Reading the example gives `id = 50`, `propType = BushProp2D`, `groupName = ELEMENT`, `userRoutineName = UBEAR`.
+Reading the example gives `id = 50`, `propType = Bushing2DProp`, `groupName = ELEMENT`, `userRoutineName = UBEAR`.
 
 ## ViscousDamperProp
 
@@ -3249,7 +3249,7 @@ Reading the example gives `id1 = 189`, `extensionalDamping1 = 0.6`, `rotationalD
 
 ## ViscousDamperPropNonlinear
 
-The property of a nonlinear damper whose force depends on the velocity through a [TableDynamic1](tables.md#tabledynamic1) (the x values of the table are velocities, the y values forces; the values between are interpolated).
+The property of a nonlinear damper whose force depends on the velocity through a [TableDynamic](tables.md#tabledynamic) (the x values of the table are velocities, the y values forces; the values between are interpolated).
 
 **Record format and fields**
 
@@ -3260,7 +3260,7 @@ The property of a nonlinear damper whose force depends on the velocity through a
 | 1 | `id` | `integer` | Required | Identifier in the property namespace. |
 | 2 | `tableId` | `integer` | Required | Identifier of the tabulated function to evaluate. |
 
-Accepted words: `TableDynamic1`.
+Accepted words: `TableDynamic`.
 
 **Model diagnostics**
 
@@ -3280,7 +3280,7 @@ Reading the example gives `id = 4106`, `tableId = 4206`.
 
 **Referenced records in this example**
 
-- [TableDynamic1](tables.md#tabledynamic1) via `tableId = 4206`.
+- [TableDynamic](tables.md#tabledynamic) via `tableId = 4206`.
 
 ## WeldProp
 
@@ -3312,12 +3312,12 @@ The following messages identify invalid input for the applicable field or form.
 **Example record**
 
 ~~~text
-WeldProp;1;1;3.
+WeldProp;2;1;3.
 ~~~
 
-[Model containing this record](../../../validation/models/fasteners/cweld_forms.oos)
+[Model containing this record](../../../validation/models/fasteners/fastener_search_options.oos)
 
-Reading the example gives `id = 1`, `matId = 1`, `diameter = 3.`.
+Reading the example gives `id = 2`, `matId = 1`, `diameter = 3.`.
 
 **Referenced records in this example**
 

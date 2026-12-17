@@ -11,8 +11,8 @@ namespace oor::model
 {
 
 // The statements of a File Management or Executive Control section in file order: what ExecutiveControl and
-// FileManagement have in common. INCLUDE markers (IncludeBegin, IncludeEnd) are statements of the section they were met
-// in, so that the structure is written back (`split_includes`).
+// FileManagement have in common. IncludeFile markers (IncludeBegin, IncludeEnd) are statements of the section they were
+// met in, so that the structure is written back (`split_includes`).
 //
 // Identity. A statement has a key, assigned when it is created and never reused; Python handles hold keys, so they
 // follow their statement when others are added or removed. Pointers into the list are valid only until its next change.
@@ -33,16 +33,16 @@ public:
     [[nodiscard]] std::optional<std::size_t> indexOf(std::uint32_t key) const noexcept;
     [[nodiscard]] ControlStatement* find(std::uint32_t key) noexcept;
     [[nodiscard]] const ControlStatement* find(std::uint32_t key) const noexcept;
-    // The last typed statement with this format reference name (a statement repeated: the last one counts), or null.
+    // The last typed statement with this format name (a statement repeated: the last one counts), or null.
     [[nodiscard]] const ControlStatement* findLast(std::string_view name) const noexcept;
     [[nodiscard]] ControlStatement* findLast(std::string_view name) noexcept;
-    // Every typed statement with this format reference name, in file order.
+    // Every typed statement with this format name, in file order.
     [[nodiscard]] std::vector<const ControlStatement*> findAll(std::string_view name) const;
 
     // --- editing -----------------------------------------------------------------------------------------------------
     // Puts a statement at `index` (the end when beyond it) and gives it its key.
     ControlStatement& insertAt(std::size_t index, ControlStatement statement);
-    // Removes the statement with this key. False (and nothing changes) when there is none or when it is an INCLUDE
+    // Removes the statement with this key. False (and nothing changes) when there is none or when it is an IncludeFile
     // marker (the structure of the files is not edited here).
     bool remove(std::uint32_t key);
     // Removes every typed statement of this name; whether there was any.

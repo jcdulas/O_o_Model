@@ -124,7 +124,7 @@ std::optional<CardProblem> DirectMatrixFormat::check(const DirectMatrixCard& car
     if (card.firstRow <= 0)
         return CardProblem{"card.bad-value", std::string(CardProblem::FIELD) + " must be a positive integer",
                            "firstRow"};
-    DirectMatrixTokenKind before = DirectMatrixTokenKind::Row; // the row number I1 stands before the first field
+    DirectMatrixTokenKind before = DirectMatrixTokenKind::Row; // the row number firstRow stands before the first field
     bool first = true;
     for (const DirectMatrixToken& token : card.tokens)
     {

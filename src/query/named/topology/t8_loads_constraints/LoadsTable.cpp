@@ -1,11 +1,11 @@
 #include "oor/model/cards/loads/facePressureLoad/FacePressureLoadTable.hpp"
 #include "oor/model/cards/loads/gravityLoad/GravityLoadTable.hpp"
 #include "oor/model/cards/loads/pointForceLoad/PointForceLoadTable.hpp"
-#include "oor/model/cards/loads/pointForceLoad1/PointForceLoad1Table.hpp"
-#include "oor/model/cards/loads/pointForceLoad2/PointForceLoad2Table.hpp"
+#include "oor/model/cards/loads/pointForceLoadAlongLine/PointForceLoadAlongLineTable.hpp"
+#include "oor/model/cards/loads/pointForceLoadNormal/PointForceLoadNormalTable.hpp"
 #include "oor/model/cards/loads/pointMomentLoad/PointMomentLoadTable.hpp"
-#include "oor/model/cards/loads/pointMomentLoad1/PointMomentLoad1Table.hpp"
-#include "oor/model/cards/loads/pointMomentLoad2/PointMomentLoad2Table.hpp"
+#include "oor/model/cards/loads/pointMomentLoadAlongLine/PointMomentLoadAlongLineTable.hpp"
+#include "oor/model/cards/loads/pointMomentLoadNormal/PointMomentLoadNormalTable.hpp"
 #include "oor/model/cards/loads/pointsPressureLoad/PointsPressureLoadTable.hpp"
 #include "oor/model/cards/loads/scalarPointLoad/ScalarPointLoadTable.hpp"
 #include "oor/model/cards/loads/shellPressureLoad/ShellPressureLoadTable.hpp"
@@ -41,7 +41,8 @@ struct Row
     std::array<double, 3> acceleration{NOT_A_NUMBER, NOT_A_NUMBER, NOT_A_NUMBER};
     std::int32_t cid = 0;
     bool cidValid = false;
-    // G1 to G4 of a PointForceLoad1, PointForceLoad2, PointMomentLoad1, PointMomentLoad2; 0 for none
+    // node1 to node4 of a PointForceLoadAlongLine, PointForceLoadNormal, PointMomentLoadAlongLine,
+    // PointMomentLoadNormal; 0 for none
     std::array<std::int32_t, 4> directionNodes{};
 };
 
@@ -111,37 +112,38 @@ struct Columns
     }
 };
 
-// The grid points that define the direction of a PointForceLoad1, PointForceLoad2, PointMomentLoad1 or PointMomentLoad2
-// (format reference: the direction from G1 to G2, or the cross product of G1 to G2 and G3 to G4); none for another
-// card. A solver that moves grid points derives the direction again from them.
+// The grid points that define the direction of a PointForceLoadAlongLine, PointForceLoadNormal,
+// PointMomentLoadAlongLine or PointMomentLoadNormal (format: the direction from node1 to node2, or the cross product of
+// node1 to node2 and node3 to node4); none for another card. A solver that moves grid points derives the direction
+// again from them.
 std::array<std::int32_t, 4> directionNodesOf(const model::Model& model, model::CardLocation card)
 {
     using namespace oor::model;
     const std::uint16_t type = card.table;
-    if (type == typeIndexOf<PointForceLoad1Table>())
+    if (type == typeIndexOf<PointForceLoadAlongLineTable>())
     {
-        const PointForceLoad1Card value = model.findTable<PointForceLoad1Table>()->card(card.row);
+        const PointForceLoadAlongLineCard value = model.findTable<PointForceLoadAlongLineTable>()->card(card.row);
         return {value.node1, value.node2, 0, 0};
     }
-    if (type == typeIndexOf<PointMomentLoad1Table>())
+    if (type == typeIndexOf<PointMomentLoadAlongLineTable>())
     {
-        const PointMomentLoad1Card value = model.findTable<PointMomentLoad1Table>()->card(card.row);
+        const PointMomentLoadAlongLineCard value = model.findTable<PointMomentLoadAlongLineTable>()->card(card.row);
         return {value.node1, value.node2, 0, 0};
     }
-    if (type == typeIndexOf<PointForceLoad2Table>())
+    if (type == typeIndexOf<PointForceLoadNormalTable>())
     {
-        const PointForceLoad2Card value = model.findTable<PointForceLoad2Table>()->card(card.row);
+        const PointForceLoadNormalCard value = model.findTable<PointForceLoadNormalTable>()->card(card.row);
         return {value.node1, value.node2, value.node3, value.node4};
     }
-    if (type == typeIndexOf<PointMomentLoad2Table>())
+    if (type == typeIndexOf<PointMomentLoadNormalTable>())
     {
-        const PointMomentLoad2Card value = model.findTable<PointMomentLoad2Table>()->card(card.row);
+        const PointMomentLoadNormalCard value = model.findTable<PointMomentLoadNormalTable>()->card(card.row);
         return {value.node1, value.node2, value.node3, value.node4};
     }
     return {};
 }
 
-// loadsTable: one row for each elementary load of the sets asked for, LOAD combinations expanded.
+// loadsTable: one row for each elementary load of the sets asked for, LoadCombination cards expanded.
 class LoadsTableQuery final : public QueryBase
 {
 public:
@@ -167,8 +169,9 @@ public:
         Columns rows;
         // unexpanded: a row a card of these types at least (millions of ShellPressureLoad of one element)
         rows.reserve(listing.cardCount(
-            sortedTypesOf<model::PointForceLoadTable, model::PointForceLoad1Table, model::PointForceLoad2Table,
-                          model::PointMomentLoadTable, model::PointMomentLoad1Table, model::PointMomentLoad2Table,
+            sortedTypesOf<model::PointForceLoadTable, model::PointForceLoadAlongLineTable,
+                          model::PointForceLoadNormalTable, model::PointMomentLoadTable,
+                          model::PointMomentLoadAlongLineTable, model::PointMomentLoadNormalTable,
                           model::ScalarPointLoadTable, model::PointsPressureLoadTable, model::ShellPressureLoadTable,
                           model::FacePressureLoadTable, model::GravityLoadTable>()));
         for (const base::EntityId sid : listing.sets())
@@ -298,13 +301,16 @@ private:
         info.name = "loadsTable";
         info.family = "T8";
         info.description =
-            "One row for each elementary load of the sets asked for, LOAD combinations expanded: setId is the set "
+            "One row for each elementary load of the sets asked for, LoadCombination cards expanded: setId is "
+            "the set "
             "asked "
             "for, "
-            "sourceSetId the set of the card, scale the product of the factors of the LOAD cards it was reached "
+            "sourceSetId the set of the card, scale the product of the factors of the LoadCombination cards it was "
+            "reached "
             "through. "
-            "Concentrated loads (PointForceLoad, PointForceLoad1, PointForceLoad2, PointMomentLoad, PointMomentLoad1, "
-            "PointMomentLoad2, ScalarPointLoad) give a row for each node with "
+            "Concentrated loads (PointForceLoad, PointForceLoadAlongLine, PointForceLoadNormal, PointMomentLoad, "
+            "PointMomentLoadAlongLine, "
+            "PointMomentLoadNormal, ScalarPointLoad) give a row for each node with "
             "the force "
             "and moment in the basic system, scaled (a ScalarPointLoad puts its value in fx); GravityLoad gives the "
             "acceleration "
@@ -312,23 +318,26 @@ private:
             "AccelNodeLoad are listed on the "
             "target `model` with no values (inertialLoadsTable gives them); PointsPressureLoad, "
             "ShellPressureLoad and "
-            "FacePressureLoad give the pressure of the card (the first one P1 of a FacePressureLoad, scaled) for each "
+            "FacePressureLoad give the pressure of the card (the first one pressure1 of a FacePressureLoad, scaled) "
+            "for each "
             "node or element they "
             "name. "
             "Line loads (BeamDistributedLoad), temperatures, enforced motions and imposed deformations are in "
             "lineLoadsTable, "
             "temperatureTable and singlePointConstrTable. setIds and subcases name the sets (a subcase selects the one "
-            "its LOAD "
+            "its LoadCombination "
             "command names); "
             "with neither, every load set. g1 to g4 are the grid points that define the direction of a "
-            "PointForceLoad1, "
-            "PointMomentLoad1 (g1 and g2), PointForceLoad2 or PointMomentLoad2 (g1 to g4), null for the other cards: a "
+            "PointForceLoadAlongLine, "
+            "PointMomentLoadAlongLine (g1 and g2), PointForceLoadNormal or PointMomentLoadNormal (g1 to g4), null for "
+            "the other cards: a "
             "solver that moves grid "
             "points derives the direction again from them. "
-            "expandCombinations=False leaves the LOAD combinations unexpanded: each load set once, "
+            "expandCombinations=False leaves the LoadCombination cards unexpanded: each load set once, "
             "its own cards (setId and sourceSetId the set of the card, scale 1, the values as the card gives them), a "
             "combination asked for replaced by the sets it reaches; loadCombinationsTable gives its factors, and "
-            "the rows of a set times its combinedFactor are the expanded rows of a LOAD of sets: to the bit for "
+            "the rows of a set times its combinedFactor are the expanded rows of a LoadCombination of sets: to the bit "
+            "for "
             "the pressure and the scale, within a rounding for a force, a moment or an acceleration (the expansion "
             "multiplies its magnitude by the factors before its direction).";
         info.parameters = {parameter("setIds", ParameterKind::IdList, "None", "the load sets to list"),

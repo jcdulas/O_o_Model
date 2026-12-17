@@ -21,9 +21,9 @@ struct AeroRigidTrimVariableFormat
 };
 
 // All the AeroRigidTrimVariable cards, in the category AeroTrimVariable that AeroController shares. The ID is ignored
-// by the solver, so the space is IdSpace::Group: several cards may carry the same number, and `model.aestat[5]` is the
-// list of the cards of that ID. The card names no other card by number; an AeroTrim, AeroTrimLink or AeroControlVector
-// finds it by its label.
+// by the solver, so the space is IdSpace::Group: several cards may carry the same number, and
+// `model.aeroRigidTrimVariableCard[5]` is the list of the cards of that ID. The card names no other card by number; an
+// AeroTrim, AeroTrimLink or AeroControlVector finds it by its label.
 class AeroRigidTrimVariableTable final : public TypedTable<AeroRigidTrimVariableTable, AeroRigidTrimVariableCard>
 {
 public:

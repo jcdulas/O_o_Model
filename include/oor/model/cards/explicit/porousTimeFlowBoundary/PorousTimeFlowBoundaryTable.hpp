@@ -19,8 +19,8 @@ struct PorousTimeFlowBoundaryFormat
     static void write(const PorousTimeFlowBoundaryCard& card, FieldWriter& writer);
 };
 
-// All the PorousTimeFlowBoundary cards: the FID is unique among them (IdSpace::PerCardType, category Porosity). A
-// GasBagLeakage names it; the MID is an EulerMat and the four quantities may be TableDynamic1.
+// All the PorousTimeFlowBoundary cards: the id is unique among them (IdSpace::PerCardType, category Porosity). A
+// GasBagLeakage names it; the matId is an EulerMat and the four quantities may be TableDynamic.
 class PorousTimeFlowBoundaryTable final : public TypedTable<PorousTimeFlowBoundaryTable, PorousTimeFlowBoundaryCard>
 {
 public:

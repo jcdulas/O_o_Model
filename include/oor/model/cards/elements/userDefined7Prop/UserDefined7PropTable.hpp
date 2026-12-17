@@ -19,7 +19,7 @@ struct UserDefined7PropFormat
 };
 
 // All the UserDefined7Prop properties. The ID is a property ID, in the space every property shares (IdSpace::Property);
-// MID names a material. The additional fields are kept as two columns, the kind and the number of each field.
+// matId names a material. The additional fields are kept as two columns, the kind and the number of each field.
 class UserDefined7PropTable final : public TypedTable<UserDefined7PropTable, UserDefined7PropCard>
 {
 public:

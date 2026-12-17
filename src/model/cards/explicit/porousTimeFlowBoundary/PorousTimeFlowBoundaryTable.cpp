@@ -10,8 +10,8 @@ namespace oor::model
 namespace
 {
 
-// When the inflowing material is given (MID), its density and energy must be given as well: the keyword, and
-// the number of a constant (a table has its ID and ELEMENT takes no value, which readSourcedValue already checks).
+// When the inflowing material is given (matId), its density and energy must be given as well: the keyword, and
+// the number of a constant (a table has its ID and Element takes no value, which readSourcedValue already checks).
 void requireGivenWithMaterial(FieldReader& reader, const SourcedValueLayout& layout, const SourcedValue& value)
 {
     if (reader.isBlank(layout.sourceField))
@@ -28,7 +28,7 @@ void requireGivenWithMaterial(FieldReader& reader, const SourcedValueLayout& lay
 }
 
 // A quantity written whole, keyword and value, where a blank would not read back as it was (the density and energy of a
-// card that has a MID).
+// card that has a matId).
 void writeQuantityInFull(FieldWriter& writer, const SourcedValueLayout& layout, const SourcedValue& value)
 {
     writeKeyword(writer, layout.sourceField, VALUE_SOURCE_WORDS, value.source);

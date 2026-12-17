@@ -4,7 +4,9 @@
 
 #include <cstddef>
 #include <optional>
+#include <set>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace oor::base
@@ -31,6 +33,8 @@ public:
     void error(std::string code, std::string message, SourceLocation location = {});
     void warning(std::string code, std::string message, SourceLocation location = {});
     void info(std::string code, std::string message, SourceLocation location = {});
+    // A warning that says the same thing for many cards: only the first with this code and message is kept.
+    void warningOnce(const std::string& code, const std::string& message, SourceLocation location = {});
 
     // Moves the diagnostics of `other` after the ones already here.
     void append(DiagnosticSink&& other);
@@ -47,6 +51,7 @@ private:
     ReadMode m_mode;
     std::size_t m_errorCount = 0;
     std::vector<Diagnostic> m_diagnostics;
+    std::set<std::pair<std::string, std::string>> m_givenOnce; // code and message of each warningOnce
 };
 
 } // namespace oor::base

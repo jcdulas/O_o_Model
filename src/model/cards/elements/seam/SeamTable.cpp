@@ -13,7 +13,7 @@ namespace
 {
 
 constexpr int LAST_FIELD = 14;
-constexpr base::EntityId ID_LIMIT = 100000000; // an element ID is below it (format reference, EID)
+constexpr base::EntityId ID_LIMIT = 100000000; // an element ID is below it (format, id)
 
 using IntegerOrReal = std::optional<std::variant<std::int32_t, double>>;
 
@@ -64,7 +64,7 @@ std::optional<SeamCard> SeamFormat::read(FieldReader& reader)
     SeamCard card;
     card.id = reader.requiredInteger(1, "id");
     card.propId = reader.requiredInteger(2, "propId");
-    // The alternate format of the format reference leaves this cell blank; a seam line name written there is kept.
+    // The alternate format of the format leaves this cell blank; a seam line name written there is kept.
     card.seamLine = std::string(reader.word(3));
     card.patchKind =
         readKeyword<SeamPatchType>(reader, 4, "patchKind", SEAM_PATCH_TYPE_WORDS, SeamPatchType::Property);
@@ -73,8 +73,8 @@ std::optional<SeamCard> SeamFormat::read(FieldReader& reader)
     card.patchAEnd = reader.integer(7, "patchAEnd", 0);
     card.patchBEnd = reader.integer(8, "patchBEnd", 0);
 
-    // Fields 9 and 10 are GS and GE (integers) or XS and YS (reals), and fields 11 to 14 exist only in the alternate
-    // format: the card is the alternate one when one of them is used or when field 9 or 10 is a real.
+    // Fields 9 and 10 are startNode and endNode (integers) or startX and startY (reals), and fields 11 to 14 exist only
+    // in the alternate format: the card is the alternate one when one of them is used or when field 9 or 10 is a real.
     const IntegerOrReal first = reader.integerOrReal(9, "startNode");
     const IntegerOrReal second = reader.integerOrReal(10, "endNode");
     bool coordinates = isReal(first) || isReal(second);
@@ -118,8 +118,8 @@ std::optional<CardProblem> SeamFormat::check(const SeamCard& card)
         return CardProblem{"card.bad-id", "{field} must be a positive integer or blank", "patchBEnd"};
     if (card.patchKind == SeamPatchType::Element)
     {
-        // The patches are named by elements, so there are two of them: a blank or equal IDBS (the two-sided patch of
-        // the property form) means nothing here.
+        // The patches are named by elements, so there are two of them: a blank or equal patchBStart (the two-sided
+        // patch of the property form) means nothing here.
         if (card.patchBStart == 0)
             return CardProblem{"card.missing-field", "{field} is required when {field:patchKind} is Elements",
                                "patchBStart"};
@@ -268,7 +268,7 @@ void SeamTable::visitReferences(std::uint32_t row, ReferenceVisitor& visitor)
 {
     if (const base::EntityId propId = m_propId.get(row); propId > 0)
         m_propId.set(row, visitor.visit("propId", ReferenceTarget::Property, propId)); // a SeamProp
-    // The four patch numbers are the properties of ShellProp cards or element IDs, as CTYPE says.
+    // The four patch numbers are the properties of ShellProp cards or element IDs, as patchKind says.
     const ReferenceTarget patchTarget = m_patchKind.get(row) == static_cast<std::uint8_t>(SeamPatchType::Element)
                                             ? ReferenceTarget::Element
                                             : ReferenceTarget::Property;
@@ -281,7 +281,7 @@ void SeamTable::visitReferences(std::uint32_t row, ReferenceVisitor& visitor)
     visitPatch("patchBStart", m_patchBStart);
     visitPatch("patchAEnd", m_patchAEnd);
     visitPatch("patchBEnd", m_patchBEnd);
-    // GS and GE are blank (0) in the form that gives the coordinates.
+    // startNode and endNode are blank (0) in the form that gives the coordinates.
     std::array<base::EntityId, 2> nodes = m_nodes.get(row);
     bool changed = false;
     for (base::EntityId& node : nodes)

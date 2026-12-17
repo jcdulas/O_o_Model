@@ -3,9 +3,9 @@
 # O_o_Model test model: plane strain blocks bonded by cohesive elements
 #
 # Covers:
-#   - cards: PSHLN2, CIFQUAD, PCOHE, MCOHE, CQUAD
+#   - cards: PlanePropNonlinearExt, CohesiveQuad, CohesiveProp, CohesiveMat, PlaneStrainQuad9
 #   - solution: SOL 400 (nonlinear static, one load step)
-#   - outputs: displacements, SPC forces, element stresses
+#   - outputs: displacements, constraint forces, element stresses
 # Run notes:
 #   - every element lies in the x-y plane of the basic system (plane strain,
 #     unit thickness); the interface opens below its peak traction
@@ -29,13 +29,13 @@ StressOutput;All;PlotOnly
 Parameter;PostprocessingFile;-1
 Parameter;LargeDisplacements;1
 NonlinearStepControl;10;1.;;FixedStepping;10
-# Units: mm, N, t. A Mooney-Rivlin rubber (the material a PLPLANE names)
-# and a steel that the PSHLN2 puts in its place for the bonded blocks.
+# Units: mm, N, t. A Mooney-Rivlin rubber (the material a PlanePropNonlinear names)
+# and a steel that the PlanePropNonlinearExt puts in its place for the bonded blocks.
 HyperelasticPolynomialMat;10;0.5;0.1;50.;1.1E-9
 IsoMat;1;2.1E+5;;0.3;7.85E-9
-# Region 1: two plane strain blocks of two CQUAD4 each (PLPLANE with a
-# PSHLN2, plane strain, linear integration), bonded along y = 10 by two
-# zero-thickness CIFQUAD (bilinear cohesive law: energy 0.5 N/mm, peak
+# Region 1: two plane strain blocks of two ShellQuad4 each (PlanePropNonlinear with a
+# PlanePropNonlinearExt, plane strain, linear integration), bonded along y = 10 by two
+# zero-thickness CohesiveQuad (bilinear cohesive law: energy 0.5 N/mm, peak
 # traction 50 MPa), clamped at the bottom and pulled at the top
 PlanePropNonlinear;1;10
 PlanePropNonlinearExt;1;1;;1.;ImplicitStructural;FourNodeElems;PlaneStrain;Linear
@@ -63,7 +63,7 @@ SinglePointConstrList;1;12;1;2;3
 PointForceLoad;1;10;;125.;0.;1.;0.
 PointForceLoad;1;11;;250.;0.;1.;0.
 PointForceLoad;1;12;;125.;0.;1.;0.
-# Region 2: one nine-node hyperelastic plane strain CQUAD on a PLPLANE,
+# Region 2: one nine-node hyperelastic plane strain PlaneStrainQuad9 on a PlanePropNonlinear,
 # clamped at the bottom and stretched at the top
 PlanePropNonlinear;20;10
 Node;21;;100.;0.;0.;;3456
@@ -75,7 +75,7 @@ Node;26;;120.;10.;0.;;3456
 Node;27;;110.;20.;0.;;3456
 Node;28;;100.;10.;0.;;3456
 Node;29;;110.;10.;0.;;3456
-PlaneStrainQuad;20;20;21;22;23;24;25;26;27;28;29
+PlaneStrainQuad9;20;20;21;22;23;24;25;26;27;28;29
 SinglePointConstrList;1;12;21;22;25
 PointForceLoad;1;23;;1.;0.;1.;0.
 PointForceLoad;1;24;;1.;0.;1.;0.

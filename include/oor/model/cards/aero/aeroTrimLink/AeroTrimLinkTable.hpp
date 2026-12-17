@@ -20,9 +20,9 @@ struct AeroTrimLinkFormat
 };
 
 // All the AeroTrimLink cards, in the category Aero. The ID is the number of the trim set the relation applies to (0 for
-// every subcase), shared by the cards of that trim: IdSpace::Group, so that `model.aelink[1]` is the list of the
-// relations of the trim 1. The card names no card by number (the labels are names). It is kept whole next to a column
-// of its ID.
+// every subcase), shared by the cards of that trim: IdSpace::Group, so that `model.aeroTrimLinkCard[1]` is the list of
+// the relations of the trim 1. The card names no card by number (the labels are names). It is kept whole next to a
+// column of its ID.
 class AeroTrimLinkTable final : public TypedTable<AeroTrimLinkTable, AeroTrimLinkCard>
 {
 public:
@@ -37,7 +37,7 @@ public:
     void keepRows(const std::vector<std::uint32_t>& rows);
 
     [[nodiscard]] base::EntityId idAtRow(std::uint32_t row) const { return m_id.get(row); }
-    // A positive ID is no longer the word ALWAYS.
+    // A positive ID is no longer the word Always.
     void setIdAtRow(std::uint32_t row, base::EntityId id);
     void visitReferences(std::uint32_t, ReferenceVisitor&) override {} // names and a selection, no reference
 

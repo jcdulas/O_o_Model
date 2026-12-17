@@ -1,7 +1,7 @@
 // Checks of the property extensions and the composite and section properties: the nonlinear
 // extensions BarPropNonlinear, BeamPropNonlinear, RodPropNonlinear, ShearPanelPropNonlinear and SolidPropNonlinear, the
 // composite cards CompPropFreqDamping, CompPropIntegration, CompSolidPropNonlinear and PlaneCompProp, and the arbitrary
-// cross-sections BeamArbitrarySectionProp and BarArbitrarySectionProp. Per card: the fields in their format reference
+// cross-sections BeamArbitrarySectionProp and BarArbitrarySectionProp. Per card: the fields in their format
 // positions, the keyword lines and their defaults, the references the card lists, the renumbering of the space it owns,
 // the refused values and the round trip through a model file.
 
@@ -47,9 +47,10 @@ BehaviorGroup group(ElementBehavior behavior, IntegrationScheme integration, Ele
 
 } // namespace
 
-TEST_CASE("a BarPropNonlinear and a BeamPropNonlinear extend the BarProp or BeamProp with the same PID: C2 line, "
-          "defaults and references",
-          "[model][cards]")
+TEST_CASE(
+    "a BarPropNonlinear and a BeamPropNonlinear extend the BarProp or BeamProp with the same id: TwoNodeElems line, "
+    "defaults and references",
+    "[model][cards]")
 {
     Model model = readBulk(
         "BarPropNonlinear;36;64\n"
@@ -67,7 +68,7 @@ TEST_CASE("a BarPropNonlinear and a BeamPropNonlinear extend the BarProp or Beam
         "IsoMat;86;2.1E+11;;0.3");
     const BarPropNonlinearCard plain = cardAt<BarPropNonlinearTable>(model, 0);
     REQUIRE((plain.id == 36 && plain.matId == 64 && plain.sectionIntegration == SectionIntegration::Smeared));
-    // A missing C2 line gives the defaults of the format reference: BAR and linear/cubic.
+    // A missing C2 line gives the defaults of the format: BAR and linear/cubic.
     REQUIRE(plain.groups == defaultGroups(BAR_PROP_NONLINEAR_GROUPS));
     REQUIRE((plain.groups[0].behavior == ElementBehavior::Bar &&
              plain.groups[0].integration == IntegrationScheme::LinearCubic));
@@ -77,7 +78,7 @@ TEST_CASE("a BarPropNonlinear and a BeamPropNonlinear extend the BarProp or Beam
              numerical.groups[0].integration == IntegrationScheme::LinearShear));
     const BarPropNonlinearCard closed = cardAt<BarPropNonlinearTable>(model, 2);
     REQUIRE((closed.matId == 5 && closed.sectionIntegration == SectionIntegration::Smeared));
-    REQUIRE(closed.groups[0].integration == IntegrationScheme::LinearCubicClosed); // a blank BEH2 is the default
+    REQUIRE(closed.groups[0].integration == IntegrationScheme::LinearCubicClosed); // a blank behavior2 is the default
     const BeamPropNonlinearCard beam = cardAt<BeamPropNonlinearTable>(model, 0);
     REQUIRE((beam.id == 34 && beam.matId == 86 && beam.groups == defaultGroups(BEAM_PROP_NONLINEAR_GROUPS)));
     const BeamPropNonlinearCard open = cardAt<BeamPropNonlinearTable>(model, 1);
@@ -95,7 +96,7 @@ TEST_CASE("a BarPropNonlinear and a BeamPropNonlinear extend the BarProp or Beam
     REQUIRE(visitor.fields == std::vector<std::string>{"id", "matId"});
     REQUIRE(visitor.targets == std::vector<ReferenceTarget>{ReferenceTarget::Property, ReferenceTarget::Material});
     visitor = RecordingVisitor{};
-    model.table<BarPropNonlinearTable>().visitReferences(1, visitor); // a blank MID keeps the material of the BarProp
+    model.table<BarPropNonlinearTable>().visitReferences(1, visitor); // a blank matId keeps the material of the BarProp
     REQUIRE(visitor.fields == std::vector<std::string>{"id"});
     visitor = RecordingVisitor{};
     model.table<BeamPropNonlinearTable>().visitReferences(0, visitor);
@@ -161,7 +162,7 @@ TEST_CASE("a RodPropNonlinear has structural and heat words and a ShearPanelProp
         "IsoMat;16;2.1E+11;;0.3");
     const RodPropNonlinearCard both = cardAt<RodPropNonlinearTable>(model, 0);
     REQUIRE((both.id == 25 && both.matId == 87 && both.analysisType == PropertyAnalysis::StructuralAndHeat));
-    // The one line the format reference gives a rod has ROD and linear integration for the structure and for the heat.
+    // The one line the format gives a rod has ROD and linear integration for the structure and for the heat.
     REQUIRE(both.groups == defaultGroups(ROD_PROP_NONLINEAR_GROUPS));
     REQUIRE(both.groups[0] ==
             group(ElementBehavior::Rod, IntegrationScheme::Linear, ElementBehavior::Rod, IntegrationScheme::Linear));
@@ -215,8 +216,10 @@ TEST_CASE("a RodPropNonlinear has structural and heat words and a ShearPanelProp
     expectInvalid("ShearPanelPropNonlinear;0", "id");
 }
 
-TEST_CASE("a SolidPropNonlinear has a line for each keyword, in any order, and the words of the C8 line go together",
-          "[model][cards]")
+TEST_CASE(
+    "a SolidPropNonlinear has a line for each keyword, in any order, and the words of the EightNodeElems line go "
+    "together",
+    "[model][cards]")
 {
     Model model = readBulk(
         "SolidPropNonlinear;31;47;2\n"
@@ -287,9 +290,9 @@ TEST_CASE("a SolidPropNonlinear has a line for each keyword, in any order, and t
     expectInvalid("SolidPropNonlinear;31;;;;TwentyNodeElems;;Linear", "integration20");
     expectInvalid("SolidPropNonlinear;31;;;;FourNodeElems;;;;Quadratic", "heatIntegration4");
     expectInvalid("SolidPropNonlinear;31;;;;EightNodeElems;SolidComposite;LinearReducedHourglass",
-                  "integration8"); // the layered solid is L or ASTN
+                  "integration8"); // the layered solid is L or AssumedStrain
     expectInvalid("SolidPropNonlinear;31;;;;EightNodeElems;Solid;AssumedStrain",
-                  "integration8"); // ASTN is the solid shell
+                  "integration8"); // AssumedStrain is the solid shell
     expectInvalid("SolidPropNonlinear;31;;2;;EightNodeElems;SolidComposite;AssumedStrain", "direction");
 
     // The same rules apply to the values of a card that is edited.
@@ -305,9 +308,11 @@ TEST_CASE("a SolidPropNonlinear has a line for each keyword, in any order, and t
     REQUIRE_FALSE(SolidPropNonlinearFormat::check(card).has_value());
 }
 
-TEST_CASE("a CompPropFreqDamping replaces the damping of a composite by a table, in the column of the GE of the "
-          "CompProp",
-          "[model][cards]")
+TEST_CASE(
+    "a CompPropFreqDamping replaces the damping of a composite by a table, in the column of the structuralDamping of "
+    "the "
+    "CompProp",
+    "[model][cards]")
 {
     Model model = readBulk(
         "CompPropFreqDamping;44;17\n"
@@ -315,7 +320,7 @@ TEST_CASE("a CompPropFreqDamping replaces the damping of a composite by a table,
         "CompPropGlobal;44;;;;;;;;1;1;0.1\n"
         "CompPropGlobal;45;;;;;;;;1;1;0.1\n"
         "IsoMat;1;2.1E+11;;0.3\n"
-        "TableDynamic1;17;;;0.;1.;1.;1.;EndTable");
+        "TableDynamic;17;;;0.;1.;1.;1.;EndTable");
     REQUIRE((cardAt<CompPropFreqDampingTable>(model, 0).id == 44 &&
              cardAt<CompPropFreqDampingTable>(model, 0).structuralDamping == 17));
     REQUIRE((cardAt<CompPropFreqDampingTable>(model, 1).id == 45 &&
@@ -343,7 +348,8 @@ TEST_CASE("a CompPropFreqDamping replaces the damping of a composite by a table,
     expectInvalid("CompPropFreqDamping;44;-1", "structuralDamping");
 }
 
-TEST_CASE("a CompPropIntegration lists properties and ranges with THRU, TO and BY, or says ALL", "[model][cards]")
+TEST_CASE("a CompPropIntegration lists properties and ranges with through, ToKeyword and increment, or says All",
+          "[model][cards]")
 {
     std::string deck =
         "CompPropIntegration;2;100;Through;200;By;10\n"
@@ -360,7 +366,7 @@ TEST_CASE("a CompPropIntegration lists properties and ranges with THRU, TO and B
     const CompPropIntegrationCard stepped = cardAt<CompPropIntegrationTable>(model, 0);
     REQUIRE((stepped.integration == 2 && !stepped.all));
     REQUIRE(stepped.runs == std::vector<CompPropIntegrationRun>{{100, 200, 10}});
-    // Any mix of PIDs and ranges, blank fields for readability, TO for THRU; BY left out is 1.
+    // Any mix of PIDs and ranges, blank fields for readability, TO for through; By left out is 1.
     const CompPropIntegrationCard mixed = cardAt<CompPropIntegrationTable>(model, 1);
     REQUIRE(mixed.integration == 1);
     REQUIRE(mixed.runs == std::vector<CompPropIntegrationRun>{{63, 66, 1}, {72, 72, 1}, {83, 91, 4}, {122, 122, 1}});
@@ -371,11 +377,11 @@ TEST_CASE("a CompPropIntegration lists properties and ranges with THRU, TO and B
     REQUIRE(cardAt<CompPropIntegrationTable>(model, 3).integration == 1);
     REQUIRE(cardAt<CompPropIntegrationTable>(model, 3).runs ==
             std::vector<CompPropIntegrationRun>{{5, 5, 1}, {10, 10, 1}, {12, 12, 1}});
-    // A range may go down, and then BY left out is -1.
+    // A range may go down, and then By left out is -1.
     REQUIRE(cardAt<CompPropIntegrationTable>(model, 4).runs == std::vector<CompPropIntegrationRun>{{50, 40, -1}});
     REQUIRE(unresolvedIn(model) == 0);
 
-    // A PID that stands alone must exist; the ends of a range may name nothing, the properties between them are the
+    // A propId that stands alone must exist; the ends of a range may name nothing, the properties between them are the
     // ones that exist.
     RecordingVisitor visitor;
     model.table<CompPropIntegrationTable>().visitReferences(1, visitor);
@@ -386,9 +392,9 @@ TEST_CASE("a CompPropIntegration lists properties and ranges with THRU, TO and B
                                          ReferenceTarget::PropertyInRange, ReferenceTarget::Property});
     visitor = RecordingVisitor{};
     model.table<CompPropIntegrationTable>().visitReferences(2, visitor);
-    REQUIRE(visitor.fields.empty()); // ALL names no property
+    REQUIRE(visitor.fields.empty()); // All names no property
 
-    // INT is always written; a range stays on one line, and a BY that is the default is left out.
+    // INT is always written; a range stays on one line, and a By that is the default is left out.
 
     requireRoundTrip(model);
 
@@ -419,8 +425,10 @@ TEST_CASE("a CompPropIntegration lists properties and ranges with THRU, TO and B
     expectInvalid("CompPropIntegration;1;9;Through;5;By;1", "increment");
 }
 
-TEST_CASE("a CompSolidPropNonlinear has plies with global IDs, the C8 and C20 lines and a material coordinate system",
-          "[model][cards]")
+TEST_CASE(
+    "a CompSolidPropNonlinear has plies with global IDs, the EightNodeElems and TwentyNodeElems lines and a material "
+    "coordinate system",
+    "[model][cards]")
 {
     Model model = readBulk(
         "CompSolidPropNonlinear;6601;1;;;;;3010;1420;0.25;17.5;;3020;1460;0.75;72.5\n"
@@ -429,7 +437,7 @@ TEST_CASE("a CompSolidPropNonlinear has plies with global IDs, the C8 and C20 li
         "CompSolidPropNonlinear;6603;;-1;;;;5;1420;1.\n"
         "IsoMat;1420;2.1E+11;;0.3\n"
         "IsoMat;1460;2.1E+11;;0.3\n"
-        "RectFrame2;2");
+        "RectFrameByPoints;2");
     const CompSolidPropNonlinearCard sampleCard = cardAt<CompSolidPropNonlinearTable>(model, 0);
     REQUIRE((sampleCard.id == 6601 && sampleCard.direction == 1 && sampleCard.matFrameId == 0 &&
              !sampleCard.bondAllowable.has_value()));
@@ -449,8 +457,8 @@ TEST_CASE("a CompSolidPropNonlinear has plies with global IDs, the C8 and C20 li
     REQUIRE((full.direction == -1 && full.matFrameId == 2 && full.bondAllowable == 12.5 &&
              full.analysisType == PropertyAnalysis::Structural));
     REQUIRE(full.groups[COMP_SOLID_PROP_NONLINEAR_C8].integration == IntegrationScheme::AssumedStrain);
-    REQUIRE(full.plies ==
-            std::vector<CompSolidPropNonlinearPly>{{1, 1420, 0.5, 0.}, {2, 1460, 0.5, -45.}}); // THETA defaults to 0
+    REQUIRE(full.plies == std::vector<CompSolidPropNonlinearPly>{{1, 1420, 0.5, 0.},
+                                                                 {2, 1460, 0.5, -45.}}); // materialAngle defaults to 0
     REQUIRE(cardAt<CompSolidPropNonlinearTable>(model, 2).matFrameId == -1);                   // the element system
     REQUIRE(unresolvedIn(model) == 0);
 
@@ -494,7 +502,7 @@ TEST_CASE("a CompSolidPropNonlinear has plies with global IDs, the C8 and C20 li
     expectInvalid("CompSolidPropNonlinear;6601;;;-1.;;;1;1;0.5", "bondAllowable");
     expectInvalid("CompSolidPropNonlinear;6601;;;;XX;;1;1;0.5", "analysisType");
     expectInvalid("CompSolidPropNonlinear;6601;2;;;;EightNodeElems;SolidComposite;AssumedStrain;;;;1;1;0.5",
-                  "direction"); // the solid shell takes DIRECT 1
+                  "direction"); // the solid shell takes direction 1
     expectInvalid("CompSolidPropNonlinear;6601;;;;;EightNodeElems;;Quadratic;;;;1;1;0.5", "integration8");
     expectInvalid("CompSolidPropNonlinear;6601;;;;;TwentyNodeElems;;Linear;;;;1;1;0.5", "integration20");
     expectInvalid("CompSolidPropNonlinear;6601;;;;;EightNodeElems;Solid;;;;;1;1;0.5", "behavior8");
@@ -509,7 +517,8 @@ TEST_CASE("a CompSolidPropNonlinear has plies with global IDs, the C8 and C20 li
     expectInvalid("CompSolidPropNonlinear;6601;;;;;;1;1", "thickness1");
 }
 
-TEST_CASE("a PlaneCompProp has an out-of-plane thickness and the plane words COMPS and AXCOMP", "[model][cards]")
+TEST_CASE("a PlaneCompProp has an out-of-plane thickness and the plane words PlaneStrainComposite and AxisymComposite",
+          "[model][cards]")
 {
     Model model = readBulk(
         "PlaneCompProp;6611;1;;;;;3010;1420;0.25;17.5;;3020;1460;0.75;72.5\n"
@@ -586,9 +595,9 @@ const std::string SECTION_PREREQUISITES =
     "Node;7\n"
     "Node;131\n"
     "Node;212\n"
-    "IdListSet1;10;1;2;3\n"
-    "IdListSet1;20;4;5\n"
-    "IdListSet1;21;6;7\n"
+    "IdList;10;1;2;3\n"
+    "IdList;20;4;5\n"
+    "IdList;21;6;7\n"
     "CompPropGlobal;40;;;;;;;;1;10;0.1\n"
     "CompPropGlobal;41;;;;;;;;1;10;0.1\n"
     "CompPropGlobal;42;;;;;;;;1;10;0.1\n";
@@ -614,7 +623,7 @@ TEST_CASE("a BarArbitrarySectionProp is the section of a bar: the same items, wi
     REQUIRE(printSectionItems(closed.items) == std::vector<std::string>{"outerPerimeter=10", "branch=20",
                                                                         "thickness=1.",
                                                                         "thickness(9)=[1.4,points=(131,212)]"});
-    // The mass may be in the text instead (the format reference lists it in both places).
+    // The mass may be in the text instead (the format lists it in both places).
     const BarArbitrarySectionPropCard text = cardAt<BarArbitrarySectionPropTable>(model, 2);
     REQUIRE((text.nonStructMass == 0.0 && text.items.back().key == ArbitrarySectionKey::NonstructuralMass));
     REQUIRE(unresolvedIn(model) == 0);

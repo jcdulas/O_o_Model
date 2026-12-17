@@ -7,11 +7,12 @@
 namespace oor::model
 {
 
-// One AutoConstrExclusion card: degrees of freedom that the AUTOSPC operation must not constrain.
+// One AutoConstrExclusion card: degrees of freedom that the AutoSingularityConstrSelection operation must not
+// constrain.
 //
-// Card layout: AutoConstrExclusion  G1  C1  G2  C2  G3  C3  G4  C4
-// and, for more than four points, the same pairs on the continuation lines. Gi is a grid or scalar point, Ci the digits
-// of its components as one number (0 for a scalar point). The card has no ID: it applies to the whole model.
+// Record: AutoConstrExclusion;<pairs: node;components>
+// and, for more than four points, the same pairs on the continuation lines. Gi is a grid or scalar point, components<i>
+// the digits of its components as one number (0 for a scalar point). The card has no ID: it applies to the whole model.
 struct AutoConstrExclusionCard
 {
     std::vector<DofPair> dofs;

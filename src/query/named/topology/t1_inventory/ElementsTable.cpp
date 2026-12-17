@@ -132,8 +132,8 @@ private:
             "geometric "
             "column that does not apply to the type of the element is null (the volume of a shell). The main material "
             "is the "
-            "one the element card gives (Rod2InlineSection), else the first one its property names (MID1 of a "
-            "ShellProp, else MID2; "
+            "one the element card gives (Rod2InlineSection), else the first one its property names (matId1 of a "
+            "ShellProp, else matId2; "
             "the first "
             "ply of a laminate).";
         info.parameters = {

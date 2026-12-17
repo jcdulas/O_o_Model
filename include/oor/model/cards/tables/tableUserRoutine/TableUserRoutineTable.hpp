@@ -19,11 +19,11 @@ struct TableUserRoutineFormat
     static void write(const TableUserRoutineCard& card, FieldWriter& writer);
 };
 
-// All the TableUserRoutine cards. The ID is a table number in the space the TableDynamic1 to TableDynamic5 cards share
-// (IdSpace::DynamicTable, category Table): the format reference says tables and user defined functions are one group,
-// so a TableUserRoutine and a TableDynamic1 may not have the same number, and a field that names a dynamic table finds
-// a TableUserRoutine too. The cards are kept whole (CardRows) next to their ID: they are few, and the query engine
-// reads the ID.
+// All the TableUserRoutine cards. The ID is a table number in the space the TableDynamic cards of every form
+// cards share (IdSpace::DynamicTable, category Table): the format says tables and user defined functions are
+// one group, so a TableUserRoutine and a TableDynamic may not have the same number, and a field that names a dynamic
+// table finds a TableUserRoutine too. The cards are kept whole (CardRows) next to their ID: they are few, and the query
+// engine reads the ID.
 class TableUserRoutineTable final : public TypedTable<TableUserRoutineTable, TableUserRoutineCard>
 {
 public:

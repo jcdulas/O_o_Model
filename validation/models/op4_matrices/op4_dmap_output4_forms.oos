@@ -1,12 +1,12 @@
 [executive]
 # ============================================================================
-# O_o_Model validation deck: OUTPUT4 in every form, BIGMAT and not (SOL 100 user DMAP)
+# O_o_Model validation deck: OUTPUT4 in every form, BIGMAT and not (SOL 100 user SequenceLanguage)
 #
 # Validates:
-#   - the OP4 files the solver writes with the DMAP module OUTPUT4 from four matrices
+#   - the OP4 files the solver writes with the SequenceLanguage module OUTPUT4 from four matrices
 #     it reads with INPUTT4 from a text OP4 file written by O_o_Model
-#     (input_matrices.op4): text and binary, dense (IUNIT > 0) and sparse
-#     (IUNIT < 0), BIGMAT TRUE and FALSE, 16 digits
+#     (input_matrices.op4): text and binary, dense (InputUnit > 0) and sparse
+#     (InputUnit < 0), BIGMAT TRUE and FALSE, 16 digits
 #   - that the solver reads an OP4 file written by the library
 # Settles (library item: current status):
 #   - binary BIGMAT and the other OP4 forms as the solver writes them (the reader
@@ -14,7 +14,7 @@
 # Run notes:
 #   - input_matrices.op4 sits next to the deck (committed); run the deck from
 #     its folder
-#   - SOL 100 with a user DMAP: no Bulk Data is used; the deck has an empty
+#   - SOL 100 with a user SequenceLanguage: no Bulk Data is used; the deck has an empty
 #     Bulk Data section
 # Written for this project, to exercise the reader.
 # How to run it, what to bring back: validation/models/README.md.

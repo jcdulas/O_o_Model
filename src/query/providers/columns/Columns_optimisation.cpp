@@ -10,19 +10,19 @@
 #include "oor/model/cards/optimisation/designConstrUnion/DesignConstrUnionTable.hpp"
 #include "oor/model/cards/optimisation/designControlSurface/DesignControlSurfaceTable.hpp"
 #include "oor/model/cards/optimisation/designDiscreteValues/DesignDiscreteValuesTable.hpp"
-#include "oor/model/cards/optimisation/designElemRelation1/DesignElemRelation1Table.hpp"
-#include "oor/model/cards/optimisation/designElemRelation2/DesignElemRelation2Table.hpp"
+#include "oor/model/cards/optimisation/designElemRelationEquation/DesignElemRelationEquationTable.hpp"
+#include "oor/model/cards/optimisation/designElemRelationLinear/DesignElemRelationLinearTable.hpp"
 #include "oor/model/cards/optimisation/designEquation/DesignEquationTable.hpp"
-#include "oor/model/cards/optimisation/designLoadRelation1/DesignLoadRelation1Table.hpp"
-#include "oor/model/cards/optimisation/designMatRelation1/DesignMatRelation1Table.hpp"
-#include "oor/model/cards/optimisation/designMatRelation2/DesignMatRelation2Table.hpp"
+#include "oor/model/cards/optimisation/designLoadRelationLinear/DesignLoadRelationLinearTable.hpp"
+#include "oor/model/cards/optimisation/designMatRelationEquation/DesignMatRelationEquationTable.hpp"
+#include "oor/model/cards/optimisation/designMatRelationLinear/DesignMatRelationLinearTable.hpp"
 #include "oor/model/cards/optimisation/designNodeMove/DesignNodeMoveTable.hpp"
-#include "oor/model/cards/optimisation/designPropRelation1/DesignPropRelation1Table.hpp"
-#include "oor/model/cards/optimisation/designPropRelation2/DesignPropRelation2Table.hpp"
-#include "oor/model/cards/optimisation/designResp1/DesignResp1References.hpp"
-#include "oor/model/cards/optimisation/designResp1/DesignResp1Table.hpp"
-#include "oor/model/cards/optimisation/designResp2/DesignResp2Table.hpp"
-#include "oor/model/cards/optimisation/designResp3/DesignResp3Table.hpp"
+#include "oor/model/cards/optimisation/designPropRelationEquation/DesignPropRelationEquationTable.hpp"
+#include "oor/model/cards/optimisation/designPropRelationLinear/DesignPropRelationLinearTable.hpp"
+#include "oor/model/cards/optimisation/designRespCombined/DesignRespCombinedTable.hpp"
+#include "oor/model/cards/optimisation/designRespStructural/DesignRespStructuralReferences.hpp"
+#include "oor/model/cards/optimisation/designRespStructural/DesignRespStructuralTable.hpp"
+#include "oor/model/cards/optimisation/designRespUserRoutine/DesignRespUserRoutineTable.hpp"
 #include "oor/model/cards/optimisation/designTopologyRegion/DesignTopologyRegionTable.hpp"
 #include "oor/model/cards/optimisation/designTopometryRegion/DesignTopometryRegionTable.hpp"
 #include "oor/model/cards/optimisation/designVar/DesignVarTable.hpp"
@@ -109,22 +109,22 @@ void registerOptimisationColumns(StoredColumnCatalogue& catalogue)
                        { return exportColumn(model->template table<DesignVarLinkTable>().idColumn()); });
     }
     {
-        using model::DesignResp1Table;
-        const std::uint16_t type = model::typeIndexOf<DesignResp1Table>();
+        using model::DesignRespStructuralTable;
+        const std::uint16_t type = model::typeIndexOf<DesignRespStructuralTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<DesignResp1Table>().idColumn()); });
+                       { return exportColumn(model->template table<DesignRespStructuralTable>().idColumn()); });
     }
     {
-        using model::DesignResp2Table;
-        const std::uint16_t type = model::typeIndexOf<DesignResp2Table>();
+        using model::DesignRespCombinedTable;
+        const std::uint16_t type = model::typeIndexOf<DesignRespCombinedTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<DesignResp2Table>().idColumn()); });
+                       { return exportColumn(model->template table<DesignRespCombinedTable>().idColumn()); });
     }
     {
-        using model::DesignResp3Table;
-        const std::uint16_t type = model::typeIndexOf<DesignResp3Table>();
+        using model::DesignRespUserRoutineTable;
+        const std::uint16_t type = model::typeIndexOf<DesignRespUserRoutineTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<DesignResp3Table>().idColumn()); });
+                       { return exportColumn(model->template table<DesignRespUserRoutineTable>().idColumn()); });
     }
     {
         using model::DesignConstrScreenTable;
@@ -138,16 +138,16 @@ void registerOptimisationColumns(StoredColumnCatalogue& catalogue)
                        { return exportColumn(model->template table<DesignConstrScreenTable>().maxRetainedColumn()); });
     }
     {
-        using model::DesignElemRelation1Table;
-        const std::uint16_t type = model::typeIndexOf<DesignElemRelation1Table>();
+        using model::DesignElemRelationLinearTable;
+        const std::uint16_t type = model::typeIndexOf<DesignElemRelationLinearTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<DesignElemRelation1Table>().idColumn()); });
+                       { return exportColumn(model->template table<DesignElemRelationLinearTable>().idColumn()); });
     }
     {
-        using model::DesignElemRelation2Table;
-        const std::uint16_t type = model::typeIndexOf<DesignElemRelation2Table>();
+        using model::DesignElemRelationEquationTable;
+        const std::uint16_t type = model::typeIndexOf<DesignElemRelationEquationTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<DesignElemRelation2Table>().idColumn()); });
+                       { return exportColumn(model->template table<DesignElemRelationEquationTable>().idColumn()); });
     }
     {
         using model::DesignNodeMoveTable;
@@ -164,36 +164,36 @@ void registerOptimisationColumns(StoredColumnCatalogue& catalogue)
                        { return exportColumn(model->template table<DesignNodeMoveTable>().directionColumn()); });
     }
     {
-        using model::DesignLoadRelation1Table;
-        const std::uint16_t type = model::typeIndexOf<DesignLoadRelation1Table>();
+        using model::DesignLoadRelationLinearTable;
+        const std::uint16_t type = model::typeIndexOf<DesignLoadRelationLinearTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<DesignLoadRelation1Table>().idColumn()); });
+                       { return exportColumn(model->template table<DesignLoadRelationLinearTable>().idColumn()); });
         registerColumn(catalogue, type, "setId", [](const auto& model)
-                       { return exportColumn(model->template table<DesignLoadRelation1Table>().setIdColumn()); });
+                       { return exportColumn(model->template table<DesignLoadRelationLinearTable>().setIdColumn()); });
     }
     {
-        using model::DesignMatRelation1Table;
-        const std::uint16_t type = model::typeIndexOf<DesignMatRelation1Table>();
+        using model::DesignMatRelationLinearTable;
+        const std::uint16_t type = model::typeIndexOf<DesignMatRelationLinearTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<DesignMatRelation1Table>().idColumn()); });
+                       { return exportColumn(model->template table<DesignMatRelationLinearTable>().idColumn()); });
     }
     {
-        using model::DesignMatRelation2Table;
-        const std::uint16_t type = model::typeIndexOf<DesignMatRelation2Table>();
+        using model::DesignMatRelationEquationTable;
+        const std::uint16_t type = model::typeIndexOf<DesignMatRelationEquationTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<DesignMatRelation2Table>().idColumn()); });
+                       { return exportColumn(model->template table<DesignMatRelationEquationTable>().idColumn()); });
     }
     {
-        using model::DesignPropRelation1Table;
-        const std::uint16_t type = model::typeIndexOf<DesignPropRelation1Table>();
+        using model::DesignPropRelationLinearTable;
+        const std::uint16_t type = model::typeIndexOf<DesignPropRelationLinearTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<DesignPropRelation1Table>().idColumn()); });
+                       { return exportColumn(model->template table<DesignPropRelationLinearTable>().idColumn()); });
     }
     {
-        using model::DesignPropRelation2Table;
-        const std::uint16_t type = model::typeIndexOf<DesignPropRelation2Table>();
+        using model::DesignPropRelationEquationTable;
+        const std::uint16_t type = model::typeIndexOf<DesignPropRelationEquationTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<DesignPropRelation2Table>().idColumn()); });
+                       { return exportColumn(model->template table<DesignPropRelationEquationTable>().idColumn()); });
     }
     {
         using model::DesignControlSurfaceTable;

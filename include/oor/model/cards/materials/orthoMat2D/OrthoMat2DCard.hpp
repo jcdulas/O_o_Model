@@ -10,20 +10,19 @@ namespace oor::model
 
 // One OrthoMat2D card: an orthotropic material for shell elements.
 //
-// Card layout:
-//   OrthoMat2D  MID  E1    E2    NU12  G12   G1Z   G2Z   RHO
-//               A1  A2    TREF  Xt    Xc    Yt    Yc    S
-//               GE  F12   STRN
-//               "HFAIL"  HF1   HF2   HF3   HF4  HF10  HF11
-//               "HTAPE"  HT1   HT2   HT3   HT4   HT5   HT6  HT10
-//                        HT11  HT12
-//               "HFABR"  HFB1  HFB2  HFB3  HFB4  HFB5  HFB6  HFB10
-//                        HFB11 HFB12
+// Record: OrthoMat2D;id;youngsModulus1;youngsModulus2;poissonRatio12;shearModulus12;shearModulus1Z;shearModulus2Z;
+//     density;thermalExpansion1;thermalExpansion2;referenceTemperature;tensionStrength1;compressionStrength1;
+//     tensionStrength2;compressionStrength2;shearStrength;structuralDamping;interactionTerm12;strainAllowables;
+//     hashinUnidirectional;hashinUnidirectional1;hashinUnidirectional2;hashinUnidirectional3;hashinUnidirectional4;
+//     hashinUnidirectional10;hashinUnidirectional11;hashinTape;hashinTape1;hashinTape2;hashinTape3;hashinTape4;
+//     hashinTape5;hashinTape6;hashinTape10;hashinTape11;hashinTape12;hashinFabric;hashinFabric1;hashinFabric2;
+//     hashinFabric3;hashinFabric4;hashinFabric5;hashinFabric6;hashinFabric10;hashinFabric11;hashinFabric12
 //
-// Dependent defaults are stored resolved: Xc is Xt and Yc is Yt when blank, and in the three optional groups of
-// Hashin failure criteria each "compressive" or second value is the one before it when blank. A group is absent (an
-// empty optional) unless the card has its keyword. G1Z and G2Z blank mean no transverse shear flexibility, i.e. an
-// infinite shear modulus: they stay empty, so that no number stands for them and a value given is written as given.
+// Dependent defaults are stored resolved: Xc is Xt and Yc is Yt when blank, and in the three optional groups of Hashin
+// failure criteria each "compressive" or second value is the one before it when blank. A group is absent (an empty
+// optional) unless the card has its keyword. shearModulus1Z and shearModulus2Z blank mean no transverse shear
+// flexibility, i.e. an infinite shear modulus: they stay empty, so that no number stands for them and a value given is
+// written as given.
 struct OrthoMat2DCard
 {
     base::EntityId id = 0;
@@ -46,9 +45,14 @@ struct OrthoMat2DCard
     double interactionTerm12 = 0.0; // interaction term of the Tsai-Wu theory
     double strainAllowables = 0.0;  // 1.0 when the allowables are strains, blank for stresses
 
-    std::optional<std::array<double, 6>> hashinUnidirectional; // HF1 HF2 HF3 HF4 HF10 HF11
-    std::optional<std::array<double, 9>> hashinTape;           // HT1 HT2 HT3 HT4 HT5 HT6 HT10 HT11 HT12
-    std::optional<std::array<double, 9>> hashinFabric;         // HFB1 HFB2 HFB3 HFB4 HFB5 HFB6 HFB10 HFB11 HFB12
+    std::optional<std::array<double, 6>>
+        hashinUnidirectional; // hashinUnidirectional1 hashinUnidirectional2 hashinUnidirectional3 hashinUnidirectional4
+                              // hashinUnidirectional10 hashinUnidirectional11
+    std::optional<std::array<double, 9>> hashinTape; // hashinTape1 hashinTape2 hashinTape3 hashinTape4 hashinTape5
+                                                     // hashinTape6 hashinTape10 hashinTape11 hashinTape12
+    std::optional<std::array<double, 9>>
+        hashinFabric; // hashinFabric1 hashinFabric2 hashinFabric3 hashinFabric4 hashinFabric5 hashinFabric6
+                      // hashinFabric10 hashinFabric11 hashinFabric12
 };
 
 } // namespace oor::model

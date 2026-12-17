@@ -66,9 +66,9 @@ double readField(const TubePropCard& card, const DesignFieldFacts& facts)
     }
 }
 
-// A blank T is half the outer diameter (a solid rod) and a blank OD2 is OD. The card stores them resolved, so a
-// diameter that is designed takes them along unless they were given: a T that is OD/2 for the old diameter is a blank,
-// and follows.
+// A blank thickness is half the outer diameter (a solid rod) and a blank outerDiameter2 is outerDiameter. The card
+// stores them resolved, so a diameter that is designed takes them along unless they were given: a thickness that is
+// outerDiameter/2 for the old diameter is a blank, and follows.
 void writeFields(TubePropCard& card, std::span<const DesignFieldValue> values)
 {
     const double oldDiameter = card.outerDiameter;

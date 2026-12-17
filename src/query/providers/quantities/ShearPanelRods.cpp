@@ -33,7 +33,7 @@ double rodAreaOf(double effectiveness, double thickness, double area, double one
     return 0.5 * effectiveness * thickness * thickness;
 }
 
-// The Young's modulus of an IsoMat (from G and NU when E is blank); NaN when it has none.
+// The Young's modulus of an IsoMat (from shearModulus and poissonRatio when E is blank); NaN when it has none.
 double youngModulus(const model::IsoMatCard& card)
 {
     if (card.youngsModulus > 0.0)
@@ -83,23 +83,25 @@ const PanelRods& ShearPanelRodFacts::panel(std::int32_t resultEid)
             rods.why = "the property " + std::to_string(panel.propId) + " is not a ShearPanelProp";
             break;
         }
-        const model::ShearPanelPropCard pshear = m_model->findTable<model::ShearPanelPropTable>()->card(property->row);
-        rods.any = pshear.extensionalFactor1 > 0.0 || pshear.extensionalFactor2 > 0.0;
+        const model::ShearPanelPropCard shearPanelPropCard =
+            m_model->findTable<model::ShearPanelPropTable>()->card(property->row);
+        rods.any = shearPanelPropCard.extensionalFactor1 > 0.0 || shearPanelPropCard.extensionalFactor2 > 0.0;
         if (!rods.any)
         {
             rods.ok = true;
             break;
         }
-        const auto material = m_model->locate(base::IdSpace::Material, pshear.matId);
+        const auto material = m_model->locate(base::IdSpace::Material, shearPanelPropCard.matId);
         if (!material || material->table != model::typeIndexOf<model::IsoMatTable>())
         {
-            rods.why = "the material " + std::to_string(pshear.matId) + " of the ShearPanelProp is not an IsoMat";
+            rods.why =
+                "the material " + std::to_string(shearPanelPropCard.matId) + " of the ShearPanelProp is not an IsoMat";
             break;
         }
         const double young = youngModulus(m_model->findTable<model::IsoMatTable>()->card(material->row));
         if (!(young > 0.0))
         {
-            rods.why = "the IsoMat " + std::to_string(pshear.matId) + " has no Young's modulus";
+            rods.why = "the IsoMat " + std::to_string(shearPanelPropCard.matId) + " has no Young's modulus";
             break;
         }
         if (!m_positionsTried)
@@ -129,7 +131,7 @@ const PanelRods& ShearPanelRodFacts::panel(std::int32_t resultEid)
         }
         if (!placed)
         {
-            rods.why = "a grid point of the panel is not a GRID of the model";
+            rods.why = "a grid point of the panel is not a Node of the model";
             break;
         }
         // the mean plane: normal to the cross product of the diagonals, through the centroid
@@ -160,10 +162,11 @@ const PanelRods& ShearPanelRodFacts::panel(std::int32_t resultEid)
         const base::Vec3 y = base::cross(normal, x);
         for (std::size_t e = 0; e < 4; ++e)
         {
-            const double factor = e % 2 == 0 ? pshear.extensionalFactor1 : pshear.extensionalFactor2;
-            rods.rodArea[e] = e % 2 == 0
-                                  ? rodAreaOf(factor, pshear.thickness, rods.area, rods.length[0], rods.length[2])
-                                  : rodAreaOf(factor, pshear.thickness, rods.area, rods.length[1], rods.length[3]);
+            const double factor =
+                e % 2 == 0 ? shearPanelPropCard.extensionalFactor1 : shearPanelPropCard.extensionalFactor2;
+            rods.rodArea[e] =
+                e % 2 == 0 ? rodAreaOf(factor, shearPanelPropCard.thickness, rods.area, rods.length[0], rods.length[2])
+                           : rodAreaOf(factor, shearPanelPropCard.thickness, rods.area, rods.length[1], rods.length[3]);
             rods.stiffness[e] = young * rods.rodArea[e] / rods.length[e];
             const double dx = base::dot(rods.direction[e], x);
             const double dy = base::dot(rods.direction[e], y);

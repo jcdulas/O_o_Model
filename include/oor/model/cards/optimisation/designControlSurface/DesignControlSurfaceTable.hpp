@@ -20,8 +20,8 @@ struct DesignControlSurfaceFormat
 };
 
 // All the DesignControlSurface cards. The ID is unique among them (IdSpace::PerCardType, category Other: no card names
-// a DesignControlSurface). The TRIMID is an AeroTrim or AeroTrim2 (AeroTrimSet) and the DVID a design variable
-// (DesignVariable); the AELABEL is a name.
+// a DesignControlSurface). The trimId is an AeroTrim or AeroTrim2 (AeroTrimSet) and the designVarId a design variable
+// (DesignVariable); the controlSurfaceLabel is a name.
 class DesignControlSurfaceTable final : public TypedTable<DesignControlSurfaceTable, DesignControlSurfaceCard>
 {
 public:

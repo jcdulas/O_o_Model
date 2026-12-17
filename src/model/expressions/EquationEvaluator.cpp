@@ -354,7 +354,7 @@ private:
             return apply2(a[0], a[1],
                           [](double db, double pref) { return std::pow(10.0, db / 20.0 + std::log10(pref)); });
         case EquationFunction::Invdba:
-            // The format reference formula has no PREF in it (it is in INVDB): the argument is read, as the format has
+            // The format formula has no PREF in it (it is in INVDB): the argument is read, as the format has
             // it, and not used.
             return apply3(a[0], a[1], a[2],
                           [](double dba, double /*pref*/, double f)

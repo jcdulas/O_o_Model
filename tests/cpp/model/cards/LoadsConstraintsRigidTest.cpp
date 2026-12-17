@@ -81,8 +81,10 @@ TEST_CASE("PointMomentLoad and GravityLoad read their fields and default the sys
     REQUIRE_THROWS_AS(readBulk("GravityLoad;1;;9.81"), base::DeckError); // a zero vector
 }
 
-TEST_CASE("FacePressureLoad resolves P2 to P4 to P1 for a surface load and keeps the blanks of a line load",
-          "[model][cards]")
+TEST_CASE(
+    "FacePressureLoad resolves pressure2 to pressure4 to pressure1 for a surface load and keeps the blanks of a line "
+    "load",
+    "[model][cards]")
 {
     const Model model =
         readBulk("FacePressureLoad;1;10;5.\nFacePressureLoad;2;10;5.;;3.\nFacePressureLoad;3;10;5.;;3.;;;;;;;;Line");
@@ -99,7 +101,7 @@ TEST_CASE("FacePressureLoad resolves P2 to P4 to P1 for a surface load and keeps
     oor::testing::requireModelFileRoundTrip(model);
 }
 
-TEST_CASE("FacePressureLoad reads the solid face, the THRU form and the direction", "[model][cards]")
+TEST_CASE("FacePressureLoad reads the solid face, the Through form and the direction", "[model][cards]")
 {
     const Model model = readBulk(
         "FacePressureLoad;1;2215;12.;9.;6.;;37;8;2;0.;1.;0.\n"
@@ -133,7 +135,7 @@ TEST_CASE("FacePressureLoad lists the elements, the grid points and the system a
     REQUIRE(range.fields == std::vector<std::string>{"elemId", "elemId2"});
 }
 
-TEST_CASE("LOAD reads its scale factors and load sets over continuation lines", "[model][cards]")
+TEST_CASE("LoadCombination reads its scale factors and load sets over continuation lines", "[model][cards]")
 {
     const Model model = readBulk("LoadCombination;101;-0.5;1.;3;4.5;4;3.;5;4.;6;5.;7");
     const LoadCombinationCard card = cardAt<LoadCombinationTable>(model);
@@ -145,8 +147,9 @@ TEST_CASE("LOAD reads its scale factors and load sets over continuation lines", 
     REQUIRE_THROWS_AS(readBulk("LoadCombination;1;1.;1."), base::DeckError);   // a scale factor without a load set
 }
 
-TEST_CASE("the load sets of a LOAD and the constraint sets of a SinglePointConstrUnion are resolved by category",
-          "[model][cards]")
+TEST_CASE(
+    "the load sets of a LoadCombination and the constraint sets of a SinglePointConstrUnion are resolved by category",
+    "[model][cards]")
 {
     // Every reference resolves: load sets 10 and 11 (a LoadCombination may use another LoadCombination), constraint
     // sets 5, 6 and 8.
@@ -191,10 +194,10 @@ TEST_CASE("the load sets of a LOAD and the constraint sets of a SinglePointConst
 TEST_CASE("a removed card no longer makes its set exist", "[model][cards]")
 {
     Model model = readBulk("PointForceLoad;10;1;;1.;1.;0.;0.\nLoadCombination;20;1.;1.;10");
-    REQUIRE(unresolvedIn(model) == 1); // only the missing GRID 1 of the FORCE
+    REQUIRE(unresolvedIn(model) == 1); // only the missing Node 1 of the PointForceLoad
     const CardLocation force = *cardsOfSet(model, CardCategory::Load, 10).begin();
     model.remove(force);
-    REQUIRE(unresolvedIn(model) == 1); // the LOAD now has no set 10; GRID 1 is no longer referenced
+    REQUIRE(unresolvedIn(model) == 1); // the LoadCombination now has no set 10; Node 1 is no longer referenced
 }
 
 TEST_CASE("LoadCombination and SinglePointConstrUnion list their sets as references", "[model][cards]")
@@ -205,14 +208,14 @@ TEST_CASE("LoadCombination and SinglePointConstrUnion list their sets as referen
     REQUIRE(load.fields == std::vector<std::string>{"loadSetId1", "loadSetId1"});
     REQUIRE(load.targets ==
             std::vector<ReferenceTarget>{ReferenceTarget::LoadCombinationSet, ReferenceTarget::LoadCombinationSet});
-    RecordingVisitor spcadd;
-    model.table<SinglePointConstrUnionTable>().visitReferences(0, spcadd);
-    REQUIRE(spcadd.fields == std::vector<std::string>{"memberSetId", "memberSetId"});
-    REQUIRE(spcadd.targets ==
+    RecordingVisitor singlePointConstrUnionCard;
+    model.table<SinglePointConstrUnionTable>().visitReferences(0, singlePointConstrUnionCard);
+    REQUIRE(singlePointConstrUnionCard.fields == std::vector<std::string>{"memberSetId", "memberSetId"});
+    REQUIRE(singlePointConstrUnionCard.targets ==
             std::vector<ReferenceTarget>{ReferenceTarget::ConstraintSet, ReferenceTarget::ConstraintSet});
 }
 
-TEST_CASE("TEMP reads grid point and temperature pairs, over continuation lines too", "[model][cards]")
+TEST_CASE("NodeTemperatureLoad reads grid point and temperature pairs, over continuation lines too", "[model][cards]")
 {
     const Model model =
         readBulk("NodeTemperatureLoad;3;86;305.4;57;233.6\nNodeTemperatureLoad;4;1;10.;2;20.;3;30.;4;40.;5;50.");
@@ -225,7 +228,7 @@ TEST_CASE("TEMP reads grid point and temperature pairs, over continuation lines 
     REQUIRE_THROWS_AS(readBulk("NodeTemperatureLoad;3;86"), base::DeckError); // a point without a temperature
 }
 
-TEST_CASE("SPC has one or two groups and the second one needs its grid point", "[model][cards]")
+TEST_CASE("SinglePointConstr has one or two groups and the second one needs its grid point", "[model][cards]")
 {
     const Model model =
         readBulk("SinglePointConstr;1;41;3;-1.8\nSinglePointConstr;2;41;321;;5;6;0.5\nSinglePointConstr;3;7");
@@ -248,7 +251,7 @@ TEST_CASE("SinglePointConstrUnion keeps its sets in the order they are written",
     REQUIRE(cardAt<SinglePointConstrUnionTable>(model).sets == std::vector<base::EntityId>{4, 6, 2, 11, 9, 5});
 }
 
-TEST_CASE("MPC puts two terms on each line, from the second field", "[model][cards]")
+TEST_CASE("MultiPointConstr puts two terms on each line, from the second field", "[model][cards]")
 {
     Model model = readBulk("MultiPointConstr;3;36;3;5.4;2;;3.75;1;4;-2.18;5;6;;7;1");
     const MultiPointConstrCard card = cardAt<MultiPointConstrTable>(model);
@@ -263,7 +266,7 @@ TEST_CASE("MPC puts two terms on each line, from the second field", "[model][car
     REQUIRE(visitor.fields.size() == 5);
 }
 
-TEST_CASE("RigidBodyStar reads ALPHA and TREF after the last grid point", "[model][cards]")
+TEST_CASE("RigidBodyStar reads alphaCoefficient and referenceTemperature after the last grid point", "[model][cards]")
 {
     const Model model = readBulk(
         "RigidBodyStar;1;5;321;10;11\nRigidBodyStar;2;5;123;10;6.5E-6\nRigidBodyStar;3;5;123;10;11;6.5E-6;20."
@@ -304,8 +307,10 @@ TEST_CASE("a rigid element is numbered among the rigid elements and lists its gr
     REQUIRE(unresolvedIn(model) == 8); // none of the 8 grid point references (5, 10, 11, 5, 1, 2, 4, 6) exists
 }
 
-TEST_CASE("RigidInterpolation reads the weighted groups, the UM list and ALPHA as the format reference lays them out",
-          "[model][cards]")
+TEST_CASE(
+    "RigidInterpolation reads the weighted groups, the dependentMarker list and alphaCoefficient as the format lays "
+    "them out",
+    "[model][cards]")
 {
     const Model model = readBulk(
         "RigidInterpolation;14;200;1234;4;1.;123;3;1;3;5;3.8;1;3;2;4;6;6.1;2;3;7;8;9;4.4;1;2;15;16;DependentDofs;3;200;"
@@ -325,7 +330,9 @@ TEST_CASE("RigidInterpolation reads the weighted groups, the UM list and ALPHA a
     REQUIRE(card.referenceTemperature == 0.0);
 }
 
-TEST_CASE("RigidInterpolation writes UM and ALPHA at the start of a line and reads its own text back", "[model][cards]")
+TEST_CASE(
+    "RigidInterpolation writes dependentMarker and alphaCoefficient at the start of a line and reads its own text back",
+    "[model][cards]")
 {
     const Model model = readBulk(
         "RigidInterpolation;14;200;1234;4;1.;123;3;1;3;5;3.8;1;3;2;4;6;6.1;2;3;7;8;9;4.4;1;2;15;16;DependentDofs;3;200;"

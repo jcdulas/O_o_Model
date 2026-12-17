@@ -11,7 +11,7 @@ namespace oor::analysis
 namespace
 {
 
-// A WettedElemSide gives a side of a structural element as a wetted element. The format reference (WettedElemSide, EID)
+// A WettedElemSide gives a side of a structural element as a wetted element. The format (WettedElemSide, elemId)
 // allows the shells ShellQuad4, ShellQuad8, ShellQuad4Drilling, ShellTria3, ShellTria6 and ShellTria3Drilling and the
 // solids SolidTetra, SolidPenta and SolidHexa; the card cannot tell the kind of the element it names, so the rule is a
 // check of the model.

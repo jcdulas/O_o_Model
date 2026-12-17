@@ -181,9 +181,11 @@ private:
         info.name = "laminateSummary";
         info.family = "T12";
         info.description =
-            "One row for each laminate: the number of plies (the plies of the SYM option included), the total "
-            "thickness, Z0, the "
-            "lamination option as written (null for none), whether the stack is symmetric (the SYM option, or the same "
+            "One row for each laminate: the number of plies (the plies of the SymmetrySubcase option included), the "
+            "total "
+            "thickness, bottomOffset, the "
+            "lamination option as written (null for none), whether the stack is symmetric (the SymmetrySubcase option, "
+            "or the same "
             "plies "
             "read from the top) and balanced (for every angle off the axes the plies at the opposite angle have the "
             "same "

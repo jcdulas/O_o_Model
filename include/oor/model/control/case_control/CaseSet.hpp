@@ -20,9 +20,9 @@ enum class CaseSetKind : std::uint8_t
 
 // The members of a SetDefinition entry; its identifier and surrounding record belong to CaseEntry.
 //
-// An integer set is stored expanded: Through (with an optional By) and Except are applied when the set is read, and a run
-// of three or more consecutive IDs is compressed back to "a Through b" when it is written. Except follows the format
-// reference: the IDs after it are removed while they stay in ascending order and do not pass the end of the Through range
+// An integer set is stored expanded: Through (with an optional By) and Except are applied when the set is read, and a
+// run of three or more consecutive IDs is compressed back to "a Through b" when it is written. Except follows the
+// format : the IDs after it are removed while they stay in ascending order and do not pass the end of the Through range
 // before it; the first one that does is a member again ("1 Through 10 Except 4, 5, 11" holds 1 2 3 6 7 8 9 10 11).
 struct CaseSet
 {

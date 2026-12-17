@@ -246,8 +246,8 @@ std::string_view wordChoice(std::initializer_list<std::string_view> words)
 } // namespace
 
 // The 80 entries of ExplicitParam, in the order of the format: 78 names with one heading each, and the two headings of
-// ExplicitParam,SMP (the batch size and the CPU information of the shared-memory parallel solver), which are the two
-// forms of one name. CONTACT is one heading with eleven options, each a form of its own.
+// ExplicitParam,SharedMemoryParallel (the batch size and the CPU information of the shared-memory parallel solver),
+// which are the two forms of one name. ContactOutput is one heading with eleven options, each a form of its own.
 //
 // Conventions of the catalogue:
 // - A value is "required" only where the format requires it. A value with a default in the format has it; a value
@@ -271,7 +271,8 @@ const std::vector<ExplicitParamEntry>& explicitParamCatalogueEntries()
                 simpleEntry("OccupantHistoryOutput", {wordSlot("historyOutput", YES_NO, wordDefault("Yes"))}),
                 simpleEntry("OccupantTimeOutput", {realSlot("outputInterval", positive(), realDefault(1.0e-3))}),
 
-                // Automatic coupling. FAIL has no default: it stays blank when the coupling surface has no failure.
+                // Automatic coupling. FailureCriterion has no default: it stays blank when the coupling surface has no
+                // failure.
                 simpleEntry("AutoCoupling",
                             {wordSlot("activeState", ON_OFF, wordDefault("Off")),
                              wordSlot("cleanup", ON_OFF, wordDefault("Off")),
@@ -281,9 +282,8 @@ const std::vector<ExplicitParamEntry>& explicitParamCatalogueEntries()
                                       wordDefault("Zero")),
                              wordSlot("failureHandling", "PorousKind|RemoveKind", noDefault())}),
 
-                // Symmetric analyses. PHI is read for a rectangular mesh and ALIGN for an axial one; the format does
-                // not refuse
-                // the other, so both are accepted with either mesh type.
+                // Symmetric analyses. PHI is read for a rectangular mesh and alignment for an axial one; the format
+                // does not refuse the other, so both are accepted with either mesh type.
                 simpleEntry("AxialSymmetry", {wordSlot("meshKind", "AxialMesh|RectRegion", required()),
                                               wordSlot("symmetryAxis", "XAxis|YAxis|ZAxis", required()),
                                               wordSlot("symmetryPlane", "PlaneXy|PlaneYz|PlaneZx", required()),
@@ -307,21 +307,18 @@ const std::vector<ExplicitParamEntry>& explicitParamCatalogueEntries()
 
                 simpleEntry("FullRigidCoupling", {wordSlot("fullCoupling", YES_NO, wordDefault("Yes"))}),
 
-                // The value is smaller than the PARAM FrfBlending (0.66 unless given) and defaults to a third of it.
-                // That is a rule between two parameters: it is not checked here.
+                // The value is smaller than the Parameter FrfBlending (0.66 unless given) and defaults to a third of
+                // it. That is a rule between two parameters: it is not checked here.
                 simpleEntry("ClumpFlowLimit", {realSlot("flowLimit", positive(), computedDefault())}),
                 simpleEntry("ClumpEnergy", {wordSlot("energyRule", "Average|Sum", wordDefault("Average"))}),
                 simpleEntry("PointMassOutput", {wordSlot("outputOn", YES_NO, wordDefault("No"))}),
 
-                // Defaults of the contact definitions: an option and its values. Every option is a form. VERSION,
-                // THICK, GAP,
-                // HybridDampingRotorOptions, DAMPFOR and EVIEW read their first value only; the option of the external
-                // explicit program has no
-                // value (the format marks it a required word but has no word for it, only the THICK and THICKOF it
-                // implies).
-                // AMBIGUOUS, FORCE: the format is not consistent on the default of NMCYC (10 or 100) and on the kind of
-                // SCALE;
-                // the detailed definition of each value is followed.
+                // Defaults of the contact definitions: an option and its values. Every option is a form. VersionKind,
+                // ThicknessKind, GapKind, HybridDampingRotorOptions, DampingForce and ElemView read their first value
+                // only; the option of the external explicit program has no value (the format marks it a required word
+                // but has no word for it, only the ThicknessKind and thicknessOffset it implies). AMBIGUOUS,
+                // PointForceLoad: the format is not consistent on the default of NMCYC (10 or 100) and on the kind of
+                // SCALE; the detailed definition of each value is followed.
                 entryWithForms("ContactDefaults", 0, "contactOption", 1,
                                {makeForm(
                                     "VersionKind", {wordSlot("contactOption", "VersionKind", required()),
@@ -362,9 +359,9 @@ const std::vector<ExplicitParamEntry>& explicitParamCatalogueEntries()
                                           realSlot("scaleFactor", positive(), realDefault(10.0)),
                                           wordSlot("forceKind", "Zero|MaxForceFactor", wordDefault("Zero"))})}),
 
-                // The number of a TableDynamic1.
+                // The number of a TableDynamic.
                 simpleEntry("CouplingSubcycleMaxTime", {tableSlot("maxTimeTable", required())}),
-                // The second word is NO-METAL, eight characters with the dash.
+                // The second word is NonMetal, eight characters with the dash.
                 simpleEntry("CouplingFriction", {wordSlot("frictionKind", "Metal|NonMetal", wordDefault("Metal"))}),
                 // Each of the three is a positive real with no default: the friction law needs them, but the format
                 // does not
@@ -373,17 +370,15 @@ const std::vector<ExplicitParamEntry>& explicitParamCatalogueEntries()
                                                realSlot("frictionCoefficient", positive(), noDefault()),
                                                realSlot("referenceVelocity", positive(), noDefault())}),
 
-                // Distributed memory parallel options. AMBIGUOUS, VALUE4: a positive integer, but the only value the
-                // format
-                // lists is -1, so any integer is accepted; blank is "not used".
+                // Distributed memory parallel options. AMBIGUOUS, fieldValue4: a positive integer, but the only value
+                // the format lists is -1, so any integer is accepted; blank is "not used".
                 simpleEntry("DistributedParallelOptions",
                             {integerSlot("setting1", between(1.0, 3.0), integerDefault(1)),
                              integerSlot("setting2", between(1.0, 2.0), integerDefault(1)),
                              integerSlot("setting3", nonNegative(), integerDefault(0)),
                              integerSlot("setting4", anyNumber(), noDefault())}),
-                // AMBIGUOUS: the format gives INTERNAL both as the value and as the name of a YES/NO switch (default
-                // NO), and
-                // also uses ON for it. All four words are accepted.
+                // AMBIGUOUS: the format gives InternalKind both as the value and as the name of a Yes/NO switch
+                // (default No), and also uses On for it. All four words are accepted.
                 simpleEntry("DummySegments",
                             {wordSlot("internalSegments", "InternalKind|Yes|No|On", wordDefault("No"))}),
                 // AMBIGUOUS: a number of elements, with only 0 (the 100 smallest time steps) and 1 (all of them)
@@ -391,13 +386,13 @@ const std::vector<ExplicitParamEntry>& explicitParamCatalogueEntries()
                 // number of elements that is not negative is accepted.
                 simpleEntry("SmallestTimeStepElemCount", {integerSlot("elemCount", nonNegative(), integerDefault(1))}),
 
-                // Euler domain decomposition. NBY and NBZ are NBX when blank.
+                // Euler domain decomposition. cubeCountY and cubeCountZ are cubeCountX when blank.
                 simpleEntry("EulerCubeBlocks", {integerSlot("elemsPerCube", nonNegative(), integerDefault(0)),
                                                 integerSlot("blockCountX", nonNegative(), integerDefault(0)),
                                                 integerSlot("blockCountY", nonNegative(), sameAs(1)),
                                                 integerSlot("blockCountZ", nonNegative(), sameAs(1))}),
-                // PROCDIR USER needs NPX (a rule of the entry, checked with the values). NPY and NPZ are NPX when
-                // blank.
+                // partitionDirection User needs cubeCountX (a rule of the entry, checked with the values).
+                // partitionCountY and partitionCountZ are cubeCountX when blank.
                 simpleEntry(
                     "EulerPartitioning",
                     {wordSlot("partitionDirection", "XAxis|YAxis|ZAxis|User|Simple|OrbitKind", wordDefault("XAxis")),
@@ -408,11 +403,9 @@ const std::vector<ExplicitParamEntry>& explicitParamCatalogueEntries()
                             {wordSlot("transportScheme", "ImpulseLoad|Average", wordDefault("ImpulseLoad")),
                              wordSlot("failureHandling", "NoFailure|FailureCriterion", wordDefault("NoFailure"))}),
                 // AMBIGUOUS, NSUBMAX: a positive integer with a default of 0, which the format also calls required. The
-                // default is followed: a blank or a zero is accepted. DFVUMAX is needed with the coupling surface
-                // subcycling of
-                // COSUBMXT and must be blank otherwise (a rule between two entries, not checked); the value NONE of
-                // LINKCS
-                // needs it.
+                // default is followed: a blank or a zero is accepted. maxUncoveredFractionChange is needed with the
+                // coupling surface subcycling of COSUBMXT and must be blank otherwise (a rule between two entries, not
+                // checked); the value None of LINKCS needs it.
                 simpleEntry("EulerSubcyclesMax",
                             {integerSlot("maxSubcycles", nonNegative(), integerDefault(0)),
                              realSlot("maxUncoveredFractionChange", positive(), noDefault()),
@@ -421,7 +414,8 @@ const std::vector<ExplicitParamEntry>& explicitParamCatalogueEntries()
 
                 simpleEntry("FailureTimeStep", {realSlot("timeStep", positive(), realDefault(1.0e-20))}),
                 simpleEntry("FailureOutput", {wordSlot("outputOn", YES_NO, wordDefault("Yes"))}),
-                // The description lists POLPACK and FACET and gives the default NO, which switches the method off.
+                // The description lists PolynomialPacking and FacetSurface and gives the default No, which switches the
+                // method off.
                 simpleEntry("FlowMethod", {wordSlot("method", "No|PolynomialPacking|FacetSurface", wordDefault("No"))}),
                 simpleEntry("GeometryCheckOption", {wordSlot("checkOn", ON_OFF, wordDefault("Off"))}),
 
@@ -452,8 +446,8 @@ const std::vector<ExplicitParamEntry>& explicitParamCatalogueEntries()
                             {realSlot("coefficient", between(0.0, 0.15), computedDefault())}),
                 simpleEntry("HourglassWarpCoefficient",
                             {realSlot("coefficient", between(0.0, 0.15), computedDefault())}),
-                // Hourglass suppression methods: the default is FBV for shells and FBS for solids unless another entry
-                // says so.
+                // Hourglass suppression methods: the default is FlanaganBelytschkoViscous for shells and
+                // FlanaganBelytschkoStiffness for solids unless another entry says so.
                 simpleEntry("HourglassShell",
                             {wordSlot("method", wordChoice({"FlanaganBelytschkoViscous", EXTERNAL_PROGRAM}),
                                       computedDefault())}),
@@ -469,13 +463,13 @@ const std::vector<ExplicitParamEntry>& explicitParamCatalogueEntries()
                 simpleEntry("HydrostaticInitialGravity", {realSlot("gravity", positive(), realDefault(9.80665))}),
                 simpleEntry("HydroVolumeFailure", {wordSlot("failureOn", YES_NO, wordDefault("No"))}),
 
-                // Initial metric method. The default of OPTION2 follows OPTION1 (OFF for FULL and REDUCED, ON for
-                // ZERO).
+                // Initial metric method. The default of OPTION2 follows OPTION1 (Off for Full and Reduced, On for
+                // Zero).
                 simpleEntry("InitialMetricMethod", {wordSlot("metricMethod", "Full|Reduced|Zero", wordDefault("Full")),
                                                     wordSlot("metricSwitch", "No|Off|Yes|On", computedDefault()),
                                                     realSlot("factor1", positive(), realDefault(1.0e-3)),
                                                     realSlot("factor2", positive(), realDefault(1.0e-3))}),
-                // AMBIGUOUS: the format types the value both as a number and as a YES/NO flag; the flag is followed.
+                // AMBIGUOUS: the format types the value both as a number and as a Yes/NO flag; the flag is followed.
                 simpleEntry("InfoObjects", {wordSlot("printOn", YES_NO, wordDefault("No"))}),
                 simpleEntry("InitialStep", {realSlot("timeStep", positive(), required())}),
 
@@ -491,11 +485,9 @@ const std::vector<ExplicitParamEntry>& explicitParamCatalogueEntries()
                              realSlot("centreZ", anyNumber(), realDefault(0.0))}),
                 simpleEntry("CubeLimit", {integerSlot("maxCubes", positive(), integerDefault(200))}),
 
-                // Merges of rigid bodies. The names are RigidAssembly(id) and RigidMat(id),
-                // as many
-                // as the card holds. MATRMERG may instead be the single word AUTO; its first name is the new assembly,
-                // an assembly
-                // name.
+                // Merges of rigid bodies. The names are RigidAssembly(id) and RigidMat(id), as many as the card holds.
+                // MatrixMergeKind may instead be the single word Automatic; its first name is the new assembly, an
+                // assembly name.
                 listEntry("RigidBodyMerge", {rigidBodySlot("newAssemblyName", "Automatic", required())},
                           rigidBodySlot("mergedBodyNames", {}, required()), 0),
                 listEntry("RigidBodyMerge1", {rigidBodySlot("firstBodyName", {}, required())},
@@ -505,7 +497,7 @@ const std::vector<ExplicitParamEntry>& explicitParamCatalogueEntries()
                 simpleEntry("MeshPlane", {integerSlot("plane", positive(), integerDefault(3))}),
                 // The default is a tenth of INISTEP.
                 simpleEntry("MinStepSize", {realSlot("stepSize", positive(), computedDefault())}),
-                // The default is NO, and YES when the model has a HybridInflator or an InflatorGas (a rule of the
+                // The default is No, and Yes when the model has a HybridInflator or an InflatorGas (a rule of the
                 // model).
                 simpleEntry("GasMixing", {wordSlot("mixingOn", YES_NO, wordDefault("No"))}),
                 simpleEntry("ZeroNodeVelocity", {wordSlot("zeroOn", YES_NO, wordDefault("No"))}),
@@ -514,10 +506,10 @@ const std::vector<ExplicitParamEntry>& explicitParamCatalogueEntries()
                 simpleEntry("OldLagrangeTime", {integerSlot("oldScheme", between(0.0, 1.0), integerDefault(0))}),
                 simpleEntry("JonesWilkinsLeeDetonation",
                             {wordSlot("linkOption", "Link|NoLink", wordDefault("NoLink"))}),
-                // The Roe solver: TYPE is ROE, OPTION is blank (second order in space) or NONE (first order).
+                // The Roe solver: TYPE is RoeScheme, OPTION is blank (second order in space) or None (first order).
                 simpleEntry("LimiterKind", {wordSlot("solverKind", "RoeScheme", wordDefault("RoeScheme")),
                                             wordSlot("spatialOrder", "None", noDefault())}),
-                // The first value is the word INFPAR, which the entry repeats.
+                // The first value is the word InfoParameters, which the entry repeats.
                 simpleEntry("ParallelOption", {wordSlot("settingWord", "InfoParameters", required()),
                                                wordSlot("printOn", ON_OFF, wordDefault("Off"))}),
                 simpleEntry("PlasticCoverCut", {realSlot("cutoff", nonNegative(), realDefault(0.0))}),
@@ -544,11 +536,11 @@ const std::vector<ExplicitParamEntry>& explicitParamCatalogueEntries()
                 simpleEntry("SelectedElems", {wordSlot("selectionOn", YES_NO, wordDefault("Yes"))}),
 
                 // Shared-memory parallel solver, two headings of one name:
-                // ExplicitParam,SMP,<entity>,BATCHSIZ,<value1>,CPULOOPS,<value2> and
-                // ExplicitParam,SMP,<entity>,CPUINFO,<value1>. The batch
-                // size is a number or AUTOMAT (also spelled AUTOMATIC, which is too long for a
-                // field). CPULOOPS and VALUE2 come together. AMBIGUOUS, CPUINFO: VALUE1 is marked
-                // required and OFF is its default; blank is taken as OFF.
+                // ExplicitParam,SharedMemoryParallel,<entity>,BatchSize,<value1>,cpuLoopsWord,<value2> and
+                // ExplicitParam,SharedMemoryParallel,<entity>,ProcessorInformation,<value1>. The batch size is a number
+                // or AutomaticSize (also spelled AUTOMATIC, which is too long for a field). cpuLoopsWord and
+                // cpuLoopCount come together. AMBIGUOUS, ProcessorInformation: fieldValue1 is marked required and Off
+                // is its default; blank is taken as Off.
                 entryWithForms(
                     "SharedMemoryParallel", 1, "settingKey", 2,
                     {makeForm(

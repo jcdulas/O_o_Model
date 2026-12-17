@@ -140,8 +140,8 @@ void AxisymOrthoMatStressDependentTable::keepRows(const std::vector<std::uint32_
 
 void AxisymOrthoMatStressDependentTable::visitReferences(std::uint32_t row, ReferenceVisitor& visitor)
 {
-    // The ID is the one of the AxisymOrthoMat that the card extends; every other field names a TableMultiVariable0,
-    // TableMultiVariable1 or TableMultiVariable2 (0 when blank: the property is not a table).
+    // The ID is the one of the AxisymOrthoMat that the card extends; every other field names a TableOneVariable,
+    // TableMultiVariableOrdered or TableMultiVariableByPoint (0 when blank: the property is not a table).
     m_id.set(row, visitor.visit("id", ReferenceTarget::Material, m_id.get(row)));
     const auto visitTable = [&](Column<base::EntityId>& column, const char* field)
     {

@@ -1,6 +1,6 @@
-# Shared mesh of sol101_shape_basis.oos and sol200_dvshap_basis_vectors.oos
+# Shared mesh of sol101_shape_basis.oos and sol200_shape_basis_vectors.oos
 # (INCLUDEd by both, so that the database of the first run matches the second
-# model): a steel plate 100 x 50 mm, 10 x 5 CQUAD4 of 10 mm, 2 mm thick.
+# model): a steel plate 100 x 50 mm, 10 x 5 ShellQuad4 of 10 mm, 2 mm thick.
 # Units: mm, N, t, s.
 IsoMat;1;2.1E+5;;0.3;7.85E-9
 ShellProp;1;1;2.;1;;1

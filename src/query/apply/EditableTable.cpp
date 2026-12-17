@@ -174,7 +174,7 @@ ColumnEditability EditableTable::computeEditability(std::size_t column) const
             return refuse("the table is not made of cards");
         const std::map<std::uint16_t, std::uint32_t> types = typesPresent();
         if (types.size() != 1 || types.begin()->first != nodeType())
-            return refuse("it is a position in the basic system, editable only when every row is a GRID card");
+            return refuse("it is a position in the basic system, editable only when every row is a Node card");
         result.editable = true;
         result.position = true;
         return result;

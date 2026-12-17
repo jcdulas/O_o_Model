@@ -6,13 +6,14 @@ namespace oor::model
 {
 
 // One FluidMatFreq card: the frequency dependence of the properties of a FluidMat (a fluid material). Each field holds
-// the ID of a TABLEDi (0 when blank: the property does not depend on the frequency) that replaces the property of the
-// FluidMat with the same MID.
+// the ID of a TableDynamic (0 when blank: the property does not depend on the frequency) that replaces the property of
+// the FluidMat with the same id.
 //
-// Card layout:
-//   FluidMatFreq  MID  BULK  RHO  C  GE  ALPHA                                    fields 1 to 6
-// RHO and C are used in SOL 108 only. The GE of the FluidMat must not be 0 for the GE table to be of use, and an ALPHA
-// table takes precedence over the ALPHA of the FluidMat (which is multiplied by the frequency otherwise).
+// Record: FluidMatFreq;id;bulkModulusTableId;densityTableId;soundSpeedTableId;structuralDampingTableId;
+//     normalizedAdmittanceTableId
+// densityTableId and soundSpeedTableId are used in SOL 108 only. The structuralDampingTableId of the FluidMat must not
+// be 0 for the structuralDampingTableId table to be of use, and a normalizedAdmittanceTableId table takes precedence
+// over the normalizedAdmittanceTableId of the FluidMat (which is multiplied by the frequency otherwise).
 struct FluidMatFreqCard
 {
     base::EntityId id = 0; // the FluidMat that the card extends

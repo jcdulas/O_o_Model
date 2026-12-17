@@ -9,14 +9,14 @@ namespace oor::model
 
 // One IsoMat card: an isotropic material.
 //
-// Card layout:
-//   IsoMat  MID  E   G  NU  RHO  A  TREF  GE
-//           ST  SC  SS  MCSID
+// Record: IsoMat;id;youngsModulus;shearModulus;poissonRatio;density;thermalExpansion;referenceTemperature;
+//     structuralDamping;tensionAllowable;compressionAllowable;shearAllowable;stressFrameId
 //
-// E, G and NU are stored resolved: when one of them is blank on the card it is computed from the other two,
-// so a card never depends on a default that could change later. Which ones were blank is kept (`blankFields`): a
-// design relation that changes E, G or NU re-derives the blank one as the solver does, and the card is written back
-// with that field blank as long as it still holds the value the blank gives.
+// youngsModulus, shearModulus and poissonRatio are stored resolved: when one of them is blank on the card it is
+// computed from the other two, so a card never depends on a default that could change later. Which ones were blank is
+// kept (`blankFields`): a design relation that changes youngsModulus, shearModulus or poissonRatio re-derives the blank
+// one as the solver does, and the card is written back with that field blank as long as it still holds the value the
+// blank gives.
 struct IsoMatCard
 {
     static constexpr std::uint8_t BLANK_YOUNGS_MODULUS = 1;
@@ -35,7 +35,8 @@ struct IsoMatCard
     double compressionAllowable = 0.0;
     double shearAllowable = 0.0;
     base::EntityId stressFrameId = 0; // material coordinate system for the temperature-dependent properties
-    std::uint8_t blankFields = 0;     // the BLANK_* bits of E, G and NU that the card left blank
+    std::uint8_t blankFields =
+        0; // the BLANK_* bits of youngsModulus, shearModulus and poissonRatio that the card left blank
 };
 
 } // namespace oor::model

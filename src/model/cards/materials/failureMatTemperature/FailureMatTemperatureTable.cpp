@@ -13,8 +13,8 @@ namespace
 constexpr int LINE = 8; // fields to a line
 constexpr int FIELD_TSB = 3;
 constexpr int FIRST_BLOCK_FIELD = 9;
-constexpr int BLOCK_FIELDS = 3 * LINE; // the three lines of a KIND
-constexpr int FIRST_TABLE_OFFSET = 2;  // the tables follow KIND and CRITERIA
+constexpr int BLOCK_FIELDS = 3 * LINE; // the three lines of a kind
+constexpr int FIRST_TABLE_OFFSET = 2;  // the tables follow kind and criterion
 
 bool blockHasValues(const FieldReader& reader, int first)
 {
@@ -131,7 +131,7 @@ void FailureMatTemperatureTable::setIdAtRow(std::uint32_t row, base::EntityId id
 
 void FailureMatTemperatureTable::visitReferences(std::uint32_t row, ReferenceVisitor& visitor)
 {
-    // The ID is the one of the FailureMat that the card extends; the tables are TABLEMi cards.
+    // The ID is the one of the FailureMat that the card extends; the tables are TableMaterial cards.
     FailureMatTemperatureCard& card = m_cards.edit(row);
     card.id = visitor.visit("id", ReferenceTarget::Material, card.id);
     m_id.set(row, card.id);

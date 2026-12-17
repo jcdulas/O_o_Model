@@ -14,7 +14,7 @@ std::optional<ContactRigidMotionCard> ContactRigidMotionFormat::read(FieldReader
     {
         if (section.keyword.empty())
         {
-            // The head: nothing after CONTROL on the first line, and at most the one line of motion after it.
+            // The head: nothing after control on the first line, and at most the one line of motion after it.
             for (int field = 4; field <= CONTACT_LINE_FIELDS; ++field)
             {
                 if (!reader.isBlank(field))

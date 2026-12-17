@@ -73,8 +73,8 @@ MarginSet computeMargins(const ResultQueryContext& context)
 
     if (criterion == "composite" || criterion == "bond")
     {
-        // `bond`: the bonding index of the plies (the solver's failure index for bonding, against the CompProp SB),
-        // linear in the loads, judged as the failure index is
+        // `bond`: the bonding index of the plies (the solver's failure index for bonding, against the CompProp
+        // bondAllowable), linear in the loads, judged as the failure index is
         const bool bond = criterion == "bond";
         const std::string field = bond ? "bondIndex" : "failureIndex";
         const PlyData data = buildPlyData(context, request);
@@ -92,7 +92,7 @@ MarginSet computeMargins(const ResultQueryContext& context)
                 if (bond)
                     throw QuantityUnavailableError(
                         "the bonding index of the plies: the failure index table holds none, and the laminates have "
-                        "no SB (CompProp) or the stress tables of the plies no interlaminar shear");
+                        "no bondAllowable (CompProp) or the stress tables of the plies no interlaminar shear");
                 throw QuantityUnavailableError(describeAttempts("the composite failure index", data.attempts));
             }
             return result;
@@ -201,7 +201,7 @@ MarginSet computeMargins(const ResultQueryContext& context)
             MarginRow entry;
             entry.allowable = candidate.allowable;
             entry.allowableSource = candidate.byCaller ? "caller"
-                                    : bond ? "bonding index (SB)"
+                                    : bond ? "bonding index (bondAllowable)"
                                            : (theory.empty() ? "failure index" : "failure index (" + theory + ")");
             entry.factor = factor;
             entry.rf = candidate.rf;

@@ -1,6 +1,6 @@
 // Checks of the co-simulation cards of SOL 400 (CosimulationArea, CosimulationInputs, CosimulationOutputs,
 // CosimulationSelection, CosimulationService) and of the fluid-structure cards (FluidStructureControl, WettedElemSide,
-// WettedElemNodes, WettedSurface, WettedSurfaceLoad). Per card: the fields in their format reference positions, the
+// WettedElemNodes, WettedSurface, WettedSurfaceLoad). Per card: the fields in their format positions, the
 // defaults and the variants, the references it lists and what each one points to, the ID space and the renumbering of
 // the kinds it owns, the cards that edit and delete it, the refused values and the round trip through a model file. The
 // generic tests of CardRoundTripTest.cpp read, write and copy every sample; this file covers what each card means.
@@ -92,9 +92,10 @@ Seen seenBy(Model& model, std::uint32_t row = 0)
 // CosimulationArea
 // ---------------------------------------------------------------------------------------------------------------------
 
-TEST_CASE("a CosimulationArea lists the faces of elements, grid points or elements by its TYPE, and is a group a "
-          "CosimulationService names",
-          "[model][cards][cosimulation]")
+TEST_CASE(
+    "a CosimulationArea lists the faces of elements, grid points or elements by its kind, and is a group a "
+    "CosimulationService names",
+    "[model][cards][cosimulation]")
 {
     REQUIRE((CosimulationAreaTable::INFO.category == CardCategory::CosimulationGroup &&
              CosimulationAreaTable::INFO.idSpace == base::IdSpace::PerCardType));
@@ -107,7 +108,7 @@ TEST_CASE("a CosimulationArea lists the faces of elements, grid points or elemen
                            "CosimulationArea;7107;Volume;1001;Through;1002\n");
 
     const CosimulationAreaCard blank = cardAt<CosimulationAreaTable>(model, 0);
-    REQUIRE((blank.id == 7102 && blank.kind == CosimulationAreaType::Surface)); // a blank TYPE is SURFACE
+    REQUIRE((blank.id == 7102 && blank.kind == CosimulationAreaType::Surface)); // a blank TYPE is PlotSurface
     REQUIRE(blank.faces == Faces{{1001, 3}, {1002, 6}});
     REQUIRE(blank.runs.empty());
     // The second pair of the card is on the second continuation line: the blank pairs between the lines are skipped.
@@ -115,13 +116,14 @@ TEST_CASE("a CosimulationArea lists the faces of elements, grid points or elemen
     const CosimulationAreaCard points = cardAt<CosimulationAreaTable>(model, 2);
     REQUIRE((points.kind == CosimulationAreaType::Point && points.faces.empty()));
     REQUIRE(points.runs == Runs{{1, 1, 1}, {2, 2, 1}, {5, 5, 1}, {6, 6, 1}});
-    REQUIRE(cardAt<CosimulationAreaTable>(model, 3).runs == Runs{{1, 4, 1}, {6, 6, 1}}); // a THRU run, kept as written
+    REQUIRE(cardAt<CosimulationAreaTable>(model, 3).runs ==
+            Runs{{1, 4, 1}, {6, 6, 1}}); // a Through run, kept as written
     const CosimulationAreaCard volume = cardAt<CosimulationAreaTable>(model, 4);
     REQUIRE((volume.kind == CosimulationAreaType::Volume && volume.runs == Runs{{1001, 1001, 1}, {1002, 1002, 1}}));
     REQUIRE(cardAt<CosimulationAreaTable>(model, 5).runs == Runs{{1001, 1002, 1}});
 
-    // What each form names: the elements of the faces, the grid points of a POINT area (the ends of a THRU range are
-    // looked at as the ends of a range) and the elements of a VOLUME.
+    // What each form names: the elements of the faces, the grid points of a GeomPoint area (the ends of a Through range
+    // are looked at as the ends of a range) and the elements of a PlotVolume.
     REQUIRE(unresolvedIn(model) == 0);
     const RecordingVisitor faces = referencesOf<CosimulationAreaTable>(model, 0);
     REQUIRE(faces.fields == std::vector<std::string>{"elemIds", "elemIds"});
@@ -151,7 +153,7 @@ TEST_CASE("a CosimulationArea lists the faces of elements, grid points or elemen
     REQUIRE_FALSE(CosimulationAreaFormat::check(edited).has_value());
     model.table<CosimulationAreaTable>().store(0, edited);
     REQUIRE(cardAt<CosimulationAreaTable>(model, 0).faces.size() == 3);
-    edited.kind = CosimulationAreaType::Point; // a POINT area that still lists faces, then one that lists nothing
+    edited.kind = CosimulationAreaType::Point; // a GeomPoint area that still lists faces, then one that lists nothing
     REQUIRE(CosimulationAreaFormat::check(edited).has_value());
     edited.faces.clear();
     REQUIRE(CosimulationAreaFormat::check(edited).has_value());
@@ -189,7 +191,7 @@ TEST_CASE("a CosimulationArea lists the faces of elements, grid points or elemen
 
     expectInvalid("CosimulationArea;0;;1001;5", "id");
     expectInvalid("CosimulationArea;7102;CURVE;1001;5", "kind");
-    expectInvalid("CosimulationArea;7102", "elemIds"); // SURFACE with no face
+    expectInvalid("CosimulationArea;7102", "elemIds"); // PlotSurface with no face
     expectInvalid("CosimulationArea;7102;Point", "nodeIds");
     expectInvalid("CosimulationArea;7102;Volume", "elemIds");
     expectInvalid("CosimulationArea;7102;;1001", "faceIds"); // an element and no face
@@ -199,13 +201,13 @@ TEST_CASE("a CosimulationArea lists the faces of elements, grid points or elemen
     expectInvalid("CosimulationArea;7102;;1001;0", "faceIds");
     expectInvalid("CosimulationArea;7102;;1001;7", "faceIds"); // the sides are numbered 1 to 6
     expectInvalid("CosimulationArea;7102;;1001;x", "faceIds");
-    expectInvalid("CosimulationArea;7102;;1001;5;THRU;9", "elemIds"); // the pairs have no THRU
+    expectInvalid("CosimulationArea;7102;;1001;5;THRU;9", "elemIds"); // the pairs have no Through
     expectInvalid("CosimulationArea;7102;Point;0", "GridID");
     expectInvalid("CosimulationArea;7102;Point;-4", "GridID");
     expectInvalid("CosimulationArea;7102;Point;1;Through", "Through");
     expectInvalid("CosimulationArea;7102;Point;Through;5", "Through");
     expectInvalid("CosimulationArea;7102;Point;10;Through;5", "GridID");     // upwards only
-    expectInvalid("CosimulationArea;7102;Point;1;Through;9;By;2", "GridID"); // the lists have no BY
+    expectInvalid("CosimulationArea;7102;Point;1;Through;9;By;2", "GridID"); // the lists have no By
     expectInvalid("CosimulationArea;7102;Volume;x", "elemIds");
 }
 
@@ -213,7 +215,7 @@ TEST_CASE("a CosimulationArea lists the faces of elements, grid points or elemen
 // CosimulationInputs
 // ---------------------------------------------------------------------------------------------------------------------
 
-TEST_CASE("a CosimulationInputs has one or two quantities of input, FORCE when PHYQUA1 is blank",
+TEST_CASE("a CosimulationInputs has one or two quantities of input, PointForceLoad when quantity1 is blank",
           "[model][cards][cosimulation]")
 {
     REQUIRE((CosimulationInputsTable::INFO.category == CardCategory::CosimulationInput &&
@@ -234,7 +236,7 @@ TEST_CASE("a CosimulationInputs has one or two quantities of input, FORCE when P
     REQUIRE(cardAt<CosimulationInputsTable>(model, 2).quantities == Quantities{INPUT_TEMP}); // any case
     REQUIRE(cardAt<CosimulationInputsTable>(model, 3).quantities == Quantities{INPUT_FORCE, INPUT_TEMP});
     REQUIRE(cardAt<CosimulationInputsTable>(model, 4).quantities ==
-            Quantities{INPUT_FORCE, INPUT_TEMP}); // a blank PHYQUA1 is FORCE
+            Quantities{INPUT_FORCE, INPUT_TEMP}); // a blank quantity1 is PointForceLoad
     REQUIRE(cardAt<CosimulationInputsTable>(model, 5).quantities ==
             Quantities{INPUT_TEMP, INPUT_FORCE}); // the order is kept
     REQUIRE(cardAt<CosimulationInputsTable>(model, 0).id == 415);
@@ -242,7 +244,7 @@ TEST_CASE("a CosimulationInputs has one or two quantities of input, FORCE when P
     REQUIRE(unresolvedIn(model) == 0);
     requireRoundTrip(model);
 
-    // The default FORCE is a blank field, written back only when the deck asks for every field.
+    // The default force is a blank field, written back only when the deck asks for every field.
     Model plain = readBulk("CosimulationInputs;416;Force");
 
     const Model again = readModelText(writeModelText(plain), true);
@@ -275,7 +277,7 @@ TEST_CASE("a CosimulationInputs has one or two quantities of input, FORCE when P
     expectInvalid("CosimulationInputs;415;PRESSURE", "quantity1");
     expectInvalid("CosimulationInputs;415;Force;PRESSURE", "quantity2");
     expectInvalid("CosimulationInputs;415;Force;Force", "quantity2"); // a quantity once
-    expectInvalid("CosimulationInputs;415;;Force", "quantity2");      // a blank PHYQUA1 is FORCE
+    expectInvalid("CosimulationInputs;415;;Force", "quantity2");      // a blank quantity1 is PointForceLoad
     expectInvalid("CosimulationInputs;415;5", "quantity1");
     oor::testing::requireModelFileRoundTrip(plain);
     oor::testing::requireModelFileRoundTrip(plain, false);
@@ -302,7 +304,7 @@ TEST_CASE("a CosimulationSelection lists up to three services, which it names, u
     REQUIRE(cardAt<CosimulationSelectionTable>(model, 1).services == Ids{21, 22, 23});
     REQUIRE(cardAt<CosimulationSelectionTable>(model, 2).services == Ids{22}); // a blank field is skipped
 
-    // Each service is a reference to a CosimulationService; the SID is selected by a Case Control command and names
+    // Each service is a reference to a CosimulationService; the id is selected by a Case Control command and names
     // nothing.
     const RecordingVisitor visitor = referencesOf<CosimulationSelectionTable>(model, 1);
     REQUIRE(visitor.fields == std::vector<std::string>(3, "serviceIds"));
@@ -364,8 +366,8 @@ TEST_CASE("a CosimulationService names two groups, the quantities of input and o
     REQUIRE((example.inputAreaId == 7100 && example.inputId == 7200 && example.outputAreaId == 7100 &&
              example.outputId == 7300));
     const CosimulationServiceCard blank = cardAt<CosimulationServiceTable>(model, 1);
-    REQUIRE(
-        (blank.serviceName == "cplSVC" && blank.followerForces == CosimulationForceMode::NoFollow)); // a blank FOLFORCE
+    REQUIRE((blank.serviceName == "cplSVC" &&
+             blank.followerForces == CosimulationForceMode::NoFollow)); // a blank followerForces
     REQUIRE((blank.inputAreaId == 213 && blank.outputAreaId == 214)); // the groups may differ
     REQUIRE(cardAt<CosimulationServiceTable>(model, 2).followerForces == CosimulationForceMode::NoFollow);
     // The service name is a name, not a reference.
@@ -426,7 +428,7 @@ TEST_CASE("a CosimulationService names two groups, the quantities of input and o
     REQUIRE_THROWS_AS(readBulk("CosimulationService;21;a;;1;2;1;3\nCosimulationService;21;b;;1;2;1;3"),
                       base::DeckError);
     expectInvalid("CosimulationService;0;sc;;1;2;1;3", "id");
-    expectInvalid("CosimulationService;21;;;1;2;1;3", "serviceName"); // SERV is required
+    expectInvalid("CosimulationService;21;;;1;2;1;3", "serviceName"); // serviceName is required
     expectInvalid("CosimulationService;21;sc;SPIN;1;2;1;3", "followerForces");
     expectInvalid("CosimulationService;21;sc;;0;2;1;3", "inputAreaId");
     expectInvalid("CosimulationService;21;sc;;;2;1;3", "inputAreaId");
@@ -441,7 +443,7 @@ TEST_CASE("a CosimulationService names two groups, the quantities of input and o
 // FluidStructureControl
 // ---------------------------------------------------------------------------------------------------------------------
 
-TEST_CASE("a FluidStructureControl has the format reference defaults, an unrestricted service name and no ID",
+TEST_CASE("a FluidStructureControl has the format defaults, an unrestricted service name and no ID",
           "[model][cards][fsi]")
 {
     REQUIRE((FluidStructureControlTable::INFO.category == CardCategory::Other &&
@@ -519,7 +521,7 @@ TEST_CASE("a WettedElemSide is a side of a structural element, numbered with the
     REQUIRE(
         (cardAt<WettedElemSideTable>(model, 1).sideCode == 1 && cardAt<WettedElemSideTable>(model, 2).sideCode == 6));
     const RecordingVisitor visitor = referencesOf<WettedElemSideTable>(model, 0);
-    REQUIRE(visitor.fields == std::vector<std::string>{"elemId"}); // the WEID is the card's own number
+    REQUIRE(visitor.fields == std::vector<std::string>{"elemId"}); // the id is the card's own number
     REQUIRE(visitor.targets == std::vector<ReferenceTarget>{ReferenceTarget::Element});
     REQUIRE(seenBy<WettedElemSideTable>(model, 0) == Seen{{ReferenceTarget::Element, 1001}});
     REQUIRE(unresolvedIn(model) == 0);
@@ -648,13 +650,14 @@ TEST_CASE("a WettedElemNodes has the grid points of its shape, which it refers t
 // WettedSurfaceLoad
 // ---------------------------------------------------------------------------------------------------------------------
 
-TEST_CASE("a WettedSurfaceLoad is the excitation set of a TransientTableLoad1, names a wetted surface and carries the "
-          "service name",
-          "[model][cards][fsi]")
+TEST_CASE(
+    "a WettedSurfaceLoad is the excitation set of a TransientTableLoad, names a wetted surface and carries the "
+    "service name",
+    "[model][cards][fsi]")
 {
     REQUIRE((WettedSurfaceLoadTable::INFO.category == CardCategory::Other &&
              WettedSurfaceLoadTable::INFO.idSpace == base::IdSpace::Group));
-    const std::string tload = "TransientTableLoad1;10;1;;;0;7\nTableDynamic1;7;;;0.;1.;1.;1.;EndTable\n";
+    const std::string tload = "TransientTableLoad;10;1;;;0;7\nTableDynamic;7;;;0.;1.;1.;1.;EndTable\n";
     Model model = readBulk(
         "Node;1;;0.;0.;0.\n"
         "Node;2;;1.;0.;0.\n"
@@ -667,8 +670,8 @@ TEST_CASE("a WettedSurfaceLoad is the excitation set of a TransientTableLoad1, n
     REQUIRE(model.table<WettedSurfaceLoadTable>().definesExcitationIds());
     REQUIRE(model.table<WettedSurfaceLoadTable>().definedExcitationId(0) == 1);
 
-    // The EXCITEID of the TransientTableLoad1 names the WettedSurfaceLoad, which defines it; the wetted surface is the
-    // card's reference.
+    // The excitationId of the TransientTableLoad names the WettedSurfaceLoad, which defines it; the wetted surface is
+    // the card's reference.
     REQUIRE(unresolvedIn(model) == 0);
     const RecordingVisitor visitor = referencesOf<WettedSurfaceLoadTable>(model);
     REQUIRE(visitor.fields == std::vector<std::string>{"wettedSurfaceId"});
@@ -702,7 +705,7 @@ TEST_CASE("a WettedSurfaceLoad is the excitation set of a TransientTableLoad1, n
     model.table<WettedSurfaceLoadTable>().store(0, edited);
     requireRoundTrip(model);
     model.remove(CardLocation{typeIndexOf<WettedSurfaceLoadTable>(), 0});
-    REQUIRE(unresolvedIn(model) == 1); // the TransientTableLoad1 names a load set that nothing defines now
+    REQUIRE(unresolvedIn(model) == 1); // the TransientTableLoad names a load set that nothing defines now
 
     expectInvalid("WettedSurfaceLoad;0;1001;cplsrv", "id");
     expectInvalid("WettedSurfaceLoad;1;0;cplsrv", "wettedSurfaceId");

@@ -31,7 +31,7 @@ std::optional<CardProblem> FluidMatFormat::resolve(std::optional<double> bulkMod
                            "bulkModulus"};
     if (bulkModulus && density)
     {
-        // when all three are given, BULK and RHO are the ones that count.
+        // when all three are given, bulkModulus and density are the ones that count.
         card.bulkModulus = *bulkModulus;
         card.density = *density;
         if (soundSpeed)
@@ -98,7 +98,7 @@ std::optional<CardProblem> FluidMatFormat::check(const FluidMatCard& card)
     if (!(card.soundSpeed > 0.0))
         return CardProblem{"card.bad-value", std::string(CardProblem::FIELD) + " must be greater than 0.0",
                            "soundSpeed"};
-    // With an ALPHA the bulk modulus and the density may be negative, but not zero.
+    // With a normalizedAdmittance the bulk modulus and the density may be negative, but not zero.
     if (card.normalizedAdmittance)
     {
         if (card.bulkModulus == 0.0)
@@ -118,7 +118,7 @@ std::optional<CardProblem> FluidMatFormat::check(const FluidMatCard& card)
 void FluidMatFormat::write(const FluidMatCard& card, FieldWriter& writer)
 {
     writer.integer(1, card.id);
-    // BULK, RHO and C depend on each other: all three are always written, never left to a default.
+    // bulkModulus, density and soundSpeed depend on each other: all three are always written, never left to a default.
     writer.real(2, card.bulkModulus);
     writer.real(3, card.density);
     writer.real(4, card.soundSpeed);

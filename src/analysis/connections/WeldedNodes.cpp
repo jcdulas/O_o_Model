@@ -5,12 +5,12 @@
 #include "oor/base/errors/Errors.hpp"
 #include "oor/model/cards/nodes/node/NodeTable.hpp"
 #include "oor/model/cards/rigid_elements/rigidBar/RigidBarTable.hpp"
-#include "oor/model/cards/rigid_elements/rigidBar1/RigidBar1Table.hpp"
+#include "oor/model/cards/rigid_elements/rigidBarFromA/RigidBarFromATable.hpp"
 #include "oor/model/cards/rigid_elements/rigidBodyMulti/RigidBodyMultiTable.hpp"
 #include "oor/model/cards/rigid_elements/rigidBodyStar/RigidBodyStarTable.hpp"
 #include "oor/model/cards/rigid_elements/rigidJoint/RigidJointTable.hpp"
 #include "oor/model/cards/rigid_elements/rigidTriaPlate/RigidTriaPlateTable.hpp"
-#include "oor/model/cards/rigid_elements/rigidTriaPlate1/RigidTriaPlate1Table.hpp"
+#include "oor/model/cards/rigid_elements/rigidTriaPlateFromA/RigidTriaPlateFromATable.hpp"
 
 #include <algorithm>
 #include <array>
@@ -50,9 +50,9 @@ bool tiesRigidly(std::uint16_t table) noexcept
 {
     using namespace oor::model;
     return table == typeIndexOf<RigidBodyStarTable>() || table == typeIndexOf<RigidBodyMultiTable>() ||
-           table == typeIndexOf<RigidBarTable>() || table == typeIndexOf<RigidBar1Table>() ||
+           table == typeIndexOf<RigidBarTable>() || table == typeIndexOf<RigidBarFromATable>() ||
            table == typeIndexOf<RigidJointTable>() || table == typeIndexOf<RigidTriaPlateTable>() ||
-           table == typeIndexOf<RigidTriaPlate1Table>();
+           table == typeIndexOf<RigidTriaPlateFromATable>();
 }
 
 // The positions of the grid points in the basic system, by grid point ID.

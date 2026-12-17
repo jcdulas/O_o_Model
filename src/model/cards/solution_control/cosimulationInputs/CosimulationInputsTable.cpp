@@ -9,8 +9,8 @@ namespace oor::model
 namespace
 {
 
-constexpr int FIRST_QUANTITY_FIELD = 9;   // PHYQUA1, the first field of the continuation line
-constexpr int SECOND_QUANTITY_FIELD = 10; // PHYQUA2: the last field of the card
+constexpr int FIRST_QUANTITY_FIELD = 9;   // quantity1, the first field of the continuation line
+constexpr int SECOND_QUANTITY_FIELD = 10; // quantity2: the last field of the card
 constexpr std::size_t MOST_QUANTITIES = 2;
 constexpr CosimulationInputQuantity DEFAULT_QUANTITY = CosimulationInputQuantity::Force;
 
@@ -21,7 +21,7 @@ std::optional<CosimulationInputsCard> CosimulationInputsFormat::read(FieldReader
     CosimulationInputsCard card;
     card.id = reader.requiredInteger(1, "id");
     requireBlankFields(reader, {2, 3, 4, 5, 6, 7, 8}, SECOND_QUANTITY_FIELD);
-    // A blank PHYQUA1 is FORCE, as the format says; a blank PHYQUA2 is no second quantity.
+    // A blank quantity1 is PointForceLoad, as the format says; a blank quantity2 is no second quantity.
     card.quantities.clear();
     card.quantities.push_back(
         readKeyword(reader, FIRST_QUANTITY_FIELD, "quantity1", COSIMULATION_INPUT_WORDS, DEFAULT_QUANTITY));

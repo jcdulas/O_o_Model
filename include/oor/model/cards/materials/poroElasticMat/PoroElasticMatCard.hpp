@@ -8,22 +8,22 @@ namespace oor::model
 {
 
 // One PoroElasticMat card: an isotropic poroelastic material (the solid skeleton and the fluid of a porous medium),
-// referenced by the SolidProp of a poroelastic solid. It goes in the Bulk Data of a TRIM component.
+// referenced by the SolidProp of a poroelastic solid. It goes in the Bulk Data of an AeroTrim component.
 //
-// Card layout:
-//   PoroElasticMat  MID    MAT1   MAT10  BIOT   POROPT  SRHO
-//                   VISC   GAMMA  PRANDTL  POR    TOR  AFR    VLE    TLE
-// POROPT picks a simplified model: LUMPED (a skeleton assumed extremely soft: its density is SRHO or the one of the
-// MAT1), RIGID (a rigid skeleton, MAT1 left blank), MIKI or DELANY (semi-empirical, porosity 1, MAT1 left blank, VISC
-// and POR not needed).
+// Record: PoroElasticMat;id;solidMatId;fluidMatId;biotFactor;simplifiedModel;solidDensity;viscosity;
+//     specificHeatRatio;prandtlNumber;porosity;tortuosity;flowResistivity;viscousLength;thermalLength
+// simplifiedModel picks a simplified model: LumpedMass (a skeleton assumed extremely soft: its density is solidDensity
+// or the one of the solidMatId), Rigid (a rigid skeleton, solidMatId left blank), MikiModel or DelanyBazleyModel
+// (semi-empirical, porosity 1, solidMatId left blank, viscosity and porosity not needed).
 struct PoroElasticMatCard
 {
     base::EntityId id = 0;
-    base::EntityId solidMatId = 0;    // the MAT1 of the skeleton (0 when blank: RIGID, MIKI and DELANY)
-    base::EntityId fluidMatId = 0;    // the MAT10 of the fluid
+    base::EntityId solidMatId =
+        0; // the solidMatId of the skeleton (0 when blank: Rigid, MikiModel and DelanyBazleyModel)
+    base::EntityId fluidMatId = 0;    // the fluidMatId of the fluid
     double biotFactor = 1.0;          // the Biot factor
-    std::string simplifiedModel;      // LUMPED, RIGID, MIKI or DELANY; blank for the full model
-    double solidDensity = 0.0;        // the solid density of LUMPED
+    std::string simplifiedModel;      // LumpedMass, Rigid, MikiModel or DelanyBazleyModel; blank for the full model
+    double solidDensity = 0.0;        // the solid density of LumpedMass
     double viscosity = 0.0;           // the dynamic viscosity of the fluid (0.0 when blank)
     double specificHeatRatio = 1.402; // the ratio of specific heats of the fluid
     double prandtlNumber = 0.71;      // the Prandtl number of the fluid

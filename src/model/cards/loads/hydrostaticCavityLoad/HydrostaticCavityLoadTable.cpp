@@ -11,9 +11,9 @@ namespace
 {
 
 constexpr int UNUSED_FIELD = 8;         // the last cell of the first line
-constexpr int LAST_FIELD = 11;          // HABOV, the third field of the second line
+constexpr int LAST_FIELD = 11;          // heightAbove, the third field of the second line
 constexpr int HIGHEST_PUNCH_OPTION = 3; // what is punched: nothing, the grids, the elements, both
-constexpr int HIGHEST_SWITCH = 1;       // PLD4 and OVRD are off or on
+constexpr int HIGHEST_SWITCH = 1;       // punchPressureLoads and overrideOption are off or on
 
 } // namespace
 

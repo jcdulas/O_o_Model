@@ -14,23 +14,26 @@ namespace oor::model
 // The syntax of a Case Control command: what follows its name.
 enum class CommandShape : std::uint8_t
 {
-    Integer,          // NAME = n                         (SPC = 10)
-    IntegerOrKeyword, // NAME = n | WORD                  (SUPER = ALL)
-    Real,             // NAME = x                         (XPAPER = 29.)
-    Keyword,          // NAME = WORD                      (ANALYSIS = FLUTTER)
-    Text,             // NAME = the rest of the line      (TITLE = a plate)
-    IntegerList,      // NAME = n1, n2, ...               (SEPLOT 0,1,2)
-    RealList,         // NAME = x1, x2, ...               (SUBSEQ = 1.0,-0.5)
-    Output,           // NAME(options) = ALL | NONE | n   (an output request; the value may be missing)
-    Flag,             // NAME or NAME(options), no value  (AUXCASE)
-    SubcaseHeader,    // SUBCASE n, SUBCOM n, SYM n, SYMCOM n, REPCASE n, STEP n, SUBSTEP n
-    SetDefinition,    // SET n = members
-    Parameter,        // PARAM,NAME,value
-    BlockHeader       // OUTPUT(PLOT), OUTPUT(POST), OUTPUT(XYPLOT), SETS DEFINITION
+    Integer,          // NAME = n                         (SinglePointConstrSelection = 10)
+    IntegerOrKeyword, // NAME = n | WORD                  (SuperelementSelection = All)
+    Real,             // NAME = x                         (XyXPaperSize = 29.)
+    Keyword,          // NAME = WORD                      (AnalysisKind = Flutter)
+    Text,             // NAME = the rest of the line      (TitleText = a plate)
+    IntegerList,      // NAME = n1, n2, ...               (PlotSuperelements 0,1,2)
+    RealList,         // NAME = x1, x2, ...               (SubcaseCombinationFactors = 1.0,-0.5)
+    Output,           // NAME(options) = All | None | n   (an output request; the value may be missing)
+    Flag,             // NAME or NAME(options), no value  (AuxiliaryCase)
+    SubcaseHeader, // SubcaseStart n, SubcaseCombination n, SymmetrySubcase n, SymmetryCombination n, RepeatSubcase n,
+                   // StepStart n, SubstepStart n
+    SetDefinition, // SetDefinition n = members
+    Parameter,     // Parameter NAME,value
+    BlockHeader    // OutputBlock(PlotOnly), OutputBlock(PostprocessingOutput), OutputBlock(XyPlotRequest), SetsBlock
+                   // DEFINITION
 };
 
-// A word of an IntegerOrKeyword command that may be followed by a comma and one of `qualifiers`: BCONTACT = AUTO,PGLUE
-// (format reference BCONTACT: "AUTO(,ctype)"). The value is the keyword with its qualifier, "AUTO,PGLUE".
+// A word of an IntegerOrKeyword command that may be followed by a comma and one of `qualifiers`: ContactSelection =
+// AutoContact,PermanentGlue (ContactSelection: "AutoContact(,ctype)"). The value is the keyword with its qualifier,
+// "AutoContact,PermanentGlue".
 struct QualifiedWord
 {
     std::string word;
@@ -42,15 +45,15 @@ struct CommandDefinition
     std::string name;
     CommandShape shape = CommandShape::Text;
     std::vector<std::string> variants;
-    std::vector<std::string> keywords; // Keyword shape: the words the format reference lists, when it lists them all
+    std::vector<std::string> keywords;              // Keyword shape: the words the format lists, when it lists them all
     std::vector<QualifiedWord> qualifiedWords;      // IntegerOrKeyword shape: the words that take a qualifier
     std::optional<ReferenceTarget> reference;       // Integer shape: what the number is the ID of
     SubcaseKind subcaseKind = SubcaseKind::Subcase; // SubcaseHeader shape
-    std::string blockKind;                          // BlockHeader shape: PLOT, POST, XYPLOT
+    std::string blockKind;                          // BlockHeader shape: PlotDraw, PostprocessingOutput, XyPlotRequest
     bool isBlockCommand =
-        false; // a plot or X-Y plot command: it belongs to the OUTPUT(PLOT/POST/XYPLOT) block before it
-    // IntegerOrKeyword shape: the integer may be followed by a comma and a load sequence number (SUPER = 17, 3), kept
-    // as the one item of the value's `integers`.
+        false; // a plot or X-Y plot command: it belongs to the OutputBlock(PlotOnly/POST/XYPLOT) block before it
+    // IntegerOrKeyword shape: the integer may be followed by a comma and a load sequence number (SuperelementSelection
+    // = 17, 3), kept as the one item of the value's `integers`.
     bool takesLoadSequence = false;
 
     CommandDefinition& variant(std::string option);

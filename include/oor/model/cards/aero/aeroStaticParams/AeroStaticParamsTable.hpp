@@ -20,7 +20,8 @@ struct AeroStaticParamsFormat
 };
 
 // All the AeroStaticParams cards. The card has no ID (IdSpace::None, category Aero) and a deck may hold one:
-// `finishRead` reports a second one. ACSID and RCSID are coordinate systems (ReferenceTarget::Coordinate).
+// `finishRead` reports a second one. aeroFrameId and referenceFrameId are coordinate systems
+// (ReferenceTarget::Coordinate).
 class AeroStaticParamsTable final : public TypedTable<AeroStaticParamsTable, AeroStaticParamsCard>
 {
 public:

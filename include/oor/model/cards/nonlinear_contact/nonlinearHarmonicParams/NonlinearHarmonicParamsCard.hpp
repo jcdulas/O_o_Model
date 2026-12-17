@@ -10,9 +10,9 @@ namespace oor::model
 // One NonlinearHarmonicParams card: the parameters of a nonlinear harmonic response analysis (selected by the
 // NonlinearHarmonicParams Case Control command).
 //
-// Card layout: NonlinearHarmonicParams  ID  SUBFAC  NHARM  NLFREQ
-// NLFREQ names the NonlinearHarmonicFreqList, NonlinearHarmonicFreqSteps or NonlinearHarmonicFreqContinuation card that
-// lists the forcing frequencies.
+// Record: NonlinearHarmonicParams;id;subharmonicFactor;harmonicCount;freqListId
+// freqListId names the freqListId, NonlinearHarmonicFreqSteps or
+// NonlinearHarmonicFreqContinuation card that lists the forcing frequencies.
 struct NonlinearHarmonicParamsCard
 {
     base::EntityId id = 0;

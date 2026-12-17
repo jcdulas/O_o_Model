@@ -41,7 +41,7 @@ std::optional<CardProblem> ContactNurbsCurveFormat::check(const ContactNurbsCurv
             "card.bad-value",
             CardProblem::fieldNamed("orderU") + " and " + CardProblem::fieldNamed("subdivisions") + " must be positive",
             card.orderU <= 0 ? "orderU" : "subdivisions"};
-    // format reference: NPTU must be negative when the control points are coordinates.
+    // format: pointCountU must be negative when the control points are coordinates.
     if (card.data.byCoordinates != (card.pointCountU < 0))
         return CardProblem{
             "card.bad-value",

@@ -97,7 +97,7 @@ void MetadataGroupTable::keepRows(const std::vector<std::uint32_t>& rows)
 
 void MetadataGroupTable::visitReferences(std::uint32_t /*row*/, ReferenceVisitor& /*visitor*/)
 {
-    // The entities are of the kind NASTNM names (any card type): they are meta data and are not resolved.
+    // The entities are of the kind entityName names (any card type): they are meta data and are not resolved.
 }
 
 } // namespace oor::model

@@ -19,7 +19,7 @@ struct WettedElemNodesFormat
     static void write(const WettedElemNodesCard& card, FieldWriter& writer);
 };
 
-// All the WettedElemNodes cards, in the category WettedElement with the WettedElemSide cards: the WEID is unique among
+// All the WettedElemNodes cards, in the category WettedElement with the WettedElemSide cards: the id is unique among
 // the WettedElemNodes cards (IdSpace::PerCardType) and a WettedSurface names a wetted element by it. The grid points
 // are references (ReferenceTarget::Node). The cards are kept whole next to a column of their WEIDs, because the list of
 // grid points has a length that depends on the shape.

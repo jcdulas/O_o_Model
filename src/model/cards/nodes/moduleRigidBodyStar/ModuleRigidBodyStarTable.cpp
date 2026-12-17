@@ -14,7 +14,7 @@ namespace
 {
 
 constexpr int FIRST_PAIR_FIELD = 5;
-constexpr base::EntityId ID_LIMIT = 100000000; // an element ID is below it (format reference, EID)
+constexpr base::EntityId ID_LIMIT = 100000000; // an element ID is below it (format, id)
 
 // True when the field holds a real (a number that is not an integer). Reports an error for text that is neither.
 bool isReal(FieldReader& reader, int field)
@@ -33,8 +33,8 @@ std::optional<ModuleRigidBodyStarCard> ModuleRigidBodyStarFormat::read(FieldRead
     card.independentNode = reader.requiredInteger(3, "independentNode");
     card.components = sortedDigitSet(reader, reader.requiredInteger(4, "dependentComponents"), "dependentComponents");
 
-    // After the last pair there may be ALPHA, or ALPHA and TREF: the reals at the end of the card, the same rule as the
-    // RigidBodyStar. A blank before a final real is a blank ALPHA.
+    // After the last pair there may be alphaCoefficient, or alphaCoefficient and referenceTemperature: the reals at the
+    // end of the card, the same rule as the RigidBodyStar. A blank before a final real is a blank alphaCoefficient.
     int lastPairField = reader.lastUsedField();
     if (lastPairField >= FIRST_PAIR_FIELD && isReal(reader, lastPairField))
     {
@@ -107,8 +107,8 @@ void ModuleRigidBodyStarFormat::write(const ModuleRigidBodyStarCard& card, Field
         writeModuleId(writer, field, field + 1, pair, false);
         field += 2;
     }
-    // ALPHA and TREF in the next two fields. When only TREF is not zero, ALPHA is written as 0.0 so that the reals at
-    // the end of the card read back as the same two values.
+    // alphaCoefficient and referenceTemperature in the next two fields. When only referenceTemperature is not zero,
+    // alphaCoefficient is written as 0.0 so that the reals at the end of the card read back as the same two values.
     if (card.alphaCoefficient != 0.0 || card.referenceTemperature != 0.0)
     {
         writer.real(field++, card.alphaCoefficient);

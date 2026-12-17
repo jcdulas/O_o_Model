@@ -23,7 +23,7 @@ enum class AcousticInfiniteParamsKind : std::uint8_t
 // uses when no AcousticInfiniteParams gives it and what the value must be (a phrase for the messages).
 struct AcousticInfiniteParamsInfo
 {
-    std::string_view name; // the neutral name (FieldPointInsideTolerance for TOLER)
+    std::string_view name; // the neutral name (FieldPointInsideTolerance for tolerance)
     AcousticInfiniteParamsKind kind;
     double defaultValue;
     std::string_view values;

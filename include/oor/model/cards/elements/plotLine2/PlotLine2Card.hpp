@@ -7,11 +7,10 @@ namespace oor::model
 
 // One PlotLine2 card: a dummy line element that is only drawn on plots.
 //
-// Card layout:
-//   PlotLine2  EID  G1  G2
+// Record: PlotLine2;id;node1;node2;id2;node3;node4
 //
-// G1 and G2 are two different grid points. The format reference puts one element on a card; a deck may put a second one
-// in fields 5 to 7 (EID G1 G2 again): each one is a card of its own here.
+// node1 and node2 are two different grid points. The format puts one element on a card; a deck may put a second one
+// in fields 5 to 7 (id node1 node2 again): each one is a card of its own here.
 struct PlotLine2Card
 {
     base::EntityId id = 0;

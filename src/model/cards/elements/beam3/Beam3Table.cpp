@@ -38,7 +38,8 @@ std::optional<Beam3Card> Beam3Format::read(FieldReader& reader)
     card.nodeA = reader.requiredInteger(3, "nodeA");
     card.nodeB = reader.requiredInteger(4, "nodeB");
     card.nodeC = reader.integer(5, "nodeC", 0);
-    // Field 6 is GO (an integer) or X1 (a real); X2 and X3 are only read for the vector form.
+    // Field 6 is orientationNode (an integer) or orientation1 (a real); orientation2 and orientation3 are only read for
+    // the vector form.
     const auto orientation = reader.integerOrReal(6, "orientationNode/orientation1");
     if (orientation && std::holds_alternative<std::int32_t>(*orientation))
     {
@@ -211,7 +212,7 @@ void Beam3Table::visitReferences(std::uint32_t row, ReferenceVisitor& visitor)
         m_nodeC.set(row, visitor.visit("nodeC", ReferenceTarget::Node, nodeC));
     if (const base::EntityId orientationNode = m_orientationNode.get(row); orientationNode > 0)
         m_orientationNode.set(row, visitor.visit("orientationNode", ReferenceTarget::Node, orientationNode));
-    // SA, SB and SC are the grid or scalar points of the warping degrees of freedom.
+    // warpingPointA, warpingPointB and warpingPointC are the grid or scalar points of the warping degrees of freedom.
     if (const base::EntityId warpingPointA = m_warpingPointA.get(row); warpingPointA > 0)
         m_warpingPointA.set(row, visitor.visit("warpingPointA", ReferenceTarget::ScalarOrGridPoint, warpingPointA));
     if (const base::EntityId warpingPointB = m_warpingPointB.get(row); warpingPointB > 0)

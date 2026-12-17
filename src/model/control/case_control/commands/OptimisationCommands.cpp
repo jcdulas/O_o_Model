@@ -3,7 +3,7 @@
 namespace oor::model
 {
 
-// format reference, the commands of design optimisation (SOL 200) and of adaptive meshing.
+// format, the commands of design optimisation (SOL 200) and of adaptive meshing.
 void defineOptimisationCommands(CommandCatalogue& commands)
 {
     // a DesignConstr or DesignConstrUnion set
@@ -12,11 +12,13 @@ void defineOptimisationCommands(CommandCatalogue& commands)
     commands.integer("DesignObjectiveSelection")
         .variant("MinimumObjective")
         .variant("MaximumObjective")
-        .refersTo(ReferenceTarget::DesignResponse); // DESOBJ(MIN) = n minimises the response n
+        .refersTo(
+            ReferenceTarget::DesignResponse); // DesignObjectiveSelection(MinimumObjective) = n minimises the response n
     commands.integer("SubcaseDesignConstrSelection").refersTo(ReferenceTarget::DesignConstraintSet);
     commands.integer("DesignVarSelection");
     commands.integer("DesignResponseSpanSelection");
-    commands.output("DesignSensitivityOutput"); // DSAPRT(FORMATTED,EXPORT,END=SENS) = ALL
+    commands.output(
+        "DesignSensitivityOutput"); // DesignSensitivityOutput(Formatted,Export,OutputEnd=SensitivityOnly) = All
     // an AdaptiveRefineControl entry
     commands.integer("MeshAdaptivitySelection").refersTo(ReferenceTarget::AdaptivitySet);
 }

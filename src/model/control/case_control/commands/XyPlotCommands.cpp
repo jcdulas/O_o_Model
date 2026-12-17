@@ -3,11 +3,12 @@
 namespace oor::model
 {
 
-// format reference, the X-Y output commands of OUTPUT(XYPLOT) blocks: what to plot or print, titles, axes, grids,
+// format, the X-Y output commands of OutputBlock(XyPlotRequest) blocks: what to plot or print, titles, axes, grids,
 // limits, paper.
 void defineXyPlotCommands(CommandCatalogue& commands)
 {
-    // What to plot, print, punch or peak-pick: "XYPLOT DISP RESPONSE 20 / 1(T2)", a language of its own, kept as text.
+    // What to plot, print, punch or peak-pick: "XyPlotRequest DisplacementOutput RESPONSE 20 / 1(T2)", a language of
+    // its own, kept as text.
     commands.text("XyPlotRequest").inBlock();
     commands.text("XyPrintRequest").inBlock();
     commands.text("XyPunchRequest").inBlock();
@@ -47,7 +48,7 @@ void defineXyPlotCommands(CommandCatalogue& commands)
     commands.real("XyXPaperSize").inBlock();
     commands.real("XyYPaperSize").inBlock();
 
-    // Tick marks and margins: "UPPER TICS = -1".
+    // Tick marks and margins: "XyFrameUpper TICS = -1".
     commands.text("XyFrameUpper").inBlock();
     commands.text("XyFrameLower").inBlock();
     commands.text("XyFrameLeft").inBlock();

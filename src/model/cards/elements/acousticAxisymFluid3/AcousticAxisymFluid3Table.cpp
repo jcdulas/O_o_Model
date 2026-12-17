@@ -10,7 +10,7 @@ namespace
 {
 
 constexpr int LAST_FIELD = 7;
-constexpr base::EntityId ID_LIMIT = 100000000; // an element ID is below it (format reference, EID)
+constexpr base::EntityId ID_LIMIT = 100000000; // an element ID is below it (format, id)
 
 } // namespace
 
@@ -20,7 +20,7 @@ std::optional<AcousticAxisymFluid3Card> AcousticAxisymFluid3Format::read(FieldRe
     card.id = reader.requiredInteger(1, "id");
     card.fluidPoints = {reader.requiredInteger(2, "fluidPointId1"), reader.requiredInteger(3, "fluidPointId2"),
                         reader.requiredInteger(4, "fluidPointId3")};
-    // The grid of the format reference leaves field 5 blank for this card (AcousticAxisymFluid4 has its fourth point
+    // The grid of the format leaves field 5 blank for this card (AcousticAxisymFluid4 has its fourth point
     // there).
     requireBlankFields(reader, {5}, LAST_FIELD);
     card.density = reader.optionalReal(6, "density");

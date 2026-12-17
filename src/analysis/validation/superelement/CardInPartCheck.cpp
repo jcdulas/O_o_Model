@@ -4,8 +4,8 @@
 #include "oor/model/cards/superelements/superelementBulkOptions/SuperelementBulkOptionsTable.hpp"
 #include "oor/model/cards/superelements/superelementConnection/SuperelementConnectionTable.hpp"
 #include "oor/model/cards/superelements/superelementDesignLink/SuperelementDesignLinkTable.hpp"
-#include "oor/model/cards/superelements/superelementDesignResp2/SuperelementDesignResp2Table.hpp"
-#include "oor/model/cards/superelements/superelementDesignResp3/SuperelementDesignResp3Table.hpp"
+#include "oor/model/cards/superelements/superelementDesignRespCombined/SuperelementDesignRespCombinedTable.hpp"
+#include "oor/model/cards/superelements/superelementDesignRespUserRoutine/SuperelementDesignRespUserRoutineTable.hpp"
 #include "oor/model/cards/superelements/superelementElemTransfer/SuperelementElemTransferTable.hpp"
 #include "oor/model/cards/superelements/superelementExcludedNodes/SuperelementExcludedNodesTable.hpp"
 #include "oor/model/cards/superelements/superelementGeneralizedPointCount/SuperelementGeneralizedPointCountTable.hpp"
@@ -20,20 +20,21 @@ namespace oor::analysis
 namespace
 {
 
-// A card that the format reference puts in the main Bulk Data, found after a BEGIN SUPER. The format reference says
+// A card that the format puts in the main Bulk Data, found after a [model;SuperelementPart]. The format says
 // what becomes of each: SuperelementConnection, SuperelementExcludedNodes, SuperelementLocation and
 // SuperelementMirrorPlane are a fatal error there; SuperelementInteriorNodes,
 // SuperelementElemTransfer, SuperelementLabel, SuperelementGeneralizedPointCount, SuperelementDesignLink,
-// SuperelementDesignResp2 and SuperelementDesignResp3 are ignored. SuperelementBulkOptions and
+// SuperelementDesignRespCombined and SuperelementDesignRespUserRoutine are ignored. SuperelementBulkOptions and
 // SuperelementBoundarySearch say "main Bulk Data" without telling what happens: they are reported with the ignored
 // ones, the milder word. The cards looked at are those of the part the check runs on.
 class CardInPartCheck final : public ValidationCheck
 {
 public:
-    static constexpr CheckInfo INFO{"superelement.card-in-part", base::Severity::Error, "superelement",
-                                    "A card that belongs in the main Bulk Data (superelement interior points, options, "
-                                    "connections, ...) is in a BEGIN SUPER part, where it is ignored or is a fatal "
-                                    "error."};
+    static constexpr CheckInfo INFO{
+        "superelement.card-in-part", base::Severity::Error, "superelement",
+        "A card that belongs in the main Bulk Data (superelement interior points, options, "
+        "connections, ...) is in a [model;SuperelementPart] part, where it is ignored or is a fatal "
+        "error."};
 
     [[nodiscard]] const CheckInfo& info() const noexcept override { return INFO; }
 
@@ -53,8 +54,8 @@ public:
         report<model::SuperelementLabelTable>(context, sink, IGNORES);
         report<model::SuperelementGeneralizedPointCountTable>(context, sink, IGNORES);
         report<model::SuperelementDesignLinkTable>(context, sink, IGNORES);
-        report<model::SuperelementDesignResp2Table>(context, sink, IGNORES);
-        report<model::SuperelementDesignResp3Table>(context, sink, IGNORES);
+        report<model::SuperelementDesignRespCombinedTable>(context, sink, IGNORES);
+        report<model::SuperelementDesignRespUserRoutineTable>(context, sink, IGNORES);
         report<model::SuperelementBulkOptionsTable>(context, sink, IGNORES);
         report<model::SuperelementBoundarySearchTable>(context, sink, IGNORES);
     }
@@ -68,10 +69,11 @@ private:
         forEachCard<TableT>(context.model(),
                             [&](const auto&, model::CardLocation where)
                             {
-                                sink.reportCard(where, "",
-                                                name + " belongs in the main Bulk Data and is in " + context.part() +
-                                                    ": " + std::string(consequence),
-                                                "move the card out of the part, before the first BEGIN SUPER");
+                                sink.reportCard(
+                                    where, "",
+                                    name + " belongs in the main Bulk Data and is in " + context.part() + ": " +
+                                        std::string(consequence),
+                                    "move the card out of the part, before the first [model;SuperelementPart]");
                             });
     }
 };

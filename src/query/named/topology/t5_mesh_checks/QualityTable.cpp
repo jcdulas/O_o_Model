@@ -15,7 +15,7 @@ namespace oor::query
 namespace
 {
 
-// qualityTable: the metrics of each shell and solid with a verdict against the GEOMCHECK thresholds.
+// qualityTable: the metrics of each shell and solid with a verdict against the GeometryCheck thresholds.
 class QualityTableQuery final : public QueryBase
 {
 public:
@@ -175,7 +175,7 @@ private:
             "of "
             "GeometryCheck keywords (QuadSkewLimit, QuadTaperLimit, QuadWarpLimit, QuadMinAngle, QuadMaxAngle, "
             "TriangleMinAngle, TriangleMaxAngle, TetrahedronAspectRatioLimit, HexahedronWarpLimit ...; case does not "
-            "matter) to limits; the others take the format reference defaults, changed by the deck's own "
+            "matter) to limits; the others take the format defaults, changed by the deck's own "
             "GeometryCheck statements. The 14 metrics "
             "themselves are the computed columns of `model.query(\"elements\")`.";
         info.parameters = {parameter("elementIds", ParameterKind::IdList, "None", "keep these elements"),

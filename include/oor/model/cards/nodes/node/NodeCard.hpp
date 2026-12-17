@@ -10,13 +10,14 @@ namespace oor::model
 
 // One Node card: a geometric grid point.
 //
-// Card layout:
-//   Node  ID  CP  X1  X2  X3  CD  PS  SEID
+// Record: Node;id;positionFrameId;position1;position2;position3;displacementFrameId;permanentConstraints;
+//     superelementId
 //
-// A NodeDefaults card gives the defaults of CP, CD, PS and SEID for the GRIDs whose field is blank (not zero), wherever
-// it is in the deck: the reader notes which fields were blank in `blankFields` and applies the defaults once the whole
-// Bulk Data is read (NodeTable::finishRead). The fields stay noted while no NodeDefaults exists, so that one added
-// later gives them their defaults (Model::applyDefaults); a GRID made in memory notes the fields its maker leaves out.
+// A NodeDefaults card gives the defaults of positionFrameId, displacementFrameId, permanentConstraints and
+// superelementId for the Node cards whose field is blank (not zero), wherever it is in the deck: the reader notes which
+// fields were blank in `blankFields` and applies the defaults once the whole Bulk Data is read (NodeTable::finishRead).
+// The fields stay noted while no NodeDefaults exists, so that one added later gives them their defaults
+// (Model::applyDefaults); a Node made in memory notes the fields its maker leaves out.
 struct NodeCard
 {
     static constexpr std::uint8_t BLANK_POSITION_FRAME = 1;
@@ -26,7 +27,7 @@ struct NodeCard
 
     base::EntityId id = 0;
     base::EntityId positionFrameId = 0;     // coordinate system of the location (0 = basic)
-    base::Vec3 xyz;                         // X1 X2 X3 in the system CP
+    base::Vec3 xyz;                         // position1 position2 position3 in the system positionFrameId
     base::EntityId displacementFrameId = 0; // coordinate system of the displacements (0 = basic)
     std::int32_t permanentConstraints = 0;  // permanent single-point constraints, as digits 1..6 (0 = none)
     base::EntityId superelementId = 0;

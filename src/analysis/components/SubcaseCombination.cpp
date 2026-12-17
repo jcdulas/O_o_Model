@@ -71,7 +71,7 @@ std::vector<CombinationTerm> SubcaseCombination::termsOf(const std::vector<const
     if (explicitList.size() < 3)
         return alignedTerms(subcases, index, model::SubcaseKind::Subcase,
                             numbersOf(combination, "SubcaseCombinationFactors"), 0.0);
-    // SUBSEQ1 = S0, S1, SUB1, S2, SUB2, ...
+    // SubcaseCombinationFactors1 = S0, S1, SUB1, S2, SUB2, ...
     std::vector<CombinationTerm> terms;
     const double overall = explicitList[0];
     for (std::size_t item = 1; item + 1 < explicitList.size(); item += 2)

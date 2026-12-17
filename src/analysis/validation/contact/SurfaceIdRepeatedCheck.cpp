@@ -9,10 +9,10 @@ namespace oor::analysis
 namespace
 {
 
-// A surface ID that two kinds of card have: the BSID of a body names a ContactElemSurface, ContactPropertyRegion,
+// A surface ID that two kinds of card have: the id of a body names a ContactElemSurface, ContactPropertyRegion,
 // ContactMaterialRegion or ContactBoxRegion (and, in SOL 700, a ContactEllipsoidList), or a rigid surface
 // (ContactPatchSurface, ContactBezierSurface, ContactNurbsCurve, ContactNurbsSurface or the ContactRigidSurfaceList
-// that lists them), and the IDs of these cards must be different (the format reference). A ContactSegment is a segment
+// that lists them), and the IDs of these cards must be different (the format). A ContactSegment is a segment
 // of a surface, numbered on its own, so it is left out.
 class SurfaceIdRepeatedCheck final : public ValidationCheck
 {

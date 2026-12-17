@@ -21,7 +21,7 @@ SubcaseStart;1
 LabelText;tip load
 [model]
 Parameter;PostprocessingFile;-1
-# A plate of 4 x 4 CQUAD4 under a tip load, the same in both decks.
+# A plate of 4 x 4 ShellQuad4 under a tip load, the same in both decks.
 IsoMat;1;7.E+4;;0.33;2.7E-9
 ShellProp;1;1;2.;1;;1
 Node;1;;0.;0.;0.

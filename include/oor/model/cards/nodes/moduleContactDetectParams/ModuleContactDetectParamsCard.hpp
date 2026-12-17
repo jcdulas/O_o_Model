@@ -8,23 +8,22 @@ namespace oor::model
 {
 
 // One ModuleContactDetectParams card: the parameters that detect contact pairs between bodies that lie in different
-// modules when the contact is generated automatically (Case Control BCONTACT=AUTO, SOLs 101 and 400), as (name, value)
-// pairs. The format reference files it among the node entries; it is a contact card, the counterpart of
+// modules when the contact is generated automatically (Case Control ContactSelection=Automatic, SOLs 101 and 400), as
+// (name, value) pairs. The format files it among the node entries; it is a contact card, the counterpart of
 // ContactAutoParams for several modules, and every parameter of ContactAutoParams that concerns single bodies is left
 // out.
 //
-// Card layout: ModuleContactDetectParams  (blank)  (blank)  Param1  Value1  Param2  Value2  Param3  Value3 / Param4
-//                                         Value4 ...
+// Record: ModuleContactDetectParams;<parameters: parameterName;parameterValue>
 // The first pair is in field 3, as in ContactAutoParams, and the pairs go on in the continuation lines (the second line
-// of the format reference drawing shows Parami and Valuei two cells to the right: blank pairs are skipped, so both
+// of the format drawing shows Parami and Valuei two cells to the right: blank pairs are skipped, so both
 // drawings read the same, and the card writes the pairs one after the other from field 9). Fields 1 and 2 are blank:
 // the format lists no ID.
 //
-// The names the format lists are CTYPE (TOUCH, PGLUE, SGLUE or GGLUE), DISTANCE, BEAMCNT, EDGECNT, FTYPE, FRIC, IGNTHK,
-// INISTF and SELFCONT (the format writes SelfCont), and it adds that every parameter of ContactParams,
-// ContactPairPhysicalParams and ContactPairGeomParams may be given. a common deck uses DELSLD, which the format does
-// not list: it is read as a word (YES or NO) so that such a deck reads. The card keeps what the deck wrote, as
-// ContactAutoParams does; only one ModuleContactDetectParams is allowed in a deck.
+// The names the format lists are connectionType (TouchOnly, PermanentGlue, StandardGlue or GeneralGlue), DISTANCE,
+// BEAMCNT, EDGECNT, functionKind, friction, IGNTHK, INISTF and SELFCONT (the format writes SelfCont), and it adds that
+// every parameter of ContactParams, ContactPairPhysicalParams and ContactPairGeomParams may be given. a common deck
+// uses DELSLD, which the format does not list: it is read as a word (Yes or No) so that such a deck reads. The card
+// keeps what the deck wrote, as ContactAutoParams does; only one ModuleContactDetectParams is allowed in a deck.
 struct ModuleContactDetectParamsCard
 {
     std::vector<ContactParameter> params; // in the order of the card

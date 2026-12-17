@@ -19,15 +19,15 @@ public:
 
     void run(const ValidationContext& context, FindingSink& sink) const override
     {
-        reportWrongPropertyType(context, sink, {"Bushing"}, {"BushProp"});
-        reportWrongPropertyType(context, sink, {"SpringDofProperty", "SpringScalarProperty"}, {"SpringProp"});
-        reportWrongPropertyType(context, sink, {"DamperDofProperty", "DamperScalarProperty"}, {"DamperProp"});
-        // format reference ViscousDamperPropNonlinear: the nonlinear damper of SOL 700, the counterpart of the linear
+        reportWrongPropertyType(context, sink, {"Bushing"}, {"BushingProp"});
+        reportWrongPropertyType(context, sink, {"SpringDof", "SpringScalar"}, {"SpringProp"});
+        reportWrongPropertyType(context, sink, {"DamperDof", "DamperScalar"}, {"DamperProp"});
+        // the format of ViscousDamperPropNonlinear: the nonlinear damper of SOL 700, the counterpart of the linear
         // ViscousDamperProp of a ViscousDamper2.
         reportWrongPropertyType(context, sink, {"ViscousDamper2"},
                                 {"ViscousDamperProp", "ViscousDamperPropNonlinear"});
         reportWrongPropertyType(context, sink, {"ShearPanel4"}, {"ShearPanelProp"});
-        reportWrongPropertyType(context, sink, {"MassDofProperty", "MassScalarProperty"}, {"MassProp"});
+        reportWrongPropertyType(context, sink, {"MassDof", "MassScalar"}, {"MassProp"});
         reportWrongPropertyType(context, sink, {"Gap2"}, {"GapProp"});
         reportWrongPropertyType(context, sink, {"Fastener"}, {"FastenerProp"});
     }

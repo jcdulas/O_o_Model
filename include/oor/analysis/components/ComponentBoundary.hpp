@@ -18,8 +18,9 @@ struct BoundaryNode
     base::EntityId node = 0;
     bool isInterface = false;
     bool isRetained = false;
-    std::size_t connectionCount = 0;                 // the connections that use the node, MPC equations included
-    std::vector<base::EntityId> connectionElements; // the elements among them (an MPC equation has none), sorted
+    std::size_t connectionCount = 0; // the connections that use the node, multipoint constraint equations included
+    std::vector<base::EntityId>
+        connectionElements; // the elements among them (a multipoint constraint equation has none), sorted
     // With the spiders absorbed (UnitBoundaries::absorbSpiders): the reference point of an eligible spider stands for
     // its legs. 0 and empty for any other node.
     base::EntityId spiderElement = 0;

@@ -65,8 +65,8 @@ void requireBlankRest(FieldReader& reader, int line, int values, std::string_vie
     }
 }
 
-// The field of the SYMPID number `index` (0 is the first) of a SYM line that starts at `line`: one on the keyword line,
-// then seven on each line after it, after a blank first field.
+// The field of the symmetryPropId number `index` (0 is the first) of a Symmetry line that starts at `line`: one on the
+// keyword line, then seven on each line after it, after a blank first field.
 int symmetricPropertyField(int line, std::size_t index)
 {
     if (index == 0)
@@ -107,7 +107,7 @@ std::optional<DesignTopometryRegionCard> DesignTopometryRegionFormat::read(Field
     card.resolveDefaultBounds();
 
     std::array<bool, LINE_WORDS.size()> seen{};
-    bool inSymmetry = false; // the lines with a blank first field go on with the SYMPIDs of a SYM line
+    bool inSymmetry = false; // the lines with a blank first field go on with the SYMPIDs of a Symmetry line
     for (int line = FIRST_LINE_FIELD; line <= reader.lastUsedField() && !reader.failed(); line += FIELDS_PER_LINE)
     {
         if (isBlankLine(reader, line))
@@ -222,7 +222,8 @@ std::optional<CardProblem> DesignTopometryRegionFormat::check(const DesignTopome
         }
         if (!symmetry.cyclicAxis.empty() && !isOneOf(symmetry.cyclicAxis, AXES))
             return CardProblem{"card.bad-value",
-                               std::string(CardProblem::FIELD) + " must be X, Y or Z, not " + symmetry.cyclicAxis,
+                               std::string(CardProblem::FIELD) + " must be XDirection, YDirection or ZDirection, not " +
+                                   symmetry.cyclicAxis,
                                "cyclicAxis"};
         if (symmetry.cyclicSegments < 0)
             return CardProblem{"card.bad-value", std::string(CardProblem::FIELD) + " must be greater than zero",

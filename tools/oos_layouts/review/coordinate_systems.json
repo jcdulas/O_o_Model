@@ -1,7 +1,7 @@
 {
   "description": "Reviewed card layouts of the coordinate_systems family (src/model/cards/coordinate_systems).",
   "cards": {
-    "CylindricalFrame1": {
+    "CylindricalFrameByNodes": {
       "fields": [
         {
           "name": "frameIdA",
@@ -45,7 +45,7 @@
         }
       ]
     },
-    "CylindricalFrame2": {
+    "CylindricalFrameByPoints": {
       "fields": [
         {
           "name": "id",
@@ -114,7 +114,7 @@
         }
       ]
     },
-    "GeneralFrame3": {
+    "GeneralFrame": {
       "fields": [
         {
           "name": "id",
@@ -156,7 +156,7 @@
         }
       ]
     },
-    "RectFrame1": {
+    "RectFrameByNodes": {
       "fields": [
         {
           "name": "frameIdA",
@@ -200,7 +200,7 @@
         }
       ]
     },
-    "RectFrame2": {
+    "RectFrameByPoints": {
       "fields": [
         {
           "name": "id",
@@ -269,7 +269,7 @@
         }
       ]
     },
-    "RectFrame3": {
+    "RectFrameMoving": {
       "fields": [
         {
           "name": "frameIdA",
@@ -313,7 +313,7 @@
         }
       ]
     },
-    "SphericalFrame1": {
+    "SphericalFrameByNodes": {
       "fields": [
         {
           "name": "frameIdA",
@@ -357,7 +357,7 @@
         }
       ]
     },
-    "SphericalFrame2": {
+    "SphericalFrameByPoints": {
       "fields": [
         {
           "name": "id",

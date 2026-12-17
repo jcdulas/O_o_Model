@@ -3,11 +3,11 @@
 # O_o_Model test model: adaptive mesh refinement of a plate
 #
 # Covers:
-#   - cards: HADAPTL, HADACRI
+#   - cards: AdaptiveRefineControl, AdaptiveRefineCriterion
 #   - solution: SOL 101 (linear static, adaptive mesh refinement)
-#   - outputs: displacements, SPC forces, element stresses
+#   - outputs: displacements, constraint forces, element stresses
 # Run notes:
-#   - HADAPT = 1 selects the two HADAPTL entries of ID 1: an error indicator
+#   - MeshAdaptivitySelection = 1 selects the two AdaptiveRefineControl entries of ID 1: an error indicator
 #     criterion on every element and a spherical region at the clamped
 #     corner, two refinement passes at most
 # Written for this project, to exercise the reader.
@@ -34,7 +34,7 @@ AdaptiveRefineControl;1;2;1;All;;0;2
 AdaptiveRefineControl;1;2;2;Property;1;0;2
 AdaptiveRefineCriterion;1;1;0.9
 AdaptiveRefineCriterion;2;2;0.;0.;0.;15.
-# A steel plate 80 x 20 x 2 mm of eight CQUAD4, clamped at x = 0, bent by
+# A steel plate 80 x 20 x 2 mm of eight ShellQuad4, clamped at x = 0, bent by
 # a tip load. Units: mm, N, t.
 IsoMat;1;2.1E+5;;0.3;7.85E-9
 ShellProp;1;1;2.;1;;1

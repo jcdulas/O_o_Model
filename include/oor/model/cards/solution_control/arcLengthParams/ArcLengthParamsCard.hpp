@@ -10,15 +10,16 @@ namespace oor::model
 // The constraint of the arc-length method of an ArcLengthParams card.
 enum class ArcLengthType : std::uint8_t
 {
-    Cris, // CRIS: Crisfield (the default)
-    Riks, // RIKS
-    Mriks // MRIKS: modified Riks
+    Cris, // Crisfield: Crisfield (the default)
+    Riks, // Riks
+    Mriks // ModifiedRiks: modified Riks
 };
 
 // One ArcLengthParams card: the arc-length method of a nonlinear static analysis (SOL 106 and 400). Its ID is the ID of
 // the NonlinearStaticParams card it goes with (the NonlinearStaticParams command of Case Control selects both).
 //
-// Card layout: ArcLengthParams  ID  TYPE  MINALR  MAXALR  SCALE  (blank)  DESITER  MXINC
+// Record: ArcLengthParams;id;constraintKind;minArcLengthRatio;maxArcLengthRatio;scaleFactor;designIteration;
+//     maxIncrements
 struct ArcLengthParamsCard
 {
     base::EntityId id = 0;

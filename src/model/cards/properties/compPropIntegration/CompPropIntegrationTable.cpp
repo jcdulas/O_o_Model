@@ -9,11 +9,11 @@ namespace oor::model
 namespace
 {
 
-constexpr int FIRST_LIST_FIELD = 2;               // INT is field 1, the list follows it
+constexpr int FIRST_LIST_FIELD = 2;               // integration is field 1, the list follows it
 constexpr int LINE_SLOTS = 8;                     // fields of a line
-constexpr base::EntityId MAX_PROP_ID = 9'999'999; // format reference: 0 < PID < 10000000
+constexpr base::EntityId MAX_PROP_ID = 9'999'999; // format: 0 < propId < 10000000
 
-// The increment of a range when BY is left out.
+// The increment of a range when increment is left out.
 base::EntityId defaultIncrement(base::EntityId first, base::EntityId last) noexcept
 {
     return last >= first ? 1 : -1;
@@ -39,7 +39,7 @@ std::optional<CompPropIntegrationCard> CompPropIntegrationFormat::read(FieldRead
     bool byGiven = false;
     for (int field = FIRST_LIST_FIELD; field <= last && !reader.failed(); ++field)
     {
-        if (reader.isBlank(field)) // the format reference allows blank fields in the list, for readability
+        if (reader.isBlank(field)) // the format allows blank fields in the list, for readability
             continue;
         const std::string_view text = reader.text(field);
         if ((text == "All"))
@@ -77,7 +77,7 @@ std::optional<CompPropIntegrationCard> CompPropIntegrationFormat::read(FieldRead
                 break;
             }
             byGiven = true;
-            // N is an integer or blank: a BY with nothing after it keeps the default increment.
+            // N is an integer or blank: an increment with nothing after it keeps the default increment.
             if (const int step = next(field); step != 0)
             {
                 card.runs.back().increment = reader.requiredInteger(step, "increment");
@@ -132,7 +132,7 @@ std::optional<CardProblem> CompPropIntegrationFormat::check(const CompPropIntegr
 
 void CompPropIntegrationFormat::write(const CompPropIntegrationCard& card, FieldWriter& writer)
 {
-    // INT is always written: a blank first field in front of the PIDs reads like a missing INT.
+    // integration is always written: a blank first field in front of the PIDs reads like a missing integration.
     writer.integer(1, card.integration);
     if (card.all)
     {
@@ -147,7 +147,8 @@ void CompPropIntegrationFormat::write(const CompPropIntegrationCard& card, Field
             writer.integer(field++, run.first);
             continue;
         }
-        // "first THRU last [BY n]" stays on one line, because the solver reads the THRU form field by field.
+        // "first through last [increment n]" stays on one line, because the solver reads the through form field by
+        // field.
         const bool writesBy = run.increment != defaultIncrement(run.first, run.last);
         const int needed = writesBy ? 5 : 3;
         const int position = (field - 1) % LINE_SLOTS;
@@ -186,8 +187,8 @@ void CompPropIntegrationTable::keepRows(const std::vector<std::uint32_t>& rows)
 
 void CompPropIntegrationTable::visitReferences(std::uint32_t row, ReferenceVisitor& visitor)
 {
-    // A PID that stands alone names a CompProp or CompPropGlobal; the ends of a THRU range may name nothing (the list
-    // inside the range need not be continuous), so they are the "in range" target.
+    // A propId that stands alone names a CompProp or CompPropGlobal; the ends of a Through range may name nothing (the
+    // list inside the range need not be continuous), so they are the "in range" target.
     for (CompPropIntegrationRun& run : m_cards.edit(row).runs)
     {
         if (!run.isRange())

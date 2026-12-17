@@ -3,14 +3,14 @@
 # O_o_Model test model: contact generated automatically across two modules
 #
 # Covers:
-#   - cards: MDBCPAR, MDBCATP (with MDBULK, BEGIN MODULE and the Case
-#     Control BCONTACT = AUTO)
+#   - cards: ModuleContactCandidates, ModuleContactDetectParams (with ModuleBulkOptions, [model;ModuleSection]
+#     and the Case Control ContactSelection = Automatic)
 #   - solution: SOL 101 (statics with permanently glued contact)
 #   - outputs: displacements
 # Run notes:
 #   - the modules of modules_contact_table_sol101.oos without contact
-#     bodies: the pair of modules 1 and 2 is searched for contact (MDBCPAR)
-#     with the parameters of MDBCATP (glued: CTYPE = PGLUE); bring back
+#     bodies: the pair of modules 1 and 2 is searched for contact (ModuleContactCandidates)
+#     with the parameters of ModuleContactDetectParams (glued: connectionType = PermanentGlue); bring back
 #     the .acg file too
 # Written for this project, to exercise the reader.
 # How to run it, what to bring back: validation/models/README.md.
@@ -27,7 +27,7 @@ SubcaseStart;1
 LabelText;load on the glued module
 [model]
 Parameter;PostprocessingFile;-1
-# Module 0: a plate of 1 x 2 CQUAD4 at x 0 to 10, y 0 to 20, clamped at
+# Module 0: a plate of 1 x 2 ShellQuad4 at x 0 to 10, y 0 to 20, clamped at
 # x = 0. Units: mm, N, tonne, s.
 IsoMat;1;7.E+4;;0.33;2.7E-9
 ShellProp;1;1;2.;1;;1
@@ -48,7 +48,7 @@ ModuleBulkOptions;2;;;Automatic
 ModuleContactCandidates;0;1;2
 ModuleContactDetectParams;ContactKind;PermanentGlue;DetectionDistance;3.
 [model;ModuleSection;1]
-# Module 1: a plate of 2 x 2 CQUAD4 at x 10 to 30, y 0 to 20, z = 0.
+# Module 1: a plate of 2 x 2 ShellQuad4 at x 10 to 30, y 0 to 20, z = 0.
 IsoMat;1;7.E+4;;0.33;2.7E-9
 ShellProp;11;1;2.;1;;1
 Node;101;;10.;0.;0.
@@ -65,7 +65,7 @@ ShellQuad4;102;11;102;103;106;105
 ShellQuad4;103;11;104;105;108;107
 ShellQuad4;104;11;105;106;109;108
 [model;ModuleSection;2]
-# Module 2: a plate of 2 x 2 CQUAD4 at x 15 to 35, y 0 to 20, z = 2, a load
+# Module 2: a plate of 2 x 2 ShellQuad4 at x 15 to 35, y 0 to 20, z = 2, a load
 # at its free corner.
 IsoMat;1;7.E+4;;0.33;2.7E-9
 ShellProp;12;1;2.;1;;1

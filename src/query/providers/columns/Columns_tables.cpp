@@ -2,26 +2,26 @@
 // One block a card type: its type index, then a getter a column.
 
 #include "oor/base/text/TextUtilities.hpp"
-#include "oor/model/cards/tables/tableDynamic1/TableDynamic1Table.hpp"
-#include "oor/model/cards/tables/tableDynamic2/TableDynamic2Table.hpp"
-#include "oor/model/cards/tables/tableDynamic3/TableDynamic3Table.hpp"
-#include "oor/model/cards/tables/tableDynamic4/TableDynamic4Table.hpp"
-#include "oor/model/cards/tables/tableDynamic5/TableDynamic5Table.hpp"
+#include "oor/model/cards/tables/tableDynamic/TableDynamicTable.hpp"
+#include "oor/model/cards/tables/tableDynamicPolynomial/TableDynamicPolynomialTable.hpp"
+#include "oor/model/cards/tables/tableDynamicScaled/TableDynamicScaledTable.hpp"
+#include "oor/model/cards/tables/tableDynamicShifted/TableDynamicShiftedTable.hpp"
+#include "oor/model/cards/tables/tableDynamicTwoVariables/TableDynamicTwoVariablesTable.hpp"
 #include "oor/model/cards/tables/tableFatigueHistory/TableFatigueHistoryTable.hpp"
 #include "oor/model/cards/tables/tableGustSpectrum/TableGustSpectrumTable.hpp"
-#include "oor/model/cards/tables/tableHeat1/TableHeat1Table.hpp"
+#include "oor/model/cards/tables/tableHeat/TableHeatTable.hpp"
 #include "oor/model/cards/tables/tableHeatTwoVariables/TableHeatTwoVariablesTable.hpp"
-#include "oor/model/cards/tables/tableMaterial1/TableMaterial1Table.hpp"
-#include "oor/model/cards/tables/tableMaterial2/TableMaterial2Table.hpp"
-#include "oor/model/cards/tables/tableMaterial3/TableMaterial3Table.hpp"
-#include "oor/model/cards/tables/tableMaterial4/TableMaterial4Table.hpp"
-#include "oor/model/cards/tables/tableModalDamping1/TableModalDamping1Table.hpp"
-#include "oor/model/cards/tables/tableMultiVariable0/TableMultiVariable0Table.hpp"
-#include "oor/model/cards/tables/tableMultiVariable1/TableMultiVariable1Table.hpp"
-#include "oor/model/cards/tables/tableMultiVariable2/TableMultiVariable2Table.hpp"
-#include "oor/model/cards/tables/tableRandomSpectrum1/TableRandomSpectrum1Table.hpp"
+#include "oor/model/cards/tables/tableMaterial/TableMaterialTable.hpp"
+#include "oor/model/cards/tables/tableMaterialPolynomial/TableMaterialPolynomialTable.hpp"
+#include "oor/model/cards/tables/tableMaterialScaled/TableMaterialScaledTable.hpp"
+#include "oor/model/cards/tables/tableMaterialShifted/TableMaterialShiftedTable.hpp"
+#include "oor/model/cards/tables/tableModalDamping/TableModalDampingTable.hpp"
+#include "oor/model/cards/tables/tableMultiVariableByPoint/TableMultiVariableByPointTable.hpp"
+#include "oor/model/cards/tables/tableMultiVariableOrdered/TableMultiVariableOrderedTable.hpp"
+#include "oor/model/cards/tables/tableOneVariable/TableOneVariableTable.hpp"
+#include "oor/model/cards/tables/tableRandomSpectrum/TableRandomSpectrumTable.hpp"
 #include "oor/model/cards/tables/tableScattered3D/TableScattered3DTable.hpp"
-#include "oor/model/cards/tables/tableStress1/TableStress1Table.hpp"
+#include "oor/model/cards/tables/tableStress/TableStressTable.hpp"
 #include "oor/model/cards/tables/tableStressTemperature/TableStressTemperatureTable.hpp"
 #include "oor/model/cards/tables/tableTimeHistoryFile/TableTimeHistoryFileTable.hpp"
 #include "oor/model/cards/tables/tableUserRoutine/TableUserRoutineTable.hpp"
@@ -33,34 +33,34 @@ namespace oor::query::column_export
 void registerTablesColumns(StoredColumnCatalogue& catalogue)
 {
     {
-        using model::TableModalDamping1Table;
-        const std::uint16_t type = model::typeIndexOf<TableModalDamping1Table>();
+        using model::TableModalDampingTable;
+        const std::uint16_t type = model::typeIndexOf<TableModalDampingTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<TableModalDamping1Table>().idColumn()); });
+                       { return exportColumn(model->template table<TableModalDampingTable>().idColumn()); });
         registerColumn(catalogue, type, "kind", [](const auto& model)
-                       { return exportColumn(model->template table<TableModalDamping1Table>().typeColumn()); });
+                       { return exportColumn(model->template table<TableModalDampingTable>().typeColumn()); });
         registerColumn(catalogue, type, "x", [](const auto& model)
-                       { return exportVariableColumn(model->template table<TableModalDamping1Table>().xColumn()); });
+                       { return exportVariableColumn(model->template table<TableModalDampingTable>().xColumn()); });
         registerColumn(catalogue, type, "y", [](const auto& model)
-                       { return exportVariableColumn(model->template table<TableModalDamping1Table>().yColumn()); });
+                       { return exportVariableColumn(model->template table<TableModalDampingTable>().yColumn()); });
     }
     {
-        using model::TableMultiVariable0Table;
-        const std::uint16_t type = model::typeIndexOf<TableMultiVariable0Table>();
+        using model::TableOneVariableTable;
+        const std::uint16_t type = model::typeIndexOf<TableOneVariableTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<TableMultiVariable0Table>().idColumn()); });
+                       { return exportColumn(model->template table<TableOneVariableTable>().idColumn()); });
     }
     {
-        using model::TableMultiVariable1Table;
-        const std::uint16_t type = model::typeIndexOf<TableMultiVariable1Table>();
+        using model::TableMultiVariableOrderedTable;
+        const std::uint16_t type = model::typeIndexOf<TableMultiVariableOrderedTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<TableMultiVariable1Table>().idColumn()); });
+                       { return exportColumn(model->template table<TableMultiVariableOrderedTable>().idColumn()); });
     }
     {
-        using model::TableMultiVariable2Table;
-        const std::uint16_t type = model::typeIndexOf<TableMultiVariable2Table>();
+        using model::TableMultiVariableByPointTable;
+        const std::uint16_t type = model::typeIndexOf<TableMultiVariableByPointTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<TableMultiVariable2Table>().idColumn()); });
+                       { return exportColumn(model->template table<TableMultiVariableByPointTable>().idColumn()); });
     }
     {
         using model::TableScattered3DTable;
@@ -69,81 +69,90 @@ void registerTablesColumns(StoredColumnCatalogue& catalogue)
                        { return exportColumn(model->template table<TableScattered3DTable>().idColumn()); });
     }
     {
-        using model::TableDynamic1Table;
-        const std::uint16_t type = model::typeIndexOf<TableDynamic1Table>();
+        using model::TableDynamicTable;
+        const std::uint16_t type = model::typeIndexOf<TableDynamicTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<TableDynamic1Table>().idColumn()); });
+                       { return exportColumn(model->template table<TableDynamicTable>().idColumn()); });
         registerColumn(catalogue, type, "xAxisKind", [](const auto& model)
-                       { return exportColumn(model->template table<TableDynamic1Table>().xAxisKindColumn()); });
+                       { return exportColumn(model->template table<TableDynamicTable>().xAxisKindColumn()); });
         registerColumn(catalogue, type, "yAxisKind", [](const auto& model)
-                       { return exportColumn(model->template table<TableDynamic1Table>().yAxisKindColumn()); });
+                       { return exportColumn(model->template table<TableDynamicTable>().yAxisKindColumn()); });
         registerColumn(catalogue, type, "x", [](const auto& model)
-                       { return exportVariableColumn(model->template table<TableDynamic1Table>().xColumn()); });
+                       { return exportVariableColumn(model->template table<TableDynamicTable>().xColumn()); });
         registerColumn(catalogue, type, "y", [](const auto& model)
-                       { return exportVariableColumn(model->template table<TableDynamic1Table>().yColumn()); });
+                       { return exportVariableColumn(model->template table<TableDynamicTable>().yColumn()); });
     }
     {
-        using model::TableDynamic2Table;
-        const std::uint16_t type = model::typeIndexOf<TableDynamic2Table>();
+        using model::TableDynamicShiftedTable;
+        const std::uint16_t type = model::typeIndexOf<TableDynamicShiftedTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<TableDynamic2Table>().idColumn()); });
-        registerColumn(catalogue, type, "abscissaShift", [](const auto& model)
-                       { return exportColumn(model->template table<TableDynamic2Table>().abscissaShiftColumn()); });
+                       { return exportColumn(model->template table<TableDynamicShiftedTable>().idColumn()); });
+        registerColumn(
+            catalogue, type, "abscissaShift", [](const auto& model)
+            { return exportColumn(model->template table<TableDynamicShiftedTable>().abscissaShiftColumn()); });
         registerColumn(catalogue, type, "x", [](const auto& model)
-                       { return exportVariableColumn(model->template table<TableDynamic2Table>().xColumn()); });
+                       { return exportVariableColumn(model->template table<TableDynamicShiftedTable>().xColumn()); });
         registerColumn(catalogue, type, "y", [](const auto& model)
-                       { return exportVariableColumn(model->template table<TableDynamic2Table>().yColumn()); });
+                       { return exportVariableColumn(model->template table<TableDynamicShiftedTable>().yColumn()); });
     }
     {
-        using model::TableDynamic3Table;
-        const std::uint16_t type = model::typeIndexOf<TableDynamic3Table>();
+        using model::TableDynamicScaledTable;
+        const std::uint16_t type = model::typeIndexOf<TableDynamicScaledTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<TableDynamic3Table>().idColumn()); });
-        registerColumn(catalogue, type, "abscissaShift", [](const auto& model)
-                       { return exportColumn(model->template table<TableDynamic3Table>().abscissaShiftColumn()); });
-        registerColumn(catalogue, type, "abscissaScale", [](const auto& model)
-                       { return exportColumn(model->template table<TableDynamic3Table>().abscissaScaleColumn()); });
+                       { return exportColumn(model->template table<TableDynamicScaledTable>().idColumn()); });
+        registerColumn(
+            catalogue, type, "abscissaShift", [](const auto& model)
+            { return exportColumn(model->template table<TableDynamicScaledTable>().abscissaShiftColumn()); });
+        registerColumn(
+            catalogue, type, "abscissaScale", [](const auto& model)
+            { return exportColumn(model->template table<TableDynamicScaledTable>().abscissaScaleColumn()); });
         registerColumn(catalogue, type, "x", [](const auto& model)
-                       { return exportVariableColumn(model->template table<TableDynamic3Table>().xColumn()); });
+                       { return exportVariableColumn(model->template table<TableDynamicScaledTable>().xColumn()); });
         registerColumn(catalogue, type, "y", [](const auto& model)
-                       { return exportVariableColumn(model->template table<TableDynamic3Table>().yColumn()); });
+                       { return exportVariableColumn(model->template table<TableDynamicScaledTable>().yColumn()); });
     }
     {
-        using model::TableDynamic4Table;
-        const std::uint16_t type = model::typeIndexOf<TableDynamic4Table>();
+        using model::TableDynamicPolynomialTable;
+        const std::uint16_t type = model::typeIndexOf<TableDynamicPolynomialTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<TableDynamic4Table>().idColumn()); });
-        registerColumn(catalogue, type, "abscissaShift", [](const auto& model)
-                       { return exportColumn(model->template table<TableDynamic4Table>().abscissaShiftColumn()); });
-        registerColumn(catalogue, type, "abscissaScale", [](const auto& model)
-                       { return exportColumn(model->template table<TableDynamic4Table>().abscissaScaleColumn()); });
-        registerColumn(catalogue, type, "abscissaMinimum", [](const auto& model)
-                       { return exportColumn(model->template table<TableDynamic4Table>().abscissaMinimumColumn()); });
-        registerColumn(catalogue, type, "abscissaMaximum", [](const auto& model)
-                       { return exportColumn(model->template table<TableDynamic4Table>().abscissaMaximumColumn()); });
+                       { return exportColumn(model->template table<TableDynamicPolynomialTable>().idColumn()); });
+        registerColumn(
+            catalogue, type, "abscissaShift", [](const auto& model)
+            { return exportColumn(model->template table<TableDynamicPolynomialTable>().abscissaShiftColumn()); });
+        registerColumn(
+            catalogue, type, "abscissaScale", [](const auto& model)
+            { return exportColumn(model->template table<TableDynamicPolynomialTable>().abscissaScaleColumn()); });
+        registerColumn(
+            catalogue, type, "abscissaMinimum", [](const auto& model)
+            { return exportColumn(model->template table<TableDynamicPolynomialTable>().abscissaMinimumColumn()); });
+        registerColumn(
+            catalogue, type, "abscissaMaximum", [](const auto& model)
+            { return exportColumn(model->template table<TableDynamicPolynomialTable>().abscissaMaximumColumn()); });
         registerColumn(
             catalogue, type, "coefficients", [](const auto& model)
-            { return exportVariableColumn(model->template table<TableDynamic4Table>().coefficientColumn()); });
+            { return exportVariableColumn(model->template table<TableDynamicPolynomialTable>().coefficientColumn()); });
     }
     {
-        using model::TableDynamic5Table;
-        const std::uint16_t type = model::typeIndexOf<TableDynamic5Table>();
+        using model::TableDynamicTwoVariablesTable;
+        const std::uint16_t type = model::typeIndexOf<TableDynamicTwoVariablesTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<TableDynamic5Table>().idColumn()); });
-        registerColumn(catalogue, type, "x", [](const auto& model)
-                       { return exportVariableColumn(model->template table<TableDynamic5Table>().xColumn()); });
-        registerColumn(catalogue, type, "tables", [](const auto& model)
-                       { return exportVariableColumn(model->template table<TableDynamic5Table>().tablesColumn()); });
+                       { return exportColumn(model->template table<TableDynamicTwoVariablesTable>().idColumn()); });
+        registerColumn(
+            catalogue, type, "x", [](const auto& model)
+            { return exportVariableColumn(model->template table<TableDynamicTwoVariablesTable>().xColumn()); });
+        registerColumn(
+            catalogue, type, "tables", [](const auto& model)
+            { return exportVariableColumn(model->template table<TableDynamicTwoVariablesTable>().tablesColumn()); });
     }
     {
-        using model::TableHeat1Table;
-        const std::uint16_t type = model::typeIndexOf<TableHeat1Table>();
+        using model::TableHeatTable;
+        const std::uint16_t type = model::typeIndexOf<TableHeatTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<TableHeat1Table>().idColumn()); });
+                       { return exportColumn(model->template table<TableHeatTable>().idColumn()); });
         registerColumn(catalogue, type, "x", [](const auto& model)
-                       { return exportVariableColumn(model->template table<TableHeat1Table>().xColumn()); });
+                       { return exportVariableColumn(model->template table<TableHeatTable>().xColumn()); });
         registerColumn(catalogue, type, "y", [](const auto& model)
-                       { return exportVariableColumn(model->template table<TableHeat1Table>().yColumn()); });
+                       { return exportVariableColumn(model->template table<TableHeatTable>().yColumn()); });
     }
     {
         using model::TableHeatTwoVariablesTable;
@@ -157,73 +166,83 @@ void registerTablesColumns(StoredColumnCatalogue& catalogue)
             { return exportVariableColumn(model->template table<TableHeatTwoVariablesTable>().tablesColumn()); });
     }
     {
-        using model::TableMaterial1Table;
-        const std::uint16_t type = model::typeIndexOf<TableMaterial1Table>();
+        using model::TableMaterialTable;
+        const std::uint16_t type = model::typeIndexOf<TableMaterialTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<TableMaterial1Table>().idColumn()); });
+                       { return exportColumn(model->template table<TableMaterialTable>().idColumn()); });
         registerColumn(catalogue, type, "xAxisKind", [](const auto& model)
-                       { return exportColumn(model->template table<TableMaterial1Table>().xAxisKindColumn()); });
+                       { return exportColumn(model->template table<TableMaterialTable>().xAxisKindColumn()); });
         registerColumn(catalogue, type, "yAxisKind", [](const auto& model)
-                       { return exportColumn(model->template table<TableMaterial1Table>().yAxisKindColumn()); });
+                       { return exportColumn(model->template table<TableMaterialTable>().yAxisKindColumn()); });
         registerColumn(catalogue, type, "x", [](const auto& model)
-                       { return exportVariableColumn(model->template table<TableMaterial1Table>().xColumn()); });
+                       { return exportVariableColumn(model->template table<TableMaterialTable>().xColumn()); });
         registerColumn(catalogue, type, "y", [](const auto& model)
-                       { return exportVariableColumn(model->template table<TableMaterial1Table>().yColumn()); });
+                       { return exportVariableColumn(model->template table<TableMaterialTable>().yColumn()); });
     }
     {
-        using model::TableMaterial2Table;
-        const std::uint16_t type = model::typeIndexOf<TableMaterial2Table>();
+        using model::TableMaterialShiftedTable;
+        const std::uint16_t type = model::typeIndexOf<TableMaterialShiftedTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<TableMaterial2Table>().idColumn()); });
-        registerColumn(catalogue, type, "abscissaShift", [](const auto& model)
-                       { return exportColumn(model->template table<TableMaterial2Table>().abscissaShiftColumn()); });
-        registerColumn(catalogue, type, "x", [](const auto& model)
-                       { return exportVariableColumn(model->template table<TableMaterial2Table>().xColumn()); });
-        registerColumn(catalogue, type, "y", [](const auto& model)
-                       { return exportVariableColumn(model->template table<TableMaterial2Table>().yColumn()); });
-    }
-    {
-        using model::TableMaterial3Table;
-        const std::uint16_t type = model::typeIndexOf<TableMaterial3Table>();
-        registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<TableMaterial3Table>().idColumn()); });
-        registerColumn(catalogue, type, "abscissaShift", [](const auto& model)
-                       { return exportColumn(model->template table<TableMaterial3Table>().abscissaShiftColumn()); });
-        registerColumn(catalogue, type, "abscissaScale", [](const auto& model)
-                       { return exportColumn(model->template table<TableMaterial3Table>().abscissaScaleColumn()); });
-        registerColumn(catalogue, type, "x", [](const auto& model)
-                       { return exportVariableColumn(model->template table<TableMaterial3Table>().xColumn()); });
-        registerColumn(catalogue, type, "y", [](const auto& model)
-                       { return exportVariableColumn(model->template table<TableMaterial3Table>().yColumn()); });
-    }
-    {
-        using model::TableMaterial4Table;
-        const std::uint16_t type = model::typeIndexOf<TableMaterial4Table>();
-        registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<TableMaterial4Table>().idColumn()); });
-        registerColumn(catalogue, type, "abscissaShift", [](const auto& model)
-                       { return exportColumn(model->template table<TableMaterial4Table>().abscissaShiftColumn()); });
-        registerColumn(catalogue, type, "abscissaScale", [](const auto& model)
-                       { return exportColumn(model->template table<TableMaterial4Table>().abscissaScaleColumn()); });
-        registerColumn(catalogue, type, "abscissaMinimum", [](const auto& model)
-                       { return exportColumn(model->template table<TableMaterial4Table>().abscissaMinimumColumn()); });
-        registerColumn(catalogue, type, "abscissaMaximum", [](const auto& model)
-                       { return exportColumn(model->template table<TableMaterial4Table>().abscissaMaximumColumn()); });
+                       { return exportColumn(model->template table<TableMaterialShiftedTable>().idColumn()); });
         registerColumn(
-            catalogue, type, "coefficients", [](const auto& model)
-            { return exportVariableColumn(model->template table<TableMaterial4Table>().coefficientColumn()); });
+            catalogue, type, "abscissaShift", [](const auto& model)
+            { return exportColumn(model->template table<TableMaterialShiftedTable>().abscissaShiftColumn()); });
+        registerColumn(catalogue, type, "x", [](const auto& model)
+                       { return exportVariableColumn(model->template table<TableMaterialShiftedTable>().xColumn()); });
+        registerColumn(catalogue, type, "y", [](const auto& model)
+                       { return exportVariableColumn(model->template table<TableMaterialShiftedTable>().yColumn()); });
     }
     {
-        using model::TableStress1Table;
-        const std::uint16_t type = model::typeIndexOf<TableStress1Table>();
+        using model::TableMaterialScaledTable;
+        const std::uint16_t type = model::typeIndexOf<TableMaterialScaledTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<TableStress1Table>().idColumn()); });
-        registerColumn(catalogue, type, "kind", [](const auto& model)
-                       { return exportColumn(model->template table<TableStress1Table>().kindColumn()); });
+                       { return exportColumn(model->template table<TableMaterialScaledTable>().idColumn()); });
+        registerColumn(
+            catalogue, type, "abscissaShift", [](const auto& model)
+            { return exportColumn(model->template table<TableMaterialScaledTable>().abscissaShiftColumn()); });
+        registerColumn(
+            catalogue, type, "abscissaScale", [](const auto& model)
+            { return exportColumn(model->template table<TableMaterialScaledTable>().abscissaScaleColumn()); });
         registerColumn(catalogue, type, "x", [](const auto& model)
-                       { return exportVariableColumn(model->template table<TableStress1Table>().xColumn()); });
+                       { return exportVariableColumn(model->template table<TableMaterialScaledTable>().xColumn()); });
         registerColumn(catalogue, type, "y", [](const auto& model)
-                       { return exportVariableColumn(model->template table<TableStress1Table>().yColumn()); });
+                       { return exportVariableColumn(model->template table<TableMaterialScaledTable>().yColumn()); });
+    }
+    {
+        using model::TableMaterialPolynomialTable;
+        const std::uint16_t type = model::typeIndexOf<TableMaterialPolynomialTable>();
+        registerColumn(catalogue, type, "id", [](const auto& model)
+                       { return exportColumn(model->template table<TableMaterialPolynomialTable>().idColumn()); });
+        registerColumn(
+            catalogue, type, "abscissaShift", [](const auto& model)
+            { return exportColumn(model->template table<TableMaterialPolynomialTable>().abscissaShiftColumn()); });
+        registerColumn(
+            catalogue, type, "abscissaScale", [](const auto& model)
+            { return exportColumn(model->template table<TableMaterialPolynomialTable>().abscissaScaleColumn()); });
+        registerColumn(
+            catalogue, type, "abscissaMinimum", [](const auto& model)
+            { return exportColumn(model->template table<TableMaterialPolynomialTable>().abscissaMinimumColumn()); });
+        registerColumn(
+            catalogue, type, "abscissaMaximum", [](const auto& model)
+            { return exportColumn(model->template table<TableMaterialPolynomialTable>().abscissaMaximumColumn()); });
+        registerColumn(
+            catalogue, type, "coefficients",
+            [](const auto& model)
+            {
+                return exportVariableColumn(model->template table<TableMaterialPolynomialTable>().coefficientColumn());
+            });
+    }
+    {
+        using model::TableStressTable;
+        const std::uint16_t type = model::typeIndexOf<TableStressTable>();
+        registerColumn(catalogue, type, "id", [](const auto& model)
+                       { return exportColumn(model->template table<TableStressTable>().idColumn()); });
+        registerColumn(catalogue, type, "kind", [](const auto& model)
+                       { return exportColumn(model->template table<TableStressTable>().kindColumn()); });
+        registerColumn(catalogue, type, "x", [](const auto& model)
+                       { return exportVariableColumn(model->template table<TableStressTable>().xColumn()); });
+        registerColumn(catalogue, type, "y", [](const auto& model)
+                       { return exportVariableColumn(model->template table<TableStressTable>().yColumn()); });
     }
     {
         using model::TableStressTemperatureTable;
@@ -262,18 +281,18 @@ void registerTablesColumns(StoredColumnCatalogue& catalogue)
                        { return exportColumn(model->template table<TableUserRoutineTable>().idColumn()); });
     }
     {
-        using model::TableRandomSpectrum1Table;
-        const std::uint16_t type = model::typeIndexOf<TableRandomSpectrum1Table>();
+        using model::TableRandomSpectrumTable;
+        const std::uint16_t type = model::typeIndexOf<TableRandomSpectrumTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<TableRandomSpectrum1Table>().idColumn()); });
+                       { return exportColumn(model->template table<TableRandomSpectrumTable>().idColumn()); });
         registerColumn(catalogue, type, "xAxisKind", [](const auto& model)
-                       { return exportColumn(model->template table<TableRandomSpectrum1Table>().xAxisKindColumn()); });
+                       { return exportColumn(model->template table<TableRandomSpectrumTable>().xAxisKindColumn()); });
         registerColumn(catalogue, type, "yAxisKind", [](const auto& model)
-                       { return exportColumn(model->template table<TableRandomSpectrum1Table>().yAxisKindColumn()); });
+                       { return exportColumn(model->template table<TableRandomSpectrumTable>().yAxisKindColumn()); });
         registerColumn(catalogue, type, "x", [](const auto& model)
-                       { return exportVariableColumn(model->template table<TableRandomSpectrum1Table>().xColumn()); });
+                       { return exportVariableColumn(model->template table<TableRandomSpectrumTable>().xColumn()); });
         registerColumn(catalogue, type, "y", [](const auto& model)
-                       { return exportVariableColumn(model->template table<TableRandomSpectrum1Table>().yColumn()); });
+                       { return exportVariableColumn(model->template table<TableRandomSpectrumTable>().yColumn()); });
     }
     {
         using model::TableGustSpectrumTable;

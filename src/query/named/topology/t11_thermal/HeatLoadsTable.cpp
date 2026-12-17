@@ -77,18 +77,19 @@ private:
         info.name = "heatLoadsTable";
         info.family = "T11";
         info.description =
-            "The heat loads, a row for each target, card the card type (HeatFluxSurfaceLoad1, HeatFluxNodalLoad2, "
-            "HeatFluxBoundaryLoad3, HeatFluxNodeSetLoad, HeatVolumeSourceLoad, HeatFluxVectorLoad: a "
-            "HeatFluxSurfaceLoad1, HeatFluxNodalLoad2, "
-            "HeatFluxBoundaryLoad3, HeatFluxNodeSetLoad, HeatVolumeSourceLoad, HeatFluxVectorLoad): "
-            "HeatFluxSurfaceLoad1 and HeatFluxBoundaryLoad3 (a uniform flux into each surface element they "
+            "The heat loads, a row for each target, card the card type (HeatFluxUniformLoad, HeatFluxNodalLoad, "
+            "HeatFluxControlledLoad, HeatFluxNodeSetLoad, HeatVolumeSourceLoad, HeatFluxVectorLoad: a "
+            "HeatFluxUniformLoad, HeatFluxNodalLoad, "
+            "HeatFluxControlledLoad, HeatFluxNodeSetLoad, HeatVolumeSourceLoad, HeatFluxVectorLoad): "
+            "HeatFluxUniformLoad and HeatFluxControlledLoad (a uniform flux into each surface element they "
             "name), "
-            "HeatFluxNodalLoad2 (the fluxes at the points of one surface element: flux is their mean over its "
+            "HeatFluxNodalLoad (the fluxes at the points of one surface element: flux is their mean over its "
             "corners), HeatFluxNodeSetLoad (a "
             "flux into "
             "an area given by grid points: targetType node, targetId the first grid point, the area of the face), "
-            "QVOL "
-            "(heat generated in each element: flux is the rate per unit volume, power the rate times HGEN of the "
+            "HeatVolumeSourceLoad "
+            "(heat generated in each element: flux is the rate per unit volume, power the rate times "
+            "heatGenerationFactor of the "
             "material "
             "times the volume) and HeatFluxVectorLoad (a flux vector from a distant source: power is the flux times "
             "the area times "
@@ -99,9 +100,10 @@ private:
             "areaOrVolume the area of the surface element or the volume of the element, power their product (the "
             "heat "
             "per unit time the load puts into the target; null where the geometry is missing). targetType is "
-            "surfaceElement, element or node. setIds and subcases name the sets (a subcase selects the set its LOAD "
+            "surfaceElement, element or node. setIds and subcases name the sets (a subcase selects the set its "
+            "LoadCombination "
             "command "
-            "names; a LOAD combination card is not expanded); with neither, every set.";
+            "names; a LoadCombination card is not expanded); with neither, every set.";
         info.parameters = {parameter("setIds", ParameterKind::IdList, "None", "the load sets to list"),
                            parameter("subcases", ParameterKind::IdList, "None", "the sets these subcases select")};
         info.defaultSort = "setId (then the order of the cards)";

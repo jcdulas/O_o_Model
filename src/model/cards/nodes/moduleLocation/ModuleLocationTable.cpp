@@ -74,7 +74,7 @@ void ModuleLocationTable::setIdAtRow(std::uint32_t row, base::EntityId id)
 
 void ModuleLocationTable::visitReferences(std::uint32_t row, ReferenceVisitor& visitor)
 {
-    // Only the points of module 0 are references: the PAi are points of the module's own Bulk Data section.
+    // Only the points of module 0 are references: the pointA<i> are points of the module's own Bulk Data section.
     ModuleLocationCard& card = m_cards.edit(row);
     visitId(visitor, "pointB1", ReferenceTarget::Node, card.pointB1);
     visitId(visitor, "pointB2", ReferenceTarget::Node, card.pointB2);

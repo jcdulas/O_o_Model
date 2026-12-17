@@ -5,8 +5,8 @@
 namespace oor::model
 {
 
-// The fields of a TubeProp that a DesignPropRelation1 or DesignPropRelation2 drives: OD (field 4), T (5), NSM (6) and
-// OD2 (7).
+// The fields of a TubeProp that a DesignPropRelationLinear or DesignPropRelationEquation drives: outerDiameter (field
+// 4), thickness (5), NonStructMass (6) and outerDiameter2 (7).
 [[nodiscard]] const DesignableCard& tubePropDesignFields();
 
 } // namespace oor::model

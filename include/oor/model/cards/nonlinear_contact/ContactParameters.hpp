@@ -15,14 +15,14 @@
 namespace oor::model
 {
 
-// What the format reference says a parameter holds.
+// What the format says a parameter holds.
 enum class ContactParameterKind : std::uint8_t
 {
     Integer, // an integer (a flag, a count, a table ID)
     Real,    // a real (an integer is read as the real of the same value)
     Number,  // a real or an integer: a value, or the ID of a table of values
     Text,    // a word
-    Any      // an integer, a real or a word (ContactAutoParams FTYPE: BLCOUL or 6)
+    Any      // an integer, a real or a word (ContactAutoParams functionKind: BilinearCoulomb or 6)
 };
 
 struct ContactParameterRule
@@ -42,7 +42,7 @@ struct ContactParameter
     [[nodiscard]] bool operator==(const ContactParameter&) const = default;
 };
 
-// A field that holds a real or, as the format reference often has it, a table ID when it is an integer: blank, an
+// A field that holds a real or, as the format often has it, a table ID when it is an integer: blank, an
 // integer or a real as written. Anything else is an error on `name`.
 [[nodiscard]] ContactValue readContactValue(FieldReader& reader, int field, const char* name);
 void writeContactValue(FieldWriter& writer, int field, const ContactValue& value);
@@ -78,7 +78,7 @@ void writeContactParameters(FieldWriter& writer, int firstPairField, const std::
                             std::string_view owner);
 
 // The first problem of a list of parameters: a name that is not in `rules`, a value of the wrong kind. A parameter
-// given twice is kept as written (the format reference says nothing against it). The messages show the keywords.
+// given twice is kept as written (the format says nothing against it). The messages show the keywords.
 [[nodiscard]] std::optional<CardProblem> checkContactParameters(const std::vector<ContactParameter>& parameters,
                                                                 std::span<const ContactParameterRule> rules,
                                                                 ParameterOwners owners);

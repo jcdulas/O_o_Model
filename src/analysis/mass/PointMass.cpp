@@ -3,30 +3,31 @@
 #include "oor/analysis/mass/MassProperties.hpp"
 #include "oor/model/cards/elements/bushing/BushingTable.hpp"
 #include "oor/model/cards/elements/fastener/FastenerTable.hpp"
-#include "oor/model/cards/elements/massDofProperty/MassDofPropertyTable.hpp"
+#include "oor/model/cards/elements/massDof/MassDofTable.hpp"
 #include "oor/model/cards/elements/massDofInline/MassDofInlineTable.hpp"
-#include "oor/model/cards/elements/pointMassMatrix/PointMassMatrixTable.hpp"
 #include "oor/model/cards/elements/pointMassInertia/PointMassInertiaTable.hpp"
+#include "oor/model/cards/elements/pointMassMatrix/PointMassMatrixTable.hpp"
 #include "oor/model/cards/nodes/node/NodeTable.hpp"
 
 #include <algorithm>
 
 // The concentrated masses.
 //
-//   PointMassInertia  the mass M at its centre of gravity (the grid point plus the offset X1, X2, X3 read in the system
-//                     CID, or the
-//           point itself for CID -1), with the inertia I11 ... I33 taken about that point in the axes of CID
-//   PointMassMatrix  the translational mass is the mean of the three diagonal terms of the matrix (M11, M22, M33), the
-//                    centre of gravity follows from the coupling between translation and rotation (a mass m at an
-//                    offset r from the grid point gives m [r] there), and the inertia is the rotational block less the
-//                    part the offset explains; the matrix is in the axes of CID
-//   MassDofProperty, MassDofInline  the mass at the grid point (the middle of the two when it joins two), when one of
-//                                   its components is
+//   PointMassInertia  the mass M at its centre of gravity (the grid point plus the offset offset1, offset2, offset3
+//                     read in the system frameId, or the
+//           point itself for frameId -1), with the inertia inertia11 ... inertia33 taken about that point in the axes
+//             of frameId
+//   PointMassMatrix  the translational mass is the mean of the three diagonal terms of the matrix (mass11, mass22,
+//                    mass33), the centre of gravity follows from the coupling between translation and rotation (a mass
+//                    m at an offset r from the grid point gives m [r] there), and the inertia is the rotational block
+//                    less the part the offset explains; the matrix is in the axes of frameId
+//   MassDof, MassDofInline  the mass at the grid point (the middle of the two when it joins two), when one of its
+//                                   components is
 //           a translation (1 to 3); a mass on a rotation (4 to 6) is an inertia about that axis and no mass. A mass
-//           between scalar points has no place and is not counted: the format reference says the grid point weight
-//           generator ignores masses on scalar points. MassScalarProperty and MassScalarInline are such masses and have
+//           between scalar points has no place and is not counted: the format says the grid point weight
+//           generator ignores masses on scalar points. MassScalar and MassScalarInline are such masses and have
 //           no provider here.
-//   Bushing, Fastener  the mass M of the BushProp or the FastenerProp, at the point of the element
+//   Bushing, Fastener  the mass M of the BushingProp or the FastenerProp, at the point of the element
 
 namespace oor::analysis::detail
 {
@@ -34,8 +35,8 @@ namespace oor::analysis::detail
 namespace
 {
 
-// The inertia tensor of the card: the values I11 I21 I22 I31 I32 I33 are the integrals of the products with a positive
-// sign, the tensor has them negative off the diagonal.
+// The inertia tensor of the card: the values inertia11 inertia21 inertia22 inertia31 inertia32 inertia33 are the
+// integrals of the products with a positive sign, the tensor has them negative off the diagonal.
 base::Mat3 pointMassInertiaTensor(const std::array<double, 6>& values)
 {
     return base::Mat3{
@@ -180,17 +181,16 @@ void scalarMass(MassContext& context, double mass, base::EntityId g1, std::int32
     value.hasInertia = true;
 }
 
-struct MassDofPropertyShape
+struct MassDofShape
 {
     static constexpr std::uint8_t QUANTITIES = bit(Quantity::Center);
 
-    static void evaluate(const model::MassDofPropertyTable& table, std::uint32_t row, MassContext& context,
+    static void evaluate(const model::MassDofTable& table, std::uint32_t row, MassContext& context,
                          const ElementValues& geometry, MassValue& value)
     {
-        const model::MassDofPropertyCard card = table.card(row);
+        const model::MassDofCard card = table.card(row);
         value.property = card.propId;
-        const Owner owner{model::MassDofPropertyTable::NAME.data(), card.id,
-                          model::MassDofPropertyTable::INFO.propertyClass};
+        const Owner owner{model::MassDofTable::NAME.data(), card.id, model::MassDofTable::INFO.propertyClass};
         const double mass = context.lumpedMass(card.propId, owner, true);
         scalarMass(context, mass, card.node1, card.components1, card.node2, card.components2, geometry, value);
     }
@@ -231,7 +231,7 @@ void registerPointMass(MassRegistry& registry)
 {
     registry.add<model::PointMassMatrixTable, PointMassMatrixShape>();
     registry.add<model::PointMassInertiaTable, PointMassInertiaShape>();
-    registry.add<model::MassDofPropertyTable, MassDofPropertyShape>();
+    registry.add<model::MassDofTable, MassDofShape>();
     registry.add<model::MassDofInlineTable, MassDofInlineShape>();
     registry.add<model::BushingTable, LumpedShape<model::BushingTable>>();
     registry.add<model::FastenerTable, LumpedShape<model::FastenerTable>>();

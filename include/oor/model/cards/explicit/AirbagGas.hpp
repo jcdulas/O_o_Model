@@ -10,11 +10,11 @@
 namespace oor::model
 {
 
-// The GASNAM field of ColdGasInflator (field 6) and StandardInflator (field 5). It holds one of three things:
+// The gasName field of ColdGasInflator (field 6) and StandardInflator (field 5). It holds one of three things:
 //   - a real: the ratio of the specific heats of the gas, and the card gives the gas constants itself;
 //   - an integer: the number of an InflatorGas card that defines the gas, and the constants of the card stay blank;
 //   - nothing: the card gives the gas constants itself, without the ratio.
-// The format reference calls the field a name (a character) but InflatorGas is numbered, so a name is the number of an
+// The format calls the field a name (a character) but InflatorGas is numbered, so a name is the number of an
 // InflatorGas. A real is told from an integer by the decimal point, as everywhere in the deck: "1" is the InflatorGas
 // 1, "1.0" is a ratio.
 struct InflatorGasName

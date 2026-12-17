@@ -87,7 +87,8 @@ std::optional<CardProblem> NonlinearSqueezeFilmDamperFormat::check(const Nonline
                            CardProblem::fieldNamed("nodeA") + " and " + CardProblem::fieldNamed("nodeB") +
                                " must be positive grid point IDs",
                            card.nodeA <= 0 ? "nodeA" : "nodeB"};
-    // The format reference describes the plane as XY, XZ or ZX in one place and as XY, YZ or ZX in another.
+    // The format describes the plane as PlaneXy, PlaneXz or PlaneZx in one place and as PlaneXy, PlaneYz or PlaneZx in
+    // another.
     if (auto problem = checkKeyword(card.plane, "plane", {"PlaneXy", "PlaneYz", "PlaneZx", "PlaneXz"}))
         return problem;
     if (auto problem = checkKeyword(card.bearingKind, "bearingKind", {"Long", "Short"}))

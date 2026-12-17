@@ -5,17 +5,18 @@
 namespace oor::model
 {
 
-// One AxisymOrthoMat card: a linear orthotropic material for the axisymmetric elements (AxisymTria6) and the
+// One AxisymOrthoMat card: a linear orthotropic material for the axisymmetric elements (AxisymTria6InlineMat) and the
 // PlaneCompProp and PlanePropNonlinearExt entries; x, theta (the azimuthal direction) and z are the material axes.
 //
-// Card layout:
-//   AxisymOrthoMat  MID  EX    ETH   EZ  NUXTH  NUTHZ  NUZX  RHO
-//                        (blank)  GZX   AX    ATH    AZ  TREF  GE
-// The second line has its first two fields blank: GZX is field 11 (the format reference grid draws the two blank
+// Record: AxisymOrthoMat;id;youngsModulusX;youngsModulusTheta;youngsModulusZ;poissonRatioXth;poissonRatioThz;
+//     poissonRatioZx;density;shearModulusZx;thermalExpansionX;thermalExpansionTheta;thermalExpansionZ;
+//     referenceTemperature;structuralDamping
+// The second line has its first two fields blank: shearModulusZx is field 11 (the format grid draws the two blank
 // cells).
 //
-// EX, ETH, EZ and GZX are required; the three Poisson ratios, RHO, the expansion coefficients, TREF and
-// GE are 0.0 when blank (the format reference gives no default for the ratios).
+// youngsModulusX, youngsModulusTheta, youngsModulusZ and shearModulusZx are required; the three Poisson ratios,
+// density, the expansion coefficients, referenceTemperature and structuralDamping are 0.0 when blank (the format gives
+// no default for the ratios).
 struct AxisymOrthoMatCard
 {
     base::EntityId id = 0;

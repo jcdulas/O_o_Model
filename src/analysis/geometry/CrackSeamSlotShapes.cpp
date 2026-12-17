@@ -9,15 +9,15 @@
 
 // The crack tip, seam, slot and spring elements.
 //
-// What each gives:
-//   CrackTip2D, CrackTip3D  the nodes only (G1 to G18 and G1 to G64, 0 for a blank field), so that the element is in
-//                           the node-to-element index; every quantity is NaN. The format reference draws the crack tip
+// What each gives: CrackTip2D, CrackTip3D  the nodes only (node1 to node18 and node1 to node64, 0 for a blank field),
+//   so that the element is in
+//                           the node-to-element index; every quantity is NaN. The format draws the crack tip
 //                           elements in figures but gives no rule for an area or a volume.
-//   Seam           a segment from GS to GE when the seam is given by its two grid points: the centre is the middle and
-//                  the length the distance between them (the format reference: the length of the seam is the distance
-//                  between GS and GE). A seam given by coordinates (the alternate format) has no nodes and no
-//                  quantity.
-//   SpringOffsetExplicit  a segment from G1 to G2: the centre and the length.
+//   Seam           a segment from startNode to endNode when the seam is given by its two grid points: the centre is the
+//                  middle and the length the distance between them (the format: the length of the seam is the distance
+//                  between startNode and endNode). A seam given by coordinates (the alternate format) has no nodes and
+//                  no quantity.
+//   SpringOffsetExplicit  a segment from node1 to node2: the centre and the length.
 //   AcousticSlot3, AcousticSlot4  a surface of three or four points, as the acoustic absorber AcousticAbsorber is: the
 //                                 centre is the mean of the points, the normal follows the right-hand rule on the order
 //                                 of the points and the area is that of a shell with no thickness (no thickness, no
@@ -63,7 +63,7 @@ struct CrackTip2DShape
         const model::CrackTip2DCard card = table.card(row);
         ids.insert(ids.end(), card.nodes.begin(), card.nodes.end());
     }
-    // No area, volume or centre rule in the format reference: every quantity stays NaN.
+    // No area, volume or centre rule in the format: every quantity stays NaN.
     static void evaluate(const model::CrackTip2DTable&, const Evaluation&, ElementValues&) {}
 };
 
@@ -74,13 +74,13 @@ struct CrackTip3DShape
         const model::CrackTip3DCard card = table.card(row);
         ids.insert(ids.end(), card.nodes.begin(), card.nodes.end());
     }
-    // No area, volume or centre rule in the format reference: every quantity stays NaN.
+    // No area, volume or centre rule in the format: every quantity stays NaN.
     static void evaluate(const model::CrackTip3DTable&, const Evaluation&, ElementValues&) {}
 };
 
 struct SeamShape
 {
-    // GS and GE; both are 0 for a seam given by coordinates.
+    // spotNode and structuralDamping; both are 0 for a seam given by coordinates.
     static void nodes(const model::SeamTable& table, std::uint32_t row, std::vector<base::EntityId>& ids)
     {
         const model::SeamCard card = table.card(row);

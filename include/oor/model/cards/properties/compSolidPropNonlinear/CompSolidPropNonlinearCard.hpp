@@ -10,9 +10,9 @@
 namespace oor::model
 {
 
-// The words the keyword lines of a CompSolidPropNonlinear allow: a layered solid is one behaviour, SLCOMP, for
-// the structure and for the heat; the integration code goes with the number of grids (L and ASTN for the 8-node
-// hexahedron, Q for the 20-node one). The first word of each list is the one the format reference underlines, the
+// The words the keyword lines of a CompSolidPropNonlinear allow: a layered solid is one behaviour, SolidComposite, for
+// the structure and for the heat; the integration code goes with the number of grids (Linear and AssumedStrain for the
+// 8-node hexahedron, Quadratic for the 20-node one). The first word of each list is the one the format underlines, the
 // default of a line that is not in the card.
 inline constexpr std::array<ElementBehavior, 1> COMP_SOLID_PROP_NONLINEAR_BEHAVIORS{ElementBehavior::SolidComposite};
 inline constexpr std::array<IntegrationScheme, 2> COMP_SOLID_PROP_NONLINEAR_C8_INTEGRATIONS{
@@ -20,8 +20,8 @@ inline constexpr std::array<IntegrationScheme, 2> COMP_SOLID_PROP_NONLINEAR_C8_I
 inline constexpr std::array<IntegrationScheme, 1> COMP_SOLID_PROP_NONLINEAR_LINEAR{IntegrationScheme::Linear};
 inline constexpr std::array<IntegrationScheme, 1> COMP_SOLID_PROP_NONLINEAR_QUADRATIC{IntegrationScheme::Quadratic};
 
-// The keyword lines of the card, in the order of `CompSolidPropNonlinearCard::groups`: C8 (eight corner grids) and C20
-// (eight corner grids and twelve midside grids).
+// The keyword lines of the card, in the order of `CompSolidPropNonlinearCard::groups`: EightNodeElems (eight corner
+// grids) and TwentyNodeElems (eight corner grids and twelve midside grids).
 inline constexpr std::size_t COMP_SOLID_PROP_NONLINEAR_C8 = 0;
 inline constexpr std::size_t COMP_SOLID_PROP_NONLINEAR_C20 = 1;
 
@@ -46,10 +46,10 @@ inline constexpr std::array<BehaviorRules, 2> COMP_SOLID_PROP_NONLINEAR_GROUPS{
                   .heatIntegrations = COMP_SOLID_PROP_NONLINEAR_QUADRATIC}};
 
 // One ply of a CompSolidPropNonlinear: the global ply ID, the material, the thickness (a fraction of the element
-// thickness when DIRECT is positive, the actual thickness when it is negative) and the orientation angle.
+// thickness when direction is positive, the actual thickness when it is negative) and the orientation angle.
 struct CompSolidPropNonlinearPly
 {
-    base::EntityId globalId = 0; // IDi, unique in the card
+    base::EntityId globalId = 0; // globalPlyId<i>, unique in the card
     base::EntityId matId = 0;
     double thickness = 0.0;
     double thetaInDegrees = 0.0;
@@ -61,21 +61,20 @@ struct CompSolidPropNonlinearPly
 // only): the property of a layered solid composite, which a SolidHexa names. Its plies have global ply IDs, shared with
 // the CompPropGlobal and PlaneCompProp plies.
 //
-// Card layout (the lines after the first may come as shown or, for the two keyword lines, in any order):
-//   CompSolidPropNonlinear  PID    DIRECT  CORDM   SB  ANAL
-//                           "C8"   BEH8    INT8    BEH8H  INT8H
-//                           "C20"  BEH20   INT20   BEH20H  INT20H
-//                           ID1    MID1    T1      THETA1  one line for each ply, bottom ply first
-//                           ID2    MID2    T2  THETA2
+// Record: CompSolidPropNonlinear;id;direction;matFrameId;bondAllowable;analysisType;<keyed sections>
+//   EightNodeElems;behavior8;integration8;heatBehavior8;heatIntegration8
+//   TwentyNodeElems;behavior20;integration20;heatBehavior20;heatIntegration20
+//   (blank key);globalPlyId;plyMatId;thickness;materialAngle
 //
-// DIRECT is 1, 2 or 3 (default 1) for the direction of the layers, negative when the thicknesses are actual lengths and
-// not fractions; the solid shell (INT8 of ASTN) takes DIRECT 1 or -1 only. CORDM is the material coordinate system: 0
-// for the basic system (the default), -1 for the element system, or the ID of a CORD2x. SB, the allowable interlaminar
-// shear stress of the bond, has no default: a blank one is `std::nullopt`. ANAL is IS, IH or ISH, the default.
+// direction is 1, 2 or 3 (default 1) for the direction of the layers, negative when the thicknesses are actual lengths
+// and not fractions; the solid shell (integration8 of AssumedStrain) takes direction 1 or -1 only. matFrameId is the
+// material coordinate system: 0 for the basic system (the default), -1 for the element system, or the ID of a system by
+// points. bondAllowable, the allowable interlaminar shear stress of the bond, has no default: a blank one is
+// `std::nullopt`. analysisType is ImplicitStructural, ImplicitHeat or ImplicitStructuralHeat, the default.
 //
 // A keyword line that is not in the card gets the defaults of its keyword, so `groups` always holds both lines resolved
 // and a line is written only when a word of it is not the default. A card has at least one ply, with distinct IDs. The
-// format reference asks that fractions add up to 1.0 and that a CompSolidPropNonlinear has an ID no other property has
+// format asks that fractions add up to 1.0 and that a CompSolidPropNonlinear has an ID no other property has
 // (SolidProp, PlaneCompProp, CompPropGlobal...): rules between values and between cards, left to the checks of the
 // model. This is a primary property: the card has the ID of the property space.
 struct CompSolidPropNonlinearCard

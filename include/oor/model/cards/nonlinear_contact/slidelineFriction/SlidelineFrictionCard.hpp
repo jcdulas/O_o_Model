@@ -6,12 +6,12 @@ namespace oor::model
 {
 
 // One SlidelineFriction card: the friction between two bodies of a slideline contact region (SOL 106 and 129; SOL 400
-// has the contact tables instead). The FRICID of a ContactSlideline names it.
+// has the contact tables instead). The frictionId of a ContactSlideline names it.
 //
-// Card layout: SlidelineFriction  FID  (blank)  FSTIF  MU1
+// Record: SlidelineFriction;id;stickStiffness;staticFriction
 struct SlidelineFrictionCard
 {
-    base::EntityId id = 0;       // FID: unique among the friction IDs
+    base::EntityId id = 0;       // id: unique among the friction IDs
     double stickStiffness = 0.0; // frictional stiffness in stick; 0.0 when blank: the program chooses it
     double staticFriction = 0.0; // the coefficient of static friction
 };

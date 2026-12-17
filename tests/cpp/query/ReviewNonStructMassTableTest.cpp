@@ -80,10 +80,10 @@ TEST_CASE("nonStructMassTable gives an element target no property card", "[queri
     CHECK(cards.textAt(1) == "BarProp");
 }
 
-TEST_CASE("nonStructMassTable names the cards of the properties ALL stands for", "[queries][named][mass]")
+TEST_CASE("nonStructMassTable names the cards of the properties All stands for", "[queries][named][mass]")
 {
-    // ALL of BarProp: the BarProp and the BarShapeProp that counts as one, by increasing ID.
-    const auto table = massTableOf(LINES + "NonStructMass1;20;BarProp;2.;All\n");
+    // All of BarProp: the BarProp and the BarShapeProp that counts as one, by increasing ID.
+    const auto table = massTableOf(LINES + "NonStructMassList;20;BarProp;2.;All\n");
     REQUIRE(table->rowCount() == 2);
     const q::QueryColumn& cards = table->column("propertyType");
     CHECK(cards.textAt(0) == "BarProp");

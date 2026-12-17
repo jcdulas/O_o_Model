@@ -3,12 +3,12 @@
 # O_o_Model test model: fluid-structure coupling control (SOL 400, read-only)
 #
 # Covers:
-#   - cards: FSICTRL
+#   - cards: FluidStructureControl
 #   - solution: SOL 400 (nonlinear transient of a panel loaded by an
 #     external fluid code through a coupling service)
 #   - outputs: none (not run)
 # Run notes:
-#   - read-only: the coupling service fsisvc (CONNECT SERVICE) is a shared
+#   - read-only: the coupling service fsisvc (ServiceConnection) is a shared
 #     library of the fluid code vendor that computes the wetted surface
 #     loads; the solver does not ship one
 # Written for this project, to exercise the reader.
@@ -31,7 +31,7 @@ NonlinearStepControl;10;0.02;;FixedStepping;20
 # Implicit coupling: forces and displacements exchanged twice per step,
 # through the coupling interface of the service.
 FluidStructureControl;fsisvc;ImplicitSolver;2;Displacement
-# A steel panel 100 x 50 mm, 2 mm thick, 2 x 1 CQUAD4, clamped on its
+# A steel panel 100 x 50 mm, 2 mm thick, 2 x 1 ShellQuad4, clamped on its
 # short edges. Units: mm, N, t, s.
 IsoMat;1;2.1E+5;;0.3;7.85E-9
 ShellProp;1;1;2.;1;;1
@@ -49,5 +49,5 @@ WettedElemSide;101;1;1
 WettedElemSide;102;2;1
 WettedSurface;1;panel;101;102
 WettedSurfaceLoad;30;1;fsisvc
-TransientTableLoad1;20;30;;;;40
-TableDynamic1;40;;;0.;1.;1.;1.;EndTable
+TransientTableLoad;20;30;;;;40
+TableDynamic;40;;;0.;1.;1.;1.;EndTable

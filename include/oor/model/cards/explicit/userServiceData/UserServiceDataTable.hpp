@@ -20,8 +20,8 @@ struct UserServiceDataFormat
     static void write(const UserServiceDataCard& card, FieldWriter& writer);
 };
 
-// All the UserServiceData cards. A card is named by its SRV_ID, not by a number: IdSpace::None, category Other, and a
-// text column for the query engine. The card refers to no other card. The cards are kept whole (CardRows): the data
+// All the UserServiceData cards. A card is named by its serviceId, not by a number: IdSpace::None, category Other, and
+// a text column for the query engine. The card refers to no other card. The cards are kept whole (CardRows): the data
 // blocks have a length of their own.
 class UserServiceDataTable final : public TypedTable<UserServiceDataTable, UserServiceDataCard>
 {

@@ -10,10 +10,10 @@ namespace oor::model
 // One ModeTracking card: the mode tracking of a design optimization (SOL 200; selected by ModeTracking in Case
 // Control).
 //
-// Card layout: ModeTracking  SID  LOWRNG  HIGHRNG  MTFILTER
-// The designed modes are looked for among the modes LOWRNG to HIGHRNG; two modes are the same mode when their mass
-// normalised cross orthogonality is greater than MTFILTER. A blank LOWRNG is 0, a blank HIGHRNG is the number of
-// eigenvalues extracted (which the card does not know: 0 here, written blank), a blank MTFILTER is 0.9.
+// Record: ModeTracking;id;lowRange;highRange;trackingFilter
+// The designed modes are looked for among the modes lowRange to highRange; two modes are the same mode when their mass
+// normalised cross orthogonality is greater than trackingFilter. A blank lowRange is 0, a blank highRange is the number
+// of eigenvalues extracted (which the card does not know: 0 here, written blank), a blank trackingFilter is 0.9.
 struct ModeTrackingCard
 {
     base::EntityId id = 0;

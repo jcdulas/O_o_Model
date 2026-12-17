@@ -19,9 +19,9 @@ struct TableScattered3DFormat
     static void write(const TableScattered3DCard& card, FieldWriter& writer);
 };
 
-// All the TableScattered3D cards, in the category MultiDimensionalTable: the TID is unique per card type
-// (IdSpace::PerCardType) and is what the THETAID fields of a GeneralFrame3 of form TABLE name. The cards are kept whole
-// (CardRows) next to a column of their TIDs. A TableScattered3D names no other card.
+// All the TableScattered3D cards, in the category MultiDimensionalTable: the id is unique per card type
+// (IdSpace::PerCardType) and is what the angleFunctionId fields of a GeneralFrame of form Table name. The cards are
+// kept whole (CardRows) next to a column of their TIDs. A TableScattered3D names no other card.
 class TableScattered3DTable final : public TypedTable<TableScattered3DTable, TableScattered3DCard>
 {
 public:

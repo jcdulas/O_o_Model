@@ -19,9 +19,9 @@ struct TransferFunctionFormat
     static void write(const TransferFunctionCard& card, FieldWriter& writer);
 };
 
-// All the TF cards. The ID is a set ID shared by the TF cards (IdSpace::Group, category TransferFunction: the TFL
-// command selects the sets). GD and the G of the terms are grid, scalar or extra points. The terms of every card are
-// lists in CSR form.
+// All the TransferFunction cards. The ID is a set ID shared by the TransferFunction cards (IdSpace::Group, category
+// TransferFunction: the TransferFunctionSelection command selects the sets). nodeD and the G of the terms are grid,
+// scalar or extra points. The terms of every card are lists in CSR form.
 class TransferFunctionTable final : public TypedTable<TransferFunctionTable, TransferFunctionCard>
 {
 public:

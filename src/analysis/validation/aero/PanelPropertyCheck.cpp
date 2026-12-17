@@ -1,11 +1,11 @@
 #include "oor/analysis/validation/aero/AeroChecks.hpp"
 #include "oor/analysis/validation/engine/ValidationContext.hpp"
 #include "oor/analysis/validation/engine/ValidationSupport.hpp"
-#include "oor/model/cards/aero/aeroBody2/AeroBody2Table.hpp"
-#include "oor/model/cards/aero/aeroLiftingPanel1/AeroLiftingPanel1Table.hpp"
-#include "oor/model/cards/aero/aeroMachBoxPanel3/AeroMachBoxPanel3Table.hpp"
-#include "oor/model/cards/aero/aeroPistonPanel5/AeroPistonPanel5Table.hpp"
-#include "oor/model/cards/aero/aeroStripPanel4/AeroStripPanel4Table.hpp"
+#include "oor/model/cards/aero/aeroBody/AeroBodyTable.hpp"
+#include "oor/model/cards/aero/aeroLiftingPanel/AeroLiftingPanelTable.hpp"
+#include "oor/model/cards/aero/aeroMachBoxPanel/AeroMachBoxPanelTable.hpp"
+#include "oor/model/cards/aero/aeroPistonPanel/AeroPistonPanelTable.hpp"
+#include "oor/model/cards/aero/aeroStripPanel/AeroStripPanelTable.hpp"
 
 #include <string>
 
@@ -15,9 +15,10 @@ namespace oor::analysis
 namespace
 {
 
-// Each CAEROi names a property of its own kind: the AeroLiftingPanel1 an AeroLiftingPanelProp1, the AeroBody2 an
-// AeroBodyProp2, and so on (format reference, the PID fields). The five PAERO cards share one number space, so a PID
-// that names a PAERO of another kind resolves, and the card reads it as if it were the right one.
+// Each aerodynamic panel or body names a property of its own kind: the AeroLiftingPanel an AeroLiftingPanelProp, the
+// AeroBody an AeroBodyProp, and so on (format, the propId fields). The five aerodynamic property cards share one
+// number space, so a propId that names an aerodynamic property of another kind resolves, and the card reads it as if it
+// were the right one.
 class PanelPropertyCheck final : public ValidationCheck
 {
 public:
@@ -29,20 +30,20 @@ public:
     void run(const ValidationContext& context, FindingSink& sink) const override
     {
         const model::Model& model = context.model();
-        forEachCard<model::AeroLiftingPanel1Table>(
-            model, [&](const model::AeroLiftingPanel1Card& card, model::CardLocation where)
-            { look(model, sink, where, "AeroLiftingPanel1", "AeroLiftingPanelProp1", card.propId); });
-        forEachCard<model::AeroBody2Table>(model, [&](const model::AeroBody2Card& card, model::CardLocation where)
-                                           { look(model, sink, where, "AeroBody2", "AeroBodyProp2", card.propId); });
-        forEachCard<model::AeroMachBoxPanel3Table>(
-            model, [&](const model::AeroMachBoxPanel3Card& card, model::CardLocation where)
-            { look(model, sink, where, "AeroMachBoxPanel3", "AeroMachBoxProp3", card.propId); });
-        forEachCard<model::AeroStripPanel4Table>(
-            model, [&](const model::AeroStripPanel4Card& card, model::CardLocation where)
-            { look(model, sink, where, "AeroStripPanel4", "AeroStripProp4", card.propId); });
-        forEachCard<model::AeroPistonPanel5Table>(
-            model, [&](const model::AeroPistonPanel5Card& card, model::CardLocation where)
-            { look(model, sink, where, "AeroPistonPanel5", "AeroPistonProp5", card.propId); });
+        forEachCard<model::AeroLiftingPanelTable>(
+            model, [&](const model::AeroLiftingPanelCard& card, model::CardLocation where)
+            { look(model, sink, where, "AeroLiftingPanel", "AeroLiftingPanelProp", card.propId); });
+        forEachCard<model::AeroBodyTable>(model, [&](const model::AeroBodyCard& card, model::CardLocation where)
+                                          { look(model, sink, where, "AeroBody", "AeroBodyProp", card.propId); });
+        forEachCard<model::AeroMachBoxPanelTable>(
+            model, [&](const model::AeroMachBoxPanelCard& card, model::CardLocation where)
+            { look(model, sink, where, "AeroMachBoxPanel", "AeroMachBoxProp", card.propId); });
+        forEachCard<model::AeroStripPanelTable>(
+            model, [&](const model::AeroStripPanelCard& card, model::CardLocation where)
+            { look(model, sink, where, "AeroStripPanel", "AeroStripProp", card.propId); });
+        forEachCard<model::AeroPistonPanelTable>(
+            model, [&](const model::AeroPistonPanelCard& card, model::CardLocation where)
+            { look(model, sink, where, "AeroPistonPanel", "AeroPistonProp", card.propId); });
     }
 
 private:

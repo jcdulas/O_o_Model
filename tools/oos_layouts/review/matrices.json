@@ -85,7 +85,7 @@
           }
         }
       ],
-      "note": "a value of a column is a real (the element of the next row), an integer (the row of the element that follows) or THRU then a row (the element above repeated down to it)"
+      "note": "a value of a column is a real (the element of the next row), an integer (the row of the element that follows) or Through then a row (the element above repeated down to it)"
     },
     "DirectMatrixAeroJ": {
       "fields": [],
@@ -714,7 +714,7 @@
         }
       ]
     },
-    "MonitorElemLoad2": {
+    "MonitorElemLoad": {
       "fields": [
         {
           "name": "entryName",
@@ -798,7 +798,7 @@
         ]
       }
     },
-    "MonitorIntegratedLoad1": {
+    "MonitorIntegratedLoad": {
       "fields": [
         {
           "name": "entryName",
@@ -853,7 +853,7 @@
         }
       ]
     },
-    "MonitorNodeForceSum3": {
+    "MonitorNodeForceSum": {
       "fields": [
         {
           "name": "entryName",
@@ -1344,7 +1344,7 @@
             }
           },
           {
-            "key": "MonitorNodeForceSum3",
+            "key": "MonitorNodeForceSum",
             "name": "nodeForceSumMembers",
             "fields": [],
             "list": {

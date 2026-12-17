@@ -16,7 +16,7 @@ namespace oor::analysis
 {
 
 // The body a meeting grid point belongs to: the pair's secondary body (searched from the secondary body) or its primary
-// body (the search the other way, format reference ISEARCH 0 and 2).
+// body (the search the other way, format contactSearchOrder 0 and 2).
 enum class SearchSide : std::uint8_t
 {
     Secondary,
@@ -39,7 +39,7 @@ struct ContactMeeting
     double distance = 0.0;                  // max(gap, 0)
     FaceCoordinates coordinates;            // of `point` on the face
     SearchSide searchedFrom = SearchSide::Secondary;
-    // From the grid point to the point of its shells' skin that meets the face (the the solver rule, a grid point of shells
+    // From the grid point to the point of its shells' skin that meets the face (the solver rule, a grid point of shells
     // on the face of a solid); zero when the grid point itself meets it.
     base::Vec3 surfaceOffset;
 };
@@ -48,7 +48,8 @@ struct ContactMeeting
 struct ContactPairResult
 {
     // The distance used: the pair's, else the caller's, else 5 % of the median secondary edge (the components' rule);
-    // the ERROR of the pair, else of ContactParams, else the solver's automatic value (the the solver rule).
+    // the contactDistanceTolerance of the pair, else of ContactParams, else the solver's automatic value (the
+    // solver rule).
     double tolerance = 0.0;
     // True when at least one grid point of the secondary surface meets the primary surface (or, for a pair that
     // searches both ways, one of the primary surface meets the secondary surface).
@@ -63,18 +64,20 @@ struct ContactPairResult
 // every contact table of the Bulk Data (ContactPairs) and, for each pair, the grid points of the secondary surface that
 // meet the primary surface, by one of two rules (ContactRule).
 //
-// The components' rule: the distance of a pair is its ERROR or DQNEAR (the MAXD of a ContactSet pair), else
-// `tolerance`, else 5 % of the median edge length of the secondary surface (of the primary surface when the secondary
-// one is a ContactNodeRegion, which has no edge). A grid point meets a face when the gap between their skins is at most
-// that distance, and when it overlaps a shell however deep (a stiffener whose edge lies on the mid surface of a panel).
-// A pair that finds no meeting from its secondary body and searches both ways (format reference ContactTable and
-// ContactPairGeomParams, ISEARCH 0 or 2) is searched from its primary body; the meetings then name the primary body as
-// the body of the grid point. The pairs of a Bulk Data with no table (every two bodies) are kept only when they meet.
+// The components' rule: the distance of a pair is its contactDistanceTolerance or nearContactDistance (the
+// maximumDistance of a ContactSet pair), else `tolerance`, else 5 % of the median edge length of the secondary surface
+// (of the primary surface when the secondary one is a ContactNodeRegion, which has no edge). A grid point meets a face
+// when the gap between their skins is at most that distance, and when it overlaps a shell however deep (a stiffener
+// whose edge lies on the mid surface of a panel). A pair that finds no meeting from its secondary body and searches
+// both ways (ContactTable and ContactPairGeomParams, contactSearchOrder 0 or 2) is searched from its primary body; the
+// meetings then name the primary body as the body of the grid point. The pairs of a Bulk Data with no table (every two
+// bodies) are kept only when they meet.
 //
 // The the solver rule: the selection of the solver for a glued pair, see
 // SolverContactSelection.
 //
-// The shells count with their thickness and offset in both rules, as the digit B of COPTS and COPTM says (ShellSkins).
+// The shells count with their thickness and offset in both rules, as the digit B of secondaryContactOption and
+// primaryContactOption says (ShellSkins).
 //
 // Immutable, not copyable (the pairs and meetings point into the bodies and surfaces it owns); cached with the model
 // for each tolerance and rule (ComponentCache).

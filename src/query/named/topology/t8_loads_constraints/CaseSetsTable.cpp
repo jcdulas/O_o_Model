@@ -51,7 +51,7 @@ struct SetRows
     }
 };
 
-// caseSetsTable: the members of every SET of the Case Control, THRU and EXCEPT expanded.
+// caseSetsTable: the members of every SetDefinition of the Case Control, Through and Except expanded.
 class CaseSetsTableQuery final : public QueryBase
 {
 public:
@@ -82,8 +82,9 @@ public:
     }
 
 private:
-    // The sets of one section and of its steps, under the number of the subcase they belong to. A SET that follows an
-    // OUTPUT(PLOT), OUTPUT(POST) or OUTPUT(XYPLOT) line belongs to that block (CaseControl::blockExtent).
+    // The sets of one section and of its steps, under the number of the subcase they belong to. A SetDefinition that
+    // follows an OutputBlock(PlotOnly), OutputBlock(PostprocessingOutput) or OutputBlock(XyPlotRequest) line belongs to
+    // that block (CaseControl::blockExtent).
     static void addSection(const model::Subcase& section, std::int64_t number,
                            const std::optional<std::vector<std::int64_t>>& onlySets, SetRows& rows)
     {
@@ -142,15 +143,20 @@ private:
         info.name = "caseSetsTable";
         info.family = "T8";
         info.description =
-            "The members of every SET of the Case Control, one row each in the order of the set: subcase is the "
-            "number of the subcase the SET is written in (0: the global section; a SET of a step goes with its "
-            "subcase), position counts from 1, id is a member of a set of IDs (THRU, BY and EXCEPT expanded as the "
-            "format reference says: the IDs after EXCEPT are removed while they stay in the THRU range before it) and "
+            "The members of every SetDefinition of the Case Control, one row each in the order of the set: subcase is "
+            "the "
+            "number of the subcase the SetDefinition is written in (0: the global section; a SetDefinition of a step "
+            "goes with its "
+            "subcase), position counts from 1, id is a member of a set of IDs (Through, By and Except expanded as the "
+            "format says: the IDs after Except are removed while they stay in the Through range before it) and "
             "value a "
-            "member of a set of reals (frequencies, times). section says where the SET is: `case` for the sets the "
-            "output requests and the other commands name, `plot`, `post` or `xyplot` for a SET of an OUTPUT(PLOT), "
-            "OUTPUT(POST) or OUTPUT(XYPLOT) block. A SET whose members are not numbers (SET 5 = ALL, the element "
-            "keywords of a plot set such as ALL EXCEPT PLOTEL, ID/component pairs) gives one row per item as "
+            "member of a set of reals (frequencies, times). section says where the SetDefinition is: `case` for the "
+            "sets the "
+            "output requests and the other commands name, `plot`, `post` or `xyplot` for a SetDefinition of an "
+            "OutputBlock(PlotDraw), "
+            "OutputBlock(PostprocessingOutput) or OutputBlock(XyPlotRequest) block. A SetDefinition whose members are "
+            "not numbers (SetDefinition 5 = All, the element "
+            "keywords of a plot set such as All Except PlotLine2, ID/component pairs) gives one row per item as "
             "written in `item`, with id and value null.";
         info.parameters = {parameter("subcases", ParameterKind::IdList, "None", "keep the sets of these subcases"),
                            parameter("setIds", ParameterKind::IdList, "None", "keep these sets")};

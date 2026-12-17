@@ -24,11 +24,11 @@ std::optional<CardProblem> ShearPanelPropFormat::check(const ShearPanelPropCard&
     if (card.matId <= 0)
         return CardProblem{"card.bad-id", "the material ID must be a positive integer", "matId"};
     if (card.thickness < 0.0)
-        return CardProblem{"card.bad-value", "T must not be negative", "thickness"};
+        return CardProblem{"card.bad-value", "thickness must not be negative", "thickness"};
     if (card.extensionalFactor1 < 0.0)
-        return CardProblem{"card.bad-value", "F1 must not be negative", "extensionalFactor1"};
+        return CardProblem{"card.bad-value", "extensionalFactor1 must not be negative", "extensionalFactor1"};
     if (card.extensionalFactor2 < 0.0)
-        return CardProblem{"card.bad-value", "F2 must not be negative", "extensionalFactor2"};
+        return CardProblem{"card.bad-value", "extensionalFactor2 must not be negative", "extensionalFactor2"};
     return std::nullopt;
 }
 

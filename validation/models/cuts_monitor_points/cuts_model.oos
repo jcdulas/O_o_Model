@@ -1,10 +1,10 @@
 # Shared model of cuts_monitor_points/ (INCLUDEd). Units: mm, N, tonne. Plate
-# A (4 x 2 CQUAD4, x 0 to 40, y 0 to 20, clamped at x = 0) and plate B (4 x 2
-# CQUAD4, x 41 to 81) are joined across the gap x 40 to 41 by an RBE2 (row y =
-# 0), an RBE3 (row y = 10, legs on three A grid points), six MPC equations
-# (row y = 20, set 50), a CELAS2 and a CBUSH1D (row y = 10): grid point 10 (x
-# 40, y 10) and 15 (x 40, y 20) carry two connections each. Plate C (2 CQUAD4
-# below A, y -20 to -10) hangs on A only through RBE2 61.
+# A (4 x 2 ShellQuad4, x 0 to 40, y 0 to 20, clamped at x = 0) and plate B (4 x 2
+# ShellQuad4, x 41 to 81) are joined across the gap x 40 to 41 by a RigidBodyStar (row y =
+# 0), a RigidInterpolation (row y = 10, legs on three A grid points), six multipoint constraint equations
+# (row y = 20, set 50), a SpringDofInline and a Bushing1D (row y = 10): grid point 10 (x
+# 40, y 10) and 15 (x 40, y 20) carry two connections each. Plate C (2 ShellQuad4
+# below A, y -20 to -10) hangs on A only through RigidBodyStar 61.
 IsoMat;1;7.E+4;;0.33;2.7E-9
 ShellProp;1;1;2.;1;;1
 Node;1;;0.;0.;0.
@@ -64,7 +64,7 @@ MultiPointConstr;50;31;5;1.;15;5;-1.
 MultiPointConstr;50;31;6;1.;15;6;-1.
 SpringDofInline;53;1.E+4;10;1;26;1
 Bushing1D;54;54;10;26
-BushProp1D;54;1.E+4
+Bushing1DProp;54;1.E+4
 Node;41;;10.;-20.;0.
 Node;42;;20.;-20.;0.
 Node;43;;30.;-20.;0.
@@ -74,7 +74,7 @@ Node;46;;30.;-10.;0.
 ShellQuad4;41;1;41;42;45;44
 ShellQuad4;42;1;42;43;46;45
 RigidBodyStar;61;3;123456;45
-RectFrame2;7;;40.;10.;0.;40.;10.;1.;41.;11.;0.
+RectFrameByPoints;7;;40.;10.;0.;40.;10.;1.;41.;11.;0.
 # Load set 1: tip loads on B; load set 2: a load on plate C; load set 3: in-
 # plane loads on B.
 PointForceLoad;1;25;;10.;0.;0.;1.
@@ -84,13 +84,13 @@ PointForceLoad;2;43;;20.;0.;0.;1.
 PointForceLoad;3;25;;100.;1.;0.5;0.
 PointForceLoad;3;30;;100.;1.;0.5;0.
 PointForceLoad;3;35;;100.;1.;0.5;0.
-# MONPNT3 in an order that is neither by name nor by ID: ELEMSET given,
-# ELEMSET blank, XFLAG S with AXES 35, a CD system; and a set of elements and
-# grid points for each.
-IdListSet1;71;5;10;15
-IdListSet1;72;4;8
-IdListSet1;73;1;6;11;2;7;12;3;8;13;4;9;14;5;10;15
-MonitorNodeForceSum3;M3ZETA;cut at x 40 elements 4 and 8;123456;71;72;0;40.;10.;0.
-MonitorNodeForceSum3;M3ALPHA;cut at x 40 no element set;123456;71;;0;40.;10.;0.
-MonitorNodeForceSum3;M3MID;plate A without SPC forces axes 35;35;73;;0;20.;10.;0.;S
-MonitorNodeForceSum3;M3CD;cut at x 40 output in system 7;123456;71;72;0;40.;10.;0.;;7
+# MonitorNodeForceSum in an order that is neither by name nor by ID: elementSetId given, elementSetId blank,
+# excludedForces S with outputAxes 35, a displacementFrameId system; and a set of elements and grid points for
+# each.
+IdList;71;5;10;15
+IdList;72;4;8
+IdList;73;1;6;11;2;7;12;3;8;13;4;9;14;5;10;15
+MonitorNodeForceSum;M3ZETA;cut at x 40 elements 4 and 8;123456;71;72;0;40.;10.;0.
+MonitorNodeForceSum;M3ALPHA;cut at x 40 no element set;123456;71;;0;40.;10.;0.
+MonitorNodeForceSum;M3MID;plate A without constraint forces axes 35;35;73;;0;20.;10.;0.;S
+MonitorNodeForceSum;M3CD;cut at x 40 output in system 7;123456;71;72;0;40.;10.;0.;;7

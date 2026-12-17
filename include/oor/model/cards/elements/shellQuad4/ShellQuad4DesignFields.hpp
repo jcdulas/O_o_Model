@@ -5,9 +5,9 @@
 namespace oor::model
 {
 
-// The fields of a ShellQuad4 that a DesignElemRelation1 or DesignElemRelation2 drives, by name: ZOFFS and the corner
-// thicknesses T1, T2, T3 and T4. A corner thickness the card leaves blank is -1 here (the property thickness is used);
-// a relation gives it a value.
+// The fields of a ShellQuad4 that a DesignElemRelationLinear or DesignElemRelationEquation drives, by name: offset and
+// the corner thicknesses cornerThickness1, cornerThickness2, cornerThickness3 and cornerThickness4. A corner thickness
+// the card leaves blank is -1 here (the property thickness is used); a relation gives it a value.
 [[nodiscard]] const DesignableCard& shellQuad4DesignFields();
 
 } // namespace oor::model

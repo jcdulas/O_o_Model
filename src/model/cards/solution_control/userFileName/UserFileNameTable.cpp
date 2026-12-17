@@ -19,7 +19,7 @@ std::optional<UserFileNameCard> UserFileNameFormat::read(FieldReader& reader)
 {
     UserFileNameCard card;
     card.id = reader.requiredInteger(1, "id");
-    // A name that starts on the first line (fields 3 to 9 of the format reference) is the same name; then every line of
+    // A name that starts on the first line (fields 3 to 9 of the format) is the same name; then every line of
     // fields 2 to 9 goes on with it. Each line is put together on its own, because the small format keeps the blanks
     // inside a line, and a name with a blank is refused by check().
     card.entryName = reader.spanText(2, FATIGUE_FIELDS_PER_LINE);

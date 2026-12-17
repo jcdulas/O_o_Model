@@ -10,7 +10,7 @@ namespace oor::model
 namespace
 {
 
-// The increment of a range when BY is left out.
+// The increment of a range when By is left out.
 base::EntityId defaultIncrement(base::EntityId first, base::EntityId last) noexcept
 {
     return last >= first ? 1 : -1;

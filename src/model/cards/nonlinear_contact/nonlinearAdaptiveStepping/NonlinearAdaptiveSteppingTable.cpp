@@ -11,7 +11,7 @@ namespace
 constexpr std::string_view STEP = "Stepping";
 constexpr std::string_view CREEP = "Creep";
 
-// The layout of the format reference: the keyword of a section, the field, the line of the section and the place in it.
+// The layout of the format: the keyword of a section, the field, the line of the section and the place in it.
 constexpr ContactFieldPosition POSITIONS[] = {
     {STEP, {"MinStepRatio", ContactParameterKind::Real}, 0, 2},
     {STEP, {"MaxStepRatio", ContactParameterKind::Real}, 0, 3},

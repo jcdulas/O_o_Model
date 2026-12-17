@@ -3,9 +3,9 @@
 #include "oor/analysis/mass/SectionCache.hpp"
 #include "oor/model/cards/properties/barProp/BarPropTable.hpp"
 #include "oor/model/cards/properties/barShapeProp/BarShapePropTable.hpp"
+#include "oor/model/cards/properties/beam3Prop/Beam3PropTable.hpp"
 #include "oor/model/cards/properties/beamLumpedAreaProp/BeamLumpedAreaPropTable.hpp"
 #include "oor/model/cards/properties/beamProp/BeamPropTable.hpp"
-#include "oor/model/cards/properties/beamProp3/BeamProp3Table.hpp"
 #include "oor/model/cards/properties/beamShapeProp/BeamShapePropTable.hpp"
 #include "oor/model/cards/properties/curvedBeamProp/CurvedBeamPropTable.hpp"
 #include "oor/model/cards/properties/rodProp/RodPropTable.hpp"
@@ -123,10 +123,10 @@ BeamSection beamShapePropSection(const model::BeamShapePropCard& card, ShearFact
     return section;
 }
 
-BeamSection beamProp3Section(const model::BeamProp3Card& card)
+BeamSection beam3PropSection(const model::Beam3PropCard& card)
 {
     BeamSection section;
-    section.propertyType = "BeamProp3";
+    section.propertyType = "Beam3Prop";
     section.materialId = card.matId;
     section.nsmCenterA = card.stations[0].nsmCenter;
     section.nsmCenterB = card.stations[1].nsmCenter;
@@ -136,7 +136,7 @@ BeamSection beamProp3Section(const model::BeamProp3Card& card)
     constexpr double POSITIONS[3] = {0.0, 1.0, 0.5};
     for (std::size_t index = 0; index < 3; ++index)
     {
-        const model::BeamProp3Station& source = card.stations[index];
+        const model::Beam3PropStation& source = card.stations[index];
         SectionProperties station;
         station.xxb = POSITIONS[index];
         station.area = source.area;
@@ -308,7 +308,7 @@ bool SectionFormulas::supports(std::uint16_t propertyType) noexcept
            propertyType == model::typeIndexOf<model::BarShapePropTable>() ||
            propertyType == model::typeIndexOf<model::BeamPropTable>() ||
            propertyType == model::typeIndexOf<model::BeamShapePropTable>() ||
-           propertyType == model::typeIndexOf<model::BeamProp3Table>() ||
+           propertyType == model::typeIndexOf<model::Beam3PropTable>() ||
            propertyType == model::typeIndexOf<model::BeamLumpedAreaPropTable>() ||
            propertyType == model::typeIndexOf<model::RodPropTable>() ||
            propertyType == model::typeIndexOf<model::TubePropTable>() ||
@@ -348,9 +348,9 @@ std::optional<BeamSection> unsortedSection(const model::Model& model, model::Car
         return fromTable<model::BeamShapePropTable>(
             model, location, [rule, cache](const model::BeamShapePropCard& card)
             { return std::optional<BeamSection>(beamShapePropSection(card, rule, cache)); });
-    if (type == model::typeIndexOf<model::BeamProp3Table>())
-        return fromTable<model::BeamProp3Table>(model, location, [](const model::BeamProp3Card& card)
-                                                { return std::optional<BeamSection>(beamProp3Section(card)); });
+    if (type == model::typeIndexOf<model::Beam3PropTable>())
+        return fromTable<model::Beam3PropTable>(model, location, [](const model::Beam3PropCard& card)
+                                                { return std::optional<BeamSection>(beam3PropSection(card)); });
     if (type == model::typeIndexOf<model::BeamLumpedAreaPropTable>())
         return fromTable<model::BeamLumpedAreaPropTable>(
             model, location, [](const model::BeamLumpedAreaPropCard& card)

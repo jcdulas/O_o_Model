@@ -10,17 +10,17 @@ namespace oor::model
 // One SinglePointConstrAxisym card: a single point constraint or an enforced displacement of a conical shell
 // coordinate.
 //
-// Card layout: SinglePointConstrAxisym  SID  RID  HID  C  D
-// RID is an AxisymConeRing point and HID a harmonic number (the format reference says HID > 0; harmonic 0 is accepted).
-// C holds the digits 1 to 6 of the constrained components as one number; D is the enforced displacement (required). SID
-// is selected by the SPC Case Control command.
+// Record: SinglePointConstrAxisym;id;ringId;harmonicId;components;enforcedValue
+// ringId is an AxisymConeRing point and harmonicId a harmonic number (the format says harmonicId > 0; harmonic 0 is
+// accepted). components holds the digits 1 to 6 of the constrained components as one number; enforcedValue is the
+// enforced displacement (required). id is selected by the SinglePointConstr Case Control command.
 struct SinglePointConstrAxisymCard
 {
     base::EntityId id = 0;
     base::EntityId ringId = 0;
-    std::int32_t harmonic = 0; // HID
+    std::int32_t harmonic = 0; // harmonicId
     std::int32_t components = 0;
-    double enforced = 0.0; // D
+    double enforced = 0.0; // enforcedValue
 };
 
 } // namespace oor::model

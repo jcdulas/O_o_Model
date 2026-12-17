@@ -11,20 +11,23 @@ namespace oor::model
 // One FabricMat card: a bi-directional woven fabric material for shell elements (SOL 700), a fabric with an optional
 // coating.
 //
-// Card layout (the fields are numbered across the lines, eight to a line):
-//   FabricMat  MID    RHO    ECOAT  NUCOAT GCOAT  DAMPCOAT COMPCOAT PERC         fields 1 to 8
-//              E1L    E1Q    (blank) THETA1 XWARP  YWARP  ZWARP                     9 to 15   the warp ends
-//              E2L    E2Q    (blank) THETA2 XWEFT  YWEFT  ZWEFT                     17 to 23  the weft picks
-//              SCOF   G12    DAMPFIB COMPFIB LOCKANG1 LOCKANG2                      25 to 30
-// RHO, E1L and E2L are greater than zero. ECOAT, NUCOAT and GCOAT (the coating, absent when blank) are needed two out
-// of three when PERC, the thickness percentage of the coating (0.0 to 100.0, 0.0 for no coating), is greater than zero.
-// DAMPCOAT and DAMPFIB (0.1) are the damping of the coating and of the fibres, COMPCOAT and COMPFIB (1.0, from 0.0
-// to 1.0) scale their compressive stresses (0.0 gives a tension only model). E1Q and E2Q (0.0) are the quadratic
-// coefficients of the moduli. The orientation of the fibres is given by the angles THETA1 and THETA2 (absent when
-// blank) or, when they are not there, by the vectors (XWARP, YWARP, ZWARP) (1.0, 0.0, 0.0) and (XWEFT, YWEFT, ZWEFT)
-// (0.0, 1.0, 0.0) in the basic system. SCOF is the shear coefficient of friction (0.0), G12 the shear modulus (absent
-// when blank: computed from the two linear moduli) and LOCKANG1 and LOCKANG2 (10.0 and 15.0, not negative) the locking
-// angles. The material ID is in the space every material type shares.
+// Record: FabricMat;id;density;coatingYoungsModulus;coatingPoissonRatio;coatingShearModulus;coatingDamping;
+//     coatingCompressionScale;coatingThicknessPercent;warpModulusLinear;warpModulusQuadratic;warpAngle;
+//     warpDirectionX;warpDirectionY;warpDirectionZ;weftModulusLinear;weftModulusQuadratic;weftAngle;weftDirectionX;
+//     weftDirectionY;weftDirectionZ;shearFriction;shearModulus12;fiberDamping;fiberCompressionScale;lockAngle1;
+//     lockAngle2
+// density, warpModulusLinear and weftModulusLinear are greater than zero. coatingYoungsModulus, coatingPoissonRatio and
+// coatingShearModulus (the coating, absent when blank) are needed two out of three when coatingThicknessPercent, the
+// thickness percentage of the coating (0.0 to 100.0, 0.0 for no coating), is greater than zero. coatingDamping and
+// fiberDamping (0.1) are the damping of the coating and of the fibres, coatingCompressionScale and
+// fiberCompressionScale (1.0, from 0.0 to 1.0) scale their compressive stresses (0.0 gives a tension only model).
+// warpModulusQuadratic and weftModulusQuadratic (0.0) are the quadratic coefficients of the moduli. The orientation of
+// the fibres is given by the angles warpAngle and weftAngle (absent when blank) or, when they are not there, by the
+// vectors (warpDirectionX, warpDirectionY, warpDirectionZ) (1.0, 0.0, 0.0) and (weftDirectionX, weftDirectionY,
+// weftDirectionZ) (0.0, 1.0, 0.0) in the basic system. shearFriction is the shear coefficient of friction (0.0),
+// shearModulus12 the shear modulus (absent when blank: computed from the two linear moduli) and lockAngle1 and
+// lockAngle2 (10.0 and 15.0, not negative) the locking angles. The material ID is in the space every material type
+// shares.
 struct FabricMatCard
 {
     base::EntityId id = 0;

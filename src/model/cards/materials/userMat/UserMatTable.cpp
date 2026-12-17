@@ -11,7 +11,7 @@ namespace
 {
 
 constexpr int FIELD_DENSITY = 4;
-constexpr int FIELD_THERMAL_EXPANSION = 5; // A1 to A3: fields 5 to 7
+constexpr int FIELD_THERMAL_EXPANSION = 5; // thermalExpansion1 to thermalExpansion3: fields 5 to 7
 constexpr int FIELD_REFERENCE_TEMPERATURE = 8;
 constexpr int FIELD_DAMPING = 9;
 constexpr int FIELD_TENSION_ALLOWABLE = 10;

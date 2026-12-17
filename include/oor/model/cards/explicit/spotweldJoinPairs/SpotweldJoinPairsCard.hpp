@@ -10,7 +10,7 @@
 namespace oor::model
 {
 
-// The failure criterion of a SpotweldJoinPairs (the TYPE field). The format reference lists the spotweld only. The
+// The failure criterion of a SpotweldJoinPairs (the failureKind field). The format lists the spotweld only. The
 // enumerator is numbered in the order of SPOTWELD_FAILURE_WORDS.
 enum class SpotweldJoinPairsFailure : std::uint8_t
 {
@@ -18,8 +18,8 @@ enum class SpotweldJoinPairsFailure : std::uint8_t
 };
 inline constexpr std::array<std::string_view, 1> SPOTWELD_FAILURE_WORDS{"SpotWeld"};
 
-// The MULTI field of a SpotweldJoinPairs: whether the grid points of the ContactNodeRegion are already given as a
-// sequence of pairs (YES), or the solver makes a pair of every two points that lie within the tolerance (NO). The
+// The multiplePairs field of a SpotweldJoinPairs: whether the grid points of the ContactNodeRegion are already given as
+// a sequence of pairs (Yes), or the solver makes a pair of every two points that lie within the tolerance (No). The
 // enumerators are numbered in the order of SPOTWELD_MULTIPLE_PAIRS_WORDS.
 enum class SpotweldJoinPairsPairs : std::uint8_t
 {
@@ -29,17 +29,16 @@ enum class SpotweldJoinPairsPairs : std::uint8_t
 inline constexpr std::array<std::string_view, 2> SPOTWELD_MULTIPLE_PAIRS_WORDS{"Yes", "No"};
 
 // One SpotweldJoinPairs card (SOL 700): pairs of grid points of one-dimensional or shell elements that are joined (a
-// spotweld) until the failure criterion of the pair is met. No other entry of the format reference has this name.
+// spotweld) until the failure criterion of the pair is met. No other entry of the format has this name.
 //
-// Card layout: SpotweldJoinPairs  BID  SID  TOL  TYPE  (blank)  SN  (blank)  SS  fields 1 to 8
-//             +      (blank 9 to 12)  MULTI                           field 13
-//             +      (blank 14 to 17)  TF                             field 18
-// The layout has these gaps, with SN and SS in fields 6 and 8, so the card reads and writes them there and refuses a
-// value in a blank cell. BID numbers the join and SID is the ContactNodeRegion that lists the grid
-// points. TOL (greater than zero, 1.E-4 when blank) is the distance within which two points make a pair; the solver
-// uses it only with MULTI = NO. TYPE is SPOTWELD when blank. SN and SS are the failure forces in tension and in shear
-// (greater than zero): a blank one means that the pair never fails that way. MULTI is YES when blank. TF is the failure
-// time of the constraint, 1.0E20 when blank (it never fails by time).
+// Record: SpotweldJoinPairs;id;nodeSetId;tolerance;failureKind;tensileFailureForce;shearFailureForce;multiplePairs;
+//     failureTime
+// value in a blank cell. id numbers the join and nodeSetId is the ContactNodeRegion that lists the grid points.
+// tolerance (greater than zero, 1.E-4 when blank) is the distance within which two points make a pair; the solver uses
+// it only with multiplePairs = No. failureKind is SpotWeld when blank. tensileFailureForce and shearFailureForce are
+// the failure forces in tension and in shear (greater than zero): a blank one means that the pair never fails that way.
+// multiplePairs is Yes when blank. failureTime is the failure time of the constraint, 1.0E20 when blank (it never fails
+// by time).
 struct SpotweldJoinPairsCard
 {
     static constexpr double DEFAULT_TOLERANCE = 1.0E-4;

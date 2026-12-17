@@ -23,11 +23,12 @@ struct PlyAllowables
     std::vector<double> theta;
     std::vector<double> thickness;
     // The theory of the ply by its code (the position in plyTheoryNames: the theory asked for, else the FT of the
-    // property, HFAIL as Hashin), -1 for none.
+    // property, hashinUnidirectional as Hashin), -1 for none.
     std::vector<std::int8_t> theory;
-    // What the theory of the ply reads, as the OrthoMat2D holds it (a blank as the card reads it): the strengths of
-    // its HFAIL group for Hashin when the OrthoMat2D has one (st its HF11; NaN otherwise, Hashin then taking S), the
-    // F12 of Tsai-Wu, the moduli of the maximum strain theory and STRN; NaN (and false) without an OrthoMat2D.
+    // What the theory of the ply reads, as the OrthoMat2D holds it (a blank as the card reads it): the strengths of its
+    // hashinUnidirectional group for Hashin when the OrthoMat2D has one (st its hashinUnidirectional11; NaN otherwise,
+    // Hashin then taking S), the interactionTerm12 of Tsai-Wu, the moduli of the maximum strain theory and
+    // strainAllowables; NaN (and false) without an OrthoMat2D.
     std::vector<double> xt;
     std::vector<double> xc;
     std::vector<double> yt;
@@ -40,7 +41,7 @@ struct PlyAllowables
     std::vector<double> nu12;
     std::vector<double> g12;
     std::vector<std::uint8_t> strainAllowables;
-    std::vector<double> sb; // the SB of the laminate, the allowable interlaminar shear (NaN when blank)
+    std::vector<double> sb; // the bondAllowable of the laminate, the allowable interlaminar shear (NaN when blank)
     // the row of the ply of each slot (element * locations + slot), -1 for none
     std::vector<std::int32_t> slots;
 

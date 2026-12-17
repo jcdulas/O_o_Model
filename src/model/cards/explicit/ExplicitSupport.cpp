@@ -18,7 +18,7 @@ namespace
     return (layout.allowed & sourceBit(source)) != 0;
 }
 
-// "CONSTANT or TABLE": the words of the sources a layout accepts, for a message.
+// "Constant or Table": the words of the sources a layout accepts, for a message.
 std::string acceptedSources(const SourcedValueLayout& layout)
 {
     std::string phrase;

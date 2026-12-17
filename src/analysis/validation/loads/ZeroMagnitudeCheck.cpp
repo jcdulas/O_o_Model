@@ -2,11 +2,11 @@
 #include "oor/analysis/validation/loads/LoadChecks.hpp"
 #include "oor/model/cards/loads/facePressureLoad/FacePressureLoadTable.hpp"
 #include "oor/model/cards/loads/pointForceLoad/PointForceLoadTable.hpp"
-#include "oor/model/cards/loads/pointForceLoad1/PointForceLoad1Table.hpp"
-#include "oor/model/cards/loads/pointForceLoad2/PointForceLoad2Table.hpp"
+#include "oor/model/cards/loads/pointForceLoadAlongLine/PointForceLoadAlongLineTable.hpp"
+#include "oor/model/cards/loads/pointForceLoadNormal/PointForceLoadNormalTable.hpp"
 #include "oor/model/cards/loads/pointMomentLoad/PointMomentLoadTable.hpp"
-#include "oor/model/cards/loads/pointMomentLoad1/PointMomentLoad1Table.hpp"
-#include "oor/model/cards/loads/pointMomentLoad2/PointMomentLoad2Table.hpp"
+#include "oor/model/cards/loads/pointMomentLoadAlongLine/PointMomentLoadAlongLineTable.hpp"
+#include "oor/model/cards/loads/pointMomentLoadNormal/PointMomentLoadNormalTable.hpp"
 #include "oor/model/cards/loads/pointsPressureLoad/PointsPressureLoadTable.hpp"
 #include "oor/model/cards/loads/scalarPointLoad/ScalarPointLoadTable.hpp"
 #include "oor/model/cards/loads/shellPressureLoad/ShellPressureLoadTable.hpp"
@@ -33,7 +33,8 @@ std::string zeroMagnitude(const model::Model&, std::string_view)
     return "the magnitude " + std::string("magnitude") + " is zero";
 }
 
-// "the direction (N1, N2, N3) is the zero vector", with the keywords of the direction fields of the card type.
+// "the direction (directionX, directionY, directionZ) is the zero vector", with the keywords of the direction fields of
+// the card type.
 std::string zeroDirection(const model::Model&, std::string_view)
 {
     return "the direction (" + std::string("directionX") + ", " + std::string("directionY") + ", " +
@@ -74,33 +75,33 @@ public:
                 else if (allZero(card.direction))
                     zero(where, "directionX", zeroDirection(model, "PointMomentLoad"));
             });
-        forEachCard<model::PointForceLoad1Table>(model,
-                                                 [&](const model::PointForceLoad1Card& card, model::CardLocation where)
-                                                 {
-                                                     if (card.magnitude == 0.0)
-                                                         zero(where, "magnitude",
-                                                              zeroMagnitude(model, "PointForceLoad1"));
-                                                 });
-        forEachCard<model::PointForceLoad2Table>(model,
-                                                 [&](const model::PointForceLoad2Card& card, model::CardLocation where)
-                                                 {
-                                                     if (card.magnitude == 0.0)
-                                                         zero(where, "magnitude",
-                                                              zeroMagnitude(model, "PointForceLoad2"));
-                                                 });
-        forEachCard<model::PointMomentLoad1Table>(
+        forEachCard<model::PointForceLoadAlongLineTable>(
             model,
-            [&](const model::PointMomentLoad1Card& card, model::CardLocation where)
+            [&](const model::PointForceLoadAlongLineCard& card, model::CardLocation where)
             {
                 if (card.magnitude == 0.0)
-                    zero(where, "magnitude", zeroMagnitude(model, "PointMomentLoad1"));
+                    zero(where, "magnitude", zeroMagnitude(model, "PointForceLoadAlongLine"));
             });
-        forEachCard<model::PointMomentLoad2Table>(
+        forEachCard<model::PointForceLoadNormalTable>(
             model,
-            [&](const model::PointMomentLoad2Card& card, model::CardLocation where)
+            [&](const model::PointForceLoadNormalCard& card, model::CardLocation where)
             {
                 if (card.magnitude == 0.0)
-                    zero(where, "magnitude", zeroMagnitude(model, "PointMomentLoad2"));
+                    zero(where, "magnitude", zeroMagnitude(model, "PointForceLoadNormal"));
+            });
+        forEachCard<model::PointMomentLoadAlongLineTable>(
+            model,
+            [&](const model::PointMomentLoadAlongLineCard& card, model::CardLocation where)
+            {
+                if (card.magnitude == 0.0)
+                    zero(where, "magnitude", zeroMagnitude(model, "PointMomentLoadAlongLine"));
+            });
+        forEachCard<model::PointMomentLoadNormalTable>(
+            model,
+            [&](const model::PointMomentLoadNormalCard& card, model::CardLocation where)
+            {
+                if (card.magnitude == 0.0)
+                    zero(where, "magnitude", zeroMagnitude(model, "PointMomentLoadNormal"));
             });
         forEachCard<model::PointsPressureLoadTable>(
             model,

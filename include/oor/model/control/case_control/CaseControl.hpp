@@ -18,16 +18,17 @@ namespace oor::model
 // The Case Control section of a model, typed: the global commands, the subcases and steps in file order, each with its
 // own commands.
 //
-// Inheritance. The commands above the first SUBCASE are the global section, `segments()[0]`. A subcase sees its own
-// commands first, then (for a step or substep) those of the subcase or step it is in, then the global ones: the
+// Inheritance. The commands above the first SubcaseStart are the global section, `segments()[0]`. A subcase sees its
+// own commands first, then (for a step or substep) those of the subcase or step it is in, then the global ones: the
 // effective value of a command is the nearest one that defines it (`effective*` functions); the value defined in the
 // subcase itself is its `own*` value. A command replaces the inherited one as a whole: a subcase that has any
-// DISPLACEMENT request hides every DISPLACEMENT request of the global section. REPCASE inherits like a SUBCASE.
+// DisplacementOutput request hides every DisplacementOutput request of the global section. RepeatSubcase inherits like
+// a SubcaseStart.
 //
-// Auxiliary models. AUXCASE (format reference, SOL 200) opens the Case Control of an auxiliary model after the primary
-// one: the commands after it, up to its first SUBCASE, are the top of that model's Case Control (a top-level section of
-// kind Auxcase), and the SUBCASEs that follow, up to the next AUXCASE, are its subcases. Nothing of the primary
-// sections is inherited there: an auxiliary subcase sees its own commands, then its AUXCASE section, and stops
+// Auxiliary models. AuxiliaryCase (format, SOL 200) opens the Case Control of an auxiliary model after the primary one:
+// the commands after it, up to its first SubcaseStart, are the top of that model's Case Control (a top-level section of
+// kind Auxcase), and the subcases that follow, up to the next AuxiliaryCase, are its subcases. Nothing of the primary
+// sections is inherited there: an auxiliary subcase sees its own commands, then its AuxiliaryCase section, and stops
 // (`lineage`).
 //
 // Writing. The writer emits canonical model records from each entry's typed members, retaining source order and
@@ -65,11 +66,11 @@ public:
     // The section that holds the section with this key as a child (a step's subcase); null for a top-level section.
     [[nodiscard]] const Subcase* parentOf(std::uint32_t key) const noexcept;
     // The section with this key, then the ones it inherits from, nearest first, ending with the global section (with
-    // the AUXCASE section for a section of an auxiliary model). It walks the sections to find this one: a loop over the
-    // subcases asks CaseLineages, made once, instead (as for the effective* functions, which call it).
+    // the AuxiliaryCase section for a section of an auxiliary model). It walks the sections to find this one: a loop
+    // over the subcases asks CaseLineages, made once, instead (as for the effective* functions, which call it).
     [[nodiscard]] std::vector<const Subcase*> lineage(std::uint32_t key) const;
-    // The AUXCASE section that the section with this key belongs to (itself for an AUXCASE section, the nearest AUXCASE
-    // before it for a subcase or a step of one); null for a section of the primary Case Control.
+    // The AuxiliaryCase section that the section with this key belongs to (itself for an AuxiliaryCase section, the
+    // nearest AuxiliaryCase before it for a subcase or a step of one); null for a section of the primary Case Control.
     [[nodiscard]] const Subcase* auxiliaryCaseOf(std::uint32_t key) const noexcept;
 
     struct EntryLocation
@@ -109,7 +110,8 @@ public:
     struct CommandDifference
     {
         std::string name;    // the command ("SinglePointConstrSelection"), or PARAMETER_COMMAND for a parameter
-        std::string variant; // the variant (TEMPERATURE(LOAD): "TemperatureLoadPart"), or the name of a parameter
+        std::string variant; // the variant (TemperatureSelection(TemperatureLoadPart): "TemperatureLoadPart"), or the
+                             // name of a parameter
         std::optional<std::string> first; // the effective value in the first section as text; nothing when absent
         std::optional<std::string> second;
     };
@@ -122,13 +124,13 @@ public:
                                                              const std::vector<std::string>& ignored) const;
 
     // --- editing -----------------------------------------------------------------------------------------------------
-    // A new subcase after the last one. The OUTPUT(PLOT) or OUTPUT(XYPLOT) block at the end of the last subcase (they
-    // must follow every subcase) moves to the new one.
+    // A new subcase after the last one. The OutputBlock(PlotOnly) or OutputBlock(XyPlotRequest) block at the end of the
+    // last subcase (they must follow every subcase) moves to the new one.
     Subcase& addSubcase(SubcaseKind kind, std::int64_t id);
     // What addSubcase changes, kept to undo it: the number of top-level sections, a copy of the last one (whose
-    // OUTPUT(PLOT) or OUTPUT(XYPLOT) block moves to the new subcase) and the key counter. It costs what the last
-    // section holds, not what the Case Control holds, so that adding a subcase that may be refused (the Python
-    // add_subcase and its commands) takes a time independent of the subcases already there.
+    // OutputBlock(PlotOnly) or OutputBlock(XyPlotRequest) block moves to the new subcase) and the key counter. It costs
+    // what the last section holds, not what the Case Control holds, so that adding a subcase that may be refused (the
+    // Python add_subcase and its commands) takes a time independent of the subcases already there.
     struct AdditionPoint
     {
         std::size_t segmentCount = 0;
@@ -139,15 +141,16 @@ public:
     // The top-level sections as they were at `point`: those added since are removed, the last one then gets its copy
     // back, and the key counter its value. What was edited since in the other sections stays.
     void restore(AdditionPoint point);
-    // A new AUXCASE section after the last section: the subcases added after it belong to its auxiliary model.
+    // A new AuxiliaryCase section after the last section: the subcases added after it belong to its auxiliary model.
     Subcase& addAuxiliaryCase();
     // A new step (or substep) at the end of the subcase or step `parentKey`.
     Subcase& addChild(std::uint32_t parentKey, SubcaseKind kind, std::int64_t id);
     // Removes a subcase or a step, with its steps and substeps. Returns false (and changes nothing) for the global
-    // section, for a section that holds INCLUDE markers, and for an AUXCASE section while a subcase of its auxiliary
-    // model follows it (those subcases would join the sections before it: remove them first). The OUTPUT(PLOT) and
-    // OUTPUT(XYPLOT) blocks written in the removed section are not removed: they move, with their keys, to the end of
-    // the section that is then last in the file (its last step or substep), where addBlock puts a new one.
+    // section, for a section that holds IncludeFile markers, and for an AuxiliaryCase section while a subcase of its
+    // auxiliary model follows it (those subcases would join the sections before it: remove them first). The
+    // OutputBlock(PlotOnly) and OutputBlock(XyPlotRequest) blocks written in the removed section are not removed: they
+    // move, with their keys, to the end of the section that is then last in the file (its last step or substep), where
+    // addBlock puts a new one.
     bool removeSubcase(std::uint32_t key);
     // Changes the number of a subcase, step or substep.
     void setNumber(Subcase& subcase, std::int64_t id);
@@ -166,11 +169,11 @@ public:
     // A statement the library does not know, kept as text, at the end.
 
     // --- output blocks
-    // -------------------------------------------------------------------------------------------------- OUTPUT(PLOT),
-    // OUTPUT(POST) and OUTPUT(XYPLOT) are lines in the entries of the subcase they were written in (the last one for
-    // PLOT and XYPLOT, which must follow every subcase). The block is that line and the plot commands, SETs and
-    // statements the library does not know that follow it, up to the first other command or the next block. The entries
-    // of the block after `markerIndex`: [first, last).
+    // --------------------------------------------------------------------------------------------------
+    // OutputBlock(PlotOnly), OutputBlock(PostprocessingOutput) and OutputBlock(XyPlotRequest) are lines in the entries
+    // of the subcase they were written in (the last one for PlotDraw and XyPlotRequest, which must follow every
+    // subcase). The block is that line and the plot commands, sets and statements the library does not know that follow
+    // it, up to the first other command or the next block. The entries of the block after `markerIndex`: [first, last).
     struct Extent
     {
         std::size_t first = 0;
@@ -199,9 +202,9 @@ public:
     // --- references --------------------------------------------------------------------------------------------------
     // Called when a new section is entered: its kind and number.
     using ScopeCallback = std::function<void(SubcaseKind kind, std::int64_t number)>;
-    // Shows every command that holds a Bulk Data set ID (SPC, LOAD, METHOD, ...) to the visitor, which gives back the
-    // ID the command should hold; a changed ID is stored and the entry's original text dropped. Renumbering, reference
-    // checks and resolution are visitors, as for the cards.
+    // Shows every command that holds a Bulk Data set ID (SinglePointConstr, LoadCombination, EigenMethodSelection, ...)
+    // to the visitor, which gives back the ID the command should hold; a changed ID is stored and the entry's original
+    // text dropped. Renumbering, reference checks and resolution are visitors, as for the cards.
     void visitReferences(ReferenceVisitor& visitor, const ScopeCallback& onScope = {});
 
 private:

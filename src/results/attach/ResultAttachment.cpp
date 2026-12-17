@@ -581,8 +581,8 @@ void ResultAttachment::link(const model::Model& model, bool strict, bool byKeyFi
                            std::string(expected) + " but the model has " + std::to_string(inModel));
         }
     }
-    // the subcases of the results that the Case Control of the model does not have (a deck with no SUBCASE has none to
-    // compare)
+    // the subcases of the results that the Case Control of the model does not have (a deck with no SubcaseStart has
+    // none to compare)
     {
         // the subcases of the results (a few), looked for in one walk along those of the deck (a deck may have
         // thousands)
@@ -593,7 +593,7 @@ void ResultAttachment::link(const model::Model& model, bool strict, bool byKeyFi
         bool deckHasSubcases = false;
         for (const model::Subcase& subcase : model.control().caseControl.segments())
         {
-            // the subcases after an AUXCASE analyse an auxiliary model
+            // the subcases after an AuxiliaryCase analyse an auxiliary model
             if (subcase.kind == model::SubcaseKind::AuxiliaryCase)
                 break;
             if (subcase.kind != model::SubcaseKind::Global && subcase.kind != model::SubcaseKind::Step &&

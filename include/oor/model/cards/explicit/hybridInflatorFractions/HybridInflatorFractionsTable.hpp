@@ -19,7 +19,7 @@ struct HybridInflatorFractionsFormat
     static void write(const HybridInflatorFractionsCard& card, FieldWriter& writer);
 };
 
-// All the HybridInflatorFractions cards. The FRACID is unique among them (IdSpace::PerCardType, category GasFractions):
+// All the HybridInflatorFractions cards. The id is unique among them (IdSpace::PerCardType, category GasFractions):
 // a HybridInflator names it. A HybridInflatorFractions refers to no other card.
 class HybridInflatorFractionsTable final : public TypedTable<HybridInflatorFractionsTable, HybridInflatorFractionsCard>
 {

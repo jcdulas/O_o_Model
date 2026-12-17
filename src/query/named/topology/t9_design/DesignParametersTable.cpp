@@ -24,7 +24,7 @@ public:
     [[nodiscard]] std::shared_ptr<const QueryTable> run(const QueryRun& run) const override
     {
         const model::Model& model = *run.model;
-        // The catalogue in the order of the format reference, then the names a DesignOptimParams gives that it does not
+        // The catalogue in the order of the format, then the names a DesignOptimParams gives that it does not
         // list, as written.
         std::vector<std::string> names;
         for (const model::DesignOptimParamsInfo& item : model::designOptimParamsCatalogue())
@@ -86,16 +86,16 @@ private:
         info.family = "T9";
         info.description =
             "The parameters of the design optimisation (DesignOptimParams): one row per "
-            "parameter of the catalogue, in the order of the format reference, then each name a DesignOptimParams "
+            "parameter of the catalogue, in the order of the format, then each name a DesignOptimParams "
             "gives that the "
             "catalogue "
             "does not list. kind is integer, real or text as the catalogue says (null for a name it does not list); "
             "the value is in integerValue, realValue or textValue, as the deck wrote it (an integer for a real "
             "parameter stays an integer) or the default of the catalogue (the one of sizing and shape optimisation "
-            "where the format reference gives two); all three are null for a parameter the deck does not give whose "
+            "where the format gives two); all three are null for a parameter the deck does not give whose "
             "default the "
-            "program computes (DABOBJ, OPTCOD, ...). isDefault is false for a value a DesignOptimParams gives.";
-        info.defaultSort = "the order of the format reference catalogue, then the other names in the order of the deck";
+            "program computes (DABOBJ, OptimizerCode, ...). isDefault is false for a value a DesignOptimParams gives.";
+        info.defaultSort = "the order of the format catalogue, then the other names in the order of the deck";
         ColumnListBuilder columns;
         columns.text("name").dictionary("kind").int64("integerValue").real("realValue").text("textValue");
         columns.flag("isDefault");

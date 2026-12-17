@@ -8,8 +8,8 @@ namespace oor::analysis
 {
 
 // Calls fn(location) for every element of the model whose ID is in [first, last], in increasing ID order for a short
-// range. A range that is long (a THRU over millions of IDs, most of them unused) is walked through the elements instead
-// of the IDs.
+// range. A range that is long (a Through over millions of IDs, most of them unused) is walked through the elements
+// instead of the IDs.
 template <typename Fn>
 void forEachElementInRange(const model::Model& model, base::EntityId first, base::EntityId last, Fn&& fn)
 {

@@ -23,8 +23,8 @@ std::optional<PlaneCompPropCard> PlaneCompPropFormat::read(FieldReader& reader)
         readKeyword(reader, 5, "analysisType", PROPERTY_ANALYSIS_WORDS, PropertyAnalysis::StructuralAndHeat);
     requireUnusedFields(reader, {6, 7, 8});
 
-    // A continuation line is a keyword line (C4 or C8) or a ply (it starts with the global ply ID); a line with nothing
-    // in it is padding.
+    // A continuation line is a keyword line (FourNodeElems or EightNodeElems) or a ply (it starts with the global ply
+    // ID); a line with nothing in it is padding.
     std::array<bool, 2> given{};
     for (int line = FIRST_LINE_FIELD; line <= reader.lastUsedField(); line += EXTENSION_LINE_FIELDS)
     {
@@ -73,7 +73,7 @@ std::optional<CardProblem> PlaneCompPropFormat::check(const PlaneCompPropCard& c
     if (direction < 1 || direction > 2)
         return CardProblem{"card.bad-value",
                            std::string(CardProblem::FIELD) + " must be 1 or 2, or one of them negative", "direction"};
-    // The format reference gives THICKOP no range: only a finite number.
+    // The format gives thicknessOption no range: only a finite number.
     if (const auto problem = checkReal(card.thicknessOption, "thicknessOption", RealRule::Finite))
         return problem;
     if (const auto problem = checkOptionalReal(card.bondAllowable, "bondAllowable", RealRule::NonNegative))

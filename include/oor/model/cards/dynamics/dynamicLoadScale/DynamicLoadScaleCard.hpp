@@ -10,10 +10,11 @@ namespace oor::model
 
 // One DynamicLoadScale card: scale (area) factors of a load on one or two degrees of freedom.
 //
-// Card layout: DynamicLoadScale  SID  P1  C1  A1  P2  C2  A2
-// A card holds one or two scale factors: the second group is optional, P2 is 0
-// when it is absent (then C2 and A2 are 0 too). Ci is one component, 1 to 6 for a grid point and 0 for an extra or
-// scalar point; Ai is the scale factor. The SID is the set ID that the EXCITEID of RLOAD and TLOAD cards refers to.
+// Record: DynamicLoadScale;id;point1;components1;scaleFactor1;point2;components2;scaleFactor2
+// A card holds one or two scale factors: the second group is optional, point2 is 0 when it is absent (then components2
+// and scaleFactor2 are 0 too). components<i> is one component, 1 to 6 for a grid point and 0 for an extra or scalar
+// point; scaleFactor<i> is the scale factor. The id is the set ID that the excitationId of FreqResponseLoadRealImag or
+// FreqResponseLoadAmplitudePhase and TransientTableLoad or TransientFormulaLoad cards refers to.
 struct DynamicLoadScaleCard
 {
     base::EntityId id = 0;

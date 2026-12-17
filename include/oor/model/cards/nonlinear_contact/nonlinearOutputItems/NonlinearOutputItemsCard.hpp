@@ -9,21 +9,19 @@ namespace oor::model
 {
 
 // One NonlinearOutputItems card: the additional nonlinear output quantities of SOL 400 (selected by the
-// NonlinearOutputItems keyword of the NLSTRESS Case Control command).
+// NonlinearOutputItems keyword of the NonlinearStressOutput Case Control command).
 //
-// Card layout: NonlinearOutputItems  ID  AIO1  AIO2  AIO3  AIO4  AIO5  AIO6  AIO7
-//                                       AIO8  AIO9  -etc.-
-//                                       ESV   SV2   SV3  -etc.-
-// The output requests are words (CCASTRSS, CTOTSTRN, TOTTEMP, FAILND1, ...), in any order and any place: the fields
-// between them may be blank. After the keyword ESV come the names of the user state variables to output. The words of
-// the format reference differ from one release to the next and an item that the element cannot give is ignored, so the
-// card keeps any name.
+// Record: NonlinearOutputItems;id;<outputItems: outputItem>
+// The output requests are words (CauchyStress, CauchyTotalStrain, TotalTemperature, FailureIndex1, ...), in any order
+// and any place: the fields between them may be blank. After the keyword stateVariableList come the names of the user
+// state variables to output. The words of the format differ from one release to the next and an item that the element
+// cannot give is ignored, so the card keeps any name.
 struct NonlinearOutputItemsCard
 {
-    base::EntityId id = 0;            // the NonlinearOutputItems keyword of NLSTRESS names it
-    std::vector<std::string> outputs; // AIO1, AIO2, ... in upper case
-    std::vector<std::string>
-        stateVariables; // SV names after ESV, in upper case (the keyword is written when there are some)
+    base::EntityId id = 0;                   // the NonlinearOutputItems keyword of NonlinearStressOutput names it
+    std::vector<std::string> outputs;        // outputItem1, outputItem2, ... in upper case
+    std::vector<std::string> stateVariables; // stateVariables names after stateVariableList, in upper case (the keyword
+                                             // is written when there are some)
 };
 
 } // namespace oor::model

@@ -20,7 +20,7 @@ std::vector<const model::CaseEntry*> commandsOutsideBlocks(const model::Subcase&
         }
         if (entry.kind != model::EntryKind::Command && entry.kind != model::EntryKind::Output)
             continue;
-        // The plot commands (PLOT, PTITLE, SEPLOT, ...) repeat on purpose, one per plot.
+        // The plot commands (PlotOnly, PlotTitle, PlotSuperelements, ...) repeat on purpose, one per plot.
         const model::CommandDefinition* definition = model::CommandCatalogue::instance().findByName(entry.name);
         if (definition != nullptr && definition->isBlockCommand)
             continue;

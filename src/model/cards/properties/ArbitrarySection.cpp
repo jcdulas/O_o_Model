@@ -78,7 +78,7 @@ std::optional<ArbitrarySectionKey> keyOf(std::string_view name)
     return std::nullopt;
 }
 
-// True for the keywords that the format reference lets carry an "(id)".
+// True for the keywords that the format lets carry an "(id)".
 bool takesLabel(ArbitrarySectionKey key) noexcept
 {
     using Key = ArbitrarySectionKey;
@@ -140,7 +140,7 @@ std::optional<CardProblem> parseNumberAndSegment(std::string_view value, bool in
                                     std::string((*parts)[0]) + "\"");
     item.segment = parseSegment((*parts)[1]);
     if (!item.segment)
-        return problemOf(field, std::string(field) + " needs points=(start,end) with two POINT IDs, found \"" +
+        return problemOf(field, std::string(field) + " needs points=(start,end) with two GeomPoint IDs, found \"" +
                                     std::string((*parts)[1]) + "\"");
     return std::nullopt;
 }
@@ -211,11 +211,12 @@ std::optional<CardProblem> parseItem(std::string_view part, unsigned allowedKeys
         if (!value.empty() && value.front() == '[' && value.back() == ']')
             parts = splitTopLevel(value.substr(1, value.size() - 2));
         if (!parts || parts->size() != 2)
-            return problemOf(field, "layer needs [PCID,SETID], found \"" + std::string(value) + "\"");
+            return problemOf(field, "layer needs [compositePropId,setId], found \"" + std::string(value) + "\"");
         const std::optional<base::EntityId> pcid = parseId((*parts)[0]);
         const std::optional<base::EntityId> set = parseId((*parts)[1]);
         if (!pcid || !set)
-            return problemOf(field, "layer needs two integers, [PCID,SETID], found \"" + std::string(value) + "\"");
+            return problemOf(field,
+                             "layer needs two integers, [compositePropId,setId], found \"" + std::string(value) + "\"");
         item.target = *pcid;
         item.layerSet = *set;
         return std::nullopt;
@@ -399,9 +400,9 @@ std::optional<CardProblem> checkSectionItems(const std::vector<ArbitrarySectionI
         if (item.key != Key::NonstructuralMass && item.key != Key::Thickness && item.target <= 0)
             return CardProblem{"card.bad-id", std::string(field) + " must name a positive ID", field};
         if (item.key == Key::Layer && item.layerSet <= 0)
-            return CardProblem{"card.bad-id", "the SETID of a layer must be a positive ID", field};
+            return CardProblem{"card.bad-id", "the setId of a layer must be a positive ID", field};
         if (item.segment && (item.segment->start <= 0 || item.segment->end <= 0))
-            return CardProblem{"card.bad-id", "the POINT IDs of points=(start,end) must be positive", field};
+            return CardProblem{"card.bad-id", "the GeomPoint IDs of points=(start,end) must be positive", field};
     }
     if (outer > 1)
         return problemOf("outerPerimeter", "outerPerimeter is given twice");
@@ -412,13 +413,13 @@ std::optional<CardProblem> checkSectionItems(const std::vector<ArbitrarySectionI
     if (outer == 0 && mesh == 0)
         return CardProblem{"card.missing-field", "the description needs outerPerimeter (or outerMesh)",
                            "outerPerimeter"};
-    // format reference: outerMesh must not appear together with the other keywords of the geometry, such as
+    // format: outerMesh must not appear together with the other keywords of the geometry, such as
     // outerPerimeter or innerPerimeter.
     if (mesh == 1 && (outer > 0 || otherDescription))
         return problemOf("outerMesh",
                          "outerMesh must not appear together with outerPerimeter, innerPerimeter or the other keywords "
                          "of the section");
-    // An item without an (id) stands alone: the format reference leaves the (id) out when there is only one item. Two
+    // An item without an (id) stands alone: the format leaves the (id) out when there is only one item. Two
     // items of a keyword need distinct (id)s, and at most one of them may do without.
     for (std::size_t first = 0; first < items.size(); ++first)
     {
@@ -452,7 +453,7 @@ void visitSectionItems(std::vector<ArbitrarySectionItem>& items, ReferenceVisito
             visitId(visitor, "outerPerimeter", ReferenceTarget::Set, item.target);
             break;
         case ArbitrarySectionKey::OuterMesh:
-            break; // names a BEGIN ARBMODEL section, which no card owns
+            break; // names a [model;ArbitraryModel] section, which no card owns
         case ArbitrarySectionKey::InnerPerimeter:
             visitId(visitor, "innerPerimeter", ReferenceTarget::Set, item.target);
             break;

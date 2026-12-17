@@ -1,8 +1,8 @@
 #include "AeroQuerySupport.hpp"
 
 #include "oor/model/cards/aero/aeroBoxList/AeroBoxListTable.hpp"
-#include "oor/model/cards/sets/idListSet1/IdListSet1Table.hpp"
-#include "oor/model/cards/sets/typedListSet3/TypedListSet3Table.hpp"
+#include "oor/model/cards/sets/idList/IdListTable.hpp"
+#include "oor/model/cards/sets/typedIdList/TypedIdListTable.hpp"
 #include "oor/model/control/case_control/CaseLineages.hpp"
 #include "oor/model/references/ReferenceChecker.hpp"
 #include "oor/query/QueryErrors.hpp"
@@ -18,7 +18,7 @@ IdRuns::IdRuns(std::vector<model::IdRun> runs)
     std::ranges::sort(runs, {}, &model::IdRun::first);
     for (const model::IdRun& run : runs)
     {
-        // Runs that touch (the next starts right after the previous ends) are one run: 1 THRU 5 and 6 THRU 9.
+        // Runs that touch (the next starts right after the previous ends) are one run: 1 Through 5 and 6 Through 9.
         if (!m_runs.empty() &&
             static_cast<std::int64_t>(run.first) <= static_cast<std::int64_t>(m_runs.back().last) + 1)
             m_runs.back().last = std::max(m_runs.back().last, run.last);
@@ -58,7 +58,7 @@ std::vector<base::EntityId> IdRuns::expand(const std::string& what) const
     return ids;
 }
 
-std::optional<IdRuns> aelistItems(const model::Model& model, base::EntityId sid)
+std::optional<IdRuns> aeroBoxListItems(const model::Model& model, base::EntityId sid)
 {
     const auto* table = model.findTable<model::AeroBoxListTable>();
     if (table == nullptr)
@@ -76,18 +76,18 @@ std::optional<IdRuns> setMembers(const model::Model& model, base::EntityId sid)
     bool found = false;
     for (const model::CardLocation location : model::cardsOfSet(model, model::CardCategory::Set, sid))
     {
-        if (analysis::isType<model::IdListSet1Table>(location))
+        if (analysis::isType<model::IdListTable>(location))
         {
             found = true;
-            const model::IdListSet1Card card = analysis::cardAt<model::IdListSet1Table>(model, location);
+            const model::IdListCard card = analysis::cardAt<model::IdListTable>(model, location);
             runs.insert(runs.end(), card.ids.begin(), card.ids.end());
         }
-        else if (analysis::isType<model::TypedListSet3Table>(location))
+        else if (analysis::isType<model::TypedIdListTable>(location))
         {
-            const model::TypedListSet3Card card = analysis::cardAt<model::TypedListSet3Table>(model, location);
-            // A TypedListSet3 may list elements, properties or rigid elements: only a list of grid points is a set of
+            const model::TypedIdListCard card = analysis::cardAt<model::TypedIdListTable>(model, location);
+            // A TypedIdList may list elements, properties or rigid elements: only a list of grid points is a set of
             // points.
-            if (card.kind != model::TypedListSet3Kind::Grid)
+            if (card.kind != model::TypedIdListKind::Grid)
                 continue;
             found = true;
             runs.insert(runs.end(), card.ids.begin(), card.ids.end());

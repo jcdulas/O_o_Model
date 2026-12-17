@@ -7,9 +7,11 @@ namespace oor::model
 
 // One AcousticAbsorberProp card: the property of an AcousticAbsorber frequency-dependent acoustic absorber element.
 //
-// Card layout: AcousticAbsorberProp  PID  TZREID  TZIMID  S  A  B  K  RHOC
-// TZREID and TZIMID are the TABLEDi of the resistance and the reactance as functions of frequency (0 when blank). S, A
-// and RHOC are 1.0 when blank, B and K 0.0; at least one of TZREID, TZIMID, B and K must be given.
+// Record: AcousticAbsorberProp;id;resistanceTableId;reactanceTableId;impedanceScale;area;damping;stiffness;
+//     characteristicImpedance
+// resistanceTableId and reactanceTableId are the TableDynamic of the resistance and the reactance as functions of
+// frequency (0 when blank). impedanceScale, area and characteristicImpedance are 1.0 when blank, damping and stiffness
+// 0.0; at least one of resistanceTableId, reactanceTableId, damping and stiffness must be given.
 struct AcousticAbsorberPropCard
 {
     base::EntityId id = 0;

@@ -70,126 +70,6 @@ AxisymConeSupport;1;0;23;1;1;13
 
 [Model containing this record](../../../validation/models/axisymmetric_conical/conical_shell_free_modes.oos)
 
-## FixedBoundaryDofs
-
-Degrees of freedom of the fixed boundary set (b-set) for the generalized dynamic reduction and the component mode synthesis.
-
-**Record format and fields**
-
-`FixedBoundaryDofs;<pairs>`
-
-This part of the record has no fixed fields.
-
-**Repeated group `pairs`**. Repeat these fields in order for each entry.
-
-| Position | Field | Type | Default | Meaning and conventions |
-| ---: | --- | --- | --- | --- |
-| 1 | `node` | `integer` | — | Grid point to which this entry applies. |
-| 2 | `components` | `integer` | — | Degrees of freedom selected at the associated points. For structural grid points, digits 1–3 denote translations and 4–6 denote rotations. |
-
-Accepted words: `Through`.
-
-**Example record**
-
-~~~text
-FixedBoundaryDofs;1;123456
-~~~
-
-[Model containing this record](../../../validation/models/superelements_parts/se_external_creation_access_sol103.oos)
-
-## FixedBoundaryDofs1
-
-The degrees of freedom C of a list of points in the fixed boundary set (b-set).
-
-**Record format and fields**
-
-`FixedBoundaryDofs1;components;<nodes>`
-
-| Position | Field | Type | Default | Meaning and conventions |
-| ---: | --- | --- | --- | --- |
-| 1 | `components` | `integer` | 0 | Degrees of freedom selected at the associated points. For structural grid points, digits 1–3 denote translations and 4–6 denote rotations. |
-
-**Repeated group `nodes`**. Repeat these fields in order for each entry.
-
-| Position | Field | Type | Default | Meaning and conventions |
-| ---: | --- | --- | --- | --- |
-| 1 | `node` | `any` | — | Grid point to which this entry applies. |
-
-Accepted words: `Through`.
-
-**Example record**
-
-~~~text
-FixedBoundaryDofs1;456;4
-~~~
-
-[Model containing this record](../../../validation/models/superelements_parts/se_external_creation_access_sol103.oos)
-
-Reading the example gives `components = 456`.
-
-## FreeBoundaryDofs
-
-Degrees of freedom of the free boundary set (c-set) for the generalized dynamic reduction and the component mode synthesis.
-
-**Record format and fields**
-
-`FreeBoundaryDofs;<pairs>`
-
-This part of the record has no fixed fields.
-
-**Repeated group `pairs`**. Repeat these fields in order for each entry.
-
-| Position | Field | Type | Default | Meaning and conventions |
-| ---: | --- | --- | --- | --- |
-| 1 | `node` | `integer` | — | Grid point to which this entry applies. |
-| 2 | `components` | `integer` | — | Degrees of freedom selected at the associated points. For structural grid points, digits 1–3 denote translations and 4–6 denote rotations. |
-
-Accepted words: `Through`.
-
-**Example record**
-
-~~~text
-FreeBoundaryDofs;4;12
-~~~
-
-[Model containing this record](../../../validation/models/superelements_parts/se_external_creation_access_sol103.oos)
-
-## FreeBoundaryDofs1
-
-The degrees of freedom C of a list of points in the free boundary set (c-set).
-
-**Record format and fields**
-
-`FreeBoundaryDofs1;components;<nodes>`
-
-| Position | Field | Type | Default | Meaning and conventions |
-| ---: | --- | --- | --- | --- |
-| 1 | `components` | `any` | 0 | Degrees of freedom selected at the associated points. For structural grid points, digits 1–3 denote translations and 4–6 denote rotations. |
-
-**Repeated group `nodes`**. Repeat these fields in order for each entry.
-
-| Position | Field | Type | Default | Meaning and conventions |
-| ---: | --- | --- | --- | --- |
-| 1 | `node` | `any` | — | Grid point to which this entry applies. |
-
-Accepted words: `All`, `Through`.
-
-**Model diagnostics**
-
-The following messages identify invalid input for the applicable field or form.
-
-- `components` — the card with All has no components and no points.
-
-**Example record**
-
-~~~text
-FreeBoundaryDofs1;3;4
-~~~
-
-[Model containing this record](../../../validation/models/superelements_parts/se_external_creation_access_sol103.oos)
-
-Reading the example gives `components = 3`.
-
 ## MassCaseCombination
 
 The linear combination of mass cases that a subcase uses as its mass.
@@ -221,6 +101,126 @@ MassCaseCombination;11;1.;1.;0;1.;101
 [Model containing this record](../../../validation/models/superelements_parts/se_parts_mirror_mass_sol103.oos)
 
 Reading the example gives `id = 11`, `overallScale = 1.`.
+
+## ReductionFixedDofList
+
+The degrees of freedom C of a list of points in the fixed boundary set (b-set).
+
+**Record format and fields**
+
+`ReductionFixedDofList;components;<nodes>`
+
+| Position | Field | Type | Default | Meaning and conventions |
+| ---: | --- | --- | --- | --- |
+| 1 | `components` | `integer` | 0 | Degrees of freedom selected at the associated points. For structural grid points, digits 1–3 denote translations and 4–6 denote rotations. |
+
+**Repeated group `nodes`**. Repeat these fields in order for each entry.
+
+| Position | Field | Type | Default | Meaning and conventions |
+| ---: | --- | --- | --- | --- |
+| 1 | `node` | `any` | — | Grid point to which this entry applies. |
+
+Accepted words: `Through`.
+
+**Example record**
+
+~~~text
+ReductionFixedDofList;456;4
+~~~
+
+[Model containing this record](../../../validation/models/superelements_parts/se_external_creation_access_sol103.oos)
+
+Reading the example gives `components = 456`.
+
+## ReductionFixedDofs
+
+Degrees of freedom of the fixed boundary set (b-set) for the generalized dynamic reduction and the component mode synthesis.
+
+**Record format and fields**
+
+`ReductionFixedDofs;<pairs>`
+
+This part of the record has no fixed fields.
+
+**Repeated group `pairs`**. Repeat these fields in order for each entry.
+
+| Position | Field | Type | Default | Meaning and conventions |
+| ---: | --- | --- | --- | --- |
+| 1 | `node` | `integer` | — | Grid point to which this entry applies. |
+| 2 | `components` | `integer` | — | Degrees of freedom selected at the associated points. For structural grid points, digits 1–3 denote translations and 4–6 denote rotations. |
+
+Accepted words: `Through`.
+
+**Example record**
+
+~~~text
+ReductionFixedDofs;1;123456
+~~~
+
+[Model containing this record](../../../validation/models/superelements_parts/se_external_creation_access_sol103.oos)
+
+## ReductionFreeDofList
+
+The degrees of freedom C of a list of points in the free boundary set (c-set).
+
+**Record format and fields**
+
+`ReductionFreeDofList;components;<nodes>`
+
+| Position | Field | Type | Default | Meaning and conventions |
+| ---: | --- | --- | --- | --- |
+| 1 | `components` | `any` | 0 | Degrees of freedom selected at the associated points. For structural grid points, digits 1–3 denote translations and 4–6 denote rotations. |
+
+**Repeated group `nodes`**. Repeat these fields in order for each entry.
+
+| Position | Field | Type | Default | Meaning and conventions |
+| ---: | --- | --- | --- | --- |
+| 1 | `node` | `any` | — | Grid point to which this entry applies. |
+
+Accepted words: `All`, `Through`.
+
+**Model diagnostics**
+
+The following messages identify invalid input for the applicable field or form.
+
+- `components` — the card with All has no components and no points.
+
+**Example record**
+
+~~~text
+ReductionFreeDofList;3;4
+~~~
+
+[Model containing this record](../../../validation/models/superelements_parts/se_external_creation_access_sol103.oos)
+
+Reading the example gives `components = 3`.
+
+## ReductionFreeDofs
+
+Degrees of freedom of the free boundary set (c-set) for the generalized dynamic reduction and the component mode synthesis.
+
+**Record format and fields**
+
+`ReductionFreeDofs;<pairs>`
+
+This part of the record has no fixed fields.
+
+**Repeated group `pairs`**. Repeat these fields in order for each entry.
+
+| Position | Field | Type | Default | Meaning and conventions |
+| ---: | --- | --- | --- | --- |
+| 1 | `node` | `integer` | — | Grid point to which this entry applies. |
+| 2 | `components` | `integer` | — | Degrees of freedom selected at the associated points. For structural grid points, digits 1–3 denote translations and 4–6 denote rotations. |
+
+Accepted words: `Through`.
+
+**Example record**
+
+~~~text
+ReductionFreeDofs;4;12
+~~~
+
+[Model containing this record](../../../validation/models/superelements_parts/se_external_creation_access_sol103.oos)
 
 ## SuperelementAccessPoints
 
@@ -455,13 +455,13 @@ SuperelementDesignLink;1;20;21;0.;1.;10;11;1.
 
 Reading the example gives `id = 1`, `dependentSuperelementId = 20`, `dependentVarId = 21`, `constant0 = 0.`.
 
-## SuperelementDesignResp2
+## SuperelementDesignRespCombined
 
-A response computed from design variables, constants and responses of several part superelements, by a [DesignEquation](optimisation.md#designequation) equation or by a function, as a [DesignResp2](optimisation.md#designresp2) does for one model.
+A response computed from design variables, constants and responses of several part superelements, by a [DesignEquation](optimisation.md#designequation) equation or by a function, as a [DesignRespCombined](optimisation.md#designrespcombined) does for one model.
 
 **Record format and fields**
 
-`SuperelementDesignResp2;id;entryLabel;equationId;function;regionId;methodName;constant1;constant2;constant3;<keyed sections>`
+`SuperelementDesignRespCombined;id;entryLabel;equationId;function;regionId;methodName;constant1;constant2;constant3;<keyed sections>`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
@@ -471,9 +471,9 @@ A response computed from design variables, constants and responses of several pa
 | 4 | `function` | `text` | — | Selects the function used to combine or evaluate the supplied arguments. Alternative to `equationId`. |
 | 5 | `regionId` | `integer` | 0 | Identifier of the region on which the definition acts. |
 | 6 | `methodName` | `text` | — | Text naming the method. |
-| 7 | `constant1` | `real` | 100.0 | Coefficient 1 in the SuperelementDesignResp2 relation. |
-| 8 | `constant2` | `real` | 0.005 | Coefficient 2 in the SuperelementDesignResp2 relation. |
-| 9 | `constant3` | `real` | 10.0 | Coefficient 3 in the SuperelementDesignResp2 relation. |
+| 7 | `constant1` | `real` | 100.0 | Coefficient 1 in the SuperelementDesignRespCombined relation. |
+| 8 | `constant2` | `real` | 0.005 | Coefficient 2 in the SuperelementDesignRespCombined relation. |
+| 9 | `constant3` | `real` | 10.0 | Coefficient 3 in the SuperelementDesignRespCombined relation. |
 
 **Keyed sections in `groups`**
 
@@ -497,7 +497,7 @@ Begin each section with its key, then write its fixed fields and any counted lis
 | 1 | `superelementId` | `integer` | — | Identifier of the superelement associated with the entry. |
 | 2 | `constantLabel` | `text` | — | Text naming the constant. |
 
-**Section `DesignResp1`**
+**Section `DesignRespStructural`**
 
 **Repeated group `responses`**. Give the number of entries before their values.
 
@@ -516,7 +516,7 @@ Begin each section with its key, then write its fixed fields and any counted lis
 | 2 | `nodeId` | `integer` | — | Identifier of the grid point addressed by this record. |
 | 3 | `nodeComponents` | `integer` | — | Degrees of freedom selected at the associated grid point. |
 
-**Section `DesignPropRelation1`**
+**Section `DesignPropRelationLinear`**
 
 **Repeated group `propRelations`**. Give the number of entries before their values.
 
@@ -525,7 +525,7 @@ Begin each section with its key, then write its fixed fields and any counted lis
 | 1 | `superelementId` | `integer` | — | Identifier of the superelement associated with the entry. |
 | 2 | `propRelationId` | `integer` | — | Identifier selecting the property relation record or set. |
 
-**Section `DesignElemRelation1`**
+**Section `DesignElemRelationLinear`**
 
 **Repeated group `elemRelations`**. Give the number of entries before their values.
 
@@ -534,7 +534,7 @@ Begin each section with its key, then write its fixed fields and any counted lis
 | 1 | `superelementId` | `integer` | — | Identifier of the superelement associated with the entry. |
 | 2 | `elemRelationId` | `integer` | — | Identifier selecting the element relation record or set. |
 
-**Section `DesignMatRelation1`**
+**Section `DesignMatRelationLinear`**
 
 **Repeated group `matRelations`**. Give the number of entries before their values.
 
@@ -543,7 +543,7 @@ Begin each section with its key, then write its fixed fields and any counted lis
 | 1 | `superelementId` | `integer` | — | Identifier of the superelement associated with the entry. |
 | 2 | `matRelationId` | `integer` | — | Identifier selecting the material relation record or set. |
 
-**Section `DesignPropRelation2`**
+**Section `DesignPropRelationEquation`**
 
 **Repeated group `propRelations2`**. Give the number of entries before their values.
 
@@ -552,7 +552,7 @@ Begin each section with its key, then write its fixed fields and any counted lis
 | 1 | `superelementId` | `integer` | — | Identifier of the superelement associated with the entry. |
 | 2 | `propRelation2Id` | `integer` | — | Identifier selecting the property relation 2 record or set. |
 
-**Section `DesignElemRelation2`**
+**Section `DesignElemRelationEquation`**
 
 **Repeated group `elemRelations2`**. Give the number of entries before their values.
 
@@ -561,7 +561,7 @@ Begin each section with its key, then write its fixed fields and any counted lis
 | 1 | `superelementId` | `integer` | — | Identifier of the superelement associated with the entry. |
 | 2 | `elemRelation2Id` | `integer` | — | Identifier selecting the element relation 2 record or set. |
 
-**Section `DesignMatRelation2`**
+**Section `DesignMatRelationEquation`**
 
 **Repeated group `matRelations2`**. Give the number of entries before their values.
 
@@ -570,32 +570,32 @@ Begin each section with its key, then write its fixed fields and any counted lis
 | 1 | `superelementId` | `integer` | — | Identifier of the superelement associated with the entry. |
 | 2 | `matRelation2Id` | `integer` | — | Identifier selecting the material relation 2 record or set. |
 
-Accepted words: `All`, `Average`, `BetaFunction`, `Constant`, `DesignConstants`, `DesignElemRelation1`, `DesignElemRelation2`, `DesignMatRelation1`, `DesignMatRelation2`, `DesignNodes`, `DesignPropRelation1`, `DesignPropRelation2`, `DesignResp1`, `DesignVar`, `Element`, `KreisselmeierSteinhauser`, `MatchedResponses`, `Maximum`, `Minimum`, `PNorm`, `RootSumSquare`, `SafetyFactorMax`, `Sum`, `SumOfSquares`, `Table`, `Through`.
+Accepted words: `All`, `Average`, `BetaFunction`, `Constant`, `DesignConstants`, `DesignElemRelationEquation`, `DesignElemRelationLinear`, `DesignMatRelationEquation`, `DesignMatRelationLinear`, `DesignNodes`, `DesignPropRelationEquation`, `DesignPropRelationLinear`, `DesignRespStructural`, `DesignVar`, `Element`, `KreisselmeierSteinhauser`, `MatchedResponses`, `Maximum`, `Minimum`, `PNorm`, `RootSumSquare`, `SafetyFactorMax`, `Sum`, `SumOfSquares`, `Table`, `Through`.
 
 **Example record**
 
 ~~~text
-SuperelementDesignResp2;101;TIPDZ;;Sum;;;;;;DesignResp1;1;10;14
+SuperelementDesignRespCombined;101;TIPDZ;;Sum;;;;;;DesignRespStructural;1;10;14
 ~~~
 
 [Model containing this record](../../../validation/models/read_only_superelements/se_parts_design_external_response_sol200.oos)
 
 Reading the example gives `id = 101`, `entryLabel = TIPDZ`, `function = Sum`.
 
-## SuperelementDesignResp3
+## SuperelementDesignRespUserRoutine
 
-An external response, computed by a routine of the user from design variables, constants and responses of several part superelements, as a [DesignResp3](optimisation.md#designresp3) does for one model.
+An external response, computed by a routine of the user from design variables, constants and responses of several part superelements, as a [DesignRespUserRoutine](optimisation.md#designrespuserroutine) does for one model.
 
 **Record format and fields**
 
-`SuperelementDesignResp3;id;entryLabel;groupName;kind;regionId;<keyed sections>`
+`SuperelementDesignRespUserRoutine;id;entryLabel;groupName;kind;regionId;<keyed sections>`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
 | 1 | `id` | `integer` | Required | Identifier in the namespace of this card type. |
 | 2 | `entryLabel` | `text` | — | User label associated with the entry. |
 | 3 | `groupName` | `text` | — | Text identifier selecting or naming the associated group. |
-| 4 | `kind` | `text` | — | Selects the kind for SuperelementDesignResp3. |
+| 4 | `kind` | `text` | — | Selects the kind for SuperelementDesignRespUserRoutine. |
 | 5 | `regionId` | `integer` | 0 | Identifier of the region on which the definition acts. |
 
 **Keyed sections in `groups`**
@@ -620,7 +620,7 @@ Begin each section with its key, then write its fixed fields and any counted lis
 | 1 | `superelementId` | `integer` | — | Identifier of the superelement associated with the entry. |
 | 2 | `constantLabel` | `text` | — | Text naming the constant. |
 
-**Section `DesignResp1`**
+**Section `DesignRespStructural`**
 
 **Repeated group `responses`**. Give the number of entries before their values.
 
@@ -639,7 +639,7 @@ Begin each section with its key, then write its fixed fields and any counted lis
 | 2 | `nodeId` | `integer` | — | Identifier of the grid point addressed by this record. |
 | 3 | `nodeComponents` | `integer` | — | Degrees of freedom selected at the associated grid point. |
 
-**Section `DesignPropRelation1`**
+**Section `DesignPropRelationLinear`**
 
 **Repeated group `propRelations`**. Give the number of entries before their values.
 
@@ -648,7 +648,7 @@ Begin each section with its key, then write its fixed fields and any counted lis
 | 1 | `superelementId` | `integer` | — | Identifier of the superelement associated with the entry. |
 | 2 | `propRelationId` | `integer` | — | Identifier selecting the property relation record or set. |
 
-**Section `DesignElemRelation1`**
+**Section `DesignElemRelationLinear`**
 
 **Repeated group `elemRelations`**. Give the number of entries before their values.
 
@@ -657,7 +657,7 @@ Begin each section with its key, then write its fixed fields and any counted lis
 | 1 | `superelementId` | `integer` | — | Identifier of the superelement associated with the entry. |
 | 2 | `elemRelationId` | `integer` | — | Identifier selecting the element relation record or set. |
 
-**Section `DesignMatRelation1`**
+**Section `DesignMatRelationLinear`**
 
 **Repeated group `matRelations`**. Give the number of entries before their values.
 
@@ -666,7 +666,7 @@ Begin each section with its key, then write its fixed fields and any counted lis
 | 1 | `superelementId` | `integer` | — | Identifier of the superelement associated with the entry. |
 | 2 | `matRelationId` | `integer` | — | Identifier selecting the material relation record or set. |
 
-**Section `DesignPropRelation2`**
+**Section `DesignPropRelationEquation`**
 
 **Repeated group `propRelations2`**. Give the number of entries before their values.
 
@@ -675,7 +675,7 @@ Begin each section with its key, then write its fixed fields and any counted lis
 | 1 | `superelementId` | `integer` | — | Identifier of the superelement associated with the entry. |
 | 2 | `propRelation2Id` | `integer` | — | Identifier selecting the property relation 2 record or set. |
 
-**Section `DesignElemRelation2`**
+**Section `DesignElemRelationEquation`**
 
 **Repeated group `elemRelations2`**. Give the number of entries before their values.
 
@@ -684,7 +684,7 @@ Begin each section with its key, then write its fixed fields and any counted lis
 | 1 | `superelementId` | `integer` | — | Identifier of the superelement associated with the entry. |
 | 2 | `elemRelation2Id` | `integer` | — | Identifier selecting the element relation 2 record or set. |
 
-**Section `DesignMatRelation2`**
+**Section `DesignMatRelationEquation`**
 
 **Repeated group `matRelations2`**. Give the number of entries before their values.
 
@@ -701,12 +701,12 @@ Begin each section with its key, then write its fixed fields and any counted lis
 | ---: | --- | --- | --- | --- |
 | 1 | `userData` | `text` | — | Application-defined data supplied to the consumer in record order. Written as one text field. |
 
-Accepted words: `All`, `Constant`, `DesignConstants`, `DesignElemRelation1`, `DesignElemRelation2`, `DesignMatRelation1`, `DesignMatRelation2`, `DesignNodes`, `DesignPropRelation1`, `DesignPropRelation2`, `DesignResp1`, `DesignVar`, `Element`, `Table`, `Through`, `UserData`.
+Accepted words: `All`, `Constant`, `DesignConstants`, `DesignElemRelationEquation`, `DesignElemRelationLinear`, `DesignMatRelationEquation`, `DesignMatRelationLinear`, `DesignNodes`, `DesignPropRelationEquation`, `DesignPropRelationLinear`, `DesignRespStructural`, `DesignVar`, `Element`, `Table`, `Through`, `UserData`.
 
 **Example record**
 
 ~~~text
-SuperelementDesignResp3;200;USRW;USRWT;WTUSER;;DesignVar;2;10;11;20;21;DesignResp1;2;10;13;20;23;UserData;1;SCALE1
+SuperelementDesignRespUserRoutine;200;USRW;USRWT;WTUSER;;DesignVar;2;10;11;20;21;DesignRespStructural;2;10;13;20;23;UserData;1;SCALE1
 ~~~
 
 [Model containing this record](../../../validation/models/read_only_superelements/se_parts_design_external_response_sol200.oos)
@@ -836,7 +836,7 @@ The following messages identify invalid input for the applicable field or form.
 SuperelementExternalBoundary;1001;123456;1004;123456;1007;123456
 ~~~
 
-[Model containing this record](../../../validation/models/superelements_parts/se_external_extrn_seload_sol101.oos)
+[Model containing this record](../../../validation/models/superelements_parts/se_external_boundary_load_sol101.oos)
 
 ## SuperelementFixedDofSet
 
@@ -875,13 +875,13 @@ SuperelementFixedDofSet;1;2;123456
 
 Reading the example gives `superelementId = 1`, `node1 = 2`, `components1 = 123456`.
 
-## SuperelementFixedDofSet1
+## SuperelementFixedDofSetList
 
 The degrees of freedom C of a list of exterior points of a superelement that are fixed (b-set).
 
 **Record format and fields**
 
-`SuperelementFixedDofSet1;superelementId;components;<nodes>`
+`SuperelementFixedDofSetList;superelementId;components;<nodes>`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
@@ -899,7 +899,7 @@ Accepted words: `All`, `Through`.
 **Example record**
 
 ~~~text
-SuperelementFixedDofSet1;1;123456;3
+SuperelementFixedDofSetList;1;123456;3
 ~~~
 
 [Model containing this record](../../../validation/models/superelements_parts/se_list_cms_sets_sol103.oos)
@@ -943,13 +943,13 @@ SuperelementFreeDofSet;1;4;123456
 
 Reading the example gives `superelementId = 1`, `node1 = 4`, `components1 = 123456`.
 
-## SuperelementFreeDofSet1
+## SuperelementFreeDofSetList
 
 The degrees of freedom C of a list of exterior points of a superelement that are free (c-set).
 
 **Record format and fields**
 
-`SuperelementFreeDofSet1;superelementId;components;<nodes>`
+`SuperelementFreeDofSetList;superelementId;components;<nodes>`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
@@ -973,7 +973,7 @@ The following messages identify invalid input for the applicable field or form.
 **Example record**
 
 ~~~text
-SuperelementFreeDofSet1;2;123456;12;13
+SuperelementFreeDofSetList;2;123456;12;13
 ~~~
 
 [Model containing this record](../../../validation/models/superelements_parts/se_list_cms_sets_sol103.oos)
@@ -1017,13 +1017,13 @@ SuperelementGeneralizedDofSet;1;1006;0
 
 Reading the example gives `superelementId = 1`, `node1 = 1006`, `components1 = 0`.
 
-## SuperelementGeneralizedDofSet1
+## SuperelementGeneralizedDofSetList
 
 The degrees of freedom C of a list of points that a superelement uses as generalized degrees of freedom (q-set).
 
 **Record format and fields**
 
-`SuperelementGeneralizedDofSet1;superelementId;components;<nodes>`
+`SuperelementGeneralizedDofSetList;superelementId;components;<nodes>`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
@@ -1041,7 +1041,7 @@ Accepted words: `All`, `Through`.
 **Example record**
 
 ~~~text
-SuperelementGeneralizedDofSet1;1;0;1001;Through;1005
+SuperelementGeneralizedDofSetList;1;0;1001;Through;1005
 ~~~
 
 [Model containing this record](../../../validation/models/superelements_parts/se_list_cms_sets_sol103.oos)
@@ -1158,7 +1158,7 @@ Accepted words: `All`, `Column`, `ColumnNumber`, `Constant`, `Element`, `Label`,
 SuperelementLoadScale;11;1.;100;1.;ColumnNumber;1
 ~~~
 
-[Model containing this record](../../../validation/models/superelements_parts/se_external_extrn_seload_sol101.oos)
+[Model containing this record](../../../validation/models/superelements_parts/se_external_boundary_load_sol101.oos)
 
 Reading the example gives `id = 11`, `scaleFactor = 1.`.
 
@@ -1362,13 +1362,13 @@ SuperelementUserDofSet;1;U4;101;123456;102;3
 
 Reading the example gives `superelementId = 1`, `setName = U4`, `node1 = 101`, `components1 = 123456`.
 
-## SuperelementUserDofSet1
+## SuperelementUserDofSetList
 
 The degrees of freedom C of a list of points of a superelement in a set the user names.
 
 **Record format and fields**
 
-`SuperelementUserDofSet1;superelementId;setName;components;<nodes>`
+`SuperelementUserDofSetList;superelementId;setName;components;<nodes>`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
@@ -1387,7 +1387,7 @@ Accepted words: `All`, `Through`.
 **Example record**
 
 ~~~text
-SuperelementUserDofSet1;1;U4;3;104;Through;106
+SuperelementUserDofSetList;1;U4;3;104;Through;106
 ~~~
 
 [Model containing this record](../../../validation/models/superelements_parts/se_list_cms_sets_sol103.oos)

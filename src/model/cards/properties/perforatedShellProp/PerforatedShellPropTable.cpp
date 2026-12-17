@@ -8,7 +8,7 @@ namespace oor::model
 namespace
 {
 
-constexpr int LAST_FIELD = 9; // HOMG, on the second line
+constexpr int LAST_FIELD = 9; // homogenization, on the second line
 
 } // namespace
 

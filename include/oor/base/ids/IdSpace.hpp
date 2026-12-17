@@ -8,7 +8,7 @@
 namespace oor::base
 {
 
-// The ID spaces of a model. All element types share one EID space (in three classes: IdClass), likewise properties,
+// The ID spaces of a model. All element types share one id space (in three classes: IdClass), likewise properties,
 // materials, coordinate systems and methods; dynamic tables, material tables, stress tables, heat tables, damping
 // tables and random tables have separate spaces. Categories
 // of the long tail have no cross-type space: an ID is unique per card type there (IdSpace::PerCardType).
@@ -22,27 +22,27 @@ enum class IdSpace
     Method,
     DynamicTable,
     MaterialTable,
-    // TableStress1 and TableStressTemperature: the tables of stress dependent properties (IsoMatStressDependent,
+    // TableStress and TableStressTemperature: the tables of stress dependent properties (IsoMatStressDependent,
     // CreepMat, HyperelasticPolynomialMat, ...)
     StressTable,
-    HeatTable,   // TableHeat1 and TableHeatTwoVariables: the tables of convection coefficients
-    HybridDampingRotorOptionsTable, // TableModalDamping1: the modal damping tables (Case Control SDAMPING)
-    // TableRandomSpectrum1 and TableGustSpectrum: the power spectral density tables (RandomSpectralDensity)
+    HeatTable,                      // TableHeat and TableHeatTwoVariables: the tables of convection coefficients
+    HybridDampingRotorOptionsTable, // TableModalDamping: the modal damping tables (Case Control ModalDampingSelection)
+    // TableRandomSpectrum and TableGustSpectrum: the power spectral density tables (RandomSpectralDensity)
     RandomTable,
-    // HeatIsoMat and HeatAnisoMat: the heat transfer materials. Apart from the structural MID space: the format
-    // reference lets a HeatIsoMat or HeatAnisoMat have the ID of an IsoMat, AnisoMat2D or AxisymOrthoMat (a coupled
+    // HeatIsoMat and HeatAnisoMat: the heat transfer materials. Apart from the structural id space: the format
+    //  lets a HeatIsoMat or HeatAnisoMat have the ID of an IsoMat, AnisoMat2D or AxisymOrthoMat (a coupled
     // model has both), and they must be unique with respect to each other
     ThermalMaterial,
-    // HeatSurfaceSide, HeatSurfaceNodes and HeatSurfaceProperty: the heat transfer surface elements. Apart from the
+    // HeatSurfaceSide, HeatSurfaceNodes and HeatSurfacePointOrLine: the heat transfer surface elements. Apart from the
     // conduction elements: a SolidHexa 1 may have the HeatSurfaceSide 1 to 6 on its sides
     SurfaceElement,
-    // AeroLiftingPanel1 to AeroPistonPanel5: the aerodynamic macro elements. Apart from the structural elements (the
-    // format
+    // AeroLiftingPanel, AeroBody, AeroMachBoxPanel, AeroStripPanel, AeroPistonPanel: the aerodynamic macro elements.
+    // Apart from the structural elements (the format
     AeroElement,
-                 // reference lets the boxes of an AeroLiftingPanel1 overlap the IDs of the structure) and unique with
-                 // respect to each other; the boxes of a CAERO take the IDs from its EID on (the AeroBox reference
-                 // target)
-    // AeroLiftingPanelProp1 to AeroPistonProp5: the properties a CAERO names, one number space for the five cards
+    // reference lets the boxes of an AeroLiftingPanel overlap the IDs of the structure) and unique with
+    // respect to each other; the boxes of an aerodynamic panel or body take the IDs from its id on (the AeroBox
+    // reference target) AeroLiftingPanelProp, AeroBodyProp, AeroMachBoxProp, AeroStripProp, AeroPistonProp: the
+    // properties an aerodynamic panel or body names, one number space for the five cards
     AeroProperty,
     PerCardType,
     // the ID is a set ID shared by several cards (PointForceLoad, SinglePointConstrList, ...): not unique, cards are
@@ -75,9 +75,9 @@ enum class IdClass : std::uint8_t
     BeamProperty,       // BeamProp, BeamShapeProp, BeamLumpedAreaProp, BeamArbitrarySectionProp
     RodProperty,        // RodProp, BeltProp
     TubeProperty,       // TubeProp
-    BushProperty,       // BushProp
+    BushProperty,       // BushingProp
     SpringProperty,     // SpringProp, SpringPropTable
-    DamperProperty,     // DamperProp, HeatCapacityProp5
+    DamperProperty,     // DamperProp, HeatCapacityProp
     ViscousDamperProperty, // ViscousDamperProp, ViscousDamperPropNonlinear
     ShearPanelProperty, // ShearPanelProp
     MassProperty,       // MassProp

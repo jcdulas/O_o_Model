@@ -97,7 +97,7 @@ Begin each section with its key, then write its fixed fields and any counted lis
 | ---: | --- | --- | --- | --- |
 | 1 | `node` | `integer` | — | Grid point to which this entry applies. |
 
-Accepted words: `Elems`, `List`, `Nodes`, `Set`, `TypedListSet3`.
+Accepted words: `Elems`, `List`, `Nodes`, `Set`, `TypedIdList`.
 
 **Model diagnostics**
 
@@ -113,7 +113,7 @@ The following messages identify invalid input for the applicable field or form.
 BoltPretension;1;1001;0;;;;0.;List;Elems;4;1;2;3;4
 ~~~
 
-[Model containing this record](../../../validation/models/nonlinear_contact/sol400_bolt1_pretension.oos)
+[Model containing this record](../../../validation/models/nonlinear_contact/sol400_bolt_pretension.oos)
 
 Reading the example gives `id = 1`, `controlNode = 1001`, `form = 0`, `offset = 0.`.
 
@@ -710,37 +710,7 @@ The following messages identify invalid input for the applicable field or form.
 ContactBody;1;ThreeDimensional;Deformable;1
 ~~~
 
-[Model containing this record](../../../validation/models/glued_contact/glued_pcomp_z0.oos)
-
-## ContactBody1
-
-A flexible or rigid contact body, the new form of [ContactBody](nonlinear_contact.md#contactbody).
-
-**Record format and fields**
-
-`ContactBody1;id;bodyParamsId;dimension;behavior;surfaceId;rigidMotionId;forceReferencePoint`
-
-| Position | Field | Type | Default | Meaning and conventions |
-| ---: | --- | --- | --- | --- |
-| 1 | `id` | `integer` | Required | Identifier in the namespace of this card type. |
-| 2 | `bodyParamsId` | `integer` | 0 | Identifier selecting the body params record or set. |
-| 3 | `dimension` | `text` | — | Spatial dimension or section dimension according to the selected entry. |
-| 4 | `behavior` | `text` | — | Selects the assumed response of the body or contact formulation. |
-| 5 | `surfaceId` | `integer` | 0 | Identifier selecting the surface record or set. |
-| 6 | `rigidMotionId` | `integer` | 0 | Identifier selecting the rigid motion record or set. |
-| 7 | `forceReferencePoint` | `integer` | 0 | The reference point of the resultant contact force: -1 origin, 0 centroid of the body. |
-
-Accepted words: `Deformable`, `HeatTransfer`, `Rigid`, `Symmetric`, `ThreeDimensional`, `TwoDimensional`.
-
-**Example record**
-
-~~~text
-ContactBody1;2;;TwoDimensional;Rigid;70;20
-~~~
-
-[Model containing this record](../../../validation/models/nonlinear_contact/sol400_planar_rigid_curves.oos)
-
-Reading the example gives `id = 2`, `dimension = TwoDimensional`, `behavior = Rigid`, `surfaceId = 70`.
+[Model containing this record](../../../validation/models/glued_contact/glued_composite_offset.oos)
 
 ## ContactBodyChange
 
@@ -854,6 +824,36 @@ ContactBodyParams;5;FrictionCoefficient;0.1;InterfaceSubtype;0
 [Model containing this record](../../../validation/models/nonlinear_contact/sol400_rigid_tools.oos)
 
 Reading the example gives `id = 5`.
+
+## ContactBodyWithParams
+
+A flexible or rigid contact body, the new form of [ContactBody](nonlinear_contact.md#contactbody).
+
+**Record format and fields**
+
+`ContactBodyWithParams;id;bodyParamsId;dimension;behavior;surfaceId;rigidMotionId;forceReferencePoint`
+
+| Position | Field | Type | Default | Meaning and conventions |
+| ---: | --- | --- | --- | --- |
+| 1 | `id` | `integer` | Required | Identifier in the namespace of this card type. |
+| 2 | `bodyParamsId` | `integer` | 0 | Identifier selecting the body params record or set. |
+| 3 | `dimension` | `text` | — | Spatial dimension or section dimension according to the selected entry. |
+| 4 | `behavior` | `text` | — | Selects the assumed response of the body or contact formulation. |
+| 5 | `surfaceId` | `integer` | 0 | Identifier selecting the surface record or set. |
+| 6 | `rigidMotionId` | `integer` | 0 | Identifier selecting the rigid motion record or set. |
+| 7 | `forceReferencePoint` | `integer` | 0 | The reference point of the resultant contact force: -1 origin, 0 centroid of the body. |
+
+Accepted words: `Deformable`, `HeatTransfer`, `Rigid`, `Symmetric`, `ThreeDimensional`, `TwoDimensional`.
+
+**Example record**
+
+~~~text
+ContactBodyWithParams;2;;TwoDimensional;Rigid;70;20
+~~~
+
+[Model containing this record](../../../validation/models/nonlinear_contact/sol400_planar_rigid_curves.oos)
+
+Reading the example gives `id = 2`, `dimension = TwoDimensional`, `behavior = Rigid`, `surfaceId = 70`.
 
 ## ContactBoxRegion
 
@@ -1379,9 +1379,46 @@ Accepted parameter names: `AdaptiveContactSurface`, `AugmentationDistance`, `Aut
 ContactPairGeomParams;20;GlueOption;1;GlueSeparationOption;0
 ~~~
 
-[Model containing this record](../../../validation/models/nonlinear_contact/sol400_vcct_unglue_dcb.oos)
+[Model containing this record](../../../validation/models/nonlinear_contact/sol400_crack_closure_unglue_dcb.oos)
 
 Reading the example gives `id = 20`.
+
+## ContactPairList
+
+The contact table of a load case, a list of [ContactPair](nonlinear_contact.md#contactpair) contact pairs.
+
+**Record format and fields**
+
+`ContactPairList;id;<pairs>`
+
+| Position | Field | Type | Default | Meaning and conventions |
+| ---: | --- | --- | --- | --- |
+| 1 | `id` | `integer` | 0 | Identifier in the namespace of this card type. |
+
+**Repeated group `pairs`**. Repeat these fields in order for each entry.
+
+| Position | Field | Type | Default | Meaning and conventions |
+| ---: | --- | --- | --- | --- |
+| 1 | `pairId` | `any` | — | Identifier selecting the pair record or set. |
+
+Accepted words: `By`, `Through`.
+
+**Model diagnostics**
+
+The following messages identify invalid input for the applicable field or form.
+
+- `pairIds` — the table needs at least one contact pair.
+- `pairIds` — the first entry must be the ID of a contact pair, not a range.
+
+**Example record**
+
+~~~text
+ContactPairList;1;11;12;13
+~~~
+
+[Model containing this record](../../../validation/models/nonlinear_contact/sol400_planar_rigid_curves.oos)
+
+Reading the example gives `id = 1`.
 
 ## ContactPairPhysicalParams
 
@@ -1967,43 +2004,6 @@ ContactTable;1;;;;;;Secondary;2;;;;;3;;;;;;;;;;;;;;;;;;;;;;;;;Primary;1;1
 
 Reading the example gives `id = 1`.
 
-## ContactTable1
-
-The contact table of a load case, a list of [ContactPair](nonlinear_contact.md#contactpair) contact pairs.
-
-**Record format and fields**
-
-`ContactTable1;id;<pairs>`
-
-| Position | Field | Type | Default | Meaning and conventions |
-| ---: | --- | --- | --- | --- |
-| 1 | `id` | `integer` | 0 | Identifier in the namespace of this card type. |
-
-**Repeated group `pairs`**. Repeat these fields in order for each entry.
-
-| Position | Field | Type | Default | Meaning and conventions |
-| ---: | --- | --- | --- | --- |
-| 1 | `pairId` | `any` | — | Identifier selecting the pair record or set. |
-
-Accepted words: `By`, `Through`.
-
-**Model diagnostics**
-
-The following messages identify invalid input for the applicable field or form.
-
-- `pairIds` — the table needs at least one contact pair.
-- `pairIds` — the first entry must be the ID of a contact pair, not a range.
-
-**Example record**
-
-~~~text
-ContactTable1;1;11;12;13
-~~~
-
-[Model containing this record](../../../validation/models/nonlinear_contact/sol400_planar_rigid_curves.oos)
-
-Reading the example gives `id = 1`.
-
 ## ContactTrimCurve
 
 The geometry of a trimming curve of a NURBS surface of a rigid contact body.
@@ -2092,7 +2092,7 @@ The following messages identify invalid input for the applicable field or form.
 ContactUnglueNodes;10;2;500;Through;502;600;Through;602
 ~~~
 
-[Model containing this record](../../../validation/models/nonlinear_contact/sol400_vcct_unglue_dcb.oos)
+[Model containing this record](../../../validation/models/nonlinear_contact/sol400_crack_closure_unglue_dcb.oos)
 
 Reading the example gives `id = 10`, `bodyId = 2`.
 
@@ -2139,7 +2139,7 @@ Begin each section with its key, then write its fixed fields and any counted lis
 | ---: | --- | --- | --- | --- |
 | 1 | `textValue` | `text` | — | Literal character value assigned to the selected item. |
 
-Accepted words: `ContactBody`, `ContactBody1`, `IntegerData`, `RealData`, `TextData`.
+Accepted words: `ContactBody`, `ContactBodyWithParams`, `IntegerData`, `RealData`, `TextData`.
 
 **Model diagnostics**
 
@@ -2188,7 +2188,7 @@ A crack for the virtual crack closure technique, with the options of its growth,
 | ---: | --- | --- | --- | --- |
 | 1 | `node` | `any` | — | Grid point to which this entry applies. |
 
-Accepted words: `By`, `Constant`, `Element`, `Table`, `Through`, `TypedListSet3`.
+Accepted words: `By`, `Constant`, `Element`, `Table`, `Through`, `TypedIdList`.
 
 **Example record**
 
@@ -2196,7 +2196,7 @@ Accepted words: `By`, `Constant`, `Element`, `Table`, `Through`, `TypedListSet3`
 CrackClosureCrack;1;1;2;2;1;1;0.;0.3;;;0;;;;503;603
 ~~~
 
-[Model containing this record](../../../validation/models/nonlinear_contact/sol400_vcct_unglue_dcb.oos)
+[Model containing this record](../../../validation/models/nonlinear_contact/sol400_crack_closure_unglue_dcb.oos)
 
 Reading the example gives `setId = 1`, `crackId = 1`, `propagationKind = 2`, `growthMethod = 2`.
 
@@ -2253,18 +2253,18 @@ NonlinearAdaptiveStepping;30;Stepping;0.1;1.5;0.01;0.5;1000;10;1.2
 
 Reading the example gives `id = 30`.
 
-## NonlinearBushForceTables
+## NonlinearBushingForceTables
 
 Defines the speed-dependent matrix of force tables referenced by a nonlinear bushing load.
 
 **Record format and fields**
 
-`NonlinearBushForceTables;id;form;minimumFreq;maximumFreq;termTable11;termTable12;termTable13;termTable14;termTable15;termTable16;termTable21;termTable22;termTable23;termTable24;termTable25;termTable26;termTable31;termTable32;termTable33;termTable34;termTable35;termTable36;termTable41;termTable42;termTable43;termTable44;termTable45;termTable46;termTable51;termTable52;termTable53;termTable54;termTable55;termTable56;termTable61;termTable62;termTable63;termTable64;termTable65;termTable66`
+`NonlinearBushingForceTables;id;form;minimumFreq;maximumFreq;termTable11;termTable12;termTable13;termTable14;termTable15;termTable16;termTable21;termTable22;termTable23;termTable24;termTable25;termTable26;termTable31;termTable32;termTable33;termTable34;termTable35;termTable36;termTable41;termTable42;termTable43;termTable44;termTable45;termTable46;termTable51;termTable52;termTable53;termTable54;termTable55;termTable56;termTable61;termTable62;termTable63;termTable64;termTable65;termTable66`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
 | 1 | `id` | `integer` | Required | Identifier in the namespace of this card type. |
-| 2 | `form` | `text` | — | Selects the form for NonlinearBushForceTables. |
+| 2 | `form` | `text` | — | Selects the form for NonlinearBushingForceTables. |
 | 3 | `minimumFreq` | `real` | 0.0 | Lowest frequency of the selected interval (inverse time). |
 | 4 | `maximumFreq` | `real` | — | Highest frequency of the selected interval (inverse time). |
 | 5 | `termTable11` | `integer` | — | Table identifier associated with term 11 in the specified relation. |
@@ -2309,20 +2309,20 @@ Accepted words: `AsymmetricForm`, `Constant`, `DiagonalForm`, `Element`, `Symmet
 **Example record**
 
 ~~~text
-NonlinearBushForceTables;21;DiagonalForm;100.;800.;501;502
+NonlinearBushingForceTables;21;DiagonalForm;100.;800.;501;502
 ~~~
 
 [Model containing this record](../../../validation/models/nonlinear_harmonic/sol128_bushing_continuation.oos)
 
 Reading the example gives `id = 21`, `form = DiagonalForm`, `minimumFreq = 100.`, `maximumFreq = 800.`.
 
-## NonlinearBushLoad3D
+## NonlinearBushingLoad3D
 
 Applies a nonlinear three-dimensional force between coincident grid points as a function of relative displacement, velocity and rotor speed.
 
 **Record format and fields**
 
-`NonlinearBushLoad3D;setId;nodeA;nodeB;loadId1;loadId2`
+`NonlinearBushingLoad3D;setId;nodeA;nodeB;loadId1;loadId2`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
@@ -2337,7 +2337,7 @@ Accepted words: `Constant`, `Element`, `Table`.
 **Example record**
 
 ~~~text
-NonlinearBushLoad3D;100;1;2;21;22
+NonlinearBushingLoad3D;100;1;2;21;22
 ~~~
 
 [Model containing this record](../../../validation/models/nonlinear_harmonic/sol128_bushing_continuation.oos)
@@ -2544,7 +2544,7 @@ Reading the example gives `setId = 100`, `nodeA = 1`, `nodeB = 2`, `plane = Plan
 **Referenced records in this example**
 
 - [Node](nodes.md#node) via `nodeA = 1`, `nodeB = 2`.
-- [TableDynamic1](tables.md#tabledynamic1) via `clearanceTableId = 402`, `frictionTableId = 403`.
+- [TableDynamic](tables.md#tabledynamic) via `clearanceTableId = 402`, `frictionTableId = 403`.
 
 ## NonlinearSqueezeFilmDamper
 
@@ -2742,7 +2742,7 @@ The following messages identify invalid input for the applicable field or form.
 NonlinearStepControl;1;1.;;AdaptiveStepping;0.1;1.E-4;0.25
 ~~~
 
-[Model containing this record](../../../validation/models/nonlinear_contact/sol400_vcct_unglue_dcb.oos)
+[Model containing this record](../../../validation/models/nonlinear_contact/sol400_crack_closure_unglue_dcb.oos)
 
 Reading the example gives `id = 1`, `totalTime = 1.`.
 

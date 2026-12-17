@@ -16,8 +16,8 @@ namespace
 
 constexpr int LAST_FIELD = 16;
 
-// The field of the grid point of each pair: G1 and G2 end the first line, the other pairs are on the second one. The
-// components are in the field after it.
+// The field of the grid point of each pair: node1 and node2 end the first line, the other pairs are on the second one.
+// The components are in the field after it.
 constexpr std::array<int, AeroRigidSplineCard::MAX_PAIRS> GRID_FIELDS{5, 7, 9, 11, 13, 15};
 constexpr std::array<const char*, AeroRigidSplineCard::MAX_PAIRS> GRID_NAMES{"node1", "node2", "node3",
                                                                              "node4", "node5", "node6"};

@@ -9,10 +9,9 @@ namespace oor::model
 
 // One Rod2InlineSection card: a rod element with its own area and torsional constant, no property entry.
 //
-// Card layout:
-//   Rod2InlineSection  EID  G1  G2  MID  A  J  C  NSM
+// Record: Rod2InlineSection;id;node1;node2;matId;area;torsionConstant;torsionStressCoefficient;nonStructMass
 //
-// A, J, C and NSM are blank (0.0) when the card gives no value.
+// area, torsionConstant, torsionStressCoefficient and nonStructMass are blank (0.0) when the card gives no value.
 struct Rod2InlineSectionCard
 {
     base::EntityId id = 0;

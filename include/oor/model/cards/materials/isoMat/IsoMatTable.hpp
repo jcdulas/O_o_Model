@@ -17,8 +17,8 @@ struct IsoMatFormat
     [[nodiscard]] static std::optional<IsoMatCard> read(FieldReader& reader);
     static void write(const IsoMatCard& card, FieldWriter& writer);
 
-    // Fills in the blank one of E, G, NU from the other two, as the format says; nullopt when E and G are both blank.
-    // The fields left blank are noted in `blankFields`.
+    // Fills in the blank one of youngsModulus, shearModulus, poissonRatio from the other two, as the format says;
+    // nullopt when youngsModulus and shearModulus are both blank. The fields left blank are noted in `blankFields`.
     [[nodiscard]] static bool resolve(std::optional<double> youngsModulus, std::optional<double> shearModulus,
                                       std::optional<double> poissonRatio, IsoMatCard& card);
 };
@@ -90,7 +90,8 @@ private:
     Column<double> m_compressionAllowable;
     Column<double> m_shearAllowable;
     Column<base::EntityId> m_stressFrameId;
-    Column<std::uint8_t> m_blankFields; // IsoMatCard::BLANK_* bits; nothing stored while every card gives E, G and NU
+    Column<std::uint8_t> m_blankFields; // IsoMatCard::BLANK_* bits; nothing stored while every card gives
+                                        // youngsModulus, shearModulus and poissonRatio
 };
 
 } // namespace oor::model

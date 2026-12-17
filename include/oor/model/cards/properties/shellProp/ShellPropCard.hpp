@@ -9,13 +9,12 @@ namespace oor::model
 
 // One ShellProp card: the property of a shell element (membrane, bending, transverse shear, coupling).
 //
-// Card layout:
-//   ShellProp  PID  MID1  T  MID2  12I/T**3  MID3  TS/T  NSM
-//              Z1   Z2  MID4
+// Record: ShellProp;id;membraneMatId;thickness;bendingMatId;bendingStiffnessRatio;shearMatId;shearThicknessRatio;
+//     nonStructMass;fiberDistance1;fiberDistance2;couplingMatId
 //
-// A blank material is stored as 0 (none); MID2 may also be -1. Z1 and Z2 stay empty when blank: they
-// are then -T/2 and +T/2 of the thickness of each element, which may be its own
-// (the Ti of a ShellQuad4), so no number of the property stands for them.
+// A blank material is stored as 0 (none); bendingMatId may also be -1. fiberDistance1 and fiberDistance2 stay empty
+// when blank: they are then -T/2 and +thickness/2 of the thickness of each element, which may be its own (the
+// thickness<i> of a ShellQuad4), so no number of the property stands for them.
 struct ShellPropCard
 {
     base::EntityId id = 0;

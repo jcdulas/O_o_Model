@@ -82,7 +82,7 @@ ComplexEigenMethodRegion readRegion(FieldReader& reader, ComplexMethod method, i
         region.regionWidth = reader.real(first + 4, "regionWidth", 1.0);
         region.estimatedModeCount = reader.integer(first + 5, "estimatedModeCount", 0);
     }
-    // A blank NDJ is 3 * NEJ for the inverse power method: stored resolved.
+    // A blank desiredModeCount is 3 * estimatedModeCount for the inverse power method: stored resolved.
     region.desiredModeCount =
         reader.integer(first + 6, "desiredModeCount", method == ComplexMethod::Inv ? 3 * region.estimatedModeCount : 0);
     if (!reader.isBlank(first + 7))
@@ -247,7 +247,7 @@ void ComplexEigenMethodFormat::write(const ComplexEigenMethodCard& card, FieldWr
                 writer.integer(first + 5, region.estimatedModeCount);
         }
         if (region.desiredModeCount !=
-            0) // 3 * NEJ for the inverse power method when blank: written whenever it has a value
+            0) // 3 * estimatedModeCount for the inverse power method when blank: written whenever it has a value
             writer.integer(first + 6, region.desiredModeCount);
         first += REGION_FIELDS;
     }
@@ -255,7 +255,7 @@ void ComplexEigenMethodFormat::write(const ComplexEigenMethodCard& card, FieldWr
 
 void ComplexEigenMethodTable::visitReferences(std::uint32_t row, ReferenceVisitor& visitor)
 {
-    // G is a grid or a scalar point, which may be named without a ScalarPoint.
+    // normNode is a grid or a scalar point, which may be named without a ScalarPoint.
     if (m_normNode.get(row) != 0)
         m_normNode.set(row, visitor.visit("normNode", ReferenceTarget::ScalarOrGridPoint, m_normNode.get(row)));
 }

@@ -1,9 +1,9 @@
 // Checks of the cards that connect modules (ModuleFastener, ModuleMultiPointConstr, ModuleRigidBodyStar,
-// ModuleRigidInterpolation, ModuleRigidJoint, ModuleRigidRod, ModuleSeam and ModuleWeld). A module is a BEGIN MODULE
-// section of the deck, which the library keeps as text: module 0 (a blank field) is the main Bulk Data, and only an ID
-// that a card places there is a reference to look up. Per card: the fields in their format reference positions, the
-// defaults, the references the card lists (and which of them depend on a module), the renumbering of the spaces the
-// references name, the refused values and the round trip through the three formats.
+// ModuleRigidInterpolation, ModuleRigidJoint, ModuleRigidRod, ModuleSeam and ModuleWeld). A module is a
+// [model;ModuleSection] section of the deck, which the library keeps as text: module 0 (a blank field) is the main Bulk
+// Data, and only an ID that a card places there is a reference to look up. Per card: the fields in their format
+// positions, the defaults, the references the card lists (and which of them depend on a module), the renumbering of the
+// spaces the references name, the refused values and the round trip through the three formats.
 
 #include "oor/model/cards/constraints/multiPointConstr/MultiPointConstrTable.hpp"
 #include "oor/model/cards/nodes/moduleFastener/ModuleFastenerTable.hpp"
@@ -83,7 +83,7 @@ TEST_CASE("a ModuleFastener puts its two patches in modules, takes its element n
     REQUIRE((property.moduleIdA == 13 && property.moduleIdB == 23 && !property.location.has_value()));
     const ModuleFastenerCard element = cardAt<ModuleFastenerTable>(model, 1);
     REQUIRE((element.type == ModuleFastenerType::Element && element.moduleIdA == 14 && element.moduleIdB == 16));
-    // A blank PID is the element number and a blank module is the main Bulk Data.
+    // A blank propId is the element number and a blank module is the main Bulk Data.
     const ModuleFastenerCard blank = cardAt<ModuleFastenerTable>(model, 2);
     REQUIRE((blank.propId == 8 && blank.nodeA == 9 && blank.moduleIdA == 0 && blank.moduleIdB == 0));
     const ModuleFastenerCard located = cardAt<ModuleFastenerTable>(model, 3);
@@ -93,8 +93,8 @@ TEST_CASE("a ModuleFastener puts its two patches in modules, takes its element n
     requireRoundTrip(model);
     // The property is resolved: it is always written.
 
-    // PID names a FastenerProp; IDA and IDB are looked up only in the module that is the main Bulk Data, and name
-    // properties or elements as TYPE says; the three grid points are in the main Bulk Data.
+    // id names a FastenerProp; patchIdA and patchIdB are looked up only in the module that is the main Bulk Data, and
+    // name properties or elements as kind says; the three grid points are in the main Bulk Data.
     const RecordingVisitor modules = referencesOf<ModuleFastenerTable>(model, 0);
     REQUIRE(modules.fields == std::vector<std::string>{"propId", "spotNode"});
     REQUIRE(modules.targets == std::vector<ReferenceTarget>{ReferenceTarget::Property, ReferenceTarget::Node});
@@ -173,7 +173,8 @@ TEST_CASE("a ModuleFastener needs its location, refuses what its layout does not
     expectInvalid("ModuleFastener;8;;Property;;2;3", "patchIdA");
     expectInvalid("ModuleFastener;8;;Property;1;;3", "patchIdB");
     expectInvalid("ModuleFastener;8;;Property;1;2;-3", "spotNode");
-    expectInvalid("ModuleFastener;8;;Property;1;2", "spotNode"); // the location is GS, GA or XS, YS and ZS
+    expectInvalid("ModuleFastener;8;;Property;1;2",
+                  "spotNode"); // the location is spotNode, nodeA or locationX, locationY and locationZ
     expectInvalid("ModuleFastener;8;;Property;1;2;3;;;1.;2.", "xStation");
     expectInvalid("ModuleFastener;8;;Property;1;2;3;;;;;;-1", "moduleIdA");
     expectInvalid("ModuleFastener;8;;Property;1;2;3;;;;;;3;-1", "moduleIdB");
@@ -211,7 +212,7 @@ TEST_CASE("a ModuleMultiPointConstr has a point of a module in each term and is 
     REQUIRE(example.terms.size() == 3);
     REQUIRE((example.terms[0].point == ModuleId{12, 37} && example.terms[0].component == 3 &&
              example.terms[0].coefficient == 5.4));
-    // A blank component is 0: the format reference leaves it blank for a scalar point.
+    // A blank component is 0: the format leaves it blank for a scalar point.
     REQUIRE((example.terms[1].point == ModuleId{14, 6} && example.terms[1].component == 0 &&
              example.terms[1].coefficient == 3.86));
     REQUIRE((example.terms[2].point == ModuleId{23, 2} && example.terms[2].component == 4 &&
@@ -226,13 +227,13 @@ TEST_CASE("a ModuleMultiPointConstr has a point of a module in each term and is 
     REQUIRE(visitor.fields == std::vector<std::string>{"node", "node"});
     REQUIRE(visitor.targets == std::vector<ReferenceTarget>(2, ReferenceTarget::Node));
 
-    // The ModuleMultiPointConstr is a set of the constraints that the Case Control MPC command selects, with the
-    // MultiPointConstr cards of its number.
+    // The ModuleMultiPointConstr is a set of the constraints that the Case Control MultiPointConstrSelection command
+    // selects, with the MultiPointConstr cards of its number.
     REQUIRE(unresolvedIn(model) == 0);
     Renumbering::apply(model, RenumberSpace::ConstraintSet, Renumbering::offset(1000));
     REQUIRE((cardAt<ModuleMultiPointConstrTable>(model, 0).id == 53201 &&
              cardAt<ModuleMultiPointConstrTable>(model, 1).id == 53202));
-    REQUIRE(cardAt<MultiPointConstrTable>(model).id == 53202); // the MPC of the same set moves with it
+    REQUIRE(cardAt<MultiPointConstrTable>(model).id == 53202); // the MultiPointConstr of the same set moves with it
     REQUIRE(globalCommand(model, "MultiPointConstrSelection") == 53201);
     Renumbering::apply(model, RenumberSpace::Node, Renumbering::offset(100));
     REQUIRE((cardAt<ModuleMultiPointConstrTable>(model, 1).terms[0].point == ModuleId{0, 105} &&
@@ -275,8 +276,10 @@ TEST_CASE("the terms of a ModuleMultiPointConstr follow each other from field 9 
 // -------------------------------------------------------------------------------------------------------------
 // ModuleRigidBodyStar
 
-TEST_CASE("a ModuleRigidBodyStar pairs each dependent grid point with its module and ends with ALPHA and TREF",
-          "[model][cards][modules]")
+TEST_CASE(
+    "a ModuleRigidBodyStar pairs each dependent grid point with its module and ends with alphaCoefficient and "
+    "referenceTemperature",
+    "[model][cards][modules]")
 {
     Model model = readBulk(
         "ModuleRigidBodyStar;9;301;4;13;401;20;402;22;402;24;403;25;403;26;7.5E-6\n"
@@ -291,7 +294,8 @@ TEST_CASE("a ModuleRigidBodyStar pairs each dependent grid point with its module
     const ModuleRigidBodyStarCard both = cardAt<ModuleRigidBodyStarTable>(model, 1);
     REQUIRE((both.alphaCoefficient == 1.2e-5 && both.referenceTemperature == 20.0 &&
              both.dependents == Pairs{{1, 6}, {2, 7}}));
-    // A blank ALPHA before a TREF; a blank module is the main Bulk Data; the digits of CM are put in order.
+    // A blank alphaCoefficient before a referenceTemperature; a blank module is the main Bulk Data; the digits of CM
+    // are put in order.
     const ModuleRigidBodyStarCard tref = cardAt<ModuleRigidBodyStarTable>(model, 2);
     REQUIRE((tref.alphaCoefficient == 0.0 && tref.referenceTemperature == 300.0 && tref.components == 123 &&
              tref.independentModuleId == 7));
@@ -315,7 +319,7 @@ TEST_CASE("a ModuleRigidBodyStar pairs each dependent grid point with its module
         "Node;5;;0.;0.;0.\nNode;6;;1.;0.;0.\nModuleRigidBodyStar;12;;5;1;;6\nModuleRigidBodyStar;13;3;5;1;3;6");
     REQUIRE(unresolvedFields<ModuleRigidBodyStarTable>(resolved, 0).empty());
     REQUIRE(unresolvedFields<ModuleRigidBodyStarTable>(resolved, 1)
-                .empty()); // GN is in module 3, which the model does not hold
+                .empty()); // independentNode is in module 3, which the model does not hold
     Renumbering::apply(resolved, RenumberSpace::Node, Renumbering::offset(100));
     REQUIRE((cardAt<ModuleRigidBodyStarTable>(resolved, 0).independentNode == 105 &&
              cardAt<ModuleRigidBodyStarTable>(resolved, 0).dependents == Pairs{{0, 106}}));
@@ -340,9 +344,11 @@ TEST_CASE("a ModuleRigidBodyStar refuses an unpaired module, a bad component set
 // -------------------------------------------------------------------------------------------------------------
 // ModuleRigidInterpolation
 
-TEST_CASE("a ModuleRigidInterpolation has weighted groups of pairs, a UM part of triples and ALPHA, each on a line of "
-          "its own",
-          "[model][cards][modules]")
+TEST_CASE(
+    "a ModuleRigidInterpolation has weighted groups of pairs, a dependentList part of triples and alphaCoefficient, "
+    "each on a line of "
+    "its own",
+    "[model][cards][modules]")
 {
     Model model = readBulk(
         "ModuleRigidInterpolation;24;2000;200;1236;30;1.;123;301;1;302;3;303;5;3.6;1;301;2;302;4;303;6;4.4;2;301;7;302;"
@@ -358,7 +364,7 @@ TEST_CASE("a ModuleRigidInterpolation has weighted groups of pairs, a UM part of
     REQUIRE(example.groups[1] == ModuleRigidInterpolationGroup{3.6, 1, Pairs{{301, 2}, {302, 4}, {303, 6}}});
     REQUIRE(example.groups[2] == ModuleRigidInterpolationGroup{4.4, 2, Pairs{{301, 7}, {302, 8}, {303, 9}}});
     REQUIRE(example.groups[3] == ModuleRigidInterpolationGroup{6.3, 1, Pairs{{304, 15}, {305, 16}}});
-    // UM: two triples on a line, the first field of every line but the first blank.
+    // dependentMarker: two triples on a line, the first field of every line but the first blank.
     REQUIRE(example.dependents == std::vector<ModuleRigidInterpolationDependent>{
                                       {ModuleId{301, 200}, 15}, {ModuleId{302, 5}, 3}, {ModuleId{303, 7}, 2}});
     REQUIRE((example.alphaCoefficient == 7.5e-6 && example.referenceTemperature == 0.0));
@@ -377,7 +383,8 @@ TEST_CASE("a ModuleRigidInterpolation has weighted groups of pairs, a UM part of
     REQUIRE((mixed.alphaCoefficient == 1.5e-6 && mixed.referenceTemperature == 22.0));
     requireRoundTrip(model);
 
-    // The reference point, the points of the groups and the points after UM of the main Bulk Data are grid points.
+    // The reference point, the points of the groups and the points after dependentMarker of the main Bulk Data are grid
+    // points.
     REQUIRE(referencesOf<ModuleRigidInterpolationTable>(model, 0).fields.empty());
     const RecordingVisitor main = referencesOf<ModuleRigidInterpolationTable>(model, 1);
     REQUIRE(main.fields == std::vector<std::string>{"referenceNode", "node"});
@@ -396,12 +403,15 @@ TEST_CASE("a ModuleRigidInterpolation has weighted groups of pairs, a UM part of
     REQUIRE(cardAt<ModuleRigidInterpolationTable>(resolved).groups[0].points == Pairs{{0, 1005}});
 }
 
-TEST_CASE("a ModuleRigidInterpolation is written with its UM and ALPHA parts at the start of a line, as the format "
-          "draws them",
-          "[model][cards][modules]")
+TEST_CASE(
+    "a ModuleRigidInterpolation is written with its dependentList and alphaCoefficient parts at the start of a line, "
+    "as the format "
+    "draws them",
+    "[model][cards][modules]")
 {
-    // The groups end in field 34: UM goes to the next line (field 41), its three triples fill fields 42 to 47 and 50 to
-    // 52, ALPHA goes to field 57. A card read from that text is written back to the same fields.
+    // The groups end in field 34: dependentMarker goes to the next line (field 41), its three triples fill fields 42 to
+    // 47 and 50 to 52, alphaCoefficient goes to field 57. A card read from that text is written back to the same
+    // fields.
     const Model model = readBulk(
         "ModuleRigidInterpolation;24;2000;200;1236;30;1.;123;301;1;302;3;303;5;3.6;1;301;2;302;4;303;6;4.4;2;301;7;302;"
         "8;303;9;6.3;1;304;15;305;16;DependentDofs;3;301;200;15;302;5;3;303;7;2;ThermalExpansion;7.5E-6");
@@ -412,7 +422,7 @@ TEST_CASE("a ModuleRigidInterpolation is written with its UM and ALPHA parts at 
     const Model packed = readBulk("ModuleRigidInterpolation;15;;100;123456;4;1.;123;;5");
     oor::testing::requireModelFileRoundTrip(packed);
 
-    // A UM with a fourth and a fifth triple goes on over the next lines.
+    // A dependentMarker with a fourth and a fifth triple goes on over the next lines.
     const Model many = readBulk(
         "ModuleRigidInterpolation;16;1;400;123;4;1.;1;1;10;DependentDofs;5;1;20;1;1;21;2;1;22;3;1;23;4;1;24;5");
     const ModuleRigidInterpolationCard card = cardAt<ModuleRigidInterpolationTable>(many);
@@ -421,9 +431,10 @@ TEST_CASE("a ModuleRigidInterpolation is written with its UM and ALPHA parts at 
     requireRoundTrip(many);
 }
 
-TEST_CASE("a ModuleRigidInterpolation refuses a group without a point, a UM that does not start a line and fields "
-          "after TREF",
-          "[model][cards][modules]")
+TEST_CASE(
+    "a ModuleRigidInterpolation refuses a group without a point, a dependentList that does not start a line and fields "
+    "after referenceTemperature",
+    "[model][cards][modules]")
 {
     expectInvalid("ModuleRigidInterpolation;0;;100;1;4;1.;1;;5", "id");
     expectInvalid("ModuleRigidInterpolation;14;-1;100;1;4;1.;1;;5", "referenceModuleId");
@@ -436,12 +447,12 @@ TEST_CASE("a ModuleRigidInterpolation refuses a group without a point, a UM that
     expectInvalid("ModuleRigidInterpolation;14;;100;1;4;1.;1;-2;5", "moduleId");
     expectInvalid("ModuleRigidInterpolation;14;;100;1;4;1.;1;;-5", "node");
     expectInvalid("ModuleRigidInterpolation;14;;100;1;9;1.;1;;5;;DependentDofs;1;2;3",
-                  "dependentList"); // UM is the first field of a line
+                  "dependentList"); // dependentMarker is the first field of a line
     expectInvalid("ModuleRigidInterpolation;14;;100;1;4;1.;1;;5;DependentDofs;1;1;5;7", "dependentComponents");
     expectInvalid("ModuleRigidInterpolation;14;;100;1;4;1.;1;;5;DependentDofs;1;;5",
                   "dependentComponents"); // a triple needs its components
     expectInvalid("ModuleRigidInterpolation;14;;100;1;4;1.;1;;5;ThermalExpansion;1.;;DependentDofs;1;1;5;3",
-                  "dependentList"); // UM comes before ALPHA
+                  "dependentList"); // dependentMarker comes before alphaCoefficient
 }
 
 // -------------------------------------------------------------------------------------------------------------
@@ -483,8 +494,9 @@ TEST_CASE("a ModuleRigidJoint joins a point of each of two modules, with the com
 // -------------------------------------------------------------------------------------------------------------
 // ModuleRigidRod
 
-TEST_CASE("a ModuleRigidRod has ALPHA after its components and TREF on the continuation line",
-          "[model][cards][modules]")
+TEST_CASE(
+    "a ModuleRigidRod has alphaCoefficient after its components and referenceTemperature on the continuation line",
+    "[model][cards][modules]")
 {
     Model model = readBulk(
         "ModuleRigidRod;14;13;1;24;2;2;;7.5E-6\nModuleRigidRod;15;;5;;6;;3;1.2E-5;20.\nModuleRigidRod;16;1;10;2;"
@@ -497,7 +509,7 @@ TEST_CASE("a ModuleRigidRod has ALPHA after its components and TREF on the conti
     const ModuleRigidRodCard every = cardAt<ModuleRigidRodTable>(model, 1);
     REQUIRE((every.componentsAtA == 0 && every.componentsAtB == 3 && every.alphaCoefficient == 1.2e-5 &&
              every.referenceTemperature == 20.0));
-    // Both components blank is the Lagrange method (the format reference allows it).
+    // Both components blank is the Lagrange method (the format allows it).
     const ModuleRigidRodCard lagrange = cardAt<ModuleRigidRodTable>(model, 2);
     REQUIRE((lagrange.componentsAtA == 0 && lagrange.componentsAtB == 0 && lagrange.alphaCoefficient == 0.0 &&
              lagrange.referenceTemperature == 0.0));
@@ -514,8 +526,9 @@ TEST_CASE("a ModuleRigidRod has ALPHA after its components and TREF on the conti
     REQUIRE((cardAt<ModuleRigidRodTable>(main).nodeA == 55 && cardAt<ModuleRigidRodTable>(main).nodeB == 56));
 }
 
-TEST_CASE("a ModuleRigidRod refuses two dependent components, a translation above 3 and fields after TREF",
-          "[model][cards][modules]")
+TEST_CASE(
+    "a ModuleRigidRod refuses two dependent components, a translation above 3 and fields after referenceTemperature",
+    "[model][cards][modules]")
 {
     expectInvalid("ModuleRigidRod;0;11;1;21;2", "id");
     expectInvalid("ModuleRigidRod;14;-1;1;21;2", "moduleIdA");
@@ -558,7 +571,7 @@ TEST_CASE("a ModuleSeam has the grid points of its ends or their coordinates, an
     REQUIRE(some.hasCoordinates());
     REQUIRE(some.startXyz == Xyz{1.5, std::nullopt, std::nullopt});
     REQUIRE(some.endXyz == Xyz{2.5, std::nullopt, std::nullopt});
-    // An IDBS that is blank is a two-sided patch of ShellProp properties.
+    // A startPatchIdB that is blank is a two-sided patch of ShellProp properties.
     REQUIRE((cardAt<ModuleSeamTable>(model, 3).startPatchIdB == 0 &&
              cardAt<ModuleSeamTable>(model, 3).moduleIdA == 0));
     requireRoundTrip(model);
@@ -572,7 +585,7 @@ TEST_CASE("a ModuleSeam looks a patch up in the main Bulk Data only, as a proper
         "ModuleSeam;555;300;;Elements;1;2;;;3;;4\n"
         "ModuleSeam;556;300;;;1;2;3;4;5;;6\n"
         "ModuleSeam;557;300;;;1;2;3;4;5;;6;;;;;;7");
-    // The PID and the grid points are always looked up; a patch only when its module is the main Bulk Data.
+    // The propId and the grid points are always looked up; a patch only when its module is the main Bulk Data.
     const RecordingVisitor modules = referencesOf<ModuleSeamTable>(model, 0);
     REQUIRE(modules.fields == std::vector<std::string>{"propId", "startNode", "endNode"});
     REQUIRE(modules.targets ==
@@ -589,7 +602,7 @@ TEST_CASE("a ModuleSeam looks a patch up in the main Bulk Data only, as a proper
     std::vector<ReferenceTarget> propertyTargets(5, ReferenceTarget::Property);
     propertyTargets.insert(propertyTargets.end(), 2, ReferenceTarget::Node);
     REQUIRE(properties.targets == propertyTargets);
-    // MODA holds IDAS and IDAE, MODB holds IDBS and IDBE.
+    // moduleIdA holds startPatchIdA and endPatchIdA, moduleIdB holds startPatchIdB and endPatchIdB.
     const RecordingVisitor split = referencesOf<ModuleSeamTable>(model, 3);
     REQUIRE(split.fields == std::vector<std::string>{"propId", "startPatchIdB", "endPatchIdB", "startNode", "endNode"});
 
@@ -655,7 +668,7 @@ TEST_CASE("a ModuleWeld has the layout of its type: patches, elements, grid poin
     const ModuleWeldCard elemid = cardAt<ModuleWeldTable>(model, 2);
     REQUIRE((elemid.type == ModuleWeldType::ElementId && elemid.patchIdB == 527 && elemid.spotModuleId == 0 &&
              elemid.moduleIdB == 12));
-    // A blank SHIDB connects the point GS, in the module MODS, to the patch A.
+    // A blank shellIdB connects the point spotNode, in the module spotModuleId, to the patch A.
     const ModuleWeldCard point = cardAt<ModuleWeldTable>(model, 3);
     REQUIRE((point.patchIdB == 0 && point.spotModuleId == 3 && point.moduleIdA == 13 && point.moduleIdB == 0));
     const ModuleWeldCard grids = cardAt<ModuleWeldTable>(model, 4);
@@ -692,8 +705,8 @@ TEST_CASE("a ModuleWeld looks up the points and patches of the main Bulk Data an
         "ModuleWeld;104;5;407;ElemIdPatch;;;;;314;;3;13\n"
         "ModuleWeld;105;26;241;NodeIdPatch;;;QuadTriaPatch;;;;;13;23;12;;24;;33;;37;42;53;57;64;4;6;9\n"
         "ModuleWeld;106;26;;AlignedNodes;113;262;;;;;;13;23");
-    // The WeldProp is always looked up. GS is in the main Bulk Data, except for an ELEMID, where it is in the module
-    // MODS.
+    // The WeldProp is always looked up. spotNode is in the main Bulk Data, except for an ElemIdPatch, where it is in
+    // the module spotModuleId.
     REQUIRE(referencesOf<ModuleWeldTable>(modules, 0).fields == std::vector<std::string>{"propId", "spotNode"});
     REQUIRE(referencesOf<ModuleWeldTable>(modules, 1).fields == std::vector<std::string>{"propId", "spotNode"});
     REQUIRE(referencesOf<ModuleWeldTable>(modules, 2).fields == std::vector<std::string>{"propId"});
@@ -758,29 +771,30 @@ TEST_CASE("a ModuleWeld refuses a field its type does not use and the values its
     expectInvalid("ModuleWeld;101;8;207;PartPatch;;;;;;36", "propIdA");
     expectInvalid("ModuleWeld;101;8;207;PartPatch;;;;;24", "propIdB");
     expectInvalid("ModuleWeld;101;8;207;PartPatch;;;;;24;24", "patchIdB");
-    expectInvalid("ModuleWeld;101;8;;PartPatch;;;;;24;36", "spotNode"); // the location is GS, GA or XS, YS and ZS
+    expectInvalid("ModuleWeld;101;8;;PartPatch;;;;;24;36",
+                  "spotNode"); // the location is spotNode, nodeA or locationX, locationY and locationZ
     expectInvalid("ModuleWeld;101;8;207;PartPatch;;;;;24;36;;;;;1.;;2.", "xStation");
     // The cells of a layout that a type does not draw must be blank.
     expectInvalid("ModuleWeld;101;8;207;PartPatch;;;7;;24;36");
-    expectInvalid("ModuleWeld;101;8;207;PartPatch;;;;;24;36;5"); // MODS is for the ELEMID
+    expectInvalid("ModuleWeld;101;8;207;PartPatch;;;;;24;36;5"); // spotModuleId is for the ElemIdPatch
     expectInvalid("ModuleWeld;102;5;407;ElemPatch;;;;;314;527;5");
     expectInvalid(
-        "ModuleWeld;103;5;407;ElemIdPatch;;;;;314;527;;;;;1.;;2.;;3."); // an ELEMID has no line of coordinates
-    expectInvalid("ModuleWeld;106;26;5;AlignedNodes;113;262");          // an ALIGN has no GS
+        "ModuleWeld;103;5;407;ElemIdPatch;;;;;314;527;;;;;1.;;2.;;3."); // an ElemIdPatch has no line of coordinates
+    expectInvalid("ModuleWeld;106;26;5;AlignedNodes;113;262");          // an AlignedNodes has no spotNode
     expectInvalid("ModuleWeld;106;26;;AlignedNodes;113;262;NodeIdPatch");
-    // ELEMID: a point to a patch has a blank SHIDB, a patch to a patch two different elements.
+    // ElemIdPatch: a point to a patch has a blank shellIdB, a patch to a patch two different elements.
     REQUIRE_NOTHROW(readBulk("ModuleWeld;103;5;407;ElemIdPatch;;;;;314"));
     expectInvalid("ModuleWeld;103;5;407;ElemIdPatch;;;;;;527", "shellIdA");
     expectInvalid("ModuleWeld;103;5;407;ElemIdPatch;;;;;314;314", "patchIdB");
     REQUIRE_NOTHROW(readBulk("ModuleWeld;103;5;407;ElemIdPatch;;;;;314;314;;11;12"));
-    // GRIDID: the type of the patches, and three points each (none for the second patch of a point to a patch).
+    // NodeIdPatch: the type of the patches, and three points each (none for the second patch of a point to a patch).
     expectInvalid("ModuleWeld;105;26;241;NodeIdPatch;;;;;;;;13;23;12;;24;;33", "patchTypes");
     expectInvalid("ModuleWeld;105;26;241;NodeIdPatch;;;XX;;;;;13;23;12;;24;;33", "patchTypes");
     expectInvalid("ModuleWeld;105;26;241;NodeIdPatch;;;QuadTriaPatch;;;;;13;23;;;24;;33", "nodeA1");
     expectInvalid("ModuleWeld;105;26;241;NodeIdPatch;;;QuadTriaPatch;;;;;13;23;12;;24;;33", "nodeB1");
     expectInvalid("ModuleWeld;105;26;241;NodeIdPatch;;;QuadPatch;;;;;13;23;12;;24;;33;;;;;;;3", "nodeB1");
     REQUIRE_NOTHROW(readBulk("ModuleWeld;105;26;241;NodeIdPatch;;;QuadPatch;;;;;13;;12;;24;;33"));
-    // ALIGN: the two vertex points, which differ when they are in one module.
+    // AlignedNodes: the two vertex points, which differ when they are in one module.
     expectInvalid("ModuleWeld;106;26;;AlignedNodes;113", "nodeA");
     expectInvalid("ModuleWeld;106;26;;AlignedNodes;113;113", "nodeB");
     REQUIRE_NOTHROW(readBulk("ModuleWeld;106;26;;AlignedNodes;113;113;;;;;;13;23"));

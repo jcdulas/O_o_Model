@@ -13,9 +13,11 @@ std::optional<AxisymFluidSymmetryCard> AxisymFluidSymmetryFormat::read(FieldRead
     card.planeSymmetry1 = readKeyword(reader, 2, "planeSymmetry1", {"Symmetric", "Antisymmetric"}, "");
     card.planeSymmetry2 = readKeyword(reader, 3, "planeSymmetry2", {"Symmetric", "Antisymmetric"}, "");
     if (!reader.failed() && card.planeSymmetry1.empty())
-        reader.error("card.missing-field", std::string("planeSymmetry1") + " (S or A) is required", "planeSymmetry1");
+        reader.error("card.missing-field", std::string("planeSymmetry1") + " (Symmetric or Antisymmetric) is required",
+                     "planeSymmetry1");
     if (!reader.failed() && card.planeSymmetry2.empty())
-        reader.error("card.missing-field", std::string("planeSymmetry2") + " (S or A) is required", "planeSymmetry2");
+        reader.error("card.missing-field", std::string("planeSymmetry2") + " (Symmetric or Antisymmetric) is required",
+                     "planeSymmetry2");
     requireUnusedBlank(reader, {}, 3);
     if (!reader.failed())
         reader.report(check(card));

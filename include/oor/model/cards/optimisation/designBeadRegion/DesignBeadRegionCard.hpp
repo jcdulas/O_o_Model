@@ -11,25 +11,25 @@
 namespace oor::model
 {
 
-// BF of a DesignBeadRegion: whether a buffer zone separates the beads of the design region from the elements outside
-// it.
+// bufferZone of a DesignBeadRegion: whether a buffer zone separates the beads of the design region from the elements
+// outside it.
 enum class BeadBuffer : std::uint8_t
 {
-    Yes, // YES: the default
-    No   // NO
+    Yes, // Yes: the default
+    No   // No
 };
 
 inline constexpr std::array<std::string_view, 2> BEAD_BUFFER_WORDS{"Yes", "No"};
 
-// SKIP of a DesignBeadRegion: which nodes of the elements of the property are left out of the design region.
+// skippedNodes of a DesignBeadRegion: which nodes of the elements of the property are left out of the design region.
 enum class BeadSkip : std::uint8_t
 {
-    Bc,   // BC: the nodes of SinglePointConstr and SinglePointConstrList
-    // LOAD: the nodes of PointForceLoad, PointForceLoad1, PointForceLoad2, PointMomentLoad, PointMomentLoad1,
-    // PointMomentLoad2 and EnforcedMotionConstr
+    Bc, // BoundaryCondition: the nodes of SinglePointConstr and SinglePointConstrList
+    // LoadCombination: the nodes of PointForceLoad, PointForceLoadAlongLine, PointForceLoadNormal, PointMomentLoad,
+    // PointMomentLoadAlongLine, PointMomentLoadNormal and EnforcedMotionConstr
     Load,
-    Both, // BOTH: either of them (the default)
-    None  // NONE: none: every node of the elements of the property is in the region
+    Both, // Both: either of them (the default)
+    None  // None: none: every node of the elements of the property is in the region
 };
 
 inline constexpr std::array<std::string_view, 4> BEAD_SKIP_WORDS{"BoundaryCondition", "Load", "Both", "None"};
@@ -45,8 +45,8 @@ struct BeadDesignLine
     static constexpr double DEFAULT_UPPER_BOUND = 1.0;
     static constexpr double DEFAULT_MOVE_LIMIT = 0.2;
 
-    // The draw direction (XD, YD, ZD) in the system CID; empty is NORM, the normals of the elements (what a blank field
-    // means too).
+    // The draw direction (directionX, directionY, directionZ) in the system frameId; empty is ElementNormals, the
+    // normals of the elements (what a blank field means too).
     std::optional<std::array<double, 3>> direction;
     base::EntityId frameId = 0; // the coordinate system of the direction; 0 is the basic system
     double lowerBound = DEFAULT_LOWER_BOUND;
@@ -56,8 +56,8 @@ struct BeadDesignLine
     [[nodiscard]] bool operator==(const BeadDesignLine&) const noexcept = default;
 };
 
-// The GRID line of a DesignBeadRegion: the IdListSet1 of the grid points that are taken out of the design regions
-// (NGSET) and the IdListSet1 of those that are added to them (DGSET); either is 0 when blank.
+// The Node line of a DesignBeadRegion: the IdList of the grid points that are taken out of the design regions
+// (excludedNodeSetId) and the IdList of those that are added to them (addedNodeSetId); either is 0 when blank.
 struct BeadGridLine
 {
     base::EntityId excludedNodeSetId = 0;
@@ -69,18 +69,18 @@ struct BeadGridLine
 // One DesignBeadRegion card: a design region of a topography (bead or stamp) optimisation: the nodes of the elements of
 // one property, which the beads of the given size move.
 //
-// Card layout: DesignBeadRegion  ID  PTYPE  PID  MW  MH  ANG  BF  SKIP                 fields 1 to 8
-//                               DesignVar  NORM/XD  YD  ZD  CID  XLB  XUB  DELXV      each of these lines is optional,
-//                               GRID  NGSET DGSET once, and starts with its keyword
-//                                                                                      (the first field of the line)
-// PTYPE is ShellProp, ShearPanelProp, CompProp or CompPropGlobal (the format lists these four) and PID the property.
-// MW, the minimum width of a bead, and MH, the maximum height (the height when XUB is 1), are positive; ANG, the draw
-// angle in degrees, is between 0 and 90. BF is YES when blank, SKIP is BOTH when blank: defaults that do not depend on
-// another field, stored as they are and written as blanks. A DesignVar line with the direction left blank or NORM moves
-// the grids along the normals of the elements, and with XD, YD and ZD (all three) along that vector; XLB is 0 and XUB 1
-// when blank (XLB below XUB, and 1 for XUB sets the height of the beads at MH), DELXV 0.2, and CID the basic system.
-// The lines are read in either order and written in the order DesignVar, Node. The ID is unique among the
-// DesignBeadRegion cards (several of them may be in a model).
+// Record: DesignBeadRegion;id;propType;propId;minWidth;maxHeight;angle;bufferZone;skippedNodes;<keyed sections>
+//   DesignVar;directionX;directionY;directionZ;frameId;lowerBound;upperBound;designVarMoveLimit
+//   Nodes;excludedNodeSetId;addedNodeSetId
+// propType is ShellProp, ShearPanelProp, CompProp or CompPropGlobal (the format lists these four) and propId the
+// property. minWidth, the minimum width of a bead, and maxHeight, the maximum height (the height when upperBound is 1),
+// are positive; angle, the draw angle in degrees, is between 0 and 90. bufferZone is Yes when blank, skippedNodes is
+// Both when blank: defaults that do not depend on another field, stored as they are and written as blanks. A DesignVar
+// line with the direction left blank or ElementNormals moves the grids along the normals of the elements, and with
+// directionX, directionY and directionZ (all three) along that vector; lowerBound is 0 and upperBound 1 when blank
+// (lowerBound below upperBound, and 1 for upperBound sets the height of the beads at maxHeight), designVarMoveLimit
+// 0.2, and frameId the basic system. The lines are read in either order and written in the order DesignVar, Node. The
+// ID is unique among the DesignBeadRegion cards (several of them may be in a model).
 struct DesignBeadRegionCard
 {
     base::EntityId id = 0;

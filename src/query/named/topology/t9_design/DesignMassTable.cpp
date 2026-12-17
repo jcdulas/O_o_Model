@@ -145,8 +145,9 @@ private:
             "approximation of the derivative when a relation goes through an equation or drives a dimension of a "
             "section. A variable a DesignVarLink makes dependent has no sensitivity of its own (null): the independent "
             "variables "
-            "carry it. The mass counts the structural and non-structural mass of the cards and of the NSM set the Case "
-            "Control selects, with no WTMASS, as `massByProperty` does.";
+            "carry it. The mass counts the structural and non-structural mass of the cards and of the NonStructMass "
+            "set the Case "
+            "Control selects, with no WeightToMass, as `massByProperty` does.";
         info.defaultSort = "designVariable";
         ColumnListBuilder columns;
         columns.int32("designVariable").text("label").reals("value mass massFraction massSensitivity");

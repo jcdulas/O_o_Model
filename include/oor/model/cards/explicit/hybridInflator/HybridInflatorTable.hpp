@@ -19,10 +19,10 @@ struct HybridInflatorFormat
     static void write(const HybridInflatorCard& card, FieldWriter& writer);
 };
 
-// All the HybridInflator cards. The INFLID is unique among the HybridInflator cards (IdSpace::PerCardType, category
+// All the HybridInflator cards. The id is unique among the HybridInflator cards (IdSpace::PerCardType, category
 // Inflator: ColdGasInflator, TankTestInflator and StandardInflator share the category, because an InflatorInlet names
-// one of the four by number). The tables are TableDynamic1 cards, FRAC names a HybridInflatorFractions and the GASNAM
-// list InflatorGas cards.
+// one of the four by number). The tables are TableDynamic cards, fractionId names a HybridInflatorFractions and the
+// gasId list InflatorGas cards.
 class HybridInflatorTable final : public TypedTable<HybridInflatorTable, HybridInflatorCard>
 {
 public:

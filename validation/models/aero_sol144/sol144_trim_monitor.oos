@@ -5,10 +5,10 @@
 # Validates:
 #   - the trim variables, stability derivatives, hinge moments, aerodynamic
 #     pressures and forces (result tables of one run), the static monitor point
-#     loads (MONPNT1 structural and aerodynamic, MONPNT3 with and without
-#     XFLAG S, MONDSP1)
+#     loads (MonitorIntegratedLoad structural and aerodynamic, MonitorNodeForceSum with and without
+#     excludedForces S, MonitorDisplacement)
 # Run notes:
-#   - PARAM,MPTUNIT,40 with the ASSIGN asks the solver to write the monitor tables to
+#   - Parameter MonitorPointUnit,40 with the FileAssignment asks the solver to write the monitor tables to
 #     sol144_monitor.data; retain the requested result data for comparison
 # Written for this project, to exercise the reader.
 # How to run it, what to bring back: validation/models/README.md.

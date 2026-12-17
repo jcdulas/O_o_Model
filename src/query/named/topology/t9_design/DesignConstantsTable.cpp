@@ -40,13 +40,13 @@ void forEachCard(const model::Model& model, Body&& body)
     }
 }
 
-// The name of the card that has the ID `id` in the space of the dynamic tables (a TableDynamic1 to TableDynamic4), or
-// "TABLED".
+// The name of the card that has the ID `id` in the space of the dynamic tables (a TableDynamic, TableDynamicShifted,
+// TableDynamicScaled, TableDynamicPolynomial), or "TableDynamic".
 std::string tableCardName(const model::Model& model, base::EntityId id)
 {
     const std::optional<model::CardLocation> location = model.locate(base::IdSpace::DynamicTable, id);
     if (!location)
-        return "TABLED";
+        return "TableDynamic";
     return std::string(model::CardRegistry::instance().entry(location->table).info.name);
 }
 
@@ -156,7 +156,7 @@ private:
             "DesignFieldConstants "
             "cards); `card` is a card type. A DesignConstants value has `card` DesignConstants; a DesignConstants "
             "entry written as an "
-            "integer names a TABLEDi, a "
+            "integer names a TableDynamic, a "
             "function "
             "of frequency or time (`card` is that table and `cardId` its ID, the value is null). A "
             "DesignFieldConstants constant "

@@ -3,14 +3,14 @@
 # O_o_Model test model: rotational cyclic symmetry, modes of a free hub disk
 #
 # Covers:
-#   - cards: CYSUP, CYSYM (ROT), CYJOIN, CYAX (with CORD2C, CBAR, CQUAD4,
-#     EIGRL)
+#   - cards: CyclicSupport, CyclicSymmetry (Rotational), CyclicBoundaryJoin, CyclicAxisNodes (with
+#     CylindricalFrameByPoints, Bar2, ShellQuad4, LanczosEigenMethod)
 #   - solution: SOL 115 (cyclic symmetry normal modes, all harmonics)
 #   - outputs: eigenvalues, eigenvectors of the segments
 # Run notes:
 #   - the segment of cyclic_rot_static_sol114.oos, left free but for the
 #     axial motion of the hub point; the rigid body modes of harmonics 0
-#     and 1 are defined by the fictitious supports of CYSUP
+#     and 1 are defined by the fictitious supports of CyclicSupport
 # Written for this project, to exercise the reader.
 # How to run it, what to bring back: validation/models/README.md.
 # ============================================================================
@@ -29,10 +29,10 @@ LabelText;modes of the free disk
 Parameter;PostprocessingFile;-1
 # Six segments of 60 degrees about the z axis of the basic system.
 CyclicSymmetry;6;Rotational
-# The segment: an annular steel plate of 2 x 2 CQUAD4, r 50 to 100, theta 0
+# The segment: an annular steel plate of 2 x 2 ShellQuad4, r 50 to 100, theta 0
 # to 60, given and displaced in the cylindrical system 1 (z along the axis).
 # Units: mm, N, tonne, s.
-CylindricalFrame2;1;0;0.;0.;0.;0.;0.;1.;1.;0.;0.
+CylindricalFrameByPoints;1;0;0.;0.;0.;0.;0.;1.;1.;0.;0.
 IsoMat;1;2.1E+5;;0.3;7.85E-9
 ShellProp;1;1;2.;1;;1
 Node;1;1;50.;0.;0.;1

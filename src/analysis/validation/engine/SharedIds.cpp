@@ -12,8 +12,8 @@ namespace oor::analysis
 namespace
 {
 
-// The field of the ID of a card of a category: the deck calls it EID on an element, PID on a property, MID on a
-// material, CID on a coordinate system.
+// The field of the ID of a card of a category: the deck calls it elemId on an element, propId on a property, matId on a
+// material, frameId on a coordinate system.
 } // namespace
 
 void reportIdsSharedByTypes(const ValidationContext& context, FindingSink& sink, model::CardCategory category,

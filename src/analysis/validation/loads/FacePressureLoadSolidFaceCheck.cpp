@@ -9,9 +9,9 @@ namespace oor::analysis
 namespace
 {
 
-// format reference, FacePressureLoad: G1 (with G3 or G4) names the face of a solid element the pressure is on, so a
-// FacePressureLoad on one solid element needs it. (A THRU range on solids is the form that loads the faces of a shell
-// mesh and has no G1.)
+// format, FacePressureLoad: node1 (with node3 or node4) names the face of a solid element the pressure is on, so a
+// FacePressureLoad on one solid element needs it. (A Through range on solids is the form that loads the faces of a
+// shell mesh and has no node1.)
 class FacePressureLoadSolidFaceCheck final : public ValidationCheck
 {
 public:

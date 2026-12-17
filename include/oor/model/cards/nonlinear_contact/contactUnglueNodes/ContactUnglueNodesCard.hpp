@@ -11,16 +11,15 @@ namespace oor::model
 // One ContactUnglueNodes card (SOLs 101 and 400): the grid points of a contact body that are taken out of glued contact
 // and use standard contact instead (for a crack, the points along it).
 //
-// Card layout: ContactUnglueNodes  ID  BID  ID1  THRU  ID2  BY  N                     fields 1 to 7 of the first line
-//                                 ID3  THRU  ID4  ID5  ID6  -etc.-                   fields 9 and on
-// ID is selected by a SUBCASE or a STEP with the Case Control command BCONTACT=ID or ContactUnglueNodes=ID (the
-// ContactUnglueNodes command wins over BCONTACT for an entry with the same ID); an ID of 0 puts the entry in load case
-// 0, which needs no command and always acts, so 0 is a valid ID. The entry may be repeated for every subcase and body,
-// so several cards share an ID (IdSpace::Group, category Other: no new kind of ID). BID is the body, a ContactBody or a
-// ContactBody1 (`ContactBody`). The grid points are a list of IDs, "a THRU b" ranges and "a THRU b BY n" ranges; the
-// increment must be a positive integer, so a range goes up (the format wants a positive increment), and a range with no
-// BY has the increment 1. A single point is a `Node`, the ends of a range are `NodeInRange` (a range may skip points
-// that no Node defines).
+// Record: ContactUnglueNodes;id;bodyId;<nodes: node>
+// ID is selected by a SubcaseStart or a step with the Case Control command ContactSelection=ID or ContactUnglueNodes=ID
+// (the ContactUnglueNodes command wins over ContactSelection for an entry with the same ID); an ID of 0 puts the entry
+// in load case 0, which needs no command and always acts, so 0 is a valid ID. The entry may be repeated for every
+// subcase and body, so several cards share an ID (IdSpace::Group, category Other: no new kind of ID). bodyId is the
+// body, a ContactBody or a ContactBodyWithParams (`ContactBody`). The grid points are a list of IDs, "a Through b"
+// ranges and "a Through b By n" ranges; the increment must be a positive integer, so a range goes up (the format wants
+// a positive increment), and a range with no By has the increment 1. A single point is a `Node`, the ends of a range
+// are `NodeInRange` (a range may skip points that no Node defines).
 struct ContactUnglueNodesCard
 {
     base::EntityId id = 0;

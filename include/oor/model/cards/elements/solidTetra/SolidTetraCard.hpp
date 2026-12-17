@@ -10,12 +10,10 @@ namespace oor::model
 
 // One SolidTetra card: a four-sided solid element with four to ten grid points.
 //
-// Card layout:
-//   SolidTetra  EID  PID  G1  G2  G3  G4  G5  G6
-//               G7   G8  G9  G10
+// Record: SolidTetra;id;propId;node1;node2;node3;node4;node5;node6;node7;node8;node9;node10
 //
-// G1 to G4 are the corners; G5 to G10 are the optional points on the edges. `nodes` always has room for all ten: an
-// edge point that is blank on the card (or zero) is 0, so that the edge a point belongs to is its position.
+// node1 to node4 are the corners; node5 to node10 are the optional points on the edges. `nodes` always has room for all
+// ten: an edge point that is blank on the card (or zero) is 0, so that the edge a point belongs to is its position.
 struct SolidTetraCard
 {
     static constexpr std::size_t CORNER_COUNT = 4;

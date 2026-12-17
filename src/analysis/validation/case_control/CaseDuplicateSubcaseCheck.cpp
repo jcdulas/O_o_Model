@@ -10,7 +10,7 @@ namespace oor::analysis
 namespace
 {
 
-// Two SUBCASE sections with the same number: the results of one cannot be told from the other.
+// Two SubcaseStart sections with the same number: the results of one cannot be told from the other.
 class CaseDuplicateSubcaseCheck final : public ValidationCheck
 {
 public:
@@ -28,7 +28,7 @@ public:
         std::set<std::int64_t> seen;
         for (const model::Subcase& segment : context.root().control().caseControl.segments())
         {
-            // An auxiliary model (AUXCASE) numbers its subcases on its own.
+            // An auxiliary model (AuxiliaryCase) numbers its subcases on its own.
             if (segment.kind == model::SubcaseKind::AuxiliaryCase)
                 seen.clear();
             if (segment.kind == model::SubcaseKind::Subcase && !seen.insert(segment.id).second)

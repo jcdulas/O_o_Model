@@ -29,8 +29,8 @@ std::optional<ResultMetadataCard> ResultMetadataFormat::read(FieldReader& reader
             break;
         }
     }
-    // Each continuation line is one METAINFO, from its first to its last used field; a line that is blank in the middle
-    // is an empty text.
+    // Each continuation line is one metadataInfo, from its first to its last used field; a line that is blank in the
+    // middle is an empty text.
     const int last = reader.lastUsedField();
     for (int line = 1; line * FIELDS_PER_LINE < last; ++line)
         card.lines.push_back(reader.spanText(line * FIELDS_PER_LINE + 1, (line + 1) * FIELDS_PER_LINE));

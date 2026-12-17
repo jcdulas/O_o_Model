@@ -10,9 +10,10 @@
 namespace oor::model
 {
 
-// What `applyDesign` does with the value a relation gives when it is outside the limits of the relation (PMIN and PMAX
-// of the card, or the default PMIN of its field): the optimiser keeps the field within them, so the default clips;
-// `Error` refuses the whole design point and names the relation; `Ignore` writes the value as the relation gives it.
+// What `applyDesign` does with the value a relation gives when it is outside the limits of the relation (minValue and
+// maxValue of the card, or the default minValue of its field): the optimiser keeps the field within them, so the
+// default clips; `Error` refuses the whole design point and names the relation; `Ignore` writes the value as the
+// relation gives it.
 enum class DesignLimitMode : std::uint8_t
 {
     Clip,
@@ -26,9 +27,9 @@ struct DesignApplyOptions
     // A relation that cannot be applied (a card type or a field the library cannot write, a missing target) is left out
     // and reported, instead of refusing the whole design point.
     bool skipUnapplicable = false;
-    // Also gives the DesignVar cards the values as their initial value (XINIT), the dependent ones included, so that
-    // the deck written afterwards starts from the design point: its relations give, at its initial values, the fields
-    // it holds. Without it the fields are at the design point and the initial values are not.
+    // Also gives the DesignVar cards the values as their initial value (initialValue), the dependent ones included, so
+    // that the deck written afterwards starts from the design point: its relations give, at its initial values, the
+    // fields it holds. Without it the fields are at the design point and the initial values are not.
     bool setInitialValues = false;
 };
 
@@ -50,17 +51,17 @@ struct DesignFieldChange
 struct DesignGridMove
 {
     base::EntityId grid = 0;
-    std::uint32_t row = 0; // in the GRID table
-    base::Vec3 before;     // X1 X2 X3 in the CP system of the grid point
+    std::uint32_t row = 0; // in the Node table
+    base::Vec3 before;     // X1 X2 X3 in the positionFrameId system of the grid point
     base::Vec3 after;
     base::Vec3 displacement; // the move, in the basic system
 };
 
 // What the DesignNodeMove cards do at a design point, worked out by analysis::DesignShapeChange: the grid points that
-// move, the design variables whose initial value (XINIT) becomes the value of the point (the DesignNodeMove cards move
-// a grid point by the change of its variable from XINIT, so the position of a grid point and the XINIT of the variables
-// that move it stay a pair: applying a point twice moves the points once), and the DesignNodeMove cards left out
-// (`skipUnapplicable`).
+// move, the design variables whose initial value (initialValue) becomes the value of the point (the DesignNodeMove
+// cards move a grid point by the change of its variable from initialValue, so the position of a grid point and the
+// initialValue of the variables that move it stay a pair: applying a point twice moves the points once), and the
+// DesignNodeMove cards left out (`skipUnapplicable`).
 struct DesignShapeUpdate
 {
     std::vector<DesignGridMove> moves;
@@ -76,7 +77,7 @@ struct DesignUpdate
     std::vector<DesignFieldChange> fields;   // every relation applied, in the order of the relations
     std::vector<std::size_t> skipped;        // the relations left out (skipUnapplicable): their index
     std::size_t changedFields = 0;
-    std::vector<DesignGridMove> grids;      // the grid points moved, in the order of the GRID table
+    std::vector<DesignGridMove> grids;      // the grid points moved, in the order of the Node table
     std::vector<std::size_t> skippedShapes; // the DesignNodeMove cards left out (skipUnapplicable): their index
     std::vector<std::string> shapeProblems; // why, aligned with skippedShapes
 };

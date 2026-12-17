@@ -7,7 +7,7 @@
 #     file
 #   - EPSILON and the external work of a run with a mechanism (listing)
 # Run notes:
-#   - the run is expected to end with the mechanism messages (BAILOUT -1 keeps
+#   - the run is expected to end with the mechanism messages (SingularityBailOut -1 keeps
 #     it going); bring back the listing even if the result data holds no mechanism table
 # Written for this project, to exercise the reader.
 # How to run it, what to bring back: validation/models/README.md.
@@ -26,10 +26,10 @@ LabelText;in-plane loads on a plate free to turn about its hinge
 [model]
 Parameter;PostprocessingFile;-1
 ResultFileParams;Precision;64;CompressionMethod;GzipCompression
-# A plate of 2 x 2 CQUAD4 hinged on one edge about its own line (only
+# A plate of 2 x 2 ShellQuad4 hinged on one edge about its own line (only
 # translations held): a rigid rotation about the hinge line is a mechanism.
-# AUTOSPC is off so that the decomposition finds it, BAILOUT lets the run go
-# on, MECHOUT (default YES) writes the mechanism shapes.
+# AutoSingularityConstrSelection is off so that the decomposition finds it, SingularityBailOut lets the run go
+# on, MechanismOutput (default Yes) writes the mechanism shapes.
 IsoMat;1;7.E+4;;0.33;2.7E-9
 ShellProp;1;1;2.;1;;1
 Node;1;;0.;0.;0.;;6

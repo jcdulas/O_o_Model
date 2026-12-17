@@ -11,7 +11,7 @@ namespace oor::model
 // segment-to-segment beam contact (SOLs 101 and 400, and the permanently glued contact of the other solutions). Without
 // it every cap is ignored.
 //
-// Card layout: ContactBeamCap  EID  IESCAP  NSEG
+// Record: ContactBeamCap;id;capKind;segmentCount
 struct ContactBeamCapCard
 {
     base::EntityId id = 0; // the beam element

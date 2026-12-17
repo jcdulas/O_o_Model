@@ -10,7 +10,7 @@ namespace oor::model
 namespace
 {
 
-constexpr int LAST_FIELD = 5; // G3
+constexpr int LAST_FIELD = 5; // node3
 
 } // namespace
 

@@ -18,7 +18,7 @@ struct ViewFactorIntegrationFormat
     static void write(const ViewFactorIntegrationCard& card, FieldWriter& writer);
 };
 
-// All the ViewFactorIntegration cards. The ID is the ICAVITY, the one the RadiationCavity, RadiationCavityList and
+// All the ViewFactorIntegration cards. The ID is the cavityId, the one the RadiationCavity, RadiationCavityElems and
 // RadiationExchangeMatrix of the cavity share (category RadiationCavity, IdSpace::PerCardType: one
 // ViewFactorIntegration per cavity).
 class ViewFactorIntegrationTable final : public TypedTable<ViewFactorIntegrationTable, ViewFactorIntegrationCard>

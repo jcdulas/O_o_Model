@@ -8,7 +8,7 @@ namespace oor::model
 namespace
 {
 
-// "a THRU b BY n" with n positive: the format wants a positive increment, so a range goes up.
+// "a Through b By n" with n positive: the format wants a positive increment, so a range goes up.
 constexpr ContactRunRules RULES{true, false};
 
 // The grid points start in field 3, after the ID and the body.

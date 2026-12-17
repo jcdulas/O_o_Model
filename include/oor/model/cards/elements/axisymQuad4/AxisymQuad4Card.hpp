@@ -8,10 +8,9 @@ namespace oor::model
 {
 
 // One AxisymQuad4 card: a four-node axisymmetric quadrilateral ring element (a card of another implementation: it is
-// not in the format reference).
+// not in the format).
 //
-// Layout:
-//   AxisymQuad4  EID  PID  G1  G2  G3  G4  THETA
+// Record: AxisymQuad4;id;propId;node1;node2;node3;node4;materialAngle
 struct AxisymQuad4Card
 {
     base::EntityId id = 0;

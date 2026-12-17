@@ -7,19 +7,19 @@ namespace oor::model
 {
 
 // One AcousticSlotControl card: the harmonic index and the default values of the acoustic cavity (slot) analysis, which
-// the AcousticSlotSurfacePoint, AcousticSlotBoundary, CAXIFi and CSLOTi cards leave blank (the format asks for a value
-// here, in the RHOD, BD and MD fields, when one of them does). Only one AcousticSlotControl card is allowed in a deck;
-// the table reports a second one when the deck is read.
+// the AcousticSlotSurfacePoint, AcousticSlotBoundary, AcousticAxisymFluid2 to AcousticAxisymFluid4 and AcousticSlot3 or
+// AcousticSlot4 cards leave blank (the format asks for a value here, in the defaultDensity, defaultBulkModulus and
+// defaultSlotCount fields, when one of them does). Only one AcousticSlotControl card is allowed in a deck; the table
+// reports a second one when the deck is read.
 //
-// Card layout:
-//   AcousticSlotControl  RHOD  BD  N  WD  MD
+// Record: AcousticSlotControl;defaultDensity;defaultBulkModulus;harmonic;defaultSlotWidth;defaultSlotCount
 //
-// RHOD is the default fluid density (above zero), BD the default bulk modulus (zero or more: 0.0 is an incompressible
-// fluid), N the harmonic index (zero or more), WD the default slot width and MD the default number of slots
-// (zero or more: no matrices are made for zero slots). Every field may be blank and the format gives no
-// default, so a blank one is kept blank (an empty optional, a NaN or -1 in the column). The format prints the sign of
-// WD badly (a greater-than with its bar apart): it is read as zero or more, like its other width, the W of the
-// AcousticSlotSurfacePoint card, has.
+// defaultDensity is the default fluid density (above zero), defaultBulkModulus the default bulk modulus (zero or more:
+// 0.0 is an incompressible fluid), harmonic the harmonic index (zero or more), defaultSlotWidth the default slot width
+// and defaultSlotCount the default number of slots (zero or more: no matrices are made for zero slots). Every field may
+// be blank and the format gives no default, so a blank one is kept blank (an empty optional, a NaN or -1 in the
+// column). The format prints the sign of defaultSlotWidth badly (a greater-than with its bar apart): it is read as zero
+// or more, like its other width, the slotWidth of the AcousticSlotSurfacePoint card, has.
 struct AcousticSlotControlCard
 {
     std::optional<double> defaultDensity;

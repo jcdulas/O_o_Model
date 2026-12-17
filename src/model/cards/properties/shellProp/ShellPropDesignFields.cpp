@@ -63,8 +63,8 @@ double readField(const ShellPropCard& card, const DesignFieldFacts& facts)
     }
 }
 
-// Z1 and Z2 blank are -T/2 and +T/2 for the thickness the solver uses. They stay blank when the thickness is designed,
-// and so follow it; a Z1 that was given stays as given.
+// fiberDistance1 and fiberDistance2 blank are -T/2 and +thickness/2 for the thickness the solver uses. They stay blank
+// when the thickness is designed, and so follow it; a fiberDistance1 that was given stays as given.
 void writeFields(ShellPropCard& card, std::span<const DesignFieldValue> values)
 {
     for (const DesignFieldValue& item : values)
@@ -93,8 +93,8 @@ void writeFields(ShellPropCard& card, std::span<const DesignFieldValue> values)
     }
 }
 
-// The contract columns: thickness (T), bendingStiffnessRatio (12I/T**3), shearThicknessRatio (TS/T), nonStructMass
-// (NSM), fiberDistance1 (Z1), fiberDistance2 (Z2).
+// The contract columns: thickness (thickness), bendingStiffnessRatio (12I/T**3), shearThicknessRatio (TS/T),
+// nonStructMass (NonStructMass), fiberDistance1, fiberDistance2.
 DesignColumn columnOf(const ShellPropCard&, const DesignFieldFacts& facts)
 {
     switch (facts.kind)

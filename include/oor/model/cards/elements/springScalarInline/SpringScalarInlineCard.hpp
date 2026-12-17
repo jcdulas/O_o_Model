@@ -7,11 +7,11 @@ namespace oor::model
 
 // One SpringScalarInline card: a scalar spring between two scalar points, with its own stiffness (no property).
 //
-// Card layout:
-//   SpringScalarInline  EID  K  S1  S2
+// Record: SpringScalarInline;id;stiffness;scalarPoint1;scalarPoint2;id2;stiffness2;scalarPoint3;scalarPoint4
 //
-// S1 and S2 are scalar points; 0 (or blank) is a grounded end, but not both. A card may carry a second element in
-// fields 5 to 8 (the format reference shows one per card; a deck may have two): each one is a card of its own here.
+// scalarPoint1 and scalarPoint2 are scalar points; 0 (or blank) is a grounded end, but not both. A card may carry a
+// second element in fields 5 to 8 (the format shows one per card; a deck may have two): each one is a card of its own
+// here.
 struct SpringScalarInlineCard
 {
     base::EntityId id = 0;

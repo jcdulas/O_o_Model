@@ -20,9 +20,10 @@ struct AeroNodeFormat
 };
 
 // All the AeroNode cards, in the category AeroNode that the grid points of an AeroQuad4 or an AeroTria3 name
-// (ReferenceTarget::AeroNode). The GID is unique among the AeroNode cards (IdSpace::PerCardType) and has no relation to
-// the structural grid points. CP and CD are coordinate systems (ReferenceTarget::Coordinate), ASID an AeroNodeScale
-// (ReferenceTarget::AeroScale). The card is kept whole next to its ID.
+// (ReferenceTarget::AeroNode). The id is unique among the AeroNode cards (IdSpace::PerCardType) and has no relation to
+// the structural grid points. positionFrameId and displacementFrameId are coordinate systems
+// (ReferenceTarget::Coordinate), scaleId an AeroNodeScale (ReferenceTarget::AeroScale). The card is kept whole next to
+// its ID.
 class AeroNodeTable final : public TypedTable<AeroNodeTable, AeroNodeCard>
 {
 public:

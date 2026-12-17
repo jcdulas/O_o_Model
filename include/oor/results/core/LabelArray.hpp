@@ -16,11 +16,12 @@ namespace oor::results
 // The labels of the rows of a table, one item a row (the IDs, the grid points, the elements, the layers, the positions,
 // the codes of a text): a vector of its own, or the items of a block that another owner keeps alive and that nothing
 // writes (the buffer of a companion package that a table made in memory keeps without a copy,
-// `MemoryResults.add_table(copy=False)`; P11.4). It reads as a `std::vector` and keeps its names, so that what fills
-// the labels and what reads them uses it as it did a vector. A change of a kept array first copies its items into a
-// vector of its own (the block is never written); so does a read through a non-const reference, which may write: a kept
-// array is read through a const one (`std::as_const`; a span made of a non-const array calls its non-const `data`). A
-// copy of a kept array keeps the same block (the keeper is shared); a copy of an array of its own copies the vector.
+// `MemoryResults.add_table(copy=False)`; termTable11.4). It reads as a `std::vector` and keeps its names, so that what
+// fills the labels and what reads them uses it as it did a vector. A change of a kept array first copies its items into
+// a vector of its own (the block is never written); so does a read through a non-const reference, which may write: a
+// kept array is read through a const one (`std::as_const`; a span made of a non-const array calls its non-const
+// `data`). A copy of a kept array keeps the same block (the keeper is shared); a copy of an array of its own copies the
+// vector.
 template <typename T>
 class LabelArray
 {

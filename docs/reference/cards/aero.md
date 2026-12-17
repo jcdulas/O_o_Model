@@ -4,13 +4,13 @@
 
 Read field positions from left to right within each table. A dash means the layout supplies no fixed default. Use a consistent system of units for dimensional quantities.
 
-## AeroBeamSpline2
+## AeroBeamSpline
 
 A beam spline, a line along which the structure bends and twists, that carries the displacements of a set of structural grid points to a row of aerodynamic boxes (or the elements of a body) and the forces back.
 
 **Record format and fields**
 
-`AeroBeamSpline2;id;aeroPanelId;firstBox;lastBox;nodeSetId;linearFlexibility;bendingTorsionRatio;frameId;rotationFlexibilityX;rotationFlexibilityY;usage`
+`AeroBeamSpline;id;aeroPanelId;firstBox;lastBox;nodeSetId;linearFlexibility;bendingTorsionRatio;frameId;rotationFlexibilityX;rotationFlexibilityY;usage`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
@@ -37,7 +37,7 @@ The following messages identify invalid input for the applicable field or form.
 **Example record**
 
 ~~~text
-AeroBeamSpline2;3101;3001;3001;3004;3100;0.;1.;;0.;0.
+AeroBeamSpline;3101;3001;3001;3004;3100;0.;1.;;0.;0.
 ~~~
 
 [Model containing this record](../../../validation/models/linear_loads/aero_body_downwash.oos)
@@ -46,15 +46,15 @@ Reading the example gives `id = 3101`, `aeroPanelId = 3001`, `firstBox = 3001`, 
 
 **Referenced records in this example**
 
-- [AeroBody2](aero.md#aerobody2) via `aeroPanelId = 3001`.
+- [AeroBody](aero.md#aerobody) via `aeroPanelId = 3001`.
 
-## AeroBeamSpline5
+## AeroBeamSplineBoxList
 
-A beam spline like [AeroBeamSpline2](aero.md#aerobeamspline2), for any aerodynamic geometry: the points it moves are listed in an [AeroBoxList](aero.md#aeroboxlist) instead of being a run of box numbers.
+A beam spline like [AeroBeamSpline](aero.md#aerobeamspline), for any aerodynamic geometry: the points it moves are listed in an [AeroBoxList](aero.md#aeroboxlist) instead of being a run of box numbers.
 
 **Record format and fields**
 
-`AeroBeamSpline5;id;aeroPanelId;aeroBoxListId;nodeSetId;linearFlexibility;bendingTorsionRatio;frameId;rotationFlexibilityX;rotationFlexibilityY;usage;method;functionKind;coreRadius`
+`AeroBeamSplineBoxList;id;aeroPanelId;aeroBoxListId;nodeSetId;linearFlexibility;bendingTorsionRatio;frameId;rotationFlexibilityX;rotationFlexibilityY;usage;method;functionKind;coreRadius`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
@@ -68,8 +68,8 @@ A beam spline like [AeroBeamSpline2](aero.md#aerobeamspline2), for any aerodynam
 | 8 | `rotationFlexibilityX` | `real` | 0.0 | Compliance of the spline coupling in rotation about local X. |
 | 9 | `rotationFlexibilityY` | `real` | 0.0 | Compliance of the spline coupling in rotation about local Y. |
 | 10 | `usage` | `text` | — | Selects transfer of displacement, force or both across the aerodynamic spline. |
-| 11 | `method` | `text` | — | Selects the method for AeroBeamSpline5. |
-| 12 | `functionKind` | `text` | — | Selects the function kind for AeroBeamSpline5. |
+| 11 | `method` | `text` | — | Selects the method for AeroBeamSplineBoxList. |
+| 12 | `functionKind` | `text` | — | Selects the function kind for AeroBeamSplineBoxList. |
 | 13 | `coreRadius` | `real` | — | Core radius (length). |
 
 Accepted words: `Antisymmetric`, `Asymmetric`, `Beam`, `Both`, `Constant`, `Displacement`, `Element`, `Force`, `RigidSurfaceSpline`, `Symmetric`, `Table`, `WendlandFunction0`, `WendlandFunction2`.
@@ -83,7 +83,7 @@ The following messages identify invalid input for the applicable field or form.
 **Example record**
 
 ~~~text
-AeroBeamSpline5;1201;1001;1202;1203;0.;1.;20;-1.;-1.;Both;Beam
+AeroBeamSplineBoxList;1201;1001;1202;1203;0.;1.;20;-1.;-1.;Both;Beam
 ~~~
 
 [Model containing this record](../../../validation/models/aero_models/sol144_wing_body_splines.oos)
@@ -92,16 +92,16 @@ Reading the example gives `id = 1201`, `aeroPanelId = 1001`, `aeroBoxListId = 12
 
 **Referenced records in this example**
 
-- [AeroLiftingPanel1](aero.md#aeroliftingpanel1) via `aeroPanelId = 1001`.
-- [RectFrame2](coordinate_systems.md#rectframe2) via `frameId = 20`.
+- [AeroLiftingPanel](aero.md#aeroliftingpanel) via `aeroPanelId = 1001`.
+- [RectFrameByPoints](coordinate_systems.md#rectframebypoints) via `frameId = 20`.
 
-## AeroBody2
+## AeroBody
 
 An aerodynamic body (a slender body surrounded by an interference tube) for the Doublet-Lattice method, given by its leading point and its length.
 
 **Record format and fields**
 
-`AeroBody2;id;propId;positionFrameId;slenderElemCount;interferenceElemCount;slenderListId;interferenceListId;interferenceGroupId;xCoord1;yCoord1;zCoord1;length`
+`AeroBody;id;propId;positionFrameId;slenderElemCount;interferenceElemCount;slenderListId;interferenceListId;interferenceGroupId;xCoord1;yCoord1;zCoord1;length`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
@@ -134,7 +134,7 @@ The following messages identify invalid input for the applicable field or form.
 **Example record**
 
 ~~~text
-AeroBody2;3001;3000;;8;4;;;1;-100.;1.E+3;0.;400.
+AeroBody;3001;3000;;8;4;;;1;-100.;1.E+3;0.;400.
 ~~~
 
 [Model containing this record](../../../validation/models/aero_models/sol144_wing_body_splines.oos)
@@ -143,15 +143,15 @@ Reading the example gives `id = 3001`, `propId = 3000`, `slenderElemCount = 8`, 
 
 **Referenced records in this example**
 
-- [AeroBodyProp2](aero.md#aerobodyprop2) via `propId = 3000`.
+- [AeroBodyProp](aero.md#aerobodyprop) via `propId = 3000`.
 
-## AeroBodyProp2
+## AeroBodyProp
 
-The cross section of the [AeroBody2](aero.md#aerobody2) bodies that name it, and the angles at which the interference elements receive.
+The cross section of the [AeroBody](aero.md#aerobody) bodies that name it, and the angles at which the interference elements receive.
 
 **Record format and fields**
 
-`AeroBodyProp2;id;orientation;width;aspectRatio;slenderHalfWidthListId;interferenceHalfWidthListId;angleListId1;angleListId2;angleList1FirstElem;angleList1LastElem;angleList2FirstElem;angleList2LastElem`
+`AeroBodyProp;id;orientation;width;aspectRatio;slenderHalfWidthListId;interferenceHalfWidthListId;angleListId1;angleListId2;angleList1FirstElem;angleList1LastElem;angleList2FirstElem;angleList2LastElem`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
@@ -180,7 +180,7 @@ The following messages identify invalid input for the applicable field or form.
 **Example record**
 
 ~~~text
-AeroBodyProp2;3000;PlaneZy;40.;1.;3002;;3003;;1;4
+AeroBodyProp;3000;PlaneZy;40.;1.;3002;;3003;;1;4
 ~~~
 
 [Model containing this record](../../../validation/models/aero_models/sol144_wing_body_splines.oos)
@@ -189,7 +189,7 @@ Reading the example gives `id = 3000`, `orientation = PlaneZy`, `width = 40.`, `
 
 ## AeroBoxList
 
-A list of aerodynamic boxes (or aerodynamic grid points) that an [AeroControlSurface](aero.md#aerocontrolsurface), an [AeroComponent](aero.md#aerocomponent) or an [AeroSurfaceSpline4](aero.md#aerosurfacespline4) or [AeroBeamSpline5](aero.md#aerobeamspline5) names by its set ID.
+A list of aerodynamic boxes (or aerodynamic grid points) that an [AeroControlSurface](aero.md#aerocontrolsurface), an [AeroComponent](aero.md#aerocomponent) or an [AeroSurfaceSplineBoxList](aero.md#aerosurfacesplineboxlist) or [AeroBeamSplineBoxList](aero.md#aerobeamsplineboxlist) names by its set ID.
 
 **Record format and fields**
 
@@ -219,7 +219,7 @@ Reading the example gives `id = 1200`.
 
 ## AeroComponent
 
-A component of the aerodynamic or structural model that a monitor point ([MonitorIntegratedLoad1](matrices.md#monitorintegratedload1), [MonitorDisplacement](matrices.md#monitordisplacement)) or an external spline integrates over.
+A component of the aerodynamic or structural model that a monitor point ([MonitorIntegratedLoad](matrices.md#monitorintegratedload), [MonitorDisplacement](matrices.md#monitordisplacement)) or an external spline integrates over.
 
 **Record format and fields**
 
@@ -236,7 +236,7 @@ A component of the aerodynamic or structural model that a monitor point ([Monito
 | ---: | --- | --- | --- | --- |
 | 1 | `listId` | `integer` | — | Identifier selecting the list record or set. |
 
-Accepted words: `AeroBoxList`, `AeroPanels`, `ComponentId`, `Constant`, `Element`, `IdListSet1`, `Table`.
+Accepted words: `AeroBoxList`, `AeroPanels`, `ComponentId`, `Constant`, `Element`, `IdList`, `Table`.
 
 **Model diagnostics**
 
@@ -248,12 +248,12 @@ The following messages identify invalid input for the applicable field or form.
 **Example record**
 
 ~~~text
-AeroComponent;AILA;AeroBoxList;1210
+AeroComponent;WINGS;IdList;1400
 ~~~
 
-[Model containing this record](../../../validation/models/aero_models/sol144_user_controllers.oos)
+[Model containing this record](../../../validation/models/aero_sol144/aero_model.oos)
 
-Reading the example gives `name = AILA`, `listKind = AeroBoxList`.
+Reading the example gives `name = WINGS`, `listKind = IdList`.
 
 ## AeroComponentUnion
 
@@ -564,13 +564,13 @@ AeroFactorList;3010;0.;20.;25.;25.;15.
 
 Reading the example gives `id = 3010`.
 
-## AeroFiniteBeamSpline7
+## AeroFiniteBeamSpline
 
 A finite beam spline that maps the motion of structural grid points to the boxes (or aerodynamic grid points) of an [AeroBoxList](aero.md#aeroboxlist) through a beam it builds, in all six degrees of freedom or in the three translations.
 
 **Record format and fields**
 
-`AeroFiniteBeamSpline7;id;aeroPanelId;aeroBoxListId;nodeSetId;linearFlexibility;bendingTorsionRatio;frameId;usage;method;rotationFlexibility;bendingExtensionRatio;minBeamLengthRatio`
+`AeroFiniteBeamSpline;id;aeroPanelId;aeroBoxListId;nodeSetId;linearFlexibility;bendingTorsionRatio;frameId;usage;method;rotationFlexibility;bendingExtensionRatio;minBeamLengthRatio`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
@@ -582,7 +582,7 @@ A finite beam spline that maps the motion of structural grid points to the boxes
 | 6 | `bendingTorsionRatio` | `real` | 1.0 | Relative measure of bending torsion. |
 | 7 | `frameId` | `integer` | 0 | Coordinate system in which this entry is expressed. |
 | 8 | `usage` | `text` | — | Selects transfer of displacement, force or both across the aerodynamic spline. |
-| 9 | `method` | `text` | — | Selects the method for AeroFiniteBeamSpline7. |
+| 9 | `method` | `text` | — | Selects the method for AeroFiniteBeamSpline. |
 | 10 | `rotationFlexibility` | `real` | 0.0 | Rotational flexibility of the spline coupling. |
 | 11 | `bendingExtensionRatio` | `real` | 1.0 | Relative measure of bending extension. |
 | 12 | `minBeamLengthRatio` | `real` | 0.01 | Relative measure of minimum beam length. |
@@ -592,20 +592,20 @@ Accepted words: `Antisymmetric`, `Asymmetric`, `Both`, `Constant`, `Displacement
 **Example record**
 
 ~~~text
-AeroFiniteBeamSpline7;110;;111;112;0.;1.;20;Both;FiniteBeamSpline6
+AeroFiniteBeamSpline;110;;111;112;0.;1.;20;Both;FiniteBeamSpline6
 ~~~
 
 [Model containing this record](../../../validation/models/aero_models/sol144_external_mesh_blending.oos)
 
 Reading the example gives `id = 110`, `aeroBoxListId = 111`, `nodeSetId = 112`, `linearFlexibility = 0.`.
 
-## AeroFiniteSurfaceSpline6
+## AeroFiniteSurfaceSpline
 
 A finite surface spline between two meshes in 6 or 3 degrees of freedom.
 
 **Record format and fields**
 
-`AeroFiniteSurfaceSpline6;id;aeroPanelId;aeroBoxListId;nodeSetId;linearFlexibility;method;usage;surfaceKind;surfaceElemListId;independentPointCount;dependentPointCount;surfaceMethod;rotationFlexibility;connectionMethod;nodeCount;projectionTolerance;cycleCount;augmentationWeight`
+`AeroFiniteSurfaceSpline;id;aeroPanelId;aeroBoxListId;nodeSetId;linearFlexibility;method;usage;surfaceKind;surfaceElemListId;independentPointCount;dependentPointCount;surfaceMethod;rotationFlexibility;connectionMethod;nodeCount;projectionTolerance;cycleCount;augmentationWeight`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
@@ -614,15 +614,15 @@ A finite surface spline between two meshes in 6 or 3 degrees of freedom.
 | 3 | `aeroBoxListId` | `integer` | Required | Identifier selecting the aero box list record or set. |
 | 4 | `nodeSetId` | `integer` | Required | Identifier of the set supplying the grid points. |
 | 5 | `linearFlexibility` | `real` | 0.0 | Translational flexibility of the spline coupling; controls how closely displacement follows the supporting structure. |
-| 6 | `method` | `text` | — | Selects the method for AeroFiniteSurfaceSpline6. |
+| 6 | `method` | `text` | — | Selects the method for AeroFiniteSurfaceSpline. |
 | 7 | `usage` | `text` | — | Selects transfer of displacement, force or both across the aerodynamic spline. |
-| 8 | `surfaceKind` | `text` | — | Selects the surface kind for AeroFiniteSurfaceSpline6. |
+| 8 | `surfaceKind` | `text` | — | Selects the surface kind for AeroFiniteSurfaceSpline. |
 | 9 | `surfaceElemListId` | `integer` | 0 | Identifier selecting the surface element list record or set. |
 | 10 | `independentPointCount` | `integer` | 3 | Number of independent point entries. |
 | 11 | `dependentPointCount` | `integer` | 3 | Number of dependent point entries. |
-| 12 | `surfaceMethod` | `text` | — | Selects the surface method for AeroFiniteSurfaceSpline6. |
+| 12 | `surfaceMethod` | `text` | — | Selects the surface method for AeroFiniteSurfaceSpline. |
 | 13 | `rotationFlexibility` | `real` | 0.0 | Rotational flexibility of the spline coupling. |
-| 14 | `connectionMethod` | `text` | — | Selects the connection method for AeroFiniteSurfaceSpline6. |
+| 14 | `connectionMethod` | `text` | — | Selects the connection method for AeroFiniteSurfaceSpline. |
 | 15 | `nodeCount` | `integer` | 1 | Number of node entries. |
 | 16 | `projectionTolerance` | `real` | 100.0 | Permitted numerical deviation for projection. |
 | 17 | `cycleCount` | `integer` | 3 | Number of cycle entries. |
@@ -643,7 +643,7 @@ The following messages identify invalid input for the applicable field or form.
 **Example record**
 
 ~~~text
-AeroFiniteSurfaceSpline6;120;;126;112;0.;FiniteSurfaceSpline6;Both;AeroMesh;126
+AeroFiniteSurfaceSpline;120;;126;112;0.;FiniteSurfaceSpline6;Both;AeroMesh;126
 ~~~
 
 [Model containing this record](../../../validation/models/aero_models/sol144_external_mesh_blending.oos)
@@ -834,13 +834,13 @@ AeroLabelList;1203;TPS;SMOOTH
 
 Reading the example gives `id = 1203`.
 
-## AeroLiftingPanel1
+## AeroLiftingPanel
 
 Defines a lifting-surface panel by its leading-edge endpoints and the chord at each end.
 
 **Record format and fields**
 
-`AeroLiftingPanel1;id;propId;positionFrameId;spanBoxCount;chordBoxCount;spanDivisionListId;chordDivisionListId;interferenceGroupId;xCoord1;yCoord1;zCoord1;rootChord;xCoord4;yCoord4;zCoord4;tipChord`
+`AeroLiftingPanel;id;propId;positionFrameId;spanBoxCount;chordBoxCount;spanDivisionListId;chordDivisionListId;interferenceGroupId;xCoord1;yCoord1;zCoord1;rootChord;xCoord4;yCoord4;zCoord4;tipChord`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
@@ -878,7 +878,7 @@ The following messages identify invalid input for the applicable field or form.
 **Example record**
 
 ~~~text
-AeroLiftingPanel1;1001;1000;;4;4;;;1;0.;0.;0.;200.;0.;480.;0.;200.
+AeroLiftingPanel;1001;1000;;4;4;;;1;0.;0.;0.;200.;0.;480.;0.;200.
 ~~~
 
 [Model containing this record](../../../validation/models/aero_models/sol144_wing_body_splines.oos)
@@ -887,15 +887,15 @@ Reading the example gives `id = 1001`, `propId = 1000`, `spanBoxCount = 4`, `cho
 
 **Referenced records in this example**
 
-- [AeroLiftingPanelProp1](aero.md#aeroliftingpanelprop1) via `propId = 1000`.
+- [AeroLiftingPanelProp](aero.md#aeroliftingpanelprop) via `propId = 1000`.
 
-## AeroLiftingPanelProp1
+## AeroLiftingPanelProp
 
-The property of the [AeroLiftingPanel1](aero.md#aeroliftingpanel1) panels that name it, which lists the aerodynamic bodies ([AeroBody2](aero.md#aerobody2) cards) that interact with them in the Doublet-Lattice method.
+The property of the [AeroLiftingPanel](aero.md#aeroliftingpanel) panels that name it, which lists the aerodynamic bodies ([AeroBody](aero.md#aerobody) cards) that interact with them in the Doublet-Lattice method.
 
 **Record format and fields**
 
-`AeroLiftingPanelProp1;id;body1;body2;body3;body4;body5;body6`
+`AeroLiftingPanelProp;id;body1;body2;body3;body4;body5;body6`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
@@ -912,20 +912,20 @@ Accepted words: `Constant`, `Element`, `Table`.
 **Example record**
 
 ~~~text
-AeroLiftingPanelProp1;1000;3001
+AeroLiftingPanelProp;1000;3001
 ~~~
 
 [Model containing this record](../../../validation/models/aero_models/sol144_wing_body_splines.oos)
 
 Reading the example gives `id = 1000`, `body1 = 3001`.
 
-## AeroMachBoxPanel3
+## AeroMachBoxPanel
 
 The edges of an aerodynamic surface for the Mach box method.
 
 **Record format and fields**
 
-`AeroMachBoxPanel3;id;propId;positionFrameId;wingPointListId;controlPointListId1;controlPointListId2;xCoord1;yCoord1;zCoord1;rootChord;xCoord4;yCoord4;zCoord4;tipChord`
+`AeroMachBoxPanel;id;propId;positionFrameId;wingPointListId;controlPointListId1;controlPointListId2;xCoord1;yCoord1;zCoord1;rootChord;xCoord4;yCoord4;zCoord4;tipChord`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
@@ -956,20 +956,20 @@ The following messages identify invalid input for the applicable field or form.
 **Example record**
 
 ~~~text
-AeroMachBoxPanel3;2000;2001;0;2002;;;0.;0.;0.;200.;0.;1.E+3;0.;200.
+AeroMachBoxPanel;2000;2001;0;2002;;;0.;0.;0.;200.;0.;1.E+3;0.;200.
 ~~~
 
 [Model containing this record](../../../validation/models/aero_models/sol145_mach_box.oos)
 
 Reading the example gives `id = 2000`, `propId = 2001`, `positionFrameId = 0`, `wingPointListId = 2002`.
 
-## AeroMachBoxProp3
+## AeroMachBoxProp
 
-The property of the [AeroMachBoxPanel3](aero.md#aeromachboxpanel3) Mach box surfaces that name it, with the number of boxes in the flow direction and the cranks and control surfaces of the planform.
+The property of the [AeroMachBoxPanel](aero.md#aeromachboxpanel) Mach box surfaces that name it, with the number of boxes in the flow direction and the cranks and control surfaces of the planform.
 
 **Record format and fields**
 
-`AeroMachBoxProp3;id;boxCount;controlSurfaceCount;pointX5;pointY5;pointX6;pointY6;pointX7;pointY7;pointX8;pointY8;pointX9;pointY9;pointX10;pointY10;pointX11;pointY11;pointX12;pointY12`
+`AeroMachBoxProp;id;boxCount;controlSurfaceCount;pointX5;pointY5;pointX6;pointY6;pointX7;pointY7;pointX8;pointY8;pointX9;pointY9;pointX10;pointY10;pointX11;pointY11;pointX12;pointY12`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
@@ -1005,20 +1005,20 @@ The following messages identify invalid input for the applicable field or form.
 **Example record**
 
 ~~~text
-AeroMachBoxProp3;2001;10;0;0.;-1.;0.;-1.
+AeroMachBoxProp;2001;10;0;0.;-1.;0.;-1.
 ~~~
 
 [Model containing this record](../../../validation/models/aero_models/sol145_mach_box.oos)
 
 Reading the example gives `id = 2001`, `boxCount = 10`, `controlSurfaceCount = 0`, `pointX5 = 0.`.
 
-## AeroMachFreqPairs2
+## AeroMachFreqPairs
 
 A list of Mach number and reduced frequency pairs for the aerodynamic matrices.
 
 **Record format and fields**
 
-`AeroMachFreqPairs2;machNumber1;reducedFreq1;machNumber2;reducedFreq2;machNumber3;reducedFreq3;machNumber4;reducedFreq4`
+`AeroMachFreqPairs;machNumber1;reducedFreq1;machNumber2;reducedFreq2;machNumber3;reducedFreq3;machNumber4;reducedFreq4`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
@@ -1043,20 +1043,20 @@ The following messages identify invalid input for the applicable field or form.
 **Example record**
 
 ~~~text
-AeroMachFreqPairs2;0.5;0.001;0.5;0.05;0.5;0.1;0.5;0.2
+AeroMachFreqPairs;0.5;0.001;0.5;0.05;0.5;0.1;0.5;0.2
 ~~~
 
 [Model containing this record](../../../validation/models/aero_models/sol146_strip_theory.oos)
 
 Reading the example gives `machNumber1 = 0.5`, `reducedFreq1 = 0.001`, `machNumber2 = 0.5`, `reducedFreq2 = 0.05`.
 
-## AeroMachFreqTable1
+## AeroMachFreqTable
 
 A table of Mach numbers and reduced frequencies at which the aerodynamic matrices are computed.
 
 **Record format and fields**
 
-`AeroMachFreqTable1;machNumber1;machNumber2;machNumber3;machNumber4;machNumber5;machNumber6;machNumber7;machNumber8;reducedFreq1;reducedFreq2;reducedFreq3;reducedFreq4;reducedFreq5;reducedFreq6;reducedFreq7;reducedFreq8`
+`AeroMachFreqTable;machNumber1;machNumber2;machNumber3;machNumber4;machNumber5;machNumber6;machNumber7;machNumber8;reducedFreq1;reducedFreq2;reducedFreq3;reducedFreq4;reducedFreq5;reducedFreq6;reducedFreq7;reducedFreq8`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
@@ -1091,7 +1091,7 @@ The following messages identify invalid input for the applicable field or form.
 **Example record**
 
 ~~~text
-AeroMachFreqTable1;0.5;;;;;;;;0.001;0.05;0.1;0.3;0.6;1.
+AeroMachFreqTable;0.5;;;;;;;;0.001;0.05;0.1;0.3;0.6;1.
 ~~~
 
 [Model containing this record](../../../validation/models/aero_sol144/sol145_flutter.oos)
@@ -1155,13 +1155,13 @@ AeroNodeScale;5000;1.E+3;1.E+3;1.E+3
 
 Reading the example gives `id = 5000`, `referenceLength1 = 1.E+3`, `referenceLength2 = 1.E+3`, `referenceLength3 = 1.E+3`.
 
-## AeroPistonPanel5
+## AeroPistonPanel
 
 An aerodynamic macro element for piston theory, a panel cut into strips that span the whole chord.
 
 **Record format and fields**
 
-`AeroPistonPanel5;id;propId;positionFrameId;spanBoxCount;spanDivisionListId;theory;thicknessIntegralListId;xCoord1;yCoord1;zCoord1;rootChord;xCoord4;yCoord4;zCoord4;tipChord`
+`AeroPistonPanel;id;propId;positionFrameId;spanBoxCount;spanDivisionListId;theory;thicknessIntegralListId;xCoord1;yCoord1;zCoord1;rootChord;xCoord4;yCoord4;zCoord4;tipChord`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
@@ -1197,20 +1197,20 @@ The following messages identify invalid input for the applicable field or form.
 **Example record**
 
 ~~~text
-AeroPistonPanel5;7000;7001;0;4;;0;7002;0.;0.;0.;200.;0.;1.E+3;0.;200.
+AeroPistonPanel;7000;7001;0;4;;0;7002;0.;0.;0.;200.;0.;1.E+3;0.;200.
 ~~~
 
 [Model containing this record](../../../validation/models/aero_models/sol145_piston_theory.oos)
 
 Reading the example gives `id = 7000`, `propId = 7001`, `positionFrameId = 0`, `spanBoxCount = 4`.
 
-## AeroPistonProp5
+## AeroPistonProp
 
-The properties of the strips of an [AeroPistonPanel5](aero.md#aeropistonpanel5) panel (piston theory): the angle of attack, the chordwise coordinates and the thickness ratios that the [AeroFactorList](aero.md#aerofactorlist) cards list, and the control surface chord of every strip.
+The properties of the strips of an [AeroPistonPanel](aero.md#aeropistonpanel) panel (piston theory): the angle of attack, the chordwise coordinates and the thickness ratios that the [AeroFactorList](aero.md#aerofactorlist) cards list, and the control surface chord of every strip.
 
 **Record format and fields**
 
-`AeroPistonProp5;id;angleOfAttackCount;angleOfAttackListId;chordCoordCount;chordCoordListId;thicknessRatioCount;thicknessRatioListId;<controlChordRatios>`
+`AeroPistonProp;id;angleOfAttackCount;angleOfAttackListId;chordCoordCount;chordCoordListId;thicknessRatioCount;thicknessRatioListId;<controlChordRatios>`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
@@ -1244,7 +1244,7 @@ The following messages identify invalid input for the applicable field or form.
 **Example record**
 
 ~~~text
-AeroPistonProp5;7001;1;7003;0;0;0;0;0.;0.;0.;0.
+AeroPistonProp;7001;1;7003;0;0;0;0;0.;0.;0.;0.
 ~~~
 
 [Model containing this record](../../../validation/models/aero_models/sol145_piston_theory.oos)
@@ -1419,13 +1419,13 @@ AeroSplineCurveBlend;140;130;125;Linear;141;400.;1.E+3
 
 Reading the example gives `id = 140`, `splineId1 = 130`, `splineId2 = 125`, `option = Linear`.
 
-## AeroSplineEquation3
+## AeroSplineEquation
 
 A constraint equation that sets one component of motion of one aerodynamic box from the displacements of structural degrees of freedom, the way a control surface is tied to its actuator.
 
 **Record format and fields**
 
-`AeroSplineEquation3;id;aeroPanelId;boxId;component;node1;components1;coefficient1;usage;<points>`
+`AeroSplineEquation;id;aeroPanelId;boxId;component;node1;components1;coefficient1;usage;<points>`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
@@ -1435,7 +1435,7 @@ A constraint equation that sets one component of motion of one aerodynamic box f
 | 4 | `component` | `integer` | Required | Degree of freedom or response component addressed by this term. |
 | 5 | `node1` | `integer` | — | Grid point to which this entry applies. Entry 1. |
 | 6 | `components1` | `integer` | — | Degrees of freedom selected at the associated points. For structural grid points, digits 1–3 denote translations and 4–6 denote rotations. Entry 1. |
-| 7 | `coefficient1` | `real` | — | Coefficient 1 in the AeroSplineEquation3 relation. |
+| 7 | `coefficient1` | `real` | — | Coefficient 1 in the AeroSplineEquation relation. |
 | 8 | `usage` | `text` | — | Selects transfer of displacement, force or both across the aerodynamic spline. |
 
 **Repeated group `points`**. Repeat these fields in order for each entry.
@@ -1444,7 +1444,7 @@ A constraint equation that sets one component of motion of one aerodynamic box f
 | ---: | --- | --- | --- | --- |
 | 1 | `node` | `integer` | — | Grid point to which this entry applies. |
 | 2 | `nodeComponent` | `integer` | — | Number of the degree of freedom at the associated point. |
-| 3 | `coefficient` | `real` | — | Coefficient value in the AeroSplineEquation3 relation for points. |
+| 3 | `coefficient` | `real` | — | Coefficient value in the AeroSplineEquation relation for points. |
 
 Accepted words: `Antisymmetric`, `Asymmetric`, `Both`, `Constant`, `Displacement`, `Element`, `Force`, `Symmetric`, `Table`.
 
@@ -1457,7 +1457,7 @@ The following messages identify invalid input for the applicable field or form.
 **Example record**
 
 ~~~text
-AeroSplineEquation3;1121;1101;1116;3;15;3;1.
+AeroSplineEquation;1121;1101;1116;3;15;3;1.
 ~~~
 
 [Model containing this record](../../../validation/models/aero_models/sol144_wing_body_splines.oos)
@@ -1566,13 +1566,13 @@ AeroStaticParams;;;200.;2.E+3;4.E+5;1
 
 Reading the example gives `referenceChord = 200.`, `referenceSpan = 2.E+3`, `referenceArea = 4.E+5`, `symmetricXz = 1`.
 
-## AeroStripPanel4
+## AeroStripPanel
 
 An aerodynamic macro element for strip theory, a panel cut into strips that span the whole chord.
 
 **Record format and fields**
 
-`AeroStripPanel4;id;propId;positionFrameId;spanBoxCount;spanDivisionListId;xCoord1;yCoord1;zCoord1;rootChord;xCoord4;yCoord4;zCoord4;tipChord`
+`AeroStripPanel;id;propId;positionFrameId;spanBoxCount;spanDivisionListId;xCoord1;yCoord1;zCoord1;rootChord;xCoord4;yCoord4;zCoord4;tipChord`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
@@ -1605,27 +1605,27 @@ The following messages identify invalid input for the applicable field or form.
 **Example record**
 
 ~~~text
-AeroStripPanel4;6000;6001;0;3;;0.;0.;0.;200.;0.;1.E+3;0.;200.
+AeroStripPanel;6000;6001;0;3;;0.;0.;0.;200.;0.;1.E+3;0.;200.
 ~~~
 
 [Model containing this record](../../../validation/models/aero_models/sol146_strip_theory.oos)
 
 Reading the example gives `id = 6000`, `propId = 6001`, `positionFrameId = 0`, `spanBoxCount = 3`.
 
-## AeroStripProp4
+## AeroStripProp
 
-The properties of the strips of an [AeroStripPanel4](aero.md#aerostrippanel4) panel (strip theory): the lift curve slope and lag function selections, and the control surface of every strip.
+The properties of the strips of an [AeroStripPanel](aero.md#aerostrippanel) panel (strip theory): the lift curve slope and lag function selections, and the control surface of every strip.
 
 **Record format and fields**
 
-`AeroStripProp4;id;liftSlopeOption;liftSlopeListId;circulationOption;circulationListId;<strips>`
+`AeroStripProp;id;liftSlopeOption;liftSlopeListId;circulationOption;circulationListId;<strips>`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
 | 1 | `id` | `integer` | Required | Identifier in the aero property namespace. |
-| 2 | `liftSlopeOption` | `integer` | 0 | Selects the lift slope option for AeroStripProp4. |
+| 2 | `liftSlopeOption` | `integer` | 0 | Selects the lift slope option for AeroStripProp. |
 | 3 | `liftSlopeListId` | `integer` | 0 | Identifier selecting the lift slope list record or set. |
-| 4 | `circulationOption` | `integer` | 0 | Selects the circulation option for AeroStripProp4. |
+| 4 | `circulationOption` | `integer` | 0 | Selects the circulation option for AeroStripProp. |
 | 5 | `circulationListId` | `integer` | 0 | Identifier selecting the circulation list record or set. |
 
 **Repeated group `strips`**. Repeat these fields in order for each entry.
@@ -1652,20 +1652,20 @@ The following messages identify invalid input for the applicable field or form.
 **Example record**
 
 ~~~text
-AeroStripProp4;6001;0;0;0;0;0.;0.;0.;0.;0.;0.;0.;0.;0.
+AeroStripProp;6001;0;0;0;0;0.;0.;0.;0.;0.;0.;0.;0.;0.
 ~~~
 
 [Model containing this record](../../../validation/models/aero_models/sol146_strip_theory.oos)
 
 Reading the example gives `id = 6001`, `liftSlopeOption = 0`, `liftSlopeListId = 0`, `circulationOption = 0`.
 
-## AeroSurfaceSpline1
+## AeroSurfaceSpline
 
 A surface spline that carries the displacements of a set of structural grid points to a regular array of aerodynamic boxes, and the aerodynamic forces back to the grid points.
 
 **Record format and fields**
 
-`AeroSurfaceSpline1;id;aeroPanelId;firstBox;lastBox;nodeSetId;linearFlexibility;method;usage;elemCountX;elemCountY`
+`AeroSurfaceSpline;id;aeroPanelId;firstBox;lastBox;nodeSetId;linearFlexibility;method;usage;elemCountX;elemCountY`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
@@ -1675,7 +1675,7 @@ A surface spline that carries the displacements of a set of structural grid poin
 | 4 | `lastBox` | `integer` | Required | Identifier addressing aero box data. |
 | 5 | `nodeSetId` | `integer` | Required | Identifier of the set supplying the grid points. |
 | 6 | `linearFlexibility` | `real` | 0.0 | Translational flexibility of the spline coupling; controls how closely displacement follows the supporting structure. |
-| 7 | `method` | `text` | — | Selects the method for AeroSurfaceSpline1. |
+| 7 | `method` | `text` | — | Selects the method for AeroSurfaceSpline. |
 | 8 | `usage` | `text` | — | Selects transfer of displacement, force or both across the aerodynamic spline. |
 | 9 | `elemCountX` | `integer` | — | Number of element subdivisions along X. |
 | 10 | `elemCountY` | `integer` | — | Number of element subdivisions along Y. |
@@ -1693,20 +1693,20 @@ The following messages identify invalid input for the applicable field or form.
 **Example record**
 
 ~~~text
-AeroSurfaceSpline1;1101;1001;1001;1032;1100
+AeroSurfaceSpline;1101;1001;1001;1032;1100
 ~~~
 
 [Model containing this record](../../../validation/models/aero_sol144/aero_model.oos)
 
 Reading the example gives `id = 1101`, `aeroPanelId = 1001`, `firstBox = 1001`, `lastBox = 1032`.
 
-## AeroSurfaceSpline4
+## AeroSurfaceSplineBoxList
 
-A surface spline like [AeroSurfaceSpline1](aero.md#aerosurfacespline1), for any aerodynamic geometry: the points it moves are listed in an [AeroBoxList](aero.md#aeroboxlist) instead of being a run of box numbers.
+A surface spline like [AeroSurfaceSpline](aero.md#aerosurfacespline), for any aerodynamic geometry: the points it moves are listed in an [AeroBoxList](aero.md#aeroboxlist) instead of being a run of box numbers.
 
 **Record format and fields**
 
-`AeroSurfaceSpline4;id;aeroPanelId;aeroBoxListId;nodeSetId;linearFlexibility;method;usage;elemCountX;elemCountY;functionKind;coreRadius`
+`AeroSurfaceSplineBoxList;id;aeroPanelId;aeroBoxListId;nodeSetId;linearFlexibility;method;usage;elemCountX;elemCountY;functionKind;coreRadius`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
@@ -1715,11 +1715,11 @@ A surface spline like [AeroSurfaceSpline1](aero.md#aerosurfacespline1), for any 
 | 3 | `aeroBoxListId` | `integer` | Required | Identifier addressing aero list data. |
 | 4 | `nodeSetId` | `integer` | Required | Identifier of the set supplying the grid points. |
 | 5 | `linearFlexibility` | `real` | 0.0 | Translational flexibility of the spline coupling; controls how closely displacement follows the supporting structure. |
-| 6 | `method` | `text` | — | Selects the method for AeroSurfaceSpline4. |
+| 6 | `method` | `text` | — | Selects the method for AeroSurfaceSplineBoxList. |
 | 7 | `usage` | `text` | — | Selects transfer of displacement, force or both across the aerodynamic spline. |
 | 8 | `elemCountX` | `integer` | — | Number of element subdivisions along X. |
 | 9 | `elemCountY` | `integer` | — | Number of element subdivisions along Y. |
-| 10 | `functionKind` | `text` | — | Selects the function kind for AeroSurfaceSpline4. |
+| 10 | `functionKind` | `text` | — | Selects the function kind for AeroSurfaceSplineBoxList. |
 | 11 | `coreRadius` | `real` | — | Core radius (length). |
 
 Accepted words: `Antisymmetric`, `Asymmetric`, `Both`, `Constant`, `Displacement`, `Element`, `FiniteSurfaceSpline`, `Force`, `InfinitePlateSpline`, `RigidSurfaceSpline`, `Symmetric`, `Table`, `ThinPlateSpline`, `WendlandFunction0`, `WendlandFunction2`.
@@ -1735,7 +1735,7 @@ The following messages identify invalid input for the applicable field or form.
 **Example record**
 
 ~~~text
-AeroSurfaceSpline4;2100;2000;2101;2102;0.;InfinitePlateSpline
+AeroSurfaceSplineBoxList;2100;2000;2101;2102;0.;InfinitePlateSpline
 ~~~
 
 [Model containing this record](../../../validation/models/aero_models/sol145_mach_box.oos)

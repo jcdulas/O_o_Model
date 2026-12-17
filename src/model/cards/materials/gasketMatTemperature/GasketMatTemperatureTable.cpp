@@ -13,7 +13,8 @@ constexpr const char* UNLOADING_NAMES[GasketMatTemperatureCard::UNLOADING_TABLES
     "unloadingTableId1", "unloadingTableId2", "unloadingTableId3", "unloadingTableId4", "unloadingTableId5",
     "unloadingTableId6", "unloadingTableId7", "unloadingTableId8", "unloadingTableId9", "unloadingTableId10"};
 
-// IDU1 to IDU3 are the fields 6 to 8 and IDU4 to IDU10 the fields 9 to 15: ten in a row from field 6.
+// unloadingTableId1 to unloadingTableId3 are the fields 6 to 8 and unloadingTableId4 to unloadingTableId10 the fields 9
+// to 15: ten in a row from field 6.
 constexpr int FIRST_UNLOADING_FIELD = 6;
 
 int unloadingField(std::size_t index)
@@ -146,7 +147,7 @@ void GasketMatTemperatureTable::keepRows(const std::vector<std::uint32_t>& rows)
 
 void GasketMatTemperatureTable::visitReferences(std::uint32_t row, ReferenceVisitor& visitor)
 {
-    // The ID is the one of the GasketMat that the card extends; the tables are TABLEMi cards.
+    // The ID is the one of the GasketMat that the card extends; the tables are TableMaterial cards.
     m_id.set(row, visitor.visit("id", ReferenceTarget::Material, m_id.get(row)));
     const auto visitTable = [&](Column<base::EntityId>& column, const char* field)
     {

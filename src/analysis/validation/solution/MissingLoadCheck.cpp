@@ -10,10 +10,11 @@ namespace oor::analysis
 namespace
 {
 
-// A SOL 101 or 106 subcase with nothing that loads it: no LoadCombination, LOADSET, SuperelementLoadCombination,
-// AxialDeformationLoad, TEMPERATURE(LOAD), TEMPERATURE(BOTH) or P2G (a load matrix of DirectMatrixNodal, added to the
-// load vector: format reference P2G), and no enforced displacement (an SPC set with a value in its D field). The
-// response is zero.
+// A SOL 101 or 106 subcase with nothing that loads it: no LoadCombination, LoadSequenceSelection,
+// SuperelementLoadCombination, AxialDeformationLoad, TemperatureSelection(TemperatureLoadPart),
+// TemperatureSelection(BothLoadAndInitial) or DirectInputLoadMatrix (a load matrix of DirectMatrixNodal, added to the
+// load vector: the format of DirectInputLoadMatrix), and no enforced displacement (a SinglePointConstr set with a value
+// in its D field). The response is zero.
 class MissingLoadCheck final : public ValidationCheck
 {
 public:
@@ -27,7 +28,7 @@ public:
 
     [[nodiscard]] const CheckInfo& info() const noexcept override { return INFO; }
 
-    // The SPC set of the subcase has a nonzero D: the subcase is driven by the displacement it imposes.
+    // The SinglePointConstr set of the subcase has a nonzero D: the subcase is driven by the displacement it imposes.
     static bool hasEnforcedDisplacement(const ValidationContext& context, const model::CaseLineages& lineages,
                                         const model::Subcase& subcase)
     {

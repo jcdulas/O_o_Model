@@ -13,7 +13,7 @@ std::optional<RigidJointCard> RigidJointFormat::read(FieldReader& reader)
     card.id = reader.requiredInteger(1, "id");
     card.nodeA = reader.requiredInteger(2, "nodeA");
     card.nodeB = reader.requiredInteger(3, "nodeB");
-    // A blank CB is 123456: GB moves with GA as a rigid body.
+    // A blank componentsB is 123456: nodeB moves with nodeA as a rigid body.
     card.componentsB = sortedDigitSet(reader, reader.integer(4, "componentsB", components::ALL), "componentsB");
     if (!reader.failed())
         reader.report(check(card));

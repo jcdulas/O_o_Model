@@ -8,21 +8,26 @@ namespace oor::model
 {
 
 // One AnisoMat3DFreq card: the frequency dependence of the properties of an AnisoMat3D (a solid element anisotropic
-// material). Each field holds the ID of a TABLEDi (0 when blank: the property does not depend on the frequency) that
-// replaces the property of the AnisoMat3D with the same MID.
+// material). Each field holds the ID of a TableDynamic (0 when blank: the property does not depend on the frequency)
+// that replaces the property of the AnisoMat3D with the same id.
 //
-// Card layout (the fields sit where the properties sit on the AnisoMat3D, numbered across the lines, eight to a line):
-//   AnisoMat3DFreq  MID    G11   G12   G13   G14   G15   G16   G22              fields 1 to 8
-//                   G23    G24   G25   G26   G33   G34   G35   G36                       9 to 16
-//                   G44    G45   G46   G55   G56   G66                                    17 to 22
-//                   (blank) (blank) (blank) (blank) (blank) (blank) GE                    the fourth line: GE is field
-//                   31 GE11   GE12  GE13  GE14  GE15  GE16  GE22  GE23                       33 to 40
-//                   GE24   GE25  GE26  GE33  GE34  GE35  GE36  GE44                       41 to 48
-//                   GE45   GE46  GE55  GE56  GE66                                         49 to 53
-// The Gij are kept in `stiffnessTableIds` in the order G11 G12 G13 G14 G15 G16 G22 G23 G24 G25 G26 G33 G34 G35 G36 G44
-// G45 G46 G55 G56 G66 (the upper triangle of the matrix by rows, fields 2 to 22) and the GEij in
-// `structuralDampingTermTableIds` in the same order (fields 33 to 53); `structuralDampingTableId` is the GE of the
-// element. A table of GE or of a GEij must be blank when the property of the AnisoMat3D is 0.0.
+// Record: AnisoMat3DFreq;id;stiffness11TableId;stiffness12TableId;stiffness13TableId;stiffness14TableId;
+//     stiffness15TableId;stiffness16TableId;stiffness22TableId;stiffness23TableId;stiffness24TableId;
+//     stiffness25TableId;stiffness26TableId;stiffness33TableId;stiffness34TableId;stiffness35TableId;
+//     stiffness36TableId;stiffness44TableId;stiffness45TableId;stiffness46TableId;stiffness55TableId;
+//     stiffness56TableId;stiffness66TableId;structuralDampingTableId;structuralDamping11TableId;
+//     structuralDamping12TableId;structuralDamping13TableId;structuralDamping14TableId;structuralDamping15TableId;
+//     structuralDamping16TableId;structuralDamping22TableId;structuralDamping23TableId;structuralDamping24TableId;
+//     structuralDamping25TableId;structuralDamping26TableId;structuralDamping33TableId;structuralDamping34TableId;
+//     structuralDamping35TableId;structuralDamping36TableId;structuralDamping44TableId;structuralDamping45TableId;
+//     structuralDamping46TableId;structuralDamping55TableId;structuralDamping56TableId;structuralDamping66TableId
+// The Gij are kept in `stiffnessTableIds` in the order stiffness11TableId stiffness12TableId stiffness13TableId
+// stiffness14TableId stiffness15TableId stiffness16TableId stiffness22TableId stiffness23TableId stiffness24TableId
+// stiffness25TableId stiffness26TableId stiffness33TableId stiffness34TableId stiffness35TableId stiffness36TableId
+// stiffness44TableId stiffness45TableId stiffness46TableId stiffness55TableId stiffness56TableId stiffness66TableId
+// (the upper triangle of the matrix by rows, fields 2 to 22) and the GEij in `structuralDampingTermTableIds` in the
+// same order (fields 33 to 53); `structuralDampingTableId` is the structuralDampingTableId of the element. A table of
+// structuralDampingTableId or of a GEij must be blank when the property of the AnisoMat3D is 0.0.
 struct AnisoMat3DFreqCard
 {
     static constexpr std::size_t TERMS = 21;

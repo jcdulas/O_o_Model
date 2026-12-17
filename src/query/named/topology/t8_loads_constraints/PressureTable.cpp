@@ -48,8 +48,8 @@ const char* lineDirectionWord(model::LineLoadDirection direction) noexcept
 
 // What every row of one pressure card shares in a set: the set, the card, its pressures at the corners (as the card
 // gives them; a row holds them times `factor`), its system and vector (a FacePressureLoad; NaN: none), the factor of
-// the expansion and the SORL and LDIR words (a FacePressureLoad; null for the other cards). The names outlive the
-// table.
+// the expansion and the surfaceOrLine and lineLoadDirection words (a FacePressureLoad; null for the other cards). The
+// names outlive the table.
 struct PressureCard
 {
     base::EntityId set = 0;
@@ -552,8 +552,9 @@ public:
         const model::Model& model = *run.model;
         // the cards of every load set, read once for all the sets
         const analysis::LoadSetIndex loadSets(model);
-        const LoadSetListing listing(model, loadSets, run.arguments,
-                                     askedSets(model, run.arguments, "LOAD").value_or(allLoadSets(model)));
+        const LoadSetListing listing(
+            model, loadSets, run.arguments,
+            askedSets(model, run.arguments, model::LOAD_SELECTION).value_or(allLoadSets(model)));
         const auto onlyElements = sortedIds(run.arguments.ids("elementIds"));
         const CardList elementList = listCards(model, typesOfCategory(model::CardCategory::Element));
         // the cards the table lists (the others of an unexpanded set are not read)
@@ -578,18 +579,22 @@ private:
         info.name = "pressureTable";
         info.family = "T8";
         info.description =
-            "The pressures of the sets asked for (LOAD combinations expanded), card the card type (PointsPressureLoad, "
+            "The pressures of the sets asked for (LoadCombination cards expanded), card the card type "
+            "(PointsPressureLoad, "
             "ShellPressureLoad, FacePressureLoad: a PointsPressureLoad, a ShellPressureLoad, a FacePressureLoad): "
             "ShellPressureLoad and FacePressureLoad give a row for each "
             "element "
-            "they name (a THRU range gives the elements of the model in it), PointsPressureLoad one for the face of "
+            "they name (a Through range gives the elements of the model in it), PointsPressureLoad one for the face of "
             "its grid points "
             "(elementId "
-            "null). p1 to p4 are the pressures at the corners, already multiplied by `scale`, the product of the LOAD "
+            "null). p1 to p4 are the pressures at the corners, already multiplied by `scale`, the product of the "
+            "LoadCombination "
             "factors "
-            "(FacePressureLoad gives P1 to P4, ShellPressureLoad and PointsPressureLoad the one pressure four times); "
+            "(FacePressureLoad gives pressure1 to pressure4, ShellPressureLoad and PointsPressureLoad the one pressure "
+            "four times); "
             "faceNodes is the face of a solid "
-            "(null for a shell: the element is the face; for a solid the corners found from G1 and G3 or G4 of the "
+            "(null for a shell: the element is the face; for a solid the corners found from node1 and node3 or node4 "
+            "of the "
             "card, "
             "else those two); frameId and directionX/y/z are the system and the vector of a FacePressureLoad as given "
             "(null: the "
@@ -600,11 +605,13 @@ private:
             "YDirection, ZDirection, Tangent) are the words of a FacePressureLoad, as given or by default (null for "
             "PointsPressureLoad and "
             "ShellPressureLoad); "
-            "a Line load acts on the edges of a ShellQuad4Drilling or ShellTria3Drilling only. An AxisymTractionLoad is a "
+            "a Line load acts on the edges of a ShellQuad4Drilling or ShellTria3Drilling only. An AxisymTractionLoad "
+            "is a "
             "row on the side of its element: faceNodes its two ends, p1 and p2 the tractions there (p3 and p4 zero), "
-            "tractionAngle the degrees from the normal into the element (null for the other cards). elementIds keeps these "
+            "tractionAngle the degrees from the normal into the element (null for the other cards). elementIds keeps "
+            "these "
             "elements. "
-            "expandCombinations=False leaves the LOAD combinations unexpanded: each load set once, "
+            "expandCombinations=False leaves the LoadCombination cards unexpanded: each load set once, "
             "its own cards (setId the set of the card, scale 1), a combination asked for replaced by the sets it "
             "reaches; loadCombinationsTable gives its factors, and the rows of a set times its combinedFactor "
             "are the expanded rows of the combination that reaches it once, to the bit. detail=\"fields\" "

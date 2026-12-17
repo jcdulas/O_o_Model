@@ -4,12 +4,12 @@
 #
 # Covers:
 #   - solution: SOL 111 (modal frequency response) with a random analysis
-#     (RANDPS, TABRND1) of the shared element model of
+#     (RandomSpectralDensity, TableRandomSpectrum) of the shared element model of
 #     common/elements_model.inc
-#   - outputs: the random tables (PSDF, ATOC, CRMS, RMS, number of zero
-#     crossings) of the velocities and the applied loads, and of the stresses,
-#     strains and forces at the corners of CQUAD4 (type 144), CQUADR (82) and
-#     CTRIAR (70), in SORT1 and SORT2 as the solver writes the random tables
+#   - outputs: the random tables (SpectralDensityFunction, AutocorrelationFunction, CumulativeRootMeanSquare,
+#     RootMeanSquare, number of zero crossings) of the velocities and the applied loads, and of the stresses,
+#     strains and forces at the corners of ShellQuad4 (type 144), ShellQuad4Drilling (82) and
+#     ShellTria3Drilling (70), in SortByPoint and SortByTime as the solver writes the random tables
 # Run notes:
 #   - the corner twin of results_dynamics/random_psd_rms.oos
 # Written for this project, to exercise the reader.
@@ -36,10 +36,10 @@ LabelText;unit load spectrum on load set 1
 [model]
 Parameter;PostprocessingFile;-1
 LanczosEigenMethod;71;;;12
-FreqLinearSteps1;41;5.;5.;40
-TableDynamic1;31;;;0.;1.;2.E+3;1.;EndTable
-FreqResponseLoad1;21;1;;;;;31
-TableModalDamping1;72;CriticalDamping;0.;0.02;2.E+3;0.02;EndTable
+FreqLinearSteps;41;5.;5.;40
+TableDynamic;31;;;0.;1.;2.E+3;1.;EndTable
+FreqResponseLoadRealImag;21;1;;;;;31
+TableModalDamping;72;CriticalDamping;0.;0.02;2.E+3;0.02;EndTable
 RandomSpectralDensity;91;1;1;1.;0.;92
-TableRandomSpectrum1;92;;;1.;1.;2.E+3;1.;EndTable
+TableRandomSpectrum;92;;;1.;1.;2.E+3;1.;EndTable
 Include;../common/elements_model.oos

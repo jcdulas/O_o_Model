@@ -19,9 +19,9 @@ struct EulerBodyForceFormat
     static void write(const EulerBodyForceCard& card, FieldWriter& writer);
 };
 
-// All the EulerBodyForce cards. The BID is unique among the EulerBodyForce cards (IdSpace::PerCardType) and is in the
-// category EulerBodyForce, shared with EulerBodyForceSet, which an EulerProp or EulerRegionProp names. CID is a
-// coordinate system, TID a TableDynamic1.
+// All the EulerBodyForce cards. The id is unique among the EulerBodyForce cards (IdSpace::PerCardType) and is in the
+// category EulerBodyForce, shared with EulerBodyForceSet, which an EulerProp or EulerRegionProp names. frameId is a
+// coordinate system, tableId a TableDynamic.
 class EulerBodyForceTable final : public TypedTable<EulerBodyForceTable, EulerBodyForceCard>
 {
 public:

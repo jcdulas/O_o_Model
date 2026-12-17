@@ -8,9 +8,9 @@ namespace oor::analysis
 namespace
 {
 
-// Young's modulus that an IsoMat gives and that is zero or negative. A card may leave E blank and give G: the material
-// of a shear panel, the transverse shear material of a shell. The card then holds a value derived from G and NU, or
-// zero, which is not what the deck wrote and is not judged here.
+// Young's modulus that an IsoMat gives and that is zero or negative. A card may leave E blank and give shearModulus:
+// the material of a shear panel, the transverse shear material of a shell. The card then holds a value derived from
+// shearModulus and poissonRatio, or zero, which is not what the deck wrote and is not judged here.
 class IsoMatModulusCheck final : public ValidationCheck
 {
 public:

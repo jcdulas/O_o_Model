@@ -3,18 +3,18 @@
 # O_o_Model test model: single-step transfer path analysis in a frequency response (SOL 111)
 #
 # Covers:
-#   - cards: TPADEFN (with BEGIN ACTIVE, BEGIN PASSIVE and the Case Control
-#     TPASET)
+#   - cards: TransferPathSetup (with [model;ActivePart], [model;PassivePart] and the Case Control
+#     TransferPathSelection)
 #   - solution: SOL 111 (modal frequency response of a plate driven through
 #     three bushings by a vibrating bar, with single-step TPA)
 #   - outputs: complex displacements and accelerations (real and
 #     imaginary parts)
 # Run notes:
-#   - the passive sub-model (BEGIN PASSIVE) is the receiver plate, whose
-#     grid points 7, 8 and 9 are the interface of the paths (TPADEFN GRIDSET);
-#     the active sub-model (BEGIN ACTIVE) is the source bar and the CBUSH
-#     connectors that join it to those points (format reference BEGIN BULK remark 13);
-#     TPASET = 100 asks for the analysis
+#   - the passive sub-model ([model;PassivePart]) is the receiver plate, whose
+#     grid points 7, 8 and 9 are the interface of the paths (TransferPathSetup nodeSetId);
+#     the active sub-model ([model;ActivePart]) is the source bar and the Bushing
+#     connectors that join it to those points (format [model]);
+#     TransferPathSelection = 100 asks for the analysis
 #   - the main Bulk Data holds what both sides share: the material, the
 #     constraints, the dynamic load, the modes, the damping and the TPA set-up
 # Written for this project, to exercise the reader.
@@ -42,20 +42,20 @@ IsoMat;1;2.1E+5;;0.3;7.85E-9
 SinglePointConstrList;1;123456;1;6;11
 # Modes up to 2000 Hz, 2 % critical damping, response from 20 to 1000 Hz.
 LanczosEigenMethod;1;;2.E+3
-TableModalDamping1;1;CriticalDamping;0.;0.02;5.E+3;0.02;EndTable
-FreqLinearSteps1;1;20.;10.;98
+TableModalDamping;1;CriticalDamping;0.;0.02;5.E+3;0.02;EndTable
+FreqLinearSteps;1;20.;10.;98
 # Unit harmonic force along z at the middle of the source bar.
-FreqResponseLoad1;1;2;;;;;3
+FreqResponseLoadRealImag;1;2;;;;;3
 DynamicLoadScale;2;108;3;1.
-TableDynamic1;3;;;0.;1.;5.E+3;1.;EndTable
+TableDynamic;3;;;0.;1.;5.E+3;1.;EndTable
 # Transfer path set-up 100: the interface grid points of the passive side
-# (SET3 1001, where the paths are cut) and the target responses:
-# accelerations of the free corner of the plate (SET3 2002).
+# (TypedIdList 1001, where the paths are cut) and the target responses:
+# accelerations of the free corner of the plate (TypedIdList 2002).
 TransferPathSetup;100;1001;;A;2002
-TypedListSet3;1001;Node;7;8;9
-TypedListSet3;2002;Node;5
+TypedIdList;1001;Node;7;8;9
+TypedIdList;2002;Node;5
 [model;PassivePart]
-# The receiver: a cantilever plate 100 x 50 mm, 2 mm thick, 4 x 2 CQUAD4.
+# The receiver: a cantilever plate 100 x 50 mm, 2 mm thick, 4 x 2 ShellQuad4.
 ShellProp;1;1;2.;1;;1
 Node;1;;0.;0.;0.
 Node;2;;25.;0.;0.
@@ -90,7 +90,7 @@ Node;108;;50.;25.;10.
 Node;109;;75.;25.;10.
 Bar2;101;2;107;108;0.;;1.;0.
 Bar2;102;2;108;109;0.;;1.;0.
-BushProp;3;Stiffness;1.E+3;1.E+3;1.E+4;1.E+5;1.E+5;1.E+5
+BushingProp;3;Stiffness;1.E+3;1.E+3;1.E+4;1.E+5;1.E+5;1.E+5
 Bushing;201;3;107;7;;;;;0
 Bushing;202;3;108;8;;;;;0
 Bushing;203;3;109;9;;;;;0

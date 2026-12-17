@@ -244,7 +244,8 @@ private:
             "analysisSet, contactSet, explicitSet) and the ID it holds. A command of the Case Control is listed "
             "with the section it is in "
             "(card "
-            "SUBCASE or GLOBAL, id the subcase number). The fields that may name nothing (the end of a THRU range, a "
+            "SubcaseStart or GLOBAL, id the subcase number). The fields that may name nothing (the end of a through "
+            "range, a "
             "scalar "
             "point no ScalarPoint defines) are not reported. In the order of the cards, then the Case Control.";
         info.defaultSort = "(the order of the cards)";

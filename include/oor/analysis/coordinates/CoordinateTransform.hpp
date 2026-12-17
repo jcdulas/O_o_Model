@@ -21,23 +21,25 @@ class Model;
 namespace oor::analysis
 {
 
-// A coordinate system card, as the geometry needs it: RectFrame1/1C/1S give three grid points, RectFrame2/2C/2S three
-// points in the system RID. The cards of the six types are read into this one shape.
+// A coordinate system card, as the geometry needs it: RectFrameByNodes/1C/1S give three grid points,
+// RectFrameByPoints/2C/2S three points in the system referenceFrameId. The cards of the six types are read into this
+// one shape.
 struct SystemDefinition
 {
     enum class Form : std::uint8_t
     {
-        ThreeGrids, // CORD1x: the basic positions of three grid points
-        ThreePoints // CORD2x: three points given in the system `referenceFrameId`
+        ThreeGrids, // systems by nodes: the basic positions of three grid points
+        ThreePoints // systems by points: three points given in the system `referenceFrameId`
     };
 
-    std::string_view cardName; // the card type: "RectFrame1", ...
+    std::string_view cardName; // the card type: "RectFrameByNodes", ...
     CoordinateKind kind = CoordinateKind::Rectangular;
     Form form = Form::ThreePoints;
     base::EntityId id = 0;
-    base::EntityId referenceFrameId = 0;      // CORD2x: the reference system (0: the basic system)
-    std::array<base::EntityId, 3> nodes = {}; // CORD1x: the grid points (origin, on the z axis, in the x-z plane)
-    std::array<std::array<double, 3>, 3> points = {}; // CORD2x: A, B, C
+    base::EntityId referenceFrameId = 0; // systems by points: the reference system (0: the basic system)
+    std::array<base::EntityId, 3> nodes =
+        {}; // systems by nodes: the grid points (origin, on the z axis, in the x-z plane)
+    std::array<std::array<double, 3>, 3> points = {}; // systems by points: A, B, C
 
     [[nodiscard]] bool operator==(const SystemDefinition&) const noexcept = default;
 };
@@ -48,9 +50,10 @@ using SystemDefinitions = std::unordered_map<base::EntityId, SystemDefinition>;
 [[nodiscard]] SystemDefinitions readSystemDefinitions(const model::Model& model);
 
 // Resolves coordinate systems to the basic system and converts between them: rectangular, cylindrical and spherical
-// systems, defined by points in another system (CORD2x) or by grid points that may themselves be in other systems
-// (CORD1x), through chains of any length. A system that depends on itself is refused with a message naming the cycle
-// (CoordinateSystemError); so is a system that does not exist or whose three points do not define axes.
+// systems, defined by points in another system (systems by points) or by grid points that may themselves be in other
+// systems (systems by nodes), through chains of any length. A system that depends on itself is refused with a message
+// naming the cycle (CoordinateSystemError); so is a system that does not exist or whose three points do not define
+// axes.
 //
 // The resolved systems are kept (a system is computed once). The class does not watch the model: BasicPositionCache
 // owns one and tells it which systems to forget when cards change; a transform made from a model for a single use
@@ -58,8 +61,8 @@ using SystemDefinitions = std::unordered_map<base::EntityId, SystemDefinition>;
 class CoordinateTransform
 {
 public:
-    // Gives the position in the basic system of a grid point (by ID), for the CORD1x systems. It must call visit() for
-    // the point it resolves, so that a loop through a grid point is found.
+    // Gives the position in the basic system of a grid point (by ID), for the systems by grid points. It must call
+    // visit() for the point it resolves, so that a loop through a grid point is found.
     using NodeResolver = std::function<base::Vec3(base::EntityId)>;
 
     CoordinateTransform() = default;
@@ -80,15 +83,16 @@ public:
     [[nodiscard]] base::Vec3 toBasic(base::EntityId cp, const base::Vec3& coordinates);
 
     // The coordinates, in the system `cp` (0: basic), of a point given in the basic system: the inverse of toBasic. A
-    // query edit that gives a position in the basic system is written to the grid point in its CP system with it.
+    // query edit that gives a position in the basic system is written to the grid point in its positionFrameId system
+    // with it.
     [[nodiscard]] base::Vec3 fromBasic(base::EntityId cp, const base::Vec3& basicPoint);
 
-    // The position of a grid point in the basic system (its X1 X2 X3 taken in its CP system).
+    // The position of a grid point in the basic system (its X1 X2 X3 taken in its positionFrameId system).
     [[nodiscard]] base::Vec3 basicPositionOfNode(base::EntityId nid);
 
-    // The rotation that carries the displacement components of a grid point whose CD is `cd` into the basic system, at
-    // the point `basicPosition`: the columns are the directions 1, 2, 3 of the CD system there (see
-    // CoordinateFrame::directionsAt). The basic system (0) and -1 (a fixed point) give the identity.
+    // The rotation that carries the displacement components of a grid point whose displacementFrameId is `cd` into the
+    // basic system, at the point `basicPosition`: the columns are the directions 1, 2, 3 of the displacementFrameId
+    // system there (see CoordinateFrame::directionsAt). The basic system (0) and -1 (a fixed point) give the identity.
     [[nodiscard]] base::Mat3 displacementRotation(base::EntityId cd, const base::Vec3& basicPosition);
 
     // Forgets the resolved systems (all, or the ones listed): they are resolved again when asked for.

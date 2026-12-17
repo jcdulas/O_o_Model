@@ -4,13 +4,13 @@
 
 Read field positions from left to right within each table. A dash means the layout supplies no fixed default. Use a consistent system of units for dimensional quantities.
 
-## CylindricalFrame1
+## CylindricalFrameByNodes
 
 One cylindrical coordinate system defined by three grid points.
 
 **Record format and fields**
 
-`CylindricalFrame1;frameIdA;node1A;node2A;node3A;frameIdB;node1B;node2B;node3B`
+`CylindricalFrameByNodes;frameIdA;node1A;node2A;node3A;frameIdB;node1B;node2B;node3B`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
@@ -34,20 +34,20 @@ The following messages identify invalid input for the applicable field or form.
 **Example record**
 
 ~~~text
-CylindricalFrame1;10;1001;1002;1003
+CylindricalFrameByNodes;10;1001;1002;1003
 ~~~
 
 [Model containing this record](../../../validation/models/constraints_sets_rigid/coordinates_monitor_static.oos)
 
 Reading the example gives `frameIdA = 10`, `node1A = 1001`, `node2A = 1002`, `node3A = 1003`.
 
-## CylindricalFrame2
+## CylindricalFrameByPoints
 
 A cylindrical coordinate system defined by three points.
 
 **Record format and fields**
 
-`CylindricalFrame2;id;referenceFrameId;pointA1;pointA2;pointA3;pointB1;pointB2;pointB3;pointC1;pointC2;pointC3`
+`CylindricalFrameByPoints;id;referenceFrameId;pointA1;pointA2;pointA3;pointB1;pointB2;pointB3;pointC1;pointC2;pointC3`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
@@ -74,20 +74,20 @@ The following messages identify invalid input for the applicable field or form.
 **Example record**
 
 ~~~text
-CylindricalFrame2;1;;0.;0.;0.;0.;0.;1.;1.;0.;0.
+CylindricalFrameByPoints;1;;0.;0.;0.;0.;0.;1.;1.;0.;0.
 ~~~
 
 [Model containing this record](../../../validation/models/acoustics/hydroelastic_tank_sol103.oos)
 
 Reading the example gives `id = 1`, `pointA1 = 0.`, `pointA2 = 0.`, `pointA3 = 0.`.
 
-## GeneralFrame3
+## GeneralFrame
 
 A general coordinate system whose three rotation angles are functions of the coordinates in the reference system.
 
 **Record format and fields**
 
-`GeneralFrame3;id;methodName;matrixForm;angleFunctionId1;angleFunctionId2;angleFunctionId3;referenceFrameId`
+`GeneralFrame;id;methodName;matrixForm;angleFunctionId1;angleFunctionId2;angleFunctionId3;referenceFrameId`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
@@ -114,20 +114,20 @@ The following messages identify invalid input for the applicable field or form.
 **Example record**
 
 ~~~text
-GeneralFrame3;100;EulerAngles313;Table;111;112;113;0
+GeneralFrame;100;EulerAngles313;Table;111;112;113;0
 ~~~
 
-[Model containing this record](../../../validation/models/nonlinear_materials/sol101_layered_solid_cord3g.oos)
+[Model containing this record](../../../validation/models/nonlinear_materials/sol101_layered_solid_general_frame.oos)
 
 Reading the example gives `id = 100`, `methodName = EulerAngles313`, `matrixForm = Table`, `angleFunctionId1 = 111`.
 
-## RectFrame1
+## RectFrameByNodes
 
 One rectangular coordinate system defined by three grid points.
 
 **Record format and fields**
 
-`RectFrame1;frameIdA;node1A;node2A;node3A;frameIdB;node1B;node2B;node3B`
+`RectFrameByNodes;frameIdA;node1A;node2A;node3A;frameIdB;node1B;node2B;node3B`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
@@ -151,20 +151,20 @@ The following messages identify invalid input for the applicable field or form.
 **Example record**
 
 ~~~text
-RectFrame1;20;1104;1124;1103
+RectFrameByNodes;20;1104;1124;1103
 ~~~
 
 [Model containing this record](../../../validation/models/constraints_sets_rigid/coordinates_monitor_static.oos)
 
 Reading the example gives `frameIdA = 20`, `node1A = 1104`, `node2A = 1124`, `node3A = 1103`.
 
-## RectFrame2
+## RectFrameByPoints
 
 A rectangular coordinate system defined by three points.
 
 **Record format and fields**
 
-`RectFrame2;id;referenceFrameId;pointA1;pointA2;pointA3;pointB1;pointB2;pointB3;pointC1;pointC2;pointC3`
+`RectFrameByPoints;id;referenceFrameId;pointA1;pointA2;pointA3;pointB1;pointB2;pointB3;pointC1;pointC2;pointC3`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
@@ -191,20 +191,20 @@ The following messages identify invalid input for the applicable field or form.
 **Example record**
 
 ~~~text
-RectFrame2;7;;0.;0.;0.;0.;0.;1.;1.;1.;0.
+RectFrameByPoints;7;;0.;0.;0.;0.;0.;1.;1.;1.;0.
 ~~~
 
 [Model containing this record](../../../validation/models/frames/frames_shell_model.oos)
 
 Reading the example gives `id = 7`, `pointA1 = 0.`, `pointA2 = 0.`, `pointA3 = 0.`.
 
-## RectFrame3
+## RectFrameMoving
 
 One moving rectangular coordinate system defined by three grid points.
 
 **Record format and fields**
 
-`RectFrame3;frameIdA;node1A;node2A;node3A;frameIdB;node1B;node2B;node3B`
+`RectFrameMoving;frameIdA;node1A;node2A;node3A;frameIdB;node1B;node2B;node3B`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
@@ -226,20 +226,20 @@ The following messages identify invalid input for the applicable field or form.
 **Example record**
 
 ~~~text
-RectFrame3;50;201;207;203
+RectFrameMoving;50;201;207;203
 ~~~
 
 [Model containing this record](../../../validation/models/constraints_sets_rigid/sol700_tied_shell_edge.oos)
 
 Reading the example gives `frameIdA = 50`, `node1A = 201`, `node2A = 207`, `node3A = 203`.
 
-## SphericalFrame1
+## SphericalFrameByNodes
 
 One spherical coordinate system defined by three grid points.
 
 **Record format and fields**
 
-`SphericalFrame1;frameIdA;node1A;node2A;node3A;frameIdB;node1B;node2B;node3B`
+`SphericalFrameByNodes;frameIdA;node1A;node2A;node3A;frameIdB;node1B;node2B;node3B`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
@@ -263,20 +263,20 @@ The following messages identify invalid input for the applicable field or form.
 **Example record**
 
 ~~~text
-SphericalFrame1;30;1001;1002;1003;31;1001;1003;1002
+SphericalFrameByNodes;30;1001;1002;1003;31;1001;1003;1002
 ~~~
 
 [Model containing this record](../../../validation/models/constraints_sets_rigid/coordinates_monitor_static.oos)
 
 Reading the example gives `frameIdA = 30`, `node1A = 1001`, `node2A = 1002`, `node3A = 1003`.
 
-## SphericalFrame2
+## SphericalFrameByPoints
 
 A spherical coordinate system defined by three points.
 
 **Record format and fields**
 
-`SphericalFrame2;id;referenceFrameId;pointA1;pointA2;pointA3;pointB1;pointB2;pointB3;pointC1;pointC2;pointC3`
+`SphericalFrameByPoints;id;referenceFrameId;pointA1;pointA2;pointA3;pointB1;pointB2;pointB3;pointC1;pointC2;pointC3`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
@@ -303,7 +303,7 @@ The following messages identify invalid input for the applicable field or form.
 **Example record**
 
 ~~~text
-SphericalFrame2;2;;0.;0.;0.;0.;0.;1.;1.;0.;0.
+SphericalFrameByPoints;2;;0.;0.;0.;0.;0.;1.;1.;0.;0.
 ~~~
 
 [Model containing this record](../../../validation/models/mass_geometry/geometry_orientation_cd.oos)

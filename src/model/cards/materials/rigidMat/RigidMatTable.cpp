@@ -95,7 +95,7 @@ std::optional<CardProblem> RigidMatFormat::check(const RigidMatCard& card)
         return CardProblem{"card.bad-value",
                            std::string(CardProblem::FIELD) + " must be from 0.0 up to, and not including, 0.5",
                            "poissonRatio"};
-    // format reference: a mass of zero is a blank one (the mass is computed from the mesh).
+    // format: a mass of zero is a blank one (the mass is computed from the mesh).
     if (card.mass && (!(*card.mass >= 0.0) || !std::isfinite(*card.mass)))
         return CardProblem{"card.bad-value", std::string(CardProblem::FIELD) + " must not be negative", "mass"};
     if (!allFinite(card.center) || !allFinite(card.inertia) || !allFinite(card.velocity) || !allFinite(card.rotation) ||
@@ -106,7 +106,7 @@ std::optional<CardProblem> RigidMatFormat::check(const RigidMatCard& card)
         return CardProblem{"card.bad-id",
                            std::string(CardProblem::FIELD) + " must be the ID of a coordinate system, or blank",
                            "frameId"};
-    // the centre of gravity is in the basic system or in the system CID, not both.
+    // the centre of gravity is in the basic system or in the system frameId, not both.
     if (anyGiven(card.center) && anyGiven(card.localCenter))
         return CardProblem{"card.bad-value",
                            std::string(CardProblem::FIELD) + ", " + CardProblem::fieldNamed("centerY") + " and " +

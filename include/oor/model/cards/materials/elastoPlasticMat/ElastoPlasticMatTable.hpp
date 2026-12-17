@@ -33,11 +33,12 @@ struct ElastoPlasticMatFormat
 };
 
 // All the ElastoPlasticMat cards. The ID space is the card type's own: the ID is the one of the material that the card
-// extends, so it is also a reference to a material (renumbering the materials follows into it). FID is a reference to a
-// TableStress1 or TableStressTemperature, or to a TABL3Di (the format allows a stress table or a
-// multi-dimensional one; ReferenceTarget::StressOrMultiDimensionalTable), RTID to a TableStress1
-// (ReferenceTarget::StressTable). `groups` says which groups a card has (bit 1 REFFECT, 2 ANISO, 4 PRESS, 8 CHABOCHE,
-// 16 JHCOOK, 32 IMPCREEP); the columns of the other groups hold their defaults.
+// extends, so it is also a reference to a material (renumbering the materials follows into it). stressStrainTableId is
+// a reference to a TableStress or TableStressTemperature, or to a TableOneVariable, TableMultiVariableOrdered or
+// TableMultiVariableByPoint (the format allows a stress table or a multi-dimensional one;
+// ReferenceTarget::StressOrMultiDimensionalTable), strainRateTableId to a TableStress (ReferenceTarget::StressTable).
+// `groups` says which groups a card has (bit 1 rateDependence, 2 anisotropy, 4 pressureDependence, 8 chabocheHardening,
+// 16 johnsonCookHardening, 32 implicitCreep); the columns of the other groups hold their defaults.
 class ElastoPlasticMatTable final : public TypedTable<ElastoPlasticMatTable, ElastoPlasticMatCard>
 {
 public:

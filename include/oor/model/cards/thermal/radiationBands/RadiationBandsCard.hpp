@@ -10,14 +10,13 @@ namespace oor::model
 // One RadiationBands card: Planck's second radiation constant and the wavelength breakpoints of the radiation exchange
 // problems, for the RadiationProp entries that give an emissivity for each wave band.
 //
-// Card layout: RadiationBands  NUMBER  PLANCK2  LAMBDA1  LAMBDA2  LAMBDA3  LAMBDA4  LAMBDA5  LAMBDA6  fields 1 to 8
-//                             LAMBDA7  -etc.-                                                        fields 9 on
-// NUMBER is the number of wave bands (more than 1). The first band runs from 0 to LAMBDA1, the last from LAMBDAn to
-// infinity with n = NUMBER - 1, so a card has NUMBER - 1 wavelengths and the fields of the wavelengths from
-// number NUMBER on are blank. The wavelengths are in ascending order, and a repeated one is a
-// band of zero width, which the format reference uses for a discontinuous emissivity curve, so the order is
-// not strict. PLANCK2 has the units of a wavelength times a temperature (25898 micrometre degree Rankine or 14388
-// micrometre kelvin), in the units of the LAMBDAi and of the temperatures of the radiating surfaces. Only one
+// Record: RadiationBands;bandCount;planckSecondConstant;<wavelengths: bandWavelength>
+// NUMBER is the number of wave bands (more than 1). The first band runs from 0 to bandWavelength1, the last from
+// bandWavelength<n> to infinity with n = NUMBER - 1, so a card has NUMBER - 1 wavelengths and the fields of the
+// wavelengths from number NUMBER on are blank. The wavelengths are in ascending order, and a repeated one is a band of
+// zero width, which the format uses for a discontinuous emissivity curve, so the order is not strict.
+// planckSecondConstant has the units of a wavelength times a temperature (25898 micrometre degree Rankine or 14388
+// micrometre kelvin), in the units of the bandWavelength<i> and of the temperatures of the radiating surfaces. Only one
 // RadiationBands may be in the Bulk Data; a RadiationProp names no band, but the number of its emissivities is the
 // NUMBER of the card.
 struct RadiationBandsCard

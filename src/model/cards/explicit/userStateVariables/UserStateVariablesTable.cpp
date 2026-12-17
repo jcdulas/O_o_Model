@@ -16,9 +16,10 @@ namespace
 {
 
 constexpr int VARIABLE_COUNT_FIELD = 2;
-constexpr int FIRST_PAIR_FIELD = 9; // SV2; each pair takes two fields
+constexpr int FIRST_PAIR_FIELD = 9; // variableLabel2; each pair takes two fields
 
-// The number i of a state variable from its default name SVi (in capitals), or nothing when the text is not that.
+// The number i of a state variable from its default name variableLabel<i> (in capitals), or nothing when the text is
+// not that.
 std::optional<std::int32_t> stateVariableNumber(const std::string& label)
 {
     constexpr std::size_t PREFIX_LENGTH = 2;
@@ -64,7 +65,8 @@ std::optional<UserStateVariablesCard> UserStateVariablesFormat::read(FieldReader
         const std::optional<std::int32_t> number = stateVariableNumber(label);
         if (!number)
         {
-            reader.error("card.bad-value", "\"" + label + "\" is not SV followed by the number of a state variable",
+            reader.error("card.bad-value",
+                         "\"" + label + "\" is not variableLabel followed by the number of a state variable",
                          "variableLabel");
             break;
         }

@@ -19,8 +19,8 @@ struct HeatSurfaceSideFormat
 };
 
 // All the HeatSurfaceSide cards. The ID is a surface element ID, in the space the HeatSurfaceSide, HeatSurfaceNodes and
-// HeatSurfaceProperty share (IdSpace::SurfaceElement, apart from the conduction elements); EID2, the conduction
-// element, is a reference to an element.
+// HeatSurfacePointOrLine share (IdSpace::SurfaceElement, apart from the conduction elements); conductionElemId, the
+// conduction element, is a reference to an element.
 class HeatSurfaceSideTable final : public TypedTable<HeatSurfaceSideTable, HeatSurfaceSideCard>
 {
 public:
@@ -38,7 +38,7 @@ public:
     void setIdAtRow(std::uint32_t row, base::EntityId id) { m_id.set(row, id); }
     void visitReferences(std::uint32_t row, ReferenceVisitor& visitor) override;
     // A blank ViewFactorFace or RadiationProp number (0: no card has the ID 0) takes the default of the
-    // HeatSurfaceDefaults of the model (format reference HeatSurfaceDefaults), wherever the HeatSurfaceDefaults is in
+    // HeatSurfaceDefaults of the model (HeatSurfaceDefaults), wherever the HeatSurfaceDefaults is in
     // the deck. Model::applyDefaults runs it again for a HeatSurfaceDefaults added later.
     void finishRead(Model& model, const ReadContext& context) override;
 

@@ -3,17 +3,17 @@
 #include "oor/model/cards/constraints/freeBodySupport/FreeBodySupportTable.hpp"
 #include "oor/model/cards/constraints/freeBodySupportSet/FreeBodySupportSetTable.hpp"
 #include "oor/model/cards/sets/analysisDofSet/AnalysisDofSetTable.hpp"
-#include "oor/model/cards/sets/analysisDofSet1/AnalysisDofSet1Table.hpp"
+#include "oor/model/cards/sets/analysisDofSetList/AnalysisDofSetListTable.hpp"
 #include "oor/model/cards/sets/fixedBoundaryDofSet/FixedBoundaryDofSetTable.hpp"
-#include "oor/model/cards/sets/fixedBoundaryDofSet1/FixedBoundaryDofSet1Table.hpp"
+#include "oor/model/cards/sets/fixedBoundaryDofSetList/FixedBoundaryDofSetListTable.hpp"
 #include "oor/model/cards/sets/freeBoundaryDofSet/FreeBoundaryDofSetTable.hpp"
-#include "oor/model/cards/sets/freeBoundaryDofSet1/FreeBoundaryDofSet1Table.hpp"
+#include "oor/model/cards/sets/freeBoundaryDofSetList/FreeBoundaryDofSetListTable.hpp"
 #include "oor/model/cards/sets/generalizedDofSet/GeneralizedDofSetTable.hpp"
-#include "oor/model/cards/sets/generalizedDofSet1/GeneralizedDofSet1Table.hpp"
+#include "oor/model/cards/sets/generalizedDofSetList/GeneralizedDofSetListTable.hpp"
 #include "oor/model/cards/sets/omittedDofSet/OmittedDofSetTable.hpp"
-#include "oor/model/cards/sets/omittedDofSet1/OmittedDofSet1Table.hpp"
+#include "oor/model/cards/sets/omittedDofSetList/OmittedDofSetListTable.hpp"
 #include "oor/model/cards/sets/userDofSet/UserDofSetTable.hpp"
-#include "oor/model/cards/sets/userDofSet1/UserDofSet1Table.hpp"
+#include "oor/model/cards/sets/userDofSetList/UserDofSetListTable.hpp"
 #include "oor/model/control/case_control/CaseLineages.hpp"
 #include "oor/query/named/TableBuilder.hpp"
 #include "oor/query/named/common/CardList.hpp"
@@ -35,7 +35,7 @@ struct DofRow
 {
     std::string card;
     std::optional<std::int32_t> sid;    // FreeBodySupportSet
-    std::optional<std::string> setName; // UserDofSet, UserDofSet1
+    std::optional<std::string> setName; // UserDofSet, UserDofSetList
     std::int32_t node = 0;
     std::int32_t components = 0; // the digits, 0 for a scalar point
 };
@@ -66,9 +66,9 @@ public:
                                       });
     }
 
-    // The cards that give one set of components for a list of points with THRU: AnalysisDofSet1, FixedBoundaryDofSet1,
-    // FreeBoundaryDofSet1, GeneralizedDofSet1, OmittedDofSet1, UserDofSet1. A THRU range gives the grid and scalar
-    // points of the model that lie in it.
+    // The cards that give one set of components for a list of points with Through: AnalysisDofSetList,
+    // FixedBoundaryDofSetList, FreeBoundaryDofSetList, GeneralizedDofSetList, OmittedDofSetList, UserDofSetList. A
+    // Through range gives the grid and scalar points of the model that lie in it.
     template <typename TableT>
     void lists(const char* card)
     {
@@ -100,7 +100,7 @@ private:
         row.components = components;
         if constexpr (std::is_same_v<CardT, model::FreeBodySupportSetCard>)
             row.sid = value.id;
-        if constexpr (std::is_same_v<CardT, model::UserDofSetCard> || std::is_same_v<CardT, model::UserDofSet1Card>)
+        if constexpr (std::is_same_v<CardT, model::UserDofSetCard> || std::is_same_v<CardT, model::UserDofSetListCard>)
             row.setName = value.setName;
         m_rows.push_back(std::move(row));
     }
@@ -126,19 +126,19 @@ public:
         std::vector<DofRow> rows;
         DofRowCollector collect(model, rows);
         collect.pairs<model::AnalysisDofSetTable>("AnalysisDofSet");
-        collect.lists<model::AnalysisDofSet1Table>("AnalysisDofSet1");
+        collect.lists<model::AnalysisDofSetListTable>("AnalysisDofSetList");
         collect.pairs<model::FixedBoundaryDofSetTable>("FixedBoundaryDofSet");
-        collect.lists<model::FixedBoundaryDofSet1Table>("FixedBoundaryDofSet1");
+        collect.lists<model::FixedBoundaryDofSetListTable>("FixedBoundaryDofSetList");
         collect.pairs<model::FreeBoundaryDofSetTable>("FreeBoundaryDofSet");
-        collect.lists<model::FreeBoundaryDofSet1Table>("FreeBoundaryDofSet1");
+        collect.lists<model::FreeBoundaryDofSetListTable>("FreeBoundaryDofSetList");
         collect.pairs<model::GeneralizedDofSetTable>("GeneralizedDofSet");
-        collect.lists<model::GeneralizedDofSet1Table>("GeneralizedDofSet1");
+        collect.lists<model::GeneralizedDofSetListTable>("GeneralizedDofSetList");
         collect.pairs<model::OmittedDofSetTable>("OmittedDofSet");
-        collect.lists<model::OmittedDofSet1Table>("OmittedDofSet1");
+        collect.lists<model::OmittedDofSetListTable>("OmittedDofSetList");
         collect.pairs<model::FreeBodySupportTable>("FreeBodySupport");
         collect.pairs<model::FreeBodySupportSetTable>("FreeBodySupportSet");
         collect.pairs<model::UserDofSetTable>("UserDofSet");
-        collect.lists<model::UserDofSet1Table>("UserDofSet1");
+        collect.lists<model::UserDofSetListTable>("UserDofSetList");
         if (!onlyCards.empty())
             std::erase_if(rows, [&](const DofRow& row) { return !onlyCards.contains(std::string(row.card)); });
 
@@ -200,12 +200,14 @@ private:
             "The points and components of the degree-of-freedom set cards, one row for each (card, point): "
             "AnalysisDofSet, "
             "FixedBoundaryDofSet, FreeBoundaryDofSet, GeneralizedDofSet, OmittedDofSet, FreeBodySupport and UserDofSet "
-            "give their (point, components) pairs, AnalysisDofSet1, FixedBoundaryDofSet1, FreeBoundaryDofSet1, "
-            "GeneralizedDofSet1, OmittedDofSet1 and UserDofSet1 their components for each point of the list (a THRU "
+            "give their (point, components) pairs, AnalysisDofSetList, FixedBoundaryDofSetList, "
+            "FreeBoundaryDofSetList, "
+            "GeneralizedDofSetList, OmittedDofSetList and UserDofSetList their components for each point of the list "
+            "(a Through "
             "range gives the grid and "
             "scalar points of the model in it), FreeBodySupportSet its pairs with its set ID in setId. dof is the "
             "components as "
-            "text (0 for a scalar point); setName the SNAME of a UserDofSet or UserDofSet1 (null for the others); "
+            "text (0 for a scalar point); setName the setName of a UserDofSet or UserDofSetList (null for the others); "
             "subcases, for "
             "a FreeBodySupportSet, the subcases whose Case Control selects its set (null for the other "
             "cards: "

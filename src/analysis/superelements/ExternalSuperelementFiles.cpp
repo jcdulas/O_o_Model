@@ -13,8 +13,8 @@ std::optional<std::string> ExternalSuperelementFiles::assignedFile(const model::
     if (entry.type != SuperelementType::ExternalBinaryResults && entry.type != SuperelementType::ExternalMatrixFile &&
         entry.type != SuperelementType::ExternalReducedModel)
         return std::nullopt;
-    // format reference ASSIGN: ASSIGN logical-key='filename' UNIT=u ...; the first parameter is the logical key with
-    // the file.
+    // the format of FileAssignment: FileAssignment logical-key='filename' UNIT=u ...; the first parameter is the
+    // logical key with the file.
     for (const model::ControlStatement* statement : model.root().control().fileManagement.findAll("FileAssignment"))
     {
         const model::StatementParameter* unit = model::findParameter(statement->parameters, "FileUnit");

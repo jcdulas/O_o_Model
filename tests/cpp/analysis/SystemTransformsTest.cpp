@@ -27,20 +27,21 @@ void requireNear(const base::Vec3& actual, const base::Vec3& expected, double ma
     REQUIRE(actual.z == Approx(expected.z).margin(margin));
 }
 
-// Every kind of system, nested: a rotated RectFrame2, a CylindricalFrame2 in it, a SphericalFrame2 in that, a
-// RectFrame1, CylindricalFrame1 and SphericalFrame1 on grid points that sit in the curvilinear systems.
+// Every kind of system, nested: a rotated RectFrameByPoints, a CylindricalFrameByPoints in it, a SphericalFrameByPoints
+// in that, a RectFrameByNodes, CylindricalFrameByNodes and SphericalFrameByNodes on grid points that sit in the
+// curvilinear systems.
 model::Model nestedSystems()
 {
     return readModelText(
-        "RectFrame2;1;;1.;2.;3.;1.;2.;4.;2.;2.;3.\n"
-        "CylindricalFrame2;2;1;0.;0.;1.;0.;1.;2.;1.;0.;1.\n"
-        "SphericalFrame2;3;2;0.5;30.;0.5;0.5;30.;1.5;1.5;30.;0.5\n"
+        "RectFrameByPoints;1;;1.;2.;3.;1.;2.;4.;2.;2.;3.\n"
+        "CylindricalFrameByPoints;2;1;0.;0.;1.;0.;1.;2.;1.;0.;1.\n"
+        "SphericalFrameByPoints;3;2;0.5;30.;0.5;0.5;30.;1.5;1.5;30.;0.5\n"
         "Node;11;2;1.;10.;0.\n"
         "Node;12;3;2.;45.;20.\n"
         "Node;13;;0.;3.;1.\n"
-        "RectFrame1;4;11;12;13\n"
-        "CylindricalFrame1;5;12;13;11\n"
-        "SphericalFrame1;6;13;11;12\n");
+        "RectFrameByNodes;4;11;12;13\n"
+        "CylindricalFrameByNodes;5;12;13;11\n"
+        "SphericalFrameByNodes;6;13;11;12\n");
 }
 
 } // namespace
@@ -48,9 +49,9 @@ model::Model nestedSystems()
 TEST_CASE("batch transforms give the hand values of each kind of system", "[analysis][coordinates][transforms]")
 {
     const model::Model model = readModelText(
-        "RectFrame2;1;;1.;0.;0.;1.;0.;1.;1.;1.;0.\n"
-        "CylindricalFrame2;2;;0.;0.;0.;0.;0.;1.;1.;0.;0.\n"
-        "SphericalFrame2;3;;0.;0.;0.;0.;0.;1.;1.;0.;0.\n");
+        "RectFrameByPoints;1;;1.;0.;0.;1.;0.;1.;1.;1.;0.\n"
+        "CylindricalFrameByPoints;2;;0.;0.;0.;0.;0.;1.;1.;0.;0.\n"
+        "SphericalFrameByPoints;3;;0.;0.;0.;0.;0.;1.;1.;0.;0.\n");
     const std::vector<base::EntityId> cids = {1, 2, 3};
     const std::vector<base::Vec3> local = {{1.0, 2.0, 3.0}, {2.0, 90.0, 3.0}, {2.0, 90.0, 90.0}};
     const std::vector<base::Vec3> basic =
@@ -135,7 +136,7 @@ TEST_CASE("batch transforms go there and back to 1e-12 in nested systems of the 
 
 TEST_CASE("the spherical polar angle comes back near the poles", "[analysis][coordinates][transforms]")
 {
-    const model::Model model = readModelText("SphericalFrame2;3;;1.;1.;1.;1.;1.;2.;2.;1.;1.\n");
+    const model::Model model = readModelText("SphericalFrameByPoints;3;;1.;1.;1.;1.;1.;2.;2.;1.;1.\n");
     const std::vector<base::Vec3> local = {{10.0, 1.0e-7, 30.0}, {10.0, 180.0 - 1.0e-7, -60.0}, {3.0, 1.0e-3, 0.0}};
     const std::vector<base::EntityId> cid = {3};
     const std::vector<base::Vec3> basic =
@@ -148,7 +149,7 @@ TEST_CASE("the spherical polar angle comes back near the poles", "[analysis][coo
 
 TEST_CASE("batch transforms refuse what they cannot do", "[analysis][coordinates][transforms]")
 {
-    const model::Model model = readModelText("CylindricalFrame2;2;;0.;0.;0.;0.;0.;1.;1.;0.;0.\n");
+    const model::Model model = readModelText("CylindricalFrameByPoints;2;;0.;0.;0.;0.;0.;1.;1.;0.;0.\n");
     const std::vector<base::Vec3> two = {{1.0, 0.0, 0.0}, {2.0, 0.0, 0.0}};
     CHECK_THROWS_AS(
         SystemTransforms::points(model, std::vector<base::EntityId>{9}, two, TransformDirection::ToBasic, nullptr),

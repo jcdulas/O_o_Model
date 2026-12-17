@@ -20,8 +20,8 @@ struct NobleAbelStateEquationFormat
 };
 
 // All the NobleAbelStateEquation cards. The ID is the number of an equation of state, unique among the cards of its
-// category (IdSpace::PerCardType: the other EOSxxx cards share the category, and a check reports an ID two of them
-// have). The cards are kept whole (CardRows) next to their ID: they are few, and the query engine reads the ID.
+// category (IdSpace::PerCardType: the other equation of state cards share the category, and a check reports an ID two
+// of them have). The cards are kept whole (CardRows) next to their ID: they are few, and the query engine reads the ID.
 class NobleAbelStateEquationTable final : public TypedTable<NobleAbelStateEquationTable, NobleAbelStateEquationCard>
 {
 public:

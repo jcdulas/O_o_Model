@@ -63,20 +63,21 @@ ResolvedContactParameter resolve(std::initializer_list<const ParameterSource*> s
     return ResolvedContactParameter{};
 }
 
-// format reference ContactTable and ContactPairGeomParams: IGLUE not 0 activates the glue (a negative value is the step
-// glue of SOL 400); JGLUE, only relevant with the glue, is 0 for a node that does not separate, 1 for the separation on
-// the residual force and 2 for the breaking glue. ERROR is the distance below which a node touches a body; DQNEAR
-// (ContactTable, ContactPairPhysicalParams) the distance of near thermal contact: the larger of the two given is the
-// distance of the pair. ISEARCH 1 searches from the secondary body only.
+// the format of ContactTable and ContactPairGeomParams: glueOption not 0 activates the glue (a negative value is the
+// step glue of SOL 400); glueSeparationOption, only relevant with the glue, is 0 for a node that does not separate, 1
+// for the separation on the residual force and 2 for the breaking glue. contactDistanceTolerance is the distance below
+// which a node touches a body; nearContactDistance (ContactTable, ContactPairPhysicalParams) the distance of near
+// thermal contact: the larger of the two given is the distance of the pair. contactSearchOrder 1 searches from the
+// secondary body only.
 //
 // The parameters as the solver resolves them: the pair's own fields (`geometric`: a ContactTable section or a
-// ContactPairGeomParams; `physical`: a ContactPairPhysicalParams, which gives DQNEAR), else the ContactParams of the
-// model for ERROR and, for a pair without glue, EulerMeshBias (format reference ContactParams: with a nonzero IGLUE,
-// EulerMeshBias comes only from ContactTable or ContactPairGeomParams), else the format reference default:
-// EulerMeshBias 0.0 with the glue, 0.9 without it; ERROR blank is computed by the solver (the the solver rule of
-// ContactSearch).
+// ContactPairGeomParams; `physical`: a ContactPairPhysicalParams, which gives nearContactDistance), else the
+// ContactParams of the model for contactDistanceTolerance and, for a pair without glue, contactToleranceBias
+// (ContactParams: with a nonzero glueOption, contactToleranceBias comes only from ContactTable or
+// ContactPairGeomParams), else the format default: contactToleranceBias 0.0 with the glue, 0.9 without it;
+// contactDistanceTolerance blank is computed by the solver (the solver rule of ContactSearch).
 PairParameters readParameters(const ParameterSource& geometric, const ParameterSource* physical,
-                              const ParameterSource* bcpara)
+                              const ParameterSource* contactParamsCard)
 {
     PairParameters result;
     ContactPairParameters& resolved = result.resolved;
@@ -84,7 +85,7 @@ PairParameters readParameters(const ParameterSource& geometric, const ParameterS
     resolved.glueSeparation = resolve({&geometric}, "GlueSeparationOption");
     resolved.coordinateCheck = resolve({&geometric}, "StressFreeInitialContact");
     resolved.searchOption = resolve({&geometric}, "ContactSearchOrder");
-    resolved.errorTolerance = resolve({&geometric, bcpara}, "ContactDistanceTolerance");
+    resolved.errorTolerance = resolve({&geometric, contactParamsCard}, "ContactDistanceTolerance");
     resolved.nearDistance = resolve({&geometric, physical}, "NearContactDistance");
     const double glueOption = resolved.glueOption.value.value_or(0.0);
     const double glueSeparation = resolved.glueSeparation.value.value_or(0.0);
@@ -92,7 +93,7 @@ PairParameters readParameters(const ParameterSource& geometric, const ParameterS
     if (!resolved.toleranceBias.value)
     {
         resolved.toleranceBias =
-            glueOption != 0.0 ? ResolvedContactParameter{} : resolve({bcpara}, "ContactToleranceBias");
+            glueOption != 0.0 ? ResolvedContactParameter{} : resolve({contactParamsCard}, "ContactToleranceBias");
         constexpr double GLUE_BIAS = 0.0;
         constexpr double CONTACT_BIAS = 0.9;
         if (!resolved.toleranceBias.value)
@@ -102,20 +103,21 @@ PairParameters readParameters(const ParameterSource& geometric, const ParameterS
          {&resolved.glueOption, &resolved.glueSeparation, &resolved.coordinateCheck, &resolved.searchOption})
     {
         if (!parameter->value)
-            parameter->value = 0.0; // format reference: every one of them defaults to 0
+            parameter->value = 0.0; // format: every one of them defaults to 0
     }
     if (glueOption != 0.0)
         result.kind = glueSeparation == 1.0 || glueSeparation == 2.0 ? ContactKind::Breakable : ContactKind::Glued;
     for (const auto* parameter : {&resolved.errorTolerance, &resolved.nearDistance})
     {
-        // the pair's own ERROR and DQNEAR: the ContactParams ERROR is a default of the solver, not the pair's distance
+        // the pair's own contactDistanceTolerance and nearContactDistance: the ContactParams contactDistanceTolerance
+        // is a default of the solver, not the pair's distance
         if (parameter->source != "ContactParams" && parameter->value.value_or(0.0) > 0.0)
             result.tolerance = std::max(result.tolerance, *parameter->value);
     }
     if (physical != nullptr)
     {
-        // DQNEAR may come from both the ContactPairGeomParams and the ContactPairPhysicalParams: the larger is the
-        // distance of the pair
+        // nearContactDistance may come from both the ContactPairGeomParams and the ContactPairPhysicalParams: the
+        // larger is the distance of the pair
         if (const auto value = numberOf(physical->params, "NearContactDistance"); value && *value > 0.0)
             result.tolerance = std::max(result.tolerance, *value);
     }
@@ -224,11 +226,11 @@ ContactPairs ContactPairs::read(const model::Model& model, const ContactBodies& 
                                                if (card.id == 0)
                                                    modelDefaults = card.params;
                                            });
-    const ParameterSource bcpara{modelDefaults, "ContactParams"};
+    const ParameterSource contactParamsCard{modelDefaults, "ContactParams"};
     result.m_errorPerPair = numberOf(modelDefaults, "ContactToleranceBasis").value_or(0.0) == 1.0;
     result.m_thicknessOffInOrder = numberOf(modelDefaults, "IgnoreShellThickness").value_or(0.0) == 1.0;
     // The parameters of a pair that gives none (a legacy table, a Bulk Data without table).
-    const auto defaults = [&] { return readParameters(ParameterSource{}, nullptr, &bcpara); };
+    const auto defaults = [&] { return readParameters(ParameterSource{}, nullptr, &contactParamsCard); };
 
     forEachCard<model::ContactTableTable>(
         model,
@@ -239,7 +241,7 @@ ContactPairs ContactPairs::read(const model::Model& model, const ContactBodies& 
             if (card.secondaryBodyId != 0 && card.primaryBodyId != 0)
             {
                 // the short form takes the default parameters
-                PairParameters parameters = readParameters(ParameterSource{{}, label}, nullptr, &bcpara);
+                PairParameters parameters = readParameters(ParameterSource{{}, label}, nullptr, &contactParamsCard);
                 parameters.resolved.secondaryContactOption = card.secondaryContactOption;
                 parameters.resolved.primaryContactOption = card.primaryContactOption;
                 collector.add(where, "ContactTable", card.id, bodies.findBody(card.secondaryBodyId),
@@ -247,8 +249,10 @@ ContactPairs ContactPairs::read(const model::Model& model, const ContactBodies& 
             }
             for (const model::ContactTableGroup& group : card.groups)
             {
-                PairParameters parameters = readParameters(ParameterSource{group.params, label}, nullptr, &bcpara);
-                // COPTS1 and COPTM1 set one SECNDRY section; COPTS and COPTM of the first line every section
+                PairParameters parameters =
+                    readParameters(ParameterSource{group.params, label}, nullptr, &contactParamsCard);
+                // touchingBodyOptions and touchedBodyOptions set one secondaryList section; secondaryContactOption and
+                // primaryContactOption of the first line every section
                 parameters.resolved.secondaryContactOption = static_cast<std::int32_t>(
                     numberOf(group.params, "TouchingBodyOptions").value_or(card.secondaryContactOption));
                 parameters.resolved.primaryContactOption = static_cast<std::int32_t>(
@@ -279,8 +283,8 @@ ContactPairs ContactPairs::read(const model::Model& model, const ContactBodies& 
                 physical = ParameterSource{std::move(found->second),
                                            "ContactPairPhysicalParams " + std::to_string(card.physicalParamsId)};
             }
-            const PairParameters parameters = readParameters(geometric, &physical, &bcpara);
-            // format reference ContactPair: the SECNDRY and PRIMARY lists are ignored when the short field
+            const PairParameters parameters = readParameters(geometric, &physical, &contactParamsCard);
+            // the format of ContactPair: the secondaryList and Primary lists are ignored when the short field
             // is given.
             const std::vector<base::EntityId> secondaries =
                 card.secondaryBodyId != 0 ? std::vector<base::EntityId>{card.secondaryBodyId} : card.secondaryBodies;
@@ -303,7 +307,7 @@ ContactPairs ContactPairs::read(const model::Model& model, const ContactBodies& 
             {
                 PairParameters parameters = defaults();
                 parameters.tolerance =
-                    std::max(pair.maximumDistance, 0.0); // MAXD: the largest distance the search looks at
+                    std::max(pair.maximumDistance, 0.0); // maximumDistance: the largest distance the search looks at
                 collector.add(where, "ContactSet", card.id, bodies.findRegion(pair.sourceRegionId, true),
                               bodies.findRegion(pair.targetRegionId, true), parameters, {});
             }
@@ -321,7 +325,7 @@ ContactPairs ContactPairs::read(const model::Model& model, const ContactBodies& 
     result.m_fromTables = anyTable;
     if (!anyTable)
     {
-        // format reference ContactTable: with no table every body may touch every other one, with the default
+        // the format of ContactTable: with no table every body may touch every other one, with the default
         // parameters.
         const std::vector<ContactBody>& all = bodies.bodies();
         for (std::size_t first = 0; first < all.size(); ++first)

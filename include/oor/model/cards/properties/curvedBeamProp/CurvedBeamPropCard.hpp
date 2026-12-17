@@ -18,18 +18,18 @@ enum class CurvedBeamPropForm : std::uint8_t
 
 // One CurvedBeamProp card: the property of a curved beam, curved pipe or elbow (CurvedBeam2).
 //
-// Card layout, general section (the form is Section when field 3 is a real):
-//   CurvedBeamProp  PID  MID  A   I1  I2  J   RB  THETAB
-//                   C1   C2   D1  D2  E1  E2  F1  F2
-//                   K1   K2  NSM RC  ZC  DELTAN
-// Card layout, elbow or curved pipe (the form is Pipe when field 3 is an integer):
-//   CurvedBeamProp  PID  MID  FSI RM  T   P   RB  THETAB
-//                             NSM RC  ZC
+// Record:
+//   CurvedBeamProp;id;matId;flexibilityOption;meanRadius;thickness;internalPressure;bendRadius;arcAngle;
+//     nonStructMass;centroidRadialOffset;centerZ
+//   CurvedBeamProp;id;matId;area;bendingInertia1;bendingInertia2;torsionConstant;bendRadius;arcAngle;stressPointCy;
+//     stressPointCz;stressPointDy;stressPointDz;stressPointEy;stressPointEz;stressPointFy;stressPointFz;shearFactor1;
+//     shearFactor2;nonStructMass;centroidRadialOffset;centerZ;neutralAxisOffset
 //
 // Only the members of the form of the card are used; the others stay at their values below (zero, NaN for a blank
-// field) and `check` refuses anything else. RB, THETAB, P and DELTAN can be blank: RB and THETAB are then given by the
-// CurvedBeam2 (they are NaN here), a blank DELTAN is the neutral axis offset the format reference formula gives,
-// a blank P is no internal pressure. K1 and K2 are 0.0 when blank.
+// field) and `check` refuses anything else. bendRadius, arcAngle, internalPressure and neutralAxisOffset can be blank:
+// bendRadius and arcAngle are then given by the CurvedBeam2 (they are NaN here), a blank neutralAxisOffset is the
+// neutral axis offset the format formula gives, a blank internalPressure is no internal pressure. shearFactor1 and
+// shearFactor2 are 0.0 when blank.
 struct CurvedBeamPropCard
 {
     static constexpr double NOT_GIVEN = std::numeric_limits<double>::quiet_NaN();
@@ -43,7 +43,8 @@ struct CurvedBeamPropCard
     double bendingInertia1 = 0.0; // area moments of inertia in planes 1 and 2
     double bendingInertia2 = 0.0;
     double torsionConstant = 0.0; // torsional stiffness
-    // (r, z) of the stress recovery points C, D, E, F: C1 C2 D1 D2 E1 E2 F1 F2
+    // (r, z) of the stress recovery points C, D, E, F: stressPointCy stressPointCz stressPointDy stressPointDz
+    // stressPointEy stressPointEz stressPointFy stressPointFz
     std::array<double, 8> stressPoints = {};
     double shearFactor1 = 0.0; // shear stiffness factors in planes 1 and 2
     double shearFactor2 = 0.0;
@@ -59,8 +60,9 @@ struct CurvedBeamPropCard
     double bendRadius = NOT_GIVEN;     // bend radius of the line of centroids
     double arcAngle = NOT_GIVEN;       // arc angle of the element, in degrees
     double nonStructMass = 0.0;        // nonstructural mass per unit length
-    double centroidRadialOffset = 0.0; // radial offset of the geometric centroid from GA and GB
-    double centerZ = 0.0; // offset of the geometric centroid perpendicular to the plane of GA, GB and the vector v
+    double centroidRadialOffset = 0.0; // radial offset of the geometric centroid from nodeA and nodeB
+    double centerZ =
+        0.0; // offset of the geometric centroid perpendicular to the plane of nodeA, nodeB and the vector v
 };
 
 } // namespace oor::model

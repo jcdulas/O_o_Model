@@ -3,16 +3,16 @@
 # O_o_Model validation deck: part superelements: boundary search options (SOL 101)
 #
 # Validates:
-#   - SEBNDRY, SEEXCLD, SECONCT with LOC = NO, two SEBULK TOLs met at one
-#     interface, and the tolerance the solver's automatic search applies (gaps of
-#     5e-6 to 1e-4 near 0 and near 1e3)
-#   - the boundary points and their numbers (GPLS tables of PARAM,POST,-2; the
-#     listing BOUNDARY SEQUENCE ASSIGNMENT TABLE)
+#   - SuperelementBoundarySearch, SuperelementExcludedNodes, SuperelementConnection with location = No, two
+#     SuperelementBulkOptions TOLs met at one interface, and the tolerance the solver's automatic search
+#     applies (gaps of 5e-6 to 1e-4 near 0 and near 1e3)
+#   - the boundary points and their numbers (GPLS tables of Parameter PostprocessingFile,-2; the
+#     listing BOUNDARY SEQUENCE ASSIGNMENT Table)
 # Run notes:
-#   - PARAM,POST,-2 writes the GPLS tables; run it a
-#     second time with PARAM,POST,-1 into a subfolder post-1 for the per-
+#   - Parameter PostprocessingFile,-2 writes the GPLS tables; run it a
+#     second time with Parameter PostprocessingFile,-1 into a subfolder post-1 for the per-
 #     superelement geometry
-#   - run it a third time with PARAM,CONFAC,1.0E-4 added (subfolder confac)
+#   - run it a third time with Parameter ConnectionTolerance,1.0E-4 added (subfolder confac)
 #     for the tolerance probe
 # Written for this project, to exercise the reader.
 # How to run it, what to bring back: validation/models/README.md.
@@ -31,7 +31,7 @@ LabelText;tip load on the residual
 Parameter;PostprocessingFile;-2
 ResultFileParams;Precision;64;CompressionMethod;GzipCompression
 Parameter;SuperelementMappingPrint;1
-# Residual structure: a plate of 4 x 1 CQUAD4 (x 0 to 40, y 0 to 10) clamped
+# Residual structure: a plate of 4 x 1 ShellQuad4 (x 0 to 40, y 0 to 10) clamped
 # at x = 0, and a second plate at x = 1000 (coordinates near 1e3 for the
 # tolerance probe). Units: mm, N, tonne.
 IsoMat;1;7.E+4;;0.33;2.7E-9
@@ -67,12 +67,12 @@ ShellQuad4;103;1;105;106;108;107
 ShellQuad4;104;1;107;108;110;109
 SinglePointConstrList;1;123456;101;102
 PointForceLoad;1;5;;10.;0.;0.;1.
-# Superelement options (main Bulk Data): part 10 searched automatically but
-# only at its SEBNDRY grid points; part 20 has a grid point excluded from its
-# connection to part 10 (SEEXCLD); part 30 is joined by SECONCT with LOC = NO
-# to residual points 0.5 mm away; part 40 probes the automatic search at gaps
-# of 5e-6 to 1e-4 (no TOL, PARAM,CONFAC at its default), near x = 0 and near x
-# = 1000 (part 50); parts 60 and 70 have two different SEBULK TOLs and meet
+# Superelement options (main Bulk Data): part 10 searched automatically but only at its
+# SuperelementBoundarySearch grid points; part 20 has a grid point excluded from its connection to part 10
+# (SuperelementExcludedNodes); part 30 is joined by SuperelementConnection with location = No to residual
+# points 0.5 mm away; part 40 probes the automatic search at gaps of 5e-6 to 1e-4 (no tolerance, Parameter
+# ConnectionTolerance at its default), near x = 0 and near x
+# = 1000 (part 50); parts 60 and 70 have two different SuperelementBulkOptions TOLs and meet
 # each other 1e-4 apart.
 SuperelementBulkOptions;10;Primary;;Automatic
 SuperelementBoundarySearch;10;All;1001;1003;1006
@@ -85,7 +85,7 @@ SuperelementBulkOptions;50;Primary;;Automatic
 SuperelementBulkOptions;60;Primary;;Automatic;0.001
 SuperelementBulkOptions;70;Primary;;Automatic;1.E-6
 [model;SuperelementPart;10]
-# Part 10: x 40 to 60. Its points at x = 40 are 1001 and 1004; SEBNDRY lists
+# Part 10: x 40 to 60. Its points at x = 40 are 1001 and 1004; SuperelementBoundarySearch lists
 # 1001, 1003 and 1006, so 1004 is not searched and part 10 hangs on the
 # residual by 1001 alone (one grid point of a shell carries all six
 # components); 1003 and 1006 face part 20.
@@ -100,7 +100,7 @@ ShellQuad4;1002;1;1002;1003;1006;1005
 ShellProp;1;1;2.;1;;1
 IsoMat;1;7.E+4;;0.33;2.7E-9
 [model;SuperelementPart;20]
-# Part 20: x 60 to 80, coincident with part 10 at x = 60 (2001, 2004); SEEXCLD
+# Part 20: x 60 to 80, coincident with part 10 at x = 60 (2001, 2004); SuperelementExcludedNodes
 # 20 10 2006 is a grid point of the interface: only 2001 joins part 10 (one
 # grid point of a shell carries all six components).
 Node;2001;;60.;0.;0.
@@ -115,7 +115,7 @@ ShellProp;1;1;2.;1;;1
 IsoMat;1;7.E+4;;0.33;2.7E-9
 [model;SuperelementPart;30]
 # Part 30: below the residual, its points 3001 and 3004 0.5 mm from residual
-# points 1 and 2 (SECONCT LOC = NO joins them anyway).
+# points 1 and 2 (SuperelementConnection location = No joins them anyway).
 Node;3001;;0.;-0.5;0.
 Node;3002;;10.;-10.;0.
 Node;3003;;0.;-10.;0.
@@ -162,7 +162,7 @@ SinglePointConstrList;1;123456;5011;5014
 ShellProp;1;1;2.;1;;1
 IsoMat;1;7.E+4;;0.33;2.7E-9
 [model;SuperelementPart;60]
-# Part 60 (SEBULK TOL 1e-3): a plate at y = 100, clamped on its left edge.
+# Part 60 (SuperelementBulkOptions tolerance 1e-3): a plate at y = 100, clamped on its left edge.
 Node;6001;;0.;100.;0.
 Node;6002;;10.;100.;0.
 Node;6003;;0.;110.;0.
@@ -172,7 +172,7 @@ SinglePointConstrList;1;123456;6001;6003
 ShellProp;1;1;2.;1;;1
 IsoMat;1;7.E+4;;0.33;2.7E-9
 [model;SuperelementPart;70]
-# Part 70 (SEBULK TOL 1e-6): its left edge 1e-4 from the right edge of part
+# Part 70 (SuperelementBulkOptions tolerance 1e-6): its left edge 1e-4 from the right edge of part
 # 60, clamped on its right edge.
 Node;7001;;10.0001;100.;0.
 Node;7002;;20.;100.;0.

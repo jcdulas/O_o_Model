@@ -15,13 +15,13 @@ namespace
 
 constexpr int FIELDS_PER_LINE = 8;
 
-// The types of the TYPE field: the neutral names of card types, which the deck writes as their keywords, and the plain
-// word ELEMENT.
+// The types of the kind field: the neutral names of card types, which the deck writes as their keywords, and the plain
+// word Element.
 constexpr std::array<std::string_view, 16> NON_STRUCT_MASS_TYPES{
-    "ShellProp",    "CompProp",         "CompPropGlobal", "BarProp",
-    "BarShapeProp", "BeamProp",         "BeamShapeProp",  "BeamLumpedAreaProp",
-    "RodProp",      "Rod2InlineSection",  "CurvedBeamProp", "ShearPanelProp",
-    "TubeProp",     "ConicalShellProp", "CrackTipProp2D", NON_STRUCT_MASS_ELEMENT};
+    "ShellProp",    "CompProp",          "CompPropGlobal", "BarProp",
+    "BarShapeProp", "BeamProp",          "BeamShapeProp",  "BeamLumpedAreaProp",
+    "RodProp",      "Rod2InlineSection", "CurvedBeamProp", "ShearPanelProp",
+    "TubeProp",     "ShellConicalProp",  "CrackTip2DProp", NON_STRUCT_MASS_ELEMENT};
 
 } // namespace
 
@@ -54,7 +54,7 @@ std::string readNonStructMassType(FieldReader& reader, int field)
         if (NON_STRUCT_MASS_TYPES[index] == word)
             return std::string(NON_STRUCT_MASS_TYPES[index]);
     }
-    reader.error("card.bad-value", std::string("type") + " must be a property type or ELEMENT, not " + word, "type");
+    reader.error("card.bad-value", std::string("type") + " must be a property type or Element, not " + word, "type");
     return word;
 }
 
@@ -65,7 +65,7 @@ std::optional<CardProblem> checkNonStructMassType(const std::string& type)
                            "the " + std::string(CardProblem::FIELD) + " of non-structural mass is required", "type"};
     if (!isNonStructMassType(type))
         return CardProblem{"card.bad-value",
-                           std::string(CardProblem::FIELD) + " must be a property type or ELEMENT, not " + type,
+                           std::string(CardProblem::FIELD) + " must be a property type or Element, not " + type,
                            "type"};
     return std::nullopt;
 }
@@ -74,7 +74,7 @@ ReferenceTarget nonStructMassTarget(std::string_view type) noexcept
 {
     if (nonStructMassTypeIsElement(type))
         return ReferenceTarget::ElementInRange;
-    if (type == "CrackTipProp2D")
+    if (type == "CrackTip2DProp")
         return ReferenceTarget::Other; // not a card of the library
     return ReferenceTarget::PropertyInRange;
 }
@@ -204,7 +204,7 @@ void writeNonStructMassIds(FieldWriter& writer, int first, const NonStructMassId
             writer.integer(field++, run.first);
             continue;
         }
-        // "first THRU last [BY n]" stays on one line, because the solver reads the THRU form field by field.
+        // "first Through last [By n]" stays on one line, because the solver reads the Through form field by field.
         const int needed = run.increment != 1 ? 5 : 3;
         const int position = (field - 1) % FIELDS_PER_LINE;
         if (position + needed > FIELDS_PER_LINE)
@@ -257,7 +257,7 @@ std::vector<base::EntityId> expandNonStructMassIds(const NonStructMassIdList& id
     result.reserve(static_cast<std::size_t>(count));
     for (const NonStructMassRun& run : ids.runs)
     {
-        // 64-bit, and a step of at least 1: a last ID of 2147483647 or a BY of 0 must not loop forever
+        // 64-bit, and a step of at least 1: a last ID of 2147483647 or a By of 0 must not loop forever
         const std::int64_t step = std::max<std::int64_t>(run.increment, 1);
         for (std::int64_t id = run.first; id <= run.last; id += step)
             result.push_back(static_cast<base::EntityId>(id));

@@ -19,14 +19,14 @@ struct SuperelementGeneralizedPointCountFormat
 };
 
 // All the SuperelementGeneralizedPointCount cards, category Superelement, no ID of their own (IdSpace::None). A column
-// holds the SEID, which is -1 for ALL, next to the count.
+// holds the superelementId, which is -1 for All, next to the count.
 class SuperelementGeneralizedPointCountTable final
     : public TypedTable<SuperelementGeneralizedPointCountTable, SuperelementGeneralizedPointCountCard>
 {
 public:
     static constexpr std::string_view NAME = "SuperelementGeneralizedPointCount";
     static inline const CardTypeInfo INFO{NAME, CardCategory::Superelement, base::IdSpace::None};
-    // What the SEID column holds for the word ALL.
+    // What the superelementId column holds for the word All.
     static constexpr base::EntityId ALL_IN_COLUMN = -1;
     using Format = SuperelementGeneralizedPointCountFormat;
 

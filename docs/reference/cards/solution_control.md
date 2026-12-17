@@ -126,7 +126,7 @@ Form `surface`, for every other record.
 | 1 | `elemIds` | `integer` | — | Element identifiers defining the selected model region. |
 | 2 | `faceIds` | `integer` | — | Identifiers of the selected element faces. |
 
-*Note*: a list of IDs may hold THRU between two IDs (a range).
+*Note*: a list of IDs may hold Through between two IDs (a range).
 
 Accepted words: `By`, `Constant`, `Element`, `Point`, `Surface`, `Table`, `Through`, `Volume`.
 
@@ -139,6 +139,7 @@ The following messages identify invalid input for the applicable field or form.
 - `faceIds` — FaceID must be between 1 and 6.
 - `kind` — only a Surface area lists elements and faces.
 - `nodeIds` — a Point area needs at least one grid point.
+- `elemIds` — a Volume area needs at least one element.
 
 **Example record**
 
@@ -949,7 +950,7 @@ The following messages identify invalid input for the applicable field or form.
 ModeTracking;100;1;6;0.8
 ~~~
 
-[Model containing this record](../../../validation/models/dynamics/design_modtrak_sol200.oos)
+[Model containing this record](../../../validation/models/dynamics/design_mode_tracking_sol200.oos)
 
 Reading the example gives `id = 100`, `lowRange = 1`, `highRange = 6`, `trackingFilter = 0.8`.
 
@@ -1139,7 +1140,7 @@ Accepted words: `Adaptive`, `Automatic`, `FullNewtonTangent`, `Iterative`, `Pseu
 NonlinearTimeSteps;61;10;0.01;1;Adaptive;2;10;PW;0.01;0.001;1.E-6;2;10;2;0.02;5;5;;0.75;16.;0.1;20.
 ~~~
 
-[Model containing this record](../../../validation/models/hdf5_layouts/hdf5_input_eigc_tstepnl.oos)
+[Model containing this record](../../../validation/models/hdf5_layouts/hdf5_input_complex_modes_time_steps.oos)
 
 Reading the example gives `id = 61`, `stepCount = 10`, `timeStep = 0.01`, `outputInterval = 1`.
 
@@ -1180,6 +1181,36 @@ ReferenceRotor;100;10;20
 
 Reading the example gives `id = 100`, `referenceRotorId = 10`.
 
+## ResidualVectorDofList
+
+The degrees of freedom C of a list of points where unit loads are applied to get the static solutions that the residual vector computation uses.
+
+**Record format and fields**
+
+`ResidualVectorDofList;components;<nodes>`
+
+| Position | Field | Type | Default | Meaning and conventions |
+| ---: | --- | --- | --- | --- |
+| 1 | `components` | `integer` | 0 | Degrees of freedom selected at the associated points. For structural grid points, digits 1–3 denote translations and 4–6 denote rotations. |
+
+**Repeated group `nodes`**. Repeat these fields in order for each entry.
+
+| Position | Field | Type | Default | Meaning and conventions |
+| ---: | --- | --- | --- | --- |
+| 1 | `node` | `any` | — | Grid point to which this entry applies. |
+
+Accepted words: `Through`.
+
+**Example record**
+
+~~~text
+ResidualVectorDofList;12;5;10;15
+~~~
+
+[Model containing this record](../../../validation/models/dynamics/freq_modal_forms_random.oos)
+
+Reading the example gives `components = 12`.
+
 ## ResidualVectorDofs
 
 Degrees of freedom where unit loads are applied to get the static solutions that the residual vector computation uses.
@@ -1207,36 +1238,6 @@ ResidualVectorDofs;15;3;5;3
 
 [Model containing this record](../../../validation/models/dynamics/freq_modal_forms_random.oos)
 
-## ResidualVectorDofs1
-
-The degrees of freedom C of a list of points where unit loads are applied to get the static solutions that the residual vector computation uses.
-
-**Record format and fields**
-
-`ResidualVectorDofs1;components;<nodes>`
-
-| Position | Field | Type | Default | Meaning and conventions |
-| ---: | --- | --- | --- | --- |
-| 1 | `components` | `integer` | 0 | Degrees of freedom selected at the associated points. For structural grid points, digits 1–3 denote translations and 4–6 denote rotations. |
-
-**Repeated group `nodes`**. Repeat these fields in order for each entry.
-
-| Position | Field | Type | Default | Meaning and conventions |
-| ---: | --- | --- | --- | --- |
-| 1 | `node` | `any` | — | Grid point to which this entry applies. |
-
-Accepted words: `Through`.
-
-**Example record**
-
-~~~text
-ResidualVectorDofs1;12;5;10;15
-~~~
-
-[Model containing this record](../../../validation/models/dynamics/freq_modal_forms_random.oos)
-
-Reading the example gives `components = 12`.
-
 ## ResultFileModules
 
 Selects separate or appended results files for individual model modules.
@@ -1258,6 +1259,12 @@ Selects separate or appended results files for individual model modules.
 | 2 | `userNameId` | `integer` | — | Identifier selecting the user name record or set. |
 
 Accepted words: `Constant`, `Element`, `Table`.
+
+**Model diagnostics**
+
+The following messages identify invalid input for the applicable field or form.
+
+- `moduleIds` — the card needs at least one pair of a module and its file, the first moduleId and userNameId.
 
 **Example record**
 
@@ -1450,6 +1457,12 @@ Begin each section with its key, then write its fixed fields and any counted lis
 | 2 | `statorNode` | `integer` | — | Grid point belonging to the stationary side. |
 
 Accepted words: `BearingDeflectionProfile`, `Constant`, `Element`, `KinkDeformation`, `Offset`, `Table`, `UnbalanceFrame`.
+
+**Model diagnostics**
+
+The following messages identify invalid input for the applicable field or form.
+
+- `rotorNode` — the card needs a BearingDeflectionProfile row: a pair of rotor and stator grid points.
 
 **Example record**
 
@@ -1845,7 +1858,7 @@ The following messages identify invalid input for the applicable field or form.
 TimeToSpectrum;10;256.;HanningWindow;CommaSeparatedFile;No;0;Event;1;13;1.;0.5;Map;1;1;1
 ~~~
 
-[Model containing this record](../../../validation/models/dynamics/fatigue_tim2psd_sol111.oos)
+[Model containing this record](../../../validation/models/dynamics/fatigue_time_to_spectrum_sol111.oos)
 
 Reading the example gives `id = 10`, `samplingRate = 256.`, `window = HanningWindow`, `fileFormat = CommaSeparatedFile`.
 
@@ -1905,9 +1918,15 @@ The set-up of a transfer path analysis (TPA).
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
 | 1 | `responseKind` | `text` | — | Selects the response kind for responses. |
-| 2 | `outputSet` | `integer` | — | A TypedListSet3 of the response grid points, required. |
+| 2 | `outputSet` | `integer` | — | A TypedIdList of the response grid points, required. |
 
 Accepted words: `Constant`, `Element`, `Table`.
+
+**Model diagnostics**
+
+The following messages identify invalid input for the applicable field or form.
+
+- `outputSet` — the card needs at least one response (responseKind1 and outputSet1).
 
 **Example record**
 
@@ -1944,7 +1963,6 @@ The time steps of a linear transient analysis.
 The following messages identify invalid input for the applicable field or form.
 
 - `id` — the ID must be a positive integer.
-- `stepCounts` — Ni must be a positive integer.
 
 **Example record**
 

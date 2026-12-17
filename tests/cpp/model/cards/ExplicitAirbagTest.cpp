@@ -1,7 +1,7 @@
 // Checks of the airbag cards of the explicit solver (SOL 700): the gas bag GasBag, its inflators (InflatorInlet,
 // StandardInflator, HybridInflator, ColdGasInflator, TankTestInflator), the gases (InflatorGas,
 // HybridInflatorFractions, InitialGasComposition) and the belt property BeltProp. Each card has its fields in the
-// positions of the format reference, its defaults, the references it lists, its refused values and the round trip
+// positions of the format, its defaults, the references it lists, its refused values and the round trip
 // through a model file; one deck with every card checks that the references resolve and follow a renumbering.
 
 #include "oor/model/cards/explicit/beltProp/BeltPropTable.hpp"
@@ -46,9 +46,9 @@ const char* const AIRBAG_DECK =
     "ContactElemSurface;121;1\n"
     "ContactElemSurface;122;1\n"
     "ContactElemSurface;123;1\n"
-    "TableDynamic1;10;;;0.;1.;1.;1.;EndTable\n"
-    "TableDynamic1;11;;;0.;1.;1.;1.;EndTable\n"
-    "TableDynamic1;12;;;0.;1.;1.;1.;EndTable\n"
+    "TableDynamic;10;;;0.;1.;1.;1.;EndTable\n"
+    "TableDynamic;11;;;0.;1.;1.;1.;EndTable\n"
+    "TableDynamic;12;;;0.;1.;1.;1.;EndTable\n"
     "GasBag;101;37;;;;12;;14;;1.E+3;297.;101325.;;;;293.\n"
     "InflatorInlet;201;12;120;StandardInflator;5;Table;10\n"
     "InflatorInlet;202;12;121;HybridInflator;21;;0.5\n"
@@ -69,8 +69,9 @@ const char* const GAS_BAG_REST = ";1.E+3;297.;101325.;;;;293.";
 
 } // namespace
 
-TEST_CASE("a GasBag has its fields in the five lines of the format reference and resolves PINIT and TENV",
-          "[model][cards][explicit]")
+TEST_CASE(
+    "a GasBag has its fields in the five lines of the format and resolves initialPressure and environmentTemperature",
+    "[model][cards][explicit]")
 {
     Model model = readBulk(
         "GasBag;101;37;;;11;12;13;14;Constant;1.E+3;297.;101325.;Off;Off;;293.\n"
@@ -82,7 +83,8 @@ TEST_CASE("a GasBag has its fields in the five lines of the format reference and
     REQUIRE((full.specificHeat.source == ValueSource::Constant && full.specificHeat.constant == 1000.0));
     REQUIRE((full.gasConstant == 297.0 && full.environmentPressure == 101325.0 && full.initialTemperature == 293.0));
     REQUIRE((full.reverse == Switch::Off && full.check == Switch::Off));
-    REQUIRE((full.initialPressure == 101325.0 && full.environmentTemperature == 293.0)); // blank: PENV and TINIT
+    REQUIRE((full.initialPressure == 101325.0 &&
+             full.environmentTemperature == 293.0)); // blank: environmentPressure and initialTemperature
 
     const GasBagCard offset = cardAt<GasBagTable>(model, 1);
     REQUIRE((offset.trigger == GasBagTrigger::Time && offset.triggerOffset == 0.5));
@@ -96,7 +98,7 @@ TEST_CASE("a GasBag has its fields in the five lines of the format reference and
         (bare.initialPressure == bare.environmentPressure && bare.environmentTemperature == bare.initialTemperature));
 
     RecordingVisitor visitor;
-    model.table<GasBagTable>().visitReferences(0, visitor); // the HTRID names a set of GasBagHeatTransfer cards
+    model.table<GasBagTable>().visitReferences(0, visitor); // the setId names a set of GasBagHeatTransfer cards
     REQUIRE(visitor.fields ==
             std::vector<std::string>{"surfaceId", "porosityId", "inflatorId", "heatTransferId", "initialGasId"});
     REQUIRE(visitor.targets == std::vector<ReferenceTarget>{ReferenceTarget::ContactSurface, ReferenceTarget::Leakage,
@@ -124,7 +126,7 @@ TEST_CASE("a GasBag has its fields in the five lines of the format reference and
     expectInvalid("GasBag;1;37;;;;;;;;1.E+3;297.;101325.;;;;293.;-1.", "environmentTemperature");
 }
 
-TEST_CASE("an InflatorInlet is filed under the set ID of its INFID, and its coefficient is a number or a table",
+TEST_CASE("an InflatorInlet is filed under the set ID of its inflatorId, and its coefficient is a number or a table",
           "[model][cards][explicit]")
 {
     Model model = readBulk(
@@ -136,7 +138,7 @@ TEST_CASE("an InflatorInlet is filed under the set ID of its INFID, and its coef
         "ContactElemSurface;121;1\n"
         "ContactElemSurface;122;1\n"
         "ContactElemSurface;123;1\n"
-        "TableDynamic1;40;;;0.;1.;1.;1.;EndTable\n"
+        "TableDynamic;40;;;0.;1.;1.;1.;EndTable\n"
         "Node;1\n"
         "Node;2;;1.\n"
         "Node;3;;1.;1.\n"
@@ -159,7 +161,7 @@ TEST_CASE("an InflatorInlet is filed under the set ID of its INFID, and its coef
     REQUIRE(
         (closed.inflatorKind == InflatorInletInflator::TankTest && closed.coeff.constant == 0.0)); // a closed inflator
 
-    // The cards of a set share the INFID, which is the ID of the table; the CID is a number of the card only.
+    // The cards of a set share the inflatorId, which is the ID of the table; the frameId is a number of the card only.
     REQUIRE(rowCount<InflatorInletTable>(model) == 4);
     REQUIRE(model.table<InflatorInletTable>().idAtRow(0) == model.table<InflatorInletTable>().idAtRow(1));
     REQUIRE(model.table<InflatorInletTable>().idAtRow(2) == 2);

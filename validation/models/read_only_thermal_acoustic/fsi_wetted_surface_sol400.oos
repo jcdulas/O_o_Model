@@ -3,14 +3,14 @@
 # O_o_Model test model: wetted surface of a coupled fluid (read only)
 #
 # Covers:
-#   - cards: WETELME, WETELMG, WETSURF, WETLOAD
+#   - cards: WettedElemSide, WettedElemNodes, WettedSurface, WettedSurfaceLoad
 #   - solution: SOL 400 (nonlinear transient, external fluid loads)
 #   - outputs: none brought back (read-only deck)
 # Run notes:
 #   - read and written by O_o_Model only: the fluid loads on the wetted
 #     surface come from an external flow code through the coupling service
-#     "fsisvc" (CONNECT SERVICE), which this project does not have
-#   - a clamped steel plate, 100 x 100 x 1 mm, 2 x 2 CQUAD4; two wetted
+#     "fsisvc" (ServiceConnection), which this project does not have
+#   - a clamped steel plate, 100 x 100 x 1 mm, 2 x 2 ShellQuad4; two wetted
 #     elements by element side, two by grid points; units: mm, N, t, s
 # Written for this project, to exercise the reader.
 # How to run it, what to bring back: validation/models/README.md.
@@ -54,7 +54,7 @@ WettedElemNodes;103;Quad4Shape;4;5;8;7
 WettedElemNodes;104;Quad4Shape;5;6;9;8
 WettedSurface;1;plate;101;Through;104
 # Load set 30 of the service fsisvc on wetted surface 1, switched on by a
-# TLOAD1 with a constant table (the values are not used by the service).
+# TransientTableLoad with a constant table (the values are not used by the service).
 WettedSurfaceLoad;30;1;fsisvc
-TransientTableLoad1;20;30;;;;40
-TableDynamic1;40;;;0.;1.;1.;1.;EndTable
+TransientTableLoad;20;30;;;;40
+TableDynamic;40;;;0.;1.;1.;1.;EndTable

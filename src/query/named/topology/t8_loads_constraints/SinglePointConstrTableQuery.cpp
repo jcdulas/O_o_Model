@@ -31,7 +31,7 @@ struct Row
     std::int32_t node = 0;
     std::string dof;
     double enforced = NOT_A_NUMBER;
-    double scale = NOT_A_NUMBER; // the factors of the LOAD combinations an EnforcedMotionConstr was reached through
+    double scale = NOT_A_NUMBER; // the factors of the LoadCombination cards an EnforcedMotionConstr was reached through
 };
 
 std::string digits(std::int32_t components)
@@ -69,8 +69,8 @@ public:
         // the cards of every load set, read once for all the sets
         const analysis::LoadSetIndex loadSetCards(model);
         const bool permanent = run.arguments.boolOr("includePermanent", true);
-        // The constraint sets asked for (SPC command), else all that SinglePointConstr and SinglePointConstrList cards
-        // define (and SinglePointConstrUnion).
+        // The constraint sets asked for (SinglePointConstrSelection command), else all that SinglePointConstr and
+        // SinglePointConstrList cards define (and SinglePointConstrUnion).
         std::set<base::EntityId> sets;
         bool asked = false;
         if (const auto ids = run.arguments.ids("setIds"))
@@ -105,8 +105,8 @@ public:
             analysis::forEachCard<model::SinglePointConstrUnionTable>(
                 model,
                 [&](const model::SinglePointConstrUnionCard& card, model::CardLocation) { sets.insert(card.id); });
-            // Every load set: an EnforcedMotionConstr is listed under its own set and under each LOAD combination that
-            // reaches it.
+            // Every load set: an EnforcedMotionConstr is listed under its own set and under each LoadCombination
+            // combination that reaches it.
             for (const base::EntityId sid : allLoadSets(model))
                 loadSets.insert(sid);
         }
@@ -116,8 +116,8 @@ public:
                 // a set asked for may be a set of EnforcedMotionConstr cards
                 loadSets.insert(static_cast<base::EntityId>(id));
         }
-        // The points that exist, for the THRU ranges of SinglePointConstrList: the grid points and the scalar points,
-        // which share the node ID space. A range names every point in it, of either kind.
+        // The points that exist, for the Through ranges of SinglePointConstrList: the grid points and the scalar
+        // points, which share the node ID space. A range names every point in it, of either kind.
         const std::vector<std::int32_t> gridIds = livePointIds(model.findTable<model::NodeTable>());
         const std::vector<std::int32_t> scalarIds = livePointIds(model.findTable<model::ScalarPointTable>());
         const auto pointsOfRange = [](const std::vector<std::int32_t>& ids, const model::NodeRun& range, auto&& visit)
@@ -183,24 +183,26 @@ public:
                     }
                 });
         }
-        // The enforced motions of the load sets, LOAD combinations expanded. in the
-        // static solution sequences the LOAD command selects the EnforcedMotionConstr set, so a LoadCombination card
-        // combines it as any other load set: an EnforcedMotionConstr reached through a LoadCombination is listed under
-        // the set asked for, its value multiplied by the factors of the combination (given in `scale`). Unexpanded
-        // (expandCombinations=False), each set of EnforcedMotionConstr cards once, its values as given (scale 1).
-        const model::EnforcedMotionConstrTable* spcds = model.findTable<model::EnforcedMotionConstrTable>();
+        // The enforced motions of the load sets, LoadCombination cards expanded. in the
+        // static solution sequences the StaticLoadSelection command selects the EnforcedMotionConstr set, so a
+        // LoadCombination card combines it as any other load set: an EnforcedMotionConstr reached through a
+        // LoadCombination is listed under the set asked for, its value multiplied by the factors of the combination
+        // (given in `scale`). Unexpanded (expandCombinations=False), each set of EnforcedMotionConstr cards once, its
+        // values as given (scale 1).
+        const model::EnforcedMotionConstrTable* enforcedMotionConstrCards =
+            model.findTable<model::EnforcedMotionConstrTable>();
         const LoadSetListing listing(model, loadSetCards, run.arguments,
                                      std::vector<base::EntityId>(loadSets.begin(), loadSets.end()));
         for (const base::EntityId set : listing.sets())
         {
-            if (spcds == nullptr)
+            if (enforcedMotionConstrCards == nullptr)
                 break;
             for (const analysis::ElementaryLoad& load :
                  listing.loadsOf(set, sortedTypesOf<model::EnforcedMotionConstrTable>()))
             {
                 if (load.kind != analysis::LoadKind::EnforcedMotion)
                     continue;
-                const model::EnforcedMotionConstrCard card = spcds->card(load.card.row);
+                const model::EnforcedMotionConstrCard card = enforcedMotionConstrCards->card(load.card.row);
                 Row base;
                 base.sid = set;
                 base.source = load.sourceSid;
@@ -221,7 +223,8 @@ public:
                         continue;
                     Row base;
                     base.sidValid = false;
-                    base.card = "gridPs"; // the permanent constraints (PS) of a grid point: no card type of its own
+                    base.card = "gridPs"; // the permanent constraints (permanentConstraints) of a grid point: no card
+                                          // type of its own
                     pushGroup(base, grids->idAtRow(row), grids->permanentConstraints(row), NOT_A_NUMBER);
                 }
             }
@@ -277,11 +280,12 @@ private:
             "asked for, "
             "sourceSetId "
             "the set "
-            "of the card, card the card type: SinglePointConstr (an SPC), SinglePointConstrList (a "
-            "SinglePointConstrList, a THRU range "
+            "of the card, card the card type: SinglePointConstr (a SinglePointConstr), SinglePointConstrList (a "
+            "SinglePointConstrList, a Through range "
             "gives the grid points of the model in it, and with blank components its scalar points), "
             "EnforcedMotionConstr (an EnforcedMotionConstr, the enforced "
-            "motions of the load sets asked for, LOAD combinations expanded: they count as loads) and gridPs (the PS "
+            "motions of the load sets asked for, LoadCombination cards expanded: they count as loads) and "
+            "gridPs (the PS "
             "field: the "
             "permanent constraints of the "
             "grid "
@@ -289,14 +293,16 @@ private:
             "constrained "
             "components as text, enforced the value of the enforced motion (null for SinglePointConstrList and gridPs; "
             "for an EnforcedMotionConstr "
-            "the value times scale) and scale the product of the factors of the LOAD cards an EnforcedMotionConstr was "
+            "the value times scale) and scale the product of the factors of the LoadCombination cards an "
+            "EnforcedMotionConstr was "
             "reached "
             "through (null for the other cards). setIds and "
             "subcases name "
-            "the sets (a subcase selects the SPC set and the LOAD set its commands name); with neither, every set. "
+            "the sets (a subcase selects the SinglePointConstrSelection set and the LoadCombination set its commands "
+            "name); with neither, every set. "
             "expandCombinations=False lists the EnforcedMotionConstr cards of each load set once, under their own set "
             "with the "
-            "scale 1, a LOAD combination replaced by the sets it reaches (loadCombinationsTable "
+            "scale 1, a LoadCombination replaced by the sets it reaches (loadCombinationsTable "
             "gives the factors).";
         info.parameters = {parameter("setIds", ParameterKind::IdList, "None", "the constraint sets to list"),
                            parameter("subcases", ParameterKind::IdList, "None", "the sets these subcases select"),

@@ -36,8 +36,8 @@ std::optional<LineElemTemperatureLoadCard> LineElemTemperatureLoadFormat::read(F
     card.gradientZ[0] = reader.real(7, "gradientZA", 0.0);
     card.gradientZ[1] = reader.real(8, "gradientZB", 0.0);
 
-    // The point temperatures: with none given the card has none; with some given a blank one is TA (end A) or TB (end
-    // B).
+    // The point temperatures: with none given the card has none; with some given a blank one is temperatureA (end A) or
+    // temperatureB (end B).
     static constexpr const char* NAMES[8] = {"temperatureCA", "temperatureDA", "temperatureEA", "temperatureFA",
                                              "temperatureCB", "temperatureDB", "temperatureEB", "temperatureFB"};
     std::array<std::optional<double>, 8> points;
@@ -95,7 +95,8 @@ void LineElemTemperatureLoadFormat::write(const LineElemTemperatureLoadCard& car
     writer.realUnlessDefault(8, card.gradientZ[1], 0.0);
     if (card.hasPointTemperatures())
     {
-        // Resolved from TA and TB: always written, so that a changed TA does not change them.
+        // Resolved from temperatureA and temperatureB: always written, so that a changed temperatureA does not change
+        // them.
         for (std::size_t index = 0; index < 4; ++index)
         {
             writer.real(FIRST_POINT_FIELD + static_cast<int>(index), card.pointsA[index]);

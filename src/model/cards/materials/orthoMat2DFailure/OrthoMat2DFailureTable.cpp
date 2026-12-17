@@ -18,12 +18,13 @@ constexpr int FIELD_SHEAR_STRENGTH = 4;
 constexpr int FIELD_NONLINEAR_SHEAR = 5;
 constexpr int FIELD_TRANSVERSE_SHEAR = 6;
 constexpr int FIELD_INTERACTION_TERM12 = 7;
-constexpr int FIELD_TENSION_STRENGTH1 = 9; // XT, XC, YT, YC: fields 9 to 12
+constexpr int FIELD_TENSION_STRENGTH1 =
+    9; // tensionStrength1, compressionStrength1, tensionStrength2, compressionStrength2: fields 9 to 12
 constexpr int FIELD_DEGRADATION = 13;
 constexpr int FIELD_DEGRADATION_PARAMETER = 14;
 constexpr int FIELD_DEGRADATION_START = 15;
-constexpr int FIRST_MODE_FIELD = 17;        // FBTEN to MXSHR: fields 17 to 21
-constexpr int FIRST_DEGRADATION_FIELD = 33; // PRDFT to PRDSH: fields 33 to 37
+constexpr int FIRST_MODE_FIELD = 17;        // fiberTensionTheory to matrixShearTheory: fields 17 to 21
+constexpr int FIRST_DEGRADATION_FIELD = 33; // fiberTensionDegradation to matrixShearDegradation: fields 33 to 37
 constexpr int MAX_HISTORY_VARIABLES = 9;
 
 constexpr const char* MODE_NAMES[OrthoMat2DFailureCard::MODES] = {"fiberTensionTheory", "fiberCompressionTheory",
@@ -34,7 +35,7 @@ constexpr const char* DEGRADATION_NAMES[OrthoMat2DFailureCard::MODES] = {
     "matrixCompressionDegradation", "matrixShearDegradation"};
 constexpr const char* DEGRADATION_DEFAULTS[OrthoMat2DFailureCard::MODES] = {"1111", "1010", "0110", "0110", "0001"};
 
-// True for the theories that can define a failure mode of the COMBINAT theory.
+// True for the theories that can define a failure mode of the CombinedFailure theory.
 bool definesAMode(OrthoMat2DFailureTheory theory)
 {
     return theory != OrthoMat2DFailureTheory::None && theory != OrthoMat2DFailureTheory::Combination;
@@ -264,7 +265,7 @@ std::optional<CardProblem> OrthoMat2DFailureFormat::check(const OrthoMat2DFailur
         if (card.modes[index] == OrthoMat2DFailureTheory::Combination)
             return CardProblem{"card.bad-value", std::string(CardProblem::FIELD) + " cannot be CombinedFailure",
                                MODE_NAMES[index]};
-        // the individual failure modes are data of the COMBINAT theory.
+        // the individual failure modes are data of the CombinedFailure theory.
         if (card.theory == OrthoMat2DFailureTheory::Combination && card.modes[index] == OrthoMat2DFailureTheory::None)
             return CardProblem{"card.bad-value",
                                std::string(CardProblem::FIELD) + " is required when " +

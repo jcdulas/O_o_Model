@@ -8,8 +8,8 @@ namespace oor::analysis
 namespace
 {
 
-// A subcase with no output request at all (no DISPLACEMENT, STRESS, FORCE, SPCFORCES, ...), its own or inherited: the
-// run writes nothing to the results file.
+// A subcase with no output request at all (no DisplacementOutput, StressOutput, ElemForceOutput,
+// SinglePointConstrForceOutput, ...), its own or inherited: the run writes nothing to the results file.
 class NoOutputRequestCheck final : public ValidationCheck
 {
 public:
@@ -43,7 +43,7 @@ public:
             const std::string stress = std::string("StressOutput");
             sink.reportStatement(std::string(model::subcaseKindName(subcase->kind)), subcase->id,
                                  "no output is requested: add " + displacement + ", " + stress + " or another request",
-                                 "add " + displacement + " = ALL (and the other requests wanted)");
+                                 "add " + displacement + " = All (and the other requests wanted)");
         }
     }
 };

@@ -1,7 +1,7 @@
 #include "ElementProvider.hpp"
 #include "oor/analysis/frames/FrameMath.hpp"
 #include "oor/model/cards/rigid_elements/rigidBar/RigidBarTable.hpp"
-#include "oor/model/cards/rigid_elements/rigidBar1/RigidBar1Table.hpp"
+#include "oor/model/cards/rigid_elements/rigidBarFromA/RigidBarFromATable.hpp"
 #include "oor/model/cards/rigid_elements/rigidBodyMulti/RigidBodyMultiTable.hpp"
 #include "oor/model/cards/rigid_elements/rigidBodyStar/RigidBodyStarTable.hpp"
 #include "oor/model/cards/rigid_elements/rigidInterpolation/RigidInterpolationTable.hpp"
@@ -9,12 +9,12 @@
 #include "oor/model/cards/rigid_elements/rigidRod/RigidRodTable.hpp"
 #include "oor/model/cards/rigid_elements/rigidSpline/RigidSplineTable.hpp"
 #include "oor/model/cards/rigid_elements/rigidTriaPlate/RigidTriaPlateTable.hpp"
-#include "oor/model/cards/rigid_elements/rigidTriaPlate1/RigidTriaPlate1Table.hpp"
+#include "oor/model/cards/rigid_elements/rigidTriaPlateFromA/RigidTriaPlateFromATable.hpp"
 
 // The rigid elements. Their grid points are the geometry they have: the centre is the average of all the grid points an
 // element connects (independent and dependent, the reference grid point of a RigidInterpolation and the grid points of
-// its groups), and the elements with two grid points (RigidBar, RigidBar1, RigidRod, RigidJoint) have the length of the
-// segment between them. RigidShellSolidConnection, which names elements or grid points by its type, has none.
+// its groups), and the elements with two grid points (RigidBar, RigidBarFromA, RigidRod, RigidJoint) have the length of
+// the segment between them. RigidShellSolidConnection, which names elements or grid points by its type, has none.
 
 namespace oor::analysis::detail
 {
@@ -106,15 +106,15 @@ struct RigidBarShape
     }
 };
 
-struct RigidBar1Shape
+struct RigidBarFromAShape
 {
-    static void nodes(const model::RigidBar1Table& table, std::uint32_t row, std::vector<base::EntityId>& ids)
+    static void nodes(const model::RigidBarFromATable& table, std::uint32_t row, std::vector<base::EntityId>& ids)
     {
-        const model::RigidBar1Card card = table.card(row);
+        const model::RigidBarFromACard card = table.card(row);
         ids.push_back(card.nodeA);
         ids.push_back(card.nodeB);
     }
-    static void evaluate(const model::RigidBar1Table&, const Evaluation& evaluation, ElementValues& values)
+    static void evaluate(const model::RigidBarFromATable&, const Evaluation& evaluation, ElementValues& values)
     {
         evaluateTwoPointConnection(evaluation, values);
     }
@@ -161,8 +161,8 @@ struct RigidSplineShape
     }
 };
 
-// RigidTriaPlate and RigidTriaPlate1: a rigid triangular plate on three grid points; its centre is the average of the
-// three, and as a triangle it has an area and a normal.
+// RigidTriaPlate and RigidTriaPlateFromA: a rigid triangular plate on three grid points; its centre is the average of
+// the three, and as a triangle it has an area and a normal.
 void evaluatePlate(const Evaluation& evaluation, ElementValues& values)
 {
     evaluateConnection(evaluation, values);
@@ -191,14 +191,14 @@ struct RigidTriaPlateShape
     }
 };
 
-struct RigidTriaPlate1Shape
+struct RigidTriaPlateFromAShape
 {
-    static void nodes(const model::RigidTriaPlate1Table& table, std::uint32_t row, std::vector<base::EntityId>& ids)
+    static void nodes(const model::RigidTriaPlateFromATable& table, std::uint32_t row, std::vector<base::EntityId>& ids)
     {
-        const model::RigidTriaPlate1Card card = table.card(row);
+        const model::RigidTriaPlateFromACard card = table.card(row);
         ids.insert(ids.end(), card.nodes.begin(), card.nodes.end());
     }
-    static void evaluate(const model::RigidTriaPlate1Table&, const Evaluation& evaluation, ElementValues& values)
+    static void evaluate(const model::RigidTriaPlateFromATable&, const Evaluation& evaluation, ElementValues& values)
     {
         evaluatePlate(evaluation, values);
     }
@@ -212,12 +212,12 @@ void registerRigidProviders(ProviderRegistry& registry)
     registry.add<model::RigidInterpolationTable, RigidInterpolationShape>();
     registry.add<model::RigidBodyMultiTable, RigidBodyMultiShape>();
     registry.add<model::RigidBarTable, RigidBarShape>();
-    registry.add<model::RigidBar1Table, RigidBar1Shape>();
+    registry.add<model::RigidBarFromATable, RigidBarFromAShape>();
     registry.add<model::RigidRodTable, RigidRodShape>();
     registry.add<model::RigidJointTable, RigidJointShape>();
     registry.add<model::RigidSplineTable, RigidSplineShape>();
     registry.add<model::RigidTriaPlateTable, RigidTriaPlateShape>();
-    registry.add<model::RigidTriaPlate1Table, RigidTriaPlate1Shape>();
+    registry.add<model::RigidTriaPlateFromATable, RigidTriaPlateFromAShape>();
 }
 
 } // namespace oor::analysis::detail

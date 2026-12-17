@@ -11,8 +11,7 @@ namespace oor::model
 // One TireSelection card (SOL 400): the selection of the external tire models that take part in a simulation. The
 // Case Control command TireSelection=ID selects the card (the command is text: not resolved).
 //
-// Card layout: TireSelection  ID                                                       fields 1 of the first line
-//                            "tireFileKeyword"  TNAME1  TNAME2  TNAME3  TNAME4  TNAME5  TNAME6  ...  fields 9 and on
+// Record: TireSelection;id;tireFileKeyword;<tires: tireName>
 // The tire-model word is the first field of the first continuation line, and the names of the tires follow it over as
 // many fields and lines as needed (the format draws them seven and then eight to a line with as many as there are
 // tires: the card reads every used field after the word, wherever it is, and writes the names one after the other).
@@ -23,7 +22,7 @@ namespace oor::model
 struct TireSelectionCard
 {
     base::EntityId id = 0;
-    std::vector<std::string> names; // TNAME1 to TNAMEn, as written
+    std::vector<std::string> names; // tireName1 to tireNames<n>, as written
 
     [[nodiscard]] bool operator==(const TireSelectionCard&) const noexcept = default;
 };

@@ -3,6 +3,7 @@
 #include "oor/api/CardEdits.hpp"
 #include "oor/api/ControlEdits.hpp"
 #include "oor/model/format/CardLayouts.hpp"
+#include "oor/model/format/FormerNames.hpp"
 
 #include <pybind11/numpy.h>
 #include <pybind11/stl.h>
@@ -46,6 +47,9 @@ const model::CardLayout& layoutFor(const std::string& type, const std::string& f
     const auto* layout = model::CardLayouts::standard()->find(type);
     if (!layout)
         throw py::value_error("unknown card type: " + type);
+    if (model::isFormerCardName(type) &&
+        PyErr_WarnEx(PyExc_FutureWarning, model::formerNameMessage(type).c_str(), 1) < 0)
+        throw py::error_already_set();
     if (form.empty())
         return *layout;
     for (const auto& candidate : layout->forms)

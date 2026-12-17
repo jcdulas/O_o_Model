@@ -20,7 +20,7 @@ struct CyclicSupportFormat
 };
 
 // All the CyclicSupport cards. A support has no ID of its own (IdSpace::None), like the FreeBodySupport it resembles;
-// the format reference allows one supported grid point in the model, which a check between cards looks at. The grid
+// the format allows one supported grid point in the model, which a check between cards looks at. The grid
 // point is a reference.
 class CyclicSupportTable final : public TypedTable<CyclicSupportTable, CyclicSupportCard>
 {

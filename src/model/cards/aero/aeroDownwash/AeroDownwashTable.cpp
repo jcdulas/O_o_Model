@@ -88,7 +88,7 @@ void AeroDownwashTable::keepRows(const std::vector<std::uint32_t>& rows)
 void AeroDownwashTable::visitReferences(std::uint32_t row, ReferenceVisitor& visitor)
 {
     // The matrix names are not references. The column of the UXIDs follows the card when a renumbering changes the
-    // UXID.
+    // controlVectorId.
     AeroDownwashCard& card = m_cards.edit(row);
     visitId(visitor, "controlVectorId", ReferenceTarget::ControlVector, card.controlVectorId);
     m_controlVectorId.set(row, card.controlVectorId);

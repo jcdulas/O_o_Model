@@ -13,10 +13,10 @@
 #include "oor/model/cards/nonlinear_contact/contactBeamSectionFlags/ContactBeamSectionFlagsTable.hpp"
 #include "oor/model/cards/nonlinear_contact/contactBezierSurface/ContactBezierSurfaceTable.hpp"
 #include "oor/model/cards/nonlinear_contact/contactBody/ContactBodyTable.hpp"
-#include "oor/model/cards/nonlinear_contact/contactBody1/ContactBody1Table.hpp"
 #include "oor/model/cards/nonlinear_contact/contactBodyChange/ContactBodyChangeTable.hpp"
 #include "oor/model/cards/nonlinear_contact/contactBodyMove/ContactBodyMoveTable.hpp"
 #include "oor/model/cards/nonlinear_contact/contactBodyParams/ContactBodyParamsTable.hpp"
+#include "oor/model/cards/nonlinear_contact/contactBodyWithParams/ContactBodyWithParamsTable.hpp"
 #include "oor/model/cards/nonlinear_contact/contactBoxRegion/ContactBoxRegionTable.hpp"
 #include "oor/model/cards/nonlinear_contact/contactControlParams/ContactControlParamsTable.hpp"
 #include "oor/model/cards/nonlinear_contact/contactElemSurface/ContactElemSurfaceTable.hpp"
@@ -28,6 +28,7 @@
 #include "oor/model/cards/nonlinear_contact/contactNurbsSurface/ContactNurbsSurfaceTable.hpp"
 #include "oor/model/cards/nonlinear_contact/contactPair/ContactPairTable.hpp"
 #include "oor/model/cards/nonlinear_contact/contactPairGeomParams/ContactPairGeomParamsTable.hpp"
+#include "oor/model/cards/nonlinear_contact/contactPairList/ContactPairListTable.hpp"
 #include "oor/model/cards/nonlinear_contact/contactPairPhysicalParams/ContactPairPhysicalParamsTable.hpp"
 #include "oor/model/cards/nonlinear_contact/contactParams/ContactParamsTable.hpp"
 #include "oor/model/cards/nonlinear_contact/contactPatchSurface/ContactPatchSurfaceTable.hpp"
@@ -40,14 +41,13 @@
 #include "oor/model/cards/nonlinear_contact/contactSlideline/ContactSlidelineTable.hpp"
 #include "oor/model/cards/nonlinear_contact/contactSurfaceParams/ContactSurfaceParamsTable.hpp"
 #include "oor/model/cards/nonlinear_contact/contactTable/ContactTableTable.hpp"
-#include "oor/model/cards/nonlinear_contact/contactTable1/ContactTable1Table.hpp"
 #include "oor/model/cards/nonlinear_contact/contactTrimCurve/ContactTrimCurveTable.hpp"
 #include "oor/model/cards/nonlinear_contact/contactUnglueNodes/ContactUnglueNodesTable.hpp"
 #include "oor/model/cards/nonlinear_contact/contactUserService/ContactUserServiceTable.hpp"
 #include "oor/model/cards/nonlinear_contact/crackClosureCrack/CrackClosureCrackTable.hpp"
 #include "oor/model/cards/nonlinear_contact/nonlinearAdaptiveStepping/NonlinearAdaptiveSteppingTable.hpp"
-#include "oor/model/cards/nonlinear_contact/nonlinearBushForceTables/NonlinearBushForceTablesTable.hpp"
-#include "oor/model/cards/nonlinear_contact/nonlinearBushLoad3D/NonlinearBushLoad3DTable.hpp"
+#include "oor/model/cards/nonlinear_contact/nonlinearBushingForceTables/NonlinearBushingForceTablesTable.hpp"
+#include "oor/model/cards/nonlinear_contact/nonlinearBushingLoad3D/NonlinearBushingLoad3DTable.hpp"
 #include "oor/model/cards/nonlinear_contact/nonlinearHarmonicFreqContinuation/NonlinearHarmonicFreqContinuationTable.hpp"
 #include "oor/model/cards/nonlinear_contact/nonlinearHarmonicFreqList/NonlinearHarmonicFreqListTable.hpp"
 #include "oor/model/cards/nonlinear_contact/nonlinearHarmonicFreqSteps/NonlinearHarmonicFreqStepsTable.hpp"
@@ -98,23 +98,27 @@ void registerNonlinearContactColumns(StoredColumnCatalogue& catalogue)
                        { return exportColumn(model->template table<ContactBodyTable>().idColumn()); });
     }
     {
-        using model::ContactBody1Table;
-        const std::uint16_t type = model::typeIndexOf<ContactBody1Table>();
+        using model::ContactBodyWithParamsTable;
+        const std::uint16_t type = model::typeIndexOf<ContactBodyWithParamsTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<ContactBody1Table>().idColumn()); });
-        registerColumn(catalogue, type, "bodyParamsId", [](const auto& model)
-                       { return exportColumn(model->template table<ContactBody1Table>().bodyParamsIdColumn()); });
-        registerColumn(catalogue, type, "dimension", [](const auto& model)
-                       { return exportTextColumn(model->template table<ContactBody1Table>().dimensionColumn()); });
-        registerColumn(catalogue, type, "behavior", [](const auto& model)
-                       { return exportTextColumn(model->template table<ContactBody1Table>().behaviorColumn()); });
+                       { return exportColumn(model->template table<ContactBodyWithParamsTable>().idColumn()); });
+        registerColumn(
+            catalogue, type, "bodyParamsId", [](const auto& model)
+            { return exportColumn(model->template table<ContactBodyWithParamsTable>().bodyParamsIdColumn()); });
+        registerColumn(
+            catalogue, type, "dimension", [](const auto& model)
+            { return exportTextColumn(model->template table<ContactBodyWithParamsTable>().dimensionColumn()); });
+        registerColumn(
+            catalogue, type, "behavior", [](const auto& model)
+            { return exportTextColumn(model->template table<ContactBodyWithParamsTable>().behaviorColumn()); });
         registerColumn(catalogue, type, "surfaceId", [](const auto& model)
-                       { return exportColumn(model->template table<ContactBody1Table>().surfaceIdColumn()); });
-        registerColumn(catalogue, type, "rigidMotionId", [](const auto& model)
-                       { return exportColumn(model->template table<ContactBody1Table>().rigidMotionIdColumn()); });
+                       { return exportColumn(model->template table<ContactBodyWithParamsTable>().surfaceIdColumn()); });
+        registerColumn(
+            catalogue, type, "rigidMotionId", [](const auto& model)
+            { return exportColumn(model->template table<ContactBodyWithParamsTable>().rigidMotionIdColumn()); });
         registerColumn(
             catalogue, type, "forceReferencePoint", [](const auto& model)
-            { return exportColumn(model->template table<ContactBody1Table>().forceReferencePointColumn()); });
+            { return exportColumn(model->template table<ContactBodyWithParamsTable>().forceReferencePointColumn()); });
     }
     {
         using model::ContactBoxRegionTable;
@@ -347,12 +351,12 @@ void registerNonlinearContactColumns(StoredColumnCatalogue& catalogue)
                        { return exportColumn(model->template table<ContactFaceRegionTable>().idColumn()); });
     }
     {
-        using model::ContactTable1Table;
-        const std::uint16_t type = model::typeIndexOf<ContactTable1Table>();
+        using model::ContactPairListTable;
+        const std::uint16_t type = model::typeIndexOf<ContactPairListTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<ContactTable1Table>().idColumn()); });
+                       { return exportColumn(model->template table<ContactPairListTable>().idColumn()); });
         registerColumn(catalogue, type, "runs", [](const auto& model)
-                       { return exportVariableColumn(model->template table<ContactTable1Table>().runsColumn()); });
+                       { return exportVariableColumn(model->template table<ContactPairListTable>().runsColumn()); });
     }
     {
         using model::ContactTableTable;
@@ -478,10 +482,10 @@ void registerNonlinearContactColumns(StoredColumnCatalogue& catalogue)
                        { return exportVariableColumn(model->template table<SlidelineWidthTable>().widthsColumn()); });
     }
     {
-        using model::NonlinearBushForceTablesTable;
-        const std::uint16_t type = model::typeIndexOf<NonlinearBushForceTablesTable>();
+        using model::NonlinearBushingForceTablesTable;
+        const std::uint16_t type = model::typeIndexOf<NonlinearBushingForceTablesTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<NonlinearBushForceTablesTable>().idColumn()); });
+                       { return exportColumn(model->template table<NonlinearBushingForceTablesTable>().idColumn()); });
     }
     {
         using model::BrakeMotionTable;
@@ -496,18 +500,18 @@ void registerNonlinearContactColumns(StoredColumnCatalogue& catalogue)
                        { return exportColumn(model->template table<NonlinearAdaptiveSteppingTable>().idColumn()); });
     }
     {
-        using model::NonlinearBushLoad3DTable;
-        const std::uint16_t type = model::typeIndexOf<NonlinearBushLoad3DTable>();
+        using model::NonlinearBushingLoad3DTable;
+        const std::uint16_t type = model::typeIndexOf<NonlinearBushingLoad3DTable>();
         registerColumn(catalogue, type, "setId", [](const auto& model)
-                       { return exportColumn(model->template table<NonlinearBushLoad3DTable>().setIdColumn()); });
+                       { return exportColumn(model->template table<NonlinearBushingLoad3DTable>().setIdColumn()); });
         registerColumn(catalogue, type, "nodeA", [](const auto& model)
-                       { return exportColumn(model->template table<NonlinearBushLoad3DTable>().nodeAColumn()); });
+                       { return exportColumn(model->template table<NonlinearBushingLoad3DTable>().nodeAColumn()); });
         registerColumn(catalogue, type, "nodeB", [](const auto& model)
-                       { return exportColumn(model->template table<NonlinearBushLoad3DTable>().nodeBColumn()); });
+                       { return exportColumn(model->template table<NonlinearBushingLoad3DTable>().nodeBColumn()); });
         registerColumn(catalogue, type, "loadId1", [](const auto& model)
-                       { return exportColumn(model->template table<NonlinearBushLoad3DTable>().loadId1Column()); });
+                       { return exportColumn(model->template table<NonlinearBushingLoad3DTable>().loadId1Column()); });
         registerColumn(catalogue, type, "loadId2", [](const auto& model)
-                       { return exportColumn(model->template table<NonlinearBushLoad3DTable>().loadId2Column()); });
+                       { return exportColumn(model->template table<NonlinearBushingLoad3DTable>().loadId2Column()); });
     }
     {
         using model::NonlinearHarmonicFreqListTable;

@@ -3,7 +3,7 @@
 # O_o_Model test model: plate radiating through acoustic infinite elements
 #
 # Covers:
-#   - cards: CACINF3, CACINF4, PACINF, ACIFPRM
+#   - cards: AcousticInfiniteTria3, AcousticInfiniteQuad4, AcousticInfiniteProp, AcousticInfiniteParams
 #   - solution: SOL 108 (direct frequency response, coupled fluid and
 #     structure, unbounded fluid)
 #   - outputs: complex displacements and fluid pressures, plate stresses
@@ -12,7 +12,7 @@
 #   - a clamped steel plate (200 x 200 x 1 mm, z = 0) under an air box
 #     (z 0 to 100) whose top and sides carry conjugate infinite elements
 #     (pole at the plate centre); the plate plane is a rigid baffle
-#   - one top cell of the box is two CPENTA, for the triangular CACINF3
+#   - one top cell of the box is two SolidPenta, for the triangular AcousticInfiniteTria3
 # Written for this project, to exercise the reader.
 # How to run it, what to bring back: validation/models/README.md.
 # ============================================================================
@@ -32,9 +32,9 @@ LabelText;plate driven at (50, 50), free field above
 [model]
 Parameter;PostprocessingFile;-1
 Parameter;UniformStructuralDamping;0.02
-FreqResponseLoad1;21;1;;;;;31
-TableDynamic1;31;;;0.;1.;1.E+3;1.;EndTable
-FreqLinearSteps1;41;100.;100.;5
+FreqResponseLoadRealImag;21;1;;;;;31
+TableDynamic;31;;;0.;1.;1.E+3;1.;EndTable
+FreqLinearSteps;41;100.;100.;5
 # Infinite element settings: tolerance of field points and the first ID
 # of the extra points the elements create.
 AcousticInfiniteParams;FieldPointInsideTolerance;0.01;FirstExtraPointId;9000001
@@ -86,7 +86,7 @@ SinglePointConstrList;1;123456;101;Through;106
 SinglePointConstrList;1;123456;110;111;115;116;120;121
 SinglePointConstrList;1;123456;122;Through;125
 PointForceLoad;1;107;;1.;0.;0.;1.
-# Air, grid points 1001 to 1225 (fluid, CD = -1, z 0 to 100), its floor on
+# Air, grid points 1001 to 1225 (fluid, displacementFrameId = -1, z 0 to 100), its floor on
 # the plate grid points.
 FluidMat;2;0.142;1.2E-12
 SolidProp;2;2;;;;;PressureFluid

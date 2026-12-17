@@ -10,14 +10,13 @@ namespace oor::model
 // One HeatIsoMat card: the heat transfer material of a conduction element, and the fluid of a forced convection
 // (ForcedConvection).
 //
-// Card layout:
-//   HeatIsoMat  MID  K  CP  RHO  H  MU  HGEN  REFENTH
-//               TCH  TDELTA  QLAT
-// The format reference draws the symbols RHO and MU where the text of the format loses them; the order is the one of
-// the layout above.
+// Record: HeatIsoMat;id;conductivity;specificHeat;density;convectionCoefficient;viscosity;heatGenerationFactor;
+//     referenceEnthalpy;phaseChangeTemperature;phaseChangeRange;latentHeat
+// The format draws the symbols density and viscosity where the text of the format loses them; the order is the one of
 //
-// A blank CP is 0.0 (the format reference allows a blank), RHO and HGEN are 1.0 when blank (format reference). K,
-// H, MU, REFENTH, TCH, TDELTA and QLAT may be absent: they are `std::nullopt` here and NaN in the table.
+// A blank specificHeat is 0.0 (the format allows a blank), density and heatGenerationFactor are 1.0 when blank
+// (format). conductivity, convectionCoefficient, viscosity, referenceEnthalpy, phaseChangeTemperature, phaseChangeRange
+// and latentHeat may be absent: they are `std::nullopt` here and NaN in the table.
 struct HeatIsoMatCard
 {
     base::EntityId id = 0;

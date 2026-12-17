@@ -17,7 +17,7 @@ namespace oor::analysis
 namespace
 {
 
-// format reference PARAM ConnectionTolerance: the default location tolerance of the superelement connections.
+// format, parameter ConnectionTolerance: the default location tolerance of the superelement connections.
 constexpr double DEFAULT_CONNECTION_TOLERANCE = 1.0e-5;
 
 SuperelementType typeOfBulkOptions(model::SuperelementBulkOptionsType type, bool hasPart) noexcept
@@ -102,18 +102,19 @@ SuperelementCatalogue::SuperelementCatalogue(const model::Model& model) : m_resi
     if (!(m_parameterTolerance > 0.0))
         m_parameterTolerance = DEFAULT_CONNECTION_TOLERANCE;
 
-    std::map<base::EntityId, model::SuperelementBulkOptionsCard> sebulks;
+    std::map<base::EntityId, model::SuperelementBulkOptionsCard> superelementBulkOptionsCards;
     forEachCard<model::SuperelementBulkOptionsTable>(
         residual, [&](const model::SuperelementBulkOptionsCard& card, model::CardLocation)
-        { sebulks[card.superelementId] = card; });
-    if (const auto found = sebulks.find(0); found != sebulks.end() && found->second.tolerance > 0.0)
+        { superelementBulkOptionsCards[card.superelementId] = card; });
+    if (const auto found = superelementBulkOptionsCards.find(0);
+        found != superelementBulkOptionsCards.end() && found->second.tolerance > 0.0)
         m_residualTolerance = found->second.tolerance;
-    std::map<base::EntityId, model::SuperelementCopyPointsCard> csupers;
+    std::map<base::EntityId, model::SuperelementCopyPointsCard> superelementCopyPointsCards;
     forEachCard<model::SuperelementCopyPointsTable>(
-        residual,
-        [&](const model::SuperelementCopyPointsCard& card, model::CardLocation) { csupers[card.number()] = card; });
-    // format reference SuperelementTree: each SEUPi is upstream of SEID; a superelement no SuperelementTree lists is
-    // upstream of the residual structure.
+        residual, [&](const model::SuperelementCopyPointsCard& card, model::CardLocation)
+        { superelementCopyPointsCards[card.number()] = card; });
+    // the format of SuperelementTree: each upstreamSuperelementId<i> is upstream of superelementId; a superelement no
+    // SuperelementTree lists is upstream of the residual structure.
     std::map<base::EntityId, base::EntityId> downstreamOf;
     forEachCard<model::SuperelementTreeTable>(residual,
                                               [&](const model::SuperelementTreeCard& card, model::CardLocation)
@@ -135,36 +136,40 @@ SuperelementCatalogue::SuperelementCatalogue(const model::Model& model) : m_resi
         SuperelementEntry entry;
         entry.seid = seid;
         entry.part = residual.findPart("SuperelementPart", seid, 0);
-        const auto sebulk = sebulks.find(seid);
-        const auto csuper = csupers.find(seid);
-        if (sebulk != sebulks.end())
+        const auto superelementBulkOptionsCard = superelementBulkOptionsCards.find(seid);
+        const auto superelementCopyPointsCard = superelementCopyPointsCards.find(seid);
+        if (superelementBulkOptionsCard != superelementBulkOptionsCards.end())
         {
-            entry.type = typeOfBulkOptions(sebulk->second.partType, entry.part != nullptr);
-            entry.method = sebulk->second.method;
-            entry.hasOwnTolerance = sebulk->second.tolerance > 0.0;
-            entry.tolerance = entry.hasOwnTolerance ? sebulk->second.tolerance : m_parameterTolerance;
-            entry.checksLocation = sebulk->second.location == model::SuperelementBulkOptionsLocation::Yes;
-            entry.unitNumber = sebulk->second.unitNumber;
+            entry.type = typeOfBulkOptions(superelementBulkOptionsCard->second.partType, entry.part != nullptr);
+            entry.method = superelementBulkOptionsCard->second.method;
+            entry.hasOwnTolerance = superelementBulkOptionsCard->second.tolerance > 0.0;
+            entry.tolerance =
+                entry.hasOwnTolerance ? superelementBulkOptionsCard->second.tolerance : m_parameterTolerance;
+            entry.checksLocation =
+                superelementBulkOptionsCard->second.location == model::SuperelementBulkOptionsLocation::Yes;
+            entry.unitNumber = superelementBulkOptionsCard->second.unitNumber;
             if (entry.type == SuperelementType::Repeat || entry.type == SuperelementType::Mirror)
-                entry.imageOf = sebulk->second.referenceSuperelementId;
+                entry.imageOf = superelementBulkOptionsCard->second.referenceSuperelementId;
         }
         else
         {
             entry.tolerance = m_parameterTolerance;
             if (entry.part != nullptr)
                 entry.type = SuperelementType::Primary;
-            else if (csuper != csupers.end())
+            else if (superelementCopyPointsCard != superelementCopyPointsCards.end())
                 entry.type = SuperelementType::Secondary;
             else
                 entry.type = SuperelementType::List;
         }
-        if (csuper != csupers.end() && entry.part == nullptr && !entry.isImage())
+        if (superelementCopyPointsCard != superelementCopyPointsCards.end() && entry.part == nullptr &&
+            !entry.isImage())
             entry.type = SuperelementType::Secondary;
-        if (entry.type == SuperelementType::Secondary && csuper != csupers.end())
-            entry.imageOf = std::abs(csuper->second.primarySuperelementId);
-        // An image has the points of its primary, even when it has a BEGIN SUPER section of its own for its loads
-        // (a superelement that is the MIRROR of another may hold, in its section, a ShellPressureLoad on points of its
-        // primary).
+        if (entry.type == SuperelementType::Secondary &&
+            superelementCopyPointsCard != superelementCopyPointsCards.end())
+            entry.imageOf = std::abs(superelementCopyPointsCard->second.primarySuperelementId);
+        // An image has the points of its primary, even when it has a [model;SuperelementPart] section of its own for
+        // its loads (a superelement that is the MIRROR of another may hold, in its section, a ShellPressureLoad on
+        // points of its primary).
         if (entry.imageOf != 0)
             entry.idModel = &residual.superelementModel(entry.imageOf);
         else if (entry.part != nullptr)

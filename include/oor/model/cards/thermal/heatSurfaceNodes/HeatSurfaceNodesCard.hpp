@@ -11,14 +11,14 @@ namespace oor::model
 
 // One HeatSurfaceNodes card: a boundary condition surface element defined by its grid points.
 //
-// Card layout:
-//   HeatSurfaceNodes  EID  (blank)  TYPE  IVIEWF  IVIEWB  RADMIDF  RADMIDB
-//                     G1   G2       G3    G4      G5      G6       G7       G8
-// TYPE is REV or REV1 (the edge of an axisymmetric element: two primary points and an optional mid-side point G3),
-// AREA3 (G1 to G3), AREA4 (G1 to G4), AREA6 (the three corners G1 to G3 and up to three mid-side points) or AREA8 (the
-// four corners G1 to G4 and up to four mid-side points). A blank TYPE (empty) takes the TYPE of the HeatSurfaceDefaults
-// when the deck is read (HeatSurfaceNodesTable::finishRead), and so does a blank ViewFactorFace or RadiationProp number
-// (0). The grid points are `nodes`, 0 where a point is absent.
+// Record: HeatSurfaceNodes;id;kind;frontViewId;backViewId;frontRadiationPropId;backRadiationPropId;node1;node2;node3;
+//     node4;node5;node6;node7;node8
+// kind is ReversedNormal or ReversedNormal1 (the edge of an axisymmetric element: two primary points and an optional
+// mid-side point node3), AreaTria3 (node1 to node3), AreaQuad4 (node1 to node4), AreaTria6 (the three corners node1 to
+// node3 and up to three mid-side points) or AreaQuad8 (the four corners node1 to node4 and up to four mid-side points).
+// A blank kind (empty) takes the kind of the HeatSurfaceDefaults when the deck is read
+// (HeatSurfaceNodesTable::finishRead), and so does a blank ViewFactorFace or RadiationProp number (0). The grid points
+// are `nodes`, 0 where a point is absent.
 struct HeatSurfaceNodesCard
 {
     static constexpr std::size_t NODE_COUNT = 8;

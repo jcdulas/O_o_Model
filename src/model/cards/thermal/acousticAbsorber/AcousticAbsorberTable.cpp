@@ -9,7 +9,7 @@ std::optional<AcousticAbsorberCard> AcousticAbsorberFormat::read(FieldReader& re
 {
     AcousticAbsorberCard card;
     card.id = reader.requiredInteger(1, "id");
-    card.propId = reader.integer(2, "propId", card.id); // format reference: the default of PID is EID
+    card.propId = reader.integer(2, "propId", card.id); // format: the default of propId is id
     card.nodes[0] = reader.requiredInteger(3, "node1");
     for (std::size_t index = 1; index < AcousticAbsorberCard::NODE_COUNT; ++index)
         card.nodes[index] = reader.integer(3 + static_cast<int>(index), "node", 0);
@@ -45,7 +45,7 @@ std::optional<CardProblem> AcousticAbsorberFormat::check(const AcousticAbsorberC
 void AcousticAbsorberFormat::write(const AcousticAbsorberCard& card, FieldWriter& writer)
 {
     writer.integer(1, card.id);
-    // PID defaults to EID: always written.
+    // propId defaults to id: always written.
     writer.integer(2, card.propId);
     writer.integer(3, card.nodes[0]);
     for (std::size_t index = 1; index < AcousticAbsorberCard::NODE_COUNT; ++index)

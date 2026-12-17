@@ -1,7 +1,7 @@
 #include "oor/analysis/validation/contact/ContactChecks.hpp"
 #include "oor/analysis/validation/engine/ValidationSupport.hpp"
 #include "oor/model/cards/nonlinear_contact/contactBody/ContactBodyTable.hpp"
-#include "oor/model/cards/nonlinear_contact/contactBody1/ContactBody1Table.hpp"
+#include "oor/model/cards/nonlinear_contact/contactBodyWithParams/ContactBodyWithParamsTable.hpp"
 #include "oor/model/references/ReferenceChecker.hpp"
 
 namespace oor::analysis
@@ -10,7 +10,7 @@ namespace oor::analysis
 namespace
 {
 
-// A deformable body whose BSID names a rigid surface. The BSID of a deformable body is a ContactElemSurface or a
+// A deformable body whose id names a rigid surface. The id of a deformable body is a ContactElemSurface or a
 // ContactPropertyRegion (and, in SOL 700, a ContactBoxRegion, ContactMaterialRegion, ContactSegment, ContactNodeRegion
 // or ContactEllipsoidList); a ContactPatchSurface, ContactBezierSurface, ContactNurbsCurve or ContactNurbsSurface, or
 // the ContactRigidSurfaceList that lists them, describes a rigid surface and a rigid body (BEHAV RIGID) names it. A
@@ -28,9 +28,9 @@ public:
         forEachCard<model::ContactBodyTable>(context.model(),
                                              [&](const model::ContactBodyCard& card, model::CardLocation where)
                                              { check(context, sink, where, card.behavior, card.surfaceId); });
-        forEachCard<model::ContactBody1Table>(context.model(),
-                                              [&](const model::ContactBody1Card& card, model::CardLocation where)
-                                              { check(context, sink, where, card.behavior, card.surfaceId); });
+        forEachCard<model::ContactBodyWithParamsTable>(
+            context.model(), [&](const model::ContactBodyWithParamsCard& card, model::CardLocation where)
+            { check(context, sink, where, card.behavior, card.surfaceId); });
     }
 
 private:

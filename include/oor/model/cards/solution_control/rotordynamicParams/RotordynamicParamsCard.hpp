@@ -7,32 +7,32 @@
 namespace oor::model
 {
 
-// SYNCFLG of a rotordynamic analysis: the rotors turn with the reference rotor (SYNC) or at speeds of their own
-// (ASYNC). A blank is allowed for a static analysis.
+// synchronous of a rotordynamic analysis: the rotors turn with the reference rotor (SynchronousWhirl) or at speeds of
+// their own (AsynchronousWhirl). A blank is allowed for a static analysis.
 enum class RotorSynchronisation : std::uint8_t
 {
     NotGiven, // blank
-    Sync,     // SYNC
-    Async     // ASYNC
+    Sync,     // SynchronousWhirl
+    Async     // AsynchronousWhirl
 };
 
 // The unit of the speeds of a RotordynamicParams card.
 enum class RotorSpeedUnit : std::uint8_t
 {
-    Rpm, // RPM: revolutions per minute
-    Freq // FREQ: revolutions (cycles) per unit time
+    Rpm, // RevolutionsPerMinute: revolutions per minute
+    Freq // FreqList: revolutions (cycles) per unit time
 };
 
 // One RotordynamicParams card: the parameters of a rotordynamic analysis (selected by RotordynamicParams in Case
-// Control; several cards may share a RID).
+// Control; several cards may share an id).
 //
-// Card layout:
-//   RotordynamicParams  RID  SYNCFLG  REFROTR  SPDUNIT  SPDLOW  SPDHIGH  SPEED  ROTRSEID
-//                       WR3WRL  WR4WRL  WRHWRL
-// The reference rotor is REFROTR (defined in superelement ROTRSEID, 0 for the residual structure: only then is it a
-// rotor of the model, a Rotor reference; a rotor of a superelement is a card of that part). SPDLOW and SPDHIGH
-// are the speed range of a synchronous analysis, SPEED the speed of an asynchronous or static one; WR3WRL, WR4WRL and
-// WRHWRL are the whirl frequencies of the rotor damping terms, in radians per unit time.
+// Record: RotordynamicParams;id;synchronous;referenceRotorId;speedUnit;speedLow;speedHigh;speed;rotorSuperelementId;
+//     viscousDampingFrequency;structuralDampingFrequency;hybridDampingFrequency
+// The reference rotor is referenceRotorId (defined in superelement rotorSuperelementId, 0 for the residual structure:
+// only then is it a rotor of the model, a Rotor reference; a rotor of a superelement is a card of that part). speedLow
+// and speedHigh are the speed range of a synchronous analysis, speed the speed of an asynchronous or static one;
+// viscousDampingFrequency, structuralDampingFrequency and hybridDampingFrequency are the whirl frequencies of the rotor
+// damping terms, in radians per unit time.
 struct RotordynamicParamsCard
 {
     base::EntityId id = 0;

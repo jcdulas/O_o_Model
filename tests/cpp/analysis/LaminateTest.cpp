@@ -17,9 +17,10 @@ using oor::testing::readModelText;
 namespace
 {
 
-// OrthoMat2D: E1 = 100, E2 = 10, NU12 = 0.25, G12 = 5, G1Z = 3, G2Z = 2, RHO = 0.001. Plane stress, in the ply axes:
-//   NU21 = NU12 E2 / E1 = 0.025, the divisor 1 - NU12 NU21 = 0.99375,
-//   Q11 = E1 / d, Q22 = E2 / d, Q12 = NU12 E2 / d, Q66 = G12.
+// OrthoMat2D: youngsModulus1 = 100, youngsModulus2 = 10, poissonRatio12 = 0.25, shearModulus12 = 5, shearModulus1Z = 3,
+//   shearModulus2Z = 2, density = 0.001. Plane stress, in the ply axes: NU21 = poissonRatio12 youngsModulus2 /
+//   youngsModulus1 = 0.025, the divisor 1 - poissonRatio12 NU21 = 0.99375, Q11 = youngsModulus1 / d, Q22 =
+//   youngsModulus2 / d, Q12 = poissonRatio12 youngsModulus2 / d, Q66 = shearModulus12.
 constexpr double DIVISOR = 1.0 - 0.25 * 0.025;
 constexpr double Q11 = 100.0 / DIVISOR;
 constexpr double Q22 = 10.0 / DIVISOR;
@@ -67,7 +68,8 @@ TEST_CASE("a symmetric laminate has the A, B, D and G of its hand computation", 
     REQUIRE(laminate->d[at(1, 1)] == Approx((14.0 * Q22 + 2.0 * Q11) / 3.0));
     REQUIRE(laminate->d[at(0, 1)] == Approx(16.0 * Q12 / 3.0));
     REQUIRE(laminate->d[at(2, 2)] == Approx(16.0 * Q66 / 3.0));
-    // G: the 0 degree plies have (G1Z, G2Z) = (3, 2) along (x, y), the 90 degree plies (2, 3); 5/6 of the sum.
+    // G: the 0 degree plies have (shearModulus1Z, shearModulus2Z) = (3, 2) along (x, y), the 90 degree plies (2, 3);
+    // 5/6 of the sum.
     REQUIRE(laminate->g[0] == Approx(KAPPA * 10.0));
     REQUIRE(laminate->g[3] == Approx(KAPPA * 10.0));
     REQUIRE(laminate->g[1] == Approx(0.0).margin(1e-12));
@@ -140,7 +142,7 @@ TEST_CASE("an isotropic ply is the same at every angle, an AnisoMat2D ply is its
     REQUIRE(turned->a[at(2, 2)] == Approx(10.0));
 }
 
-TEST_CASE("a CompPropGlobal laminate has its plies in the order of the card and Z0 from the first",
+TEST_CASE("a CompPropGlobal laminate has its plies in the order of the card and bottomOffset from the first",
           "[analysis][laminate]")
 {
     const model::Model model =
@@ -156,7 +158,8 @@ TEST_CASE("a CompPropGlobal laminate has its plies in the order of the card and 
     REQUIRE(laminate->b[at(0, 0)] == Approx(0.5 * Q11 * (6.25 - 0.25) + 0.5 * Q22 * (12.25 - 6.25)));
 }
 
-TEST_CASE("the MEM and BEND options keep one of the matrices, SMEAR gives none", "[analysis][laminate]")
+TEST_CASE("the MEM and BendingOnly options keep one of the matrices, SmearedLaminate gives none",
+          "[analysis][laminate]")
 {
     const model::Model model = readModelText(std::string(MATERIALS) +
                                              "CompProp;40;;;;;;;MembraneOnly;1;1.;0.\n"

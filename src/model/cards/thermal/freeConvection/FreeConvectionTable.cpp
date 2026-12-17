@@ -15,7 +15,7 @@ std::optional<FreeConvectionCard> FreeConvectionFormat::read(FieldReader& reader
     card.filmNode = reader.integer(3, "filmNode", 0);
     card.controlNode = reader.integer(4, "controlNode", 0);
     card.ambientNodes[0] = reader.requiredInteger(5, "ambientNode1");
-    // format reference: a blank ambient point from TA2 on is TA1; an explicit 0 is no point.
+    // format: a blank ambient point from ambientNode2 on is ambientNode1; an explicit 0 is no point.
     for (std::size_t index = 1; index < FreeConvectionCard::AMBIENT_COUNT; ++index)
     {
         const std::string name = "TA" + std::to_string(index + 1);
@@ -55,7 +55,7 @@ void FreeConvectionFormat::write(const FreeConvectionCard& card, FieldWriter& wr
     writer.integer(2, card.convectionPropId);
     writer.integerUnlessDefault(3, card.filmNode, 0);
     writer.integerUnlessDefault(4, card.controlNode, 0);
-    // TA2 to TA8 default to TA1: all are written.
+    // ambientNode2 to ambientNode8 default to ambientNode1: all are written.
     for (std::size_t index = 0; index < FreeConvectionCard::AMBIENT_COUNT; ++index)
         writer.integer(5 + static_cast<int>(index), card.ambientNodes[index]);
 }

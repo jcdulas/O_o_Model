@@ -14,7 +14,7 @@ namespace oor::deck
 {
 
 // A model card before it is given a meaning: its name, its fields as text, its comments. The fields are numbered
-// the way the format reference numbers them (field 1 is the first data field after the name, continuation lines carry
+// the way the format numbers them (field 1 is the first data field after the name, continuation lines carry
 // on the numbering), so slot i of a card is field i + 1. A blank field is an empty string_view.
 //
 // A RawCard does not own its text: its views point into the source file (kept mapped by the caller) or into the

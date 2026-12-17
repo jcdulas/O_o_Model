@@ -180,10 +180,10 @@ std::vector<ConventionRow> buildRows()
     refused(FrameFamily::NodePointStress,
             "the grid point stresses are in the system the output request names (element, basic or a system), which "
             "the table does not record");
-    refused(
-        FrameFamily::RandomOrModal,
-        "random analysis results (PSD, RMS, ...) and modal contributions are not components of a response: no frame "
-        "change is defined for them");
+    refused(FrameFamily::RandomOrModal,
+            "random analysis results (PSD, RootMeanSquare, ...) and modal contributions are not components of a "
+            "response: no frame "
+            "change is defined for them");
     refused(FrameFamily::Other, "no frame change is defined for this table");
     return rows;
 }
@@ -431,9 +431,9 @@ FrameFamily FrameConventionTable::familyOf(const results::ResultTableMeta& meta)
                          "CurvedBeam2"}))
             return meta.kind == ResultKind::ElementForces ? FrameFamily::OneDimensionalForce
                                                           : FrameFamily::OneDimensionalStress;
-        if (oneOf(name, {"SpringDofProperty", "SpringDofInline", "SpringScalarProperty", "SpringScalarInline", "DamperDofProperty", "DamperDofInline",
-                         "DamperScalarProperty", "DamperScalarInline", "ViscousDamper2", "Gap2", "Bushing", "Bushing1D",
-                         "Weld", "Fastener"}))
+        if (oneOf(name, {"SpringDof", "SpringDofInline", "SpringScalar", "SpringScalarInline", "DamperDof",
+                         "DamperDofInline", "DamperScalar", "DamperScalarInline", "ViscousDamper2", "Gap2", "Bushing",
+                         "Bushing1D", "Weld", "Fastener"}))
             return FrameFamily::ConnectorForce;
         return FrameFamily::Other;
     }

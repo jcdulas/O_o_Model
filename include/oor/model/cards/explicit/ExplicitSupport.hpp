@@ -15,8 +15,8 @@
 #include <string_view>
 
 // What the cards of the explicit solver (SOL 700) have in common. Each helper moves one kind of value: the rule of an
-// ID or a real, a field that holds a keyword of the format reference, a quantity that is either a number or a
-// TableDynamic1, and the visit of a reference. No helper describes the fields of a card: every card still lays out,
+// ID or a real, a field that holds a keyword of the format, a quantity that is either a number or a
+// TableDynamic, and the visit of a reference. No helper describes the fields of a card: every card still lays out,
 // reads, writes and checks its own fields by hand.
 namespace oor::model
 {
@@ -64,7 +64,7 @@ enum class RealRule : std::uint8_t
 [[nodiscard]] std::optional<CardProblem> checkRoutineName(std::string_view name, std::string_view defaultName,
                                                           const char* field);
 
-// A field that names a type of card in free text (the TYPE of a DesignLoadRelation1, the PTYPE of a
+// A field that names a type of card in free text (the kind of a DesignLoadRelationLinear, the propType of a
 // DesignTopologyRegion): the card keeps the neutral name of a card type ("PointForceLoad"), and the word in upper case
 // for any other.
 [[nodiscard]] std::string readCardTypeWord(FieldReader& reader, int field);
@@ -77,7 +77,7 @@ enum class RealRule : std::uint8_t
 // Keywords
 // ---------------------------------------------------------------------------------------------------------------------
 //
-// A field that holds one of the words the format reference lists is an enumeration in the card value. Its enumerators
+// A field that holds one of the words the format lists is an enumeration in the card value. Its enumerators
 // are numbered from 0 in the order of the array of words that the card declares next to the enumeration, so the
 // position of a word is the value of its enumerator. Neutral words are case-sensitive; the card keeps the enumerator
 // and writes its canonical neutral name.
@@ -101,7 +101,7 @@ template <typename Keyword, std::size_t COUNT>
     return std::nullopt;
 }
 
-// The words as a phrase for a message: "INSIDE, OUTSIDE or NONE".
+// The words as a phrase for a message: "Inside, Outside or None".
 template <std::size_t COUNT>
 [[nodiscard]] std::string keywordList(const std::array<std::string_view, COUNT>& words)
 {
@@ -176,11 +176,11 @@ void writeOptionalKeyword(FieldWriter& writer, int field, const std::array<std::
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// A quantity that is a number, a TableDynamic1 or the value of the element
+// A quantity that is a number, a TableDynamic or the value of the element
 // ---------------------------------------------------------------------------------------------------------------------
 //
 // Many entries of the airbag and coupling cards give a quantity with a keyword in one field and its value in the next
-// one: CONSTANT and a number, TABLE and the ID of a TableDynamic1 (the quantity varies with time), or ELEMENT (the
+// one: Constant and a number, Table and the ID of a TableDynamic (the quantity varies with time), or Element (the
 // value of the Euler element: no value at all). The card says which of the three it accepts and which one a blank
 // keyword means.
 
@@ -203,7 +203,7 @@ struct SourcedValue
 {
     ValueSource source = ValueSource::Constant;
     double constant = 0.0;    // the number, when the source is Constant
-    base::EntityId table = 0; // the TableDynamic1, when the source is Table
+    base::EntityId table = 0; // the TableDynamic, when the source is Table
 
     [[nodiscard]] bool operator==(const SourcedValue&) const noexcept = default;
 };
@@ -213,14 +213,14 @@ struct SourcedValueLayout
 {
     int sourceField;        // the field of the keyword
     int valueField;         // the field of the number or the table
-    const char* sourceName; // the names of the format reference, for the messages and the diagnostics
+    const char* sourceName; // the names of the format, for the messages and the diagnostics
     const char* valueName;
     std::uint8_t allowed;   // the sources the card accepts, as the bits of sourceBit
     ValueSource fallback;   // the source a blank keyword means
     double defaultConstant; // the number a blank value field means when the source is Constant
 };
 
-// Reads the two fields. A source the card does not accept, a value with ELEMENT and a table that is not a positive
+// Reads the two fields. A source the card does not accept, a value with Element and a table that is not a positive
 // integer are errors.
 [[nodiscard]] SourcedValue readSourcedValue(FieldReader& reader, const SourcedValueLayout& layout);
 
@@ -244,7 +244,7 @@ inline void visitId(ReferenceVisitor& visitor, std::string_view field, Reference
         id = visitor.visit(field, target, id);
 }
 
-// Visits the TableDynamic1 of a quantity whose source is Table.
+// Visits the TableDynamic of a quantity whose source is Table.
 inline void visitSourcedTable(ReferenceVisitor& visitor, std::string_view field, SourcedValue& value)
 {
     if (value.source == ValueSource::Table)

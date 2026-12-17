@@ -18,10 +18,10 @@
 
 // What the nonlinear property extensions (BarPropNonlinear, BeamPropNonlinear, RodPropNonlinear,
 // ShearPanelPropNonlinear, SolidPropNonlinear) and the layered solid and plane composites (CompSolidPropNonlinear,
-// PlaneCompProp) have in common: the words of the format reference tables (the analysis type, the section integration,
-// the behaviour and integration codes of an element) and the keyword line "Ck BEHk INTk BEHkH INTkH". Each helper moves
-// one kind of value. Nothing here describes the fields of a card: every card still lays out its own first line, says
-// which keyword lines it has and which words each line allows (`BehaviorRules`, written next to the card).
+// PlaneCompProp) have in common: the words of the format tables (the analysis type, the section integration, the
+// behaviour and integration codes of an element) and the keyword line "Ck behavior<k> integration<k> BEHkH INTkH". Each
+// helper moves one kind of value. Nothing here describes the fields of a card: every card still lays out its own first
+// line, says which keyword lines it has and which words each line allows (`BehaviorRules`, written next to the card).
 namespace oor::model
 {
 
@@ -29,7 +29,8 @@ namespace oor::model
 // The words
 // ---------------------------------------------------------------------------------------------------------------------
 
-// ANAL: which analysis the elements that name the property belong to. The enumerators follow PROPERTY_ANALYSIS_WORDS.
+// analysisType: which analysis the elements that name the property belong to. The enumerators follow
+// PROPERTY_ANALYSIS_WORDS.
 enum class PropertyAnalysis : std::uint8_t
 {
     Structural,        // IS: implicit structural elements
@@ -40,7 +41,7 @@ enum class PropertyAnalysis : std::uint8_t
 inline constexpr std::array<std::string_view, 3> PROPERTY_ANALYSIS_WORDS{"ImplicitStructural", "ImplicitHeat",
                                                                          "ImplicitStructuralHeat"};
 
-// SECT of a BarPropNonlinear and a BeamPropNonlinear: how the section is integrated.
+// sectionIntegration of a BarPropNonlinear and a BeamPropNonlinear: how the section is integrated.
 enum class SectionIntegration : std::uint8_t
 {
     Smeared,   // S: the section properties of the BarProp or BeamProp (the default)
@@ -49,20 +50,20 @@ enum class SectionIntegration : std::uint8_t
 
 inline constexpr std::array<std::string_view, 2> SECTION_INTEGRATION_WORDS{"Smeared", "Numerical"};
 
-// The BEHi and BEHiH codes of the tables of the format reference (the structural and heat classification of elements).
+// The behavior<i> and BEHiH codes of the tables of the format (the structural and heat classification of elements).
 // A card allows some of them on each keyword line (`BehaviorRules`).
 enum class ElementBehavior : std::uint8_t
 {
     Bar,                  // BAR
-    Beam,                 // BEAM
+    Beam,                 // Beam
     Rod,                  // ROD
     Shear,                // MB: the membrane behaviour of a shear panel
-    Solid,                // SOLID
-    // SLCOMP: layered solid (also the 3D solid gasket and the solid shell of a SolidPropNonlinear)
+    Solid,                // Solid
+    // SolidComposite: layered solid (also the 3D solid gasket and the solid shell of a SolidPropNonlinear)
     SolidComposite,
-    IncompressibleSolid,  // ISOL
-    PlaneStrainComposite, // COMPS
-    AxisymmetricComposite // AXCOMP
+    IncompressibleSolid,  // IncompressibleSolid
+    PlaneStrainComposite, // PlaneStrainComposite
+    AxisymmetricComposite // AxisymComposite
 };
 
 inline constexpr std::array<std::string_view, 9> ELEMENT_BEHAVIOR_WORDS{"Bar",
@@ -75,7 +76,7 @@ inline constexpr std::array<std::string_view, 9> ELEMENT_BEHAVIOR_WORDS{"Bar",
                                                                         "PlaneStrainComposite",
                                                                         "AxisymComposite"};
 
-// The INTi and INTiH codes of the tables of the format reference.
+// The integration<i> and INTiH codes of the tables of the format.
 enum class IntegrationScheme : std::uint8_t
 {
     Linear,                 // L
@@ -83,8 +84,8 @@ enum class IntegrationScheme : std::uint8_t
     LinearCubicClosed,      // LCC
     LinearCubicOpen,        // LCO
     LinearShear,            // LS
-    LinearReducedHourglass, // LRIH
-    AssumedStrain,          // ASTN
+    LinearReducedHourglass, // LinearReducedHourglass
+    AssumedStrain,          // AssumedStrain
     Quadratic,              // Q
     QuadraticReduced        // QRI
 };
@@ -110,8 +111,8 @@ struct BehaviorGroup
 };
 
 // What a card allows on the line of one keyword: the names of its fields (for the diagnostics) and the words each
-// position takes, in the order of the format reference tables; the first word of each list is the default (the one the
-// format reference underlines), which a line that is not in the card gets and a blank field gets. A card without heat
+// position takes, in the order of the format tables; the first word of each list is the default (the one the
+// format underlines), which a line that is not in the card gets and a blank field gets. A card without heat
 // words has empty heat lists. The lists are static constants written next to the card.
 struct BehaviorRules
 {
@@ -151,17 +152,17 @@ template <std::size_t COUNT>
     return groups;
 }
 
-// A line of fields of a continuation line of the Card layout.
+// A line of fields of a continuation line of the layout.
 inline constexpr int EXTENSION_LINE_FIELDS = 8;
 
 // The position of the keyword `text` (without regard to the case) among the rules, if there is one.
 [[nodiscard]] std::optional<std::size_t> findBehaviorRules(std::span<const BehaviorRules> rules,
                                                            std::string_view text) noexcept;
 
-// "C4, C8 or C20": the keywords of the rules, for a message.
+// "FourNodeElems, EightNodeElems or TwentyNodeElems": the keywords of the rules, for a message.
 [[nodiscard]] std::string behaviorKeywordList(std::span<const BehaviorRules> rules);
 
-// The words of the allowed list as a phrase for a message: "L, LRIH or ASTN".
+// The words of the allowed list as a phrase for a message: "L, LinearReducedHourglass or AssumedStrain".
 template <typename Word, std::size_t COUNT>
 [[nodiscard]] std::string allowedWordList(const std::array<std::string_view, COUNT>& words,
                                           std::span<const Word> allowed)
@@ -225,7 +226,7 @@ int writeBehaviorLines(FieldWriter& writer, int firstField, std::span<const Beha
 [[nodiscard]] std::optional<CardProblem> checkBehaviorLines(std::span<const BehaviorRules> rules,
                                                             std::span<const BehaviorGroup> groups);
 
-// Reports the fields of the first line that the Card layout of the card leaves blank and the deck fills.
+// Reports the fields of the first line that the layout of the card leaves blank and the deck fills.
 void requireUnusedFields(FieldReader& reader, std::initializer_list<int> fields);
 
 } // namespace oor::model

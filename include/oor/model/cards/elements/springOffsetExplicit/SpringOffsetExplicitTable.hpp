@@ -20,7 +20,7 @@ struct SpringOffsetExplicitFormat
 };
 
 // All the SpringOffsetExplicit elements: an element in the space every element shares (IdSpace::Element). The nodes are
-// one column of two IDs (an (N, 2) NumPy view); PID names a SpringOffsetProp.
+// one column of two IDs (an (N, 2) NumPy view); propId names a SpringOffsetProp.
 class SpringOffsetExplicitTable final
     : public TypedTable<SpringOffsetExplicitTable, SpringOffsetExplicitCard>
 {

@@ -59,7 +59,7 @@ std::optional<BarShapePropCard> BarShapePropFormat::read(FieldReader& reader)
         const int field = FIRST_DIMENSION_FIELD + static_cast<int>(index);
         if (card.kind == "DoubleBoxSection" && index >= 4)
         {
-            // DIM5 to DIM8 default to DIM4, DIM9 and DIM10 to DIM6.
+            // dimension5 to dimension8 default to dimension4, dimension9 and dimension10 to dimension6.
             const double fallback = index < 8 ? card.dims[3] : card.dims[5];
             card.dims.push_back(reader.real(field, dimensionName(index), fallback));
         }
@@ -107,7 +107,7 @@ void BarShapePropFormat::write(const BarShapePropCard& card, FieldWriter& writer
 {
     writer.integer(1, card.id);
     writer.integer(2, card.matId);
-    // GROUP is blank: the standard library is the default and the only one supported.
+    // sectionGroup is blank: the standard library is the default and the only one supported.
     writer.text(4, card.kind);
     for (std::size_t index = 0; index < card.dims.size(); ++index)
         writer.real(FIRST_DIMENSION_FIELD + static_cast<int>(index), card.dims[index]);

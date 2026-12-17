@@ -38,7 +38,8 @@ struct IndexSlice
 //                 ignored
 //   elementIds    the element IDs to keep (element tables; nodal tables ignore it); an ID the table does not have is
 //                 ignored
-//   layers        the layers to keep (element tables), numbered from 1: 1 and 2 are the fibres Z1 and Z2 of a shell, a
+//   layers        the layers to keep (element tables), numbered from 1: 1 and 2 are the fibres fiberDistance1 and
+//   fiberDistance2 of a shell, a
 //                 ply of a laminate, the station of a beam; a table that has no such layer keeps nothing
 //   designCycles  the design cycles to keep (SOL 200 files); a table without a design cycle is kept only when the
 //                 filter has no such member
@@ -69,7 +70,7 @@ struct ResultFilter
     std::optional<IndexSlice> stepSlice;
 
     [[nodiscard]] bool hasStepSelection() const noexcept { return steps || stepRange || stepIndices || stepSlice; }
-    // Something that a table applies while it decodes: IDs, layers, or (SORT2 tables) steps.
+    // Something that a table applies while it decodes: IDs, layers, or (SortByTime tables) steps.
     [[nodiscard]] bool hasRowSelection() const noexcept { return ids || elementIds || layers; }
     // Nothing is set: the filter keeps everything.
     [[nodiscard]] bool isEmpty() const noexcept

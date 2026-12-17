@@ -4,7 +4,7 @@
 #include "oor/base/text/DigitSets.hpp"
 #include "oor/model/cards/rigid_elements/rigidAxisymConnection/RigidAxisymConnectionTable.hpp"
 #include "oor/model/cards/rigid_elements/rigidBar/RigidBarTable.hpp"
-#include "oor/model/cards/rigid_elements/rigidBar1/RigidBar1Table.hpp"
+#include "oor/model/cards/rigid_elements/rigidBarFromA/RigidBarFromATable.hpp"
 #include "oor/model/cards/rigid_elements/rigidBodyMulti/RigidBodyMultiTable.hpp"
 #include "oor/model/cards/rigid_elements/rigidBodySearched/RigidBodySearchedTable.hpp"
 #include "oor/model/cards/rigid_elements/rigidBodyStar/RigidBodyStarTable.hpp"
@@ -15,7 +15,7 @@
 #include "oor/model/cards/rigid_elements/rigidShellSolidConnection/RigidShellSolidConnectionTable.hpp"
 #include "oor/model/cards/rigid_elements/rigidSpline/RigidSplineTable.hpp"
 #include "oor/model/cards/rigid_elements/rigidTriaPlate/RigidTriaPlateTable.hpp"
-#include "oor/model/cards/rigid_elements/rigidTriaPlate1/RigidTriaPlate1Table.hpp"
+#include "oor/model/cards/rigid_elements/rigidTriaPlateFromA/RigidTriaPlateFromATable.hpp"
 #include "oor/query/providers/ColumnExport.hpp"
 
 namespace oor::query::column_export
@@ -46,20 +46,21 @@ void registerRigidElementsColumns(StoredColumnCatalogue& catalogue)
                        { return exportColumn(model->template table<RigidBarTable>().referenceTemperatureColumn()); });
     }
     {
-        using model::RigidBar1Table;
-        const std::uint16_t type = model::typeIndexOf<RigidBar1Table>();
+        using model::RigidBarFromATable;
+        const std::uint16_t type = model::typeIndexOf<RigidBarFromATable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<RigidBar1Table>().idColumn()); });
+                       { return exportColumn(model->template table<RigidBarFromATable>().idColumn()); });
         registerColumn(catalogue, type, "nodeA", [](const auto& model)
-                       { return exportColumn(model->template table<RigidBar1Table>().nodeAColumn()); });
+                       { return exportColumn(model->template table<RigidBarFromATable>().nodeAColumn()); });
         registerColumn(catalogue, type, "nodeB", [](const auto& model)
-                       { return exportColumn(model->template table<RigidBar1Table>().nodeBColumn()); });
+                       { return exportColumn(model->template table<RigidBarFromATable>().nodeBColumn()); });
         registerColumn(catalogue, type, "componentsB", [](const auto& model)
-                       { return exportColumn(model->template table<RigidBar1Table>().componentsBColumn()); });
+                       { return exportColumn(model->template table<RigidBarFromATable>().componentsBColumn()); });
         registerColumn(catalogue, type, "alphaCoefficient", [](const auto& model)
-                       { return exportColumn(model->template table<RigidBar1Table>().alphaCoefficientColumn()); });
-        registerColumn(catalogue, type, "referenceTemperature", [](const auto& model)
-                       { return exportColumn(model->template table<RigidBar1Table>().referenceTemperatureColumn()); });
+                       { return exportColumn(model->template table<RigidBarFromATable>().alphaCoefficientColumn()); });
+        registerColumn(
+            catalogue, type, "referenceTemperature", [](const auto& model)
+            { return exportColumn(model->template table<RigidBarFromATable>().referenceTemperatureColumn()); });
     }
     {
         using model::RigidAxisymConnectionTable;
@@ -240,21 +241,21 @@ void registerRigidElementsColumns(StoredColumnCatalogue& catalogue)
             { return exportColumn(model->template table<RigidTriaPlateTable>().referenceTemperatureColumn()); });
     }
     {
-        using model::RigidTriaPlate1Table;
-        const std::uint16_t type = model::typeIndexOf<RigidTriaPlate1Table>();
+        using model::RigidTriaPlateFromATable;
+        const std::uint16_t type = model::typeIndexOf<RigidTriaPlateFromATable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<RigidTriaPlate1Table>().idColumn()); });
+                       { return exportColumn(model->template table<RigidTriaPlateFromATable>().idColumn()); });
         registerColumn(catalogue, type, "nodes", [](const auto& model)
-                       { return exportColumn(model->template table<RigidTriaPlate1Table>().nodesColumn()); });
+                       { return exportColumn(model->template table<RigidTriaPlateFromATable>().nodesColumn()); });
         registerColumn(
             catalogue, type, "dependentComponents", [](const auto& model)
-            { return exportColumn(model->template table<RigidTriaPlate1Table>().dependentComponentsColumn()); });
+            { return exportColumn(model->template table<RigidTriaPlateFromATable>().dependentComponentsColumn()); });
         registerColumn(
             catalogue, type, "alphaCoefficient", [](const auto& model)
-            { return exportColumn(model->template table<RigidTriaPlate1Table>().alphaCoefficientColumn()); });
+            { return exportColumn(model->template table<RigidTriaPlateFromATable>().alphaCoefficientColumn()); });
         registerColumn(
             catalogue, type, "referenceTemperature", [](const auto& model)
-            { return exportColumn(model->template table<RigidTriaPlate1Table>().referenceTemperatureColumn()); });
+            { return exportColumn(model->template table<RigidTriaPlateFromATable>().referenceTemperatureColumn()); });
     }
 }
 

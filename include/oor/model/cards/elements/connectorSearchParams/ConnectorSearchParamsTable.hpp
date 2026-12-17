@@ -18,7 +18,7 @@ struct ConnectorSearchParamsFormat
     static void write(const ConnectorSearchParamsCard& card, FieldWriter& writer);
 };
 
-// All the ConnectorSearchParams cards (no ID: IdSpace::None, category Other). The format reference allows one in a
+// All the ConnectorSearchParams cards (no ID: IdSpace::None, category Other). The format allows one in a
 // deck; a second one is kept like the first, and reported by a check across the cards, not by the table.
 class ConnectorSearchParamsTable final : public TypedTable<ConnectorSearchParamsTable, ConnectorSearchParamsCard>
 {

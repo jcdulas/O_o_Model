@@ -4,13 +4,13 @@
 # of another implementation of the format (read only)
 #
 # Covers:
-#   - cards: PPLANE, CPLSTN3, CPLSTN4, CPLSTN6, CPLSTN8, CPLSTS3, CPLSTS4,
-#     CPLSTS6, CPLSTS8, CQUADX4, CQUADX8
+#   - cards: PlaneProp, PlaneStrainTria3, PlaneStrainQuad4, PlaneStrainTria6, PlaneStrainQuad8, PlaneStressTria3, PlaneStressQuad4,
+#     PlaneStressTria6, PlaneStressQuad8, AxisymQuad4, AxisymQuad8
 #   - solution: SOL 101 (linear static, as another implementation of the format would run it)
 #   - outputs: none (read and written by the library only)
 # Run notes:
-#   - not for the solver of the format reference: these entries belong to another implementation
-#     that the format reference does not list; the
+#   - not for the solver of the format: these entries belong to another implementation
+#     that the format does not list; the
 #     fields follow the layouts the library reads
 # Written for this project, to exercise the reader.
 # How to run it, what to bring back: validation/models/README.md.

@@ -11,8 +11,8 @@ namespace oor::analysis
 namespace
 {
 
-// An EulerMeshGenerator of TYPE ADAPT that no EulerLagrangeCoupling names. An adaptive mesh is built around a coupling
-// surface and follows it, so the format reference requires the MID of the EulerMeshGenerator to be the MESHID of an
+// An EulerMeshGenerator of meshType Adaptive that no EulerLagrangeCoupling names. An adaptive mesh is built around a
+// coupling surface and follows it, so the format requires the id of the EulerMeshGenerator to be the meshId of an
 // EulerLagrangeCoupling; without one the mesh has nothing to adapt to.
 class EulerMeshAdaptWithoutCouplingCheck final : public ValidationCheck
 {
@@ -38,7 +38,7 @@ public:
                                 "no " + std::string("EulerLagrangeCoupling") + " names this " +
                                     std::string("EulerMeshGenerator") + " in its " + std::string("meshId"),
                                 "give the " + std::string("meshId") + " of a " + std::string("EulerLagrangeCoupling") +
-                                    ", or use " + std::string("meshType") + " BOX");
+                                    ", or use " + std::string("meshType") + " Box");
             });
     }
 };

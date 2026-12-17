@@ -18,9 +18,9 @@ namespace oor::analysis
 //                 (quadrilateral) or between a median and the opposite side (triangle); 0 for a rectangle and an
 //                 equilateral triangle
 //   warp          quadrilateral: the largest distance of a corner from the mean plane over the mean length of the
-//                 diagonals (format reference GEOMCHECK); 0 for a planar element
+//                 diagonals (GeometryCheck); 0 for a planar element
 //   taper         quadrilateral: the largest |area of the triangle at a corner over half the area of the element
-//                 - 1| (format reference GEOMCHECK); 0 for a rectangle and a parallelogram
+//                 - 1| (GeometryCheck); 0 for a rectangle and a parallelogram
 //   minAngle      the smallest interior angle: of a shell at its corners, of a solid over the corners of all its
 //                 faces
 //   maxAngle      the largest; a concave corner of a quadrilateral counts more than 180
@@ -37,12 +37,12 @@ namespace oor::analysis
 //                 height of the regular tetrahedron that has a face of the same area; 1 for a regular
 //                 tetrahedron, 0 for a flat one
 //   edgePointLengthRatio  elements with mid-side nodes: the largest |2 r - 1|, r the position of the node along
-//                 the line between the corners of its edge (0 at the middle, 0.5 at a quarter point; format reference
-//                 GEOMCHECK EPLR)
+//                 the line between the corners of its edge (0 at the middle, 0.5 at a quarter point; format
+//                 GeometryCheck EPLR)
 //   edgePointAngle  the smallest angle at a mid-side node between the lines to the corners of its edge (180 on
-//                 the straight line; format reference GEOMCHECK EPIA)
+//                 the straight line; the format of GeometryCheck EPIA)
 //   faceWarp      solids with quadrilateral faces: the smallest cosine between the normals at diagonally opposite
-//                 corners of a face (1 for planar faces; format reference GEOMCHECK HEX_WARP)
+//                 corners of a face (1 for planar faces; the format of GeometryCheck HEX_WARP)
 // clang-format on
 struct QualityValues
 {

@@ -10,15 +10,15 @@ namespace oor::model
 
 // One FluidVirtualMass card: the properties of an incompressible fluid volume, for the virtual mass matrix.
 //
-// Card layout:
-//   FluidVirtualMass  SID  CID  ZFS  RHO  ELIST1  ELIST2  PLANE1  PLANE2
-//                     RMAX FMEXACT
-// SID is the set the FluidVirtualMass Case Control command selects, CID the rectangular system of the free surface (0
-// when blank), ZFS the intercept of the free surface on its X3 axis (absent when blank: the surface is infinitely
-// high), RHO the density of the fluid, ELIST1 and ELIST2 the FluidMassElemList cards of the two-dimensional elements
-// wetted on one side and on both sides (0 when blank, not both 0; a FluidMassElemList card), PLANE1 and PLANE2 S, A or
-// N (symmetric, antisymmetric, neither). RMAX (1.0E10) is the characteristic length and FMEXACT (1.0E-15) the factor of
-// the exact integration distance.
+// Record: FluidVirtualMass;id;frameId;freeSurfaceZ;density;oneSideElemListId;bothSidesElemListId;planeSymmetry1;
+//     planeSymmetry2;characteristicLength;exactIntegrationRatio
+// id is the set the FluidVirtualMass Case Control command selects, frameId the rectangular system of the free surface
+// (0 when blank), freeSurfaceZ the intercept of the free surface on its X3 axis (absent when blank: the surface is
+// infinitely high), density the density of the fluid, oneSideElemListId and bothSidesElemListId the FluidMassElemList
+// cards of the two-dimensional elements wetted on one side and on both sides (0 when blank, not both 0; a
+// FluidMassElemList card), planeSymmetry1 and planeSymmetry2 Symmetric, Antisymmetric or NoSymmetry (symmetric,
+// antisymmetric, neither). characteristicLength (1.0E10) is the characteristic length and exactIntegrationRatio
+// (1.0E-15) the factor of the exact integration distance.
 struct FluidVirtualMassCard
 {
     base::EntityId id = 0;

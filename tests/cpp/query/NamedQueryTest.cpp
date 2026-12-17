@@ -85,7 +85,7 @@ TEST_CASE("arguments are typed and a missing one takes the default", "[queries][
 {
     q::QueryArguments arguments;
     arguments.set("tolerance", 0.5);
-    arguments.set("types", std::vector<std::string>{"CQUAD4", "CTRIA3"});
+    arguments.set("types", std::vector<std::string>{"ShellQuad4", "ShellTria3"});
     arguments.set("elementIds", std::vector<std::int64_t>{3, 1, 2});
     arguments.set("detail", std::string("elements"));
     arguments.set("nothing", std::monostate{});
@@ -98,7 +98,7 @@ TEST_CASE("arguments are typed and a missing one takes the default", "[queries][
     CHECK(arguments.integerOr("absent", 4) == 4);
     CHECK(arguments.textOr("detail", "components") == "elements");
     CHECK(arguments.textOr("absent", "components") == "components");
-    CHECK(arguments.texts("types") == std::vector<std::string>{"CQUAD4", "CTRIA3"});
+    CHECK(arguments.texts("types") == std::vector<std::string>{"ShellQuad4", "ShellTria3"});
     CHECK(arguments.texts("absent").empty());
     REQUIRE(arguments.ids("elementIds").has_value());
     CHECK(arguments.ids("elementIds")->size() == 3);
@@ -113,7 +113,7 @@ TEST_CASE("the table builder turns NaN into a null and keeps the value in the ar
     builder.real("x", {1.0, std::nan(""), 3.0});
     builder.int32("maybe", {7, 0, 9}, {1, 0, 1});
     builder.flag("flag", {1, 0, 1});
-    builder.dictionary("type", std::vector<std::string>{"CQUAD4", "CTRIA3", "CQUAD4"});
+    builder.dictionary("type", std::vector<std::string>{"ShellQuad4", "ShellTria3", "ShellQuad4"});
     builder.intLists("nodes", {{1, 2, 3}, {}, {4}});
     const auto table = builder.finish();
     REQUIRE(table->rowCount() == 3);

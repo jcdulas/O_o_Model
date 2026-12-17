@@ -11,7 +11,7 @@
 
 // A list of (label, real) pairs in consecutive fields: the linked variables and their coefficients of an AeroTrimLink,
 // the control parameters and their magnitudes of an AeroControlVector. One kind of value shared by two cards of the
-// family; each card says where its first pair is and what its labels name. A label is the LABEL of an
+// family; each card says where its first pair is and what its labels name. A label is the labels of an
 // AeroControlSurface, AeroRigidTrimVariable or AeroController: one to eight characters that read back from every format
 // (`checkNameWord`), kept as written and compared without regard to the case by whoever looks it up.
 namespace oor::model
@@ -28,7 +28,7 @@ struct LabeledValue
 // Reads the pairs from field `firstField` (label) and `firstField` + 1 (value), then every two fields, up to the last
 // used field. A pair with neither field is the padding of a line and is skipped; a label without a value, or a value
 // without a label, is an error. `labelName` and `valueName` are the field names of the lists (`independentLabels` and
-// `coefficients` for LABL1 and C1): the diagnostics show their keywords. They must be string literals.
+// `coefficients` for independentLabel1 and C1): the diagnostics show their keywords. They must be string literals.
 [[nodiscard]] std::vector<LabeledValue> readLabeledValues(FieldReader& reader, int firstField, const char* labelName,
                                                           const char* valueName);
 

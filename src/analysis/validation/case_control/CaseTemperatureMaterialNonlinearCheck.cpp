@@ -8,9 +8,9 @@ namespace oor::analysis
 namespace
 {
 
-// TEMPERATURE(MATERIAL) or TEMPERATURE(BOTH) in a nonlinear static analysis (SOL 106):
-// either form stops the run with a fatal error. TEMPERATURE(LOAD) updates the material
-// properties itself there.
+// TemperatureSelection(MaterialTemperature) or TemperatureSelection(BothLoadAndInitial) in a nonlinear static analysis
+// (SOL 106): either form stops the run with a fatal error. TemperatureSelection(TemperatureLoadPart) updates the
+// material properties itself there.
 class CaseTemperatureMaterialNonlinearCheck final : public ValidationCheck
 {
 public:

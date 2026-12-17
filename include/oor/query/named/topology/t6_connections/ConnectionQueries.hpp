@@ -5,9 +5,9 @@
 namespace oor::query
 {
 
-// Family T6, connections: the rigid elements and the MPC equations, the fasteners and springs, the interfaces they make
-// between components, the connection system (fastener piercings, connection sharing, spiders, clusters) and the contact
-// between bodies.
+// Family T6, connections: the rigid elements and the multipoint constraint equations, the fasteners and springs, the
+// interfaces they make between components, the connection system (fastener piercings, connection sharing, spiders,
+// clusters) and the contact between bodies.
 void addRigidElementsTableQuery(NamedQueryRegistry& registry);
 void addMultiPointConstrTableQuery(NamedQueryRegistry& registry);
 void addFastenersTableQuery(NamedQueryRegistry& registry);

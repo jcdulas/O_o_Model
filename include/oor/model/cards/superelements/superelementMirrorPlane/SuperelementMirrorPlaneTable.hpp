@@ -36,7 +36,8 @@ public:
 
     [[nodiscard]] base::EntityId idAtRow(std::uint32_t) const { return 0; }
     void setIdAtRow(std::uint32_t, base::EntityId) {}
-    // SEID is a superelement; the three points are grid points or GeomPoint cards of the main Bulk Data (this model).
+    // superelementId is a superelement; the three points are grid points or GeomPoint cards of the main Bulk Data (this
+    // model).
     void visitReferences(std::uint32_t row, ReferenceVisitor& visitor) override;
 
     [[nodiscard]] Column<base::EntityId>& superelementIdColumn() noexcept { return m_superelementId; }

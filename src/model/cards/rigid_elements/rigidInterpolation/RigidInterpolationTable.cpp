@@ -21,7 +21,8 @@ bool isNonEmptyComponentSet(std::int32_t components)
     return components > 0 && base::isComponentSet(components);
 }
 
-// The first field of the line a part that must begin a line (UM, ALPHA) goes to, when `next` is the next free field.
+// The first field of the line a part that must begin a line (dependentMarker, alphaCoefficient) goes to, when `next` is
+// the next free field.
 int lineStartAtOrAfter(int next)
 {
     const int used = next - 1;
@@ -39,8 +40,8 @@ int findKeyword(const FieldReader& reader, int from, int to, std::string_view ke
     return 0;
 }
 
-// Reads the weighted groups in fields [from, end): WT, C, then grid points up to the next real. Blank fields are
-// skipped (the padding before a keyword, the end of a node list).
+// Reads the weighted groups in fields [from, end): weight, components, then grid points up to the next real. Blank
+// fields are skipped (the padding before a keyword, the end of a node list).
 void readGroups(FieldReader& reader, int from, int end, RigidInterpolationCard& card)
 {
     int field = from;
@@ -98,13 +99,14 @@ std::optional<RigidInterpolationCard> RigidInterpolationFormat::read(FieldReader
     }
     readGroups(reader, FIRST_GROUP_FIELD, groupsEnd, card);
 
-    // UM: pairs (GMi, CMi) from the field after the keyword up to ALPHA or the end of the card.
+    // dependentMarker: pairs (dependentNode<i>, dependentComponents<i>) from the field after the keyword up to
+    // alphaCoefficient or the end of the card.
     if (umField != 0 && !reader.failed())
     {
         const int umEnd = alphaField > umField ? alphaField : last + 1;
         for (int field = umField + 1; field < umEnd && !reader.failed(); field += 2)
         {
-            // The field after the last pair may be the ALPHA keyword: it does not belong to the pair.
+            // The field after the last pair may be the alphaCoefficient keyword: it does not belong to the pair.
             const bool hasComponents = field + 1 < umEnd;
             if (reader.isBlank(field) && (!hasComponents || reader.isBlank(field + 1)))
                 continue;

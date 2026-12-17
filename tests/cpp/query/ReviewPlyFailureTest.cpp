@@ -1,6 +1,6 @@
 // The failure indices of a ply recomputed from its stresses: the same numbers as the solver writes in its failure index
-// table (the interaction term of Hill by the sign of the product of the stresses, the F12 of Tsai-Wu as the card gives
-// it), and gradients that are the derivatives of those indices.
+// table (the interaction term of Hill by the sign of the product of the stresses, the interactionTerm12 of Tsai-Wu as
+// the card gives it), and gradients that are the derivatives of those indices.
 
 #include "oor/query/providers/quantities/CompositeQuantities.hpp"
 
@@ -73,7 +73,7 @@ TEST_CASE("the interaction term of Hill takes Xt or Xc by the sign of the produc
                  shear));
 }
 
-TEST_CASE("Tsai-Wu takes F12 as the card gives it, and Hoffman its interaction term over Xt Xc",
+TEST_CASE("Tsai-Wu takes interactionTerm12 as the card gives it, and Hoffman its interaction term over Xt Xc",
           "[queries][composite][review]")
 {
     const q::PlyMaterial m = ply();
@@ -84,7 +84,7 @@ TEST_CASE("Tsai-Wu takes F12 as the card gives it, and Hoffman its interaction t
     const double squares = s1 * s1 / (m.xt * m.xc) + s2 * s2 / (m.yt * m.yc) + t12 * t12 / (m.s * m.s);
     CHECK(indexOf("tsaiWu", s1, s2, t12, m) == Approx(linear + squares + 2.0 * m.f12 * s1 * s2));
     CHECK(indexOf("hoffman", s1, s2, t12, m) == Approx(linear + squares - s1 * s2 / (m.xt * m.xc)));
-    // a blank F12 leaves no interaction term
+    // a blank interactionTerm12 leaves no interaction term
     q::PlyMaterial plain = m;
     plain.f12 = 0.0;
     CHECK(indexOf("tsaiWu", s1, s2, t12, plain) == Approx(linear + squares));

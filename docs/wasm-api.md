@@ -19,7 +19,7 @@ it refuses to compile the module).
 import { loadOoModel } from "./model/index.js";
 
 const oor = await loadOoModel();
-console.log(oor.version()); // "0.6.1"
+console.log(oor.version()); // "0.7.0"
 ```
 
 **Python**
@@ -152,7 +152,7 @@ Every card type can be read by ID, with the names of its fields:
 
 ```js
 const node = deck.nodes[11];        // undefined when there is no grid point 11
-node.xyz;                           // Float64Array [x1, x2, x3] in the CP system of the grid point
+node.xyz;                           // Float64Array [x1, x2, x3] in the positionFrameId frame of the grid point
 node.xyzGlobal;                    // its position in the basic system
 node.positionFrameId;               // the other fields, by name
 deck.elements[10].nodes;            // the grid points of element 10

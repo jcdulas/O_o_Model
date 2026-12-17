@@ -11,8 +11,8 @@ namespace oor::analysis
 namespace
 {
 
-// A MIRROR superelement with no mirror plane: the SuperelementBulkOptions of type MIRROR names the superelement it
-// mirrors, and an SuperelementMirrorPlane with the number of the mirror gives the plane (format reference,
+// A Mirror superelement with no mirror plane: the SuperelementBulkOptions of type Mirror names the superelement it
+// mirrors, and a SuperelementMirrorPlane with the number of the mirror gives the plane (format,
 // SuperelementBulkOptions and SuperelementMirrorPlane). Without the plane the solver cannot place the image.
 class MirrorPlaneCheck final : public ValidationCheck
 {

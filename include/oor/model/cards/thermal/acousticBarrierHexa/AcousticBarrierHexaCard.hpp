@@ -10,14 +10,13 @@ namespace oor::model
 
 // One AcousticBarrierHexa card: an acoustic barrier element, a brick of the coupled fluid-structure analysis.
 //
-// Card layout:
-//   AcousticBarrierHexa  EID  PID  G1   G2   G3   G4   G5  G6
-//                                  G7   G8   G9  G10  G11  G12
-//                                                 G17  G18  G19  G20
-// (the fields are 1 to 14, then 19 to 22: the edge points G13 to G16 do not exist). G1 to G4 go round one quadrilateral
-// face, in order, and G5 to G8 are on the opposite face with G5 opposite G1; the edge points G9 to G12 (the face of G1
-// to G4) and G17 to G20 (the face of G5 to G8) are optional, and the corners are not. PID is an AcousticBarrierProp.
-// `nodes` has G1 to G12 and then G17 to G20, 0 where an edge point is absent.
+// Record: AcousticBarrierHexa;id;propId;node1;node2;node3;node4;node5;node6;node7;node8;node9;node10;node11;node12;
+//     node17;node18;node19;node20
+// (the fields are 1 to 14, then 19 to 22: the edge points node13 to node16 do not exist). node1 to node4 go round one
+// quadrilateral face, in order, and node5 to node8 are on the opposite face with node5 opposite node1; the edge points
+// node9 to node12 (the face of node1 to node4) and node17 to node20 (the face of node5 to node8) are optional, and the
+// corners are not. propId is an AcousticBarrierProp. `nodes` has node1 to node12 and then node17 to node20, 0 where an
+// edge point is absent.
 struct AcousticBarrierHexaCard
 {
     static constexpr std::size_t NODE_COUNT = 16;

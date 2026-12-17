@@ -14,7 +14,8 @@ namespace oor::query
 namespace
 {
 
-// multiPointConstrTable: the terms of the MPC equations of the sets asked for, MultiPointConstrUnion expanded.
+// multiPointConstrTable: the terms of the multipoint constraint equations of the sets asked for, MultiPointConstrUnion
+// expanded.
 class MultiPointConstrTableQuery final : public QueryBase
 {
 public:
@@ -118,9 +119,11 @@ private:
         info.name = "multiPointConstrTable";
         info.family = "T6";
         info.description =
-            "One row for each term of each MPC equation of the sets asked for, MultiPointConstrUnion expanded: setId "
+            "One row for each term of each multipoint constraint equation of the sets asked for, MultiPointConstrUnion "
+            "expanded: setId "
             "is the set asked "
-            "for, sourceSetId the set of the MPC card of the equation (the setId of a set reached through a "
+            "for, sourceSetId the set of the MultiPointConstr card of the equation (the setId of a set reached through "
+            "a "
             "MultiPointConstrUnion), "
             "equation the position (from 1) of the equation among those of the set in the order of the cards, term the "
             "position of the term in the equation, nodeId and dof (the component 1 to 6; 0 for a scalar point) the "
@@ -128,10 +131,11 @@ private:
             "of "
             "freedom, coefficient its coefficient, isDependent true for the first term (the dependent degree of "
             "freedom). "
-            "setIds and subcases name the sets (a subcase selects the one its MPC command names); with neither, every "
+            "setIds and subcases name the sets (a subcase selects the one its MultiPointConstrSelection command "
+            "names); with neither, every "
             "set of "
             "the model.";
-        info.parameters = {parameter("setIds", ParameterKind::IdList, "None", "the MPC sets to list"),
+        info.parameters = {parameter("setIds", ParameterKind::IdList, "None", "the MultiPointConstr sets to list"),
                            parameter("subcases", ParameterKind::IdList, "None", "the sets these subcases select")};
         info.defaultSort = "setId, equation, term";
         ColumnListBuilder columns;

@@ -7,12 +7,13 @@
 namespace oor::model
 {
 
-// One HeatSurfaceProp card: the property of a HeatSurfaceProperty surface element.
+// One HeatSurfaceProp card: the property of a HeatSurfacePointOrLine surface element.
 //
-// Card layout: HeatSurfaceProp  PID  AF  D1  D2
-// AF is the area (POINT), the effective width (LINE, ELCYL), the wall thickness (an inner TUBE); D1 and D2 are the
-// diameters of ELCYL, TUBE and FTUBE surfaces. All three may be blank: absent values are `std::nullopt`. A blank D2 is
-// D1 (format reference), stored resolved and always written once D1 is there.
+// Record: HeatSurfaceProp;id;area;diameter1;diameter2
+// area is the area (GeomPoint), the effective width (LINE, EllipticCylinder), the wall thickness (an inner Tube);
+// diameter1 and diameter2 are the diameters of EllipticCylinder, Tube and ForcedConvectionTube surfaces. All three may
+// be blank: absent values are `std::nullopt`. A blank diameter2 is diameter1 (format), stored resolved and always
+// written once diameter1 is there.
 struct HeatSurfacePropCard
 {
     base::EntityId id = 0;

@@ -15,8 +15,8 @@
 // pairs are in its fields.
 //
 // Module 0 is the main Bulk Data (where a ModuleContactCandidates belongs), and a blank module field means the same:
-// the pair is stored with module 0. The other modules are the BEGIN MODULE sections of a deck, which are parts of the
-// deck (models of their own): an ID that a pair places in module n is looked up in the part of module n
+// the pair is stored with module 0. The other modules are the [model;ModuleSection] sections of a deck, which are parts
+// of the deck (models of their own): an ID that a pair places in module n is looked up in the part of module n
 // (ReferenceVisitor::visitInPart).
 namespace oor::model
 {

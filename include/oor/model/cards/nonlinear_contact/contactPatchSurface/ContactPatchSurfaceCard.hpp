@@ -13,18 +13,18 @@ namespace oor::model
 struct ContactPatch
 {
     base::EntityId patchId = 0;            // the patch number, from 1 up
-    std::array<base::EntityId, 4> grids{}; // G1 to G4
+    std::array<base::EntityId, 4> grids{}; // node1 to node4
 
     [[nodiscard]] bool operator==(const ContactPatch&) const noexcept = default;
 };
 
 // One ContactPatchSurface card: a rigid contact body made of quadrilateral patches (SOLs 101 and 400). A
-// ContactRigidSurfaceList or a ContactBody1 names it by its RBID.
+// ContactRigidSurfaceList or a ContactBodyWithParams names it by its id.
 //
-// Card layout: ContactPatchSurface  RBID  then one patch to a continuation line:  IDP  G1  G2  G3  G4
+// Record: ContactPatchSurface;id;<patches: patchId;node1;node2;node3;node4>
 struct ContactPatchSurfaceCard
 {
-    base::EntityId id = 0; // RBID: unique among the contact surfaces
+    base::EntityId id = 0; // id: unique among the contact surfaces
     std::vector<ContactPatch> patches;
 };
 

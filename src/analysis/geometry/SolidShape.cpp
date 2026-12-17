@@ -19,7 +19,7 @@ constexpr double HEXAHEDRON[20][3] = {{-1, -1, -1}, {1, -1, -1}, {1, 1, -1},  {-
                                       {0, 1, -1},   {-1, 0, -1}, {-1, -1, 0}, {1, -1, 0},  {1, 1, 0},
                                       {-1, 1, 0},   {0, -1, 1},  {1, 0, 1},   {0, 1, 1},   {-1, 0, 1}};
 
-// The two corners of the edge of each mid-side slot, in the order of the card (format reference, SolidVolume.hpp).
+// The two corners of the edge of each mid-side slot, in the order of the card (format, SolidVolume.hpp).
 using Edge = std::pair<std::size_t, std::size_t>;
 constexpr Edge TETRAHEDRON_EDGES[6] = {{0, 1}, {1, 2}, {2, 0}, {0, 3}, {1, 3}, {2, 3}};
 constexpr Edge PENTAHEDRON_EDGES[9] = {{0, 1}, {1, 2}, {2, 0}, {0, 3}, {1, 4}, {2, 5}, {3, 4}, {4, 5}, {5, 3}};
@@ -96,7 +96,8 @@ Weights rawWeights(const SolidElement& element, const Vec3& at, bool quadratic)
         }
         if (quadratic)
         {
-            // G7 to G9 on the first triangle, G10 to G12 between the triangles, G13 to G15 on the second one
+            // node7 to node9 on the first triangle, node10 to node12 between the triangles, node13 to node15 on the
+            // second one
             for (std::size_t edge = 0; edge < 3; ++edge)
             {
                 const std::size_t first = edge;
@@ -118,7 +119,7 @@ Weights rawWeights(const SolidElement& element, const Vec3& at, bool quadratic)
     case SolidShapeKind::Pyramid:
     {
         // The hexahedron with its top face collapsed to the apex: the four top corners and the four top edges are the
-        // apex; the base edges are G6 to G9, the edges to the apex G10 to G13.
+        // apex; the base edges are node6 to node9, the edges to the apex node10 to node13.
         double n[20];
         hexahedron(at, quadratic, n);
         for (std::size_t corner = 0; corner < 4; ++corner)

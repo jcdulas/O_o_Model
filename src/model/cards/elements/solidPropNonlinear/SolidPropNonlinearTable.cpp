@@ -35,9 +35,9 @@ std::optional<CardProblem> SolidPropNonlinearFormat::check(const SolidPropNonlin
         return CardProblem{"card.bad-value", "{field} must be 1, 2 or 3", "direction"};
     if (const auto problem = checkBehaviorLines(SOLID_PROP_NONLINEAR_GROUPS, card.groups))
         return problem;
-    // The words of the C8 line go together: the layered solid (SLCOMP) is the 3D gasket with L and the
-    // solid shell with ASTN, the plain solid has L or the reduced integration LRIH, and ASTN is for the solid shell
-    // only.
+    // The words of the EightNodeElems line go together: the layered solid (SolidComposite) is the 3D gasket with Linear
+    // and the solid shell with AssumedStrain, the plain solid has Linear or the reduced integration
+    // LinearReducedHourglass, and AssumedStrain is for the solid shell only.
     const BehaviorGroup& hexahedron = card.groups[SOLID_PROP_NONLINEAR_C8];
     const bool layered = hexahedron.behavior == ElementBehavior::SolidComposite;
     if (layered && hexahedron.integration == IntegrationScheme::LinearReducedHourglass)

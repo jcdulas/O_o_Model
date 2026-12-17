@@ -23,8 +23,8 @@ namespace
 
 constexpr double NOT_A_NUMBER = std::numeric_limits<double>::quiet_NaN();
 
-// The allowable shear stress of the core material: the S of an OrthoMat2D, the SS of an IsoMat; NaN when blank or
-// another card.
+// The allowable shear stress of the core material: the S of an OrthoMat2D, the shearAllowable of an IsoMat; NaN when
+// blank or another card.
 double coreShearAllowable(const model::Model& model, std::int32_t mid)
 {
     if (const std::optional<PlyMaterial> ortho = orthoMat2DAllowables(model, mid))
@@ -178,12 +178,15 @@ private:
         info.family = "T12";
         info.description =
             "The laminates (CompProp, CompPropGlobal) seen as sandwiches, one row per property: the core ply "
-            "(`core`, its number in the stack from 1, both halves of a SYM laminate; the thickest ply when None), its "
+            "(`core`, its number in the stack from 1, both halves of a Symmetry laminate; the thickest ply when None), "
+            "its "
             "material, thickness and height (`coreZ`, the middle of the core from the reference plane), its "
-            "transverse shear moduli (`coreG1z`, `coreG2z`: G1Z and G2Z of an OrthoMat2D, G of an IsoMat, infinite for "
+            "transverse shear moduli (`coreG1z`, `coreG2z`: shearModulus1Z and shearModulus2Z of an OrthoMat2D, "
+            "shearModulus of an IsoMat, infinite for "
             "an OrthoMat2D "
-            "whose G1Z or G2Z is blank) and the shear allowable of its material (`coreS`: the S of an OrthoMat2D, the "
-            "SS "
+            "whose shearModulus1Z or shearModulus2Z is blank) and the shear allowable of its material (`coreS`: the "
+            "shearStrength of an OrthoMat2D, the "
+            "shearAllowable "
             "of an IsoMat); the plies and thickness of the face below the core and of the face above it, the distance "
             "between their middles (the lever arm of the bending; null when a face has no ply), and the membrane "
             "matrix A of each face in the material axes (a11 a12 a16 a22 a26 a66). readBlock(kind=\"sandwich\") "

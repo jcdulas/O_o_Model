@@ -8,24 +8,25 @@
 namespace oor::model
 {
 
-// One term of a MultiPointConstrAxisym equation: coefficient Aj times component Cj of ring RIDj at harmonic HIDj.
+// One term of a MultiPointConstrAxisym equation: coefficient<j> times component components<j> of ring
+// ringId<j> at harmonic harmonicId<j>.
 struct MultiPointConstrAxisymTerm
 {
-    base::EntityId ringId = 0;  // RIDj: an AxisymConeRing point
-    std::int32_t harmonic = 0;  // HIDj
-    std::int32_t component = 0; // Cj: one of 1 to 6
-    double coefficient = 0.0;   // Aj
+    base::EntityId ringId = 0;  // ringId<j>: an AxisymConeRing point
+    std::int32_t harmonic = 0;  // harmonicId<j>
+    std::int32_t component = 0; // components<j>: one of 1 to 6
+    double coefficient = 0.0;   // coefficient<j>
 
     [[nodiscard]] bool operator==(const MultiPointConstrAxisymTerm&) const noexcept = default;
 };
 
-// One MultiPointConstrAxisym card: a multipoint constraint equation of a conical shell, the sum of Aj * u(RIDj, HIDj,
-// Cj) = 0. The first term is the dependent degree of freedom, so its coefficient is not zero.
+// One MultiPointConstrAxisym card: a multipoint constraint equation of a conical shell, the sum of coefficient<j> *
+// u(ringId<j>, harmonicId<j>, components<j>) = 0. The first term is the dependent degree of freedom, so its coefficient
+// is not zero.
 //
-// Card layout: MultiPointConstrAxisym  SID  .  .  .  RID1  HID1  C1  A1
-//                                     RID2  HID2  C2  A2  -etc.-
+// Record: MultiPointConstrAxisym;id;<terms: ringId;harmonicId;components;coefficient>
 // The terms are four fields each, from field 5 on (fields 2 to 4 are blank), continuing over the continuation lines.
-// HID may be 0 (the format reference asks for a positive one, but harmonic 0 exists).
+// harmonicId may be 0 (the format asks for a positive one, but harmonic 0 exists).
 struct MultiPointConstrAxisymCard
 {
     base::EntityId id = 0;

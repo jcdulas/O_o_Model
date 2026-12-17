@@ -12,22 +12,22 @@ namespace oor::model
 // An integer name and value pair of a meta data group.
 struct MetadataIntegerPairsPair
 {
-    std::string name;       // NAMEi: up to 8 characters, as written
-    std::int32_t value = 0; // VALi
+    std::string name;       // entryName<i>: up to 8 characters, as written
+    std::int32_t value = 0; // entryValue<i>
 
     [[nodiscard]] bool operator==(const MetadataIntegerPairsPair&) const noexcept = default;
 };
 
 // One MetadataIntegerPairs card: integer name and value pairs associated with a meta data group (the MetadataGroup
-// cards of its ABSTID). It has no effect on the solution.
+// cards of its metadataGroupId). It has no effect on the solution.
 //
-// Card layout: MetadataIntegerPairs  ABSTID  (blank)  NAME1  VAL1  NAME2  VAL2  -etc.-
-// In this library's numbering (field 1 is ABSTID) field 2 is blank and the pairs follow from field 3, two fields to a
-// pair and going on over the continuation lines (the third pair is fields 7 and 8, the fourth fields 9 and 10 of the
-// first continuation line). A pair whose two fields are blank is padding. At least one pair is required. ABSTID is the
-// ID of the group: the card is one of the cards that share it (IdSpace::Group, category Other) and the ID is a
-// reference to the MetadataGroup cards of the group (`MetadataGroup`), which a renumbering of the groups follows. The
-// names are meta data and kept as written.
+// Record: MetadataIntegerPairs;metadataGroupId;<pairs: entryName;entryValue>
+// In this library's numbering (field 1 is metadataGroupId) field 2 is blank and the pairs follow from field 3, two
+// fields to a pair and going on over the continuation lines (the third pair is fields 7 and 8, the fourth fields 9 and
+// 10 of the first continuation line). A pair whose two fields are blank is padding. At least one pair is required.
+// metadataGroupId is the ID of the group: the card is one of the cards that share it (IdSpace::Group, category Other)
+// and the ID is a reference to the MetadataGroup cards of the group (`MetadataGroup`), which a renumbering of the
+// groups follows. The names are meta data and kept as written.
 struct MetadataIntegerPairsCard
 {
     base::EntityId metadataGroupId = 0;

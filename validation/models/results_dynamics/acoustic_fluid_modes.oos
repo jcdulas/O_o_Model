@@ -3,12 +3,12 @@
 # O_o_Model validation deck: fluid element results, real (coupled modes) (SOL 103)
 #
 # Validates:
-#   - the element tables of the fluid elements CHEXA, CPENTA, CTETRA and
-#     CPYRAM on PFLUID (element types 76 to 79: two words of text,
+#   - the element tables of the fluid elements SolidHexa, SolidPenta, SolidTetra and
+#     SolidPyramid on PFLUID (element types 76 to 79: two words of text,
 #     accelerations, velocities, pressure), the pressures at the fluid grid
 #     points, the grid point weight with fluid elements
 # Run notes:
-#   - the element output of a fluid element is asked with FORCE (and STRESS);
+#   - the element output of a fluid element is asked with PointForceLoad (and StressOutput);
 #     keep whatever the solver writes
 # Written for this project, to exercise the reader.
 # How to run it, what to bring back: validation/models/README.md.

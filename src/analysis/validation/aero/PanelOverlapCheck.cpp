@@ -11,7 +11,7 @@ namespace oor::analysis
 namespace
 {
 
-// The boxes of a CAERO are numbered from its EID on (the user must see that every
+// The boxes of an aerodynamic panel or body are numbered from its id on (the user must see that every
 // box number is unique), so two panels whose ID ranges meet share a box. The solver would number two boxes alike and
 // the splines and the results could not tell them apart.
 class PanelOverlapCheck final : public ValidationCheck

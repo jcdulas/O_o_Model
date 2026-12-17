@@ -20,7 +20,7 @@ struct BeamArbitrarySectionPropFormat
 };
 
 // All the BeamArbitrarySectionProp cards, kept whole next to a column of their PIDs. A BeamArbitrarySectionProp is a
-// property (IdSpace::Property): the PID of a Beam2 finds it. It names a material, the IdListSet1 or TypedListSet3 cards
+// property (IdSpace::Property): the id of a Beam2 finds it. It names a material, the IdList or TypedIdList cards
 // of its perimeters and branches, and the CompProp or CompPropGlobal cards of its core and layers.
 class BeamArbitrarySectionPropTable final
     : public TypedTable<BeamArbitrarySectionPropTable, BeamArbitrarySectionPropCard>

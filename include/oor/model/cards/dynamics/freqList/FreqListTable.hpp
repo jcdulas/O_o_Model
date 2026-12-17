@@ -19,7 +19,7 @@ struct FreqListFormat
     static void write(const FreqListCard& card, FieldWriter& writer);
 };
 
-// All the FreqList cards. The ID is a frequency set ID shared by the FreqList, FreqLinearSteps1 and FreqLogSteps2 cards
+// All the FreqList cards. The ID is a frequency set ID shared by the FreqList, FreqLinearSteps and FreqLogSteps cards
 // (IdSpace::Group). The frequencies of every card are one list in CSR form.
 class FreqListTable final : public TypedTable<FreqListTable, FreqListCard>
 {

@@ -3,10 +3,10 @@
 # O_o_Model test model: rubber, viscoelastic and shape memory solids (SOL 400)
 #
 # Covers:
-#   - cards: MATHE MATTHE MATVE MATTVE MATSMA (with MAT1 TABLEM1 TEMPD NLSTEP)
+#   - cards: HyperelasticMat HyperelasticMatTemperature ViscoElasticMat ViscoElasticMatTemperature ShapeMemoryMat (with IsoMat TableMaterial DefaultTemperatureLoad NonlinearStepControl)
 #   - solution: SOL 400 (nonlinear static, large displacements, one step of
 #     1 s so that the Prony terms relax)
-#   - outputs: displacements, SPC forces, nonlinear stresses and strains
+#   - outputs: displacements, constraint forces, nonlinear stresses and strains
 # Run notes:
 #   - three one-element blocks side by side; the temperature goes from 20 to
 #     40 degrees during the step
@@ -33,17 +33,17 @@ NonlinearStressOutput;All;PlotOnly
 [model]
 Parameter;PostprocessingFile;-1
 Parameter;LargeDisplacements;1
-# Units: mm, N, tonne, s, MPa. Each block is a 10 mm cube (one CHEXA) held on
+# Units: mm, N, tonne, s, MPa. Each block is a 10 mm cube (one SolidHexa) held on
 # its base so that it can expand freely in its plane, pulled along Z by four
 # forces on its top face.
 #
-# Block 1: a Mooney-Rivlin rubber (MATHE) whose constants depend on the
-# temperature (MATTHE), with a one-term viscoelastic Prony series (MATVE
-# MOONEY1) shifted in time by the temperature (MATTVE, WLF form).
+# Block 1: a Mooney-Rivlin rubber (HyperelasticMat) whose constants depend on the
+# temperature (HyperelasticMatTemperature), with a one-term viscoelastic Prony series (ViscoElasticMat
+# MooneyRivlin1) shifted in time by the temperature (ViscoElasticMatTemperature, WilliamsLandelFerry form).
 HyperelasticMat;1;MooneyRivlin;600.;1.1E-9;2.E-4;20.;;0.5;0.1
 HyperelasticMatTemperature;1;MooneyRivlin;;;;;101;102
-TableMaterial1;101;;;20.;0.5;100.;0.45;EndTable
-TableMaterial1;102;;;20.;0.1;100.;0.09;EndTable
+TableMaterial;101;;;20.;0.5;100.;0.45;EndTable
+TableMaterial;102;;;20.;0.1;100.;0.09;EndTable
 ViscoElasticMat;1;MooneyRivlinModel1;;;0.3;0.1
 ViscoElasticMatTemperature;1;WilliamsLandelFerry;20.;;;;;;17.44;51.6
 SolidProp;1;1
@@ -64,8 +64,8 @@ PointForceLoad;1;105;;12.5;0.;0.;1.
 PointForceLoad;1;106;;12.5;0.;0.;1.
 PointForceLoad;1;107;;12.5;0.;0.;1.
 PointForceLoad;1;108;;12.5;0.;0.;1.
-# Block 2: a polymer (MAT1) with a viscoelastic shear relaxation term (MATVE
-# ISO1, one Prony term).
+# Block 2: a polymer (IsoMat) with a viscoelastic shear relaxation term (ViscoElasticMat
+# IsotropicForm1, one Prony term).
 IsoMat;2;3.E+3;;0.35;1.2E-9;7.E-5;20.
 ViscoElasticMat;2;IsotropicForm1;;;500.;0.2
 SolidProp;2;2
@@ -86,7 +86,7 @@ PointForceLoad;1;205;;500.;0.;0.;1.
 PointForceLoad;1;206;;500.;0.;0.;1.
 PointForceLoad;1;207;;500.;0.;0.;1.
 PointForceLoad;1;208;;500.;0.;0.;1.
-# Block 3: a nickel-titanium shape memory alloy (MATSMA, mechanical model),
+# Block 3: a nickel-titanium shape memory alloy (ShapeMemoryMat, mechanical model),
 # loaded below the start of the austenite to martensite transformation.
 ShapeMemoryMat;3;1;20.;0.05;5.E+4;0.33;1.E-5;1.E+20;6.45E-9;520.;600.;8.66;5.E+4;0.33;1.E-5;1.E+20;6.45E-9;300.;200.;6.66
 SolidProp;3;3

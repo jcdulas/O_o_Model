@@ -7,13 +7,13 @@
 #include <optional>
 
 // The one value that the barrier and flow cards of the explicit solver share: the box that picks faces of an Euler mesh
-// by their coordinates (XMIN to ZMAX of EulerBarrier, EulerFlowBoundary, EulerCyclicFlowBoundary, EulerTimeFlowBoundary
+// by their coordinates (minX to maxZ of EulerBarrier, EulerFlowBoundary, EulerCyclicFlowBoundary, EulerTimeFlowBoundary
 // and EulerUserFlowBoundary). Where the six fields are on a card, and every other field of the card, belong to the
 // card: it reads, writes and checks them itself.
 namespace oor::model
 {
 
-// The box of a boundary. The format reference gives each axis the default range -1E20 to 1E20, and says that a MAX that
+// The box of a boundary. The format gives each axis the default range -1E20 to 1E20, and says that a MAX that
 // is blank while its MIN is given is the MIN (a box that is a plane of the mesh boundary). That default depends on
 // another field, so the card keeps the values resolved: a box that was never given is the default box, which is also
 // what a blank box means, and any other box is written with its six values.
@@ -43,10 +43,10 @@ struct BoundaryBoxFields
     std::optional<double> maxZ;
 };
 
-// The box the fields stand for, with the defaults of the format reference applied axis by axis.
+// The box the fields stand for, with the defaults of the format applied axis by axis.
 [[nodiscard]] BoundaryBox resolveBoundaryBox(const BoundaryBoxFields& fields) noexcept;
 
-// Reads the six fields from `firstField` on (XMIN, XMAX, YMIN, YMAX, ZMIN, ZMAX) and resolves them.
+// Reads the six fields from `firstField` on (minX, maxX, minY, maxY, minZ, maxZ) and resolves them.
 [[nodiscard]] BoundaryBox readBoundaryBox(FieldReader& reader, int firstField);
 
 // Writes the six fields from `firstField` on. The default box is left blank when the writer omits defaults.

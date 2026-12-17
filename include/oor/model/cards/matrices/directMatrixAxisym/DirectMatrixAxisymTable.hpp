@@ -45,7 +45,7 @@ public:
     [[nodiscard]] base::EntityId idAtRow(std::uint32_t) const { return 0; }
     void setIdAtRow(std::uint32_t, base::EntityId) {}
     void visitReferences(std::uint32_t row, ReferenceVisitor& visitor) override;
-    // A column of a matrix that has no header, and a second header of one name (the format reference: only one header),
+    // A column of a matrix that has no header, and a second header of one name (the format: only one header),
     // are reported.
     void finishRead(Model& model, const ReadContext& context) override;
 

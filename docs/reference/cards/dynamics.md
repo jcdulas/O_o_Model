@@ -78,7 +78,7 @@ The following messages identify invalid input for the applicable field or form.
 BucklingEigenMethod;30;SturmInverse;0.;50.;;2;;Maximum
 ~~~
 
-[Model containing this record](../../../validation/models/dynamics/buckling_eigb_sol105.oos)
+[Model containing this record](../../../validation/models/dynamics/buckling_inverse_power_sol105.oos)
 
 Reading the example gives `id = 30`, `method = SturmInverse`, `lowerEigenvalue = 0.`, `upperEigenvalue = 50.`.
 
@@ -238,7 +238,7 @@ The following messages identify invalid input for the applicable field or form.
 DynamicLoadDelay;22;15;3;5.E-4
 ~~~
 
-[Model containing this record](../../../validation/models/dynamics/freq_direct_rload2_tf_damping.oos)
+[Model containing this record](../../../validation/models/dynamics/freq_direct_transfer_function_damping.oos)
 
 Reading the example gives `id = 22`, `point1 = 15`, `components1 = 3`, `delay1 = 5.E-4`.
 
@@ -274,7 +274,7 @@ The following messages identify invalid input for the applicable field or form.
 DynamicLoadPhase;23;15;3;30.
 ~~~
 
-[Model containing this record](../../../validation/models/dynamics/freq_direct_rload2_tf_damping.oos)
+[Model containing this record](../../../validation/models/dynamics/freq_direct_transfer_function_damping.oos)
 
 Reading the example gives `id = 23`, `point1 = 15`, `components1 = 3`, `phaseAngle1 = 30.`.
 
@@ -318,20 +318,20 @@ Reading the example gives `id = 41`, `point1 = 102`, `components1 = 1`, `scaleFa
 
 - [Node](nodes.md#node) via `point1 = 102`, `point2 = 213`.
 
-## FreqBetweenModes3
+## FreqBetweenModes
 
 Excitation frequencies between the modal frequencies of a range (modal frequency response).
 
 **Record format and fields**
 
-`FreqBetweenModes3;id;frequency1;frequency2;kind;frequencyCount;clustering`
+`FreqBetweenModes;id;frequency1;frequency2;kind;frequencyCount;clustering`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
 | 1 | `id` | `integer` | Required | Set identifier shared by entries in the same group. |
 | 2 | `frequency1` | `real` | Required | Number of cycles per unit time. Entry 1. |
 | 3 | `frequency2` | `real` | same as frequency1 | Number of cycles per unit time. Entry 2. |
-| 4 | `kind` | `text` | Linear | Selects the kind for FreqBetweenModes3. |
+| 4 | `kind` | `text` | Linear | Selects the kind for FreqBetweenModes. |
 | 5 | `frequencyCount` | `integer` | 10 | Number of frequency entries. |
 | 6 | `clustering` | `real` | 1.0 | Controls the concentration of frequency samples between the range limits. |
 
@@ -346,20 +346,20 @@ The following messages identify invalid input for the applicable field or form.
 **Example record**
 
 ~~~text
-FreqBetweenModes3;40;10.;1.E+3;Linear;5;2.
+FreqBetweenModes;40;10.;1.E+3;Linear;5;2.
 ~~~
 
 [Model containing this record](../../../validation/models/dynamics/freq_modal_forms_random.oos)
 
 Reading the example gives `id = 40`, `frequency1 = 10.`, `frequency2 = 1.E+3`, `kind = Linear`.
 
-## FreqLinearSteps1
+## FreqLinearSteps
 
 Excitation frequencies at equal steps.
 
 **Record format and fields**
 
-`FreqLinearSteps1;id;frequency1;frequencyIncrement;incrementCount`
+`FreqLinearSteps;id;frequency1;frequencyIncrement;incrementCount`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
@@ -377,7 +377,7 @@ The following messages identify invalid input for the applicable field or form.
 **Example record**
 
 ~~~text
-FreqLinearSteps1;2;50.;50.;9
+FreqLinearSteps;2;50.;50.;9
 ~~~
 
 [Model containing this record](../../../validation/models/acoustics/pem_trim_perforated_shell_sol111.oos)
@@ -416,17 +416,17 @@ The following messages identify invalid input for the applicable field or form.
 FreqList;40;5.;10.;20.;38.;40.;42.;80.;120.;250.
 ~~~
 
-[Model containing this record](../../../validation/models/dynamics/freq_direct_rload2_tf_damping.oos)
+[Model containing this record](../../../validation/models/dynamics/freq_direct_transfer_function_damping.oos)
 
 Reading the example gives `id = 40`.
 
-## FreqLogSteps2
+## FreqLogSteps
 
 Excitation frequencies at equal logarithmic steps.
 
 **Record format and fields**
 
-`FreqLogSteps2;id;frequency1;frequency2;intervalCount`
+`FreqLogSteps;id;frequency1;frequency2;intervalCount`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
@@ -444,20 +444,20 @@ The following messages identify invalid input for the applicable field or form.
 **Example record**
 
 ~~~text
-FreqLogSteps2;40;2.;400.;24
+FreqLogSteps;40;2.;400.;24
 ~~~
 
-[Model containing this record](../../../validation/models/dynamics/freq_direct_rload2_tf_damping.oos)
+[Model containing this record](../../../validation/models/dynamics/freq_direct_transfer_function_damping.oos)
 
 Reading the example gives `id = 40`, `frequency1 = 2.`, `frequency2 = 400.`, `intervalCount = 24`.
 
-## FreqModeFractions5
+## FreqModeFractions
 
 Fractions of the modal frequencies of a range (modal frequency response).
 
 **Record format and fields**
 
-`FreqModeFractions5;id;frequency1;frequency2;<fractions>`
+`FreqModeFractions;id;frequency1;frequency2;<fractions>`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
@@ -482,60 +482,20 @@ The following messages identify invalid input for the applicable field or form.
 **Example record**
 
 ~~~text
-FreqModeFractions5;40;10.;1.E+3;0.8;0.9;1.;1.1;1.2
+FreqModeFractions;40;10.;1.E+3;0.8;0.9;1.;1.1;1.2
 ~~~
 
 [Model containing this record](../../../validation/models/dynamics/freq_modal_forms_random.oos)
 
 Reading the example gives `id = 40`, `frequency1 = 10.`, `frequency2 = 1.E+3`.
 
-## FreqResponseLoad1
-
-A frequency response excitation P(f) = A * (C(f) + i * D(f)) * exp(i * (phi - 2 * pi * f * tau)).
-
-**Record format and fields**
-
-`FreqResponseLoad1;id;excitationId;delayId;delay;phaseId;phase;realTableId;realValue;imaginaryTableId;imaginaryValue;kind`
-
-| Position | Field | Type | Default | Meaning and conventions |
-| ---: | --- | --- | --- | --- |
-| 1 | `id` | `integer` | Required | Set identifier shared by entries in the same group. |
-| 2 | `excitationId` | `integer` | Required | Identifier selecting the excitation record or set. |
-| 3 | `delayId` | `integer` | — | Identifier selecting the delay record or set. Alternative to `delay`. |
-| 4 | `delay` | `real` | 0.0 | Time shift relative to the reference excitation, in model time units. Alternative to `delayId`. |
-| 5 | `phaseId` | `integer` | — | Identifier selecting the phase record or set. Alternative to `phase`. |
-| 6 | `phase` | `real` | 0.0 | Phase of the harmonic quantity relative to the reference oscillation. Alternative to `phaseId`. |
-| 7 | `realTableId` | `integer` | — | Table supplying the variation of real. Alternative to `realValue`. |
-| 8 | `realValue` | `real` | 0.0 | Real scalar value or real part of the complex quantity. Alternative to `realTableId`. |
-| 9 | `imaginaryTableId` | `integer` | — | Table supplying the variation of imaginary. Alternative to `imaginaryValue`. |
-| 10 | `imaginaryValue` | `real` | 0.0 | Imaginary part paired with the real component. Alternative to `imaginaryTableId`. |
-| 11 | `kind` | `any` | Load | Selects the kind for FreqResponseLoad1. |
-
-Accepted words: `Acceleration`, `Displacement`, `Load`, `Velocity`.
-
-**Model diagnostics**
-
-The following messages identify invalid input for the applicable field or form.
-
-- `id` — the dynamic load set ID must be a positive integer.
-
-**Example record**
-
-~~~text
-FreqResponseLoad1;3;4;;;;;5
-~~~
-
-[Model containing this record](../../../validation/models/acoustics/pem_trim_perforated_shell_sol111.oos)
-
-Reading the example gives `id = 3`, `excitationId = 4`, `realTableId = 5`.
-
-## FreqResponseLoad2
+## FreqResponseLoadAmplitudePhase
 
 A frequency response excitation P(f) = A * B(f) * exp(i * (phi(f) + phase - 2 * pi * f * tau)).
 
 **Record format and fields**
 
-`FreqResponseLoad2;id;excitationId;delayId;delay;phaseId;phase;amplitudeTableId;amplitude;phaseTableId;phaseAngle;kind`
+`FreqResponseLoadAmplitudePhase;id;excitationId;delayId;delay;phaseId;phase;amplitudeTableId;amplitude;phaseTableId;phaseAngle;kind`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
@@ -549,7 +509,7 @@ A frequency response excitation P(f) = A * B(f) * exp(i * (phi(f) + phase - 2 * 
 | 8 | `amplitude` | `real` | — | Size of the excitation or response before applying its phase. Alternative to `amplitudeTableId`. |
 | 9 | `phaseTableId` | `integer` | — | Table supplying the variation of phase. Alternative to `phaseAngle`. |
 | 10 | `phaseAngle` | `real` | 0.0 | Angular phase offset relative to the reference excitation. Alternative to `phaseTableId`. |
-| 11 | `kind` | `any` | Load | Selects the kind for FreqResponseLoad2. |
+| 11 | `kind` | `any` | Load | Selects the kind for FreqResponseLoadAmplitudePhase. |
 
 Accepted words: `Acceleration`, `Displacement`, `Load`, `Velocity`.
 
@@ -562,20 +522,60 @@ The following messages identify invalid input for the applicable field or form.
 **Example record**
 
 ~~~text
-FreqResponseLoad2;21;1;22;;23;;24;;25;;Load
+FreqResponseLoadAmplitudePhase;21;1;22;;23;;24;;25;;Load
 ~~~
 
-[Model containing this record](../../../validation/models/dynamics/freq_direct_rload2_tf_damping.oos)
+[Model containing this record](../../../validation/models/dynamics/freq_direct_transfer_function_damping.oos)
 
 Reading the example gives `id = 21`, `excitationId = 1`, `delayId = 22`, `phaseId = 23`.
 
-## FreqSpreadAroundModes4
+## FreqResponseLoadRealImag
+
+A frequency response excitation P(f) = A * (C(f) + i * D(f)) * exp(i * (phi - 2 * pi * f * tau)).
+
+**Record format and fields**
+
+`FreqResponseLoadRealImag;id;excitationId;delayId;delay;phaseId;phase;realTableId;realValue;imaginaryTableId;imaginaryValue;kind`
+
+| Position | Field | Type | Default | Meaning and conventions |
+| ---: | --- | --- | --- | --- |
+| 1 | `id` | `integer` | Required | Set identifier shared by entries in the same group. |
+| 2 | `excitationId` | `integer` | Required | Identifier selecting the excitation record or set. |
+| 3 | `delayId` | `integer` | — | Identifier selecting the delay record or set. Alternative to `delay`. |
+| 4 | `delay` | `real` | 0.0 | Time shift relative to the reference excitation, in model time units. Alternative to `delayId`. |
+| 5 | `phaseId` | `integer` | — | Identifier selecting the phase record or set. Alternative to `phase`. |
+| 6 | `phase` | `real` | 0.0 | Phase of the harmonic quantity relative to the reference oscillation. Alternative to `phaseId`. |
+| 7 | `realTableId` | `integer` | — | Table supplying the variation of real. Alternative to `realValue`. |
+| 8 | `realValue` | `real` | 0.0 | Real scalar value or real part of the complex quantity. Alternative to `realTableId`. |
+| 9 | `imaginaryTableId` | `integer` | — | Table supplying the variation of imaginary. Alternative to `imaginaryValue`. |
+| 10 | `imaginaryValue` | `real` | 0.0 | Imaginary part paired with the real component. Alternative to `imaginaryTableId`. |
+| 11 | `kind` | `any` | Load | Selects the kind for FreqResponseLoadRealImag. |
+
+Accepted words: `Acceleration`, `Displacement`, `Load`, `Velocity`.
+
+**Model diagnostics**
+
+The following messages identify invalid input for the applicable field or form.
+
+- `id` — the dynamic load set ID must be a positive integer.
+
+**Example record**
+
+~~~text
+FreqResponseLoadRealImag;3;4;;;;;5
+~~~
+
+[Model containing this record](../../../validation/models/acoustics/pem_trim_perforated_shell_sol111.oos)
+
+Reading the example gives `id = 3`, `excitationId = 4`, `realTableId = 5`.
+
+## FreqSpreadAroundModes
 
 A spread of frequencies around each modal frequency of a range (modal frequency response).
 
 **Record format and fields**
 
-`FreqSpreadAroundModes4;id;frequency1;frequency2;frequencySpread;frequencyCount`
+`FreqSpreadAroundModes;id;frequency1;frequency2;frequencySpread;frequencyCount`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
@@ -594,7 +594,7 @@ The following messages identify invalid input for the applicable field or form.
 **Example record**
 
 ~~~text
-FreqSpreadAroundModes4;40;10.;1.E+3;0.1;3
+FreqSpreadAroundModes;40;10.;1.E+3;0.1;3
 ~~~
 
 [Model containing this record](../../../validation/models/dynamics/freq_modal_forms_random.oos)
@@ -928,7 +928,7 @@ The following messages identify invalid input for the applicable field or form.
 HeatShellNodalLoad;10;3;1;50.;6;2;50.
 ~~~
 
-[Model containing this record](../../../validation/models/dynamics/heat_shell_sloadn1_sol400.oos)
+[Model containing this record](../../../validation/models/dynamics/heat_shell_nodal_load_sol400.oos)
 
 Reading the example gives `id = 10`, `node1 = 3`, `components1 = 1`, `heatFlux1 = 50.`.
 
@@ -960,7 +960,7 @@ Accepted words: `Constant`, `Element`, `No`, `Table`, `Yes`.
 HybridDamping;71;72;73;Yes
 ~~~
 
-[Model containing this record](../../../validation/models/dynamics/freq_direct_rload2_tf_damping.oos)
+[Model containing this record](../../../validation/models/dynamics/freq_direct_transfer_function_damping.oos)
 
 Reading the example gives `id = 71`, `methodId = 72`, `modalDampingTableId = 73`, `dampingInStiffness = Yes`.
 
@@ -993,13 +993,13 @@ Accepted words: `Constant`, `Element`, `No`, `Table`, `Yes`.
 HybridDampingRotorOptions;70;0.01;;;71
 ~~~
 
-[Model containing this record](../../../validation/models/dynamics/freq_direct_rload2_tf_damping.oos)
+[Model containing this record](../../../validation/models/dynamics/freq_direct_transfer_function_damping.oos)
 
 Reading the example gives `id = 70`, `structuralDamping = 0.01`, `hybridDampingId = 71`.
 
 ## InitialElemValues
 
-The initial values of element variables of the elements of an [IdListSet1](sets.md#idlistset1), at the start of the analysis.
+The initial values of element variables of the elements of an [IdList](sets.md#idlist), at the start of the analysis.
 
 **Record format and fields**
 
@@ -1017,7 +1017,7 @@ The initial values of element variables of the elements of an [IdListSet1](sets.
 | 1 | `variableName` | `text` | — | Text naming the variable. |
 | 2 | `variableValue` | `real` | — | Value of the independent or design variable at the selected evaluation point. |
 
-Accepted words: `ArtificialViscosity`, `CenterX`, `CenterY`, `CenterZ`, `Constant`, `Decay`, `Density`, `Divergence`, `Element`, `MaterialFraction`, `MomentumX`, `MomentumY`, `MomentumZ`, `RadialVelocity`, `SpecificInternalEnergy`, `Table`, `TableDynamic1`, `VelocityX`, `VelocityY`, `VelocityZ`, `VoidFraction`.
+Accepted words: `ArtificialViscosity`, `CenterX`, `CenterY`, `CenterZ`, `Constant`, `Decay`, `Density`, `Divergence`, `Element`, `MaterialFraction`, `MomentumX`, `MomentumY`, `MomentumZ`, `RadialVelocity`, `SpecificInternalEnergy`, `Table`, `TableDynamic`, `VelocityX`, `VelocityY`, `VelocityZ`, `VoidFraction`.
 
 **Example record**
 
@@ -1073,7 +1073,7 @@ An initial velocity field of grid points made of a translation and a rotation ab
 | 4 | `xVelocity` | `real` | 0.0 | X velocity (length per time). |
 | 5 | `yVelocity` | `real` | 0.0 | Y velocity (length per time). |
 | 6 | `zVelocity` | `real` | 0.0 | Z velocity (length per time). |
-| 7 | `xRotation` | `real` | 0.0 | The rotation velocity about G. |
+| 7 | `xRotation` | `real` | 0.0 | The rotation velocity about the grid point node. |
 | 8 | `yRotation` | `real` | 0.0 | Rotation about the y axis of the specified reference frame. |
 | 9 | `zRotation` | `real` | 0.0 | Rotation about the z axis of the specified reference frame. |
 
@@ -1146,13 +1146,13 @@ LanczosEigenMethod;1;;3.E+3;4
 
 Reading the example gives `id = 1`, `upperFrequency = 3.E+3`, `desiredModeCount = 4`.
 
-## NonlinearNegativePowerLoad4
+## NonlinearNegativePowerLoad
 
 A nonlinear load that is a negative variable raised to a power.
 
 **Record format and fields**
 
-`NonlinearNegativePowerLoad4;id;nodeI;componentsI;scaleFactor;nodeJ;componentsJ;exponent`
+`NonlinearNegativePowerLoad;id;nodeI;componentsI;scaleFactor;nodeJ;componentsJ;exponent`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
@@ -1175,20 +1175,20 @@ The following messages identify invalid input for the applicable field or form.
 **Example record**
 
 ~~~text
-NonlinearNegativePowerLoad4;70;5;3;-0.5;5;3;3.
+NonlinearNegativePowerLoad;70;5;3;-0.5;5;3;3.
 ~~~
 
 [Model containing this record](../../../validation/models/dynamics/transient_direct_nolin_sol109.oos)
 
 Reading the example gives `id = 70`, `nodeI = 5`, `componentsI = 3`, `scaleFactor = -0.5`.
 
-## NonlinearPositivePowerLoad3
+## NonlinearPositivePowerLoad
 
 A nonlinear load that is a positive variable raised to a power.
 
 **Record format and fields**
 
-`NonlinearPositivePowerLoad3;id;nodeI;componentsI;scaleFactor;nodeJ;componentsJ;exponent`
+`NonlinearPositivePowerLoad;id;nodeI;componentsI;scaleFactor;nodeJ;componentsJ;exponent`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
@@ -1211,20 +1211,20 @@ The following messages identify invalid input for the applicable field or form.
 **Example record**
 
 ~~~text
-NonlinearPositivePowerLoad3;70;5;3;-0.5;5;3;3.
+NonlinearPositivePowerLoad;70;5;3;-0.5;5;3;3.
 ~~~
 
 [Model containing this record](../../../validation/models/dynamics/transient_direct_nolin_sol109.oos)
 
 Reading the example gives `id = 70`, `nodeI = 5`, `componentsI = 3`, `scaleFactor = -0.5`.
 
-## NonlinearProductLoad2
+## NonlinearProductLoad
 
 A nonlinear load that is the product of two variables.
 
 **Record format and fields**
 
-`NonlinearProductLoad2;id;nodeI;componentsI;scaleFactor;nodeJ;componentsJ;nodeK;componentsK`
+`NonlinearProductLoad;id;nodeI;componentsI;scaleFactor;nodeJ;componentsJ;nodeK;componentsK`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
@@ -1249,20 +1249,20 @@ The following messages identify invalid input for the applicable field or form.
 **Example record**
 
 ~~~text
-NonlinearProductLoad2;70;10;3;-0.001;10;13;10;3
+NonlinearProductLoad;70;10;3;-0.001;10;13;10;3
 ~~~
 
 [Model containing this record](../../../validation/models/dynamics/transient_direct_nolin_sol109.oos)
 
 Reading the example gives `id = 70`, `nodeI = 10`, `componentsI = 3`, `scaleFactor = -0.001`.
 
-## NonlinearTableLoad1
+## NonlinearTableLoad
 
 A nonlinear load that is a tabular function of a displacement or a velocity.
 
 **Record format and fields**
 
-`NonlinearTableLoad1;id;nodeI;componentsI;scaleFactor;nodeJ;componentsJ;tableId`
+`NonlinearTableLoad;id;nodeI;componentsI;scaleFactor;nodeJ;componentsJ;tableId`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
@@ -1286,7 +1286,7 @@ The following messages identify invalid input for the applicable field or form.
 **Example record**
 
 ~~~text
-NonlinearTableLoad1;70;15;3;1.;15;3;73
+NonlinearTableLoad;70;15;3;1.;15;3;73
 ~~~
 
 [Model containing this record](../../../validation/models/dynamics/transient_direct_nolin_sol109.oos)
@@ -1295,7 +1295,7 @@ Reading the example gives `id = 70`, `nodeI = 15`, `componentsI = 3`, `scaleFact
 
 **Referenced records in this example**
 
-- [TableDynamic2](tables.md#tabledynamic2) via `tableId = 73`.
+- [TableDynamicShifted](tables.md#tabledynamicshifted) via `tableId = 73`.
 
 ## RandomSpectralDensity
 
@@ -1309,7 +1309,7 @@ A power spectral density factor of a random analysis.
 | ---: | --- | --- | --- | --- |
 | 1 | `id` | `integer` | Required | Set identifier shared by entries in the same group. |
 | 2 | `subcaseJ` | `integer` | Required | The subcase of the excited load set. |
-| 3 | `subcaseK` | `integer` | Required | The subcase of the applied load set (K >= J). |
+| 3 | `subcaseK` | `integer` | Required | The subcase of the applied load set (subcaseK >= subcaseJ). |
 | 4 | `realPart` | `real` | 0.0 | In-phase component of the complex quantity. |
 | 5 | `imaginaryPart` | `real` | 0.0 | Quadrature component of the complex quantity. |
 | 6 | `tableId` | `integer` | 0 | Identifier of the tabulated function to evaluate. |
@@ -1332,7 +1332,7 @@ Reading the example gives `id = 90`, `subcaseJ = 1`, `subcaseK = 1`, `realPart =
 
 **Referenced records in this example**
 
-- [TableRandomSpectrum1](tables.md#tablerandomspectrum1) via `tableId = 91`.
+- [TableRandomSpectrum](tables.md#tablerandomspectrum) via `tableId = 91`.
 
 ## RandomTimeLags
 
@@ -1534,17 +1534,17 @@ The following messages identify invalid input for the applicable field or form.
 TransferFunction;60;901;;1.;;;15;3;-1.
 ~~~
 
-[Model containing this record](../../../validation/models/dynamics/freq_direct_rload2_tf_damping.oos)
+[Model containing this record](../../../validation/models/dynamics/freq_direct_transfer_function_damping.oos)
 
 Reading the example gives `id = 60`, `nodeD = 901`, `coefficientB0 = 1.`.
 
-## TransientFormulaLoad2
+## TransientFormulaLoad
 
 A transient excitation given by a formula, for T1 <= t <= T2 and zero elsewhere: P(t) = A * t'^B * exp(C * t') * cos(2 * pi * F * t' + P),  with t' = t - T1 - tau.
 
 **Record format and fields**
 
-`TransientFormulaLoad2;id;excitationId;delayId;delay;kind;time1;time2;frequency;phase;coefficientC;exponentB;initialDisplacementFactor;initialVelocityFactor`
+`TransientFormulaLoad;id;excitationId;delayId;delay;kind;time1;time2;frequency;phase;coefficientC;exponentB;initialDisplacementFactor;initialVelocityFactor`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
@@ -1552,12 +1552,12 @@ A transient excitation given by a formula, for T1 <= t <= T2 and zero elsewhere:
 | 2 | `excitationId` | `integer` | Required | Identifier selecting the excitation record or set. |
 | 3 | `delayId` | `integer` | — | Identifier selecting the delay record or set. Alternative to `delay`. |
 | 4 | `delay` | `real` | 0.0 | Time shift relative to the reference excitation, in model time units. Alternative to `delayId`. |
-| 5 | `kind` | `any` | Load | Selects the kind for TransientFormulaLoad2. |
+| 5 | `kind` | `any` | Load | Selects the kind for TransientFormulaLoad. |
 | 6 | `time1` | `real` | 0.0 | Time 1 (time). |
 | 7 | `time2` | `real` | same as time1 | Time 2 (time). |
 | 8 | `frequency` | `real` | 0.0 | Number of cycles per unit time. |
 | 9 | `phase` | `real` | 0.0 | Phase of the harmonic quantity relative to the reference oscillation. |
-| 10 | `coefficientC` | `real` | 0.0 | Coefficient C in the TransientFormulaLoad2 relation. |
+| 10 | `coefficientC` | `real` | 0.0 | Coefficient C in the TransientFormulaLoad relation. |
 | 11 | `exponentB` | `real` | 0.0 | The growth coefficient. |
 | 12 | `initialDisplacementFactor` | `real` | 0.0 | Multiplier for initial displacement. |
 | 13 | `initialVelocityFactor` | `real` | 0.0 | Multiplier for initial velocity. |
@@ -1573,7 +1573,7 @@ The following messages identify invalid input for the applicable field or form.
 **Example record**
 
 ~~~text
-TransientFormulaLoad2;51;2;;;Load;0.;0.05;0.;0.
+TransientFormulaLoad;51;2;;;Load;0.;0.05;0.;0.
 ~~~
 
 [Model containing this record](../../../validation/models/dynamics/transient_nonlinear_sol129.oos)
@@ -1612,13 +1612,13 @@ TransientInitialCondition;81;15;3;0.;50.
 
 Reading the example gives `id = 81`, `node = 15`, `components = 3`, `initialDisplacement = 0.`.
 
-## TransientTableLoad1
+## TransientTableLoad
 
 A transient excitation P(t) = A * F(t - tau), where F is a table.
 
 **Record format and fields**
 
-`TransientTableLoad1;id;excitationId;delayId;delay;kind;tableId;functionValue;initialDisplacementFactor;initialVelocityFactor`
+`TransientTableLoad;id;excitationId;delayId;delay;kind;tableId;functionValue;initialDisplacementFactor;initialVelocityFactor`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
@@ -1626,7 +1626,7 @@ A transient excitation P(t) = A * F(t - tau), where F is a table.
 | 2 | `excitationId` | `integer` | Required | Identifier selecting the excitation record or set. |
 | 3 | `delayId` | `integer` | — | Identifier selecting the delay record or set. Alternative to `delay`. |
 | 4 | `delay` | `real` | 0.0 | Time shift relative to the reference excitation, in model time units. Alternative to `delayId`. |
-| 5 | `kind` | `any` | Load | Selects the kind for TransientTableLoad1. |
+| 5 | `kind` | `any` | Load | Selects the kind for TransientTableLoad. |
 | 6 | `tableId` | `integer` | — | Identifier of the tabulated function to evaluate. Alternative to `functionValue`. |
 | 7 | `functionValue` | `real` | 0.0 | Value of the tabulated function at this sample. Alternative to `tableId`. |
 | 8 | `initialDisplacementFactor` | `real` | 0.0 | Multiplier for initial displacement. |
@@ -1643,7 +1643,7 @@ The following messages identify invalid input for the applicable field or form.
 **Example record**
 
 ~~~text
-TransientTableLoad1;1;2;;;0;3
+TransientTableLoad;1;2;;;0;3
 ~~~
 
 [Model containing this record](../../../validation/models/constraints_sets_rigid/sol700_tied_shell_edge.oos)

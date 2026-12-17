@@ -6,9 +6,10 @@ namespace oor::model
 {
 
 // One PolynomialShearModel card (SOL 700): an elastic shear model whose modulus is a cubic polynomial of the effective
-// plastic shear strain gamma: G = G0 + G1 gamma + G2 gamma^2 + G3 gamma^3. An EulerMat names it in its SID field.
+// plastic shear strain gamma: shearModulus = shearModulus0 + shearModulus1 gamma + shearModulus2 gamma^2 +
+// shearModulus3 gamma^3. An EulerMat names it in its id field.
 //
-// Card layout: PolynomialShearModel  SID  G0  G1  G2  G3  fields 1 to 5
+// Record: PolynomialShearModel;id;shearModulus0;shearModulus1;shearModulus2;shearModulus3
 // The four coefficients are reals, zero when blank; the format gives no range for them (a hardening law may have
 // negative coefficients), so the card checks only that they are finite.
 struct PolynomialShearModelCard

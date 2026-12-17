@@ -8,17 +8,14 @@ namespace oor::model
 {
 
 // One ModuleResultFileParams card: values for the HDF5 output parameters of one module, which override those of the
-// ResultFileParams card for that module (the PRCISION, CMPRMTHD and LEVEL of this card are ignored). The parameters and
-// their values are those of the ResultFileParams card, which `Hdf5Parameters.hpp` has.
+// ResultFileParams card for that module (the Precision, CompressionMethod and CompressionLevel of this card are
+// ignored). The parameters and their values are those of the ResultFileParams card, which `Hdf5Parameters.hpp` has.
 //
-// Card layout:  ModuleResultFileParams  MDID                                      fields 1 and 2 (the module, 0 is the
-// main Bulk Data)
-//                     PARAM1  VAL1  PARAM2  VAL2  ...                            fields 2 to 9 of the continuation
-//                     lines
-// The module number is alone on the first line and the pairs are on the next ones, from their field 2, four pairs to a
-// line. The reader takes the pairs from there only: a value in
-// fields 3 to 9 of the first line is refused. A name the table lists takes the values the table gives it; a name it
-// does not list is kept with its value as written, as for the ResultFileParams.
+// Record: ModuleResultFileParams;moduleId;<parameters: parameterName;parameterValue>
+// The module number (0: the main Bulk Data) is alone on the first line and the pairs are on the next ones, from their
+// field 2, four pairs to a line. The reader takes the pairs from there only: a value in fields 3 to 9 of the first line
+// is refused. A name the table lists takes the values the table gives it; a name it does not list is kept with its
+// value as written, as for the ResultFileParams.
 //
 // The module number is a plain integer (a module is a part of the deck, which no card defines), 0 or more. The card has
 // no ID: a deck may repeat a module (the format does not forbid it), so it is IdSpace::None, category Other, and the

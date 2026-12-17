@@ -15,8 +15,8 @@ namespace oor::query
 {
 
 // The integrated load of one monitor point at one step of one subcase, for one contribution (monitor
-// point loads): the six components along the CD axes of the point, about its point; NaN for a component the point does
-// not monitor.
+// point loads): the six components along the displacementFrameId axes of the point, about its point; NaN for a
+// component the point does not monitor.
 struct MonitorLoadRow
 {
     std::size_t set = 0;
@@ -28,7 +28,7 @@ struct MonitorLoadRow
     Precision precision = Precision::Double;
     bool isComplex = false;
     std::string name;
-    std::string card;         // the card type: MonitorIntegratedLoad1, MonitorElemLoad2, MonitorNodeForceSum3, ...
+    std::string card;         // the card type: MonitorIntegratedLoad, MonitorElemLoad, MonitorNodeForceSum, ...
     std::string side;         // structural, aerodynamic
     std::string contribution; // inertial, external, flexible, gust, totalAero, total, resultant
     std::int32_t displacementFrameId = 0;
@@ -72,7 +72,7 @@ using MonitorProvider = QuantityProvider<MonitorRequest, MonitorLoadSet>;
 using MonitorChain = ProviderChain<MonitorRequest, MonitorLoadSet>;
 
 // The ways of the monitor point loads: the stored monitor point table (the named result `monitorPointLoads`), then a
-// MonitorNodeForceSum3 computed from the grid point forces.
+// MonitorNodeForceSum computed from the grid point forces.
 [[nodiscard]] const MonitorChain& monitorChain();
 
 } // namespace oor::query

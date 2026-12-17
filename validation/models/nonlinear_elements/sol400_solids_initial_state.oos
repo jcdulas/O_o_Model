@@ -3,11 +3,11 @@
 # O_o_Model test model: advanced solids, initial stress and plastic strain
 #
 # Covers:
-#   - cards: PSLDN1, PLSOLID, ISTRESS, IPSTRAIN
+#   - cards: SolidPropNonlinear, SolidPropHyperelastic, InitialStress, InitialPlasticStrain
 #   - solution: SOL 400 (nonlinear static, one load step, large displacements)
-#   - outputs: displacements, SPC forces, element stresses and strains
+#   - outputs: displacements, constraint forces, element stresses and strains
 # Run notes:
-#   - ISTRESS and IPSTRAIN name elements whose PSOLID has a PSLDN1 (they
+#   - InitialStress and InitialPlasticStrain name elements whose SolidProp has a SolidPropNonlinear (they
 #     act on advanced elements only); the model holds no shell or beam, so
 #     their layer fields stay blank
 # Written for this project, to exercise the reader.
@@ -38,8 +38,8 @@ IsoMat;2;7.E+4;;0.33;2.7E-9
 IsoMatStressDependent;2;;Plastic;1.E+3;1;1;150.
 HyperelasticPolynomialMat;3;0.5;0.1;50.;1.1E-9
 # Region 1: two steel cubes held at both ends in x, with a uniform initial
-# axial stress of 20 MPa at the eight integration points (PSOLID with a
-# PSLDN1); the supports carry the initial stress
+# axial stress of 20 MPa at the eight integration points (SolidProp with a
+# SolidPropNonlinear); the supports carry the initial stress
 SolidProp;1;1
 SolidPropNonlinear;1;1;;ImplicitStructural;EightNodeElems;Solid;Linear
 Node;101;;0.;0.;0.;;456
@@ -60,7 +60,7 @@ SinglePointConstrList;1;123;101;103;104;106;107;109
 SinglePointConstrList;1;123;110;112
 InitialStress;101;102;1;8;;;20.;0.;0.;0.;0.;0.
 # Region 2: two aluminium cubes pulled past yield, starting with an
-# equivalent plastic strain of 0.2 percent (PSLDN1 with the hardening
+# equivalent plastic strain of 0.2 percent (SolidPropNonlinear with the hardening
 # material)
 SolidProp;2;2
 SolidPropNonlinear;2;2;;ImplicitStructural;EightNodeElems;Solid;Linear
@@ -84,7 +84,7 @@ PointForceLoad;1;203;;4.E+3;1.;0.;0.
 PointForceLoad;1;206;;4.E+3;1.;0.;0.
 PointForceLoad;1;209;;4.E+3;1.;0.;0.
 PointForceLoad;1;212;;4.E+3;1.;0.;0.
-# Region 3: two hyperelastic rubber cubes stretched (PLSOLID, stresses at
+# Region 3: two hyperelastic rubber cubes stretched (SolidPropHyperelastic, stresses at
 # the grid points)
 SolidPropHyperelastic;3;3;Node
 Node;301;;0.;200.;0.;;456

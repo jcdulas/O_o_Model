@@ -13,8 +13,8 @@ std::optional<Beam2DefaultsCard> Beam2DefaultsFormat::read(FieldReader& reader)
 {
     Beam2DefaultsCard card;
     card.propId = reader.integer(2, "propId", 0);
-    // Field 5 is G0 (an integer) or X1 (a real); a blank field 5 gives no orientation. Fields 6 and 7 are X2 and X3 of
-    // the vector form.
+    // Field 5 is orientationNode (an integer) or orientation1 (a real); a blank field 5 gives no orientation. Fields 6
+    // and 7 are orientation2 and orientation3 of the vector form.
     const auto orientation = reader.integerOrReal(5, "orientation1/orientationNode");
     if (orientation && std::holds_alternative<std::int32_t>(*orientation))
     {

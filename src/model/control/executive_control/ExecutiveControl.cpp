@@ -18,7 +18,7 @@ std::string statementLabel(std::string_view name)
     return std::string(name);
 }
 
-// The order of the statements the format's examples use; everything else goes after DIAG.
+// The order of the statements the format's examples use; everything else goes after DiagnosticSelection.
 int rankOf(std::string_view name) noexcept
 {
     if (name == "JobIdentifier")
@@ -32,14 +32,14 @@ int rankOf(std::string_view name) noexcept
     return 4;
 }
 
-// Statements whose place matters: the DMAP boundaries, and EchoOffMarker and EchoOnMarker, which act on the statements
-// after them. A new one goes after the last statement.
+// Statements whose place matters: the SequenceLanguage boundaries, and EchoOffMarker and EchoOnMarker, which act on the
+// statements after them. A new one goes after the last statement.
 bool isOrdered(std::string_view name) noexcept
 {
     return name == "ExecutiveEchoOff" || name == "ExecutiveEchoOn";
 }
 
-// COMPILE, ALTER and MALTER are followed by DMAP text.
+// SequenceCompile, SequenceAlteration and MultipleAlteration are followed by SequenceLanguage text.
 
 void requireWord(std::string_view what, std::string_view word)
 {

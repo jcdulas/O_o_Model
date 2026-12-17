@@ -25,7 +25,7 @@ std::string formatNumber(double value)
     return base::NumberFormatter::formatRealFree(value);
 }
 
-// "the integer 5", "the word YES": what a field holds, for a message.
+// "the integer 5", "the word Yes": what a field holds, for a message.
 std::string describeValue(const ExplicitParamValue& value)
 {
     switch (value.kind)
@@ -42,7 +42,7 @@ std::string describeValue(const ExplicitParamValue& value)
     return "a value";
 }
 
-// "YES or NO", "BEAMS, SHELLS or SOLIDS".
+// "Yes or No", "BeamEntities, ShellEntities or SolidEntities".
 std::string wordList(const ExplicitParamSlot& slot)
 {
     const std::vector<std::string_view> words = slot.allowedWords();
@@ -151,7 +151,7 @@ std::optional<CardProblem> checkSlotValue(const ExplicitParamSlot& slot, const E
         if (value.kind != ExplicitParamValueKind::Integer)
             return wrongKind(slot,
                              slot.kind == ExplicitParamSlotKind::Table
-                                 ? "the number of a " + CardProblem::cardNamed("TableDynamic1")
+                                 ? "the number of a " + CardProblem::cardNamed("TableDynamic")
                                  : std::string("the number of a grid point"),
                              value);
         if (value.integerValue <= 0)
@@ -241,7 +241,7 @@ std::optional<CardProblem> relationProblem(const ExplicitParamEntry& entry, cons
     }
     else if (entry.name == "SharedMemoryParallel" && form.selector == "BatchSize")
     {
-        // The word CPULOOPS says what the next number is: neither one without the other.
+        // The word cpuLoopsWord says what the next number is: neither one without the other.
         if (given(values, 3) && !given(values, 4))
             return CardProblem{"card.missing-field", "cpuLoopCount is required after ProcessorLoopCount",
                                "cpuLoopCount"};
@@ -250,7 +250,7 @@ std::optional<CardProblem> relationProblem(const ExplicitParamEntry& entry, cons
     }
     else if (entry.name == "RigidBodyMerge")
     {
-        // Either the single word AUTO, or the new RigidAssembly(id) and at least one body to merge into it.
+        // Either the single word Automatic, or the new RigidAssembly(id) and at least one body to merge into it.
         if (isWord(values, 0, "Automatic"))
         {
             if (values.size() > 1)

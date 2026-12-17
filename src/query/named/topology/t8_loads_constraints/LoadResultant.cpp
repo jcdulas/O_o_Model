@@ -59,17 +59,17 @@ void faceOf(const NodePositions& positions, const std::array<base::EntityId, 4>&
 }
 
 // A pressure on a face of three or four corners (`corners` in the order of the card, which gives the side the normal
-// points to; `pressures` at the corners), added to `sum` as the format reference says: the
-// pressure interpolated over the face by its shape functions, linear on a triangle and bilinear on a quadrilateral, and
-// integrated along the normal of the surface at each point. The quadrilateral takes the 2 x 2 Gauss rule, exact for a
-// flat face under a bilinear pressure; the triangle the rule of its three mid-sides, exact for its linear pressure. The
-// force and the moment are those of the equivalent grid point loads: the resultant of a uniform pressure on a flat
-// quadrilateral acts at the centroid of its area, not at the mean of its corners (a trapezoid differs). With `along` (a
-// unit vector: the direction CID, N1 to N3 of a FacePressureLoad) the pressure acts along it instead of the normal, the
-// force at each point the pressure times the area there. With `plane` (the unit normal of the mean plane of a warped
-// four-noded quadrilateral shell, warpedMeanPlane) the area of each point is that of its projection on the plane and
-// the pressure acts along the plane's normal (or `along`): this library's rule (the solver's unverified; a companion
-// package's D-039 applies the same), the same total force.
+// points to; `pressures` at the corners), added to `sum` as the format says: the pressure interpolated over the face by
+// its shape functions, linear on a triangle and bilinear on a quadrilateral, and integrated along the normal of the
+// surface at each point. The quadrilateral takes the 2 x 2 Gauss rule, exact for a flat face under a bilinear pressure;
+// the triangle the rule of its three mid-sides, exact for its linear pressure. The force and the moment are those of
+// the equivalent grid point loads: the resultant of a uniform pressure on a flat quadrilateral acts at the centroid of
+// its area, not at the mean of its corners (a trapezoid differs). With `along` (a unit vector: the direction frameId,
+// directionX to directionZ of a FacePressureLoad) the pressure acts along it instead of the normal, the force at each
+// point the pressure times the area there. With `plane` (the unit normal of the mean plane of a warped four-noded
+// quadrilateral shell, warpedMeanPlane) the area of each point is that of its projection on the plane and the pressure
+// acts along the plane's normal (or `along`): this library's rule (the solver's unverified; a companion package's D-039
+// applies the same), the same total force.
 void addFacePressure(Sum& sum, const std::array<base::Vec3, 4>& corners, std::size_t count,
                      const std::array<double, 4>& pressures, double scale, const base::Vec3* along = nullptr,
                      const base::Vec3* plane = nullptr)
@@ -220,7 +220,8 @@ public:
                     base::EntityId node1 = 0;
                     base::EntityId node3Or4 = 0;
                     std::int32_t directionSystem = 0;
-                    std::optional<base::Vec3> direction; // CID, N1 to N3 of a FacePressureLoad, as given
+                    std::optional<base::Vec3>
+                        direction; // frameId, directionX to directionZ of a FacePressureLoad, as given
                     if (type == model::typeIndexOf<model::ShellPressureLoadTable>())
                     {
                         pressure = static_cast<const model::ShellPressureLoadTable&>(*model.findTable(type))
@@ -240,7 +241,7 @@ public:
                         node3Or4 = data.node3Or4;
                         if (data.kind == model::PressureKind::Line)
                         {
-                            skipped = true; // a load along an edge (SORL = LINE): not a pressure on the face
+                            skipped = true; // a load along an edge (surfaceOrLine = LINE): not a pressure on the face
                             continue;
                         }
                         const base::Vec3 given{data.direction[0], data.direction[1], data.direction[2]};
@@ -291,9 +292,9 @@ public:
                                                                             : std::nullopt;
                                 if (placed)
                                 {
-                                    // a FacePressureLoad on a triangle gives P1 to P3 (P4 is not used); a
-                                    // FacePressureLoad that gives P1 alone has P2 to P4 equal to it (the card's
-                                    // defaults)
+                                    // a FacePressureLoad on a triangle gives pressure1 to pressure3 (pressure4 is not
+                                    // used); a FacePressureLoad that gives pressure1 alone has pressure2 to pressure4
+                                    // equal to it (the card's defaults)
                                     if (direction)
                                     {
                                         const base::Vec3 along = directionAt(corners, cornerCount);
@@ -425,13 +426,14 @@ private:
         info.family = "T8";
         info.description =
             "The resultant force and moment of the loads of each set (or, with `subcases`, of each subcase: the set "
-            "its LOAD "
+            "its LoadCombination "
             "command selects) about `point` (basic system, the origin by default), in the basic system or along the "
             "axes of "
             "the coordinate system `frame`. It adds the concentrated forces and moments, the pressures "
             "(PointsPressureLoad, ShellPressureLoad "
             "and "
-            "FacePressureLoad on shells, along the normal or the direction CID, N1 to N3 of the card; FacePressureLoad "
+            "FacePressureLoad on shells, along the normal or the direction frameId, directionX to directionZ of the "
+            "card; FacePressureLoad "
             "on the face of a "
             "solid, "
             "inward; each integrated over the face, a FacePressureLoad on a warped ShellQuad4 or ShellQuad4Drilling "
@@ -441,13 +443,13 @@ private:
             "the unit normal of its diagonals' cross product) and the inertial load of GravityLoad "
             "through the "
             "mass of the model (its mass at its centre of gravity). RotationalForceLoad, BeamDistributedLoad and a "
-            "FacePressureLoad along an edge (SORL = "
-            "LINE) are not included, and `source` "
+            "FacePressureLoad along an edge (surfaceOrLine = "
+            "Line) are not included, and `source` "
             "says so "
             "when a set has one. With `subcases` the first column is `subcase` instead of `setId`.";
         info.parameters = {
             parameter("setIds", ParameterKind::IdList, "None", "the load sets"),
-            parameter("subcases", ParameterKind::IdList, "None", "the subcases (their LOAD sets)"),
+            parameter("subcases", ParameterKind::IdList, "None", "the subcases (their StaticLoadSelection sets)"),
             parameter("point", ParameterKind::Point, "(0, 0, 0)", "the point the moment is taken about (basic system)"),
             parameter("frame", ParameterKind::IdListOrText, "\"basic\"", "\"basic\" or a coordinate system ID")};
         info.defaultSort = "setId (or subcase)";

@@ -2,8 +2,8 @@
 
 #include "oor/analysis/validation/engine/CheckRegistry.hpp"
 
-// Family 6: coordinate systems. A system, or a CP or CD, that names a system that does not exist is reported by
-// ref.unresolved; these are the systems that exist and cannot be resolved.
+// Family 6: coordinate systems. A system, or a positionFrameId or displacementFrameId, that names a system that does
+// not exist is reported by ref.unresolved; these are the systems that exist and cannot be resolved.
 
 namespace oor::analysis
 {

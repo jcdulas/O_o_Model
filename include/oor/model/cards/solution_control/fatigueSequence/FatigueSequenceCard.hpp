@@ -13,7 +13,8 @@
 namespace oor::model
 {
 
-// The time unit of the repeat counts of a sequence in a random vibration analysis (the TUNIT field of SOL 108 and 111).
+// The time unit of the repeat counts of a sequence in a random vibration analysis (the timeUnit field of SOL 108 and
+// 111).
 enum class FatigueSequenceTimeUnit : std::uint8_t
 {
     Secs,
@@ -29,13 +30,14 @@ inline constexpr std::array<std::string_view, 7> FATIGUE_SEQUENCE_TIME_UNIT_WORD
 
 // The longest name of an equivalent unit: fields 4 to 9 of the line, 48 characters.
 
-// An event or a sequence of a sequence and how many times it is repeated (FIDi and Ni).
+// An event or a sequence of a sequence and how many times it is repeated (eventOrSequenceId<i> and repeats<i>).
 struct FatigueSequenceItem
 {
     base::EntityId eventOrSequenceId =
         // a FatigueEvent or another FatigueSequence (in SOL 112 a subcase number, which is not a card)
         0;
-    double repeats = 1.0; // Ni: the repeats (SOL 101, 103, 112) or the duration in TUNIT units (SOL 108, 111)
+    double repeats =
+        1.0; // repeats<i>: the repeats (SOL 101, 103, 112) or the duration in timeUnit units (SOL 108, 111)
 
     [[nodiscard]] bool operator==(const FatigueSequenceItem&) const noexcept = default;
 };
@@ -44,7 +46,7 @@ struct FatigueSequenceItem
 struct FatigueSequenceUnits
 {
     double equivalentUnits = 1.0; // the number of equivalent units of one repeat
-    std::string name;             // EQNAME, empty when blank (the solver then writes "Repeats")
+    std::string name;             // equivalentUnitName, empty when blank (the solver then writes "Repeats")
 
     [[nodiscard]] bool operator==(const FatigueSequenceUnits&) const noexcept = default;
 };
@@ -52,20 +54,21 @@ struct FatigueSequenceUnits
 // One FatigueSequence card: the sequence of loading events of a fatigue analysis (pseudo-static, modal, modal transient
 // or random vibration), each with the number of times it is repeated, and possibly other sequences.
 //
-// Card layout, SOL 101, 103, 112:  FatigueSequence  ID  EVNTOUT  METHOD                 fields 1 to 3
-// Card layout, SOL 108, 111:       FatigueSequence  ID  EVNTOUT  (blank)  TUNIT  LDM   fields 1 to 5
-// then, for both:                         FID1  N1  FID2  N2  FID3  N3  FID4  N4       four pairs on each line, from
-//                                                                                      field 2 of the continuation line
-//                                         UNITS  EQUIV  EQNAME                          the last line, optional
-// The two formats share the card name and the fields ID and EVNTOUT; they differ in METHOD (the third field) against
-// TUNIT and LDM (the fourth and fifth), and the card reads both at once: a card with a METHOD other than 0 together
-// with a TUNIT other than SECS or an LDM other than 1.0 is refused (check), and otherwise the values the card holds are
-// all defaults of the format it is not. The pairs of the two formats are the same, and so is the UNITS line.
+// Record: FatigueSequence;id;eventOutput;combinationMethod;timeUnit;referenceLoadMagnitude;
+//     <sequenceItems: eventOrSequenceId;repeats>;<keyed sections>
+//   Units;equivalentUnits;equivalentUnitName
+// The sequenceItems start in field 2 of the first continuation line, four pairs to a line; the Units line is optional.
+// The two formats share the card name and the fields ID and eventOutput; they differ in combinationMethod (the third
+// field) against timeUnit and referenceLoadMagnitude (the fourth and fifth), and the card reads both at once: a card
+// with a combinationMethod other than 0 together with a timeUnit other than TimeInSeconds or a referenceLoadMagnitude
+// other than 1.0 is refused (check), and otherwise the values the card holds are all defaults of the format it is not.
+// The pairs of the two formats are the same, and so is the Units line.
 //
-// The defaults are static (EVNTOUT 0, METHOD 0, TUNIT SECS, LDM 1.0, a blank Ni is 1.0) and stored resolved; the writer
-// leaves them blank. At least one pair is needed. The ID is unique among the FatigueSequence and FatigueEvent cards
-// together (each type is its own table, IdSpace::PerCardType, the category FatigueEvent, and the check
-// `compat.fatigue-event-id-repeated` reports a clash); a FIDi names an event or a sequence of that category.
+// The defaults are static (eventOutput 0, combinationMethod 0, timeUnit TimeInSeconds, referenceLoadMagnitude 1.0, a
+// blank repeats<i> is 1.0) and stored resolved; the writer leaves them blank. At least one pair is needed. The ID is
+// unique among the FatigueSequence and FatigueEvent cards together (each type is its own table, IdSpace::PerCardType,
+// the category FatigueEvent, and the check `compat.fatigue-event-id-repeated` reports a clash); an eventOrSequenceId<i>
+// names an event or a sequence of that category.
 struct FatigueSequenceCard
 {
     base::EntityId id = 0;

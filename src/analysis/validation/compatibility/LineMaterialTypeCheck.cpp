@@ -8,7 +8,7 @@ namespace
 {
 
 // A rod, tube, bar, beam or shear panel property with a structural material that is not an IsoMat (the format
-// reference: in a structural run, MID names an IsoMat).
+// : in a structural run, id names an IsoMat).
 class LineMaterialTypeCheck final : public ValidationCheck
 {
 public:

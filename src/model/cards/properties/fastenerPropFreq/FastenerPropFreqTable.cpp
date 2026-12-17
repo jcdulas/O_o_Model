@@ -103,7 +103,8 @@ std::optional<FastenerPropFreqCard> FastenerPropFreqFormat::read(FieldReader& re
         const std::string_view flag = reader.text(start + 1);
         if (flag.empty())
         {
-            // A fuse line: FDC FUSE DIR OPTION LOWER UPPER, then FSR LRGR.
+            // A fuse line: forceDeflectionRule fuseMode direction fuseOption lowerBound upperBound, then
+            // fuseStiffnessRetention largeRotationEndA.
             if (optionLines == 0)
             {
                 if (const std::string_view rule = reader.text(start + 2);

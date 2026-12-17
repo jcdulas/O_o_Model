@@ -11,18 +11,18 @@
 namespace oor::model
 {
 
-// CTYPE of a ModuleSeam: what the four patch numbers IDAS, IDBS, IDAE and IDBE name. A blank CTYPE is ShellProp. The
-// enumerators are numbered in the order of MODULE_SEAM_PATCH_TYPE_WORDS.
+// patchKind of a ModuleSeam: what the four patch numbers startPatchIdA, startPatchIdB, endPatchIdA and endPatchIdB
+// name. A blank patchKind is ShellProp. The enumerators are numbered in the order of MODULE_SEAM_PATCH_TYPE_WORDS.
 enum class ModuleSeamPatchType : std::uint8_t
 {
     Property, // ShellProp (the default): property IDs of ShellProp cards
-    Element   // ELEM: element IDs
+    Element   // Elements: element IDs
 };
 
 inline constexpr std::array<std::string_view, 2> MODULE_SEAM_PATCH_TYPE_WORDS{"ShellProp", "Elements"};
 
-// How a ModuleSeam gives the start and the end of the seam: by the grid points GS and GE, or by the coordinates XS YS
-// ZS and XE YE ZE (the alternate format of the format reference).
+// How a ModuleSeam gives the start and the end of the seam: by the grid points startNode and endNode, or by the
+// coordinates xStation yStation zStation and xEnd yEnd zEnd (the alternate format of the format).
 enum class ModuleSeamEnds : std::uint8_t
 {
     GridPoints,
@@ -30,30 +30,28 @@ enum class ModuleSeamEnds : std::uint8_t
 };
 
 // One ModuleSeam card: a seam that connects two surface patches (shell elements) that lie in two modules (the
-// multi-module counterpart of the Seam, whose rules apply). The patch A is in the module MODA and the patch B in MODB;
-// a module is a BEGIN MODULE section of the deck, a part of the deck, and module 0 (a blank field) is the main Bulk
-// Data.
+// multi-module counterpart of the Seam, whose rules apply). The patch A is in the module moduleIdA and the patch B in
+// moduleIdB; a module is a [model;ModuleSection] section of the deck, a part of the deck, and module 0 (a blank field)
+// is the main Bulk Data.
 //
-// Card layout (the first form, with the grid points):
-//   ModuleSeam  EID  PID  SMLN  CTYPE  IDAS  IDBS  IDAE  IDBE     fields 1 to 8
-//               GS   GE                                 MODA  MODB     fields 9 and 10, and 15 and 16
-// and the alternate form, which gives the ends as coordinates and leaves SMLN out:
-//   ModuleSeam  EID  PID  (blank)  CTYPE  IDAS  IDBS  IDAE  IDBE
-//               XS   YS   ZS   XE   YE   ZE   MODA  MODB             fields 9 to 14, 15 and 16
+// Record: ModuleSeam;id;propId;seamLineName;patchKind;startPatchIdA;startPatchIdB;endPatchIdA;endPatchIdB;startNode;
+//     xStation;endNode;yStation;zStation;xEnd;yEnd;zEnd;moduleIdA;moduleIdB
 // In the first form fields 11 to 14 are blank. The card belongs in the main Bulk Data (a rule of the deck,
 // not of the card).
 //
-// PID names a SeamProp of the main Bulk Data. SMLN names the seam line (up to eight characters, no blank; blank is
-// nothing); the alternate form has no SMLN in the format reference, and the card keeps one that a deck writes there
-// rather than refuse it (as the Seam does). CTYPE says what the patch numbers are (ShellProp by default). IDAS and IDBS
-// define the patches A and B, or their start for a tailored blank, in the modules MODA and MODB; IDAE and IDBE their
-// end, in the same modules. IDAS is required. With CTYPE ShellProp an IDBS that is blank or equal to IDAS makes the
-// patch two-sided, and so for the end; with CTYPE ELEM IDBS is required and differs from IDAS, and IDAE and
-// IDBE differ when both are given. The format reference says "differ" with no regard to the modules; two patches of two
-// modules may have the same number, so the rule is asked of the numbers of one module. A blank IDBS, IDAE or IDBE is 0.
+// propId names a SeamProp of the main Bulk Data. seamLineName names the seam line (up to eight characters, no blank;
+// blank is nothing); the alternate form has no seamLineName in the format, and the card keeps one that a deck writes
+// there rather than refuse it (as the Seam does). patchKind says what the patch numbers are (ShellProp by default).
+// startPatchIdA and startPatchIdB define the patches A and B, or their start for a tailored blank, in the modules
+// moduleIdA and moduleIdB; endPatchIdA and endPatchIdB their end, in the same modules. startPatchIdA is required. With
+// patchKind ShellProp a startPatchIdB that is blank or equal to startPatchIdA makes the patch two-sided, and so for
+// the end; with patchKind Elements startPatchIdB is required and differs from startPatchIdA, and endPatchIdA and
+// endPatchIdB differ when both are given. The format says "differ" with no regard to the modules; two patches of two
+// modules may have the same number, so the rule is asked of the numbers of one module. A blank startPatchIdB,
+// endPatchIdA or endPatchIdB is 0.
 //
-// GS and GE are the piercing points on the patches of the start and the end, in the main Bulk Data (module 0): positive
-// when the first form is used. In the alternate form the six coordinates are reals or blank and the format reference
+// startNode and endNode are the piercing points on the patches of the start and the end, in the main Bulk Data (module
+// 0): positive when the first form is used. In the alternate form the six coordinates are reals or blank and the format
 // gives no default for a blank one, so the card keeps a blank as nothing; at least one of the six must be given,
 // because a card with none would read back as the first form. `ends` says which form the card is: the other form's
 // members are blank (0 for the grid points, nothing for the coordinates).
@@ -70,10 +68,10 @@ struct ModuleSeamCard
     ModuleSeamEnds ends = ModuleSeamEnds::GridPoints;
     base::EntityId startNode = 0;                  // the first form; 0 in the coordinate form
     base::EntityId endNode = 0;                    // the first form; 0 in the coordinate form
-    std::array<std::optional<double>, 3> startXyz; // XS, YS, ZS; blank in the grid-point form
-    std::array<std::optional<double>, 3> endXyz;   // XE, YE, ZE; blank in the grid-point form
-    base::EntityId moduleIdA = 0;                  // the module of IDAS and IDAE, 0 for the main Bulk Data
-    base::EntityId moduleIdB = 0;                  // the module of IDBS and IDBE
+    std::array<std::optional<double>, 3> startXyz; // xStation, yStation, zStation; blank in the grid-point form
+    std::array<std::optional<double>, 3> endXyz;   // xEnd, yEnd, zEnd; blank in the grid-point form
+    base::EntityId moduleIdA = 0; // the module of startPatchIdA and endPatchIdA, 0 for the main Bulk Data
+    base::EntityId moduleIdB = 0; // the module of startPatchIdB and endPatchIdB
 
     [[nodiscard]] bool hasCoordinates() const noexcept { return ends == ModuleSeamEnds::Coordinates; }
 };

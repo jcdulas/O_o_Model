@@ -33,7 +33,7 @@ std::optional<TemperatureBoundaryCard> TemperatureBoundaryFormat::read(FieldRead
         }
         return 0;
     };
-    // Groups: a temperature, then a grid point, or a grid point THRU another, optionally BY an increment.
+    // Groups: a temperature, then a grid point, or a grid point Through another, optionally By an increment.
     int field = FIRST_GROUP_FIELD;
     while (field != 0 && field <= last && !reader.failed())
     {
@@ -101,7 +101,8 @@ void TemperatureBoundaryFormat::write(const TemperatureBoundaryCard& card, Field
     {
         const bool single = group.grids.first == group.grids.last;
         const int needed = single ? 2 : (group.grids.increment != 1 ? 6 : 4);
-        // "temperature GID THRU GID [BY n]" stays on one line, because the solver reads the THRU form field by field.
+        // "temperature nodeId Through nodeId [By n]" stays on one line, because the solver reads the Through form field
+        // by field.
         const int position = (field - 1) % FIELDS_PER_LINE;
         if (position + needed > FIELDS_PER_LINE)
             field += FIELDS_PER_LINE - position;

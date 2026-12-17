@@ -9,7 +9,7 @@ namespace
 {
 
 // A failure model number that two kinds of card have: JohnsonCookFailure, MaxPlasticStrainFailure and UserFailureModel
-// are named by the FID of an EulerMat, so the FIDs must be unique among them.
+// are named by the id of an EulerMat, so the FIDs must be unique among them.
 class FailureModelIdRepeatedCheck final : public ValidationCheck
 {
 public:

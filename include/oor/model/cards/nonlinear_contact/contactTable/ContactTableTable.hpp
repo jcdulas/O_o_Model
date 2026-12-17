@@ -19,14 +19,15 @@ struct ContactTableFormat
     [[nodiscard]] static std::optional<ContactTableCard> read(FieldReader& reader);
     static void write(const ContactTableCard& card, FieldWriter& writer);
 
-    // The names the sets accept, with what each holds (the fields of the lines of the Card layout).
+    // The names the sets accept, with what each holds (the fields of the lines of the layout).
     [[nodiscard]] static std::span<const ContactParameterRule> rules();
 };
 
-// All the ContactTable cards. The ID is unique among them and among the ContactTable1 cards (IdSpace::PerCardType,
-// category ContactTable): the BCONTACT command names either. The cards are kept whole (CardRows); the query engine
-// reads the ID only. The bodies are references to contact bodies; the table IDs among the values (FRIC, HCT, ...) are
-// not references (a table may be a TABL3D).
+// All the ContactTable cards. The ID is unique among them and among the ContactPairList cards (IdSpace::PerCardType,
+// category ContactTable): the ContactSelection command names either. The cards are kept whole (CardRows); the query
+// engine reads the ID only. The bodies are references to contact bodies; the table IDs among the values
+// (frictionCoefficient, contactHeatTransferCoefficient, ...) are not references (a table may be a table of several
+// variables).
 class ContactTableTable final : public TypedTable<ContactTableTable, ContactTableCard>
 {
 public:

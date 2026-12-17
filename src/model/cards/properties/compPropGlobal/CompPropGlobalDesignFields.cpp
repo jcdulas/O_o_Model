@@ -12,7 +12,7 @@ namespace
 
 enum CompPropGlobalKind : std::int32_t
 {
-    ReferencePlane, // Z0
+    ReferencePlane, // bottomOffset
     NonstructuralMass,
     BondShearAllowable,
     ReferenceTemperature,
@@ -99,12 +99,12 @@ double readField(const CompPropGlobalCard& card, const DesignFieldFacts& facts)
     }
 }
 
-// Z0 blank is minus half the thickness of the laminate; the card stores it resolved, so it follows a thickness that is
-// designed when it still held that default (as for a CompProp).
+// bottomOffset blank is minus half the thickness of the laminate; the card stores it resolved, so it follows a
+// thickness that is designed when it still held that default (as for a CompProp).
 void writeFields(CompPropGlobalCard& card, std::span<const DesignFieldValue> values)
 {
     const double oldTotal = card.totalThickness();
-    const bool z0AtDefault = !card.bottomOffsetGiven; // a blank Z0, not a value equal to it
+    const bool z0AtDefault = !card.bottomOffsetGiven; // a blank bottomOffset, not a value equal to it
     bool designsZ0 = false;
     for (const DesignFieldValue& item : values)
     {

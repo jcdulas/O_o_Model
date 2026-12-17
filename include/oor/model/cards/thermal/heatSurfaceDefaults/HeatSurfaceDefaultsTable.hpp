@@ -19,11 +19,12 @@ struct HeatSurfaceDefaultsFormat
     static void write(const HeatSurfaceDefaultsCard& card, FieldWriter& writer);
 };
 
-// All the HeatSurfaceDefaults cards (category Other). A card has no ID of its own (IdSpace::None); the format reference
+// All the HeatSurfaceDefaults cards (category Other). A card has no ID of its own (IdSpace::None); the format
 // allows one in a deck, which is a rule between cards (the model's checks tell a second one). The references are the
-// ones the HeatSurfaceProperty has: the ViewFactorFace cards (ReferenceTarget::ViewFactorFaceFactor), the RadiationProp
-// cards (RadiationMaterial), the HeatSurfaceProp (HeatBoundaryProperty), the orientation grid point (Node) and the
-// system (Coordinate). The cards are kept whole next to a column of their PIDs, which is what the query engine reads.
+// ones the HeatSurfacePointOrLine has: the ViewFactorFace cards (ReferenceTarget::ViewFactorFaceFactor), the
+// RadiationProp cards (RadiationMaterial), the HeatSurfaceProp (HeatBoundaryProperty), the orientation grid point
+// (Node) and the system (Coordinate). The cards are kept whole next to a column of their PIDs, which is what the query
+// engine reads.
 class HeatSurfaceDefaultsTable final : public TypedTable<HeatSurfaceDefaultsTable, HeatSurfaceDefaultsCard>
 {
 public:
@@ -50,7 +51,7 @@ private:
     CardRows<HeatSurfaceDefaultsCard> m_cards;
 };
 
-// The HeatSurfaceDefaults of a model whose blank HeatSurfaceSide, HeatSurfaceNodes and HeatSurfaceProperty fields it
+// The HeatSurfaceDefaults of a model whose blank HeatSurfaceSide, HeatSurfaceNodes and HeatSurfacePointOrLine fields it
 // gives defaults to: the first one that is alive (a second is reported by HeatSurfaceDefaultsTable::finishRead),
 // nothing for a model that has none.
 [[nodiscard]] std::optional<HeatSurfaceDefaultsCard> heatSurfaceDefaultsDefaults(const Model& model);

@@ -11,11 +11,12 @@ namespace oor::model
 namespace
 {
 
-// A line of pairs holds four of them, from field 2 of the line: FIDi and Ni side by side.
+// A line of pairs holds four of them, from field 2 of the line: eventOrSequenceId<i> and repeats<i> side by side.
 constexpr int PAIRS_PER_LINE = 4;
-constexpr int UNITS_NAME_FIELDS = 6; // EQNAME: fields 4 to 9 of the line
+constexpr int UNITS_NAME_FIELDS = 6; // equivalentUnitName: fields 4 to 9 of the line
 
-// The format reference field of the FIDi of the pair `position` (0 to 3) of a line; its Ni is the next one.
+// The format field of the eventOrSequenceId<i> of the pair `position` (0 to 3) of a line; its repeats<i> is the next
+// one.
 constexpr int fidFormatField(int position) noexcept
 {
     return 2 + 2 * position;
@@ -39,8 +40,8 @@ std::optional<FatigueSequenceCard> FatigueSequenceFormat::read(FieldReader& read
     FatigueSequenceCard card;
     card.id = reader.requiredInteger(1, "id");
     card.eventOutput = reader.integer(2, "eventOutput", 0);
-    // Field 4 of the format reference is METHOD in the format of SOL 101, 103 and 112, blank in the other; TUNIT and
-    // LDM follow it.
+    // Field 4 of the format is combinationMethod in the format of SOL 101, 103 and 112, blank in the other; timeUnit
+    // and referenceLoadMagnitude follow it.
     card.combinationMethod = reader.integer(3, "combinationMethod", 0);
     card.timeUnit = readKeyword(reader, 4, "timeUnit", FATIGUE_SEQUENCE_TIME_UNIT_WORDS, FatigueSequenceTimeUnit::Secs);
     card.referenceLoadMagnitude = reader.real(5, "referenceLoadMagnitude", 1.0);
@@ -101,7 +102,8 @@ std::optional<CardProblem> FatigueSequenceFormat::check(const FatigueSequenceCar
     if (card.referenceLoadMagnitude == 0.0)
         return CardProblem{"card.bad-value", std::string(CardProblem::FIELD) + " must not be zero",
                            "referenceLoadMagnitude"};
-    // The two formats are told apart by METHOD (SOL 101, 103, 112) against TUNIT and LDM (SOL 108, 111).
+    // The two formats are told apart by combinationMethod (SOL 101, 103, 112) against timeUnit and
+    // referenceLoadMagnitude (SOL 108, 111).
     if (card.combinationMethod != 0 &&
         (card.timeUnit != FatigueSequenceTimeUnit::Secs || card.referenceLoadMagnitude != 1.0))
         return CardProblem{"card.bad-value",

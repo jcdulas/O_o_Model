@@ -133,8 +133,9 @@ std::optional<LabelledTerms> pointTermsOf(const Model& model, std::string_view r
     return pointTermsOfCards(*header, columns);
 }
 
-// The coordinate form of labelled terms, for any matrix of points. IFO 1 and 6 are square: rows and columns on one
-// list. IFO 9 with NCOL numbers the columns 1 to NCOL by GJ. The others sort rows and columns apart.
+// The coordinate form of labelled terms, for any matrix of points. matrixShape 1 and 6 are square: rows and columns on
+// one list. matrixShape 9 with columnCount numbers the columns 1 to columnCount by GJ. The others sort rows and columns
+// apart.
 CooMatrix pointCoo(std::string_view cardType, std::string_view name, const LabelledTerms& terms)
 {
     CooMatrix matrix;
@@ -557,7 +558,7 @@ std::string_view matrixFormName(std::int32_t form, std::string_view card) noexce
     if (card != DirectMatrixTable::NAME)
     {
         // the matrices at points (DirectMatrixNodal, DirectMatrixAeroJ, DirectMatrixAeroJInterference,
-        // DirectMatrixAeroK, DirectMatrixAxisym): IFO 1 square, 6 symmetric, 2 or 9 rectangular
+        // DirectMatrixAeroK, DirectMatrixAxisym): matrixShape 1 square, 6 symmetric, 2 or 9 rectangular
         switch (form)
         {
         case 1:
@@ -596,8 +597,8 @@ CooMatrix madeMatrix(const CooMatrix& stored)
     {
         if (stored.form == 3)
         {
-            // a diagonal matrix is given as its column of M elements (format reference DirectMatrix: FORM 3 has N = 1,
-            // made a FORM 6 one)
+            // a diagonal matrix is given as its column of M elements (DirectMatrix: matrixForm 3 has N = 1,
+            // made a matrixForm 6 one)
             matrix.columnCount = stored.rowCount;
             matrix.column = stored.row;
         }

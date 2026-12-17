@@ -24,7 +24,7 @@ struct ContactParamsFormat
 };
 
 // All the ContactParams cards. The ID (the subcase, 0 for all) is unique among them (IdSpace::PerCardType, category
-// Other): a second ContactParams with ID 0 is a fatal error in the format reference. The cards are kept whole
+// Other): a second ContactParams with ID 0 is a fatal error in the format. The cards are kept whole
 // (CardRows): the parameters are a list of names and values, and the query engine reads the ID only.
 class ContactParamsTable final : public TypedTable<ContactParamsTable, ContactParamsCard>
 {
@@ -41,7 +41,8 @@ public:
 
     [[nodiscard]] base::EntityId idAtRow(std::uint32_t row) const { return m_id.get(row); }
     void setIdAtRow(std::uint32_t row, base::EntityId id);
-    void visitReferences(std::uint32_t, ReferenceVisitor&) override {} // no reference: a table ID may be a TABL3D
+    void visitReferences(std::uint32_t, ReferenceVisitor&) override {
+    } // no reference: a table ID may be a table of several variables
 
     [[nodiscard]] Column<base::EntityId>& idColumn() noexcept { return m_id; }
 

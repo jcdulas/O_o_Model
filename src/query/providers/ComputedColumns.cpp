@@ -43,8 +43,8 @@ const char* const QUALITY_NAMES[] = {"aspectRatio",    "skew",     "warp",      
 const char* const ADJACENCY_NAMES[] = {"edgeNeighbourCount", "nodeNeighbourCount", "faceNeighbourCount"};
 const char* const RESOLVED_NODE_NAMES[] = {"nodesRows"};
 const char* const RESOLVED_PROPERTY_NAMES[] = {"propIdRow", "propType"};
-// The fields of the elements (rigid elements included) that hold one grid point or scalar point (the format reference
-// fields GA, GB, G0, G1, S1, SA, REFGRID, ...): each has a computed `<field>Row` column.
+// The fields of the elements (rigid elements included) that hold one grid point or scalar point (the format
+// fields nodeA, nodeB, orientationNode, G1, S1, SA, referenceNode, ...): each has a computed `<field>Row` column.
 // tests/python/test_row_indices.py finds these fields from the reference visitors of the cards and fails when one is
 // missing here.
 const char* const SINGLE_POINT_FIELDS[] = {"node",
@@ -652,8 +652,8 @@ std::vector<NamedColumn> computeResolvedProperty(model::Model& model, const Card
     std::vector<std::string> dictionary;
     for (const std::uint16_t type : met)
         dictionary.emplace_back(model::CardRegistry::instance().entry(type).info.name);
-    // The storage row found above becomes the row of the exported table of the property type (`model.pshell.table()`,
-    // sorted by ID), whatever the order of the property cards in the deck.
+    // The storage row found above becomes the row of the exported table of the property type
+    // (`model.shellProp.table()`, sorted by ID), whatever the order of the property cards in the deck.
     std::map<std::uint16_t, std::vector<std::int32_t>> tableRowsOf;
     for (const std::uint16_t type : met)
         tableRowsOf.emplace(type, ExportedRowOrder::tableRows(model, type));

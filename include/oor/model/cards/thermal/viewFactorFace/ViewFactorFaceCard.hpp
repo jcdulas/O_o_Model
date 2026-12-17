@@ -10,9 +10,10 @@ namespace oor::model
 // One ViewFactorFace card: the radiation cavity and the shadowing of a surface element face, for the view factor
 // calculation.
 //
-// Card layout: ViewFactorFace  IVIEW  ICAVITY  SHADE  NB  NG  DISLIN
-// SHADE is NONE, KSHD (the face can shade others), KBSHD (it can be shaded) or BOTH (blank). NB and NG, the subelement
-// mesh sizes, are 1 when blank, DISLIN is 0.0. ICAVITY is 0 for a face outside every cavity.
+// Record: ViewFactorFace;id;cavityId;shading;betaSubdivisions;gammaSubdivisions;surfaceOffset
+// shading is None, CanShade (the face can shade others), CanBeShaded (it can be shaded) or Both (blank).
+// betaSubdivisions and gammaSubdivisions, the subelement mesh sizes, are 1 when blank, surfaceOffset is 0.0. cavityId
+// is 0 for a face outside every cavity.
 struct ViewFactorFaceCard
 {
     base::EntityId id = 0;

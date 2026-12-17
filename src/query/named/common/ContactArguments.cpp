@@ -39,7 +39,7 @@ ParameterInfo contactRuleParameter()
     return parameter(
         "rule", ParameterKind::Text, "\"components\"",
         "\"components\" (the pairs of the components) or \"solver\" (the pairs the solver ties for a glued pair: its "
-        "ERROR, BIAS, search order and the grid points it leaves out)");
+        "contactDistanceTolerance, contactToleranceBias, search order and the grid points it leaves out)");
 }
 
 analysis::ContactRule contactRuleOf(const QueryArguments& arguments, std::string_view query)

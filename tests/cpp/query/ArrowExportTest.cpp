@@ -24,7 +24,7 @@ std::shared_ptr<q::QueryTable> mixedTable()
     table->addColumn("b", q::QueryColumn::boolean(std::vector<std::uint8_t>{1, 0, 1}));
     table->addColumn("s", q::QueryColumn::utf8(std::vector<std::string>{"alpha", "", "gamma"}));
     table->addColumn("t", q::QueryColumn::dictionary(std::vector<std::int32_t>{0, 1, 0},
-                                                     std::vector<std::string>{"CQUAD4", "CTRIA3"}));
+                                                     std::vector<std::string>{"ShellQuad4", "ShellTria3"}));
     table->addColumn(
         "f", q::QueryColumn::fixedList(q::QueryColumn::primitive(std::vector<std::int32_t>{1, 2, 3, 4, 5, 6}), 2, 3));
     table->addColumn("v", q::QueryColumn::list(q::ColumnBuffer::adopt(std::vector<std::int64_t>{0, 1, 1, 4}),

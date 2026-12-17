@@ -78,23 +78,28 @@ private:
         info.family = "T6";
         info.description =
             "One row for each node of each rigid element (RigidBodyMulti, RigidBodyStar, RigidInterpolation, RigidBar, "
-            "RigidBar1, RigidRod, RigidSpline, RigidJoint, "
+            "RigidBarFromA, RigidRod, RigidSpline, RigidJoint, "
             "RigidTriaPlate, "
-            "RigidTriaPlate1): its role, independent or dependent, the components (dof, the digits as text) it is that "
+            "RigidTriaPlateFromA): its role, independent or dependent, the components (dof, the digits as text) it is "
+            "that "
             "for, "
             "and the "
-            "weight (RigidInterpolation). RigidBodyStar: the independent grid point GN with all its components, the "
-            "dependent ones with CM. "
+            "weight (RigidInterpolation). RigidBodyStar: the independent grid point independentNode with all its "
+            "components, the "
+            "dependent ones with dependentComponents. "
             "RigidInterpolation: "
-            "the weighted grid points are independent, the reference grid point and the UM list dependent. RigidBar: "
-            "CNA "
+            "the weighted grid points are independent, the reference grid point and the dependentMarker list "
+            "dependent. RigidBar: "
+            "independentComponentsA "
             "and "
-            "CNB independent, CMA and CMB dependent (a node can have both rows). RigidRod: the end with CMA or CMB "
+            "independentComponentsB independent, componentsAtA and componentsAtB dependent (a node can have both "
+            "rows). RigidRod: the end with componentsAtA or componentsAtB "
             "dependent, "
             "the other independent with no dof. RigidSpline: the two ends independent, the points between dependent. "
             "Independent rows come before dependent ones, in the order of the card. alpha and referenceTemperature are "
-            "the ALPHA and "
-            "TREF of the element, repeated on each of its rows (null for RigidJoint and RigidSpline, which have none).";
+            "the alphaCoefficient and "
+            "referenceTemperature of the element, repeated on each of its rows (null for RigidJoint and RigidSpline, "
+            "which have none).";
         info.parameters = {parameter("elementIds", ParameterKind::IdList, "None", "keep these elements"),
                            parameter("types", ParameterKind::TextList, "None", "keep these card types")};
         info.defaultSort = "elementId (then the order of the card)";

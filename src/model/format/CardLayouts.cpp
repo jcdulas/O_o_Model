@@ -4,6 +4,7 @@
 #include "oor/base/text/Json.hpp"
 #include "oor/base/text/NumberParser.hpp"
 #include "oor/base/text/TextUtilities.hpp"
+#include "oor/model/format/FormerNames.hpp"
 
 #include <algorithm>
 #include <array>
@@ -885,9 +886,11 @@ int LayoutSectionKind::lineCount() const noexcept
 
 const LayoutSectionKind* LayoutSections::find(std::string_view word) const noexcept
 {
+    // The key words of some sections are card types.
+    const std::string_view current = currentCardName(word);
     for (const LayoutSectionKind& kind : kinds)
     {
-        if ((kind.key == word))
+        if (kind.key == current)
             return &kind;
     }
     return nullptr;
@@ -1798,7 +1801,7 @@ std::shared_ptr<const CardLayouts> CardLayouts::fromJson(std::string_view text)
 
 const CardLayout* CardLayouts::find(std::string_view card) const
 {
-    const auto found = m_index.find(std::string(card));
+    const auto found = m_index.find(std::string(currentCardName(card)));
     return found == m_index.end() ? nullptr : &m_layouts[found->second];
 }
 

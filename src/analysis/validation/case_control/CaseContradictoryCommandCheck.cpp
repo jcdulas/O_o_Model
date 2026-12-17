@@ -9,8 +9,9 @@ namespace oor::analysis
 namespace
 {
 
-// The same command twice in one section with two values (SPC = 1, then SPC = 2; DISPLACEMENT = ALL, then NONE): the
-// last one counts and the first is dead text, which is rarely intended.
+// The same command twice in one section with two values (SinglePointConstrSelection = 1, then
+// SinglePointConstrSelection = 2; DisplacementOutput = All, then None): the last one counts and the first
+// is dead text, which is rarely intended.
 class CaseContradictoryCommandCheck final : public ValidationCheck
 {
 public:

@@ -7,31 +7,30 @@ namespace oor::model
 {
 
 // One EulerForceRegion card (SOL 700): one Eulerian region (a shape and a material) with the time dependent
-// acceleration that acts in it. The cards that share an ESID form the set of regions that an EulerBodyForceSet names,
-// so the ESID is the ID the model files the card under (IdSpace::Group, category EulerRegionSet) and the ERID is only
-// the number of the card. The format reference says the combination of region and material decides where the
+// acceleration that acts in it. The cards that share a setId form the set of regions that an EulerBodyForceSet names,
+// so the setId is the ID the model files the card under (IdSpace::Group, category EulerRegionSet) and the id is only
+// the number of the card. The format says the combination of region and material decides where the
 // acceleration is applied and that only part of the Euler domain may be covered.
 //
-// Card layout: EulerForceRegion  ERID  ESID  TYPE1  VID1  MID1  ACCX  ACCY  ACCZ   fields 1 to 8
-//                               LEVEL                                               field 9
-// One region per card. The descriptions of the format reference number the region fields (TYPEi, VIDi, MIDi, LEVELi)
-// and the grid shows the first group only, with nothing after LEVEL; the InitialConditionRegion entry of the same shape
-// has one region per card and is grouped by the same kind of ID, and the ERID is called unique. The card therefore
-// reads the nine documented fields and refuses a tenth: how a second group would be laid out is not documented. The
-// format names the fields TYPEi and so on, the card calls them TYPE, VID and MID. VID is what the TYPE says it is: the
-// number of a InitialSurfaceVolume, SphereShape or CylinderShape (the category EulerRegionShape), of a ContactBoxRegion
-// (BOX) or of an IdListSet1 (ELEM). MID is the EulerMat the acceleration is applied to. ACCX, ACCY and ACCZ are the
-// TableDynamic1 that give the acceleration in each direction over time; all three are required. LEVEL is the level
-// indicator of the region (default 0.0): the format reference says the levels of all the regions of one ESID must
-// differ, a rule across cards that this card cannot check.
+// Record: EulerForceRegion;id;setId;shapeType;shapeId;matId;accelX;accelY;accelZ;level
+// One region per card. The descriptions of the format number the region fields (shapeType<i>, shapeId<i>, matId<i>,
+// level<i>) and the grid shows the first group only, with nothing after level; the InitialConditionRegion entry of the
+// same shape has one region per card and is grouped by the same kind of ID, and the id is called unique. The card
+// therefore reads the nine documented fields and refuses a tenth: how a second group would be laid out is not
+// documented. The format names the fields shapeType<i> and so on, the card calls them shapeType, shapeId and matId.
+// shapeId is what the shapeType says it is: the number of an InitialSurfaceVolume, SphereShape or CylinderShape (the
+// category EulerRegionShape), of a ContactBoxRegion (Box) or of an IdList (Elements). matId is the EulerMat the
+// acceleration is applied to. accelX, accelY and accelZ are the TableDynamic that give the acceleration in each
+// direction over time; all three are required. level is the level indicator of the region (default 0.0): the format
+// says the levels of all the regions of one setId must differ, a rule across cards that this card cannot check.
 struct EulerForceRegionCard
 {
     base::EntityId id = 0;    // the number of the card
     base::EntityId setId = 0; // the set of regions, which an EulerBodyForceSet names
     EulerRegionType type = EulerRegionType::Surface;
-    base::EntityId shapeId = 0; // the shape, as TYPE says
+    base::EntityId shapeId = 0; // the shape, as shapeType says
     base::EntityId matId = 0;   // an EulerMat
-    base::EntityId accelX = 0;  // the TableDynamic1 of the acceleration in each direction
+    base::EntityId accelX = 0;  // the TableDynamic of the acceleration in each direction
     base::EntityId accelY = 0;
     base::EntityId accelZ = 0;
     double level = 0.0; // the level indicator of the region

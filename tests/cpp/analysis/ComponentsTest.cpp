@@ -330,7 +330,8 @@ TEST_CASE("the revision stamp is the same after the model is written and read ba
     const model::Model again = readModelText(oor::testing::writeModelText(original));
     const auto second = analysis::RevisionStamp::of(again);
     REQUIRE(first->size() == second->size());
-    // (an IsoMat whose G is blank is written with the G it derives: the deck here gives G, so the content is the same)
+    // (an IsoMat whose shearModulus is blank is written with the shearModulus it derives: the deck here gives
+    // shearModulus, so the content is the same)
     CHECK(*first == *second);
     const model::Model copy = original;
     CHECK(*analysis::RevisionStamp::of(copy) == *first);
@@ -338,8 +339,8 @@ TEST_CASE("the revision stamp is the same after the model is written and read ba
 
 TEST_CASE("a column of defaults hashes and writes as a filled column does", "[analysis][components]")
 {
-    // The CD column of grid points that all have CD 0 holds no buffer; once a view materialises it, the
-    // card hashes of the revision stamps and the written deck are the same.
+    // The displacementFrameId column of grid points that all have displacementFrameId 0 holds no buffer; once a view
+    // materialises it, the card hashes of the revision stamps and the written deck are the same.
     const std::string deck = "[model]\nNode;1;;0.;0.;0.\nNode;2;;1.;0.;0.\n";
     model::Model lazy = readModelText(deck);
     model::Model filled = readModelText(deck);

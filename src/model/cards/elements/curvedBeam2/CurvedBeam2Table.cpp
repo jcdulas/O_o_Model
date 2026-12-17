@@ -9,10 +9,11 @@ std::optional<CurvedBeam2Card> CurvedBeam2Format::read(FieldReader& reader)
 {
     CurvedBeam2Card card;
     card.id = reader.requiredInteger(1, "id");
-    card.propId = reader.integer(2, "propId", card.id); // format reference: PID defaults to EID
+    card.propId = reader.integer(2, "propId", card.id); // format: propId defaults to id
     card.nodeA = reader.requiredInteger(3, "nodeA");
     card.nodeB = reader.requiredInteger(4, "nodeB");
-    // Field 5 is GO (an integer) or X1 (a real); a blank one is the vector form, whose X2 and X3 may still be there.
+    // Field 5 is orientationNode (an integer) or orientation1 (a real); a blank one is the vector form, whose
+    // orientation2 and orientation3 may still be there.
     const auto orientation = reader.integerOrReal(5, "orientationNode/orientation1");
     if (orientation && std::holds_alternative<std::int32_t>(*orientation))
     {
@@ -75,7 +76,7 @@ void CurvedBeam2Format::write(const CurvedBeam2Card& card, FieldWriter& writer)
     }
     else if (card.hasVector())
     {
-        // The three components are written together, as the format reference lays them out.
+        // The three components are written together, as the format lays them out.
         writer.real(5, card.orientation[0]);
         writer.real(6, card.orientation[1]);
         writer.real(7, card.orientation[2]);

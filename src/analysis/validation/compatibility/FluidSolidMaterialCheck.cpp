@@ -8,7 +8,7 @@ namespace oor::analysis
 namespace
 {
 
-// A SolidProp that makes fluid elements (FCTN = PFLUID or FFLUID) must use a FluidMat.
+// A SolidProp that makes fluid elements (elementFunction = PressureFluid or FreeFluid) must use a FluidMat.
 class FluidSolidMaterialCheck final : public ValidationCheck
 {
 public:

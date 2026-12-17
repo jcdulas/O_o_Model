@@ -8,7 +8,7 @@ namespace oor::model
 namespace
 {
 
-constexpr int LAST_FIELD = 6; // PHI2
+constexpr int LAST_FIELD = 6; // phiAngle2
 
 } // namespace
 
@@ -19,7 +19,7 @@ std::optional<AxisymConePressureLoadCard> AxisymConePressureLoadFormat::read(Fie
     card.pressure = reader.requiredReal(2, "pressure");
     card.ringId1 = reader.requiredInteger(3, "ringId1");
     card.ringId2 = reader.requiredInteger(4, "ringId2");
-    // A blank angle is 0 degrees for PHI1 and 360 degrees for PHI2 (the format gives no default).
+    // A blank angle is 0 degrees for phiAngle1 and 360 degrees for phiAngle2 (the format gives no default).
     card.phiAngle1 = reader.real(5, "phiAngle1", AxisymConePressureLoadCard::DEFAULT_PHI_ANGLE1);
     card.phiAngle2 = reader.real(6, "phiAngle2", AxisymConePressureLoadCard::DEFAULT_PHI_ANGLE2);
     if (reader.lastUsedField() > LAST_FIELD)

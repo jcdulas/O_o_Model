@@ -19,7 +19,7 @@ public:
 
     void run(const ValidationContext& context, FindingSink& sink) const override
     {
-        // format reference BeltProp: the belt property of SOL 700 is referenced by a Rod2.
+        // the format of BeltProp: the belt property of SOL 700 is referenced by a Rod2.
         reportWrongPropertyType(context, sink, {"Rod2"}, {"RodProp", "BeltProp"});
         reportWrongPropertyType(context, sink, {"Tube2"}, {"TubeProp"});
     }

@@ -7,22 +7,21 @@
 namespace oor::model
 {
 
-// A grid of a RotorLineNodes card, or a run of grids "first THRU last BY by".
+// A grid of a RotorLineNodes card, or a run of grids "first Through last By by".
 struct RotorLineNodesRun
 {
     base::EntityId first = 0;
     base::EntityId last = 0;      // equal to first for a single grid
-    base::EntityId increment = 1; // the increment of a THRU run
+    base::EntityId increment = 1; // the increment of a Through run
 
     [[nodiscard]] bool operator==(const RotorLineNodesRun&) const noexcept = default;
 };
 
 // One RotorLineNodes card: the grids that make the line model of a rotor.
 //
-// Card layout:  RotorLineNodes  ROTORID  GRID1  GRID2  GRID3  -etc.-
-//        or:   RotorLineNodes  ROTORID  GRID1  THRU  GRID2  BY  INC
+// Record: RotorLineNodes;id;<nodes: nodeId>
 // The grids are kept as written: single grids and runs, in order, from field 2 on over as many continuation lines as
-// needed (a run is never split between two lines). The ROTORID is shared by the RotorLineNodes cards of one rotor
+// needed (a run is never split between two lines). The id is shared by the RotorLineNodes cards of one rotor
 // and by the other rotor cards (RotorModel3D, RotorAxisym and RotorSuperelement: the category Rotor, which the
 // RotorRelativeSpin, RotorTransientSpin, ReferenceRotor, SuperelementReferenceRotor, RotorInitialBend,
 // RotorHybridDamping and RotordynamicParams name). The ROTORIDs of the RotorLineNodes, RotorAxisym and

@@ -1,10 +1,11 @@
 // Checks of the damping and list cards: HybridDampingRotorOptions, HybridDamping and RotorHybridDamping (the damping
-// specifications, with the Case Control RSDAMP and SEDAMP), FluidMassElemList (the element lists of a FluidVirtualMass,
-// with the sign of the wetted side), RadiatedPowerPanelSet (the panels of an equivalent radiated power calculation),
-// CyclicAxisNodes and CyclicBoundaryJoin (the points of a cyclic symmetry model), HeatController (the thermal
-// controller), HeatSurfaceDefaults (the defaults of the surface elements) and CrackClosureCrack (a crack of the virtual
-// crack closure technique). Per card: the fields in their format reference positions, the defaults, the references the
-// card lists, the renumbering of the spaces it owns, the refused values and the round trip through a model file.
+// specifications, with the Case Control RotorDampingSelection and SuperelementDampingSelection), FluidMassElemList (the
+// element lists of a FluidVirtualMass, with the sign of the wetted side), RadiatedPowerPanelSet (the panels of an
+// equivalent radiated power calculation), CyclicAxisNodes and CyclicBoundaryJoin (the points of a cyclic symmetry
+// model), HeatController (the thermal controller), HeatSurfaceDefaults (the defaults of the surface elements) and
+// CrackClosureCrack (a crack of the virtual crack closure technique). Per card: the fields in their format positions,
+// the defaults, the references the card lists, the renumbering of the spaces it owns, the refused values and the round
+// trip through a model file.
 
 #include "oor/model/cards/constraints/cyclicAxisNodes/CyclicAxisNodesTable.hpp"
 #include "oor/model/cards/constraints/cyclicBoundaryJoin/CyclicBoundaryJoinTable.hpp"
@@ -18,7 +19,7 @@
 #include "oor/model/cards/thermal/heatController/HeatControllerTable.hpp"
 #include "oor/model/cards/thermal/heatSurfaceDefaults/HeatSurfaceDefaultsTable.hpp"
 #include "oor/model/cards/thermal/heatSurfaceNodes/HeatSurfaceNodesTable.hpp"
-#include "oor/model/cards/thermal/heatSurfaceProperty/HeatSurfacePropertyTable.hpp"
+#include "oor/model/cards/thermal/heatSurfacePointOrLine/HeatSurfacePointOrLineTable.hpp"
 #include "oor/model/cards/thermal/heatSurfaceSide/HeatSurfaceSideTable.hpp"
 #include "oor/model/control/case_control/CaseControl.hpp"
 #include "support/ExplicitTestSupport.hpp"
@@ -83,7 +84,8 @@ std::vector<std::string> fieldsOf(const std::string& text)
 
 // The record of a CrackClosureCrack given by the slots its card reader reads, in four parts separated by commas: the
 // head (slots 1 to 8), the second and the third group of eight slots (never blank), and the crack front from slot 25.
-std::string vcct(const std::string& head, const std::string& second, const std::string& third, const std::string& front)
+std::string crackClosureCrackCard(const std::string& head, const std::string& second, const std::string& third,
+                                  const std::string& front)
 {
     constexpr std::size_t GROUP = 8;
     std::vector<std::string> slots;
@@ -98,17 +100,18 @@ std::string vcct(const std::string& head, const std::string& second, const std::
     return oor::testing::slotRecord("CrackClosureCrack", slots);
 }
 
-// The four tables of a CrackClosureCrack, TableMaterial1 10 to 13, for the decks that name them.
+// The four tables of a CrackClosureCrack, TableMaterial 10 to 13, for the decks that name them.
 const std::string TABLES =
-    "TableMaterial1;10;;;0.;0.;1.;2.;EndTable\n"
-    "TableMaterial1;11;;;0.;0.;1.;2.;EndTable\n"
-    "TableMaterial1;12;;;0.;0.;1.;2.;EndTable\n"
-    "TableMaterial1;13;;;0.;0.;1.;2.;EndTable\n";
+    "TableMaterial;10;;;0.;0.;1.;2.;EndTable\n"
+    "TableMaterial;11;;;0.;0.;1.;2.;EndTable\n"
+    "TableMaterial;12;;;0.;0.;1.;2.;EndTable\n"
+    "TableMaterial;13;;;0.;0.;1.;2.;EndTable\n";
 
 // A CrackClosureCrack with everything in it.
 std::string fullCrackClosureCrack()
 {
-    return vcct("204,2,2,1,2,1", "0.4,1750.,,,,,1350.,1100.", "10,11,,,,,12,13", "41,42,Through,50,By,2,63");
+    return crackClosureCrackCard("204,2,2,1,2,1", "0.4,1750.,,,,,1350.,1100.", "10,11,,,,,12,13",
+                                 "41,42,Through,50,By,2,63");
 }
 
 } // namespace
@@ -117,9 +120,10 @@ std::string fullCrackClosureCrack()
 // HybridDampingRotorOptions, HybridDamping and RotorHybridDamping
 // ---------------------------------------------------------------------------------------------------------------------
 
-TEST_CASE("a HybridDampingRotorOptions has the format reference defaults and the transient frequencies on its second "
-          "line",
-          "[model][cards][damping]")
+TEST_CASE(
+    "a HybridDampingRotorOptions has the format defaults and the transient frequencies on its second "
+    "line",
+    "[model][cards][damping]")
 {
     Model model = readBulk(
         "HybridDampingRotorOptions;2450;0.045;;;;;No\n"
@@ -135,7 +139,7 @@ TEST_CASE("a HybridDampingRotorOptions has the format reference defaults and the
     const HybridDampingRotorOptionsCard bare = cardAt<HybridDampingRotorOptionsTable>(model, 1);
     REQUIRE((bare.id == 101 && bare.structuralDamping == 0.0 && bare.hybridDampingId == 0 &&
              bare.structuralDampingFactor == 1.0));
-    REQUIRE(bare.rotorSeparation == RotorSeparation::Yes); // a blank ROTSEP is YES
+    REQUIRE(bare.rotorSeparation == RotorSeparation::Yes); // a blank rotorSeparation is Yes
     const HybridDampingRotorOptionsCard full = cardAt<HybridDampingRotorOptionsTable>(model, 2);
     REQUIRE((full.structuralDamping == 0.03 && full.alphaCoefficient1 == 1.0e-3 && full.alphaCoefficient2 == 2.0e-5 &&
              full.hybridDampingId == 201));
@@ -178,7 +182,7 @@ TEST_CASE("a HybridDampingRotorOptions has the format reference defaults and the
     expectInvalid("HybridDampingRotorOptions;1;;;;;;Yes;;;-1.", "hybridDampingFrequency");
 }
 
-TEST_CASE("a HybridDamping names the method of its modes and the TableModalDamping1 of its damping",
+TEST_CASE("a HybridDamping names the method of its modes and the TableModalDamping of its damping",
           "[model][cards][damping]")
 {
     Model model = readBulk(
@@ -190,7 +194,7 @@ TEST_CASE("a HybridDamping names the method of its modes and the TableModalDampi
              sampleCard.printEigenvalues == HybridDampingOption::Yes));
     const HybridDampingCard bare = cardAt<HybridDampingTable>(model, 1);
     REQUIRE((bare.dampingInStiffness == HybridDampingOption::No &&
-             bare.printEigenvalues == HybridDampingOption::No)); // both default to NO
+             bare.printEigenvalues == HybridDampingOption::No)); // both default to No
     const HybridDampingCard lower = cardAt<HybridDampingTable>(model, 2);
     REQUIRE((lower.dampingInStiffness == HybridDampingOption::Yes &&
              lower.printEigenvalues == HybridDampingOption::No)); // any case
@@ -199,7 +203,7 @@ TEST_CASE("a HybridDamping names the method of its modes and the TableModalDampi
              HybridDampingTable::INFO.idSpace == base::IdSpace::PerCardType));
     requireRoundTrip(model);
 
-    // METHOD is an eigenvalue method and SDAMP a TableModalDamping1.
+    // EigenMethodSelection is an eigenvalue method and modalDampingTableId a TableModalDamping.
     RecordingVisitor visitor;
     model.table<HybridDampingTable>().visitReferences(0, visitor);
     REQUIRE(visitor.fields == std::vector<std::string>{"methodId", "modalDampingTableId"});
@@ -208,7 +212,7 @@ TEST_CASE("a HybridDamping names the method of its modes and the TableModalDampi
     REQUIRE(unresolvedIn(model) == 8); // the four cards name a method and a table that this deck has not
 
     Model resolved = readBulk(
-        "HybridDamping;101;102;1001\nLanczosEigenMethod;102;;;6\nTableModalDamping1;1001;CriticalDamping;0.;0.02;1.E+3;"
+        "HybridDamping;101;102;1001\nLanczosEigenMethod;102;;;6\nTableModalDamping;1001;CriticalDamping;0.;0.02;1.E+3;"
         "0.02;EndTable");
     REQUIRE(unresolvedIn(resolved) == 0);
 
@@ -235,7 +239,7 @@ TEST_CASE("the HybridDampingRotorOptions, HybridDamping and RotorHybridDamping c
         "HybridDamping;201;102;1001\n"
         "HybridDamping;202;102;1001;Yes;Yes\n"
         "LanczosEigenMethod;102;;;6\n"
-        "TableModalDamping1;1001;CriticalDamping;0.;0.02;1.E+3;0.02;EndTable\n"
+        "TableModalDamping;1001;CriticalDamping;0.;0.02;1.E+3;0.02;EndTable\n"
         "RotorHybridDamping;1;201;2;202\n"
         "Node;1\n"
         "Node;2\n"
@@ -254,7 +258,8 @@ TEST_CASE("the HybridDampingRotorOptions, HybridDamping and RotorHybridDamping c
     REQUIRE(cardAt<HybridDampingRotorOptionsTable>(model, 0).hybridDampingId == 0);
     REQUIRE((cardAt<RotorHybridDampingTable>(model).pairs == std::vector<RotorHybridPair>{{1, 211}, {2, 212}}));
 
-    // The Case Control RSDAMP and SEDAMP follow the HybridDampingRotorOptions numbers.
+    // The Case Control RotorDampingSelection and SuperelementDampingSelection follow the HybridDampingRotorOptions
+    // numbers.
     REQUIRE(Renumbering::apply(model, RenumberSpace::HybridDampingRotorOptionsSpecification,
                                Renumbering::offset(1000)) == 2);
     REQUIRE((cardAt<HybridDampingRotorOptionsTable>(model, 0).id == 1100 &&
@@ -269,7 +274,7 @@ TEST_CASE("the HybridDampingRotorOptions, HybridDamping and RotorHybridDamping c
              cardAt<HybridDampingTable>(model, 0).modalDampingTableId == 1002));
     REQUIRE(unresolvedIn(model) == 0);
 
-    // What names nothing is reported: the command, the HYBRID, the method, the table, and the rotor and the
+    // What names nothing is reported: the command, the hybridDampingId, the method, the table, and the rotor and the
     // HybridDamping of the RotorHybridDamping.
     Model dangling = readModelText(
         "[case]\nRotorDampingSelection;9\n[model]\nHybridDampingRotorOptions;100;;;;5\nHybridDamping;6;7;"
@@ -280,7 +285,7 @@ TEST_CASE("the HybridDampingRotorOptions, HybridDamping and RotorHybridDamping c
     REQUIRE(unresolvedIn(readBulk("RotorHybridDamping;1;15;2;16\nHybridDamping;15;1;2")) == 5);
 }
 
-TEST_CASE("a RotorHybridDamping lists the pairs of a rotor and its HYBDAMP over any number of lines",
+TEST_CASE("a RotorHybridDamping lists the pairs of a rotor and its HybridDamping over any number of lines",
           "[model][cards][damping]")
 {
     Model model = readBulk(
@@ -328,8 +333,8 @@ TEST_CASE("a RotorHybridDamping lists the pairs of a rotor and its HYBDAMP over 
 // FluidMassElemList
 // ---------------------------------------------------------------------------------------------------------------------
 
-TEST_CASE("a FluidMassElemList keeps the sign of an element and the elements of a THRU range as written",
-          "[model][cards][elist]")
+TEST_CASE("a FluidMassElemList keeps the sign of an element and the elements of a Through range as written",
+          "[model][cards][fluidMassElemList]")
 {
     Model model = readBulk(
         "FluidMassElemList;2705;1305;-1318;1330;Through;1345;1372\n"
@@ -382,12 +387,13 @@ TEST_CASE("a FluidMassElemList keeps the sign of an element and the elements of 
     REQUIRE(cardAt<FluidMassElemListTable>(quads, 0).id == 2705); // the list number is not an element number
     REQUIRE(unresolvedIn(quads) == 0);
 
-    // The text keeps the list as written; with the THRU option the runs of one side become ranges, a pair stays a pair.
+    // The text keeps the list as written; with the Through option the runs of one side become ranges, a pair stays a
+    // pair.
     const Model listed = readBulk(
         "FluidMassElemList;6;1;2;3;4;-7;-8;-9\nFluidMassElemList;7;12;13\nFluidMassElemList;8;-4;-5;-"
         "6\nFluidMassElemList;9;1;-2;-3;4");
     oor::testing::requireModelFileRoundTrip(listed);
-    // A range is never split over two lines and its THRU is never the first field of a line.
+    // A range is never split over two lines and its Through is never the first field of a line.
     const Model split = readBulk("FluidMassElemList;9;1;3;5;7;9;11;13;Through;20");
 
     oor::testing::requireModelFileRoundTrip(split);
@@ -410,7 +416,7 @@ TEST_CASE("a FluidMassElemList keeps the sign of an element and the elements of 
 }
 
 TEST_CASE("a FluidVirtualMass names the FluidMassElemList cards of its wetted elements and follows their renumbering",
-          "[model][cards][elist]")
+          "[model][cards][fluidMassElemList]")
 {
     Model model = readBulk(
         "FluidVirtualMass;4;;;1.E+3;3;4;NoSymmetry;NoSymmetry\nFluidMassElemList;3;1;2\nFluidMassElemList;4;-2");
@@ -433,20 +439,20 @@ TEST_CASE("a FluidVirtualMass names the FluidMassElemList cards of its wetted el
 // RadiatedPowerPanelSet
 // ---------------------------------------------------------------------------------------------------------------------
 
-TEST_CASE("a RadiatedPowerPanelSet lists the label and the TypedListSet3 of any number of panels",
-          "[model][cards][erppnl]")
+TEST_CASE("a RadiatedPowerPanelSet lists the label and the TypedIdList of any number of panels",
+          "[model][cards][radiatedPowerPanelSet]")
 {
     Model model = readBulk(
         "RadiatedPowerPanelSet;CAP;1;PLATE;14\n"
         "RadiatedPowerPanelSet;CAP;1;PLATE;14;FLOOR;2;WALL;3;TAIL;4;Nose;5\n"
         "RadiatedPowerPanelSet;Door;7\n"
-        "TypedListSet3;1;GeomPoint;1;2\n"
-        "TypedListSet3;14;GeomPoint;3\n"
-        "TypedListSet3;2;GeomPoint;1\n"
-        "TypedListSet3;3;GeomPoint;4\n"
-        "TypedListSet3;4;GeomPoint;5\n"
-        "TypedListSet3;5;GeomPoint;6\n"
-        "TypedListSet3;7;GeomPoint;7");
+        "TypedIdList;1;GeomPoint;1;2\n"
+        "TypedIdList;14;GeomPoint;3\n"
+        "TypedIdList;2;GeomPoint;1\n"
+        "TypedIdList;3;GeomPoint;4\n"
+        "TypedIdList;4;GeomPoint;5\n"
+        "TypedIdList;5;GeomPoint;6\n"
+        "TypedIdList;7;GeomPoint;7");
     const RadiatedPowerPanelSetCard sampleCard = cardAt<RadiatedPowerPanelSetTable>(model, 0);
     REQUIRE((sampleCard.panels == std::vector<RadiatedPowerPanel>{{"CAP", 1}, {"PLATE", 14}}));
     // The fifth panel is in fields 9 and 10; a label is kept as written.
@@ -458,13 +464,13 @@ TEST_CASE("a RadiatedPowerPanelSet lists the label and the TypedListSet3 of any 
              RadiatedPowerPanelSetTable::INFO.idSpace == base::IdSpace::None));
     requireRoundTrip(model);
 
-    // The sets are references; the labels are not. Every TypedListSet3 of the deck exists (the sets list points here,
+    // The sets are references; the labels are not. Every TypedIdList of the deck exists (the sets list points here,
     // which name no card, so that the deck has no other reference).
     IdVisitor visitor;
     model.table<RadiatedPowerPanelSetTable>().visitReferences(0, visitor);
     REQUIRE(visitor.seen == Seen{{ReferenceTarget::Set, 1}, {ReferenceTarget::Set, 14}});
     REQUIRE(unresolvedIn(model) == 0);
-    REQUIRE(unresolvedIn(readBulk("RadiatedPowerPanelSet;CAP;1;PLATE;14\nTypedListSet3;1;GeomPoint;1")) == 1);
+    REQUIRE(unresolvedIn(readBulk("RadiatedPowerPanelSet;CAP;1;PLATE;14\nTypedIdList;1;GeomPoint;1")) == 1);
 
     Renumbering::apply(model, RenumberSpace::Set, Renumbering::offset(100));
     REQUIRE((cardAt<RadiatedPowerPanelSetTable>(model, 0).panels ==
@@ -487,7 +493,7 @@ TEST_CASE("a RadiatedPowerPanelSet lists the label and the TypedListSet3 of any 
 // CyclicAxisNodes and CyclicBoundaryJoin
 // ---------------------------------------------------------------------------------------------------------------------
 
-TEST_CASE("a CyclicAxisNodes lists points and THRU ranges, and its points are nodes", "[model][cards][cyclic]")
+TEST_CASE("a CyclicAxisNodes lists points and Through ranges, and its points are nodes", "[model][cards][cyclic]")
 {
     Model model = readBulk(
         "CyclicAxisNodes;1406;1431;Through;1449;1463;1402\nCyclicAxisNodes;5\nNode;1406\nNode;1463\nNode;1402\nNode;5");
@@ -512,11 +518,11 @@ TEST_CASE("a CyclicAxisNodes lists points and THRU ranges, and its points are no
     REQUIRE((cardAt<CyclicAxisNodesTable>(model, 0).grids ==
              std::vector<IdRun>{{1506, 1506}, {1531, 1549}, {1563, 1563}, {1502, 1502}}));
 
-    // Several cards may repeat (the format reference does not limit the deck to one).
+    // Several cards may repeat (the format does not limit the deck to one).
     REQUIRE_NOTHROW(readBulk("CyclicAxisNodes;1\nCyclicAxisNodes;2"));
 
-    // The text keeps the list as written; with the THRU option consecutive points become a range. A range is never
-    // split over two lines and its THRU is never the first field of a line.
+    // The text keeps the list as written; with the Through option consecutive points become a range. A range is never
+    // split over two lines and its Through is never the first field of a line.
     const Model listed = readBulk("CyclicAxisNodes;1;2;3;4;5;9");
     oor::testing::requireModelFileRoundTrip(listed);
     const Model split = readBulk("CyclicAxisNodes;1;3;5;7;9;11;13;15;Through;20");
@@ -561,7 +567,7 @@ TEST_CASE("a CyclicBoundaryJoin has a side, the normal degree of freedom of dihe
              CyclicBoundaryJoinTable::INFO.idSpace == base::IdSpace::None));
     requireRoundTrip(model);
 
-    // The words are written as the format reference spells them, and a blank C is a blank.
+    // The words are written as the format spells them, and a blank C is a blank.
 
     // Every point of the list must be defined; the ends of a range may not be.
     IdVisitor visitor;
@@ -599,7 +605,7 @@ TEST_CASE("a CyclicBoundaryJoin has a side, the normal degree of freedom of dihe
 // ---------------------------------------------------------------------------------------------------------------------
 
 TEST_CASE("a HeatController is a thermal controller with a sensor, a dead band and a process type",
-          "[model][cards][contrlt]")
+          "[model][cards][heatController]")
 {
     Model model = readBulk(
         "HeatController;1702;1716;Temperature;Thermostat;16.5;21.5;6;1.;0.3;0.08;0.\n"
@@ -613,8 +619,8 @@ TEST_CASE("a HeatController is a thermal controller with a sensor, a dead band a
     REQUIRE((sampleCard.initialState == 1.0 && sampleCard.timeStep == 0.3 && sampleCard.delayTime == 0.08 &&
              sampleCard.timeConstant == 0.0));
     const HeatControllerCard bare = cardAt<HeatControllerTable>(model, 1);
-    REQUIRE(
-        (bare.sensorForm == SensorForm::Temperature && bare.controllerKind == ControlType::Thermostat)); // T and TSTAT
+    REQUIRE((bare.sensorForm == SensorForm::Temperature &&
+             bare.controllerKind == ControlType::Thermostat)); // T and Thermostat
     REQUIRE((bare.initialState == 0.0 && bare.timeStep == 0.0 && bare.delayTime == 0.0 && bare.timeConstant == 0.0));
     REQUIRE((cardAt<HeatControllerTable>(model, 2).controlLaw == 11 &&
              cardAt<HeatControllerTable>(model, 2).sensorNode == 5));
@@ -622,7 +628,7 @@ TEST_CASE("a HeatController is a thermal controller with a sensor, a dead band a
              HeatControllerTable::INFO.idSpace == base::IdSpace::PerCardType));
     requireRoundTrip(model);
 
-    // The defaults are blanks; PL, PH and PTYPE are always written.
+    // The defaults are blanks; PL, PH and controlLaw are always written.
 
     // The sensor is a grid point or a scalar point that may be named without being defined; the ID is a plain number.
     IdVisitor visitor;
@@ -659,9 +665,9 @@ TEST_CASE("a HeatController is a thermal controller with a sensor, a dead band a
 // ---------------------------------------------------------------------------------------------------------------------
 
 TEST_CASE("a HeatSurfaceDefaults holds the defaults of the surface elements and names the cards they would name",
-          "[model][cards][bdyor]")
+          "[model][cards][heatSurfaceDefaults]")
 {
-    // Three cards in one deck: the format reference allows one, so the deck is read in the tolerant mode and the second
+    // Three cards in one deck: the format allows one, so the deck is read in the tolerant mode and the second
     // card is reported.
     Model model = readModelText(
         "[model]\nHeatSurfaceDefaults;AreaQuad4;4;5;6;8;12\nHeatSurfaceDefaults;Line;1;2;3;4;5;6;7;0.5;1.5;2."
@@ -695,7 +701,7 @@ TEST_CASE("a HeatSurfaceDefaults holds the defaults of the surface elements and 
         REQUIRE(
             cardAt<HeatSurfaceDefaultsTable>(readBulk("HeatSurfaceDefaults;" + std::string(word))).kind.has_value());
 
-    // The references are the ones of a HeatSurfaceProperty: the ViewFactorFace, RadiationProp, HeatSurfaceProp,
+    // The references are the ones of a HeatSurfacePointOrLine: the ViewFactorFace, RadiationProp, HeatSurfaceProp,
     // orientation point and system.
     IdVisitor visitor;
     model.table<HeatSurfaceDefaultsTable>().visitReferences(1, visitor);
@@ -714,7 +720,7 @@ TEST_CASE("a HeatSurfaceDefaults holds the defaults of the surface elements and 
     Model resolved = readBulk(
         "HeatSurfaceDefaults;Line;1;2;3;4;5;6;7;0.5;1.5;2.5\n"
         "Node;6\n"
-        "RectFrame2;7\n"
+        "RectFrameByPoints;7\n"
         "HeatSurfaceProp;5\n"
         "RadiationProp;3;0.9\n"
         "RadiationProp;4;0.8\n"
@@ -745,19 +751,20 @@ TEST_CASE("a HeatSurfaceDefaults holds the defaults of the surface elements and 
     expectInvalid("HeatSurfaceDefaults;AreaQuad4;;;;;;;;;;LOW", "direction3");
 }
 
-TEST_CASE("the defaults of a HeatSurfaceDefaults go to the blank fields of the HeatSurfaceSide, HeatSurfaceNodes and "
-          "HeatSurfaceProperty of the deck",
-          "[model][cards][bdyor]")
+TEST_CASE(
+    "the defaults of a HeatSurfaceDefaults go to the blank fields of the HeatSurfaceSide, HeatSurfaceNodes and "
+    "HeatSurfacePointOrLine of the deck",
+    "[model][cards][heatSurfaceDefaults]")
 {
     // The HeatSurfaceDefaults is the last card: its defaults reach the cards that come before it.
     const Model model = readBulk(
         "HeatSurfaceSide;1;10;1\n"
         "HeatSurfaceSide;2;11;2;7;8;9;6\n"
         "HeatSurfaceNodes;3;AreaQuad4;;;;;1;2;3;4\n"
-        "HeatSurfaceProperty;4;5;Line;;;21;22\n"
-        "HeatSurfaceProperty;5;5;Line;;;21;22;23\n"
-        "HeatSurfaceProperty;6;5;Line;;;21;22;;;;;;1.;2.;3.\n"
-        "HeatSurfaceProperty;7;5;Line;3;;21;22\n"
+        "HeatSurfacePointOrLine;4;5;Line;;;21;22\n"
+        "HeatSurfacePointOrLine;5;5;Line;;;21;22;23\n"
+        "HeatSurfacePointOrLine;6;5;Line;;;21;22;;;;;;1.;2.;3.\n"
+        "HeatSurfacePointOrLine;7;5;Line;3;;21;22\n"
         "HeatSurfaceDefaults;AreaQuad4;2;3;4;5;0;30;40;0.5;0.6;0.7");
     // The blank fields take the values of the HeatSurfaceDefaults, the others keep their own.
     const HeatSurfaceSideCard blankEdge = cardAt<HeatSurfaceSideTable>(model, 0);
@@ -769,21 +776,21 @@ TEST_CASE("the defaults of a HeatSurfaceDefaults go to the blank fields of the H
     const HeatSurfaceNodesCard area = cardAt<HeatSurfaceNodesTable>(model);
     REQUIRE((area.frontViewId == 2 && area.backViewId == 3 && area.frontRadiationPropId == 4 &&
              area.backRadiationPropId == 5));
-    // HeatSurfaceProperty: the orientation grid point of the HeatSurfaceDefaults, else its vector (here GO is 30, so
-    // the vector is not used); a grid point or a vector of the card is kept.
-    const HeatSurfacePropertyCard plain = cardAt<HeatSurfacePropertyTable>(model, 0);
+    // HeatSurfacePointOrLine: the orientation grid point of the HeatSurfaceDefaults, else its vector (here
+    // orientationNode is 30, so the vector is not used); a grid point or a vector of the card is kept.
+    const HeatSurfacePointOrLineCard plain = cardAt<HeatSurfacePointOrLineTable>(model, 0);
     REQUIRE((plain.frontViewId == 2 && plain.backRadiationPropId == 5 && plain.orientationNode == 30 &&
              !plain.direction1 && plain.directionFrameId == 0));
-    REQUIRE(cardAt<HeatSurfacePropertyTable>(model, 1).orientationNode == 23);
-    const HeatSurfacePropertyCard ownVector = cardAt<HeatSurfacePropertyTable>(model, 2);
+    REQUIRE(cardAt<HeatSurfacePointOrLineTable>(model, 1).orientationNode == 23);
+    const HeatSurfacePointOrLineCard ownVector = cardAt<HeatSurfacePointOrLineTable>(model, 2);
     REQUIRE((ownVector.orientationNode == 0 && ownVector.direction1 == 1.0 &&
-             ownVector.directionFrameId == 40)); // CE of the HeatSurfaceDefaults goes with a vector
-    REQUIRE(cardAt<HeatSurfacePropertyTable>(model, 3).frontViewId == 3);
+             ownVector.directionFrameId == 40)); // directionFrameId of the HeatSurfaceDefaults goes with a vector
+    REQUIRE(cardAt<HeatSurfacePointOrLineTable>(model, 3).frontViewId == 3);
 
-    // Without a GO the HeatSurfaceDefaults gives its vector, and CE with it.
+    // Without an orientationNode the HeatSurfaceDefaults gives its vector, and directionFrameId with it.
     const Model vector =
-        readBulk("HeatSurfaceProperty;4;5;Line;;;21;22\nHeatSurfaceDefaults;Line;;;;;;;40;0.5;0.6;0.7");
-    const HeatSurfacePropertyCard fromVector = cardAt<HeatSurfacePropertyTable>(vector);
+        readBulk("HeatSurfacePointOrLine;4;5;Line;;;21;22\nHeatSurfaceDefaults;Line;;;;;;;40;0.5;0.6;0.7");
+    const HeatSurfacePointOrLineCard fromVector = cardAt<HeatSurfacePointOrLineTable>(vector);
     REQUIRE((fromVector.orientationNode == 0 && fromVector.direction1 == 0.5 && fromVector.direction2 == 0.6 &&
              fromVector.direction3 == 0.7));
     REQUIRE(fromVector.directionFrameId == 40);
@@ -804,11 +811,12 @@ TEST_CASE("the defaults of a HeatSurfaceDefaults go to the blank fields of the H
 // CrackClosureCrack
 // ---------------------------------------------------------------------------------------------------------------------
 
-TEST_CASE("a negative G1 of a CrackClosureCrack is the TypedListSet3 that lists the points of the crack front",
-          "[model][cards][vcct]")
+TEST_CASE("a negative node1 of a CrackClosureCrack is the TypedIdList that lists the points of the crack front",
+          "[model][cards][crackClosureCrack]")
 {
-    Model model = readBulk(vcct("1", "0.", "0", "-5") + "\n" + vcct("1,2", "0.", "0", "7") +
-                           "\nTypedListSet3;5;Node;7;8;9\nNode;7\nNode;8\nNode;9");
+    Model model =
+        readBulk(crackClosureCrackCard("1", "0.", "0", "-5") + "\n" + crackClosureCrackCard("1,2", "0.", "0", "7") +
+                 "\nTypedIdList;5;Node;7;8;9\nNode;7\nNode;8\nNode;9");
     const CrackClosureCrackCard bySet = cardAt<CrackClosureCrackTable>(model, 0);
     REQUIRE((bySet.nodeSetId == 5 && bySet.nodes.empty()));
     REQUIRE((cardAt<CrackClosureCrackTable>(model, 1).nodeSetId == 0 &&
@@ -823,18 +831,19 @@ TEST_CASE("a negative G1 of a CrackClosureCrack is the TypedListSet3 that lists 
     model.table<CrackClosureCrackTable>().visitReferences(1, visitor);
     REQUIRE(visitor.seen == Seen{{ReferenceTarget::Node, 7}});
     REQUIRE(unresolvedIn(model) == 0);
-    REQUIRE(unresolvedIn(readBulk(vcct("1", "0.", "0", "-5"))) == 1);
+    REQUIRE(unresolvedIn(readBulk(crackClosureCrackCard("1", "0.", "0", "-5"))) == 1);
     Renumbering::apply(model, RenumberSpace::Set, Renumbering::offset(100));
     REQUIRE(cardAt<CrackClosureCrackTable>(model, 0).nodeSetId == 105);
 
-    // Only one TypedListSet3 ID is allowed, and nothing follows it.
-    expectInvalid(vcct("1", "0.", "0", "-5,6"), "node2");
-    expectInvalid(vcct("1", "0.", "0", "-5,Through,9"), "node2");
+    // Only one TypedIdList ID is allowed, and nothing follows it.
+    expectInvalid(crackClosureCrackCard("1", "0.", "0", "-5,6"), "node2");
+    expectInvalid(crackClosureCrackCard("1", "0.", "0", "-5,Through,9"), "node2");
 }
 
-TEST_CASE("a CrackClosureCrack names its four tables, its set and its points, and the crack set is an ID shared by "
-          "cards",
-          "[model][cards][vcct]")
+TEST_CASE(
+    "a CrackClosureCrack names its four tables, its set and its points, and the crack set is an ID shared by "
+    "cards",
+    "[model][cards][crackClosureCrack]")
 {
     Model model = readBulk(fullCrackClosureCrack() + "\n" + TABLES + "Node;41\nNode;63\nNode;42");
     IdVisitor visitor;
@@ -849,7 +858,7 @@ TEST_CASE("a CrackClosureCrack names its four tables, its set and its points, an
                                  {ReferenceTarget::Node, 63}});
     REQUIRE(unresolvedIn(model) == 0);
     // A table and a single point that nothing defines are reported, the ends of a range are not.
-    REQUIRE(unresolvedIn(readBulk(vcct("1", "0.", "5", "7,Through,9,10"))) == 2);
+    REQUIRE(unresolvedIn(readBulk(crackClosureCrackCard("1", "0.", "5", "7,Through,9,10"))) == 2);
 
     Renumbering::apply(model, RenumberSpace::MaterialTable, Renumbering::offset(100));
     Renumbering::apply(model, RenumberSpace::Node, Renumbering::offset(1000));
@@ -860,31 +869,33 @@ TEST_CASE("a CrackClosureCrack names its four tables, its set and its points, an
     REQUIRE(moved.setId == 204); // the crack set is not a node
     REQUIRE(unresolvedIn(model) == 0);
 
-    // Many cracks share a set ID (IDCR numbers them); the set space is the one of the Case Control CrackClosureCrack.
-    REQUIRE_NOTHROW(readBulk(vcct("204,1", "0.", "0", "1") + "\n" + vcct("204,2", "0.", "0", "2")));
+    // Many cracks share a set ID (crackId numbers them); the set space is the one of the Case Control
+    // CrackClosureCrack.
+    REQUIRE_NOTHROW(readBulk(crackClosureCrackCard("204,1", "0.", "0", "1") + "\n" +
+                             crackClosureCrackCard("204,2", "0.", "0", "2")));
 
-    expectInvalid(vcct("0", "0.", "0", "1"), "setId");
-    expectInvalid(vcct("-4", "0.", "0", "1"), "setId");
-    expectInvalid(vcct("1,0", "0.", "0", "1"), "crackId");
-    expectInvalid(vcct("1,-2", "0.", "0", "1"), "crackId");
-    expectInvalid(vcct("1,1,-1", "0.", "0", "1"), "propagationKind");
-    expectInvalid(vcct("1,1,0,-1", "0.", "0", "1"), "growthMethod");
-    expectInvalid(vcct("1,1,0,2,-1", "0.", "0", "1"), "incrementMethod");
-    expectInvalid(vcct("1,1,0,2,1,-1", "0.", "0", "1"), "growthCriterion");
-    expectInvalid(vcct("1,1,LOW", "0.", "0", "1"), "propagationKind");
-    expectInvalid(vcct("1", "LOW", "0", "1"), "growthIncrement");
-    expectInvalid(vcct("1", "0.,LOW", "0", "1"), "growthResistance");
-    expectInvalid(vcct("1", "0.,0.,,,,,LOW", "0", "1"), "growthResistanceII");
-    expectInvalid(vcct("1", "0.,0.,,,,,0.,LOW", "0", "1"), "growthResistanceIII");
-    expectInvalid(vcct("1", "0.", "-1", "1"), "growthIncrementTableId");
-    expectInvalid(vcct("1", "0.", "0,-1", "1"), "growthResistanceTableId");
-    expectInvalid(vcct("1", "0.", "0,0,,,,,-1", "1"), "growthResistanceIITableId");
-    expectInvalid(vcct("1", "0.", "0,0,,,,,0,-1", "1"), "growthResistanceIIITableId");
+    expectInvalid(crackClosureCrackCard("0", "0.", "0", "1"), "setId");
+    expectInvalid(crackClosureCrackCard("-4", "0.", "0", "1"), "setId");
+    expectInvalid(crackClosureCrackCard("1,0", "0.", "0", "1"), "crackId");
+    expectInvalid(crackClosureCrackCard("1,-2", "0.", "0", "1"), "crackId");
+    expectInvalid(crackClosureCrackCard("1,1,-1", "0.", "0", "1"), "propagationKind");
+    expectInvalid(crackClosureCrackCard("1,1,0,-1", "0.", "0", "1"), "growthMethod");
+    expectInvalid(crackClosureCrackCard("1,1,0,2,-1", "0.", "0", "1"), "incrementMethod");
+    expectInvalid(crackClosureCrackCard("1,1,0,2,1,-1", "0.", "0", "1"), "growthCriterion");
+    expectInvalid(crackClosureCrackCard("1,1,LOW", "0.", "0", "1"), "propagationKind");
+    expectInvalid(crackClosureCrackCard("1", "LOW", "0", "1"), "growthIncrement");
+    expectInvalid(crackClosureCrackCard("1", "0.,LOW", "0", "1"), "growthResistance");
+    expectInvalid(crackClosureCrackCard("1", "0.,0.,,,,,LOW", "0", "1"), "growthResistanceII");
+    expectInvalid(crackClosureCrackCard("1", "0.,0.,,,,,0.,LOW", "0", "1"), "growthResistanceIII");
+    expectInvalid(crackClosureCrackCard("1", "0.", "-1", "1"), "growthIncrementTableId");
+    expectInvalid(crackClosureCrackCard("1", "0.", "0,-1", "1"), "growthResistanceTableId");
+    expectInvalid(crackClosureCrackCard("1", "0.", "0,0,,,,,-1", "1"), "growthResistanceIITableId");
+    expectInvalid(crackClosureCrackCard("1", "0.", "0,0,,,,,0,-1", "1"), "growthResistanceIIITableId");
     expectInvalid("CrackClosureCrack;1;;;;;;0.;;;;0", "node1");      // a crack front is required
     expectInvalid("CrackClosureCrack;1;;;;;;0.;;;;0;;;;0", "node1"); // a grid point is positive
-    expectInvalid(vcct("1", "0.", "0", "5,Through"), "Through");
-    expectInvalid(vcct("1", "0.", "0", "5,By,2"), "By");
-    expectInvalid(vcct("1", "0.", "0", "5,Through,9,By,0"), "By");
-    expectInvalid(vcct("1", "0.", "0", "5,Through,9,By,-1"),
+    expectInvalid(crackClosureCrackCard("1", "0.", "0", "5,Through"), "Through");
+    expectInvalid(crackClosureCrackCard("1", "0.", "0", "5,By,2"), "By");
+    expectInvalid(crackClosureCrackCard("1", "0.", "0", "5,Through,9,By,0"), "By");
+    expectInvalid(crackClosureCrackCard("1", "0.", "0", "5,Through,9,By,-1"),
                   "By"); // the increment goes from the first to the last point
 }

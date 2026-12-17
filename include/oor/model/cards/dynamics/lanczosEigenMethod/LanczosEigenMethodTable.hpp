@@ -21,8 +21,8 @@ struct LanczosEigenMethodFormat
 };
 
 // All the LanczosEigenMethod cards. The ID is a method ID, in the ID space that RealEigenMethod shares
-// (IdSpace::Method). A blank V1, V2 or SHFSCL is NaN in its column; the frequencies of the segments are a list per card
-// in CSR form.
+// (IdSpace::Method). A blank lowerFrequency, upperFrequency or shiftScale is NaN in its column; the frequencies of the
+// segments are a list per card in CSR form.
 class LanczosEigenMethodTable final : public TypedTable<LanczosEigenMethodTable, LanczosEigenMethodCard>
 {
 public:

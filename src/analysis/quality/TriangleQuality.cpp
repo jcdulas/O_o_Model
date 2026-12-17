@@ -8,8 +8,8 @@
 //   skew           90 degrees less the smallest angle between a median and the side it falls on, so that an
 //                  equilateral triangle has 0 (the quadrilateral's rule on the middles of the sides: the line
 //                  from a vertex to the middle of the opposite side against the line that joins the middles of
-//                  the other two sides). The format reference calls the smallest vertex angle the skew of a triangle
-//                  (GEOMCHECK T3_SKEW): that is `minAngle`.
+//                  the other two sides). The format calls the smallest vertex angle the skew of a triangle
+//                  (GeometryCheck T3_SKEW): that is `minAngle`.
 //   Jacobian       the mapping of the reference triangle (L2, L3) by the quadratic shape functions, at the three
 //                  corners and the centroid; its determinant is the cross product of the two tangents along the
 //                  normal of the corners (twice the area for a straight-edged triangle, which has the same value

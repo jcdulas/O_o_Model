@@ -39,12 +39,12 @@ inline constexpr std::size_t QUALITY_CHECK_COUNT = 10;
 [[nodiscard]] const std::vector<QualityCheck>& allQualityChecks();
 
 // clang-format off
-// The tolerances of the element geometry tests of the GeometryCheck statement (format reference GEOMCHECK). The
+// The tolerances of the element geometry tests of the GeometryCheck statement (GeometryCheck). The
 // defaults are the format's; fromModel() gives the ones the deck's own GeometryCheck statements change. A tolerance is
 // named by its keyword in the model file (QuadSkewLimit, TetrahedronAspectRatioLimit, ...), whatever the case of its
 // letters.
 //
-// How each keyword is used (the format reference says which elements it applies to; here a Quad keyword applies to
+// How each keyword is used (the format says which elements it applies to; here a Quad keyword applies to
 // every quadrilateral shell and a Triangle keyword to every triangle shell, the ones of a solid shape to the solids of
 // that shape: Shape below is Tetrahedron, Pentahedron, Hexahedron or Pyramid). An element fails a test when:
 //
@@ -54,7 +54,7 @@ inline constexpr std::size_t QUALITY_CHECK_COUNT = 10;
 //   QuadWarpLimit      warp > tolerance
 //   QuadMinAngle       minAngle < tolerance
 //   QuadMaxAngle       maxAngle > tolerance
-//   TriangleMinAngle   minAngle < tolerance (the format reference tests the skew of a triangle, which it defines as
+//   TriangleMinAngle   minAngle < tolerance (the format tests the skew of a triangle, which it defines as
 //                      its smallest vertex angle)
 //   TriangleMaxAngle   maxAngle > tolerance
 //   ShapeAspectRatioLimit            aspectRatio > tolerance

@@ -121,10 +121,10 @@
     "DesignControlSurface": {
       "controlSurfaceLabel": "Literal"
     },
-    "DesignElemRelation1": {
+    "DesignElemRelationLinear": {
       "kind": "CardType"
     },
-    "DesignElemRelation2": {
+    "DesignElemRelationEquation": {
       "constantLabel": "Literal",
       "kind": "CardType"
     },
@@ -132,35 +132,35 @@
       "label": "Literal",
       "targetCard": "CardType"
     },
-    "DesignLoadRelation1": {
+    "DesignLoadRelationLinear": {
       "kind": "CardType"
     },
-    "DesignMatRelation1": {
+    "DesignMatRelationLinear": {
       "kind": "CardType"
     },
-    "DesignMatRelation2": {
+    "DesignMatRelationEquation": {
       "constantLabel": "Literal",
       "kind": "CardType"
     },
     "DesignOptimParams": {
       "parameterName": "Literal"
     },
-    "DesignPropRelation1": {
+    "DesignPropRelationLinear": {
       "kind": "CardType"
     },
-    "DesignPropRelation2": {
+    "DesignPropRelationEquation": {
       "constantLabel": "Literal",
       "kind": "CardType"
     },
-    "DesignResp1": {
+    "DesignRespStructural": {
       "entryLabel": "Literal",
       "ownerKind": "CardType"
     },
-    "DesignResp2": {
+    "DesignRespCombined": {
       "entryLabel": "Literal",
       "constantLabel": "Literal"
     },
-    "DesignResp3": {
+    "DesignRespUserRoutine": {
       "entryLabel": "Literal",
       "groupName": "Literal",
       "constantLabel": "Literal",
@@ -307,7 +307,7 @@
       "entryName": "Literal",
       "label": "Literal"
     },
-    "MonitorElemLoad2": {
+    "MonitorElemLoad": {
       "entryName": "Literal",
       "label": "Literal",
       "kind": "CardType"
@@ -318,11 +318,11 @@
       "memberName": "Literal",
       "textAttribute": "Literal"
     },
-    "MonitorIntegratedLoad1": {
+    "MonitorIntegratedLoad": {
       "entryName": "Literal",
       "label": "Literal"
     },
-    "MonitorNodeForceSum3": {
+    "MonitorNodeForceSum": {
       "entryName": "Literal",
       "label": "Literal"
     },
@@ -346,13 +346,13 @@
     "NonStructMass": {
       "type": "CardType"
     },
-    "NonStructMass1": {
+    "NonStructMassList": {
       "type": "CardType"
     },
     "NonStructMassLumped": {
       "type": "CardType"
     },
-    "NonStructMassLumped1": {
+    "NonStructMassLumpedList": {
       "type": "CardType"
     },
     "NonlinearHarmonicSolverParams": {
@@ -401,11 +401,11 @@
       "ellipsoidName": "Literal",
       "programName": "Literal"
     },
-    "SuperelementDesignResp2": {
+    "SuperelementDesignRespCombined": {
       "entryLabel": "Literal",
       "constantLabel": "Literal"
     },
-    "SuperelementDesignResp3": {
+    "SuperelementDesignRespUserRoutine": {
       "entryLabel": "Literal",
       "groupName": "Literal",
       "constantLabel": "Literal",
@@ -420,7 +420,7 @@
     "SuperelementUserDofSet": {
       "setName": "Literal"
     },
-    "SuperelementUserDofSet1": {
+    "SuperelementUserDofSetList": {
       "setName": "Literal"
     },
     "TableUserRoutine": {
@@ -444,7 +444,7 @@
     "UserDofSet": {
       "setName": "Literal"
     },
-    "UserDofSet1": {
+    "UserDofSetList": {
       "setName": "Literal"
     },
     "UserDefined1Attributes": {

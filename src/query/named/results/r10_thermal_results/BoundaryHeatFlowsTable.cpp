@@ -28,7 +28,7 @@ protected:
             wanted.insert(elements->begin(), elements->end());
         RowAccumulator accumulator;
         const std::int16_t provider = accumulator.addProvider("stored table", false);
-        for (const char* name : {"HeatSurfaceSide", "HeatSurfaceNodes", "HeatSurfaceProperty"})
+        for (const char* name : {"HeatSurfaceSide", "HeatSurfaceNodes", "HeatSurfacePointOrLine"})
         {
             std::vector<TableRef> tables = context.elementTables(results::ResultKind::HeatFlows, name, false);
             sortTables(tables);
@@ -91,7 +91,8 @@ private:
         info.family = "R10";
         info.resultQuery = true;
         info.description =
-            "The heat that flows through each surface element (HeatSurfaceSide, HeatSurfaceNodes, HeatSurfaceProperty) "
+            "The heat that flows through each surface element (HeatSurfaceSide, HeatSurfaceNodes, "
+            "HeatSurfacePointOrLine) "
             "of a heat transfer analysis, "
             "one row for "
             "each subcase, step and element: the applied flux, the free and the forced convection, the radiation and "

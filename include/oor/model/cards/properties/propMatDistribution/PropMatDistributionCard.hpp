@@ -10,35 +10,32 @@
 namespace oor::model
 {
 
-// One PropMatDistribution card: a spatial distribution of one material of a property. For each element it lists (EIDi)
-// the material (MIDVi) that replaces the material number MIDNUM of the property PID, so the elements of one property
-// can be made of different materials.
+// One PropMatDistribution card: a spatial distribution of one material of a property. For each element it lists
+// (elemId<i>) the material (elemMatId<i>) that replaces the material number materialIndex of the property propId, so
+// the elements of one property can be made of different materials.
 //
-// Card layout: PropMatDistribution  ID  TYPE  PID  MIDNUM                       fields 1 to 4
-//                                  EID1  MIDV1  EID2  MIDV2  EID3  MIDV3  EID4  MIDV4  fields 9 to 16
-//                                  EID5  MIDV5  EID6  MIDV6  ...               fields 17 on
+// Record: PropMatDistribution;id;type;propId;materialIndex;<entries: elemId;elemMatId>
 // Four pairs make a line and a card goes on for as many lines as it has pairs; fields 5 to 8 are blank cells of the
-// layout.
 //
-// ID is the number of the entry, unique among the PropMatDistribution cards only. TYPE is the card name of the property
-// (the same ten as the PropDistribution: BarProp, BeamProp, BeamProp3, CompProp, CompPropGlobal, RodProp,
-// ShearPanelProp, ShellProp, SolidProp or TubeProp) and PID names a property of that kind. MIDNUM says which of the
-// materials of the property is replaced: a RodProp has one, so 1 is right; a ShellProp has MID1 to MID4, so 3 replaces
-// MID3; for a CompProp or CompPropGlobal it is the number of the ply, counted from 1 in the order of the stack and not
-// the GPLYID. The format gives it the range 0 and up and the default 1, which the card keeps (the property decides what
-// a number means, and the card cannot see its property). Each MIDV is a material; the format asks for a MATi that is
-// unique among the MATi cards.
+// ID is the number of the entry, unique among the PropMatDistribution cards only. type is the card name of the property
+// (the same ten as the PropDistribution: BarProp, BeamProp, Beam3Prop, CompProp, CompPropGlobal, RodProp,
+// ShearPanelProp, ShellProp, SolidProp or TubeProp) and propId names a property of that kind. materialIndex says which
+// of the materials of the property is replaced: a RodProp has one, so 1 is right; a ShellProp has matId1 to matId4, so
+// 3 replaces matId3; for a CompProp or CompPropGlobal it is the number of the ply, counted from 1 in the order of the
+// stack and not the globalPlyId. The format gives it the range 0 and up and the default 1, which the card keeps (the
+// property decides what a number means, and the card cannot see its property). Each elemMatId is a material; the format
+// asks for a material that is unique among the material cards.
 //
-// A card with no pair gives the elements nothing, so the property keeps its own materials: the card is kept.
-// An element is listed at most once in a card; that another PropMatDistribution of the same PID and MIDNUM does not
-// list it again is a rule between cards that the card cannot see.
+// A card with no pair gives the elements nothing, so the property keeps its own materials: the card is kept. An element
+// is listed at most once in a card; that another PropMatDistribution of the same propId and materialIndex does not list
+// it again is a rule between cards that the card cannot see.
 struct PropMatDistributionCard
 {
     base::EntityId id = 0; // unique among the PropMatDistribution cards
     DistributedPropertyType type = DistributedPropertyType::ShellProp;
     base::EntityId propId = 0;
     std::int32_t materialIndex = 1;
-    std::vector<std::pair<base::EntityId, base::EntityId>> entries; // (EID, MIDV)
+    std::vector<std::pair<base::EntityId, base::EntityId>> entries; // (elemId, elemMatId)
 
     [[nodiscard]] bool operator==(const PropMatDistributionCard&) const noexcept = default;
 };

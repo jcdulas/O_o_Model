@@ -2,6 +2,7 @@
 
 #include "oor/base/errors/Errors.hpp"
 #include "oor/base/text/TextUtilities.hpp"
+#include "oor/model/format/FormerNames.hpp"
 
 #include <algorithm>
 #include <optional>
@@ -101,8 +102,8 @@ const ResultContainer& ResultTables::elementContainer(ResultKind kind, std::stri
                                                       ResultVariant variant) const
 {
     static const ResultContainer NONE;
-    const auto found =
-        m_containers.find(Key{static_cast<int>(variant), static_cast<int>(kind), std::string(elementName)});
+    const auto found = m_containers.find(
+        Key{static_cast<int>(variant), static_cast<int>(kind), model::currentResultName(std::string(elementName))});
     return found == m_containers.end() ? NONE : found->second;
 }
 

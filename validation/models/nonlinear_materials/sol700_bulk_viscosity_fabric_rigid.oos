@@ -4,8 +4,8 @@
 # (SOL 700)
 #
 # Covers:
-#   - cards: MATBV MATFAB MATRIG (with MAT1 PSOLID PSHELL1 TLOAD1 DAREA
-#     TABLED1 TSTEPNL)
+#   - cards: BulkViscosityMat FabricMat RigidMat (with IsoMat SolidProp ShellPropNodal TransientTableLoad DynamicLoadScale
+#     TableDynamic NonlinearTimeSteps)
 #   - solution: SOL 700 (explicit nonlinear transient, 1 ms)
 #   - outputs: none that O_o_Model decodes (the explicit solver writes its
 #     own result files)
@@ -13,8 +13,8 @@
 #   - a steel block with bulk viscosity pushed on its top face, a fabric
 #     membrane pulled at its centre and a rigid block thrown along X
 #   - SOL 700 needs the explicit solver of SOL 700 and its
-#     licence; the Case Control and Bulk Data use only the entries the format reference
-#     lists as available in SOL 700 (no PARAM, no output request)
+#     licence; the Case Control and Bulk Data use only the entries the format
+#     lists as available in SOL 700 (no Parameter no output request)
 # Written for this project, to exercise the reader.
 # How to run it, what to bring back: validation/models/README.md.
 # ============================================================================
@@ -28,7 +28,7 @@ NonlinearTimeStepSelection;1
 [model]
 # Units: mm, N, tonne, s, MPa.
 #
-# Block 1: steel (MAT1) with the bulk viscosity of MATBV (DYNA type, the
+# Block 1: steel (IsoMat) with the bulk viscosity of BulkViscosityMat (ExternalExplicitProgram type, the
 # quadratic and linear coefficients), clamped on its base and pushed down
 # on its top face.
 IsoMat;1;2.1E+5;;0.3;7.85E-9
@@ -48,8 +48,8 @@ DynamicLoadScale;10;105;3;-2500.
 DynamicLoadScale;10;106;3;-2500.
 DynamicLoadScale;10;107;3;-2500.
 DynamicLoadScale;10;108;3;-2500.
-# Membrane 2: a 50 x 50 mm woven fabric (MATFAB, warp along X and weft along
-# Y, no coating) of four CQUAD4 with a 0.3 mm membrane PSHELL1, clamped on
+# Membrane 2: a 50 x 50 mm woven fabric (FabricMat, warp along X and weft along
+# Y, no coating) of four ShellQuad4 with a 0.3 mm membrane ShellPropNodal, clamped on
 # its edges and pulled along Z at its centre.
 FabricMat;2;8.5E-10;;;;;;;216.;;;1.;0.;0.;216.;;;0.;1.;0.
 ShellPropNodal;2;2;Membrane;;;;;;0.3;0.3;0.3;0.3
@@ -68,7 +68,7 @@ ShellQuad4;203;2;204;205;208;207
 ShellQuad4;204;2;205;206;209;208
 SinglePointConstrList;1;123456;201;202;203;204;206;207;208;;;;;;;;209
 DynamicLoadScale;10;205;3;5.
-# Block 3: a rigid steel block (PSOLID naming a MATRIG) with an initial
+# Block 3: a rigid steel block (SolidProp naming a RigidMat) with an initial
 # velocity of 1000 mm/s along X; mass, centre of gravity and inertia are
 # computed from the density and the mesh.
 RigidMat;3;7.85E-9;2.1E+5;0.3;;;;;;;;;;;;1.E+3;0.;0.;0.;0.;0.
@@ -82,8 +82,8 @@ Node;306;;110.;0.;10.
 Node;307;;110.;10.;10.
 Node;308;;100.;10.;10.
 SolidHexa;300;3;301;302;303;304;305;306;307;308
-# The forces of DAREA set 10 ramp up over 1 ms; 100 output steps of 10
+# The forces of DynamicLoadScale set 10 ramp up over 1 ms; 100 output steps of 10
 # microseconds.
-TransientTableLoad1;1;10;;;0;11
-TableDynamic1;11;;;0.;0.;0.001;1.;EndTable
+TransientTableLoad;1;10;;;0;11
+TableDynamic;11;;;0.;0.;0.001;1.;EndTable
 NonlinearTimeSteps;1;100;1.E-5

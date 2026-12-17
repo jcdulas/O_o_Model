@@ -10,14 +10,13 @@ namespace oor::model
 
 // One ContactBodyParams card: the parameters of a contact body (SOLs 101 and 400): friction, spline smoothing of the
 // surface, check of the contact conditions, heat transfer coefficients, as (name, value) pairs. The format
-// lists the names. A ContactBody1, ContactFaceRegion or ContactNodeRegion names the card by its BPID.
+// lists the names. A ContactBodyWithParams, ContactFaceRegion or ContactNodeRegion names the card by its bodyParamsId.
 //
-// Card layout: ContactBodyParams  PID  (blank)  PARAM1  VAL1  PARAM2  VAL2  PARAM3  VAL3  / PARAM4  VAL4  PARAM5  VAL5
-//                                 ...
+// Record: ContactBodyParams;id;<parameters: parameterName;parameterValue>
 // (the pairs go on in the continuation lines).
 struct ContactBodyParamsCard
 {
-    base::EntityId id = 0;                // PID
+    base::EntityId id = 0;                // id
     std::vector<ContactParameter> params; // in the order of the card
 };
 

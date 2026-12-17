@@ -25,7 +25,8 @@ std::optional<DamperDofInlineExplicitCard> DamperDofInlineExplicitFormat::read(F
     card.components1 = sortedDigitSet(reader, reader.integer(4, "components1", 0), "components1");
     card.node2 = reader.integer(5, "node2", 0);
     card.components2 = sortedDigitSet(reader, reader.integer(6, "components2", 0), "components2");
-    // The format reference leaves fields 7 and 8 empty: CORD and FOLLOW are the fields of the continuation line.
+    // The format leaves fields 7 and 8 empty: coordinate system and follow are the fields of the continuation
+    // line.
     requireBlankFields(reader, {7, 8}, FIELD_FOLLOW);
     card.frameId = reader.integer(FIELD_FRAME_ID, "frameId", 0);
     card.follow = readScalarFollow(reader, FIELD_FOLLOW);
@@ -120,7 +121,7 @@ void DamperDofInlineExplicitTable::keepRows(const std::vector<std::uint32_t>& ro
 
 void DamperDofInlineExplicitTable::visitReferences(std::uint32_t row, ReferenceVisitor& visitor)
 {
-    // G1 and G2 are grid points or scalar points (0: ground); a scalar point may be one no ScalarPoint defines.
+    // node1 and node2 are grid points or scalar points (0: ground); a scalar point may be one no ScalarPoint defines.
     if (const base::EntityId node1 = m_node1.get(row); node1 > 0)
         m_node1.set(row, visitor.visit("node1", ReferenceTarget::ScalarOrGridPoint, node1));
     if (const base::EntityId node2 = m_node2.get(row); node2 > 0)

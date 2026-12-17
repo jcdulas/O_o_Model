@@ -8,8 +8,8 @@ namespace oor::analysis
 namespace
 {
 
-// format reference, ShellProp MID4: it must be blank unless MID1 and MID2 are both given, and it may not equal either
-// of them.
+// format, ShellProp couplingMatId: it must be blank unless membraneMatId and bendingMatId are both given, and it may
+// not equal either of them.
 class ShellPropCouplingCheck final : public ValidationCheck
 {
 public:

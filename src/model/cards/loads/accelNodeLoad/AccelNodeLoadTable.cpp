@@ -9,7 +9,7 @@ namespace oor::model
 namespace
 {
 
-// The grid points start on the second line; a run goes up and BY is allowed.
+// The grid points start on the second line; a run goes up and By is allowed.
 constexpr int FIRST_GRID_FIELD = 9;
 constexpr ContactRunRules RULES{true, false};
 

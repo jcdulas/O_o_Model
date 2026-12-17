@@ -37,7 +37,7 @@ std::optional<CardProblem> BarArbitrarySectionPropFormat::check(const BarArbitra
         return problem;
     if (const auto problem = checkSectionItems(card.items, card.form, BAR_SECTION_KEYS))
         return problem;
-    // The mass is given in the field or in the text, not in both (the format reference lists it in both places).
+    // The mass is given in the field or in the text, not in both (the format lists it in both places).
     if (card.nonStructMass != 0.0)
     {
         for (const ArbitrarySectionItem& item : card.items)
@@ -90,7 +90,7 @@ void BarArbitrarySectionPropTable::visitReferences(std::uint32_t row, ReferenceV
 {
     BarArbitrarySectionPropCard& card = m_cards.edit(row);
     visitId(visitor, "matId", ReferenceTarget::Material, card.matId);
-    // The IdListSet1 or TypedListSet3 of OUTP, INP and BRP, and the POINTs of PT=().
+    // The IdList or TypedIdList of OUTP, INP and BRP, and the GeomPoint cards of PT=().
     visitSectionItems(card.items, visitor);
 }
 

@@ -10,17 +10,18 @@
 namespace oor::model
 {
 
-// The words the keyword lines of a PlaneCompProp allow: a plane composite is plane strain (COMPS, the
-// default) or axisymmetric (AXCOMP), for the structure and for the heat; the integration code goes with the number of
-// grids (L for the 4-node quadrilateral, Q for the 8-node one). The first word of each list is the one the format
-// reference underlines, the default of a line that is not in the card.
+// The words the keyword lines of a PlaneCompProp allow: a plane composite is plane strain (PlaneStrainComposite, the
+// default) or axisymmetric (AxisymComposite), for the structure and for the heat; the integration code goes with the
+// number of grids (Linear for the 4-node quadrilateral, Quadratic for the 8-node one). The first word of each list is
+// the one the format
+//  underlines, the default of a line that is not in the card.
 inline constexpr std::array<ElementBehavior, 2> PLANE_COMP_PROP_BEHAVIORS{ElementBehavior::PlaneStrainComposite,
                                                                           ElementBehavior::AxisymmetricComposite};
 inline constexpr std::array<IntegrationScheme, 1> PLANE_COMP_PROP_LINEAR{IntegrationScheme::Linear};
 inline constexpr std::array<IntegrationScheme, 1> PLANE_COMP_PROP_QUADRATIC{IntegrationScheme::Quadratic};
 
-// The keyword lines of the card, in the order of `PlaneCompPropCard::groups`: C4 (four corner grids) and C8 (four
-// corner grids and four midside grids).
+// The keyword lines of the card, in the order of `PlaneCompPropCard::groups`: FourNodeElems (four corner grids) and
+// EightNodeElems (four corner grids and four midside grids).
 inline constexpr std::size_t PLANE_COMP_PROP_C4 = 0;
 inline constexpr std::size_t PLANE_COMP_PROP_C8 = 1;
 
@@ -45,10 +46,10 @@ inline constexpr std::array<BehaviorRules, 2> PLANE_COMP_PROP_GROUPS{
                   .heatIntegrations = PLANE_COMP_PROP_QUADRATIC}};
 
 // One ply of a PlaneCompProp: the global ply ID, the material, the thickness (a fraction of the element thickness when
-// DIRECT is positive, the actual thickness when it is negative) and the orientation angle.
+// direction is positive, the actual thickness when it is negative) and the orientation angle.
 struct PlaneCompPropPly
 {
-    base::EntityId globalId = 0; // IDi, unique in the card
+    base::EntityId globalId = 0; // globalPlyId<i>, unique in the card
     base::EntityId matId = 0;
     double thickness = 0.0;
     double thetaInDegrees = 0.0;
@@ -56,24 +57,23 @@ struct PlaneCompPropPly
     [[nodiscard]] bool operator==(const PlaneCompPropPly&) const noexcept = default;
 };
 
-// One PlaneCompProp card (SOL 400): the property of a plane strain or axisymmetric composite, which a PlaneStrainQuad,
-// ShellQuad4, ShellQuad8 or AxisymQuad names. Its plies have global ply IDs, shared with the CompPropGlobal and
+// One PlaneCompProp card (SOL 400): the property of a plane strain or axisymmetric composite, which a PlaneStrainQuad9,
+// ShellQuad4, ShellQuad8 or AxisymQuad9 names. Its plies have global ply IDs, shared with the CompPropGlobal and
 // CompSolidPropNonlinear plies.
 //
-// Card layout (the lines after the first may come as shown or, for the two keyword lines, in any order):
-//   PlaneCompProp   PID    DIRECT  THICKOP SB  ANAL
-//                   "C4"   BEH4    INT4    BEH4H  INT4H
-//                   "C8"   BEH8    INT8    BEH8H  INT8H
-//                   ID1    MID1    T1      THETA1         one line for each ply, bottom ply first
-//                   ID2    MID2    T2  THETA2
+// Record: PlaneCompProp;id;direction;thicknessOption;bondAllowable;analysisType;<keyed sections>
+//   FourNodeElems;behavior4;integration4;heatBehavior4;heatIntegration4
+//   EightNodeElems;behavior8;integration8;heatBehavior8;heatIntegration8
+//   (blank key);globalPlyId;plyMatId;thickness;materialAngle
 //
-// DIRECT is 1 or 2 (default 1) for the direction of the layers, negative when the thicknesses are actual lengths and
-// not fractions. THICKOP is the out-of-plane thickness (default 1.0). SB, the allowable interlaminar shear stress of
-// the bond, has no default: a blank one is `std::nullopt`. ANAL is IS, IH or ISH, the default.
+// direction is 1 or 2 (default 1) for the direction of the layers, negative when the thicknesses are actual lengths and
+// not fractions. thicknessOption is the out-of-plane thickness (default 1.0). bondAllowable, the allowable interlaminar
+// shear stress of the bond, has no default: a blank one is `std::nullopt`. analysisType is ImplicitStructural,
+// ImplicitHeat or ImplicitStructuralHeat, the default.
 //
 // A keyword line that is not in the card gets the defaults of its keyword, so `groups` always holds both lines resolved
 // and a line is written only when a word of it is not the default. A card has at least one ply, with distinct IDs. The
-// format reference asks that fractions add up to 1.0 and that a PlaneCompProp has an ID no other property has: rules
+// format asks that fractions add up to 1.0 and that a PlaneCompProp has an ID no other property has: rules
 // between values and between cards, left to the checks of the model. This is a primary property: the card has the ID of
 // the property space.
 struct PlaneCompPropCard

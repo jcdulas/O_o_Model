@@ -1,6 +1,6 @@
 // The edits of a query result: the changes made to a column, the editable table with its read-only columns,
-// the matching of an update by key, and the plan of an apply (cards found by key, positions turned back into the CP
-// system).
+// the matching of an update by key, and the plan of an apply (cards found by key, positions turned back into the
+// positionFrameId system).
 
 #include "oor/analysis/coordinates/BasicPositionCache.hpp"
 #include "oor/model/cards/nodes/node/NodeTable.hpp"
@@ -358,17 +358,17 @@ namespace
 std::shared_ptr<model::Model> gridModel()
 {
     return std::make_shared<model::Model>(
-        readModelText("RectFrame2;1;;0.;0.;0.;0.;0.;1.;1.;0.;0.\n"
-                      "CylindricalFrame2;2;1;1.;0.;0.;1.;0.;1.;2.;0.;0.\n"
-                      "SphericalFrame2;3;;0.;0.;0.;0.;0.;1.;1.;0.;0.\n"
+        readModelText("RectFrameByPoints;1;;0.;0.;0.;0.;0.;1.;1.;0.;0.\n"
+                      "CylindricalFrameByPoints;2;1;1.;0.;0.;1.;0.;1.;2.;0.;0.\n"
+                      "SphericalFrameByPoints;3;;0.;0.;0.;0.;0.;1.;1.;0.;0.\n"
                       "Node;1;;1.;2.;3.\n"
                       "Node;2;2;2.;30.;4.\n"
                       "Node;3;3;5.;60.;20.\n"
                       "Node;4;;7.;8.;9.\n"));
 }
 
-// The table of the grid points of a model as a query would make it: the CP coordinates stored, the basic position
-// computed.
+// The table of the grid points of a model as a query would make it: the positionFrameId coordinates stored, the basic
+// position computed.
 std::shared_ptr<q::QueryTable> nodeTable(const std::shared_ptr<model::Model>& model)
 {
     const model::NodeTable& grids = model->table<model::NodeTable>();
@@ -461,7 +461,7 @@ TEST_CASE("a position is editable only when every row is a grid point", "[query]
     table->setOrigin(origin);
     q::EditableTable edit(table);
     CHECK_FALSE(edit.editability("x").editable);
-    CHECK_THAT(edit.editability("x").reason, ContainsSubstring("GRID"));
+    CHECK_THAT(edit.editability("x").reason, ContainsSubstring("Node"));
     CHECK_THROWS_AS(edit.setCell(edit.columnIndex("x"), 0, q::CellValue::ofReal(1.0)), q::ReadOnlyColumnError);
 }
 

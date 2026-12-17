@@ -18,7 +18,7 @@ std::optional<ForcedConvectionCard> ForcedConvectionFormat::read(FieldReader& re
     card.massFlowNode = reader.integer(4, "massFlowNode", 0);
     card.ambientNode1 = reader.requiredInteger(5, "ambientNode1");
     card.ambientNode2 =
-        reader.integer(6, "ambientNode2", card.ambientNode1); // format reference: the default of TA2 is TA1
+        reader.integer(6, "ambientNode2", card.ambientNode1); // format: the default of ambientNode2 is ambientNode1
     card.massFlowFactor = reader.real(7, "massFlowFactor", 1.0);
     requireUnusedBlank(reader, {}, 7);
     if (!reader.failed())
@@ -44,7 +44,7 @@ std::optional<CardProblem> ForcedConvectionFormat::check(const ForcedConvectionC
         return CardProblem{"card.bad-id", std::string(CardProblem::FIELD) + " cannot be negative", "ambientNode2"};
     if (!(card.massFlowFactor >= 0.0))
         return CardProblem{"card.bad-value", std::string(CardProblem::FIELD) + " cannot be negative", "massFlowFactor"};
-    // with no control point the mass flow rate comes from MDOT.
+    // with no control point the mass flow rate comes from massFlowFactor.
     if (card.massFlowNode == 0 && !(card.massFlowFactor > 0.0))
         return CardProblem{"card.bad-value",
                            std::string(CardProblem::FIELD) + " must be greater than 0.0 when " +
@@ -60,7 +60,7 @@ void ForcedConvectionFormat::write(const ForcedConvectionCard& card, FieldWriter
     writer.integerUnlessDefault(3, card.filmNode, 0);
     writer.integerUnlessDefault(4, card.massFlowNode, 0);
     writer.integer(5, card.ambientNode1);
-    // TA2 defaults to TA1: always written.
+    // ambientNode2 defaults to ambientNode1: always written.
     writer.integer(6, card.ambientNode2);
     writer.realUnlessDefault(7, card.massFlowFactor, 1.0);
 }

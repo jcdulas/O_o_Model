@@ -19,7 +19,7 @@ struct AxisymHarmonicPropFormat
 };
 
 // All the AxisymHarmonicProp properties, kept in columns. The ID is in the space every property type shares
-// (IdSpace::Property), so the PID of an AxisymQuad or an AxisymTria finds it; the MID is a material and the CID a
+// (IdSpace::Property), so the id of an AxisymQuad9 or an AxisymTria finds it; the matId is a material and the frameId a
 // coordinate system.
 class AxisymHarmonicPropTable final : public TypedTable<AxisymHarmonicPropTable, AxisymHarmonicPropCard>
 {

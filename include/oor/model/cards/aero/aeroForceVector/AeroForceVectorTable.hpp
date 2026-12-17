@@ -20,10 +20,10 @@ struct AeroForceVectorFormat
 };
 
 // All the AeroForceVector cards. An AeroForceVector has no numeric ID of its own (IdSpace::None, category Aero): there
-// is one for each Mach number, symmetry and control vector, so a deck has many. The UXID names an AeroControlVector
-// (ReferenceTarget::ControlVector), the LSET a load set (ReferenceTarget::LoadCombinationSet); the DMIK is a matrix
-// name, not a reference. The cards are kept whole next to a column of their UXIDs, which is what the query engine and
-// the Arrow export see.
+// is one for each Mach number, symmetry and control vector, so a deck has many. The controlVectorId names an
+// AeroControlVector (ReferenceTarget::ControlVector), the loadSetId a load set (ReferenceTarget::LoadCombinationSet);
+// the matrixName is a matrix name, not a reference. The cards are kept whole next to a column of their UXIDs, which is
+// what the query engine and the Arrow export see.
 class AeroForceVectorTable final : public TypedTable<AeroForceVectorTable, AeroForceVectorCard>
 {
 public:

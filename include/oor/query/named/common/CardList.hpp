@@ -39,7 +39,7 @@ struct CardList
                                  const std::optional<std::vector<std::int64_t>>& only = std::nullopt);
 
 // The card types of a category whose cards share the ID space of the category (the properties and materials proper, not
-// the cards that complete them: IsoMatTemperature, IsoMatStressDependent, BushPropFreq ... have IDs of their own per
+// the cards that complete them: IsoMatTemperature, IsoMatStressDependent, BushingPropFreq ... have IDs of their own per
 // card type).
 [[nodiscard]] std::vector<std::uint16_t> typesInSpace(model::CardCategory category, base::IdSpace space);
 

@@ -7,25 +7,24 @@
 #include "oor/model/cards/elements/acousticAxisymFluid2/AcousticAxisymFluid2Table.hpp"
 #include "oor/model/cards/elements/acousticAxisymFluid3/AcousticAxisymFluid3Table.hpp"
 #include "oor/model/cards/elements/acousticAxisymFluid4/AcousticAxisymFluid4Table.hpp"
-#include "oor/model/cards/elements/acousticInfiniteTria3/AcousticInfiniteTria3Table.hpp"
-#include "oor/model/cards/elements/acousticInfiniteQuad4/AcousticInfiniteQuad4Table.hpp"
 #include "oor/model/cards/elements/acousticInfiniteProp/AcousticInfinitePropTable.hpp"
+#include "oor/model/cards/elements/acousticInfiniteQuad4/AcousticInfiniteQuad4Table.hpp"
+#include "oor/model/cards/elements/acousticInfiniteTria3/AcousticInfiniteTria3Table.hpp"
 #include "oor/model/cards/elements/acousticSlot3/AcousticSlot3Table.hpp"
 #include "oor/model/cards/elements/acousticSlot4/AcousticSlot4Table.hpp"
-#include "oor/model/cards/elements/axisymQuad/AxisymQuadTable.hpp"
 #include "oor/model/cards/elements/axisymQuad4/AxisymQuad4Table.hpp"
 #include "oor/model/cards/elements/axisymQuad8/AxisymQuad8Table.hpp"
-#include "oor/model/cards/elements/shellAxisym/ShellAxisymTable.hpp"
+#include "oor/model/cards/elements/axisymQuad9/AxisymQuad9Table.hpp"
 #include "oor/model/cards/elements/axisymTria/AxisymTriaTable.hpp"
-#include "oor/model/cards/elements/axisymTria6/AxisymTria6Table.hpp"
-#include "oor/model/cards/elements/barArbitrarySectionProp/BarArbitrarySectionPropTable.hpp"
+#include "oor/model/cards/elements/axisymTria6InlineMat/AxisymTria6InlineMatTable.hpp"
 #include "oor/model/cards/elements/bar2/Bar2Table.hpp"
 #include "oor/model/cards/elements/bar2Defaults/Bar2DefaultsTable.hpp"
 #include "oor/model/cards/elements/bar2Stations/Bar2StationsTable.hpp"
-#include "oor/model/cards/elements/beamArbitrarySectionProp/BeamArbitrarySectionPropTable.hpp"
+#include "oor/model/cards/elements/barArbitrarySectionProp/BarArbitrarySectionPropTable.hpp"
 #include "oor/model/cards/elements/beam2/Beam2Table.hpp"
-#include "oor/model/cards/elements/beam3/Beam3Table.hpp"
 #include "oor/model/cards/elements/beam2Defaults/Beam2DefaultsTable.hpp"
+#include "oor/model/cards/elements/beam3/Beam3Table.hpp"
+#include "oor/model/cards/elements/beamArbitrarySectionProp/BeamArbitrarySectionPropTable.hpp"
 #include "oor/model/cards/elements/beamPropNonlinear/BeamPropNonlinearTable.hpp"
 #include "oor/model/cards/elements/bushing/BushingTable.hpp"
 #include "oor/model/cards/elements/bushing1D/Bushing1DTable.hpp"
@@ -36,94 +35,95 @@
 #include "oor/model/cards/elements/cohesivePenta/CohesivePentaTable.hpp"
 #include "oor/model/cards/elements/cohesiveProp/CohesivePropTable.hpp"
 #include "oor/model/cards/elements/cohesiveQuad/CohesiveQuadTable.hpp"
-#include "oor/model/cards/elements/shellConical2/ShellConical2Table.hpp"
-#include "oor/model/cards/elements/conicalShellProp/ConicalShellPropTable.hpp"
 #include "oor/model/cards/elements/crackTip2D/CrackTip2DTable.hpp"
+#include "oor/model/cards/elements/crackTip2DProp/CrackTip2DPropTable.hpp"
 #include "oor/model/cards/elements/crackTip3D/CrackTip3DTable.hpp"
-#include "oor/model/cards/elements/crackTipProp2D/CrackTipProp2DTable.hpp"
-#include "oor/model/cards/elements/crackTipProp3D/CrackTipProp3DTable.hpp"
+#include "oor/model/cards/elements/crackTip3DProp/CrackTip3DPropTable.hpp"
 #include "oor/model/cards/elements/curvedBeam2/CurvedBeam2Table.hpp"
-#include "oor/model/cards/elements/damperDofProperty/DamperDofPropertyTable.hpp"
-#include "oor/model/cards/elements/damperDofPropertyExplicit/DamperDofPropertyExplicitTable.hpp"
+#include "oor/model/cards/elements/damperDof/DamperDofTable.hpp"
+#include "oor/model/cards/elements/damperDofExplicit/DamperDofExplicitTable.hpp"
 #include "oor/model/cards/elements/damperDofInline/DamperDofInlineTable.hpp"
 #include "oor/model/cards/elements/damperDofInlineExplicit/DamperDofInlineExplicitTable.hpp"
-#include "oor/model/cards/elements/damperScalarProperty/DamperScalarPropertyTable.hpp"
+#include "oor/model/cards/elements/damperScalar/DamperScalarTable.hpp"
 #include "oor/model/cards/elements/damperScalarInline/DamperScalarInlineTable.hpp"
 #include "oor/model/cards/elements/elemGeneration/ElemGenerationTable.hpp"
 #include "oor/model/cards/elements/fastener/FastenerTable.hpp"
 #include "oor/model/cards/elements/gap2/Gap2Table.hpp"
 #include "oor/model/cards/elements/generalMatrix/GeneralMatrixTable.hpp"
 #include "oor/model/cards/elements/heatCapacity2/HeatCapacity2Table.hpp"
-#include "oor/model/cards/elements/solidHexa/SolidHexaTable.hpp"
 #include "oor/model/cards/elements/lineInterface/LineInterfaceTable.hpp"
-#include "oor/model/cards/elements/massDofProperty/MassDofPropertyTable.hpp"
+#include "oor/model/cards/elements/massDof/MassDofTable.hpp"
 #include "oor/model/cards/elements/massDofInline/MassDofInlineTable.hpp"
-#include "oor/model/cards/elements/massScalarProperty/MassScalarPropertyTable.hpp"
+#include "oor/model/cards/elements/massScalar/MassScalarTable.hpp"
 #include "oor/model/cards/elements/massScalarInline/MassScalarInlineTable.hpp"
-#include "oor/model/cards/elements/solidPenta/SolidPentaTable.hpp"
-#include "oor/model/cards/elements/planeStrainTria3/PlaneStrainTria3Table.hpp"
 #include "oor/model/cards/elements/planeStrainQuad4/PlaneStrainQuad4Table.hpp"
-#include "oor/model/cards/elements/planeStrainTria6/PlaneStrainTria6Table.hpp"
 #include "oor/model/cards/elements/planeStrainQuad8/PlaneStrainQuad8Table.hpp"
-#include "oor/model/cards/elements/planeStressTria3/PlaneStressTria3Table.hpp"
+#include "oor/model/cards/elements/planeStrainQuad9/PlaneStrainQuad9Table.hpp"
+#include "oor/model/cards/elements/planeStrainTria3/PlaneStrainTria3Table.hpp"
+#include "oor/model/cards/elements/planeStrainTria6/PlaneStrainTria6Table.hpp"
 #include "oor/model/cards/elements/planeStressQuad4/PlaneStressQuad4Table.hpp"
-#include "oor/model/cards/elements/planeStressTria6/PlaneStressTria6Table.hpp"
 #include "oor/model/cards/elements/planeStressQuad8/PlaneStressQuad8Table.hpp"
+#include "oor/model/cards/elements/planeStressTria3/PlaneStressTria3Table.hpp"
+#include "oor/model/cards/elements/planeStressTria6/PlaneStressTria6Table.hpp"
 #include "oor/model/cards/elements/plotLine2/PlotLine2Table.hpp"
 #include "oor/model/cards/elements/plotQuad4/PlotQuad4Table.hpp"
 #include "oor/model/cards/elements/plotSurface/PlotSurfaceTable.hpp"
 #include "oor/model/cards/elements/plotTria3/PlotTria3Table.hpp"
-#include "oor/model/cards/elements/pointMassMatrix/PointMassMatrixTable.hpp"
 #include "oor/model/cards/elements/pointMassInertia/PointMassInertiaTable.hpp"
-#include "oor/model/cards/elements/solidPyramid/SolidPyramidTable.hpp"
-#include "oor/model/cards/elements/shellQuad4/ShellQuad4Table.hpp"
-#include "oor/model/cards/elements/shellQuad8/ShellQuad8Table.hpp"
-#include "oor/model/cards/elements/shellQuad4Drilling/ShellQuad4DrillingTable.hpp"
-#include "oor/model/cards/elements/planeStrainQuad/PlaneStrainQuadTable.hpp"
+#include "oor/model/cards/elements/pointMassMatrix/PointMassMatrixTable.hpp"
 #include "oor/model/cards/elements/rod2/Rod2Table.hpp"
 #include "oor/model/cards/elements/rod2InlineSection/Rod2InlineSectionTable.hpp"
 #include "oor/model/cards/elements/seam/SeamTable.hpp"
 #include "oor/model/cards/elements/seamProp/SeamPropTable.hpp"
 #include "oor/model/cards/elements/shearPanel4/ShearPanel4Table.hpp"
+#include "oor/model/cards/elements/shellAxisym/ShellAxisymTable.hpp"
+#include "oor/model/cards/elements/shellConical2/ShellConical2Table.hpp"
+#include "oor/model/cards/elements/shellConicalProp/ShellConicalPropTable.hpp"
+#include "oor/model/cards/elements/shellQuad4/ShellQuad4Table.hpp"
+#include "oor/model/cards/elements/shellQuad4Drilling/ShellQuad4DrillingTable.hpp"
+#include "oor/model/cards/elements/shellQuad8/ShellQuad8Table.hpp"
+#include "oor/model/cards/elements/shellTria3/ShellTria3Table.hpp"
+#include "oor/model/cards/elements/shellTria3Drilling/ShellTria3DrillingTable.hpp"
+#include "oor/model/cards/elements/shellTria6/ShellTria6Table.hpp"
+#include "oor/model/cards/elements/solidHexa/SolidHexaTable.hpp"
+#include "oor/model/cards/elements/solidPenta/SolidPentaTable.hpp"
 #include "oor/model/cards/elements/solidPropNonlinear/SolidPropNonlinearTable.hpp"
-#include "oor/model/cards/elements/springDofProperty/SpringDofPropertyTable.hpp"
-#include "oor/model/cards/elements/springDofPropertyExplicit/SpringDofPropertyExplicitTable.hpp"
+#include "oor/model/cards/elements/solidPyramid/SolidPyramidTable.hpp"
+#include "oor/model/cards/elements/solidTetra/SolidTetraTable.hpp"
+#include "oor/model/cards/elements/springDof/SpringDofTable.hpp"
+#include "oor/model/cards/elements/springDofExplicit/SpringDofExplicitTable.hpp"
 #include "oor/model/cards/elements/springDofInline/SpringDofInlineTable.hpp"
 #include "oor/model/cards/elements/springDofInlineExplicit/SpringDofInlineExplicitTable.hpp"
-#include "oor/model/cards/elements/springScalarProperty/SpringScalarPropertyTable.hpp"
-#include "oor/model/cards/elements/springScalarInline/SpringScalarInlineTable.hpp"
 #include "oor/model/cards/elements/springOffsetExplicit/SpringOffsetExplicitTable.hpp"
-#include "oor/model/cards/elements/solidTetra/SolidTetraTable.hpp"
-#include "oor/model/cards/elements/shellTria3/ShellTria3Table.hpp"
-#include "oor/model/cards/elements/shellTria6/ShellTria6Table.hpp"
-#include "oor/model/cards/elements/shellTria3Drilling/ShellTria3DrillingTable.hpp"
+#include "oor/model/cards/elements/springScalar/SpringScalarTable.hpp"
+#include "oor/model/cards/elements/springScalarInline/SpringScalarInlineTable.hpp"
 #include "oor/model/cards/elements/tube2/Tube2Table.hpp"
 #include "oor/model/cards/elements/userDefined1/UserDefined1Table.hpp"
-#include "oor/model/cards/elements/userDefined2/UserDefined2Table.hpp"
-#include "oor/model/cards/elements/userDefined3/UserDefined3Table.hpp"
-#include "oor/model/cards/elements/userDefined4/UserDefined4Table.hpp"
-#include "oor/model/cards/elements/userDefined5/UserDefined5Table.hpp"
-#include "oor/model/cards/elements/userDefined6/UserDefined6Table.hpp"
-#include "oor/model/cards/elements/userDefined7/UserDefined7Table.hpp"
-#include "oor/model/cards/elements/userDefined8/UserDefined8Table.hpp"
-#include "oor/model/cards/elements/userDefined9/UserDefined9Table.hpp"
 #include "oor/model/cards/elements/userDefined1Attributes/UserDefined1AttributesTable.hpp"
-#include "oor/model/cards/elements/userDefined2Attributes/UserDefined2AttributesTable.hpp"
-#include "oor/model/cards/elements/userDefined3Attributes/UserDefined3AttributesTable.hpp"
-#include "oor/model/cards/elements/userDefined4Attributes/UserDefined4AttributesTable.hpp"
-#include "oor/model/cards/elements/userDefined5Attributes/UserDefined5AttributesTable.hpp"
-#include "oor/model/cards/elements/userDefined6Attributes/UserDefined6AttributesTable.hpp"
-#include "oor/model/cards/elements/userDefined7Attributes/UserDefined7AttributesTable.hpp"
-#include "oor/model/cards/elements/userDefined8Attributes/UserDefined8AttributesTable.hpp"
-#include "oor/model/cards/elements/userDefined9Attributes/UserDefined9AttributesTable.hpp"
 #include "oor/model/cards/elements/userDefined1Prop/UserDefined1PropTable.hpp"
+#include "oor/model/cards/elements/userDefined2/UserDefined2Table.hpp"
+#include "oor/model/cards/elements/userDefined2Attributes/UserDefined2AttributesTable.hpp"
 #include "oor/model/cards/elements/userDefined2Prop/UserDefined2PropTable.hpp"
+#include "oor/model/cards/elements/userDefined3/UserDefined3Table.hpp"
+#include "oor/model/cards/elements/userDefined3Attributes/UserDefined3AttributesTable.hpp"
 #include "oor/model/cards/elements/userDefined3Prop/UserDefined3PropTable.hpp"
+#include "oor/model/cards/elements/userDefined4/UserDefined4Table.hpp"
+#include "oor/model/cards/elements/userDefined4Attributes/UserDefined4AttributesTable.hpp"
 #include "oor/model/cards/elements/userDefined4Prop/UserDefined4PropTable.hpp"
+#include "oor/model/cards/elements/userDefined5/UserDefined5Table.hpp"
+#include "oor/model/cards/elements/userDefined5Attributes/UserDefined5AttributesTable.hpp"
 #include "oor/model/cards/elements/userDefined5Prop/UserDefined5PropTable.hpp"
+#include "oor/model/cards/elements/userDefined6/UserDefined6Table.hpp"
+#include "oor/model/cards/elements/userDefined6Attributes/UserDefined6AttributesTable.hpp"
 #include "oor/model/cards/elements/userDefined6Prop/UserDefined6PropTable.hpp"
+#include "oor/model/cards/elements/userDefined7/UserDefined7Table.hpp"
+#include "oor/model/cards/elements/userDefined7Attributes/UserDefined7AttributesTable.hpp"
 #include "oor/model/cards/elements/userDefined7Prop/UserDefined7PropTable.hpp"
+#include "oor/model/cards/elements/userDefined8/UserDefined8Table.hpp"
+#include "oor/model/cards/elements/userDefined8Attributes/UserDefined8AttributesTable.hpp"
 #include "oor/model/cards/elements/userDefined8Prop/UserDefined8PropTable.hpp"
+#include "oor/model/cards/elements/userDefined9/UserDefined9Table.hpp"
+#include "oor/model/cards/elements/userDefined9Attributes/UserDefined9AttributesTable.hpp"
 #include "oor/model/cards/elements/userDefined9Prop/UserDefined9PropTable.hpp"
 #include "oor/model/cards/elements/viscousDamper2/ViscousDamper2Table.hpp"
 #include "oor/model/cards/elements/weld/WeldTable.hpp"
@@ -587,40 +587,40 @@ void registerElementsColumns(StoredColumnCatalogue& catalogue)
                        { return exportColumn(model->template table<ShellConical2Table>().ringIdBColumn()); });
     }
     {
-        using model::DamperDofPropertyTable;
-        const std::uint16_t type = model::typeIndexOf<DamperDofPropertyTable>();
+        using model::DamperDofTable;
+        const std::uint16_t type = model::typeIndexOf<DamperDofTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<DamperDofPropertyTable>().idColumn()); });
+                       { return exportColumn(model->template table<DamperDofTable>().idColumn()); });
         registerColumn(catalogue, type, "propId", [](const auto& model)
-                       { return exportColumn(model->template table<DamperDofPropertyTable>().propIdColumn()); });
+                       { return exportColumn(model->template table<DamperDofTable>().propIdColumn()); });
         registerColumn(catalogue, type, "node1", [](const auto& model)
-                       { return exportColumn(model->template table<DamperDofPropertyTable>().node1Column()); });
+                       { return exportColumn(model->template table<DamperDofTable>().node1Column()); });
         registerColumn(catalogue, type, "components1", [](const auto& model)
-                       { return exportColumn(model->template table<DamperDofPropertyTable>().components1Column()); });
+                       { return exportColumn(model->template table<DamperDofTable>().components1Column()); });
         registerColumn(catalogue, type, "node2", [](const auto& model)
-                       { return exportColumn(model->template table<DamperDofPropertyTable>().node2Column()); });
+                       { return exportColumn(model->template table<DamperDofTable>().node2Column()); });
         registerColumn(catalogue, type, "components2", [](const auto& model)
-                       { return exportColumn(model->template table<DamperDofPropertyTable>().components2Column()); });
+                       { return exportColumn(model->template table<DamperDofTable>().components2Column()); });
     }
     {
-        using model::DamperDofPropertyExplicitTable;
-        const std::uint16_t type = model::typeIndexOf<DamperDofPropertyExplicitTable>();
+        using model::DamperDofExplicitTable;
+        const std::uint16_t type = model::typeIndexOf<DamperDofExplicitTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<DamperDofPropertyExplicitTable>().idColumn()); });
+                       { return exportColumn(model->template table<DamperDofExplicitTable>().idColumn()); });
         registerColumn(catalogue, type, "propId", [](const auto& model)
-                       { return exportColumn(model->template table<DamperDofPropertyExplicitTable>().propIdColumn()); });
+                       { return exportColumn(model->template table<DamperDofExplicitTable>().propIdColumn()); });
         registerColumn(catalogue, type, "node1", [](const auto& model)
-                       { return exportColumn(model->template table<DamperDofPropertyExplicitTable>().node1Column()); });
+                       { return exportColumn(model->template table<DamperDofExplicitTable>().node1Column()); });
         registerColumn(catalogue, type, "components1", [](const auto& model)
-                       { return exportColumn(model->template table<DamperDofPropertyExplicitTable>().components1Column()); });
+                       { return exportColumn(model->template table<DamperDofExplicitTable>().components1Column()); });
         registerColumn(catalogue, type, "node2", [](const auto& model)
-                       { return exportColumn(model->template table<DamperDofPropertyExplicitTable>().node2Column()); });
+                       { return exportColumn(model->template table<DamperDofExplicitTable>().node2Column()); });
         registerColumn(catalogue, type, "components2", [](const auto& model)
-                       { return exportColumn(model->template table<DamperDofPropertyExplicitTable>().components2Column()); });
+                       { return exportColumn(model->template table<DamperDofExplicitTable>().components2Column()); });
         registerColumn(catalogue, type, "frameId", [](const auto& model)
-                       { return exportColumn(model->template table<DamperDofPropertyExplicitTable>().frameIdColumn()); });
+                       { return exportColumn(model->template table<DamperDofExplicitTable>().frameIdColumn()); });
         registerColumn(catalogue, type, "follow", [](const auto& model)
-                       { return exportColumn(model->template table<DamperDofPropertyExplicitTable>().followColumn()); });
+                       { return exportColumn(model->template table<DamperDofExplicitTable>().followColumn()); });
     }
     {
         using model::DamperDofInlineTable;
@@ -659,16 +659,16 @@ void registerElementsColumns(StoredColumnCatalogue& catalogue)
                        { return exportColumn(model->template table<DamperDofInlineExplicitTable>().followColumn()); });
     }
     {
-        using model::DamperScalarPropertyTable;
-        const std::uint16_t type = model::typeIndexOf<DamperScalarPropertyTable>();
+        using model::DamperScalarTable;
+        const std::uint16_t type = model::typeIndexOf<DamperScalarTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<DamperScalarPropertyTable>().idColumn()); });
+                       { return exportColumn(model->template table<DamperScalarTable>().idColumn()); });
         registerColumn(catalogue, type, "propId", [](const auto& model)
-                       { return exportColumn(model->template table<DamperScalarPropertyTable>().propIdColumn()); });
+                       { return exportColumn(model->template table<DamperScalarTable>().propIdColumn()); });
         registerColumn(catalogue, type, "scalarPoint1", [](const auto& model)
-                       { return exportColumn(model->template table<DamperScalarPropertyTable>().scalarPoint1Column()); });
+                       { return exportColumn(model->template table<DamperScalarTable>().scalarPoint1Column()); });
         registerColumn(catalogue, type, "scalarPoint2", [](const auto& model)
-                       { return exportColumn(model->template table<DamperScalarPropertyTable>().scalarPoint2Column()); });
+                       { return exportColumn(model->template table<DamperScalarTable>().scalarPoint2Column()); });
     }
     {
         using model::DamperScalarInlineTable;
@@ -839,40 +839,40 @@ void registerElementsColumns(StoredColumnCatalogue& catalogue)
             { return exportVariableColumn(model->template table<UserDefined9Table>().fieldColumns().numberColumn()); });
     }
     {
-        using model::SpringDofPropertyTable;
-        const std::uint16_t type = model::typeIndexOf<SpringDofPropertyTable>();
+        using model::SpringDofTable;
+        const std::uint16_t type = model::typeIndexOf<SpringDofTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<SpringDofPropertyTable>().idColumn()); });
+                       { return exportColumn(model->template table<SpringDofTable>().idColumn()); });
         registerColumn(catalogue, type, "propId", [](const auto& model)
-                       { return exportColumn(model->template table<SpringDofPropertyTable>().propIdColumn()); });
+                       { return exportColumn(model->template table<SpringDofTable>().propIdColumn()); });
         registerColumn(catalogue, type, "node1", [](const auto& model)
-                       { return exportColumn(model->template table<SpringDofPropertyTable>().node1Column()); });
+                       { return exportColumn(model->template table<SpringDofTable>().node1Column()); });
         registerColumn(catalogue, type, "components1", [](const auto& model)
-                       { return exportColumn(model->template table<SpringDofPropertyTable>().components1Column()); });
+                       { return exportColumn(model->template table<SpringDofTable>().components1Column()); });
         registerColumn(catalogue, type, "node2", [](const auto& model)
-                       { return exportColumn(model->template table<SpringDofPropertyTable>().node2Column()); });
+                       { return exportColumn(model->template table<SpringDofTable>().node2Column()); });
         registerColumn(catalogue, type, "components2", [](const auto& model)
-                       { return exportColumn(model->template table<SpringDofPropertyTable>().components2Column()); });
+                       { return exportColumn(model->template table<SpringDofTable>().components2Column()); });
     }
     {
-        using model::SpringDofPropertyExplicitTable;
-        const std::uint16_t type = model::typeIndexOf<SpringDofPropertyExplicitTable>();
+        using model::SpringDofExplicitTable;
+        const std::uint16_t type = model::typeIndexOf<SpringDofExplicitTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<SpringDofPropertyExplicitTable>().idColumn()); });
+                       { return exportColumn(model->template table<SpringDofExplicitTable>().idColumn()); });
         registerColumn(catalogue, type, "propId", [](const auto& model)
-                       { return exportColumn(model->template table<SpringDofPropertyExplicitTable>().propIdColumn()); });
+                       { return exportColumn(model->template table<SpringDofExplicitTable>().propIdColumn()); });
         registerColumn(catalogue, type, "node1", [](const auto& model)
-                       { return exportColumn(model->template table<SpringDofPropertyExplicitTable>().node1Column()); });
+                       { return exportColumn(model->template table<SpringDofExplicitTable>().node1Column()); });
         registerColumn(catalogue, type, "components1", [](const auto& model)
-                       { return exportColumn(model->template table<SpringDofPropertyExplicitTable>().components1Column()); });
+                       { return exportColumn(model->template table<SpringDofExplicitTable>().components1Column()); });
         registerColumn(catalogue, type, "node2", [](const auto& model)
-                       { return exportColumn(model->template table<SpringDofPropertyExplicitTable>().node2Column()); });
+                       { return exportColumn(model->template table<SpringDofExplicitTable>().node2Column()); });
         registerColumn(catalogue, type, "components2", [](const auto& model)
-                       { return exportColumn(model->template table<SpringDofPropertyExplicitTable>().components2Column()); });
+                       { return exportColumn(model->template table<SpringDofExplicitTable>().components2Column()); });
         registerColumn(catalogue, type, "frameId", [](const auto& model)
-                       { return exportColumn(model->template table<SpringDofPropertyExplicitTable>().frameIdColumn()); });
+                       { return exportColumn(model->template table<SpringDofExplicitTable>().frameIdColumn()); });
         registerColumn(catalogue, type, "follow", [](const auto& model)
-                       { return exportColumn(model->template table<SpringDofPropertyExplicitTable>().followColumn()); });
+                       { return exportColumn(model->template table<SpringDofExplicitTable>().followColumn()); });
     }
     {
         using model::SpringDofInlineTable;
@@ -915,16 +915,16 @@ void registerElementsColumns(StoredColumnCatalogue& catalogue)
                        { return exportColumn(model->template table<SpringDofInlineExplicitTable>().followColumn()); });
     }
     {
-        using model::SpringScalarPropertyTable;
-        const std::uint16_t type = model::typeIndexOf<SpringScalarPropertyTable>();
+        using model::SpringScalarTable;
+        const std::uint16_t type = model::typeIndexOf<SpringScalarTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<SpringScalarPropertyTable>().idColumn()); });
+                       { return exportColumn(model->template table<SpringScalarTable>().idColumn()); });
         registerColumn(catalogue, type, "propId", [](const auto& model)
-                       { return exportColumn(model->template table<SpringScalarPropertyTable>().propIdColumn()); });
+                       { return exportColumn(model->template table<SpringScalarTable>().propIdColumn()); });
         registerColumn(catalogue, type, "scalarPoint1", [](const auto& model)
-                       { return exportColumn(model->template table<SpringScalarPropertyTable>().scalarPoint1Column()); });
+                       { return exportColumn(model->template table<SpringScalarTable>().scalarPoint1Column()); });
         registerColumn(catalogue, type, "scalarPoint2", [](const auto& model)
-                       { return exportColumn(model->template table<SpringScalarPropertyTable>().scalarPoint2Column()); });
+                       { return exportColumn(model->template table<SpringScalarTable>().scalarPoint2Column()); });
     }
     {
         using model::SpringScalarInlineTable;
@@ -1047,20 +1047,20 @@ void registerElementsColumns(StoredColumnCatalogue& catalogue)
                        { return exportColumn(model->template table<LineInterfaceTable>().idColumn()); });
     }
     {
-        using model::MassDofPropertyTable;
-        const std::uint16_t type = model::typeIndexOf<MassDofPropertyTable>();
+        using model::MassDofTable;
+        const std::uint16_t type = model::typeIndexOf<MassDofTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<MassDofPropertyTable>().idColumn()); });
+                       { return exportColumn(model->template table<MassDofTable>().idColumn()); });
         registerColumn(catalogue, type, "propId", [](const auto& model)
-                       { return exportColumn(model->template table<MassDofPropertyTable>().propIdColumn()); });
+                       { return exportColumn(model->template table<MassDofTable>().propIdColumn()); });
         registerColumn(catalogue, type, "node1", [](const auto& model)
-                       { return exportColumn(model->template table<MassDofPropertyTable>().node1Column()); });
+                       { return exportColumn(model->template table<MassDofTable>().node1Column()); });
         registerColumn(catalogue, type, "components1", [](const auto& model)
-                       { return exportColumn(model->template table<MassDofPropertyTable>().components1Column()); });
+                       { return exportColumn(model->template table<MassDofTable>().components1Column()); });
         registerColumn(catalogue, type, "node2", [](const auto& model)
-                       { return exportColumn(model->template table<MassDofPropertyTable>().node2Column()); });
+                       { return exportColumn(model->template table<MassDofTable>().node2Column()); });
         registerColumn(catalogue, type, "components2", [](const auto& model)
-                       { return exportColumn(model->template table<MassDofPropertyTable>().components2Column()); });
+                       { return exportColumn(model->template table<MassDofTable>().components2Column()); });
     }
     {
         using model::MassDofInlineTable;
@@ -1079,16 +1079,16 @@ void registerElementsColumns(StoredColumnCatalogue& catalogue)
                        { return exportColumn(model->template table<MassDofInlineTable>().components2Column()); });
     }
     {
-        using model::MassScalarPropertyTable;
-        const std::uint16_t type = model::typeIndexOf<MassScalarPropertyTable>();
+        using model::MassScalarTable;
+        const std::uint16_t type = model::typeIndexOf<MassScalarTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<MassScalarPropertyTable>().idColumn()); });
+                       { return exportColumn(model->template table<MassScalarTable>().idColumn()); });
         registerColumn(catalogue, type, "propId", [](const auto& model)
-                       { return exportColumn(model->template table<MassScalarPropertyTable>().propIdColumn()); });
+                       { return exportColumn(model->template table<MassScalarTable>().propIdColumn()); });
         registerColumn(catalogue, type, "scalarPoint1", [](const auto& model)
-                       { return exportColumn(model->template table<MassScalarPropertyTable>().scalarPoint1Column()); });
+                       { return exportColumn(model->template table<MassScalarTable>().scalarPoint1Column()); });
         registerColumn(catalogue, type, "scalarPoint2", [](const auto& model)
-                       { return exportColumn(model->template table<MassScalarPropertyTable>().scalarPoint2Column()); });
+                       { return exportColumn(model->template table<MassScalarTable>().scalarPoint2Column()); });
     }
     {
         using model::MassScalarInlineTable;
@@ -1276,18 +1276,18 @@ void registerElementsColumns(StoredColumnCatalogue& catalogue)
                        { return exportColumn(model->template table<SolidPyramidTable>().nodesColumn()); });
     }
     {
-        using model::PlaneStrainQuadTable;
-        const std::uint16_t type = model::typeIndexOf<PlaneStrainQuadTable>();
+        using model::PlaneStrainQuad9Table;
+        const std::uint16_t type = model::typeIndexOf<PlaneStrainQuad9Table>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<PlaneStrainQuadTable>().idColumn()); });
+                       { return exportColumn(model->template table<PlaneStrainQuad9Table>().idColumn()); });
         registerColumn(catalogue, type, "propId", [](const auto& model)
-                       { return exportColumn(model->template table<PlaneStrainQuadTable>().propIdColumn()); });
+                       { return exportColumn(model->template table<PlaneStrainQuad9Table>().propIdColumn()); });
         registerColumn(catalogue, type, "nodes", [](const auto& model)
-                       { return exportColumn(model->template table<PlaneStrainQuadTable>().nodesColumn()); });
+                       { return exportColumn(model->template table<PlaneStrainQuad9Table>().nodesColumn()); });
         registerColumn(catalogue, type, "materialAngle", [](const auto& model)
-                       { return exportColumn(model->template table<PlaneStrainQuadTable>().thetaInDegreesColumn()); });
+                       { return exportColumn(model->template table<PlaneStrainQuad9Table>().thetaInDegreesColumn()); });
         registerColumn(catalogue, type, "matFrameId", [](const auto& model)
-                       { return exportColumn(model->template table<PlaneStrainQuadTable>().matFrameIdColumn()); });
+                       { return exportColumn(model->template table<PlaneStrainQuad9Table>().matFrameIdColumn()); });
     }
     {
         using model::ShellQuad4Table;
@@ -1351,18 +1351,18 @@ void registerElementsColumns(StoredColumnCatalogue& catalogue)
             { return exportColumn(model->template table<ShellQuad4DrillingTable>().cornerThicknessColumn()); });
     }
     {
-        using model::AxisymQuadTable;
-        const std::uint16_t type = model::typeIndexOf<AxisymQuadTable>();
+        using model::AxisymQuad9Table;
+        const std::uint16_t type = model::typeIndexOf<AxisymQuad9Table>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<AxisymQuadTable>().idColumn()); });
+                       { return exportColumn(model->template table<AxisymQuad9Table>().idColumn()); });
         registerColumn(catalogue, type, "propId", [](const auto& model)
-                       { return exportColumn(model->template table<AxisymQuadTable>().propIdColumn()); });
+                       { return exportColumn(model->template table<AxisymQuad9Table>().propIdColumn()); });
         registerColumn(catalogue, type, "nodes", [](const auto& model)
-                       { return exportColumn(model->template table<AxisymQuadTable>().nodesColumn()); });
+                       { return exportColumn(model->template table<AxisymQuad9Table>().nodesColumn()); });
         registerColumn(catalogue, type, "materialAngle", [](const auto& model)
-                       { return exportColumn(model->template table<AxisymQuadTable>().thetaInDegreesColumn()); });
+                       { return exportColumn(model->template table<AxisymQuad9Table>().thetaInDegreesColumn()); });
         registerColumn(catalogue, type, "matFrameId", [](const auto& model)
-                       { return exportColumn(model->template table<AxisymQuadTable>().matFrameIdColumn()); });
+                       { return exportColumn(model->template table<AxisymQuad9Table>().matFrameIdColumn()); });
     }
     {
         using model::AxisymQuad4Table;
@@ -1580,16 +1580,17 @@ void registerElementsColumns(StoredColumnCatalogue& catalogue)
                        { return exportColumn(model->template table<AxisymTriaTable>().matFrameIdColumn()); });
     }
     {
-        using model::AxisymTria6Table;
-        const std::uint16_t type = model::typeIndexOf<AxisymTria6Table>();
+        using model::AxisymTria6InlineMatTable;
+        const std::uint16_t type = model::typeIndexOf<AxisymTria6InlineMatTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<AxisymTria6Table>().idColumn()); });
+                       { return exportColumn(model->template table<AxisymTria6InlineMatTable>().idColumn()); });
         registerColumn(catalogue, type, "matId", [](const auto& model)
-                       { return exportColumn(model->template table<AxisymTria6Table>().matIdColumn()); });
+                       { return exportColumn(model->template table<AxisymTria6InlineMatTable>().matIdColumn()); });
         registerColumn(catalogue, type, "nodes", [](const auto& model)
-                       { return exportColumn(model->template table<AxisymTria6Table>().nodesColumn()); });
-        registerColumn(catalogue, type, "materialAngle", [](const auto& model)
-                       { return exportColumn(model->template table<AxisymTria6Table>().thetaInDegreesColumn()); });
+                       { return exportColumn(model->template table<AxisymTria6InlineMatTable>().nodesColumn()); });
+        registerColumn(
+            catalogue, type, "materialAngle", [](const auto& model)
+            { return exportColumn(model->template table<AxisymTria6InlineMatTable>().thetaInDegreesColumn()); });
     }
     {
         using model::Tube2Table;
@@ -1738,31 +1739,31 @@ void registerElementsColumns(StoredColumnCatalogue& catalogue)
                        { return exportColumn(model->template table<CohesivePropTable>().idColumn()); });
     }
     {
-        using model::ConicalShellPropTable;
-        const std::uint16_t type = model::typeIndexOf<ConicalShellPropTable>();
+        using model::ShellConicalPropTable;
+        const std::uint16_t type = model::typeIndexOf<ShellConicalPropTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<ConicalShellPropTable>().idColumn()); });
+                       { return exportColumn(model->template table<ShellConicalPropTable>().idColumn()); });
         registerColumn(catalogue, type, "matId1", [](const auto& model)
-                       { return exportColumn(model->template table<ConicalShellPropTable>().matId1Column()); });
+                       { return exportColumn(model->template table<ShellConicalPropTable>().matId1Column()); });
         registerColumn(catalogue, type, "thickness1", [](const auto& model)
-                       { return exportColumn(model->template table<ConicalShellPropTable>().thickness1Column()); });
+                       { return exportColumn(model->template table<ShellConicalPropTable>().thickness1Column()); });
         registerColumn(catalogue, type, "matId2", [](const auto& model)
-                       { return exportColumn(model->template table<ConicalShellPropTable>().matId2Column()); });
+                       { return exportColumn(model->template table<ShellConicalPropTable>().matId2Column()); });
         registerColumn(catalogue, type, "inertia", [](const auto& model)
-                       { return exportColumn(model->template table<ConicalShellPropTable>().inertiaColumn()); });
+                       { return exportColumn(model->template table<ShellConicalPropTable>().inertiaColumn()); });
         registerColumn(catalogue, type, "matId3", [](const auto& model)
-                       { return exportColumn(model->template table<ConicalShellPropTable>().matId3Column()); });
+                       { return exportColumn(model->template table<ShellConicalPropTable>().matId3Column()); });
         registerColumn(catalogue, type, "thickness2", [](const auto& model)
-                       { return exportColumn(model->template table<ConicalShellPropTable>().thickness2Column()); });
+                       { return exportColumn(model->template table<ShellConicalPropTable>().thickness2Column()); });
         registerColumn(catalogue, type, "nonStructMass", [](const auto& model)
-                       { return exportColumn(model->template table<ConicalShellPropTable>().nonStructMassColumn()); });
+                       { return exportColumn(model->template table<ShellConicalPropTable>().nonStructMassColumn()); });
         registerColumn(catalogue, type, "fiberDistance1", [](const auto& model)
-                       { return exportColumn(model->template table<ConicalShellPropTable>().fiberDistance1Column()); });
+                       { return exportColumn(model->template table<ShellConicalPropTable>().fiberDistance1Column()); });
         registerColumn(catalogue, type, "fiberDistance2", [](const auto& model)
-                       { return exportColumn(model->template table<ConicalShellPropTable>().fiberDistance2Column()); });
+                       { return exportColumn(model->template table<ShellConicalPropTable>().fiberDistance2Column()); });
         registerColumn(
             catalogue, type, "phiAngle", [](const auto& model)
-            { return exportVariableColumn(model->template table<ConicalShellPropTable>().phiAngleColumn()); });
+            { return exportVariableColumn(model->template table<ShellConicalPropTable>().phiAngleColumn()); });
     }
     {
         using model::UserDefined1PropTable;
@@ -1962,34 +1963,34 @@ void registerElementsColumns(StoredColumnCatalogue& catalogue)
                        { return exportColumn(model->template table<PlotSurfaceTable>().gridsColumn()); });
     }
     {
-        using model::CrackTipProp2DTable;
-        const std::uint16_t type = model::typeIndexOf<CrackTipProp2DTable>();
+        using model::CrackTip2DPropTable;
+        const std::uint16_t type = model::typeIndexOf<CrackTip2DPropTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<CrackTipProp2DTable>().idColumn()); });
+                       { return exportColumn(model->template table<CrackTip2DPropTable>().idColumn()); });
         registerColumn(catalogue, type, "matId", [](const auto& model)
-                       { return exportColumn(model->template table<CrackTipProp2DTable>().matIdColumn()); });
+                       { return exportColumn(model->template table<CrackTip2DPropTable>().matIdColumn()); });
         registerColumn(catalogue, type, "thickness", [](const auto& model)
-                       { return exportColumn(model->template table<CrackTipProp2DTable>().thicknessColumn()); });
+                       { return exportColumn(model->template table<CrackTip2DPropTable>().thicknessColumn()); });
         registerColumn(catalogue, type, "planeCondition", [](const auto& model)
-                       { return exportColumn(model->template table<CrackTipProp2DTable>().planeConditionColumn()); });
+                       { return exportColumn(model->template table<CrackTip2DPropTable>().planeConditionColumn()); });
         registerColumn(catalogue, type, "nonStructMass", [](const auto& model)
-                       { return exportColumn(model->template table<CrackTipProp2DTable>().nonStructMassColumn()); });
+                       { return exportColumn(model->template table<CrackTip2DPropTable>().nonStructMassColumn()); });
         registerColumn(catalogue, type, "gammaCoefficient", [](const auto& model)
-                       { return exportColumn(model->template table<CrackTipProp2DTable>().gammaCoefficientColumn()); });
+                       { return exportColumn(model->template table<CrackTip2DPropTable>().gammaCoefficientColumn()); });
         registerColumn(catalogue, type, "phiAngle", [](const auto& model)
-                       { return exportColumn(model->template table<CrackTipProp2DTable>().phiAngleColumn()); });
+                       { return exportColumn(model->template table<CrackTip2DPropTable>().phiAngleColumn()); });
     }
     {
-        using model::CrackTipProp3DTable;
-        const std::uint16_t type = model::typeIndexOf<CrackTipProp3DTable>();
+        using model::CrackTip3DPropTable;
+        const std::uint16_t type = model::typeIndexOf<CrackTip3DPropTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<CrackTipProp3DTable>().idColumn()); });
+                       { return exportColumn(model->template table<CrackTip3DPropTable>().idColumn()); });
         registerColumn(catalogue, type, "matId", [](const auto& model)
-                       { return exportColumn(model->template table<CrackTipProp3DTable>().matIdColumn()); });
+                       { return exportColumn(model->template table<CrackTip3DPropTable>().matIdColumn()); });
         registerColumn(catalogue, type, "gammaCoefficient", [](const auto& model)
-                       { return exportColumn(model->template table<CrackTipProp3DTable>().gammaCoefficientColumn()); });
+                       { return exportColumn(model->template table<CrackTip3DPropTable>().gammaCoefficientColumn()); });
         registerColumn(catalogue, type, "phiAngle", [](const auto& model)
-                       { return exportColumn(model->template table<CrackTipProp3DTable>().phiAngleColumn()); });
+                       { return exportColumn(model->template table<CrackTip3DPropTable>().phiAngleColumn()); });
     }
     {
         using model::SeamPropTable;

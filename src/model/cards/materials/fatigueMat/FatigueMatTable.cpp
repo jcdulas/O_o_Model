@@ -21,7 +21,7 @@ constexpr const char* CURVE_KEYWORDS[FatigueMatCard::CURVES] = {
 // stress (bending ratio 0), between which the bending ratio of a weld interpolates.
 constexpr const char* CURVE_NAMES[FatigueMatCard::CURVES] = {"snCurve", "spotWeldSheetCurve1", "spotWeldSheetCurve2",
                                                              "seamWeldBendingCurve", "seamWeldMembraneCurve"};
-constexpr int MAX_TOKENS = 1000000; // a bound on the tokens of the MATID list
+constexpr int MAX_TOKENS = 1000000; // a bound on the tokens of the servedMaterials list
 
 bool is(std::string_view text, std::string_view word)
 {
@@ -44,7 +44,7 @@ bool continues(const FieldReader& reader, int line, int last)
     return line <= last && reader.isBlank(line) && lineHasValues(reader, line);
 }
 
-// Reports an error when a field of `first` to `last` is not blank; the cells the format reference leaves empty on a
+// Reports an error when a field of `first` to `last` is not blank; the cells the format leaves empty on a
 // line. `block` is the name of the code of the block (its keyword in a message), empty for the first line.
 bool requireBlank(FieldReader& reader, int first, int last, const char* block)
 {
@@ -300,7 +300,8 @@ std::optional<FatigueMatCard> FatigueMatFormat::read(FieldReader& reader)
             if (!requireBlank(reader, v + 2, v + 6, "servedMaterials"))
                 return card;
             position += LINE;
-            // The material IDs: seven to a line on the lines with a blank first field, with THRU between two of them.
+            // The material IDs: seven to a line on the lines with a blank first field, with Through between two of
+            // them.
             bool afterThru = false;
             int tokens = 0;
             while (position <= last && reader.isBlank(position) && tokens < MAX_TOKENS)
@@ -597,7 +598,7 @@ void FatigueMatTable::visitReferences(std::uint32_t row, ReferenceVisitor& visit
         m_id.set(row, card.id);
         return;
     }
-    // With a MATID line the ID is the card's own and the single MIDi are the IsoMat that it serves.
+    // With a MatIds line the ID is the card's own and the single matIds<i> are the IsoMat that it serves.
     for (FatigueMatIdRun& run : card.materials->matIds)
     {
         if (run.first == run.last)

@@ -14,8 +14,9 @@ namespace oor::analysis
 // families that have none (which every frame change refuses, with a reason).
 enum class FrameFamily : std::uint8_t
 {
-    NodalVector, // displacements, velocities, accelerations, eigenvectors, SPC and MPC forces, applied loads,
-                 // non-linear loads: a translation vector and a rotation vector (or force and moment) at a grid point
+    NodalVector, // displacements, velocities, accelerations, eigenvectors, SinglePointConstr and multipoint constraint
+                 // forces, applied loads, non-linear loads: a translation vector and a rotation vector (or force and
+                 // moment) at a grid point
     NodeForceBalance, // the grid point force balance: force and moment of an element at a grid point
     ShellStress,      // oxx oyy txy of a shell (non-composite) at a fibre
     ShellStrain,      // exx eyy exy (engineering shear) of a shell at a fibre
@@ -39,7 +40,7 @@ enum class FrameFamily : std::uint8_t
 enum class FrameTargetKind : std::uint8_t
 {
     Basic,       // the basic system
-    NodeOutput,  // the displacement system (CD) of each grid point
+    NodeOutput,  // the displacement system (displacementFrameId) of each grid point
     Element,     // the element system of each element
     Material,    // the material system of each shell
     Ply,         // the ply system of each ply

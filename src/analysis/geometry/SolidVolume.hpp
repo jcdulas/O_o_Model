@@ -13,29 +13,32 @@
 namespace oor::analysis::detail
 {
 
-// Four corners and up to six mid-side nodes, in the order of the SolidTetra card: G1..G4, then G5 (G1-G2), G6 (G2-G3),
-// G7 (G3-G1), G8 (G1-G4), G9 (G2-G4), G10 (G3-G4). `points` has 4 or 10 entries.
+// Four corners and up to six mid-side nodes, in the order of the SolidTetra card: node1..G4, then node5 (node1-node2),
+// node6 (node2-node3), node7 (node3-node1), node8 (node1-node4), node9 (node2-node4), node10 (node3-node4). `points`
+// has 4 or 10 entries.
 [[nodiscard]] double tetrahedronVolume(std::span<const base::Vec3> points);
 
-// Six corners (G1..G3 one triangle, G4..G6 the other, G4 above G1) and up to nine mid-side nodes: G7 (G1-G2), G8
-// (G2-G3), G9 (G3-G1), G10 (G1-G4), G11 (G2-G5), G12 (G3-G6), G13 (G4-G5), G14 (G5-G6), G15 (G6-G4). 6 or 15 entries.
+// Six corners (node1..G3 one triangle, node4..G6 the other, node4 above node1) and up to nine mid-side nodes: node7
+// (node1-node2), node8 (node2-node3), node9 (node3-node1), node10 (node1-node4), node11 (node2-node5), node12
+// (node3-node6), node13 (node4-node5), node14 (node5-node6), node15 (node6-node4). 6 or 15 entries.
 [[nodiscard]] double wedgeVolume(std::span<const base::Vec3> points);
 
-// Eight corners (G1..G4 one face, G5..G8 the opposite one, G5 opposite G1) and up to twelve mid-side nodes: G9 (G1-G2),
-// G10 (G2-G3), G11 (G3-G4), G12 (G4-G1), G13 (G1-G5), G14 (G2-G6), G15 (G3-G7), G16 (G4-G8), G17 (G5-G6), G18 (G6-G7),
-// G19 (G7-G8), G20 (G8-G5). 8 or 20 entries.
+// Eight corners (node1..G4 one face, node5..G8 the opposite one, node5 opposite node1) and up to twelve mid-side nodes:
+// node9 (node1-node2), node10 (node2-node3), node11 (node3-node4), node12 (node4-node1), node13 (node1-node5), node14
+// (node2-node6), node15 (node3-node7), node16 (node4-node8), node17 (node5-node6), node18 (node6-node7), node19
+// (node7-node8), node20 (node8-node5). 8 or 20 entries.
 [[nodiscard]] double hexahedronVolume(std::span<const base::Vec3> points);
 
-// Five corners (G1..G4 the base, G5 the apex) and up to eight mid-side nodes: G6..G9 on the base edges G1-G2, G2-G3,
-// G3-G4, G4-G1 and G10..G13 on the edges G1-G5, G2-G5, G3-G5, G4-G5. 5 or 13 entries. The pyramid is the hexahedron
-// whose top face is collapsed to the apex.
+// Five corners (node1..G4 the base, node5 the apex) and up to eight mid-side nodes: node6..G9 on the base edges
+// node1-node2, node2-node3, node3-node4, node4-node1 and node10..G13 on the edges node1-node5, node2-node5,
+// node3-node5, node4-node5. 5 or 13 entries. The pyramid is the hexahedron whose top face is collapsed to the apex.
 [[nodiscard]] double pyramidVolume(std::span<const base::Vec3> points);
 
 // The Jacobian determinant of the isoparametric mapping at the corners and at the centre of the element, in the
 // reference coordinates the volume rule integrates in (the cube [-1, 1]^3 for the hexahedron, the pyramid as its
 // collapsed form, L2 L3 L4 for the tetrahedron, L1 L2 and zeta in [-1, 1] for the wedge), so that for a straight-edged
 // element with a uniform mapping the determinant times the volume of the reference element is the volume. Positive for
-// an element connected as the format reference draws it, negative where the mapping is inverted. The corners come in the order of
+// an element connected as the format draws it, negative where the mapping is inverted. The corners come in the order of
 // the card, then the centre: 4 + 1 samples for the tetrahedron, 6 + 1 for the wedge, 8 + 1 for the hexahedron, only the
 // 4 corners of the base for the pyramid (its apex is a singular point of the mapping and its centre is not comparable
 // with the corners). The point lists are those of the volume functions above.

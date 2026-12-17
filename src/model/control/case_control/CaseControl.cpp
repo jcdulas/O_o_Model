@@ -206,8 +206,8 @@ std::vector<const Subcase*> CaseControl::lineage(std::uint32_t key) const
     const SubcaseKind topKind = chain.back()->kind;
     if (topKind == SubcaseKind::Global || topKind == SubcaseKind::AuxiliaryCase)
         return chain;
-    // format reference AUXCASE: a subcase of an auxiliary model inherits from its AUXCASE section, never from the
-    // primary sections.
+    // the format of AuxiliaryCase: a subcase of an auxiliary model inherits from its AuxiliaryCase section, never from
+    // the primary sections.
     for (std::size_t before = top; before-- > 0;)
     {
         if (m_segments[before].kind == SubcaseKind::AuxiliaryCase)
@@ -443,8 +443,8 @@ bool CaseControl::sameOptions(const std::vector<std::string>& left, const std::v
 CaseEntry& CaseControl::append(Subcase& subcase, CaseEntry entry)
 {
     entry.key = newKey();
-    // format reference: an OUTPUT(PLOT) or OUTPUT(XYPLOT) block ends its subcase: a command added to the subcase goes
-    // before it.
+    // format: an OutputBlock(PlotOnly) or OutputBlock(XyPlotRequest) block ends its subcase: a command added to the
+    // subcase goes before it.
     std::size_t position = subcase.entries.size();
     for (std::size_t index = 0; index < subcase.entries.size(); ++index)
     {
@@ -470,7 +470,7 @@ Subcase& CaseControl::addSubcase(SubcaseKind kind, std::int64_t id)
     subcase.id = id;
     subcase.header = makeHeader(subcaseCommandName(kind));
     subcase.header.key = newKey();
-    // format reference: the structure plotter and X-Y plot commands follow the last subcase: a block of the old last
+    // format: the structure plotter and X-Y plot commands follow the last subcase: a block of the old last
     // subcase moves with them to the new one.
     Subcase& last = m_segments.back();
     if (last.kind != SubcaseKind::Global && last.children.empty())
@@ -564,8 +564,8 @@ void takePlotBlocks(Subcase& section, std::vector<CaseEntry>& taken)
         takePlotBlocks(child, taken);
 }
 
-// True when the top-level section after the one with this key is not an AUXCASE section: for an AUXCASE section, a
-// subcase of its auxiliary model.
+// True when the top-level section after the one with this key is not an AuxiliaryCase section: for an AuxiliaryCase
+// section, a subcase of its auxiliary model.
 bool isFollowedBySubcase(const std::vector<Subcase>& segments, std::uint32_t key)
 {
     const auto section =
@@ -582,8 +582,8 @@ bool CaseControl::removeSubcase(std::uint32_t key)
     Subcase* target = findSubcase(key);
     if (target == nullptr || target->kind == SubcaseKind::Global || holdsIncludes(*target))
         return false;
-    // Without their AUXCASE section the subcases of an auxiliary model would join the sections before it: they would
-    // inherit the commands of another model, and two subcases of one scope could have the same number.
+    // Without their AuxiliaryCase section the subcases of an auxiliary model would join the sections before it: they
+    // would inherit the commands of another model, and two subcases of one scope could have the same number.
     if (target->kind == SubcaseKind::AuxiliaryCase && isFollowedBySubcase(m_segments, key))
         return false;
     // The plot blocks are not part of the section they are written in: they stay in the model.
@@ -612,7 +612,7 @@ bool CaseControl::removeSubcase(std::uint32_t key)
 void CaseControl::setNumber(Subcase& subcase, std::int64_t id)
 {
     if (subcase.kind == SubcaseKind::Global || subcase.kind == SubcaseKind::AuxiliaryCase)
-        throw base::UsageError("the global section and an AUXCASE section have no number");
+        throw base::UsageError("the global section and an AuxiliaryCase section have no number");
     if (subcase.id == id)
         return;
     subcase.id = id;
@@ -757,9 +757,10 @@ bool CaseControl::removeEntry(std::uint32_t entryKey)
 namespace
 {
 
-// RANDOM = n may name a Case Control SET (format reference: the SET lists RandomSpectralDensity and RandomTimeLags set
-// IDs), and SEALL, SEDR, SUPER, ... = n a SET of superelement numbers (format reference: n is the number of a
-// previously appearing SET, which must differ from the number of any superelement), not a set of Bulk Data cards or a
+// RandomAnalysisSelection = n may name a Case Control SetDefinition (format: the SetDefinition lists
+// RandomSpectralDensity and RandomTimeLags set IDs), and SuperelementAllSteps, SuperelementDataRecovery,
+// SuperelementSelection, ... = n a SetDefinition of superelement numbers (format: n is the number of a previously
+// appearing SetDefinition, which must differ from the number of any superelement), not a set of Bulk Data cards or a
 // superelement: such a number is not a reference.
 bool namesCaseSet(const CommandDefinition& definition, std::int64_t number, const std::vector<std::int64_t>& sets)
 {
@@ -804,7 +805,7 @@ void visitSection(Subcase& section, ReferenceVisitor& visitor, const CaseControl
 
 void CaseControl::visitReferences(ReferenceVisitor& visitor, const ScopeCallback& onScope)
 {
-    // The SETs of the global section are known in every subcase.
+    // The sets of the global section are known in every subcase.
     std::vector<std::int64_t> globalSets;
     if (!m_segments.empty())
     {

@@ -9,8 +9,7 @@ namespace oor::model
 
 // One Rod2 card: a rod element between two grid points.
 //
-// Card layout:
-//   Rod2  EID  PID  G1  G2
+// Record: Rod2;id;propId;node1;node2
 struct Rod2Card
 {
     base::EntityId id = 0;

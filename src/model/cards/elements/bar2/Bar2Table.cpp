@@ -39,12 +39,12 @@ std::optional<Bar2Card> Bar2Format::read(FieldReader& reader)
     Bar2Card card;
     card.id = reader.requiredInteger(1, "id");
     card.propId =
-        // format reference: PID defaults to EID (unless a Bar2Defaults says otherwise)
+        // format: propId defaults to id (unless a Bar2Defaults says otherwise)
         reader.integer(2, "propId", card.id);
     card.nodeA = reader.requiredInteger(3, "nodeA");
     card.nodeB = reader.requiredInteger(4, "nodeB");
-    // Field 5 is G0 (an integer) or X1 (a real); a blank field 5 is the vector form too.
-    // Fields 6 and 7 are only X2 and X3 in the vector form.
+    // Field 5 is orientationNode (an integer) or orientation1 (a real); a blank field 5 is the vector form too.
+    // Fields 6 and 7 are only orientation2 and orientation3 in the vector form.
     const auto orientation = reader.integerOrReal(5, "orientation1/orientationNode");
     if (orientation && std::holds_alternative<std::int32_t>(*orientation))
     {
@@ -256,8 +256,8 @@ void Bar2Table::finishRead(Model& model, const ReadContext&)
             std::array<double, 3> vector = m_orientation.get(row);
             if ((blank & Bar2Card::BLANK_ORIENTATION1) != 0 && set.usesGridPoint())
             {
-                // A blank X1/G0 takes the grid point of the Bar2Defaults; the vector fields of the card are then
-                // unused.
+                // A blank orientation1/orientationNode takes the grid point of the Bar2Defaults; the vector fields of
+                // the card are then unused.
                 m_orientationNode.set(row, set.orientationNode);
                 m_orientation.set(row, std::array<double, 3>{});
                 continue;

@@ -8,17 +8,16 @@
 namespace oor::model
 {
 
-// One PlaneProp card: the property of a plane strain or plane stress element (the CPLSTN and CPLSTS elements of another
-// implementation of the format), with a thickness and a mass that is not structural.
+// One PlaneProp card: the property of a plane strain or plane stress element (the PlaneStrain and PlaneStress elements
+// of another implementation of the format), with a thickness and a mass that is not structural.
 //
-// Layout: PlaneProp  PID  MID  T  NSM  FORMULATION_OPTION
+// Record: PlaneProp;id;matId;thickness;nonStructMass;formulationOption
 //
-// The layout is that of another implementation of the format (for example PlaneProp 3 1 1.); the card is not in the
-// format reference list and the format reference says no more. MID is a material of the solid kinds (IsoMat,
-// AxisymOrthoMat, HeatIsoMat, HeatAnisoMat, OrthoMat2D, HyperelasticMat and HyperelasticPolynomialMat). A blank T has
-// no default that a source here confirms (decks give 1.0): it stays blank, as `std::nullopt`. A blank NSM is 0.0. The
-// meaning of the FORMULATION_OPTION is not given by any source here; the card keeps the number as the deck wrote it (0
-// when blank) and refuses a negative one.
+// format list and the format says no more. matId is a material of the solid kinds (IsoMat, AxisymOrthoMat, HeatIsoMat,
+// HeatAnisoMat, OrthoMat2D, HyperelasticMat and HyperelasticPolynomialMat). A blank thickness has no default that a
+// source here confirms (decks give 1.0): it stays blank, as `std::nullopt`. A blank nonStructMass is 0.0. The meaning
+// of the formulationOption is not given by any source here; the card keeps the number as the deck wrote it (0 when
+// blank) and refuses a negative one.
 struct PlanePropCard
 {
     base::EntityId id = 0;

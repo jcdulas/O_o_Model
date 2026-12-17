@@ -9,7 +9,7 @@ namespace oor::model
 namespace
 {
 
-// SEID, then three pairs on the first line (fields 2 to 7), then four pairs to a continuation line.
+// superelementId, then three pairs on the first line (fields 2 to 7), then four pairs to a continuation line.
 constexpr DofPairLayout LAYOUT{2, 3};
 
 } // namespace

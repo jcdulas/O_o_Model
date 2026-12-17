@@ -2,7 +2,7 @@
 
 Build, edit and query finite element models through the O_o_Model API in JavaScript (WebAssembly), Python or C++20. Applications supply cards and analysis controls in memory. O_o_Solver consumes the resulting model tables through its API.
 
-**[Published documentation](https://jcdulas.github.io/O_o_Model/)** · [JavaScript / WASM releases](https://github.com/jcdulas/O_o_Model/releases) · [Native Python wheels](https://pypi.org/project/oo-model/0.6.1/)
+**[Published documentation](https://jcdulas.github.io/O_o_Model/)** · [JavaScript / WASM releases](https://github.com/jcdulas/O_o_Model/releases) · [Native Python wheels](https://pypi.org/project/oo-model/0.7.0/)
 
 ## Start here
 
@@ -11,12 +11,13 @@ Build, edit and query finite element models through the O_o_Model API in JavaScr
 - [Project overview](README.md): capabilities, repository layout and build commands.
 - [Model input reference](docs/reference/index.md) covers the command line, initialization, case control, bulk data and parameters.
 - [API reference](docs/api.rst): JavaScript, Python and C++ operations, TypeScript declarations and C++ headers.
-- [Mesh edit benchmark and RBE3 regression](docs/model-clients.md) gives comparable results across all three clients.
+- [Mesh edit benchmark and RigidInterpolation regression](docs/model-clients.md) gives comparable results across all three clients.
 - [Construct and edit models](docs/model-construction.md): cards, load cases, includes, parts and batch input.
 - [Optimization with JavaScript, Python and C++](docs/optimization.md): design points, model updates and accepted-point archives.
 - [Architecture with diagrams](docs/architecture.md): module dependencies, data ownership and execution flow.
 - [Module guide](docs/modules.md): implementation structure and detailed technical guides.
 - [Element names](docs/element-naming.md): shared vocabulary, implementation roles and compatibility.
+- [Former names of cards](docs/former-names.md): the names changed in version 0.7.0.
 - [Download or build the documentation](docs/documentation.md): published site, HTML archives and local builds.
 
 ## Detailed guides
@@ -51,6 +52,7 @@ docs/archive-format
 docs/table-package
 docs/naming
 docs/element-naming
+docs/former-names
 ~~~
 
 ~~~{toctree}

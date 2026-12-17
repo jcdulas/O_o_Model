@@ -4,7 +4,7 @@
 // combinations of a partitioned analysis), ImperfectionCase (a collection of imperfections), Beam3DistributedLoad and
 // Beam3TemperatureLoad (the loads of a Beam3), HeatShellInitialTemperature and HeatShellNodalLoad (the temperature and
 // power on the grid points of heat shell elements), RadiationBands and RadiationPropTemperature (the wave bands of the
-// radiation and the tables of a RadiationProp). Per card: the fields in their format reference positions, the defaults,
+// radiation and the tables of a RadiationProp). Per card: the fields in their format positions, the defaults,
 // the references the card lists, the renumbering of the spaces it owns, the refused values and the round trip through a
 // model file.
 
@@ -66,7 +66,7 @@ using Seen = std::vector<std::pair<ReferenceTarget, base::EntityId>>;
 const std::string BLANK_NAME_FIELD(8, ' ');
 
 // A Beam3TemperatureLoad with point temperatures, some blank, and a list of elements that ends on a second line with a
-// BY.
+// By.
 const std::string BEAM3_TEMPERATURE_FULL =
     "Beam3TemperatureLoad;4601;4623;52.5;12.5;0.;2.25;18.5;4.75;;1.5;62.;84.;36.;;57.5;70.;24.;;41.5;;;38.5;;4009;4012;"
     "Through;4030;4041;4053;4065;4080;Through;4120;By;4";
@@ -77,9 +77,10 @@ const std::string BEAM3_TEMPERATURE_FULL =
 // AcousticPressureLoadMatrices
 // ---------------------------------------------------------------------------------------------------------------------
 
-TEST_CASE("an AcousticPressureLoadMatrices has the format reference defaults and is a dynamic load that a "
-          "DynamicLoadCombination names",
-          "[model][cards][acload]")
+TEST_CASE(
+    "an AcousticPressureLoadMatrices has the format defaults and is a dynamic load that a "
+    "DynamicLoadCombination names",
+    "[model][cards][acousticPressureLoadMatrices]")
 {
     Model model = readBulk(
         "AcousticPressureLoadMatrices;7201;61;62;1.75\nAcousticPressureLoadMatrices;102;7;"
@@ -131,7 +132,7 @@ TEST_CASE("an AcousticPressureLoadMatrices has the format reference defaults and
 // ---------------------------------------------------------------------------------------------------------------------
 
 TEST_CASE("an AcousticInfiniteParams keeps its pairs of name and value and checks the ones the table lists",
-          "[model][cards][acifprm]")
+          "[model][cards][acousticInfiniteParams]")
 {
     Model model =
         readBulk("AcousticInfiniteParams;FieldPointInsideTolerance;0.005;FirstExtraPointId;320000000;FUTURE;2.5");
@@ -161,7 +162,7 @@ TEST_CASE("an AcousticInfiniteParams keeps its pairs of name and value and check
         cardAt<AcousticInfiniteParamsTable>(readBulk("AcousticInfiniteParams;FieldPointInsideTolerance;1"));
     REQUIRE(whole.parameters[0].value.isInteger());
 
-    // The table of the format reference: the kind, the default and what each value must be.
+    // The table of the format: the kind, the default and what each value must be.
     const AcousticInfiniteParamsInfo* tolerance = findAcousticInfiniteParam("FieldPointInsideTolerance");
     REQUIRE(tolerance != nullptr);
     REQUIRE((tolerance->kind == AcousticInfiniteParamsKind::Real && tolerance->defaultValue == 0.001));
@@ -196,7 +197,7 @@ TEST_CASE("an AcousticInfiniteParams keeps its pairs of name and value and check
 // ---------------------------------------------------------------------------------------------------------------------
 
 TEST_CASE("a SuperelementAccessPoints lists grid points and follows a renumbering of the nodes",
-          "[model][cards][accsspt]")
+          "[model][cards][superelementAccessPoints]")
 {
     Model model = readBulk(
         "SuperelementAccessPoints;4117;4119\nSuperelementAccessPoints;1;2;3;4;5;6;7;8;9;10;"
@@ -230,7 +231,7 @@ TEST_CASE("a SuperelementAccessPoints lists grid points and follows a renumberin
     expectInvalid("SuperelementAccessPoints;0", "nodeId1");
     expectInvalid("SuperelementAccessPoints;5;-3", "nodeId1");
     expectInvalid("SuperelementAccessPoints;5;xx", "nodeId");
-    expectInvalid("SuperelementAccessPoints;5;THRU;9", "nodeId"); // the format has no THRU
+    expectInvalid("SuperelementAccessPoints;5;THRU;9", "nodeId"); // the format has no Through
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -238,7 +239,7 @@ TEST_CASE("a SuperelementAccessPoints lists grid points and follows a renumberin
 // ---------------------------------------------------------------------------------------------------------------------
 
 TEST_CASE("a LoadCaseIdLabel has an item to every two lines, with the name of the part over the whole second",
-          "[model][cards][loadclid]")
+          "[model][cards][loadCaseIdLabel]")
 {
     Model model = readBulk(
         "LoadCaseIdLabel;4202;1.25;0.75;4101;left_wing_panel;1.5;4301;right_wing_panel\n"
@@ -264,9 +265,10 @@ TEST_CASE("a LoadCaseIdLabel has an item to every two lines, with the name of th
 
     // A name of more than eight characters makes the card leave the small format.
 
-    // A short name stays where the format reference draws it, at the start of the line of its own.
+    // A short name stays where the format draws it, at the start of the line of its own.
 
-    // The LID is a load set that the Case Control LOAD names, and shares the number with the other loads.
+    // The loadIds is a load set that the Case Control StaticLoadSelection names, and shares the number with the other
+    // loads.
     REQUIRE(unresolvedIn(readModelText("[case]\nStaticLoadSelection;4202\n[model]\nLoadCaseIdLabel;4202;1.;1.;5;wing\n",
                                        true)) == 0);
     REQUIRE(unresolvedIn(readModelText("[case]\nStaticLoadSelection;4203\n[model]\nLoadCaseIdLabel;4202;1.;1.;5;wing\n",
@@ -293,9 +295,10 @@ TEST_CASE("a LoadCaseIdLabel has an item to every two lines, with the name of th
     oor::testing::requireModelFileRoundTrip(readModelText("LoadCaseIdLabel;1;1.;1.;5;wi'ng", true));
 }
 
-TEST_CASE("a LoadCaseNameLabel has an item to every three lines: the factor, the name of the load and the name of the "
-          "part",
-          "[model][cards][loadcnam]")
+TEST_CASE(
+    "a LoadCaseNameLabel has an item to every three lines: the factor, the name of the load and the name of the "
+    "part",
+    "[model][cards][loadCaseNameLabel]")
 {
     Model model = readBulk(
         "LoadCaseNameLabel;4301;1.2;1.75;lateral_gust;inboard_left_flap_track_fairing_assembly;0.6;lateral_gust_on_the_"
@@ -326,7 +329,7 @@ TEST_CASE("a LoadCaseNameLabel has an item to every three lines: the factor, the
     oor::testing::requireModelFileRoundTrip(readModelText("LoadCaseNameLabel;1;1.;1.;gra'v;wing", true));
 }
 
-TEST_CASE("a LoadCaseSubcaseLabel names the subcases of the parts", "[model][cards][loadcsub]")
+TEST_CASE("a LoadCaseSubcaseLabel names the subcases of the parts", "[model][cards][loadCaseSubcaseLabel]")
 {
     Model model = readBulk(
         "LoadCaseSubcaseLabel;4401;1.;0.8;2;nose_gear_bay_from_subcase_2;1.4;5;main_gear_bay_from_subcase_5\n"
@@ -341,8 +344,8 @@ TEST_CASE("a LoadCaseSubcaseLabel names the subcases of the parts", "[model][car
              LoadCaseSubcaseLabelTable::INFO.idSpace == base::IdSpace::Group));
     requireRoundTrip(model);
 
-    // The LoadCaseIdLabel, LoadCaseNameLabel and LoadCaseSubcaseLabel are loads of one number space: a LOAD command
-    // finds any of them.
+    // The LoadCaseIdLabel, LoadCaseNameLabel and LoadCaseSubcaseLabel are loads of one number space: a
+    // StaticLoadSelection command finds any of them.
     REQUIRE(unresolvedIn(readModelText(
                 "[case]\nStaticLoadSelection;4401\n[model]\nLoadCaseSubcaseLabel;4401;1.;1.;1;a\n", true)) == 0);
 
@@ -378,7 +381,8 @@ TEST_CASE("the names of a part and the components of a heat shell point follow t
 // ImperfectionCase
 // ---------------------------------------------------------------------------------------------------------------------
 
-TEST_CASE("an ImperfectionCase lists ImperfectionGeometry IDs with THRU, kept as written", "[model][cards][impcase]")
+TEST_CASE("an ImperfectionCase lists ImperfectionGeometry IDs with Through, kept as written",
+          "[model][cards][imperfectionCase]")
 {
     Model model = readBulk(
         "ImperfectionCase;5;1;2\nImperfectionCase;6;10;Through;20;30\nImperfectionCase;7;1;2;3;4;5;6;7;8;9;Through;15");
@@ -421,7 +425,7 @@ TEST_CASE("an ImperfectionCase lists ImperfectionGeometry IDs with THRU, kept as
 // ---------------------------------------------------------------------------------------------------------------------
 
 TEST_CASE("a Beam3DistributedLoad takes its system as a word or a number and requires its type",
-          "[model][cards][ploadb3]")
+          "[model][cards][beam3DistributedLoad]")
 {
     Model model = readBulk(
         "Beam3DistributedLoad;4510;4502;LocalFrame;1.;;;Moment;;125.;95.;60.\n"
@@ -454,7 +458,7 @@ TEST_CASE("a Beam3DistributedLoad takes its system as a word or a number and req
              Beam3DistributedLoadTable::INFO.idSpace == base::IdSpace::Group));
     requireRoundTrip(model);
 
-    // BASIC is the default and is a blank field; written in full when the defaults are not omitted.
+    // BasicFrame is the default and is a blank field; written in full when the defaults are not omitted.
 
     // The element is a reference, and the system when it is a number.
     IdVisitor visitor;
@@ -471,7 +475,7 @@ TEST_CASE("a Beam3DistributedLoad takes its system as a word or a number and req
         "Node;1\n"
         "Node;2;;1.\n"
         "Rod2;6;1;1;2\n"
-        "RectFrame2;12;;0.;0.;0.;0.;0.;1.;1.;0.;0.\n"
+        "RectFrameByPoints;12;;0.;0.;0.;0.;0.;1.;1.;0.;0.\n"
         "Beam3DistributedLoad;12;6;12;0.;0.;-1.;WarpingBimoment");
     Renumbering::apply(resolved, RenumberSpace::Element, Renumbering::offset(1000));
     Renumbering::apply(resolved, RenumberSpace::Coordinate, Renumbering::offset(100));
@@ -495,8 +499,8 @@ TEST_CASE("a Beam3DistributedLoad takes its system as a word or a number and req
 // Beam3TemperatureLoad
 // ---------------------------------------------------------------------------------------------------------------------
 
-TEST_CASE("a Beam3TemperatureLoad keeps twelve temperatures by station and a list of elements with THRU and BY",
-          "[model][cards][tempb3]")
+TEST_CASE("a Beam3TemperatureLoad keeps twelve temperatures by station and a list of elements with Through and By",
+          "[model][cards][beam3TemperatureLoad]")
 {
     Model model = readBulk(
         BEAM3_TEMPERATURE_FULL +
@@ -512,14 +516,14 @@ TEST_CASE("a Beam3TemperatureLoad keeps twelve temperatures by station and a lis
     REQUIRE((sampleCard.temperatureE == std::array<double, 3>{0.0, 0.0, 38.5} &&
              sampleCard.temperatureF == std::array<double, 3>{57.5, 41.5, 0.0}));
     REQUIRE(sampleCard.hasPointTemperatures());
-    // The list: 4009, 4012 THRU 4030, 4041, 4053, 4065 and 4080 THRU 4120 BY 4 (the THRU is the first field of a
-    // line).
+    // The list: 4009, 4012 Through 4030, 4041, 4053, 4065 and 4080 Through 4120 By 4 (the Through is the first field of
+    // a line).
     REQUIRE(
         (sampleCard.elements ==
          std::vector<ThermalRun>{
              {4009, 4009, 1}, {4012, 4030, 1}, {4041, 4041, 1}, {4053, 4053, 1}, {4065, 4065, 1}, {4080, 4120, 4}}));
 
-    // With no point temperature the card has none: the format reference says linear gradients are assumed.
+    // With no point temperature the card has none: the format says linear gradients are assumed.
     const Beam3TemperatureLoadCard bare = cardAt<Beam3TemperatureLoadTable>(model, 1);
     REQUIRE((bare.id == 102 && bare.elemId == 5 && bare.temperature == std::array<double, 3>{10.0, 0.0, 0.0}));
     REQUIRE_FALSE(bare.hasPointTemperatures());
@@ -534,15 +538,15 @@ TEST_CASE("a Beam3TemperatureLoad keeps twelve temperatures by station and a lis
              Beam3TemperatureLoadTable::INFO.idSpace == base::IdSpace::Group));
     requireRoundTrip(model);
 
-    // The two forms are written differently: the card with no point temperature has no TC to TF at all.
+    // The two forms are written differently: the card with no point temperature has no TC to TransferFunction at all.
 
     REQUIRE(cardAt<Beam3TemperatureLoadTable>(
                 readModelText(
                     writeModelText(readModelText("Beam3TemperatureLoad;102;5;10.;;;;;;;;;;;;;;;;;;;;;7", true)), true))
                 .hasPointTemperatures() == false);
 
-    // The element of the EID and every element of the list are elements; a THRU range names its two ends, which may not
-    // exist.
+    // The element of the elemId and every element of the list are elements; a Through range names its two ends, which
+    // may not exist.
     IdVisitor visitor;
     model.table<Beam3TemperatureLoadTable>().visitReferences(0, visitor);
     REQUIRE(visitor.seen == Seen{{ReferenceTarget::Element, 4623},
@@ -554,7 +558,7 @@ TEST_CASE("a Beam3TemperatureLoad keeps twelve temperatures by station and a lis
                                  {ReferenceTarget::Element, 4065},
                                  {ReferenceTarget::ElementInRange, 4080},
                                  {ReferenceTarget::ElementInRange, 4120}});
-    REQUIRE(unresolvedIn(readBulk(BEAM3_TEMPERATURE_FULL)) == 5); // the EID and the four single elements
+    REQUIRE(unresolvedIn(readBulk(BEAM3_TEMPERATURE_FULL)) == 5); // the elemId and the four single elements
     Model rods = readBulk(
         "Beam3TemperatureLoad;102;5;10.;;;;;;;;;;;;;;;;;;;;;7;Through;9\nRod2;5;1;1;2\nRod2;7;1;1;2\nRod2;9;1;"
         "1;"
@@ -580,9 +584,10 @@ TEST_CASE("a Beam3TemperatureLoad keeps twelve temperatures by station and a lis
 // HeatShellInitialTemperature and HeatShellNodalLoad
 // ---------------------------------------------------------------------------------------------------------------------
 
-TEST_CASE("a HeatShellInitialTemperature gives the temperature of one or two points, each on the top, the bottom and "
-          "the middle",
-          "[model][cards][tempn1]")
+TEST_CASE(
+    "a HeatShellInitialTemperature gives the temperature of one or two points, each on the top, the bottom and "
+    "the middle",
+    "[model][cards][heatShellInitialTemperature]")
 {
     Model model = readBulk(
         "HeatShellInitialTemperature;10;4100;123;875.\nHeatShellInitialTemperature;11;5;;20."
@@ -599,7 +604,7 @@ TEST_CASE("a HeatShellInitialTemperature gives the temperature of one or two poi
              HeatShellInitialTemperatureTable::INFO.idSpace == base::IdSpace::Group));
     requireRoundTrip(model);
 
-    // A default C is a blank field, and a Gi of the second point can follow a blank first point.
+    // A default C is a blank field, and a node<i> of the second point can follow a blank first point.
 
     REQUIRE((cardAt<HeatShellInitialTemperatureTable>(readBulk("HeatShellInitialTemperature;14;;;;6;3;4.")).points ==
              std::vector<HeatShellInitialTemperaturePoint>{{6, 3, 4.0}}));
@@ -629,7 +634,7 @@ TEST_CASE("a HeatShellInitialTemperature gives the temperature of one or two poi
 }
 
 TEST_CASE("a HeatShellNodalLoad gives the power on one or two points of a heat shell element",
-          "[model][cards][sloadn1]")
+          "[model][cards][heatShellNodalLoad]")
 {
     Model model = readBulk(
         "HeatShellNodalLoad;10;4110;12;640.;4120;2;415.\nHeatShellNodalLoad;11;5;;2.5\nHeatShellNodalLoad;12;7;321;"
@@ -651,7 +656,7 @@ TEST_CASE("a HeatShellNodalLoad gives the power on one or two points of a heat s
     REQUIRE((cardAt<HeatShellNodalLoadTable>(renumbered).loads ==
              std::vector<HeatShellNodalLoadLoad>{{4115, 12, 640.0}, {4125, 2, 415.0}}));
 
-    // The load is a load of the set a LOAD command or an EXCITEID names, like the ScalarPointLoad.
+    // The load is a load of the set a StaticLoadSelection command or an excitationId names, like the ScalarPointLoad.
     REQUIRE(unresolvedIn(readModelText(
                 "[case]\nStaticLoadSelection;10\n[model]\nNode;5\nHeatShellNodalLoad;10;5;;2.5\n", true)) == 0);
 
@@ -671,7 +676,8 @@ TEST_CASE("a HeatShellNodalLoad gives the power on one or two points of a heat s
 // RadiationBands and RadiationPropTemperature
 // ---------------------------------------------------------------------------------------------------------------------
 
-TEST_CASE("a RadiationBands has one wavelength fewer than its bands, in ascending order", "[model][cards][radbnd]")
+TEST_CASE("a RadiationBands has one wavelength fewer than its bands, in ascending order",
+          "[model][cards][radiationBands]")
 {
     Model model = readBulk("RadiationBands;6;14388.;1.5;3.;5.5;9.;15.");
     const RadiationBandsCard sampleCard = cardAt<RadiationBandsTable>(model);
@@ -711,9 +717,10 @@ TEST_CASE("a RadiationBands has one wavelength fewer than its bands, in ascendin
     expectInvalid("RadiationBands;2;14388.;xx", "bandWavelength");
 }
 
-TEST_CASE("a RadiationPropTemperature extends the RadiationProp of its number with one table for each property and "
-          "each wave band",
-          "[model][cards][radmt]")
+TEST_CASE(
+    "a RadiationPropTemperature extends the RadiationProp of its number with one table for each property and "
+    "each wave band",
+    "[model][cards][radiationPropTemperature]")
 {
     Model model = readBulk(
         "RadiationPropTemperature;11;;1;2;3;4;5;6\n"
@@ -741,15 +748,14 @@ TEST_CASE("a RadiationPropTemperature extends the RadiationProp of its number wi
              RadiationPropTemperatureTable::INFO.idSpace == base::IdSpace::PerCardType));
     requireRoundTrip(model);
 
-    // The ID is the one of a RadiationProp and the tables are TABLEMj cards.
+    // The ID is the one of a RadiationProp and the tables are material table cards.
     IdVisitor visitor;
     model.table<RadiationPropTemperatureTable>().visitReferences(3, visitor);
     REQUIRE(visitor.seen == Seen{{ReferenceTarget::RadiationMaterial, 14},
                                  {ReferenceTarget::MaterialTable, 7},
                                  {ReferenceTarget::MaterialTable, 8},
                                  {ReferenceTarget::MaterialTable, 9}});
-    const std::string tables =
-        "TableMaterial1;1;;;0.;1.;100.;0.5;EndTable\nTableMaterial1;2;;;0.;1.;100.;0.5;EndTable\n";
+    const std::string tables = "TableMaterial;1;;;0.;1.;100.;0.5;EndTable\nTableMaterial;2;;;0.;1.;100.;0.5;EndTable\n";
     REQUIRE(unresolvedIn(readBulk("RadiationProp;11;0.9\n" + tables + "RadiationPropTemperature;11;1;2")) == 0);
     REQUIRE(unresolvedIn(readBulk("RadiationProp;11;0.9\n" + tables + "RadiationPropTemperature;12;1;3")) ==
             2); // the RadiationProp 12 and the table 3

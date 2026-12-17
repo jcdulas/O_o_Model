@@ -19,7 +19,7 @@ struct BucklingEigenMethodFormat
 };
 
 // All the BucklingEigenMethod cards. The ID is a method ID, in the ID space that RealEigenMethod, LanczosEigenMethod
-// and ComplexEigenMethod share (IdSpace::Method). The point G of NORM = POINT is a grid or scalar point.
+// and ComplexEigenMethod share (IdSpace::Method). The point normNode of norm = Point is a grid or scalar point.
 class BucklingEigenMethodTable final : public TypedTable<BucklingEigenMethodTable, BucklingEigenMethodCard>
 {
 public:

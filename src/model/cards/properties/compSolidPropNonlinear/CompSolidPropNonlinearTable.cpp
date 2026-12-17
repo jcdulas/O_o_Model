@@ -23,8 +23,8 @@ std::optional<CompSolidPropNonlinearCard> CompSolidPropNonlinearFormat::read(Fie
         readKeyword(reader, 5, "analysisType", PROPERTY_ANALYSIS_WORDS, PropertyAnalysis::StructuralAndHeat);
     requireUnusedFields(reader, {6, 7, 8});
 
-    // A continuation line is a keyword line (C8 or C20) or a ply (it starts with the global ply ID); a line with
-    // nothing in it is padding.
+    // A continuation line is a keyword line (EightNodeElems or TwentyNodeElems) or a ply (it starts with the global ply
+    // ID); a line with nothing in it is padding.
     std::array<bool, 2> given{};
     for (int line = FIRST_LINE_FIELD; line <= reader.lastUsedField(); line += EXTENSION_LINE_FIELDS)
     {
@@ -85,7 +85,7 @@ std::optional<CardProblem> CompSolidPropNonlinearFormat::check(const CompSolidPr
         return problem;
     if (const auto problem = checkBehaviorLines(COMP_SOLID_PROP_NONLINEAR_GROUPS, card.groups))
         return problem;
-    // The solid shell (ASTN) takes the first direction only.
+    // The solid shell (AssumedStrain) takes the first direction only.
     if (card.groups[COMP_SOLID_PROP_NONLINEAR_C8].integration == IntegrationScheme::AssumedStrain && direction != 1)
         return CardProblem{"card.bad-value",
                            "the solid shell (" + CardProblem::fieldNamed("integration8") + " of AssumedStrain) takes " +

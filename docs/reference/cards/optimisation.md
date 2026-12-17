@@ -85,7 +85,7 @@ Accepted words: `Constant`, `Element`, `Table`.
 DesignBoundaryShape;1;1;10;1.
 ~~~
 
-[Model containing this record](../../../validation/models/constraints_sets_rigid/shape_boundary_bndgrid.oos)
+[Model containing this record](../../../validation/models/constraints_sets_rigid/shape_boundary_nodes.oos)
 
 Reading the example gives `designVarId = 1`, `auxiliaryModified = 1`, `column1 = 10`, `scaleFactor1 = 1.`.
 
@@ -149,7 +149,7 @@ Accepted words: `Constant`, `Element`, `Table`.
 DesignConstr;31;22;-1.;;1.
 ~~~
 
-[Model containing this record](../../../validation/models/constraints_sets_rigid/shape_boundary_bndgrid.oos)
+[Model containing this record](../../../validation/models/constraints_sets_rigid/shape_boundary_nodes.oos)
 
 Reading the example gives `constraintSetId = 31`, `responseId = 22`, `lowerAllowable = -1.`, `upperAllowable = 1.`.
 
@@ -167,7 +167,7 @@ The screening of the constraints of one response type, to the most critical ones
 | 2 | `threshold` | `real` | -0.5 | Value at which the selected test changes state. |
 | 3 | `maxRetained` | `integer` | 20 | Maximum number of responses or constraints kept by the screening operation. |
 
-Accepted words: `AbsoluteDisplacement`, `AbsoluteStress`, `AcousticFieldIntensity`, `AcousticFieldPressure`, `AcousticFieldVelocity`, `AcousticIntensity`, `AcousticPower`, `All`, `BucklingFactor`, `ComplexEigenvalue`, `Compliance`, `CompositeFailure`, `CompositeStrain`, `CompositeStrengthRatio`, `CompositeStress`, `Constant`, `ConstraintForce`, `ContourDisplacement`, `ContourForce`, `CutLoad`, `DeflectionToThickness`, `DesignResp3`, `Displacement`, `Divergence`, `DynamicStiffness`, `Eigenvalue`, `Element`, `Equation`, `Fatigue`, `Flutter`, `Force`, `FractionalMass`, `FreqAcceleration`, `FreqConstraintForce`, `FreqDisplacement`, `FreqFatigue`, `FreqForce`, `FreqStress`, `FreqVelocity`, `Frequency`, `MeanDisplacement`, `NodeForce`, `NodeForcePanel`, `Pressure`, `RadiatedPower`, `RootMeanSquareAcceleration`, `RootMeanSquareDisplacement`, `RootMeanSquareVelocity`, `Rotation`, `SectionLoad`, `SpectralAcceleration`, `SpectralDisplacement`, `SpectralVelocity`, `StabilityDerivative`, `Strain`, `StrainEnergy`, `Stress`, `Table`, `TotalCompliance`, `TotalStrainEnergy`, `TransientAcceleration`, `TransientConstraintForce`, `TransientDisplacement`, `TransientForce`, `TransientStress`, `TransientVelocity`, `TrimVariable`, `Volume`, `Weight`, `WeightPerPropertyId`.
+Accepted words: `AbsoluteDisplacement`, `AbsoluteStress`, `AcousticFieldIntensity`, `AcousticFieldPressure`, `AcousticFieldVelocity`, `AcousticIntensity`, `AcousticPower`, `All`, `BucklingFactor`, `ComplexEigenvalue`, `Compliance`, `CompositeFailure`, `CompositeStrain`, `CompositeStrengthRatio`, `CompositeStress`, `Constant`, `ConstraintForce`, `ContourDisplacement`, `ContourForce`, `CutLoad`, `DeflectionToThickness`, `DesignRespUserRoutine`, `Displacement`, `Divergence`, `DynamicStiffness`, `Eigenvalue`, `Element`, `Equation`, `Fatigue`, `Flutter`, `Force`, `FractionalMass`, `FreqAcceleration`, `FreqConstraintForce`, `FreqDisplacement`, `FreqFatigue`, `FreqForce`, `FreqStress`, `FreqVelocity`, `Frequency`, `MeanDisplacement`, `NodeForce`, `NodeForcePanel`, `Pressure`, `RadiatedPower`, `RootMeanSquareAcceleration`, `RootMeanSquareDisplacement`, `RootMeanSquareVelocity`, `Rotation`, `SectionLoad`, `SpectralAcceleration`, `SpectralDisplacement`, `SpectralVelocity`, `StabilityDerivative`, `Strain`, `StrainEnergy`, `Stress`, `Table`, `TotalCompliance`, `TotalStrainEnergy`, `TransientAcceleration`, `TransientConstraintForce`, `TransientDisplacement`, `TransientForce`, `TransientStress`, `TransientVelocity`, `TrimVariable`, `Volume`, `Weight`, `WeightPerPropertyId`.
 
 Accepted parameter names: `RetainedConstraintCount`, `ScreeningThreshold`.
 
@@ -276,55 +276,18 @@ DesignDiscreteValues;50;0.5;Through;2.;By;0.25
 
 Reading the example gives `id = 50`.
 
-## DesignElemRelation1
-
-A field of an element as a linear function of design variables.
-
-**Record format and fields**
-
-`DesignElemRelation1;id;kind;elemId;fieldName;minValue;maxValue;constant0;<terms>`
-
-| Position | Field | Type | Default | Meaning and conventions |
-| ---: | --- | --- | --- | --- |
-| 1 | `id` | `integer` | Required | Identifier in the namespace of this card type. |
-| 2 | `kind` | `text` | — | Selects the kind for DesignElemRelation1. |
-| 3 | `elemId` | `integer` | Required | Identifier of the element addressed by this record. |
-| 4 | `fieldName` | `text` | — | Name of the field addressed by this entry. |
-| 5 | `minValue` | `real` | — | Smallest value retained or permitted for the selected quantity. |
-| 6 | `maxValue` | `real` | 1.0e20 | Largest value retained or permitted for the selected quantity. |
-| 7 | `constant0` | `real` | 0.0 | Coefficient 0 in the DesignElemRelation1 relation. |
-
-**Repeated group `terms`**. Repeat these fields in order for each entry.
-
-| Position | Field | Type | Default | Meaning and conventions |
-| ---: | --- | --- | --- | --- |
-| 1 | `designVarId` | `integer` | — | Identifier of the design variable supplying the independent value. |
-| 2 | `coefficient` | `any` | — | Coefficient value in the DesignElemRelation1 relation for terms. |
-
-Accepted words: `Constant`, `Element`, `PropertyValue`, `Table`.
-
-**Example record**
-
-~~~text
-DesignElemRelation1;301;ShellQuad4;4;offset;-1.;1.;;5;1.
-~~~
-
-[Model containing this record](../../../validation/models/design_optimisation/sol200_sizing_relations.oos)
-
-Reading the example gives `id = 301`, `kind = ShellQuad4`, `elemId = 4`, `fieldName = offset`.
-
-## DesignElemRelation2
+## DesignElemRelationEquation
 
 A field of an element as the value of a [DesignEquation](optimisation.md#designequation) equation of design variables and constants.
 
 **Record format and fields**
 
-`DesignElemRelation2;id;kind;elemId;fieldName;minValue;maxValue;equationId;<keyed sections>`
+`DesignElemRelationEquation;id;kind;elemId;fieldName;minValue;maxValue;equationId;<keyed sections>`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
 | 1 | `id` | `integer` | Required | Identifier in the namespace of this card type. |
-| 2 | `kind` | `text` | — | Selects the kind for DesignElemRelation2. |
+| 2 | `kind` | `text` | — | Selects the kind for DesignElemRelationEquation. |
 | 3 | `elemId` | `integer` | Required | Identifier of the element addressed by this record. |
 | 4 | `fieldName` | `text` | — | Name of the field addressed by this entry. |
 | 5 | `minValue` | `real` | — | Smallest value retained or permitted for the selected quantity. |
@@ -356,12 +319,49 @@ Accepted words: `Constant`, `DesignConstants`, `DesignVar`, `Element`, `Table`.
 **Example record**
 
 ~~~text
-DesignElemRelation2;24;Bar2;31;orientation3;;;23;DesignVar;1;5
+DesignElemRelationEquation;24;Bar2;31;orientation3;;;23;DesignVar;1;5
 ~~~
 
 [Model containing this record](../../../validation/models/design_sol200/sol200_shape_relations.oos)
 
 Reading the example gives `id = 24`, `kind = Bar2`, `elemId = 31`, `fieldName = orientation3`.
+
+## DesignElemRelationLinear
+
+A field of an element as a linear function of design variables.
+
+**Record format and fields**
+
+`DesignElemRelationLinear;id;kind;elemId;fieldName;minValue;maxValue;constant0;<terms>`
+
+| Position | Field | Type | Default | Meaning and conventions |
+| ---: | --- | --- | --- | --- |
+| 1 | `id` | `integer` | Required | Identifier in the namespace of this card type. |
+| 2 | `kind` | `text` | — | Selects the kind for DesignElemRelationLinear. |
+| 3 | `elemId` | `integer` | Required | Identifier of the element addressed by this record. |
+| 4 | `fieldName` | `text` | — | Name of the field addressed by this entry. |
+| 5 | `minValue` | `real` | — | Smallest value retained or permitted for the selected quantity. |
+| 6 | `maxValue` | `real` | 1.0e20 | Largest value retained or permitted for the selected quantity. |
+| 7 | `constant0` | `real` | 0.0 | Coefficient 0 in the DesignElemRelationLinear relation. |
+
+**Repeated group `terms`**. Repeat these fields in order for each entry.
+
+| Position | Field | Type | Default | Meaning and conventions |
+| ---: | --- | --- | --- | --- |
+| 1 | `designVarId` | `integer` | — | Identifier of the design variable supplying the independent value. |
+| 2 | `coefficient` | `any` | — | Coefficient value in the DesignElemRelationLinear relation for terms. |
+
+Accepted words: `Constant`, `Element`, `PropertyValue`, `Table`.
+
+**Example record**
+
+~~~text
+DesignElemRelationLinear;301;ShellQuad4;4;offset;-1.;1.;;5;1.
+~~~
+
+[Model containing this record](../../../validation/models/design_optimisation/sol200_sizing_relations.oos)
+
+Reading the example gives `id = 301`, `kind = ShellQuad4`, `elemId = 4`, `fieldName = offset`.
 
 ## DesignEquation
 
@@ -421,23 +421,23 @@ DesignFieldConstants;T1REF;ShellProp;1;thickness;T2REF;ShellProp;2;thickness
 
 [Model containing this record](../../../validation/models/design_optimisation/sol200_sizing_relations.oos)
 
-## DesignLoadRelation1
+## DesignLoadRelationLinear
 
 A value of a load as a linear function of design variables.
 
 **Record format and fields**
 
-`DesignLoadRelation1;id;kind;setId;fieldName;minValue;maxValue;constant0;attribute1;attribute2;attribute3;attribute4;attribute5;<terms>`
+`DesignLoadRelationLinear;id;kind;setId;fieldName;minValue;maxValue;constant0;attribute1;attribute2;attribute3;attribute4;attribute5;<terms>`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
 | 1 | `id` | `integer` | Required | Identifier in the namespace of this card type. |
-| 2 | `kind` | `text` | — | Selects the kind for DesignLoadRelation1. |
+| 2 | `kind` | `text` | — | Selects the kind for DesignLoadRelationLinear. |
 | 3 | `setId` | `integer` | Required | Identifier selecting the set record or set. |
 | 4 | `fieldName` | `text` | — | Name of the field addressed by this entry. |
 | 5 | `minValue` | `real` | -1.0e35 | Smallest value retained or permitted for the selected quantity. |
 | 6 | `maxValue` | `real` | 1.0e20 | Largest value retained or permitted for the selected quantity. |
-| 7 | `constant0` | `real` | 0.0 | Coefficient 0 in the DesignLoadRelation1 relation. |
+| 7 | `constant0` | `real` | 0.0 | Coefficient 0 in the DesignLoadRelationLinear relation. |
 | 8 | `attribute1` | `integer` | — | Attribute of the indicated design target used in the response or relation. Entry 1. |
 | 9 | `attribute2` | `integer` | — | Attribute of the indicated design target used in the response or relation. Entry 2. |
 | 10 | `attribute3` | `integer` | — | Attribute of the indicated design target used in the response or relation. Entry 3. |
@@ -449,69 +449,32 @@ A value of a load as a linear function of design variables.
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
 | 1 | `designVarId` | `integer` | — | Identifier of the design variable supplying the independent value. |
-| 2 | `coefficient` | `any` | — | Coefficient value in the DesignLoadRelation1 relation for terms. |
+| 2 | `coefficient` | `any` | — | Coefficient value in the DesignLoadRelationLinear relation for terms. |
 
 Accepted words: `Constant`, `Element`, `LoadCombination`, `PointForceLoad`, `PointMomentLoad`, `PropertyValue`, `Table`.
 
 **Example record**
 
 ~~~text
-DesignLoadRelation1;401;PointForceLoad;2;magnitude;;;;10;;;;;6;1.
+DesignLoadRelationLinear;401;PointForceLoad;2;magnitude;;;;10;;;;;6;1.
 ~~~
 
 [Model containing this record](../../../validation/models/design_optimisation/sol200_sizing_relations.oos)
 
 Reading the example gives `id = 401`, `kind = PointForceLoad`, `setId = 2`, `fieldName = magnitude`.
 
-## DesignMatRelation1
-
-A field of a material as a linear function of design variables.
-
-**Record format and fields**
-
-`DesignMatRelation1;id;kind;matId;fieldName;minValue;maxValue;constant0;<terms>`
-
-| Position | Field | Type | Default | Meaning and conventions |
-| ---: | --- | --- | --- | --- |
-| 1 | `id` | `integer` | Required | Identifier in the namespace of this card type. |
-| 2 | `kind` | `text` | — | Selects the kind for DesignMatRelation1. |
-| 3 | `matId` | `integer` | Required | Material identifier used to retrieve the constitutive data. |
-| 4 | `fieldName` | `text` | — | Name of the field addressed by this entry. |
-| 5 | `minValue` | `real` | — | Smallest value retained or permitted for the selected quantity. |
-| 6 | `maxValue` | `real` | 1.0e20 | Largest value retained or permitted for the selected quantity. |
-| 7 | `constant0` | `real` | 0.0 | Coefficient 0 in the DesignMatRelation1 relation. |
-
-**Repeated group `terms`**. Repeat these fields in order for each entry.
-
-| Position | Field | Type | Default | Meaning and conventions |
-| ---: | --- | --- | --- | --- |
-| 1 | `designVarId` | `integer` | — | Identifier of the design variable supplying the independent value. |
-| 2 | `coefficient` | `any` | — | Coefficient value in the DesignMatRelation1 relation for terms. |
-
-Accepted words: `Constant`, `Element`, `PropertyValue`, `Table`.
-
-**Example record**
-
-~~~text
-DesignMatRelation1;201;IsoMat;2;youngsModulus;6.E+4;8.E+4;;4;PropertyValue
-~~~
-
-[Model containing this record](../../../validation/models/design_optimisation/sol200_sizing_relations.oos)
-
-Reading the example gives `id = 201`, `kind = IsoMat`, `matId = 2`, `fieldName = youngsModulus`.
-
-## DesignMatRelation2
+## DesignMatRelationEquation
 
 A field of a material as the value of a [DesignEquation](optimisation.md#designequation) equation of design variables and constants.
 
 **Record format and fields**
 
-`DesignMatRelation2;id;kind;matId;fieldName;minValue;maxValue;equationId;<keyed sections>`
+`DesignMatRelationEquation;id;kind;matId;fieldName;minValue;maxValue;equationId;<keyed sections>`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
 | 1 | `id` | `integer` | Required | Identifier in the namespace of this card type. |
-| 2 | `kind` | `text` | — | Selects the kind for DesignMatRelation2. |
+| 2 | `kind` | `text` | — | Selects the kind for DesignMatRelationEquation. |
 | 3 | `matId` | `integer` | Required | Material identifier used to retrieve the constitutive data. |
 | 4 | `fieldName` | `text` | — | Name of the field addressed by this entry. |
 | 5 | `minValue` | `real` | — | Smallest value retained or permitted for the selected quantity. |
@@ -543,12 +506,49 @@ Accepted words: `Constant`, `DesignConstants`, `DesignVar`, `Element`, `Table`.
 **Example record**
 
 ~~~text
-DesignMatRelation2;22;IsoMat;1;youngsModulus;;;21;DesignVar;1;4
+DesignMatRelationEquation;22;IsoMat;1;youngsModulus;;;21;DesignVar;1;4
 ~~~
 
 [Model containing this record](../../../validation/models/design_sol200/sol200_shape_relations.oos)
 
 Reading the example gives `id = 22`, `kind = IsoMat`, `matId = 1`, `fieldName = youngsModulus`.
+
+## DesignMatRelationLinear
+
+A field of a material as a linear function of design variables.
+
+**Record format and fields**
+
+`DesignMatRelationLinear;id;kind;matId;fieldName;minValue;maxValue;constant0;<terms>`
+
+| Position | Field | Type | Default | Meaning and conventions |
+| ---: | --- | --- | --- | --- |
+| 1 | `id` | `integer` | Required | Identifier in the namespace of this card type. |
+| 2 | `kind` | `text` | — | Selects the kind for DesignMatRelationLinear. |
+| 3 | `matId` | `integer` | Required | Material identifier used to retrieve the constitutive data. |
+| 4 | `fieldName` | `text` | — | Name of the field addressed by this entry. |
+| 5 | `minValue` | `real` | — | Smallest value retained or permitted for the selected quantity. |
+| 6 | `maxValue` | `real` | 1.0e20 | Largest value retained or permitted for the selected quantity. |
+| 7 | `constant0` | `real` | 0.0 | Coefficient 0 in the DesignMatRelationLinear relation. |
+
+**Repeated group `terms`**. Repeat these fields in order for each entry.
+
+| Position | Field | Type | Default | Meaning and conventions |
+| ---: | --- | --- | --- | --- |
+| 1 | `designVarId` | `integer` | — | Identifier of the design variable supplying the independent value. |
+| 2 | `coefficient` | `any` | — | Coefficient value in the DesignMatRelationLinear relation for terms. |
+
+Accepted words: `Constant`, `Element`, `PropertyValue`, `Table`.
+
+**Example record**
+
+~~~text
+DesignMatRelationLinear;201;IsoMat;2;youngsModulus;6.E+4;8.E+4;;4;PropertyValue
+~~~
+
+[Model containing this record](../../../validation/models/design_optimisation/sol200_sizing_relations.oos)
+
+Reading the example gives `id = 201`, `kind = IsoMat`, `matId = 2`, `fieldName = youngsModulus`.
 
 ## DesignNodeMove
 
@@ -615,55 +615,18 @@ DesignOptimParams;MaxDesignCycles;5;PrintInterval;1;PrintItems;15
 
 [Model containing this record](../../../validation/models/design_sol200/sol200_shape_relations.oos)
 
-## DesignPropRelation1
-
-A field of a property as a linear function of design variables.
-
-**Record format and fields**
-
-`DesignPropRelation1;id;kind;propId;fieldName;minValue;maxValue;constant0;<terms>`
-
-| Position | Field | Type | Default | Meaning and conventions |
-| ---: | --- | --- | --- | --- |
-| 1 | `id` | `integer` | Required | Identifier in the namespace of this card type. |
-| 2 | `kind` | `text` | — | Selects the kind for DesignPropRelation1. |
-| 3 | `propId` | `integer` | Required | Identifier of the property from which the element obtains its section or constitutive data. |
-| 4 | `fieldName` | `text` | — | Name of the field addressed by this entry. |
-| 5 | `minValue` | `real` | — | Smallest value retained or permitted for the selected quantity. |
-| 6 | `maxValue` | `real` | 1.0e20 | Largest value retained or permitted for the selected quantity. |
-| 7 | `constant0` | `real` | 0.0 | Coefficient 0 in the DesignPropRelation1 relation. |
-
-**Repeated group `terms`**. Repeat these fields in order for each entry.
-
-| Position | Field | Type | Default | Meaning and conventions |
-| ---: | --- | --- | --- | --- |
-| 1 | `designVarId` | `integer` | — | Identifier of the design variable supplying the independent value. |
-| 2 | `coefficient` | `any` | — | Coefficient value in the DesignPropRelation1 relation for terms. |
-
-Accepted words: `Constant`, `Element`, `PropertyValue`, `Table`.
-
-**Example record**
-
-~~~text
-DesignPropRelation1;11;ShellProp;1;thickness;;;;2;1.
-~~~
-
-[Model containing this record](../../../validation/models/design_sol200/sol200_auxmodel_dvbshap.oos)
-
-Reading the example gives `id = 11`, `kind = ShellProp`, `propId = 1`, `fieldName = thickness`.
-
-## DesignPropRelation2
+## DesignPropRelationEquation
 
 A field of a property as the value of a [DesignEquation](optimisation.md#designequation) equation of design variables and constants.
 
 **Record format and fields**
 
-`DesignPropRelation2;id;kind;propId;fieldName;minValue;maxValue;equationId;<keyed sections>`
+`DesignPropRelationEquation;id;kind;propId;fieldName;minValue;maxValue;equationId;<keyed sections>`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
 | 1 | `id` | `integer` | Required | Identifier in the namespace of this card type. |
-| 2 | `kind` | `text` | — | Selects the kind for DesignPropRelation2. |
+| 2 | `kind` | `text` | — | Selects the kind for DesignPropRelationEquation. |
 | 3 | `propId` | `integer` | Required | Identifier of the property from which the element obtains its section or constitutive data. |
 | 4 | `fieldName` | `text` | — | Name of the field addressed by this entry. |
 | 5 | `minValue` | `real` | — | Smallest value retained or permitted for the selected quantity. |
@@ -695,27 +658,197 @@ Accepted words: `Constant`, `DesignConstants`, `DesignVar`, `Element`, `Table`.
 **Example record**
 
 ~~~text
-DesignPropRelation2;103;BarProp;3;area;10.;100.;22;DesignVar;1;3
+DesignPropRelationEquation;103;BarProp;3;area;10.;100.;22;DesignVar;1;3
 ~~~
 
 [Model containing this record](../../../validation/models/design_optimisation/sol200_sizing_relations.oos)
 
 Reading the example gives `id = 103`, `kind = BarProp`, `propId = 3`, `fieldName = area`.
 
-## DesignResp1
+## DesignPropRelationLinear
 
-Defines a structural response, such as weight, displacement, stress or frequency, for an optimization objective or constraint.
+A field of a property as a linear function of design variables.
 
 **Record format and fields**
 
-`DesignResp1;id;entryLabel;responseKind;ownerKind;regionId;attributeA;attributeB;<attributes>`
+`DesignPropRelationLinear;id;kind;propId;fieldName;minValue;maxValue;constant0;<terms>`
+
+| Position | Field | Type | Default | Meaning and conventions |
+| ---: | --- | --- | --- | --- |
+| 1 | `id` | `integer` | Required | Identifier in the namespace of this card type. |
+| 2 | `kind` | `text` | — | Selects the kind for DesignPropRelationLinear. |
+| 3 | `propId` | `integer` | Required | Identifier of the property from which the element obtains its section or constitutive data. |
+| 4 | `fieldName` | `text` | — | Name of the field addressed by this entry. |
+| 5 | `minValue` | `real` | — | Smallest value retained or permitted for the selected quantity. |
+| 6 | `maxValue` | `real` | 1.0e20 | Largest value retained or permitted for the selected quantity. |
+| 7 | `constant0` | `real` | 0.0 | Coefficient 0 in the DesignPropRelationLinear relation. |
+
+**Repeated group `terms`**. Repeat these fields in order for each entry.
+
+| Position | Field | Type | Default | Meaning and conventions |
+| ---: | --- | --- | --- | --- |
+| 1 | `designVarId` | `integer` | — | Identifier of the design variable supplying the independent value. |
+| 2 | `coefficient` | `any` | — | Coefficient value in the DesignPropRelationLinear relation for terms. |
+
+Accepted words: `Constant`, `Element`, `PropertyValue`, `Table`.
+
+**Example record**
+
+~~~text
+DesignPropRelationLinear;11;ShellProp;1;thickness;;;;2;1.
+~~~
+
+[Model containing this record](../../../validation/models/design_sol200/sol200_auxmodel_boundary_shape.oos)
+
+Reading the example gives `id = 11`, `kind = ShellProp`, `propId = 1`, `fieldName = thickness`.
+
+## DesignRespCombined
+
+Combines design variables, constants and other responses through a built-in function or a [DesignEquation](optimisation.md#designequation).
+
+**Record format and fields**
+
+`DesignRespCombined;id;entryLabel;equationId;function;regionId;methodName;constant1;constant2;constant3;<keyed sections>`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
 | 1 | `id` | `integer` | Required | Identifier in the namespace of this card type. |
 | 2 | `entryLabel` | `text` | — | User label associated with the entry. |
-| 3 | `responseKind` | `text` | — | Selects the response kind for DesignResp1. |
-| 4 | `ownerKind` | `any` | — | Selects the owner kind for DesignResp1. |
+| 3 | `equationId` | `integer` | — | Identifier selecting the equation record or set. Alternative to `function`. |
+| 4 | `function` | `text` | — | Built-in function of every argument value, in the place of an equation: Sum, Average, SumOfSquares, RootSumSquare, Maximum, Minimum, or an envelope of the arguments for a constraint of an optimisation. KreisselmeierSteinhauser is a smooth maximum never below the largest argument; PNorm is the p-norm of the arguments. Alternative to `equationId`. Alternative to `equationId`. |
+| 5 | `regionId` | `integer` | 0 | Identifier of the region on which the definition acts. |
+| 6 | `methodName` | `text` | — | Side of a KreisselmeierSteinhauser function: Maximum or blank for its smooth maximum, Minimum for its smooth minimum, never above the smallest argument. Otherwise the method of BetaFunction or MatchedResponses. |
+| 7 | `constant1` | `real` | 1.0 | Parameter of a KreisselmeierSteinhauser function (50 when blank) or exponent of a PNorm (6 when blank, at least 2): the larger, the closer to the largest argument. Otherwise coefficient 1 of BetaFunction or MatchedResponses (1.0 when blank). |
+| 8 | `constant2` | `real` | 0.005 | Value the arguments of a KreisselmeierSteinhauser function are measured in (1 when blank), such as the allowable of stresses, so that its parameter applies to numbers of order one. Otherwise coefficient 2 of BetaFunction or MatchedResponses (0.005 when blank). |
+| 9 | `constant3` | `real` | 10.0 | Coefficient 3 in the DesignRespCombined relation. |
+
+**Keyed sections in `arguments`**
+
+Begin each section with its key, then write its fixed fields and any counted list.
+
+**Section `DesignVar`**
+
+**Repeated group `designVariables`**. Give the number of entries before their values.
+
+| Position | Field | Type | Default | Meaning and conventions |
+| ---: | --- | --- | --- | --- |
+| 1 | `designVarId` | `integer` | — | Identifier of the design variable supplying the independent value. |
+
+**Section `DesignConstants`**
+
+**Repeated group `constants`**. Give the number of entries before their values.
+
+| Position | Field | Type | Default | Meaning and conventions |
+| ---: | --- | --- | --- | --- |
+| 1 | `constantLabel` | `text` | — | Text naming the constant. |
+
+**Section `DesignRespStructural`**
+
+**Repeated group `responses`**. Give the number of entries before their values.
+
+| Position | Field | Type | Default | Meaning and conventions |
+| ---: | --- | --- | --- | --- |
+| 1 | `responseId` | `integer` | — | Identifier selecting the response record or set. |
+
+**Section `DesignNodes`**
+
+**Repeated group `nodeComponents`**. Give the number of entries before their values.
+
+| Position | Field | Type | Default | Meaning and conventions |
+| ---: | --- | --- | --- | --- |
+| 1 | `nodeId` | `integer` | — | Identifier of the grid point addressed by this record. |
+| 2 | `nodeComponent` | `integer` | — | Number of the degree of freedom at the associated point. |
+
+**Section `DesignPropRelationLinear`**
+
+**Repeated group `propRelations`**. Give the number of entries before their values.
+
+| Position | Field | Type | Default | Meaning and conventions |
+| ---: | --- | --- | --- | --- |
+| 1 | `propRelationId` | `integer` | — | Identifier selecting the property relation record or set. |
+
+**Section `DesignElemRelationLinear`**
+
+**Repeated group `elemRelations`**. Give the number of entries before their values.
+
+| Position | Field | Type | Default | Meaning and conventions |
+| ---: | --- | --- | --- | --- |
+| 1 | `elemRelationId` | `integer` | — | Identifier selecting the element relation record or set. |
+
+**Section `DesignMatRelationLinear`**
+
+**Repeated group `matRelations`**. Give the number of entries before their values.
+
+| Position | Field | Type | Default | Meaning and conventions |
+| ---: | --- | --- | --- | --- |
+| 1 | `matRelationId` | `integer` | — | Identifier selecting the material relation record or set. |
+
+**Section `DesignPropRelationEquation`**
+
+**Repeated group `propRelations2`**. Give the number of entries before their values.
+
+| Position | Field | Type | Default | Meaning and conventions |
+| ---: | --- | --- | --- | --- |
+| 1 | `propRelation2Id` | `integer` | — | Identifier selecting the property relation 2 record or set. |
+
+**Section `DesignElemRelationEquation`**
+
+**Repeated group `elemRelations2`**. Give the number of entries before their values.
+
+| Position | Field | Type | Default | Meaning and conventions |
+| ---: | --- | --- | --- | --- |
+| 1 | `elemRelation2Id` | `integer` | — | Identifier selecting the element relation 2 record or set. |
+
+**Section `DesignMatRelationEquation`**
+
+**Repeated group `matRelations2`**. Give the number of entries before their values.
+
+| Position | Field | Type | Default | Meaning and conventions |
+| ---: | --- | --- | --- | --- |
+| 1 | `matRelation2Id` | `integer` | — | Identifier selecting the material relation 2 record or set. |
+
+**Section `DesignRespCombined`**
+
+**Repeated group `combinedResponses`**. Give the number of entries before their values.
+
+| Position | Field | Type | Default | Meaning and conventions |
+| ---: | --- | --- | --- | --- |
+| 1 | `combinedResponseId` | `integer` | — | Identifier selecting the combined response record or set. |
+
+**Section `DesignLoadRelationLinear`**
+
+**Repeated group `loadRelations`**. Give the number of entries before their values.
+
+| Position | Field | Type | Default | Meaning and conventions |
+| ---: | --- | --- | --- | --- |
+| 1 | `loadRelationId` | `integer` | — | Identifier selecting the load relation record or set. |
+
+Accepted words: `Average`, `BetaFunction`, `Constant`, `DesignConstants`, `DesignElemRelationEquation`, `DesignElemRelationLinear`, `DesignLoadRelationLinear`, `DesignMatRelationEquation`, `DesignMatRelationLinear`, `DesignNodes`, `DesignPropRelationEquation`, `DesignPropRelationLinear`, `DesignRespCombined`, `DesignRespStructural`, `DesignVar`, `Element`, `KreisselmeierSteinhauser`, `LeastSquares`, `MatchedResponses`, `Maximum`, `Minimum`, `PNorm`, `RootSumSquare`, `SafetyFactorMax`, `Sum`, `SumOfSquares`, `Table`, `UserData`.
+
+**Example record**
+
+~~~text
+DesignRespCombined;35;AVGDISP;34;;;;;;;DesignRespStructural;2;32;32
+~~~
+
+[Model containing this record](../../../validation/models/design_sol200/sol200_shape_relations.oos)
+
+Reading the example gives `id = 35`, `entryLabel = AVGDISP`, `equationId = 34`.
+
+## DesignRespStructural
+
+Defines a structural response, such as weight, displacement, stress or frequency, for an optimization objective or constraint.
+
+**Record format and fields**
+
+`DesignRespStructural;id;entryLabel;responseKind;ownerKind;regionId;attributeA;attributeB;<attributes>`
+
+| Position | Field | Type | Default | Meaning and conventions |
+| ---: | --- | --- | --- | --- |
+| 1 | `id` | `integer` | Required | Identifier in the namespace of this card type. |
+| 2 | `entryLabel` | `text` | — | User label associated with the entry. |
+| 3 | `responseKind` | `text` | — | Selects the response kind for DesignRespStructural. |
+| 4 | `ownerKind` | `any` | — | Selects the owner kind for DesignRespStructural. |
 | 5 | `regionId` | `integer` | 0 | Identifier of the region on which the definition acts. |
 | 6 | `attributeA` | `any` | — | First attribute used to qualify the design response. |
 | 7 | `attributeB` | `any` | — | Second attribute used to qualify the design response. |
@@ -731,160 +864,27 @@ Accepted words: `AbsoluteDisplacement`, `AbsoluteStress`, `AcousticFieldIntensit
 **Example record**
 
 ~~~text
-DesignResp1;35;BARSA;Stress;BarProp;;7;;3
+DesignRespStructural;35;BARSA;Stress;BarProp;;7;;3
 ~~~
 
 [Model containing this record](../../../validation/models/design_optimisation/sol200_sizing_relations.oos)
 
 Reading the example gives `id = 35`, `entryLabel = BARSA`, `responseKind = Stress`, `ownerKind = BarProp`.
 
-## DesignResp2
-
-Combines design variables, constants and other responses through a built-in function or a [DesignEquation](optimisation.md#designequation).
-
-**Record format and fields**
-
-`DesignResp2;id;entryLabel;equationId;function;regionId;methodName;constant1;constant2;constant3;<keyed sections>`
-
-| Position | Field | Type | Default | Meaning and conventions |
-| ---: | --- | --- | --- | --- |
-| 1 | `id` | `integer` | Required | Identifier in the namespace of this card type. |
-| 2 | `entryLabel` | `text` | — | User label associated with the entry. |
-| 3 | `equationId` | `integer` | — | Identifier selecting the equation record or set. Alternative to `function`. |
-| 4 | `function` | `text` | — | Built-in function of every argument value, in the place of an equation: Sum, Average, SumOfSquares, RootSumSquare, Maximum, Minimum, or an envelope of the arguments for a constraint of an optimisation. KreisselmeierSteinhauser is a smooth maximum never below the largest argument; PNorm is the p-norm of the arguments. Alternative to `equationId`. Alternative to `equationId`. |
-| 5 | `regionId` | `integer` | 0 | Identifier of the region on which the definition acts. |
-| 6 | `methodName` | `text` | — | Side of a KreisselmeierSteinhauser function: Maximum or blank for its smooth maximum, Minimum for its smooth minimum, never above the smallest argument. Otherwise the method of BetaFunction or MatchedResponses. |
-| 7 | `constant1` | `real` | 1.0 | Parameter of a KreisselmeierSteinhauser function (50 when blank) or exponent of a PNorm (6 when blank, at least 2): the larger, the closer to the largest argument. Otherwise coefficient 1 of BetaFunction or MatchedResponses (1.0 when blank). |
-| 8 | `constant2` | `real` | 0.005 | Value the arguments of a KreisselmeierSteinhauser function are measured in (1 when blank), such as the allowable of stresses, so that its parameter applies to numbers of order one. Otherwise coefficient 2 of BetaFunction or MatchedResponses (0.005 when blank). |
-| 9 | `constant3` | `real` | 10.0 | Coefficient 3 in the DesignResp2 relation. |
-
-**Keyed sections in `arguments`**
-
-Begin each section with its key, then write its fixed fields and any counted list.
-
-**Section `DesignVar`**
-
-**Repeated group `designVariables`**. Give the number of entries before their values.
-
-| Position | Field | Type | Default | Meaning and conventions |
-| ---: | --- | --- | --- | --- |
-| 1 | `designVarId` | `integer` | — | Identifier of the design variable supplying the independent value. |
-
-**Section `DesignConstants`**
-
-**Repeated group `constants`**. Give the number of entries before their values.
-
-| Position | Field | Type | Default | Meaning and conventions |
-| ---: | --- | --- | --- | --- |
-| 1 | `constantLabel` | `text` | — | Text naming the constant. |
-
-**Section `DesignResp1`**
-
-**Repeated group `responses`**. Give the number of entries before their values.
-
-| Position | Field | Type | Default | Meaning and conventions |
-| ---: | --- | --- | --- | --- |
-| 1 | `responseId` | `integer` | — | Identifier selecting the response record or set. |
-
-**Section `DesignNodes`**
-
-**Repeated group `nodeComponents`**. Give the number of entries before their values.
-
-| Position | Field | Type | Default | Meaning and conventions |
-| ---: | --- | --- | --- | --- |
-| 1 | `nodeId` | `integer` | — | Identifier of the grid point addressed by this record. |
-| 2 | `nodeComponent` | `integer` | — | Number of the degree of freedom at the associated point. |
-
-**Section `DesignPropRelation1`**
-
-**Repeated group `propRelations`**. Give the number of entries before their values.
-
-| Position | Field | Type | Default | Meaning and conventions |
-| ---: | --- | --- | --- | --- |
-| 1 | `propRelationId` | `integer` | — | Identifier selecting the property relation record or set. |
-
-**Section `DesignElemRelation1`**
-
-**Repeated group `elemRelations`**. Give the number of entries before their values.
-
-| Position | Field | Type | Default | Meaning and conventions |
-| ---: | --- | --- | --- | --- |
-| 1 | `elemRelationId` | `integer` | — | Identifier selecting the element relation record or set. |
-
-**Section `DesignMatRelation1`**
-
-**Repeated group `matRelations`**. Give the number of entries before their values.
-
-| Position | Field | Type | Default | Meaning and conventions |
-| ---: | --- | --- | --- | --- |
-| 1 | `matRelationId` | `integer` | — | Identifier selecting the material relation record or set. |
-
-**Section `DesignPropRelation2`**
-
-**Repeated group `propRelations2`**. Give the number of entries before their values.
-
-| Position | Field | Type | Default | Meaning and conventions |
-| ---: | --- | --- | --- | --- |
-| 1 | `propRelation2Id` | `integer` | — | Identifier selecting the property relation 2 record or set. |
-
-**Section `DesignElemRelation2`**
-
-**Repeated group `elemRelations2`**. Give the number of entries before their values.
-
-| Position | Field | Type | Default | Meaning and conventions |
-| ---: | --- | --- | --- | --- |
-| 1 | `elemRelation2Id` | `integer` | — | Identifier selecting the element relation 2 record or set. |
-
-**Section `DesignMatRelation2`**
-
-**Repeated group `matRelations2`**. Give the number of entries before their values.
-
-| Position | Field | Type | Default | Meaning and conventions |
-| ---: | --- | --- | --- | --- |
-| 1 | `matRelation2Id` | `integer` | — | Identifier selecting the material relation 2 record or set. |
-
-**Section `DesignResp2`**
-
-**Repeated group `combinedResponses`**. Give the number of entries before their values.
-
-| Position | Field | Type | Default | Meaning and conventions |
-| ---: | --- | --- | --- | --- |
-| 1 | `combinedResponseId` | `integer` | — | Identifier selecting the combined response record or set. |
-
-**Section `DesignLoadRelation1`**
-
-**Repeated group `loadRelations`**. Give the number of entries before their values.
-
-| Position | Field | Type | Default | Meaning and conventions |
-| ---: | --- | --- | --- | --- |
-| 1 | `loadRelationId` | `integer` | — | Identifier selecting the load relation record or set. |
-
-Accepted words: `Average`, `BetaFunction`, `Constant`, `DesignConstants`, `DesignElemRelation1`, `DesignElemRelation2`, `DesignLoadRelation1`, `DesignMatRelation1`, `DesignMatRelation2`, `DesignNodes`, `DesignPropRelation1`, `DesignPropRelation2`, `DesignResp1`, `DesignResp2`, `DesignVar`, `Element`, `KreisselmeierSteinhauser`, `LeastSquares`, `MatchedResponses`, `Maximum`, `Minimum`, `PNorm`, `RootSumSquare`, `SafetyFactorMax`, `Sum`, `SumOfSquares`, `Table`, `UserData`.
-
-**Example record**
-
-~~~text
-DesignResp2;35;AVGDISP;34;;;;;;;DesignResp1;2;32;32
-~~~
-
-[Model containing this record](../../../validation/models/design_sol200/sol200_shape_relations.oos)
-
-Reading the example gives `id = 35`, `entryLabel = AVGDISP`, `equationId = 34`.
-
-## DesignResp3
+## DesignRespUserRoutine
 
 A response computed by a routine of the user, from design variables, constants and other responses.
 
 **Record format and fields**
 
-`DesignResp3;id;entryLabel;groupName;kind;regionId;<keyed sections>`
+`DesignRespUserRoutine;id;entryLabel;groupName;kind;regionId;<keyed sections>`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
 | 1 | `id` | `integer` | Required | Identifier in the namespace of this card type. |
 | 2 | `entryLabel` | `text` | — | User label associated with the entry. |
 | 3 | `groupName` | `text` | — | Text identifier selecting or naming the associated group. |
-| 4 | `kind` | `text` | — | Selects the kind for DesignResp3. |
+| 4 | `kind` | `text` | — | Selects the kind for DesignRespUserRoutine. |
 | 5 | `regionId` | `integer` | 0 | Identifier of the region on which the definition acts. |
 
 **Keyed sections in `arguments`**
@@ -907,7 +907,7 @@ Begin each section with its key, then write its fixed fields and any counted lis
 | ---: | --- | --- | --- | --- |
 | 1 | `constantLabel` | `text` | — | Text naming the constant. |
 
-**Section `DesignResp1`**
+**Section `DesignRespStructural`**
 
 **Repeated group `responses`**. Give the number of entries before their values.
 
@@ -924,7 +924,7 @@ Begin each section with its key, then write its fixed fields and any counted lis
 | 1 | `nodeId` | `integer` | — | Identifier of the grid point addressed by this record. |
 | 2 | `nodeComponent` | `integer` | — | Number of the degree of freedom at the associated point. |
 
-**Section `DesignPropRelation1`**
+**Section `DesignPropRelationLinear`**
 
 **Repeated group `propRelations`**. Give the number of entries before their values.
 
@@ -932,7 +932,7 @@ Begin each section with its key, then write its fixed fields and any counted lis
 | ---: | --- | --- | --- | --- |
 | 1 | `propRelationId` | `integer` | — | Identifier selecting the property relation record or set. |
 
-**Section `DesignElemRelation1`**
+**Section `DesignElemRelationLinear`**
 
 **Repeated group `elemRelations`**. Give the number of entries before their values.
 
@@ -940,7 +940,7 @@ Begin each section with its key, then write its fixed fields and any counted lis
 | ---: | --- | --- | --- | --- |
 | 1 | `elemRelationId` | `integer` | — | Identifier selecting the element relation record or set. |
 
-**Section `DesignMatRelation1`**
+**Section `DesignMatRelationLinear`**
 
 **Repeated group `matRelations`**. Give the number of entries before their values.
 
@@ -948,7 +948,7 @@ Begin each section with its key, then write its fixed fields and any counted lis
 | ---: | --- | --- | --- | --- |
 | 1 | `matRelationId` | `integer` | — | Identifier selecting the material relation record or set. |
 
-**Section `DesignPropRelation2`**
+**Section `DesignPropRelationEquation`**
 
 **Repeated group `propRelations2`**. Give the number of entries before their values.
 
@@ -956,7 +956,7 @@ Begin each section with its key, then write its fixed fields and any counted lis
 | ---: | --- | --- | --- | --- |
 | 1 | `propRelation2Id` | `integer` | — | Identifier selecting the property relation 2 record or set. |
 
-**Section `DesignElemRelation2`**
+**Section `DesignElemRelationEquation`**
 
 **Repeated group `elemRelations2`**. Give the number of entries before their values.
 
@@ -964,7 +964,7 @@ Begin each section with its key, then write its fixed fields and any counted lis
 | ---: | --- | --- | --- | --- |
 | 1 | `elemRelation2Id` | `integer` | — | Identifier selecting the element relation 2 record or set. |
 
-**Section `DesignMatRelation2`**
+**Section `DesignMatRelationEquation`**
 
 **Repeated group `matRelations2`**. Give the number of entries before their values.
 
@@ -972,7 +972,7 @@ Begin each section with its key, then write its fixed fields and any counted lis
 | ---: | --- | --- | --- | --- |
 | 1 | `matRelation2Id` | `integer` | — | Identifier selecting the material relation 2 record or set. |
 
-**Section `DesignResp2`**
+**Section `DesignRespCombined`**
 
 **Repeated group `combinedResponses`**. Give the number of entries before their values.
 
@@ -980,7 +980,7 @@ Begin each section with its key, then write its fixed fields and any counted lis
 | ---: | --- | --- | --- | --- |
 | 1 | `combinedResponseId` | `integer` | — | Identifier selecting the combined response record or set. |
 
-**Section `DesignLoadRelation1`**
+**Section `DesignLoadRelationLinear`**
 
 **Repeated group `loadRelations`**. Give the number of entries before their values.
 
@@ -996,12 +996,12 @@ Begin each section with its key, then write its fixed fields and any counted lis
 | ---: | --- | --- | --- | --- |
 | 1 | `userText` | `text` | — | Free-form character data carried with the design entry. Written as one text field. |
 
-Accepted words: `Constant`, `DesignConstants`, `DesignElemRelation1`, `DesignElemRelation2`, `DesignLoadRelation1`, `DesignMatRelation1`, `DesignMatRelation2`, `DesignNodes`, `DesignPropRelation1`, `DesignPropRelation2`, `DesignResp1`, `DesignResp2`, `DesignVar`, `Element`, `Table`, `UserData`.
+Accepted words: `Constant`, `DesignConstants`, `DesignElemRelationEquation`, `DesignElemRelationLinear`, `DesignLoadRelationLinear`, `DesignMatRelationEquation`, `DesignMatRelationLinear`, `DesignNodes`, `DesignPropRelationEquation`, `DesignPropRelationLinear`, `DesignRespCombined`, `DesignRespStructural`, `DesignVar`, `Element`, `Table`, `UserData`.
 
 **Example record**
 
 ~~~text
-DesignResp3;33;BUCKMRG;PANEL;BUCK;;DesignVar;1;1;DesignConstants;3;EMOD;PLEN;PWID;DesignResp1;1;32;DesignNodes;1;10;1;DesignPropRelation1;1;11;UserData;1;simply supported edges along y
+DesignRespUserRoutine;33;BUCKMRG;PANEL;BUCK;;DesignVar;1;1;DesignConstants;3;EMOD;PLEN;PWID;DesignRespStructural;1;32;DesignNodes;1;10;1;DesignPropRelationLinear;1;11;UserData;1;simply supported edges along y
 ~~~
 
 [Model containing this record](../../../validation/models/read_only_user_defined/sol200_external_response.oos)
@@ -1034,7 +1034,7 @@ Accepted words: `Constant`, `Element`, `Table`.
 DesignShapeBasis;2;2;0.5;1;0.5
 ~~~
 
-[Model containing this record](../../../validation/models/design_optimisation/sol200_dvshap_basis_vectors.oos)
+[Model containing this record](../../../validation/models/design_optimisation/sol200_shape_basis_vectors.oos)
 
 Reading the example gives `designVarId = 2`, `column1 = 2`, `scaleFactor1 = 0.5`, `column2 = 1`.
 

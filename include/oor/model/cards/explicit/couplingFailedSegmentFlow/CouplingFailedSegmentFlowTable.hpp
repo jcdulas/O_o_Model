@@ -19,8 +19,9 @@ struct CouplingFailedSegmentFlowFormat
     static void write(const CouplingFailedSegmentFlowCard& card, FieldWriter& writer);
 };
 
-// All the CouplingFailedSegmentFlow cards: the CFID is unique among them (IdSpace::PerCardType, category
-// CouplingFailure), and an EulerLagrangeCoupling names it in its COUP1FL field. The MATERIAL is an EulerMat.
+// All the CouplingFailedSegmentFlow cards: the id is unique among them (IdSpace::PerCardType, category
+// CouplingFailure), and an EulerLagrangeCoupling names it in its CouplingFailedSegmentFlow field. The matId is an
+// EulerMat.
 class CouplingFailedSegmentFlowTable final
     : public TypedTable<CouplingFailedSegmentFlowTable, CouplingFailedSegmentFlowCard>
 {

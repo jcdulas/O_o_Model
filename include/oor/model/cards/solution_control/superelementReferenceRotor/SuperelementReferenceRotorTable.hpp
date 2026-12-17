@@ -20,8 +20,8 @@ struct SuperelementReferenceRotorFormat
 };
 
 // All the SuperelementReferenceRotor cards. The ID is the RotordynamicParams set the card belongs to (IdSpace::Group,
-// category Other like RotordynamicParams and ReferenceRotor). REFROTID and each NFROTIDi are Rotor references when
-// their superelement is 0.
+// category Other like RotordynamicParams and ReferenceRotor). referenceRotorId and each nonFollowingRotorIds<i> are
+// Rotor references when their superelement is 0.
 class SuperelementReferenceRotorTable final
     : public TypedTable<SuperelementReferenceRotorTable, SuperelementReferenceRotorCard>
 {

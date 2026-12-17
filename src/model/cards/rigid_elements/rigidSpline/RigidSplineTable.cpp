@@ -15,8 +15,8 @@ namespace
 constexpr int FIRST_POINT_FIELD = 3;
 constexpr double DEFAULT_RATIO = 0.1;
 
-// The field of the point of position `index` (0 is G1): G1 is in field 3, then a point and its components take two
-// fields each, so that G2 is in field 4, its components in field 5, G3 in field 6, ...
+// The field of the point of position `index` (0 is node1): node1 is in field 3, then a point and its components take
+// two fields each, so that node2 is in field 4, its components in field 5, node3 in field 6, ...
 int pointField(std::size_t index)
 {
     return index == 0 ? FIRST_POINT_FIELD : 2 + 2 * static_cast<int>(index);

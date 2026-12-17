@@ -35,18 +35,19 @@ template <typename... TableT>
     return types;
 }
 
-// The argument of the load queries that leaves the LOAD combinations unexpanded.
+// The argument of the load queries that leaves the LoadCombination cards unexpanded.
 inline constexpr std::string_view EXPAND_COMBINATIONS = "expandCombinations";
 
 // The parameter `expandCombinations` of a load query, true by default.
 [[nodiscard]] ParameterInfo expandCombinationsParameter();
 
 // The load sets a load query lists and the loads of each, as its argument `expandCombinations` asks (true by
-// default). Expanded: the sets asked for, each with the loads LoadSets::expand gives, its LOAD combinations expanded
-// down to the cards (the set asked for in `setId`, the set of the card in `sourceSetId`, the product of the factors in
-// `scale`). Unexpanded: the sets those expansions reach (LoadSets::reachedSets: a LOAD combination replaced by the sets
-// its terms name, nested combinations followed), each once with the loads of its own cards (LoadSets::ownLoads: its
-// `setId` the set of its cards, its scale 1), sorted; loadCombinationsTable gives the factors.
+// default). Expanded: the sets asked for, each with the loads LoadSets::expand gives, its LoadCombination cards
+// expanded down to the cards (the set asked for in `setId`, the set of the card in `sourceSetId`, the product of the
+// factors in `scale`). Unexpanded: the sets those expansions reach (LoadSets::reachedSets: a LoadCombination
+// combination replaced by the sets its terms name, nested combinations followed), each once with the loads of its own
+// cards (LoadSets::ownLoads: its `setId` the set of its cards, its scale 1), sorted; loadCombinationsTable gives the
+// factors.
 class LoadSetListing
 {
 public:
@@ -73,8 +74,8 @@ private:
     bool m_expands = true;
 };
 
-// The element IDs of a group of an `IdSets` argument: the IDs given, or the members of the IdListSet1 cards of its ID,
-// sorted and distinct. An IdListSet1 that does not exist throws QueryError, the message starting with `query`.
+// The element IDs of a group of an `IdSets` argument: the IDs given, or the members of the IdList cards of its ID,
+// sorted and distinct. An IdList that does not exist throws QueryError, the message starting with `query`.
 [[nodiscard]] std::vector<std::int32_t> idSetMembers(const model::Model& model, const NamedIdSet& set,
                                                      std::string_view query);
 

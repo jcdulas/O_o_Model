@@ -12,8 +12,8 @@ namespace oor::model
 namespace
 {
 
-// The parameters of the card. The IdListSet1 IDs are integers; FTYPE is BLCOUL or BLSHEAR, or 6 or 7; FRIC is
-// a real or the ID of a table.
+// The parameters of the card. The IdList IDs are integers; functionKind is BilinearCoulomb or BLSHEAR, or 6 or 7;
+// friction is a real or the ID of a table.
 constexpr ContactParameterRule OWN_RULES[] = {
     {"ContactKind", ContactParameterKind::Text},
     {"DetectionDistance", ContactParameterKind::Real},
@@ -38,7 +38,7 @@ constexpr std::string_view OWNERS[] = {ContactAutoParamsTable::NAME, ContactPara
                                        ContactPairPhysicalParamsTable::NAME, ContactPairGeomParamsTable::NAME,
                                        ContactBodyParamsTable::NAME};
 
-// The ID (PID) is field 1 and field 2 is blank: the first pair is at field 3.
+// The ID (id) is field 1 and field 2 is blank: the first pair is at field 3.
 constexpr int FIRST_PAIR_FIELD = 3;
 
 bool namesSet(std::string_view name)

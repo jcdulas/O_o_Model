@@ -21,7 +21,7 @@ struct FreeBodyLoadSubcaseFormat
 
 // All the FreeBodyLoadSubcase cards. A subsystem has no number (IdSpace::None): it is found by its name, which
 // identifies it for the FreeBodyLoad that names it (a repeated name is reported as a warning when the deck is read).
-// The two sets are references (ReferenceTarget::Set); a blank ELEMSET is not visited.
+// The two sets are references (ReferenceTarget::Set); a blank elementSetId is not visited.
 class FreeBodyLoadSubcaseTable final : public TypedTable<FreeBodyLoadSubcaseTable, FreeBodyLoadSubcaseCard>
 {
 public:

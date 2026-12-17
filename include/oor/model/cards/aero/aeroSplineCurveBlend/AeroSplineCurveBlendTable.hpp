@@ -20,10 +20,11 @@ struct AeroSplineCurveBlendFormat
 };
 
 // All the AeroSplineCurveBlend cards, in the category AeroSpline (the number space of the splines is shared by
-// AeroSurfaceSpline1 to AeroFiniteBeamSpline7, AeroUserSpline, AeroSplineStripBlend, AeroSplineCurveBlend and
-// AeroRigidSpline; IdSpace::PerCardType refuses a repeat inside this type and a check across the types reports the
-// others). SID1 and SID2 name splines of any of those types (ReferenceTarget::AeroSpline), AELIST an AELIST card
-// (ReferenceTarget::AeroList). The cards are kept whole (CardRows) next to the column of their SID.
+// AeroSurfaceSpline, AeroBeamSpline, their BoxList forms, AeroSplineEquation, AeroFiniteSurfaceSpline,
+// AeroFiniteBeamSpline, AeroUserSpline, AeroSplineStripBlend, AeroSplineCurveBlend and AeroRigidSpline;
+// IdSpace::PerCardType refuses a repeat inside this type and a check across the types reports the others). splineId1
+// and splineId2 name splines of any of those types (ReferenceTarget::AeroSpline), aeroBoxListId an AeroBoxList card
+// (ReferenceTarget::AeroList). The cards are kept whole (CardRows) next to the column of their id.
 class AeroSplineCurveBlendTable final : public TypedTable<AeroSplineCurveBlendTable, AeroSplineCurveBlendCard>
 {
 public:

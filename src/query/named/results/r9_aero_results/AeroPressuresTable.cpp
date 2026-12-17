@@ -14,8 +14,8 @@ namespace
 {
 
 // What the provenance says of the `elementId` of the rows.
-const LookupWords WORDS{"elementId", "CAERO of the model that owns the box",
-                        "no CAERO of the model owns the box: elementId is null",
+const LookupWords WORDS{"elementId", "aerodynamic panel or body of the model that owns the box",
+                        "no aerodynamic panel or body of the model owns the box: elementId is null",
                         "the result set has no model: elementId is null", ""};
 
 // aeroPressuresTable: the pressure coefficient and the pressure on each aerodynamic box.
@@ -96,10 +96,10 @@ private:
         info.resultQuery = true;
         info.description =
             "The pressure coefficient and the pressure on each aerodynamic box, for each subcase. `boxId` is the "
-            "number the table gives the box; `elementId`, the aerodynamic panel (AeroLiftingPanel1 to "
-            "AeroPistonPanel5) the box belongs to, "
+            "number the table gives the box; `elementId`, the aerodynamic panel (AeroLiftingPanel to "
+            "AeroPistonPanel) the box belongs to, "
             "is "
-            "the card of the model whose boxes (numbered from its EID on) hold `boxId`. It is null when the result "
+            "the card of the model whose boxes (numbered from its id on) hold `boxId`. It is null when the result "
             "set "
             "has no model and for a box that no panel of the model owns; the provenance of the table says which.";
         info.parameters = {parameter("boxIds", ParameterKind::IdList, "None", "the boxes to list")};

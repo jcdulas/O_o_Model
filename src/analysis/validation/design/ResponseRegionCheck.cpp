@@ -1,6 +1,6 @@
 #include "oor/analysis/validation/design/DesignChecks.hpp"
 #include "oor/analysis/validation/engine/ValidationSupport.hpp"
-#include "oor/model/cards/optimisation/designResp1/DesignResp1Table.hpp"
+#include "oor/model/cards/optimisation/designRespStructural/DesignRespStructuralTable.hpp"
 
 namespace oor::analysis
 {
@@ -8,10 +8,10 @@ namespace oor::analysis
 namespace
 {
 
-// the REGION groups responses for the screening of constraints, and a response of a global type (the
-// weight, the volume, the frequencies and eigenvalues, the total strain energy, the RMS of a displacement) is a single
-// quantity with nothing to screen: REGION is to be left blank. The optimiser ignores it,
-// which is why it is a warning.
+// the regionId groups responses for the screening of constraints, and a response of a global type (the weight, the
+// volume, the frequencies and eigenvalues, the total strain energy, the RootMeanSquare of a displacement) is a single
+// quantity with nothing to screen: regionId is to be left blank. The optimiser ignores it, which is why it is a
+// warning.
 class ResponseRegionCheck final : public ValidationCheck
 {
 public:
@@ -22,9 +22,9 @@ public:
 
     void run(const ValidationContext& context, FindingSink& sink) const override
     {
-        forEachCard<model::DesignResp1Table>(
+        forEachCard<model::DesignRespStructuralTable>(
             context.model(),
-            [&](const model::DesignResp1Card& card, model::CardLocation where)
+            [&](const model::DesignRespStructuralCard& card, model::CardLocation where)
             {
                 if (card.regionId != 0 &&
                     isOneOf(card.responseKind, {"Weight", "Volume", "BucklingFactor", "Eigenvalue", "Frequency",

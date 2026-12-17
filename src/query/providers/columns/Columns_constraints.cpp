@@ -16,7 +16,7 @@
 #include "oor/model/cards/constraints/multiPointConstr/MultiPointConstrTable.hpp"
 #include "oor/model/cards/constraints/multiPointConstrAxisym/MultiPointConstrAxisymTable.hpp"
 #include "oor/model/cards/constraints/multiPointConstrUnion/MultiPointConstrUnionTable.hpp"
-#include "oor/model/cards/constraints/multiPointConstrValue/MultiPointConstrValueTable.hpp"
+#include "oor/model/cards/constraints/multiPointConstrValueByLoad/MultiPointConstrValueByLoadTable.hpp"
 #include "oor/model/cards/constraints/multiPointConstrWithValue/MultiPointConstrWithValueTable.hpp"
 #include "oor/model/cards/constraints/relativeEnforcedMotionConstr/RelativeEnforcedMotionConstrTable.hpp"
 #include "oor/model/cards/constraints/singlePointConstr/SinglePointConstrTable.hpp"
@@ -112,17 +112,19 @@ void registerConstraintsColumns(StoredColumnCatalogue& catalogue)
             { return exportVariableColumn(model->template table<MultiPointConstrAxisymTable>().coefficientColumn()); });
     }
     {
-        using model::MultiPointConstrValueTable;
-        const std::uint16_t type = model::typeIndexOf<MultiPointConstrValueTable>();
+        using model::MultiPointConstrValueByLoadTable;
+        const std::uint16_t type = model::typeIndexOf<MultiPointConstrValueByLoadTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<MultiPointConstrValueTable>().idColumn()); });
-        registerColumn(catalogue, type, "dependentNodes", [](const auto& model)
-                       { return exportColumn(model->template table<MultiPointConstrValueTable>().pointsColumn()); });
+                       { return exportColumn(model->template table<MultiPointConstrValueByLoadTable>().idColumn()); });
+        registerColumn(
+            catalogue, type, "dependentNodes", [](const auto& model)
+            { return exportColumn(model->template table<MultiPointConstrValueByLoadTable>().pointsColumn()); });
         registerColumn(
             catalogue, type, "dependentComponents", [](const auto& model)
-            { return exportColumn(model->template table<MultiPointConstrValueTable>().componentsColumn()); });
-        registerColumn(catalogue, type, "rightHandSides", [](const auto& model)
-                       { return exportColumn(model->template table<MultiPointConstrValueTable>().valuesColumn()); });
+            { return exportColumn(model->template table<MultiPointConstrValueByLoadTable>().componentsColumn()); });
+        registerColumn(
+            catalogue, type, "rightHandSides", [](const auto& model)
+            { return exportColumn(model->template table<MultiPointConstrValueByLoadTable>().valuesColumn()); });
     }
     {
         using model::MultiPointConstrWithValueTable;

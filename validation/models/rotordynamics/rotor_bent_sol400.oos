@@ -1,20 +1,20 @@
 [executive]
 # ============================================================================
-# O_o_Model test model: bent rotor pulled onto its bearings (ROTOR, ROTBENT)
+# O_o_Model test model: bent rotor pulled onto its bearings (RotorModel3D, RotorInitialBend)
 #
 # Covers:
-#   - cards: ROTOR, ROTBENT
-#   - solution: SOL 400 (STEP 1 ANALYSIS = NLSTAT, STEP 2 ANALYSIS = DCEIG
+#   - cards: RotorModel3D, RotorInitialBend
+#   - solution: SOL 400 (step 1 AnalysisKind = NonlinearStatics, step 2 AnalysisKind = DirectComplexEigen
 #               with gyroscopic effects)
-#   - outputs: displacements of step 1: real, SORT1; eigenvectors of step 2:
-#              complex real/imaginary, SORT1
+#   - outputs: displacements of step 1: real, SortByPoint; eigenvectors of step 2:
+#              complex real/imaginary, SortByPoint
 # Run notes:
 #   - rotor 10 is the shaft of rotor_line_model.inc's dimensions defined by
-#     ROTOR (fixed frame, its CBEAM and its disk CONM2, axis 1001 to 1005) on
+#     RotorModel3D (fixed frame, its Beam2 and its disk PointMassInertia, axis 1001 to 1005) on
 #     bearings to the stator points 3001 and 3005
-#   - ROTBENT 700: a 0.05 degree kink at 200 mm; step 1 pulls the bent rotor
-#     onto the bearings (the BRGDPR pairs) under the gravity load 99, step 2
-#     computes the complex modes at 3000 rpm (RGYRO = 700)
+#   - RotorInitialBend 700: a 0.05 degree kink at 200 mm; step 1 pulls the bent rotor
+#     onto the bearings (the BearingDeflectionProfile pairs) under the gravity load 99, step 2
+#     computes the complex modes at 3000 rpm (RotordynamicSelection = 700)
 # Written for this project, to exercise the reader.
 # How to run it, what to bring back: validation/models/README.md.
 # ============================================================================
@@ -37,7 +37,7 @@ RotordynamicSelection;700
 [model]
 Parameter;PostprocessingFile;-1
 ComplexEigenMethod;40;ComplexLanczos;;;;;;0.;0.;;;;;8
-# Rotor 10 (3D model in the fixed frame): the four CBEAM and the disk.
+# Rotor 10 (3D model in the fixed frame): the four Beam2 and the disk.
 IsoMat;1;2.1E+5;;0.3;7.85E-9
 BeamProp;1;1;314.16;7853.98;7853.98;0.;15707.96
 Node;1001;;0.;0.;0.
@@ -51,11 +51,11 @@ Beam2;1003;1;1003;1004;0.;;1.;0.
 Beam2;1004;1;1004;1005;0.;;1.;0.
 PointMassInertia;1010;1003;0;0.002;;;;2.5;0.;1.25;0.;0.;1.25
 RotorModel3D;10;FixedEnd;Elements;5;1001;1002;1003;1004;1010;Axis;5;1001;1002;1003;1004;1005
-# Stator points and bearings (CBUSH between rotor and stator, torsional
+# Stator points and bearings (Bushing between rotor and stator, torsional
 # stiffness too).
 Node;3001;;0.;0.;0.
 Node;3005;;400.;0.;0.
-BushProp;3;Stiffness;1.E+3;1.E+4;1.E+4;1.E+3;;;Damping;;1.;1.
+BushingProp;3;Stiffness;1.E+3;1.E+4;1.E+4;1.E+3;;;Damping;;1.;1.
 Bushing;3001;3;1001;3001;;;;;0
 Bushing;3002;3;1005;3005;;;;;0
 SinglePointConstrList;2;123456;3001;3005

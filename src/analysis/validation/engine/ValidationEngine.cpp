@@ -15,7 +15,7 @@ namespace oor::analysis
 namespace
 {
 
-// The label of a part in the findings: "SUPER 1".
+// The label of a part in the findings: "SuperelementSelection 1".
 std::string labelOf(const model::Model& part)
 {
     return part.partInfo() ? part.partLabel() : std::string("part");

@@ -11,7 +11,7 @@ namespace oor::model
 namespace
 {
 
-constexpr int FIRST_PAIR_FIELD = 3; // GASNAM1; its FRAC1 is the next field, and so on two fields to a pair
+constexpr int FIRST_PAIR_FIELD = 3; // gasId1; its fraction1 is the next field, and so on two fields to a pair
 
 } // namespace
 

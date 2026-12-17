@@ -13,28 +13,42 @@ struct BeamShapePropStation
 {
     // X/XB: distance from end A over the length of the element (0.0 at end A, 1.0 at end B)
     double stationRatio = 0.0;
-    bool stressOutput = true;   // SO: YES (true) or NO; end A has no SO field and is always true
-    std::vector<double> dims;   // DIM1 .. DIMn of the section at this station (n depends on the type)
+    bool stressOutput = true;   // stressOutput: Yes (true) or No; end A has no stressOutput field and is always true
+    std::vector<double> dims;   // dimension1 .. dimension<n> of the section at this station (n depends on the type)
     double nonStructMass = 0.0; // nonstructural mass per unit length at this station
 };
 
 // One BeamShapeProp card: a beam property given by the dimensions of its cross-section, possibly different at several
 // stations along the element.
 //
-// Card layout (the fields run on across the continuation lines, eight to a line; n is the number of dimensions of the
-// section):
-//   BeamShapeProp  PID  MID      GROUP    TYPE
-//                  DIM1(A)   DIM2(A)  -etc.-  DIMn(A)  NSM(A)
-//                  SO(1)  X(1)/XB  DIM1(1)  -etc.-   DIMn(1)  NSM(1)
-//                  SO(2)  X(2)/XB  DIM1(2)  ...
-//                  SO(B)     1.0  DIM1(B)  -etc.-   DIMn(B)  NSM(B)
+// Record:
+//   BeamShapeProp;id;matId;sectionGroup;kind;dimension1;nonStructMass;<stations: stressOutput;stationRatio;
+//     stationDimension1;stationNonStructMass>
+//   BeamShapeProp;id;matId;sectionGroup;kind;dimension1;dimension2;nonStructMass;<stations: stressOutput;
+//     stationRatio;stationDimension1;stationDimension2;stationNonStructMass>
+//   BeamShapeProp;id;matId;sectionGroup;kind;dimension1;dimension2;dimension3;nonStructMass;<stations: stressOutput;
+//     stationRatio;stationDimension1;stationDimension2;stationDimension3;stationNonStructMass>
+//   BeamShapeProp;id;matId;sectionGroup;kind;dimension1;dimension2;dimension3;dimension4;dimension5;nonStructMass;
+//     <stations: stressOutput;stationRatio;stationDimension1;stationDimension2;stationDimension3;stationDimension4;
+//     stationDimension5;stationNonStructMass>
+//   BeamShapeProp;id;matId;sectionGroup;kind;dimension1;dimension2;dimension3;dimension4;dimension5;dimension6;
+//     nonStructMass;<stations: stressOutput;stationRatio;stationDimension1;stationDimension2;stationDimension3;
+//     stationDimension4;stationDimension5;stationDimension6;stationNonStructMass>
+//   BeamShapeProp;id;matId;sectionGroup;kind;dimension1;dimension2;dimension3;dimension4;dimension5;dimension6;
+//     dimension7;dimension8;dimension9;dimension10;nonStructMass;<stations: stressOutput;stationRatio;
+//     stationDimension1;stationDimension2;stationDimension3;stationDimension4;stationDimension5;stationDimension6;
+//     stationDimension7;stationDimension8;stationDimension9;stationDimension10;stationNonStructMass>
+//   BeamShapeProp;id;matId;sectionGroup;kind;dimension1;dimension2;dimension3;dimension4;nonStructMass;
+//     <stations: stressOutput;stationRatio;stationDimension1;stationDimension2;stationDimension3;stationDimension4;
+//     stationNonStructMass>
 //
 // Only the standard section library (sections::STANDARD_SECTION_LIBRARY, the default) is known: `type` is one of its
 // sections (sections::standardSections) and every station has the number of dimensions of that section. `stations`
 // holds every station in the order of the card, end A first (stationRatio 0.0). Blank values are stored resolved: at
-// the station X/XB = 1.0 a blank dimension or NSM is the value at end A, at an intermediate station it is the linear
-// interpolation between the two ends. A card with only end A is a uniform beam. A DBOX section with DIM5 to DIM10 blank
-// gets the defaults of a BarShapeProp DBOX (DIM5 to DIM8 equal to DIM4, DIM9 and DIM10 to DIM6).
+// the station X/XB = 1.0 a blank dimension or NonStructMass is the value at end A, at an intermediate station it is the
+// linear interpolation between the two ends. A card with only end A is a uniform beam. A DoubleBoxSection section with
+// dimension5 to dimension10 blank gets the defaults of a BarShapeProp DoubleBoxSection (dimension5 to dimension8 equal
+// to dimension4, dimension9 and dimension10 to dimension6).
 struct BeamShapePropCard
 {
     // The total number of dimensions at all stations must be less than 200.
@@ -42,7 +56,7 @@ struct BeamShapePropCard
 
     base::EntityId id = 0;
     base::EntityId matId = 0;
-    std::string kind; // "ROD", "TUBE", "I", "BOX", ...
+    std::string kind; // "Rod", "Tube", "ISection", "Box", ...
     std::vector<BeamShapePropStation> stations{BeamShapePropStation{}};
 };
 

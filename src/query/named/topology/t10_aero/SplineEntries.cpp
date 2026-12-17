@@ -1,14 +1,14 @@
 #include "SplineEntries.hpp"
 
 #include "AeroQuerySupport.hpp"
-#include "oor/model/cards/aero/aeroBeamSpline2/AeroBeamSpline2Table.hpp"
-#include "oor/model/cards/aero/aeroBeamSpline5/AeroBeamSpline5Table.hpp"
-#include "oor/model/cards/aero/aeroFiniteBeamSpline7/AeroFiniteBeamSpline7Table.hpp"
-#include "oor/model/cards/aero/aeroFiniteSurfaceSpline6/AeroFiniteSurfaceSpline6Table.hpp"
+#include "oor/model/cards/aero/aeroBeamSpline/AeroBeamSplineTable.hpp"
+#include "oor/model/cards/aero/aeroBeamSplineBoxList/AeroBeamSplineBoxListTable.hpp"
+#include "oor/model/cards/aero/aeroFiniteBeamSpline/AeroFiniteBeamSplineTable.hpp"
+#include "oor/model/cards/aero/aeroFiniteSurfaceSpline/AeroFiniteSurfaceSplineTable.hpp"
 #include "oor/model/cards/aero/aeroRigidSpline/AeroRigidSplineTable.hpp"
-#include "oor/model/cards/aero/aeroSplineEquation3/AeroSplineEquation3Table.hpp"
-#include "oor/model/cards/aero/aeroSurfaceSpline1/AeroSurfaceSpline1Table.hpp"
-#include "oor/model/cards/aero/aeroSurfaceSpline4/AeroSurfaceSpline4Table.hpp"
+#include "oor/model/cards/aero/aeroSplineEquation/AeroSplineEquationTable.hpp"
+#include "oor/model/cards/aero/aeroSurfaceSpline/AeroSurfaceSplineTable.hpp"
+#include "oor/model/cards/aero/aeroSurfaceSplineBoxList/AeroSurfaceSplineBoxListTable.hpp"
 #include "oor/model/cards/aero/aeroUserSpline/AeroUserSplineTable.hpp"
 
 #include <algorithm>
@@ -27,16 +27,16 @@ std::string_view usageWord(model::SplineUsage usage)
 
 void addSurfaceSplines1(const model::Model& model, std::vector<SplineEntry>& entries)
 {
-    for (const model::AeroSurfaceSpline1Card& card : cardsOf<model::AeroSurfaceSpline1Table>(model))
+    for (const model::AeroSurfaceSplineCard& card : cardsOf<model::AeroSurfaceSplineTable>(model))
     {
         SplineEntry entry;
         entry.eid = card.id;
-        entry.type = "AeroSurfaceSpline1";
-        entry.caero = card.aeroPanelId;
+        entry.type = "AeroSurfaceSpline";
+        entry.aeroPanel = card.aeroPanelId;
         entry.setg = card.nodeSetId;
         entry.boxRange = std::pair{card.firstBox, card.lastBox};
         entry.dz = card.linearFlexibility;
-        entry.method = model::AERO_SURFACE_SPLINE1_METHOD_WORDS[static_cast<std::size_t>(card.method)];
+        entry.method = model::AERO_SURFACE_SPLINE_METHOD_WORDS[static_cast<std::size_t>(card.method)];
         entry.usage = usageWord(card.usage);
         entries.push_back(std::move(entry));
     }
@@ -44,12 +44,12 @@ void addSurfaceSplines1(const model::Model& model, std::vector<SplineEntry>& ent
 
 void addBeamSplines2(const model::Model& model, std::vector<SplineEntry>& entries)
 {
-    for (const model::AeroBeamSpline2Card& card : cardsOf<model::AeroBeamSpline2Table>(model))
+    for (const model::AeroBeamSplineCard& card : cardsOf<model::AeroBeamSplineTable>(model))
     {
         SplineEntry entry;
         entry.eid = card.id;
-        entry.type = "AeroBeamSpline2";
-        entry.caero = card.aeroPanelId;
+        entry.type = "AeroBeamSpline";
+        entry.aeroPanel = card.aeroPanelId;
         entry.setg = card.nodeSetId;
         entry.boxRange = std::pair{card.firstBox, card.lastBox};
         entry.dz = card.linearFlexibility;
@@ -58,23 +58,23 @@ void addBeamSplines2(const model::Model& model, std::vector<SplineEntry>& entrie
     }
 }
 
-// An AeroSplineEquation3 ties one component of one box to structural degrees of freedom: its structural points are the
-// G of its terms, listed on the card.
+// An AeroSplineEquation ties one component of one box to structural degrees of freedom: its structural points are the
+// nodes of its terms, listed on the card.
 void addSplineEquations3(const model::Model& model, std::vector<SplineEntry>& entries)
 {
-    for (const model::AeroSplineEquation3Card& card : cardsOf<model::AeroSplineEquation3Table>(model))
+    for (const model::AeroSplineEquationCard& card : cardsOf<model::AeroSplineEquationTable>(model))
     {
         SplineEntry entry;
         entry.eid = card.id;
-        entry.type = "AeroSplineEquation3";
-        entry.caero = card.aeroPanelId;
+        entry.type = "AeroSplineEquation";
+        entry.aeroPanel = card.aeroPanelId;
         entry.boxRange = std::pair{card.boxId, card.boxId};
         entry.usage = usageWord(card.usage);
         entry.hasPointList = true;
         const std::set<base::EntityId> distinct = [&]
         {
             std::set<base::EntityId> points;
-            for (const model::AeroSplineEquation3Point& point : card.points)
+            for (const model::AeroSplineEquationPoint& point : card.points)
                 points.insert(point.node);
             return points;
         }();
@@ -85,16 +85,16 @@ void addSplineEquations3(const model::Model& model, std::vector<SplineEntry>& en
 
 void addSurfaceSplines4(const model::Model& model, std::vector<SplineEntry>& entries)
 {
-    for (const model::AeroSurfaceSpline4Card& card : cardsOf<model::AeroSurfaceSpline4Table>(model))
+    for (const model::AeroSurfaceSplineBoxListCard& card : cardsOf<model::AeroSurfaceSplineBoxListTable>(model))
     {
         SplineEntry entry;
         entry.eid = card.id;
-        entry.type = "AeroSurfaceSpline4";
-        entry.caero = card.aeroPanelId;
-        entry.aelist = card.aeroBoxListId;
+        entry.type = "AeroSurfaceSplineBoxList";
+        entry.aeroPanel = card.aeroPanelId;
+        entry.aeroBoxList = card.aeroBoxListId;
         entry.setg = card.nodeSetId;
         entry.dz = card.linearFlexibility;
-        entry.method = model::AERO_SURFACE_SPLINE4_METHOD_WORDS[static_cast<std::size_t>(card.method)];
+        entry.method = model::AERO_SURFACE_SPLINE_BOX_LIST_METHOD_WORDS[static_cast<std::size_t>(card.method)];
         entry.usage = usageWord(card.usage);
         entries.push_back(std::move(entry));
     }
@@ -102,16 +102,16 @@ void addSurfaceSplines4(const model::Model& model, std::vector<SplineEntry>& ent
 
 void addBeamSplines5(const model::Model& model, std::vector<SplineEntry>& entries)
 {
-    for (const model::AeroBeamSpline5Card& card : cardsOf<model::AeroBeamSpline5Table>(model))
+    for (const model::AeroBeamSplineBoxListCard& card : cardsOf<model::AeroBeamSplineBoxListTable>(model))
     {
         SplineEntry entry;
         entry.eid = card.id;
-        entry.type = "AeroBeamSpline5";
-        entry.caero = card.aeroPanelId;
-        entry.aelist = card.aeroBoxListId;
+        entry.type = "AeroBeamSplineBoxList";
+        entry.aeroPanel = card.aeroPanelId;
+        entry.aeroBoxList = card.aeroBoxListId;
         entry.setg = card.nodeSetId;
         entry.dz = card.linearFlexibility;
-        entry.method = model::AERO_BEAM_SPLINE5_METHOD_WORDS[static_cast<std::size_t>(card.method)];
+        entry.method = model::AERO_BEAM_SPLINE_BOX_LIST_METHOD_WORDS[static_cast<std::size_t>(card.method)];
         entry.usage = usageWord(card.usage);
         entries.push_back(std::move(entry));
     }
@@ -119,16 +119,16 @@ void addBeamSplines5(const model::Model& model, std::vector<SplineEntry>& entrie
 
 void addFiniteSurfaceSplines6(const model::Model& model, std::vector<SplineEntry>& entries)
 {
-    for (const model::AeroFiniteSurfaceSpline6Card& card : cardsOf<model::AeroFiniteSurfaceSpline6Table>(model))
+    for (const model::AeroFiniteSurfaceSplineCard& card : cardsOf<model::AeroFiniteSurfaceSplineTable>(model))
     {
         SplineEntry entry;
         entry.eid = card.id;
-        entry.type = "AeroFiniteSurfaceSpline6";
-        entry.caero = card.aeroPanelId;
-        entry.aelist = card.aeroBoxListId;
+        entry.type = "AeroFiniteSurfaceSpline";
+        entry.aeroPanel = card.aeroPanelId;
+        entry.aeroBoxList = card.aeroBoxListId;
         entry.setg = card.nodeSetId;
         entry.dz = card.linearFlexibility;
-        entry.method = model::AERO_FINITE_SURFACE_SPLINE6_METHOD_WORDS[static_cast<std::size_t>(card.method)];
+        entry.method = model::AERO_FINITE_SURFACE_SPLINE_METHOD_WORDS[static_cast<std::size_t>(card.method)];
         entry.usage = usageWord(card.usage);
         entries.push_back(std::move(entry));
     }
@@ -136,23 +136,24 @@ void addFiniteSurfaceSplines6(const model::Model& model, std::vector<SplineEntry
 
 void addFiniteBeamSplines7(const model::Model& model, std::vector<SplineEntry>& entries)
 {
-    for (const model::AeroFiniteBeamSpline7Card& card : cardsOf<model::AeroFiniteBeamSpline7Table>(model))
+    for (const model::AeroFiniteBeamSplineCard& card : cardsOf<model::AeroFiniteBeamSplineTable>(model))
     {
         SplineEntry entry;
         entry.eid = card.id;
-        entry.type = "AeroFiniteBeamSpline7";
-        entry.caero = card.aeroPanelId;
-        entry.aelist = card.aeroBoxListId;
+        entry.type = "AeroFiniteBeamSpline";
+        entry.aeroPanel = card.aeroPanelId;
+        entry.aeroBoxList = card.aeroBoxListId;
         entry.setg = card.nodeSetId;
         entry.dz = card.linearFlexibility;
-        entry.method = model::AERO_FINITE_BEAM_SPLINE7_METHOD_WORDS[static_cast<std::size_t>(card.method)];
+        entry.method = model::AERO_FINITE_BEAM_SPLINE_METHOD_WORDS[static_cast<std::size_t>(card.method)];
         entry.usage = usageWord(card.usage);
         entries.push_back(std::move(entry));
     }
 }
 
-// An AeroUserSpline is evaluated by a program of the user: it has no CAERO, no SET and no flexibility, only the
-// AeroBoxList the program reads (optional) and the components it joins, which are named by AeroComponent cards.
+// An AeroUserSpline is evaluated by a program of the user: it has no aerodynamic panel or body, no SetDefinition and no
+// flexibility, only the AeroBoxList the program reads (optional) and the components it joins, which are named by
+// AeroComponent cards.
 void addUserSplines(const model::Model& model, std::vector<SplineEntry>& entries)
 {
     for (const model::AeroUserSplineCard& card : cardsOf<model::AeroUserSplineTable>(model))
@@ -160,7 +161,7 @@ void addUserSplines(const model::Model& model, std::vector<SplineEntry>& entries
         SplineEntry entry;
         entry.eid = card.id;
         entry.type = "AeroUserSpline";
-        entry.aelist = card.aeroBoxListId;
+        entry.aeroBoxList = card.aeroBoxListId;
         entry.usage = usageWord(card.usage);
         entries.push_back(std::move(entry));
     }
@@ -175,8 +176,8 @@ void addRigidSplines(const model::Model& model, std::vector<SplineEntry>& entrie
         SplineEntry entry;
         entry.eid = card.id;
         entry.type = "AeroRigidSpline";
-        entry.caero = card.aeroPanelId;
-        entry.aelist = card.aeroBoxListId;
+        entry.aeroPanel = card.aeroPanelId;
+        entry.aeroBoxList = card.aeroBoxListId;
         entry.usage = usageWord(card.usage);
         entry.hasPointList = true;
         std::set<base::EntityId> distinct;

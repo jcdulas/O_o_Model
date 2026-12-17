@@ -8,18 +8,22 @@ namespace oor::model
 {
 
 // One AnisoMat3DTemperature card: the temperature dependent properties of an AnisoMat3D. Each field holds the ID of a
-// TABLEMk (0 when blank: the property does not depend on the temperature) that modifies the property of the same name
-// on the AnisoMat3D with the same MID.
+// the material table (0 when blank: the property does not depend on the temperature) that modifies the property of the
+// same name on the AnisoMat3D with the same id.
 //
-// Card layout (the fields are numbered across the lines, eight to a line, as the AnisoMat3D card):
-//   AnisoMat3DTemperature  MID  T(G11)   T(G12)   T(G13)   T(G14)   T(G15)   T(G16)   T(G22)    fields 1 to 8
-//                          T(G23)    T(G24)   T(G25)   T(G26)   T(G33)   T(G34)   T(G35)   T(G36)    9 to 16
-//                          T(G44)    T(G45)   T(G46)   T(G55)   T(G56)   T(G66)   T(RHO)   T(A1)     17 to 24
-//                          T(A2)     T(A3)    T(A4)    T(A5)    T(A6)    (blank)  T(GE)    (blank)   25 to 32
-//                          T(GE11)   T(GE12)  T(GE13)  T(GE14)  T(GE15)  T(GE16)  T(GE22)  T(GE23)   33 to 40
-//                          T(GE24)   T(GE25)  T(GE26)  T(GE33)  T(GE34)  T(GE35)  T(GE36)  T(GE44)   41 to 48
-//                          T(GE45)   T(GE46)  T(GE55)  T(GE56)  T(GE66)                              49 to 53
-// The cells of fields 30 (the AnisoMat3D keeps TREF there) and 32 are blank.
+// Record: AnisoMat3DTemperature;id;stiffness11TableId;stiffness12TableId;stiffness13TableId;stiffness14TableId;
+//     stiffness15TableId;stiffness16TableId;stiffness22TableId;stiffness23TableId;stiffness24TableId;
+//     stiffness25TableId;stiffness26TableId;stiffness33TableId;stiffness34TableId;stiffness35TableId;
+//     stiffness36TableId;stiffness44TableId;stiffness45TableId;stiffness46TableId;stiffness55TableId;
+//     stiffness56TableId;stiffness66TableId;densityTableId;thermalExpansion1TableId;thermalExpansion2TableId;
+//     thermalExpansion3TableId;thermalExpansion4TableId;thermalExpansion5TableId;thermalExpansion6TableId;
+//     structuralDampingTableId;structuralDamping11TableId;structuralDamping12TableId;structuralDamping13TableId;
+//     structuralDamping14TableId;structuralDamping15TableId;structuralDamping16TableId;structuralDamping22TableId;
+//     structuralDamping23TableId;structuralDamping24TableId;structuralDamping25TableId;structuralDamping26TableId;
+//     structuralDamping33TableId;structuralDamping34TableId;structuralDamping35TableId;structuralDamping36TableId;
+//     structuralDamping44TableId;structuralDamping45TableId;structuralDamping46TableId;structuralDamping55TableId;
+//     structuralDamping56TableId;structuralDamping66TableId
+// The cells of fields 30 (the AnisoMat3D keeps referenceTemperature there) and 32 are blank.
 //
 // The groups are kept as the 21 values the card gives, in the order of the card (the upper triangle by rows: 11 12 13
 // 14 15 16 22 23 24 25 26 33 34 35 36 44 45 46 55 56 66).
@@ -30,7 +34,8 @@ struct AnisoMat3DTemperatureCard
     base::EntityId densityTableId = 0;
     std::array<base::EntityId, 6> thermalExpansionTableIds = {}; // T(A1) ... T(A6)
     base::EntityId structuralDampingTableId = 0;
-    std::array<base::EntityId, 21> structuralDampingTermTableIds = {}; // T(GE11) ... T(GE66)
+    std::array<base::EntityId, 21> structuralDampingTermTableIds =
+        {}; // T(structuralDamping11) ... T(structuralDamping66)
 };
 
 } // namespace oor::model

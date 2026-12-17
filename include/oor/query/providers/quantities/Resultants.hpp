@@ -79,8 +79,8 @@ struct CutDefinition
     bool isPlane = false;
     // A cut given by its grid points and the elements of its side (`nodes`, `sideElements`): the section of a member,
     // the rows of the side elements at the cut grid points, the multiPointConstrForce rows of a rigid element among the
-    // side elements included; a rigid element that is not a side element, or an MPC equation, at the other grid points
-    // of the side is not part of it (a companion package and a companion package, 2026-10-13)
+    // side elements included; a rigid element that is not a side element, or a multipoint constraint equation, at the
+    // other grid points of the side is not part of it (a companion package and a companion package, 2026-10-13)
     bool memberSection = false;
     std::array<double, 3> planePoint = {0.0, 0.0, 0.0};
     std::array<double, 3> planeNormal = {0.0, 0.0, 1.0}; // unit, from the side into the rest
@@ -136,8 +136,8 @@ struct StepForces
     std::vector<std::array<double, 6>> force;
 };
 
-// The forces of a nodal table (SPC forces, applied loads) of one table, a step each, in the basic system (the context
-// turned them), the nodes `nodes` names only. Complex tables give nothing.
+// The forces of a nodal table (constraint forces, applied loads) of one table, a step each, in the basic system (the
+// context turned them), the nodes `nodes` names only. Complex tables give nothing.
 [[nodiscard]] std::vector<StepForces> nodalForcesOf(const ResultQueryContext& context, const TableRef& ref,
                                                     const std::optional<std::vector<std::int64_t>>& nodes);
 

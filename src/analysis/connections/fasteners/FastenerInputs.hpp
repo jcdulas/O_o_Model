@@ -24,13 +24,14 @@ struct FastenerInput
     base::EntityId gs = 0;
     base::EntityId ga = 0;
     base::EntityId gb = 0;
-    std::optional<base::Vec3> location; // XS YS ZS in the basic system
-    // The surface of each side: an element ID (ELEM, ELPAT, ELEMID) or a property ID (PROP, PARTPAT); 0 when blank.
+    std::optional<base::Vec3> location; // locationX locationY locationZ in the basic system
+    // The surface of each side: an element ID (Elements, ElemPatch, ElemIdPatch) or a property ID (Property,
+    // PartPatch); 0 when blank.
     base::EntityId ida = 0;
     base::EntityId idb = 0;
-    std::array<base::EntityId, 8> gai{}; // GRIDID
+    std::array<base::EntityId, 8> gai{}; // NodeIdPatch
     std::array<base::EntityId, 8> gbi{};
-    char shapeA = 0; // GRIDID: 'Q' or 'T' from SPTYP; 0 for a side without grid points
+    char shapeA = 0; // NodeIdPatch: 'Q' or 'T' from patchShapes; 0 for a side without grid points
     char shapeB = 0;
     double projtol = DEFAULT_PROJTOL;
 };

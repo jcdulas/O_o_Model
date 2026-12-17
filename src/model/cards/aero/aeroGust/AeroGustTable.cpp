@@ -47,7 +47,7 @@ void AeroGustFormat::write(const AeroGustCard& card, FieldWriter& writer)
     writer.integer(1, card.id);
     writer.integer(2, card.dynamicLoadId);
     writer.real(3, card.gustScale);
-    // X0 is zero as often as not and has no default: it is written even then.
+    // gustOriginX is zero as often as not and has no default: it is written even then.
     writer.real(4, card.gustOriginX);
     writer.real(5, card.velocity);
 }

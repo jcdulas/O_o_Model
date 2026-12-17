@@ -55,7 +55,7 @@ Accepted words: `Through`.
 
 The following messages identify invalid input for the applicable field or form.
 
-- `components` — C must be 0 or a list of the digits 1 to 6, each at most once.
+- `components` — components must be 0 or a list of the digits 1 to 6, each at most once.
 
 **Example record**
 
@@ -142,7 +142,7 @@ The fictitious supports of a cyclic symmetry model.
 The following messages identify invalid input for the applicable field or form.
 
 - `nodeId` — the grid point ID must be a positive integer.
-- `components` — C must be a combination of the digits 1 to 6, each at most once.
+- `components` — components must be a combination of the digits 1 to 6, each at most once.
 
 **Example record**
 
@@ -223,7 +223,7 @@ Accepted words: `Through`.
 FreeBodySupport;1;123
 ~~~
 
-[Model containing this record](../../../validation/models/constraints_sets_rigid/free_free_suport_modes.oos)
+[Model containing this record](../../../validation/models/constraints_sets_rigid/free_free_support_modes.oos)
 
 ## FreeBodySupportSet
 
@@ -264,7 +264,7 @@ The following messages identify invalid input for the applicable field or form.
 FreeBodySupportSet;5;1;456
 ~~~
 
-[Model containing this record](../../../validation/models/constraints_sets_rigid/free_free_suport_modes.oos)
+[Model containing this record](../../../validation/models/constraints_sets_rigid/free_free_support_modes.oos)
 
 Reading the example gives `id = 5`, `node1 = 1`, `components1 = 456`.
 
@@ -331,7 +331,7 @@ The following messages identify invalid input for the applicable field or form.
 GeomSinglePointConstr;2;3;ElementFace;1001
 ~~~
 
-[Model containing this record](../../../validation/models/read_only_linear_elements/cards_outside_qrg.oos)
+[Model containing this record](../../../validation/models/read_only_linear_elements/plot_and_extension_cards.oos)
 
 Reading the example gives `id = 2`, `components = 3`, `entityType = ElementFace`, `entityId = 1001`.
 
@@ -362,7 +362,7 @@ The following messages identify invalid input for the applicable field or form.
 - `id` — the constraint set ID must be a positive integer.
 - `node1` — the card needs at least one term.
 - `node1` — a grid or scalar point ID must be a positive integer.
-- `components1` — C must be one of the integers 1 to 6, or 0 for a scalar point.
+- `components1` — components must be one of the integers 1 to 6, or 0 for a scalar point.
 
 **Example record**
 
@@ -405,7 +405,7 @@ The following messages identify invalid input for the applicable field or form.
 - `ringId1` — the card needs at least one term.
 - `ringId1` — a ring ID must be a positive integer.
 - `harmonicId1` — a harmonic ID must not be negative.
-- `components1` — C must be one of the integers 1 to 6.
+- `components1` — components must be one of the integers 1 to 6.
 
 **Example record**
 
@@ -454,13 +454,13 @@ MultiPointConstrUnion;20;21;22
 
 Reading the example gives `id = 20`.
 
-## MultiPointConstrValue
+## MultiPointConstrValueByLoad
 
 The load selectable right hand side Ym of one or two equations of non-homogeneous multipoint constraints (the [MultiPointConstrWithValue](constraints.md#multipointconstrwithvalue) cards).
 
 **Record format and fields**
 
-`MultiPointConstrValue;id;dependentNode1;dependentComponents1;rightHandSide1;dependentNode2;dependentComponents2;rightHandSide2`
+`MultiPointConstrValueByLoad;id;dependentNode1;dependentComponents1;rightHandSide1;dependentNode2;dependentComponents2;rightHandSide2`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
@@ -483,7 +483,7 @@ The following messages identify invalid input for the applicable field or form.
 **Example record**
 
 ~~~text
-MultiPointConstrValue;22;15;3;0.2
+MultiPointConstrValueByLoad;22;15;3;0.2
 ~~~
 
 [Model containing this record](../../../validation/models/linear_loads/static_load_forms.oos)
@@ -564,7 +564,7 @@ The following messages identify invalid input for the applicable field or form.
 RelativeEnforcedMotionConstr;22;31;3;-0.01
 ~~~
 
-[Model containing this record](../../../validation/models/constraints_sets_rigid/sol400_spcr_rbe3_coincident.oos)
+[Model containing this record](../../../validation/models/constraints_sets_rigid/sol400_relative_motion_interpolation_coincident.oos)
 
 Reading the example gives `id = 22`, `node1 = 31`, `components1 = 3`, `enforcedValue1 = -0.01`.
 
@@ -600,7 +600,7 @@ The following messages identify invalid input for the applicable field or form.
 SinglePointConstr;1;5;1;20.;15;1;20.
 ~~~
 
-[Model containing this record](../../../validation/models/linear_loads/sol400_heat_shell_tempn1.oos)
+[Model containing this record](../../../validation/models/linear_loads/sol400_heat_shell_initial_temperature.oos)
 
 Reading the example gives `id = 1`, `node1 = 5`, `components1 = 1`, `enforcedValue1 = 20.`.
 
@@ -631,7 +631,7 @@ The following messages identify invalid input for the applicable field or form.
 - `id` — the constraint set ID must be a positive integer.
 - `ringId` — the ring ID must be a positive integer.
 - `harmonicId` — the harmonic ID must not be negative.
-- `components` — C must be a list of the digits 1 to 6, each at most once.
+- `components` — components must be a list of the digits 1 to 6, each at most once.
 
 **Example record**
 
@@ -673,7 +673,7 @@ Accepted words: `Through`.
 The following messages identify invalid input for the applicable field or form.
 
 - `id` — the constraint set ID must be a positive integer.
-- `components` — C must be 0 or a list of the digits 1 to 6, each at most once.
+- `components` — components must be 0 or a list of the digits 1 to 6, each at most once.
 - `node1` — the card needs at least one grid point.
 - `node2` — the end of a Through range must not be below its start.
 

@@ -14,7 +14,7 @@ namespace
 
 constexpr int FIRST_POINT_FIELD = 3;
 
-// The codes the format reference gives for the components a mirror reverses.
+// The codes the format gives for the components a mirror reverses.
 bool isReversalCode(base::EntityId code) noexcept
 {
     constexpr std::array<base::EntityId, 8> CODES{0, 1, 2, 3, 12, 23, 31, 123};

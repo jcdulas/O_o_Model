@@ -17,10 +17,11 @@ struct ComplexEigenPolesPole
     std::int32_t multiplicity = 1;
 };
 
-// One ComplexEigenPoles card: one or two poles of the determinant method (ComplexEigenMethod with METHOD = DET).
+// One ComplexEigenPoles card: one or two poles of the determinant method (ComplexEigenMethod with methodName =
+// DeterminantMethod).
 //
-// Card layout: ComplexEigenPoles  SID  ALPHA1  OMEGA1  M1  ALPHA2  OMEGA2  M2
-// The SID is the ID of the ComplexEigenMethod card the poles go with (the ComplexEigenMethod of the same set number),
+// Record: ComplexEigenPoles;id;realPart1;imaginaryPart1;multiplicity1;realPart2;imaginaryPart2;multiplicity2
+// The id is the ID of the ComplexEigenMethod card the poles go with (the ComplexEigenMethod of the same set number),
 // not a method of its own: several ComplexEigenPoles cards may share it, and it is renumbered with the
 // ComplexEigenMethod (the ComplexMethod space).
 struct ComplexEigenPolesCard

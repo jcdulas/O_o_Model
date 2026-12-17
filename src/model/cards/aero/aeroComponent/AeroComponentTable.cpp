@@ -36,7 +36,7 @@ std::optional<AeroComponentCard> AeroComponentFormat::read(FieldReader& reader)
     const int last = reader.lastUsedField();
     for (int field = FIRST_ID_FIELD; field <= last; ++field)
     {
-        // No blank between two IDs, and no THRU (the integer reader refuses the word).
+        // No blank between two IDs, and no Through (the integer reader refuses the word).
         if (reader.isBlank(field))
         {
             reader.report(CardProblem{"card.bad-value", "a blank field inside the list of {field}", "listIds"});

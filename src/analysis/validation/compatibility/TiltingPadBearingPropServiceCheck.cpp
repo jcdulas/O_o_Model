@@ -12,10 +12,9 @@ namespace oor::analysis
 namespace
 {
 
-// A TiltingPadBearingProp whose bearing has no UserElemService that calls the TiltingPadBearingProp service. The RID of
-// a TiltingPadBearingProp matches the PID of a UserElemService and of a BushProp2D, and the UserElemService needs
-// UNAME=TiltingPadBearingProp when the external bearing service is used; a TiltingPadBearingProp without it is data
-// that no service reads. The BushProp2D is the business of ref.unresolved.
+// A TiltingPadBearingProp has the number of a UserElemService and of a Bushing2DProp. The UserElemService names the
+// routine that computes the bearing: without it, the TiltingPadBearingProp is data that no service reads. The
+// Bushing2DProp is the business of ref.unresolved.
 class TiltingPadBearingPropServiceCheck final : public ValidationCheck
 {
 public:
@@ -45,16 +44,15 @@ public:
                         where, "id",
                         "no " + std::string("UserElemService") + " has the " + pidField + " " + std::to_string(card.id),
                         "add an " + std::string("UserElemService") + " with this " + pidField + " and the " +
-                            unameField + " THPAD");
+                            unameField + " of the routine");
                     return;
                 }
-                const std::string uname = services->card(service->row).userRoutineName;
-                if (!((uname) == ("THPAD")))
-                    sink.reportCard(
-                        where, "id",
-                        "the " + std::string("UserElemService") + " " + std::to_string(card.id) + " has the " +
-                            unameField + " \"" + uname + "\", not THPAD, so it does not call the THPAD service",
-                        "set the " + unameField + " of the " + std::string("UserElemService") + " to THPAD");
+                // The name is that of a routine of the user: only its absence is an error.
+                if (services->card(service->row).userRoutineName.empty())
+                    sink.reportCard(where, "id",
+                                    "the UserElemService " + std::to_string(card.id) + " has no " + unameField +
+                                        ", so it calls no routine for the bearing",
+                                    "give the " + unameField + " of the UserElemService");
             });
     }
 };

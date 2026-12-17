@@ -1,9 +1,9 @@
 #include "oor/analysis/validation/engine/ValidationSupport.hpp"
 #include "oor/analysis/validation/loads/LoadChecks.hpp"
-#include "oor/model/cards/thermal/heatFluxBoundaryLoad3/HeatFluxBoundaryLoad3Table.hpp"
-#include "oor/model/cards/thermal/heatFluxNodalLoad2/HeatFluxNodalLoad2Table.hpp"
+#include "oor/model/cards/thermal/heatFluxControlledLoad/HeatFluxControlledLoadTable.hpp"
+#include "oor/model/cards/thermal/heatFluxNodalLoad/HeatFluxNodalLoadTable.hpp"
 #include "oor/model/cards/thermal/heatFluxNodeSetLoad/HeatFluxNodeSetLoadTable.hpp"
-#include "oor/model/cards/thermal/heatFluxSurfaceLoad1/HeatFluxSurfaceLoad1Table.hpp"
+#include "oor/model/cards/thermal/heatFluxUniformLoad/HeatFluxUniformLoadTable.hpp"
 #include "oor/model/cards/thermal/heatFluxVectorLoad/HeatFluxVectorLoadTable.hpp"
 #include "oor/model/cards/thermal/heatVolumeSourceLoad/HeatVolumeSourceLoadTable.hpp"
 
@@ -18,7 +18,7 @@ namespace
 {
 
 // A heat load whose flux is zero: it is in the deck and heats nothing, which is usually a blank field that was meant to
-// be filled. HeatFluxVectorLoad may leave Q0 blank (the flux then comes from the tables), which is not a zero.
+// be filled. HeatFluxVectorLoad may leave heatFlux blank (the flux then comes from the tables), which is not a zero.
 class HeatZeroFluxCheck final : public ValidationCheck
 {
 public:
@@ -33,28 +33,28 @@ public:
         const auto zero = [&](model::CardLocation where, const char* field, std::string why)
         { sink.reportCard(where, field, std::move(why), "give the load a value, or remove the card"); };
         const auto zeroFlux = [&](std::string_view) { return "the heat flux " + std::string("heatFlux") + " is zero"; };
-        forEachCard<model::HeatFluxSurfaceLoad1Table>(
+        forEachCard<model::HeatFluxUniformLoadTable>(
             model,
-            [&](const model::HeatFluxSurfaceLoad1Card& card, model::CardLocation where)
+            [&](const model::HeatFluxUniformLoadCard& card, model::CardLocation where)
             {
                 if (card.heatFlux == 0.0)
-                    zero(where, "heatFlux", zeroFlux("HeatFluxSurfaceLoad1"));
+                    zero(where, "heatFlux", zeroFlux("HeatFluxUniformLoad"));
             });
-        forEachCard<model::HeatFluxNodalLoad2Table>(
+        forEachCard<model::HeatFluxNodalLoadTable>(
             model,
-            [&](const model::HeatFluxNodalLoad2Card& card, model::CardLocation where)
+            [&](const model::HeatFluxNodalLoadCard& card, model::CardLocation where)
             {
                 if (std::ranges::all_of(card.heatFlux, [](double flux) { return flux == 0.0; }))
                     zero(
                         where, "heatFlux1",
                         "every heat flux " + std::string("heatFlux1") + " to " + std::string("heatFlux8") + " is zero");
             });
-        forEachCard<model::HeatFluxBoundaryLoad3Table>(
+        forEachCard<model::HeatFluxControlledLoadTable>(
             model,
-            [&](const model::HeatFluxBoundaryLoad3Card& card, model::CardLocation where)
+            [&](const model::HeatFluxControlledLoadCard& card, model::CardLocation where)
             {
                 if (card.heatFlux == 0.0)
-                    zero(where, "heatFlux", zeroFlux("HeatFluxBoundaryLoad3"));
+                    zero(where, "heatFlux", zeroFlux("HeatFluxControlledLoad"));
             });
         forEachCard<model::HeatFluxNodeSetLoadTable>(
             model,

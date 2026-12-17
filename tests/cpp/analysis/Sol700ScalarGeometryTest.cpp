@@ -1,6 +1,6 @@
-// The geometry of the scalar springs and dampers of SOL 700 (SpringDofPropertyExplicit, SpringDofInlineExplicit,
-// DamperDofPropertyExplicit, DamperDofInlineExplicit): the length and the centre of the segment between their two
-// points, and nothing else (the format reference documents no area, volume or frame for them).
+// The geometry of the scalar springs and dampers of SOL 700 (SpringDofExplicit, SpringDofInlineExplicit,
+// DamperDofExplicit, DamperDofInlineExplicit): the length and the centre of the segment between their two
+// points, and nothing else (the format documents no area, volume or frame for them).
 
 #include "oor/analysis/geometry/ElementGeometry.hpp"
 #include "support/ModelTestSupport.hpp"
@@ -41,19 +41,19 @@ const char* const DECK =
     "Node;2;;3.;4.;0.\n"
     "Node;3;;0.;0.;2.\n"
     "ScalarPoint;50;51\n"
-    "TableDynamic1;10;;;0.;0.;1.;100.;EndTable\n"
+    "TableDynamic;10;;;0.;0.;1.;100.;EndTable\n"
     "SpringPropTable;5;10\n"
     "DamperProp;6;0.5\n"
-    "SpringDofPropertyExplicit;11;5;1;1;2;1\n"
+    "SpringDofExplicit;11;5;1;1;2;1\n"
     "SpringDofInlineExplicit;12;100.;1;1;2;1;7\n"
-    "DamperDofPropertyExplicit;13;6;1;1;2;1\n"
+    "DamperDofExplicit;13;6;1;1;2;1\n"
     "DamperDofInlineExplicit;14;0.5;1;1;2;1\n"
-    "SpringDofPropertyExplicit;21;5;1;1;50\n"
+    "SpringDofExplicit;21;5;1;1;50\n"
     "SpringDofInlineExplicit;22;100.;3;3;50\n"
-    "DamperDofPropertyExplicit;23;6;50;;51\n"
+    "DamperDofExplicit;23;6;50;;51\n"
     "DamperDofInlineExplicit;24;0.5;2;1\n"
-    "SpringDofPropertyExplicit;25;5;3;1;3;3\n"
-    "RectFrame2;7;;0.;0.;0.;0.;0.;1.;1.;0.;0.\n";
+    "SpringDofExplicit;25;5;3;1;3;3\n"
+    "RectFrameByPoints;7;;0.;0.;0.;0.;0.;1.;1.;0.;0.\n";
 
 } // namespace
 
@@ -67,7 +67,7 @@ TEST_CASE("the four SOL 700 scalar elements have the length and the centre of th
         const ElementValues values = geometryOf(model, eid);
         REQUIRE(values.length == Approx(5.0));
         requireVec(values.center, 1.5, 2.0, 0.0);
-        // The format reference draws no area, volume, normal or frame for them.
+        // The format draws no area, volume, normal or frame for them.
         REQUIRE(std::isnan(values.area));
         REQUIRE(std::isnan(values.volume));
         REQUIRE(std::isnan(values.normal.x));

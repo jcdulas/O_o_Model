@@ -1,17 +1,17 @@
 [executive]
 # ============================================================================
-# O_o_Model test model: direct complex modes with poles (EIGP)
+# O_o_Model test model: direct complex modes with poles (ComplexEigenPoles)
 #
 # Covers:
-#   - cards: EIGP
+#   - cards: ComplexEigenPoles
 #   - solution: SOL 107 (direct complex eigenvalues)
-#   - outputs: eigenvectors: complex real/imaginary, SORT1
+#   - outputs: eigenvectors: complex real/imaginary, SortByPoint
 # Run notes:
-#   - EIGP 40 gives two poles to the complex eigenvalue set 40; the poles
-#     serve the determinant method only, which the 2024.1 EIGC no longer
-#     lists, so the run extracts the roots by inverse power (INV) and the
+#   - ComplexEigenPoles 40 gives two poles to the complex eigenvalue set 40; the poles
+#     serve the determinant method only, which the 2024.1 ComplexEigenMethod no longer
+#     lists, so the run extracts the roots by inverse power (InverseIteration) and the
 #     poles are read and not used
-#   - damping: the material damping GE = 0.02 of the plate
+#   - damping: the material damping structuralDamping = 0.02 of the plate
 # Written for this project, to exercise the reader.
 # How to run it, what to bring back: validation/models/README.md.
 # ============================================================================

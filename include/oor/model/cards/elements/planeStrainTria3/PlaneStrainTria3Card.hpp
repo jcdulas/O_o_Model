@@ -8,14 +8,13 @@ namespace oor::model
 {
 
 // One PlaneStrainTria3 card: a three-node plane strain element (a card of another implementation: it is not in the
-// format reference).
+// format).
 //
-// Layout:
-//   PlaneStrainTria3  EID  PID  G1  G2  G3  THETA
+// Record: PlaneStrainTria3;id;propId;node1;node2;node3;materialAngle
 struct PlaneStrainTria3Card
 {
     base::EntityId id = 0;
-    base::EntityId propId = 0; // stored resolved: a blank PID is EID
+    base::EntityId propId = 0; // stored resolved: a blank propId is id
     std::array<base::EntityId, 3> nodes = {};
     double thetaInDegrees = 0.0; // material property orientation angle
 };

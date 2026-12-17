@@ -9,14 +9,14 @@ namespace oor::model
 
 // One FluidMat card: the material of a fluid element in a coupled fluid-structure analysis.
 //
-// Card layout:
-//   FluidMat  MID   BULK   RHO   C   GE  ALPHA
+// Record: FluidMat;id;bulkModulus;density;soundSpeed;structuralDamping;normalizedAdmittance
 //
-// BULK, RHO and C are related by C^2 = BULK / RHO and two of them are enough: the card is stored with
-// the three, the one a blank card leaves out computed from the two it gives (resolved, and always written). When a card
-// gives all three and they disagree, the program uses BULK and RHO: the card keeps C as it was given. GE is 0.0 when
-// blank, ALPHA (the normalised admittance of a porous material) is absent when blank. With an ALPHA, BULK and RHO may
-// be negative.
+// bulkModulus, density and soundSpeed are related by soundSpeed^2 = bulkModulus / density and two of them are enough:
+// the card is stored with the three, the one a blank card leaves out computed from the two it gives (resolved, and
+// always written). When a card gives all three and they disagree, the program uses bulkModulus and density: the card
+// keeps soundSpeed as it was given. structuralDamping is 0.0 when blank, normalizedAdmittance (the normalised
+// admittance of a porous material) is absent when blank. With a normalizedAdmittance, bulkModulus and density may be
+// negative.
 struct FluidMatCard
 {
     base::EntityId id = 0;

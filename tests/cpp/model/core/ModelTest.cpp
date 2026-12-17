@@ -124,7 +124,7 @@ TEST_CASE("properties of two families may have one ID, and an element has the on
     REQUIRE(registry.propertyClassOf(*registry.typeIndexOf("ShellQuad4")) == base::IdClass::ShellProperty);
     REQUIRE(registry.propertyClassOf(*registry.typeIndexOf("SolidHexa")) == base::IdClass::SolidProperty);
     REQUIRE(registry.propertyClassOf(*registry.typeIndexOf("Rod2")) == base::IdClass::RodProperty);
-    REQUIRE(registry.propertyClassOf(*registry.typeIndexOf("MassDofProperty")) == base::IdClass::MassProperty);
+    REQUIRE(registry.propertyClassOf(*registry.typeIndexOf("MassDof")) == base::IdClass::MassProperty);
     REQUIRE(base::idSpaceOfClass(base::IdClass::GapProperty) == base::IdSpace::Property);
 
     // each element type finds the property of its family
@@ -320,13 +320,13 @@ TEST_CASE("cards are written in file order whatever their type", "[model][core]"
     const std::string written = writeModelText(model);
     INFO(written);
     const auto grid2 = written.find("Node;2;");
-    const auto mat1 = written.find("IsoMat;");
+    const auto isoMat = written.find("IsoMat;");
     const auto grid1 = written.find("Node;1;");
-    const auto crod = written.find("Rod2;");
+    const auto rod2 = written.find("Rod2;");
     REQUIRE(grid2 != std::string::npos);
-    REQUIRE(grid2 < mat1);
-    REQUIRE(mat1 < grid1);
-    REQUIRE(grid1 < crod);
+    REQUIRE(grid2 < isoMat);
+    REQUIRE(isoMat < grid1);
+    REQUIRE(grid1 < rod2);
 }
 
 TEST_CASE("comments travel with their card", "[model][core]")

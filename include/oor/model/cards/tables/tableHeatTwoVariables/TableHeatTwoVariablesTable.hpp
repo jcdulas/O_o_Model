@@ -19,8 +19,8 @@ struct TableHeatTwoVariablesFormat
     static void write(const TableHeatTwoVariablesCard& card, FieldWriter& writer);
 };
 
-// All the TableHeatTwoVariables cards. The ID is in the heat table space it shares with TableHeat1
-// (IdSpace::HeatTable), and the table IDs of the pairs are references to TableHeat1 cards of that space. The values of
+// All the TableHeatTwoVariables cards. The ID is in the heat table space it shares with TableHeat
+// (IdSpace::HeatTable), and the table IDs of the pairs are references to TableHeat cards of that space. The values of
 // x and the table IDs of every card are two lists in CSR form.
 class TableHeatTwoVariablesTable final : public TypedTable<TableHeatTwoVariablesTable, TableHeatTwoVariablesCard>
 {

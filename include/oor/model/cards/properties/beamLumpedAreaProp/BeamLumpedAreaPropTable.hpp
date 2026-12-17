@@ -59,10 +59,11 @@ public:
 private:
     Column<base::EntityId> m_id;
     Column<base::EntityId> m_matId;
-    Column<std::array<double, 6>> m_section;     // A, I1, I2, I12, J, NSM
-    Column<std::array<double, 2>> m_shearFactor; // K1, K2
-    Column<std::array<double, 2>> m_nsmCenter;   // M1, M2
-    Column<std::array<double, 2>> m_neutralAxis; // N1, N2
+    Column<std::array<double, 6>>
+        m_section; // A, bendingInertia1, bendingInertia2, productInertia12, torsionConstant, nonStructMass
+    Column<std::array<double, 2>> m_shearFactor; // shearFactor1, shearFactor2
+    Column<std::array<double, 2>> m_nsmCenter;   // nsmCenterY, nsmCenterZ
+    Column<std::array<double, 2>> m_neutralAxis; // neutralAxisY, neutralAxisZ
     Column<std::uint8_t> m_symmetricOption;
     VariableLengthColumn<double> m_areaY;
     VariableLengthColumn<double> m_areaZ;

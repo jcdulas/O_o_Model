@@ -27,7 +27,7 @@ std::optional<CardProblem> ModuleTranslationFormat::check(const ModuleTranslatio
     // A vector has a start and an end: the same point twice has no direction.
     if (const auto problem = checkDistinctModulePoints<2>({card.startNode, card.endNode}, {"startNode", "endNode"}))
         return problem;
-    // The format reference states no range for the magnitude: any finite real is kept; zero is the default, the length
+    // The format states no range for the magnitude: any finite real is kept; zero is the default, the length
     // of the vector.
     return checkReal(card.magnitude, "magnitude", RealRule::Finite);
 }

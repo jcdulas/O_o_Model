@@ -20,9 +20,9 @@ struct HeatVolumeSourceLoadFormat
     static void write(const HeatVolumeSourceLoadCard& card, FieldWriter& writer);
 };
 
-// All the QVOL cards. The ID is a load set ID shared by many cards (IdSpace::Group, category Load), so that
-// `LOAD = n` and a TransientTableLoad1 EXCITEID find it. The element lists are one CSR column of (first, last, by)
-// runs.
+// All the HeatVolumeSourceLoad cards. The ID is a load set ID shared by many cards (IdSpace::Group, category Load), so
+// that `StaticLoadSelection = n` and a TransientTableLoad excitationId find it. The element lists are one CSR column of
+// (first, last, by) runs.
 class HeatVolumeSourceLoadTable final : public TypedTable<HeatVolumeSourceLoadTable, HeatVolumeSourceLoadCard>
 {
 public:

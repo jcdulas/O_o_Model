@@ -11,23 +11,23 @@
 namespace oor::model
 {
 
-// The TYPE of a RigidBodyJoint: which relative motion of the two rigid bodies the joint allows (format reference, in
+// The jointType of a RigidBodyJoint: which relative motion of the two rigid bodies the joint allows (format, in
 // this order).
 enum class RigidBodyJointType : std::uint8_t
 {
-    Spherical,    // SPHER: two coincident nodes stay coincident
-    Revolute,     // REVOLUTE: two pairs of coincident nodes: rotation about the line through them
-    Cylindrical,  // CYLIND: a revolute joint that also slides along that line
-    Planar,       // PLANAR: a revolute joint that also moves normal to the line
-    Universal,    // UNIVERS: two orthogonal axes about which the bodies rotate
-    Translational // TRANSL: a cylindrical joint with a third pair of nodes that stops the rotation
+    Spherical,    // SphericalJoint: two coincident nodes stay coincident
+    Revolute,     // RevoluteJoint: two pairs of coincident nodes: rotation about the line through them
+    Cylindrical,  // CylindricalJoint: a revolute joint that also slides along that line
+    Planar,       // PlanarJoint: a revolute joint that also moves normal to the line
+    Universal,    // UniversalJoint: two orthogonal axes about which the bodies rotate
+    Translational // TranslationalJoint: a cylindrical joint with a third pair of nodes that stops the rotation
 };
 inline constexpr std::array<std::string_view, 6> RIGID_BODY_JOINT_TYPE_WORDS{
     "SphericalJoint", "RevoluteJoint", "CylindricalJoint", "PlanarJoint", "UniversalJoint", "TranslationalJoint"};
 
-// How many of N1 to N6 a joint of this type has: two for a spherical joint, four for the types with two pairs of nodes
-// and six for the translational one (format reference: N3 and N4 are defined for every type but SPHER, N5 and N6 for
-// TRANSL only).
+// How many of node1 to node6 a joint of this type has: two for a spherical joint, four for the types with two pairs of
+// nodes and six for the translational one (format: node3 and node4 are defined for every type but SphericalJoint, node5
+// and node6 for TranslationalJoint only).
 [[nodiscard]] constexpr std::size_t rigidBodyJointNodeCount(RigidBodyJointType type) noexcept
 {
     switch (type)
@@ -45,13 +45,13 @@ inline constexpr std::array<std::string_view, 6> RIGID_BODY_JOINT_TYPE_WORDS{
     return 4;
 }
 
-// One RigidBodyJoint card (SOL 700): a joint between two rigid bodies. The nodes alternate between the bodies: N1, N3
-// and N5 are grid points of rigid body A and N2, N4 and N6 of rigid body B, and the type says which relative motions
-// the pairs allow. The joint is enforced with a penalty whose stiffness is RPS times a stiffness the solver chooses.
+// One RigidBodyJoint card (SOL 700): a joint between two rigid bodies. The nodes alternate between the bodies: node1,
+// node3 and node5 are grid points of rigid body A and node2, node4 and node6 of rigid body B, and the type says which
+// relative motions the pairs allow. The joint is enforced with a penalty whose stiffness is penaltyScale times a
+// stiffness the solver chooses.
 //
-// Card layout: RigidBodyJoint  ID  TYPE  N1  N2  N3  N4  N5  N6  fields 1 to 8
-//             (line 2)  (blank)  RPS                           field 10 (field 9 is blank)
-// The RPS of the format reference drawing is in the third cell of the second line, field 10. The format does not say
+// Record: RigidBodyJoint;id;jointType;node1;node2;node3;node4;node5;node6;penaltyScale
+// The penaltyScale of the format drawing is in the third cell of the second line, field 10. The format does not say
 // that the ID shares a space with any other card, so it is unique among the RigidBodyJoint cards only (RigidJoint, the
 // rigid joint element of the rigid family, is another card). The nodes are grid points; the format does not require
 // them to be distinct.
@@ -59,7 +59,7 @@ struct RigidBodyJointCard
 {
     base::EntityId id = 0;
     RigidBodyJointType type = RigidBodyJointType::Spherical;
-    std::vector<base::EntityId> nodes; // rigidBodyJointNodeCount(type) grid points, in the order N1, N2, ...
+    std::vector<base::EntityId> nodes; // rigidBodyJointNodeCount(type) grid points, in the order node1, node2, ...
     double penaltyScale = 1.0;         // relative penalty stiffness, not negative
 };
 

@@ -60,7 +60,7 @@ std::optional<CardProblem> AeroFlutterFormat::check(const AeroFlutterCard& card)
         return problem;
     if (const auto problem = checkRequiredId(card.reducedFreqFactorsId, "reducedFreqFactorsId"))
         return problem;
-    // the termwise cubic interpolation is for the PK methods.
+    // the termwise cubic interpolation is for the PkMethod methods.
     const bool kMethod = card.method == AeroFlutterMethod::K || card.method == AeroFlutterMethod::Ke;
     if (kMethod && card.interpolationMethod == AeroFlutterInterpolation::TermwiseCubic)
         return CardProblem{"card.bad-value",

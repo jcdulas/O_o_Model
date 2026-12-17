@@ -47,7 +47,7 @@ struct ConnectorSearchParamsInfo
     std::string_view note;
 };
 
-// The parameters of the format reference in the order of its table (by their neutral names).
+// The parameters of the format in the order of its table (by their neutral names).
 [[nodiscard]] std::span<const ConnectorSearchParamsInfo> connectorSearchParamsCatalogue() noexcept;
 
 // The entry of a neutral name; null for a name the table does not list (a card may use such a name).

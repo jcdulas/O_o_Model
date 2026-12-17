@@ -72,11 +72,14 @@ private:
             "angle and the thickness come from the model when the results are attached to one. The strength ratio is "
             "computed with the theory of the row (the factor the stresses can be multiplied by before the index "
             "reaches 1) and "
-            "is null without the model. The bonding index (`bondIndex`, the CompProp SB) is the solver's failure index "
+            "is null without the model. The bonding index (`bondIndex`, the CompProp bondAllowable) is the solver's "
+            "failure index "
             "for "
             "bonding when the failure index table holds it, else the larger of the interlaminar shears `t1z`, `t2z` "
-            "over SB (null without SB or without the model). With a theory of failure modes (`theory` \"hashin\", "
-            "\"puck\" or \"larc03\" of the margins and the kernels, or a CompProp whose FT is HFAIL: Hashin), "
+            "over bondAllowable (null without bondAllowable or without the model). With a theory of failure modes "
+            "(`theory` \"hashin\", "
+            "\"puck\" or \"larc03\" of the margins and the kernels, or a CompProp whose failureTheory is "
+            "hashinUnidirectional: Hashin), "
             "`fiberIndex` and `matrixIndex` are the indices of the fibre and of the matrix modes and `failureMode` "
             "the one that governs; null for the other theories.";
         info.parameters = {parameter("elementIds", ParameterKind::IdList, "None", "the elements to list"),

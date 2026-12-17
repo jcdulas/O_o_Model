@@ -25,7 +25,7 @@ std::optional<ModuleRigidJointCard> ModuleRigidJointFormat::read(FieldReader& re
     card.nodeA = reader.requiredInteger(3, "nodeA");
     card.moduleIdB = reader.integer(4, "moduleIdB", 0);
     card.nodeB = reader.requiredInteger(5, "nodeB");
-    // A blank CB is 123456: GB moves with GA as a rigid body.
+    // A blank componentsB is 123456: nodeB moves with nodeA as a rigid body.
     card.componentsB = sortedDigitSet(reader, reader.integer(6, "componentsB", components::ALL), "componentsB");
     requireBlankFields(reader, {}, LAST_FIELD);
     if (!reader.failed())

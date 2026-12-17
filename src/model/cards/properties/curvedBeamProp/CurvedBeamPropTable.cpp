@@ -38,7 +38,8 @@ std::optional<CurvedBeamPropCard> CurvedBeamPropFormat::read(FieldReader& reader
     CurvedBeamPropCard card;
     card.id = reader.requiredInteger(1, "id");
     card.matId = reader.requiredInteger(2, "matId");
-    // The form is told by field 3: a real is the area of a general section, an integer is the FSI of a pipe.
+    // The form is told by field 3: a real is the area of a general section, an integer is the flexibilityOption of a
+    // pipe.
     const auto first = reader.integerOrReal(3, "area");
     if (!first)
     {

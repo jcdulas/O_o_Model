@@ -9,7 +9,7 @@ std::optional<TubePropCard> TubePropFormat::read(FieldReader& reader)
     card.id = reader.requiredInteger(1, "id");
     card.matId = reader.requiredInteger(2, "matId");
     card.outerDiameter = reader.requiredReal(3, "outerDiameter");
-    // A blank T is a solid rod (half the diameter), a blank OD2 is OD. Stored resolved.
+    // A blank thickness is a solid rod (half the diameter), a blank outerDiameter2 is outerDiameter. Stored resolved.
     card.thicknessGiven = !reader.isBlank(4);
     card.thickness = reader.real(4, "thickness", 0.5 * card.outerDiameter);
     card.nonStructMass = reader.real(5, "nonStructMass", 0.0);
@@ -42,10 +42,11 @@ void TubePropFormat::write(const TubePropCard& card, FieldWriter& writer)
     writer.integer(1, card.id);
     writer.integer(2, card.matId);
     writer.real(3, card.outerDiameter);
-    if (card.thicknessGiven) // a blank is OD/2: written blank, so that it follows OD when read again
+    if (card.thicknessGiven) // a blank is outerDiameter/2: written blank, so that it follows outerDiameter when read
+                             // again
         writer.real(4, card.thickness);
     writer.realUnlessDefault(5, card.nonStructMass, 0.0);
-    if (card.outerDiameter2Given) // a blank is OD: written blank
+    if (card.outerDiameter2Given) // a blank is outerDiameter: written blank
         writer.real(6, card.outerDiameter2);
 }
 

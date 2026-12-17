@@ -21,11 +21,11 @@ constexpr std::string_view BKGL = "GlueBreak";
 constexpr std::string_view SEGS = "SegmentContact";
 constexpr std::string_view HHHB = "HeatTransfer";
 
-// The layout of the format reference, line by line (the keyword of a section, the field, the line of the section and
-// the place in it). FRIC, IGLUE and JGLUE are in the same places in the SOL 700 form, whose lines follow the SECNDRY
-// line with no keyword.
+// The layout of the format, line by line (the keyword of a section, the field, the line of the section and the place in
+// it). frictionCoefficient, glueOption and glueSeparationOption are in the same places in the SOL 700 form, whose lines
+// follow the secondaryList line with no keyword.
 constexpr ContactFieldPosition POSITIONS[] = {
-    // The SECNDRY line (IDSEC1 is field 2).
+    // The secondaryList line (setSecondaryBodyId is field 2).
     {SECNDRY, {"ContactDistanceTolerance", ContactParameterKind::Real}, 0, 3},
     {SECNDRY, {"SeparationForce", ContactParameterKind::Real}, 0, 4},
     {SECNDRY, {"FrictionCoefficient", ContactParameterKind::Number}, 0, 5},
@@ -57,24 +57,24 @@ constexpr ContactFieldPosition POSITIONS[] = {
     {SECNDRY, {"MonitorDisplacementValue", ContactParameterKind::Real}, 7, 5},
     {SECNDRY, {"InitialMonitor", ContactParameterKind::Real}, 7, 6},
     {SECNDRY, {"ContactDamping", ContactParameterKind::Text}, 7, 7},
-    // The FBSH line (the keyword is field 2).
+    // The FrictionAndBias line (the keyword is field 2).
     {FBSH, {"FrictionStressLimit", ContactParameterKind::Real}, 0, 3},
     {FBSH, {"ContactToleranceBias", ContactParameterKind::Real}, 0, 4},
     {FBSH, {"SlidingVelocityThreshold", ContactParameterKind::Real}, 0, 5},
     {FBSH, {"HardSoftRatio", ContactParameterKind::Real}, 0, 6},
     {FBSH, {"TouchingBodyOptions", ContactParameterKind::Integer}, 0, 7},
     {FBSH, {"TouchedBodyOptions", ContactParameterKind::Integer}, 0, 8},
-    // The BKGL line.
+    // The GlueBreak line.
     {BKGL, {"GlueBreakNormalStress", ContactParameterKind::Real}, 0, 3},
     {BKGL, {"GlueBreakShearStress", ContactParameterKind::Real}, 0, 4},
     {BKGL, {"GlueBreakNormalExponent", ContactParameterKind::Real}, 0, 5},
     {BKGL, {"GlueBreakShearExponent", ContactParameterKind::Real}, 0, 6},
-    // The SEGS line.
+    // The SegmentContact line.
     {SEGS, {"NormalPenaltyFactor", ContactParameterKind::Real}, 0, 3},
     {SEGS, {"AugmentationDistance", ContactParameterKind::Real}, 0, 4},
     {SEGS, {"TangentPenaltyFactor", ContactParameterKind::Real}, 0, 5},
     {SEGS, {"StickSlip", ContactParameterKind::Real}, 0, 6},
-    // The HHHB line and the line after it.
+    // The HeatTransfer line and the line after it.
     {HHHB, {"ContactHeatTransferCoefficient", ContactParameterKind::Number}, 0, 3},
     {HHHB, {"NearContactConvectionCoefficient", ContactParameterKind::Number}, 0, 4},
     {HHHB, {"NearContactNaturalConvectionCoefficient", ContactParameterKind::Number}, 0, 5},
@@ -123,7 +123,8 @@ std::optional<ContactTableCard> ContactTableFormat::read(FieldReader& reader)
     card.secondaryContactOption = reader.integer(5, "secondaryContactOption", 0);
     card.primaryContactOption = reader.integer(6, "primaryContactOption", 0);
     requireUnusedBlank(reader, {7, 8}, reader.lastUsedField());
-    // SLAVE, MASTER and MASTERS (the public contact deck) are the older names of SECNDRY and PRIMARY.
+    // SecondaryBody, PrimaryBody and PrimaryBodies (the public contact deck) are the older names of secondaryList and
+    // Primary.
     const std::vector<ContactSection> sections = splitContactSections(
         reader, {SECNDRY, "SecondaryBody", PRIMARY, "PrimaryBody", "PrimaryBodies", FBSH, BKGL, SEGS, HHHB});
     for (ContactSection section : sections)

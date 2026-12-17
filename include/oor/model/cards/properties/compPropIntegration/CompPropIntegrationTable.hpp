@@ -21,9 +21,9 @@ struct CompPropIntegrationFormat
 
 // All the CompPropIntegration cards. A CompPropIntegration has no ID of its own (IdSpace::None, category Property): it
 // is a list of properties, and a deck has as many as it has integration procedures. The PIDs name CompProp and
-// CompPropGlobal cards: a single one must exist (ReferenceTarget::Property), the ends of a THRU range may name nothing
-// (PropertyInRange). The cards are kept whole next to a column of their INT values, which is what the query engine and
-// the Arrow export see.
+// CompPropGlobal cards: a single one must exist (ReferenceTarget::Property), the ends of a Through range may name
+// nothing (PropertyInRange). The cards are kept whole next to a column of their integration values, which is what the
+// query engine and the Arrow export see.
 class CompPropIntegrationTable final : public TypedTable<CompPropIntegrationTable, CompPropIntegrationCard>
 {
 public:

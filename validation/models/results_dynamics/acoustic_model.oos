@@ -1,8 +1,8 @@
-# Shared acoustic model (INCLUDEd): a fluid cavity of 2 x 2 CHEXA (x 0 to 20,
-# y 0 to 20, z 0 to 10), a CPYRAM on the top of one of them, a CPENTA against
-# the face x = 20 and a CTETRA on a triangular face of the CPENTA, all on
-# PSOLID FCTN PFLUID (MAT10, fluid grid points CD = -1); its floor z = 0 is a
-# plate of 2 x 2 CQUAD4 on separate structural grid points, clamped on its
+# Shared acoustic model (INCLUDEd): a fluid cavity of 2 x 2 SolidHexa (x 0 to 20,
+# y 0 to 20, z 0 to 10), a SolidPyramid on the top of one of them, a SolidPenta against
+# the face x = 20 and a SolidTetra on a triangular face of the SolidPenta, all on
+# SolidProp elementFunction PressureFluid (FluidMat, fluid grid points displacementFrameId = -1); its floor z = 0 is a
+# plate of 2 x 2 ShellQuad4 on separate structural grid points, clamped on its
 # edges and loaded at its centre. Units: mm, N, tonne, s.
 IsoMat;1;7.E+4;;0.33;2.7E-9
 ShellProp;1;1;1.;1;;1

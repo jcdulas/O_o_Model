@@ -4,14 +4,14 @@
 # shell normals and monitor point sums (SOL 101)
 #
 # Covers:
-#   - cards: CORD1C, CORD1R, CORD1S (two systems on one entry), CORD3G (with
-#     DEQATN angles, as the material system of a MAT9 solid), GRDSET, SNORM,
-#     MONPNT2, MONSUM, MONSUM1, MONSUMT, MONGRP
+#   - cards: CylindricalFrameByNodes, RectFrameByNodes, SphericalFrameByNodes (two systems on one entry), GeneralFrame (with
+#     DesignEquation angles, as the material system of an AnisoMat3D solid), NodeDefaults, ShellNormal,
+#     MonitorElemLoad, MonitorSum, MonitorSumLocated, MonitorSumTotal, MonitorGroup
 #   - solution: SOL 101 (linear statics)
-#   - outputs: displacements, SPC forces, element stresses, monitor points
+#   - outputs: displacements, constraint forces, element stresses, monitor points
 # Run notes:
-#   - the cylindrical panel grid points take CP and CD = 10 from GRDSET; the
-#     other grid points give 0 explicitly
+#   - the cylindrical panel grid points take positionFrameId and displacementFrameId = 10 from NodeDefaults;
+#     the other grid points give 0 explicitly
 # Written for this project, to exercise the reader.
 # How to run it, what to bring back: validation/models/README.md.
 # ============================================================================
@@ -33,15 +33,15 @@ Parameter;PostprocessingFile;-1
 IsoMat;1;2.1E+5;;0.3;7.85E-9
 # Grid defaults: location and displacement in the cylindrical system 10.
 NodeDefaults;10;10
-# Reference points in the basic system (CP and CD 0 given explicitly): the
+# Reference points in the basic system (positionFrameId and displacementFrameId 0 given explicitly): the
 # origin, a point on the z axis and a point in the x-z plane.
 Node;1001;0;0.;0.;0.;0
 Node;1002;0;0.;0.;50.;0
 Node;1003;0;50.;0.;0.;0
-CylindricalFrame1;10;1001;1002;1003
-SphericalFrame1;30;1001;1002;1003;31;1001;1003;1002
+CylindricalFrameByNodes;10;1001;1002;1003
+SphericalFrameByNodes;30;1001;1002;1003;31;1001;1003;1002
 # Cylindrical panel: radius 100, theta 0 to 60 degrees, z 0 to 40; 3 x 2
-# CQUAD4, clamped along theta = 0, loaded along theta = 60.
+# ShellQuad4, clamped along theta = 0, loaded along theta = 60.
 ShellProp;2;1;2.;1;;1
 Node;1101;;100.;0.;0.
 Node;1102;;100.;20.;0.
@@ -68,13 +68,13 @@ ShellNormal;1113;10;1.;0.;0.
 ShellNormal;1114;10;1.;0.;0.
 # System 20: origin at 1104, z along the cylinder axis (to 1124), x towards
 # 1103; its y axis is close to the panel normal.
-RectFrame1;20;1104;1124;1103
+RectFrameByNodes;20;1104;1124;1103
 SinglePointConstrList;1;123456;1101;1111;1121
 PointForceLoad;1;1104;20;25.;0.;1.;0.
 PointForceLoad;1;1114;20;50.;0.;1.;0.
 PointForceLoad;1;1124;20;25.;0.;1.;0.
-# Solid block: 2 CHEXA (x 200 to 220) of an anisotropic MAT9 material whose
-# axes follow the CORD3G 40 (Euler 313 angles from three DEQATN), clamped at
+# Solid block: 2 SolidHexa (x 200 to 220) of an anisotropic AnisoMat3D material whose
+# axes follow the GeneralFrame 40 (Euler 313 angles from three DesignEquation), clamped at
 # x = 200.
 Node;1301;0;200.;0.;0.;0
 Node;1302;0;210.;0.;0.;0
@@ -92,7 +92,7 @@ AnisoMat3D;9;3.E+5;121154.;121154.;0.;0.;0.;282692.;121154.;0.;0.;0.;282692.;0.;
 SolidProp;3;9;40
 SolidHexa;1401;3;1301;1302;1305;1304;1307;1308;1311;1310
 SolidHexa;1402;3;1302;1303;1306;1305;1308;1309;1312;1311
-GeneralFrame3;40;EulerAngles313;EquationForm;110;111;112
+GeneralFrame;40;EulerAngles313;EquationForm;110;111;112
 DesignEquation;110;TH1(X,Y,Z) = 0.01*X
 DesignEquation;111;TH2(X,Y,Z) = 0.002*Z
 DesignEquation;112;TH3(X,Y,Z) = 0.001*Y
@@ -101,20 +101,20 @@ PointForceLoad;1;1303;0;100.;0.;0.;1.
 PointForceLoad;1;1306;0;100.;0.;0.;1.
 PointForceLoad;1;1309;0;100.;0.;0.;1.
 PointForceLoad;1;1312;0;100.;0.;0.;1.
-# Monitor points. Two MONPNT3 cuts of the panel at theta = 20 and 40
+# Monitor points. Two MonitorNodeForceSum cuts of the panel at theta = 20 and 40
 # degrees (location given in the cylindrical system 10, components in the
-# basic system), two MONPNT2 element items of the root element.
-IdListSet1;501;1102;1112;1122
-IdListSet1;502;1201;1204
-IdListSet1;503;1103;1113;1123
-IdListSet1;504;1201;1202;1204;1205
-MonitorNodeForceSum3;M3CUT20;panel cut at theta 20 degrees;123456;501;502;10;100.;20.;20.;;0
-MonitorNodeForceSum3;M3CUT40;panel cut at theta 40 degrees;123456;503;504;10;100.;40.;20.;;0
-MonitorElemLoad2;M2SX;membrane stress x of the root element;Stress;ShellQuad4;SX1;1201
-MonitorElemLoad2;M2BMX;bending moment x of the root element;Force;ShellQuad4;BMX;1201
+# basic system), two MonitorElemLoad element items of the root element.
+IdList;501;1102;1112;1122
+IdList;502;1201;1204
+IdList;503;1103;1113;1123
+IdList;504;1201;1202;1204;1205
+MonitorNodeForceSum;M3CUT20;panel cut at theta 20 degrees;123456;501;502;10;100.;20.;20.;;0
+MonitorNodeForceSum;M3CUT40;panel cut at theta 40 degrees;123456;503;504;10;100.;40.;20.;;0
+MonitorElemLoad;M2SX;membrane stress x of the root element;Stress;ShellQuad4;SX1;1201
+MonitorElemLoad;M2BMX;bending moment x of the root element;Force;ShellQuad4;BMX;1201
 # The difference of the two cuts (the load between them, zero here), their
 # average at mid panel and their sum moved to mid panel.
-MonitorSum;M3DIFF;difference of the panel cuts;123;MonitorNodeForceSum3;M3CUT20;123;1.;M3CUT40;123;-1.
-MonitorSumLocated;M3AVG;average of the panel cuts at mid panel;10;100.;30.;20.;20;123456;MonitorNodeForceSum3;M3CUT20;123456;0.5;M3CUT40;123456;0.5
-MonitorSumTotal;M3MOVE;sum of the panel cuts moved to mid panel;123456;10;100.;30.;20.;0;MonitorNodeForceSum3;2;M3CUT20;M3CUT40
-MonitorGroup;PANEL;monitor points of the panel;M3CUT20;MonitorNodeForceSum3;20.;;CUT20;M3CUT40;MonitorNodeForceSum3;40.;;CUT40;M2SX;MonitorElemLoad2;;1201;ROOTSX;M2BMX;MonitorElemLoad2;;1201;ROOTBMX
+MonitorSum;M3DIFF;difference of the panel cuts;123;MonitorNodeForceSum;M3CUT20;123;1.;M3CUT40;123;-1.
+MonitorSumLocated;M3AVG;average of the panel cuts at mid panel;10;100.;30.;20.;20;123456;MonitorNodeForceSum;M3CUT20;123456;0.5;M3CUT40;123456;0.5
+MonitorSumTotal;M3MOVE;sum of the panel cuts moved to mid panel;123456;10;100.;30.;20.;0;MonitorNodeForceSum;2;M3CUT20;M3CUT40
+MonitorGroup;PANEL;monitor points of the panel;M3CUT20;MonitorNodeForceSum;20.;;CUT20;M3CUT40;MonitorNodeForceSum;40.;;CUT40;M2SX;MonitorElemLoad;;1201;ROOTSX;M2BMX;MonitorElemLoad;;1201;ROOTBMX

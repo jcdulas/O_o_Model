@@ -89,8 +89,9 @@ TEST_CASE("the lineages follow the inheritance of the Case Control", "[control][
     REQUIRE(lineages.command(substep.key, "NonlinearStaticParamsSelection")->value.integer == 12);
     REQUIRE(lineages.command(substep.key, "StaticLoadSelection")->value.integer == 10);
     REQUIRE(lineages.command(substep.key, "SinglePointConstrSelection")->value.integer == 1);
-    REQUIRE(lineages.set(segments[2].key, 5) != lineages.set(segments[1].key, 5)); // the subcase's own SET 5
-    // an auxiliary subcase sees its AUXCASE section and stops: no global SPC, its own AUXMODEL
+    REQUIRE(lineages.set(segments[2].key, 5) != lineages.set(segments[1].key, 5)); // the subcase's own SetDefinition 5
+    // an auxiliary subcase sees its AuxiliaryCase section and stops: no global SinglePointConstrSelection, its own
+    // AuxiliaryModelSelection
     REQUIRE(segments[3].kind == SubcaseKind::AuxiliaryCase);
     REQUIRE(lineages.command(segments[4].key, "SinglePointConstrSelection") == nullptr);
     REQUIRE(lineages.command(segments[4].children[0].key, "AuxiliaryModelSelection")->value.integer == 5);

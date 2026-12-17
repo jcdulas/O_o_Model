@@ -40,10 +40,10 @@ public:
     [[nodiscard]] base::EntityId idAtRow(std::uint32_t row) const { return m_id.get(row); }
     void setIdAtRow(std::uint32_t row, base::EntityId id) { m_id.set(row, id); }
     void visitReferences(std::uint32_t row, ReferenceVisitor& visitor) override;
-    // Applies the Bar2Defaults defaults to the PID, orientation and OFFT that were blank (nothing when there is no
-    // Bar2Defaults).
+    // Applies the Bar2Defaults defaults to the propId, orientation and offsetKind that were blank (nothing when there
+    // is no Bar2Defaults).
     void finishRead(Model& model, const ReadContext& context) override;
-    // True when the model has a Bar2Defaults: the cards then write PID, the orientation and OFFT explicitly.
+    // True when the model has a Bar2Defaults: the cards then write propId, the orientation and offsetKind explicitly.
     [[nodiscard]] bool fieldsGovernedByDefaults(const Model& model) const override;
 
     [[nodiscard]] Column<base::EntityId>& idColumn() noexcept { return m_id; }

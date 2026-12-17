@@ -51,7 +51,7 @@ void TransientInitialConditionFormat::write(const TransientInitialConditionCard&
 
 void TransientInitialConditionTable::visitReferences(std::uint32_t row, ReferenceVisitor& visitor)
 {
-    // A modal coordinate (C = -1) is a mode number, not a point.
+    // A modal coordinate (components = -1) is a mode number, not a point.
     if (m_components.get(row) != TransientInitialConditionCard::MODAL)
         m_node.set(row, visitor.visit("node", ReferenceTarget::ScalarOrGridPoint, m_node.get(row)));
 }

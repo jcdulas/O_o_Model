@@ -5,17 +5,18 @@
 namespace oor::model
 {
 
-// The default of SMAX: no upper bound on the yield stress.
+// The default of maxYieldStress: no upper bound on the yield stress.
 inline constexpr double POLYNOMIAL_YIELD_NO_LIMIT = 1.0E20;
 
 // One PolynomialYield card (SOL 700): the polynomial yield model. The yield stress is a polynomial of the effective
-// plastic strain p, cut off at SMAX: y = min(SMAX, A + B p + C p^2 + D p^3 + E p^4 + F p^5). An EulerMat names the
-// model in its YID field.
+// plastic strain p, cut off at maxYieldStress: y = min(maxYieldStress, coefficientA + coefficientB p + coefficientC p^2
+// + coefficientD p^3 + coefficientE p^4 + coefficientF p^5). An EulerMat names the model in its id field.
 //
-// Card layout: PolynomialYield  YID  A  B  C  D  E  F  SMAX   fields 1 to 8
-// A is the initial yield stress (greater than zero, required); B to F (0.0) are the coefficients of the higher terms;
-// SMAX (1.E20) is the maximum yield stress. The format reference gives no sign for the coefficients and SMAX, so the
-// card only asks for finite numbers.
+// Record: PolynomialYield;id;coefficientA;coefficientB;coefficientC;coefficientD;coefficientE;coefficientF;
+//     maxYieldStress
+// coefficientA is the initial yield stress (greater than zero, required); coefficientB to coefficientF (0.0) are the
+// coefficients of the higher terms; maxYieldStress (1.E20) is the maximum yield stress. The format gives no sign for
+// the coefficients and maxYieldStress, so the card only asks for finite numbers.
 struct PolynomialYieldCard
 {
     base::EntityId id = 0;                             // unique among the yield models

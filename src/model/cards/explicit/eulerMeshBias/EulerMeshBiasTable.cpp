@@ -39,7 +39,8 @@ std::string spacingFields()
            CardProblem::fieldNamed("intervalStartSize") + " and " + CardProblem::fieldNamed("intervalEndSize");
 }
 
-// Two of GROWTH, N, DXS and DXE describe the spacing (all six pairs are allowed), or N alone.
+// Two of intervalGrowth, intervalElemCount, intervalStartSize and intervalEndSize describe the spacing (all six pairs
+// are allowed), or intervalElemCount alone.
 std::optional<CardProblem> checkSpacing(const EulerMeshBiasInterval& interval)
 {
     const bool given[] = {interval.growth.has_value(), interval.count.has_value(), interval.startSize.has_value(),

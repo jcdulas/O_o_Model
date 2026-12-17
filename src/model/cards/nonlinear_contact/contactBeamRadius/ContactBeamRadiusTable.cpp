@@ -10,7 +10,7 @@ namespace oor::model
 namespace
 {
 
-// The ranges go up (ID1 THRU ID2 BY N with N > 0).
+// The ranges go up (entityId1 Through entityId2 By N with N > 0).
 constexpr ContactRunRules RULES{true, false};
 
 } // namespace
@@ -32,7 +32,7 @@ std::optional<CardProblem> ContactBeamRadiusFormat::check(const ContactBeamRadiu
         return CardProblem{"card.bad-value", std::string(CardProblem::FIELD) + " must be greater than zero", "radius"};
     if (auto problem = checkKeyword(card.idKind, "idKind", {"ElemId", "Body", "All"}))
         return problem;
-    // with ALL every ID is blank.
+    // with All every ID is blank.
     if (card.idKind == "All")
     {
         if (!card.ids.empty())
@@ -50,7 +50,8 @@ void ContactBeamRadiusFormat::write(const ContactBeamRadiusCard& card, FieldWrit
 {
     writer.real(1, card.radius);
     writer.textUnlessDefault(2, card.idKind, "ElemId");
-    // An ID list that follows a blank TYPE is read as elements: the default is not written, but the IDs stay in place.
+    // An ID list that follows a blank idKind is read as elements: the default is not written, but the IDs stay in
+    // place.
     writeContactRuns(writer, 3, card.ids);
 }
 

@@ -8,13 +8,13 @@
 namespace oor::model
 {
 
-// One QVOL card: the volumetric heat generated in a list of conduction elements.
+// One HeatVolumeSourceLoad card: the volumetric heat generated in a list of conduction elements.
 //
-// Card layout: HeatVolumeSourceLoad  SID  QVOL  CNTRLND  EID1  EID2  EID3  EID4  EID5
-//                                   EID6  -etc.-
-// or with ranges: ... EID1 "THRU" EID2 "BY" INC. SID is a load set, QVOL the power per unit volume (the heat generation
-// capability HGEN of the HeatIsoMat or HeatAnisoMat multiplies it), CNTRLND the control point whose temperature is a
-// multiplier (0 when blank). The elements are conduction elements, as written: single IDs and ranges.
+// Record: HeatVolumeSourceLoad;id;heatGeneration;controlNode;<elements: elemId>
+// or with ranges: ... elemId1 "Through" elemId2 "By" increment. id is a load set, heatGeneration the power per unit
+// volume (the heat generation capability heatGenerationFactor of the HeatIsoMat or HeatAnisoMat multiplies it),
+// controlNode the control point whose temperature is a multiplier (0 when blank). The elements are conduction elements,
+// as written: single IDs and ranges.
 struct HeatVolumeSourceLoadCard
 {
     base::EntityId id = 0;

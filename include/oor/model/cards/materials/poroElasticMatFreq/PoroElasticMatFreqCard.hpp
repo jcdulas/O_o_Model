@@ -6,13 +6,13 @@ namespace oor::model
 {
 
 // One PoroElasticMatFreq card: the frequency dependent properties of an isotropic poroelastic material (it extends the
-// IsoMat with the same ID, and a PoroElasticMat refers to it). Each field holds the ID of a TABLEMi (0 when blank: the
-// property does not depend on the frequency). The card belongs to the trim component part of the deck (BEGIN BULK
-// TRMC).
+// IsoMat with the same ID, and a PoroElasticMat refers to it). Each field holds the ID of a TableMaterial (0 when
+// blank: the property does not depend on the frequency). The card belongs to the trim component part of the deck (BEGIN
+// BULK TrimComponent).
 //
-// Card layout:
-//   PoroElasticMatFreq  MID  T(E)  T(G)  T(NU)  T(RHO)  T(A)  (blank)  T(GE)     fields 1 to 8
-//                       T(ST) T(SC) T(SS)                                                      9 to 11
+// Record: PoroElasticMatFreq;id;youngsModulusTableId;shearModulusTableId;poissonRatioTableId;densityTableId;
+//     thermalExpansionTableId;structuralDampingTableId;tensionAllowableTableId;compressionAllowableTableId;
+//     shearAllowableTableId
 struct PoroElasticMatFreqCard
 {
     base::EntityId id = 0; // the IsoMat that the card extends

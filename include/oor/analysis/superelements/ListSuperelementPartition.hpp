@@ -10,8 +10,8 @@
 namespace oor::analysis
 {
 
-// An interior grid point of a list superelement, and whether a SuperelementInteriorNodes lists it (else the SEID of
-// its Node).
+// An interior grid point of a list superelement, and whether a SuperelementInteriorNodes lists it (else the
+// superelementId of its Node).
 struct InteriorPoint
 {
     base::EntityId seid = 0;
@@ -29,11 +29,12 @@ struct PartitionElement
     bool fromElemTransfer = false;
 };
 
-// The partition of the main Bulk Data into list superelements (format reference SuperelementInteriorNodes, Node,
+// The partition of the main Bulk Data into list superelements (SuperelementInteriorNodes, Node,
 // SuperelementElemTransfer, SuperelementExteriorPoints, SuperelementReleasedDofs):
 //   - interior points of superelement n: the grid points a SuperelementInteriorNodes n lists, else those whose Node
-//     (or NodeDefaults) SEID is n; a point interior to no superelement is a residual point;
-//   - elements: an element (structural, rigid, scalar, ...: the elements of ElementTopology; the MPC equations do not
+//     (or NodeDefaults) superelementId is n; a point interior to no superelement is a residual point;
+//   - elements: an element (structural, rigid, scalar, ...: the elements of ElementTopology; the multipoint constraint
+//   equations do not
 //     connect) touching an interior point of n belongs to n; one touching only points interior to no superelement
 //     belongs to the residual structure, unless a SuperelementElemTransfer gives it to a superelement;
 //   - exterior points of n: the points of its elements that are not interior to it, and the points of the

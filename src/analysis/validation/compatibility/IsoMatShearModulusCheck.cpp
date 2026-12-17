@@ -23,8 +23,8 @@ std::unordered_set<base::EntityId> materialsNeedingShear(const ValidationContext
 }
 
 // The shear modulus that an IsoMat gives and that is negative, or zero when something that needs it uses the material.
-// A card that leaves G blank holds a value derived from E and NU, or zero: that one is not what the deck wrote, and
-// IsoMatBlankShearModulusCheck looks at it.
+// A card that leaves shearModulus blank holds a value derived from E and poissonRatio, or zero: that one is not what
+// the deck wrote, and IsoMatBlankShearModulusCheck looks at it.
 class IsoMatShearModulusCheck final : public ValidationCheck
 {
 public:
@@ -51,10 +51,10 @@ public:
     }
 };
 
-// An IsoMat given with E only (G and NU blank) has G = 0 and NU = 0 (IsoMatFormat::resolve): a material for rods and
-// springs, which need no shear modulus. A property that needs one (a bar, a beam, a shell) and uses the material has
-// no shear or torsional stiffness from it. A warning, not an error: the card wrote no zero, and a bar whose torsion
-// and shear are not loaded may be meant that way.
+// An IsoMat given with E only (shearModulus and poissonRatio blank) has shearModulus = 0 and poissonRatio = 0
+// (IsoMatFormat::resolve): a material for rods and springs, which need no shear modulus. A property that needs one (a
+// bar, a beam, a shell) and uses the material has no shear or torsional stiffness from it. A warning, not an error: the
+// card wrote no zero, and a bar whose torsion and shear are not loaded may be meant that way.
 class IsoMatBlankShearModulusCheck final : public ValidationCheck
 {
 public:

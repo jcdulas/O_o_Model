@@ -25,8 +25,9 @@ public:
         // a model with no BeamDistributedLoad has no line load: nothing to expand
         if (!loadSets.hasType(model::typeIndexOf<model::BeamDistributedLoadTable>()))
             return emptyTable(info().defaultColumns());
-        const LoadSetListing listing(model, loadSets, run.arguments,
-                                     askedSets(model, run.arguments, "LOAD").value_or(allLoadSets(model)));
+        const LoadSetListing listing(
+            model, loadSets, run.arguments,
+            askedSets(model, run.arguments, model::LOAD_SELECTION).value_or(allLoadSets(model)));
         const auto only = sortedIds(run.arguments.ids("elementIds"));
         std::vector<std::int32_t> sid;
         std::vector<std::string> card;
@@ -82,19 +83,24 @@ private:
         info.name = "lineLoadsTable";
         info.family = "T8";
         info.description =
-            "The distributed loads on bars and beams (BeamDistributedLoad) of the sets asked for, LOAD combinations "
+            "The distributed loads on bars and beams (BeamDistributedLoad) of the sets asked for, LoadCombination "
+            "combinations "
             "expanded: the "
             "element, "
-            "the load type (FX FY FZ FXE FYE FZE MX MY MZ MXE MYE MZE: F force, M moment, the axis in the basic "
+            "the load type (ForceX ForceY ForceZ ForceXAlongLength ForceYAlongLength ForceZAlongLength MomentX MomentY "
+            "MomentZ MomentXAlongLength MomentYAlongLength MomentZAlongLength: F force, M moment, the axis in the "
+            "basic "
             "system, E at "
-            "the end the element system), the scale type (LE, FR, LEPR, FRPR), the positions x1 and x2 and the loads "
+            "the end the element system), the scale type (ActualLength, FractionalLength, ProjectedLength, "
+            "FractionalProjectedLength), the positions x1 and x2 and the loads "
             "p1 and "
-            "p2 as the loads are made with them (a concentrated load has x2 = x1; a blank P2 is P1, a uniform "
+            "p2 as the loads are made with them (a concentrated load has x2 = x1; a blank pressure2 is pressure1, a "
+            "uniform "
             "load), "
-            "`scale`, the product of the LOAD factors, and isConcentrated (X2 blank or "
+            "`scale`, the product of the LoadCombination factors, and isConcentrated (xCoord2 blank or "
             "equal "
-            "to X1: a load P1 at X1). "
-            "expandCombinations=False leaves the LOAD combinations unexpanded: each load set once, "
+            "to xCoord1: a load pressure1 at xCoord1). "
+            "expandCombinations=False leaves the LoadCombination cards unexpanded: each load set once, "
             "its own cards (setId the set of the card, scale 1), a combination asked for replaced by the sets it "
             "reaches; loadCombinationsTable gives its factors, and the rows of a set times its combinedFactor "
             "are the expanded rows of the combination that reaches it once, to the bit.";

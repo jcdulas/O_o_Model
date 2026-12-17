@@ -22,7 +22,7 @@ struct ContactBeamRadiusFormat
 };
 
 // All the ContactBeamRadius cards. A card has no ID (IdSpace::None, category Other); several may be in a deck. The IDs
-// are references to beam elements (TYPE EID) or contact bodies (TYPE BODY).
+// are references to beam elements (idKind ElemId) or contact bodies (idKind Body).
 class ContactBeamRadiusTable final : public TypedTable<ContactBeamRadiusTable, ContactBeamRadiusCard>
 {
 public:

@@ -13,13 +13,14 @@ namespace oor::model
 namespace
 {
 
-// The names of the corner fields, in the order of the card: the grid points N1 to N8, or the coordinates X1, Y1, Z1
-// to Z8.
+// The names of the corner fields, in the order of the card: the grid points cornerNode1 to cornerNode8, or the
+// coordinates cornerX1, cornerY1, cornerZ1 to cornerZ8.
 constexpr std::array<const char*, 8> CORNER_NODE_NAMES{"cornerNode1", "cornerNode2", "cornerNode3", "cornerNode4",
                                                        "cornerNode5", "cornerNode6", "cornerNode7", "cornerNode8"};
 constexpr std::array<const char*, 3> COORDINATE_NAMES{"cornerX", "cornerY", "cornerZ"};
 
-// The name of the coordinate `index` (0 for X1, 23 for Z8): the letter of the axis and the number of the corner.
+// The name of the coordinate `index` (0 for cornerX1, 23 for cornerZ8): the letter of the axis and the number of the
+// corner.
 std::string coordinateName(std::size_t index)
 {
     return std::string(COORDINATE_NAMES[index % 3]) + std::to_string(index / 3 + 1);

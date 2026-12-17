@@ -9,7 +9,7 @@ namespace
 {
 
 constexpr int LAST_FIELD = 7;
-constexpr base::EntityId ID_LIMIT = 100000000; // an element ID is below it (format reference, EID)
+constexpr base::EntityId ID_LIMIT = 100000000; // an element ID is below it (format, id)
 
 } // namespace
 

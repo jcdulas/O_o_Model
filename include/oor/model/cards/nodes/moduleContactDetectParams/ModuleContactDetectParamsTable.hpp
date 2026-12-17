@@ -24,8 +24,8 @@ struct ModuleContactDetectParamsFormat
 };
 
 // All the ModuleContactDetectParams cards. The card has no ID (IdSpace::None, category Other) and refers to no card: a
-// table ID in FRIC may be a TableMaterial1 or a TABL3D, so it is left alone. The format reference allows one card in a
-// deck, which finishRead reports. The cards are kept whole.
+// table ID in friction may be a TableMaterial or a table of several variables, so it is left alone. The format
+// allows one card in a deck, which finishRead reports. The cards are kept whole.
 class ModuleContactDetectParamsTable final
     : public TypedTable<ModuleContactDetectParamsTable, ModuleContactDetectParamsCard>
 {

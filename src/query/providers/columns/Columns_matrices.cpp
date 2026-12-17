@@ -14,10 +14,10 @@
 #include "oor/model/cards/matrices/directTable/DirectTableTable.hpp"
 #include "oor/model/cards/matrices/monitorChordNormalCoeffs/MonitorChordNormalCoeffsTable.hpp"
 #include "oor/model/cards/matrices/monitorDisplacement/MonitorDisplacementTable.hpp"
-#include "oor/model/cards/matrices/monitorElemLoad2/MonitorElemLoad2Table.hpp"
+#include "oor/model/cards/matrices/monitorElemLoad/MonitorElemLoadTable.hpp"
 #include "oor/model/cards/matrices/monitorGroup/MonitorGroupTable.hpp"
-#include "oor/model/cards/matrices/monitorIntegratedLoad1/MonitorIntegratedLoad1Table.hpp"
-#include "oor/model/cards/matrices/monitorNodeForceSum3/MonitorNodeForceSum3Table.hpp"
+#include "oor/model/cards/matrices/monitorIntegratedLoad/MonitorIntegratedLoadTable.hpp"
+#include "oor/model/cards/matrices/monitorNodeForceSum/MonitorNodeForceSumTable.hpp"
 #include "oor/model/cards/matrices/monitorSum/MonitorSumTable.hpp"
 #include "oor/model/cards/matrices/monitorSumLocated/MonitorSumLocatedTable.hpp"
 #include "oor/model/cards/matrices/monitorSumTotal/MonitorSumTotalTable.hpp"
@@ -304,77 +304,75 @@ void registerMatricesColumns(StoredColumnCatalogue& catalogue)
                        { return exportTextColumn(model->template table<MonitorGroupTable>().groupNameColumn()); });
     }
     {
-        using model::MonitorIntegratedLoad1Table;
-        const std::uint16_t type = model::typeIndexOf<MonitorIntegratedLoad1Table>();
+        using model::MonitorIntegratedLoadTable;
+        const std::uint16_t type = model::typeIndexOf<MonitorIntegratedLoadTable>();
         registerColumn(catalogue, type, "name", [](const auto& model)
-                       { return exportTextColumn(model->template table<MonitorIntegratedLoad1Table>().nameColumn()); });
-        registerColumn(
-            catalogue, type, "label", [](const auto& model)
-            { return exportTextColumn(model->template table<MonitorIntegratedLoad1Table>().labelColumn()); });
+                       { return exportTextColumn(model->template table<MonitorIntegratedLoadTable>().nameColumn()); });
+        registerColumn(catalogue, type, "label", [](const auto& model)
+                       { return exportTextColumn(model->template table<MonitorIntegratedLoadTable>().labelColumn()); });
         registerColumn(
             catalogue, type, "outputAxes", [](const auto& model)
-            { return exportColumn(model->template table<MonitorIntegratedLoad1Table>().outputAxesColumn()); });
+            { return exportColumn(model->template table<MonitorIntegratedLoadTable>().outputAxesColumn()); });
         registerColumn(
             catalogue, type, "component", [](const auto& model)
-            { return exportTextColumn(model->template table<MonitorIntegratedLoad1Table>().componentColumn()); });
+            { return exportTextColumn(model->template table<MonitorIntegratedLoadTable>().componentColumn()); });
         registerColumn(
             catalogue, type, "positionFrameId", [](const auto& model)
-            { return exportColumn(model->template table<MonitorIntegratedLoad1Table>().positionFrameIdColumn()); });
+            { return exportColumn(model->template table<MonitorIntegratedLoadTable>().positionFrameIdColumn()); });
         registerColumn(catalogue, type, "xCoord", [](const auto& model)
-                       { return exportColumn(model->template table<MonitorIntegratedLoad1Table>().xCoordColumn()); });
+                       { return exportColumn(model->template table<MonitorIntegratedLoadTable>().xCoordColumn()); });
         registerColumn(catalogue, type, "yCoord", [](const auto& model)
-                       { return exportColumn(model->template table<MonitorIntegratedLoad1Table>().yCoordColumn()); });
+                       { return exportColumn(model->template table<MonitorIntegratedLoadTable>().yCoordColumn()); });
         registerColumn(catalogue, type, "zCoord", [](const auto& model)
-                       { return exportColumn(model->template table<MonitorIntegratedLoad1Table>().zCoordColumn()); });
+                       { return exportColumn(model->template table<MonitorIntegratedLoadTable>().zCoordColumn()); });
         registerColumn(
             catalogue, type, "displacementFrameId", [](const auto& model)
-            { return exportColumn(model->template table<MonitorIntegratedLoad1Table>().displacementFrameIdColumn()); });
+            { return exportColumn(model->template table<MonitorIntegratedLoadTable>().displacementFrameIdColumn()); });
     }
     {
-        using model::MonitorElemLoad2Table;
-        const std::uint16_t type = model::typeIndexOf<MonitorElemLoad2Table>();
+        using model::MonitorElemLoadTable;
+        const std::uint16_t type = model::typeIndexOf<MonitorElemLoadTable>();
         registerColumn(catalogue, type, "name", [](const auto& model)
-                       { return exportTextColumn(model->template table<MonitorElemLoad2Table>().nameColumn()); });
+                       { return exportTextColumn(model->template table<MonitorElemLoadTable>().nameColumn()); });
         registerColumn(catalogue, type, "label", [](const auto& model)
-                       { return exportTextColumn(model->template table<MonitorElemLoad2Table>().labelColumn()); });
-        registerColumn(
-            catalogue, type, "resultTable", [](const auto& model)
-            { return exportTextColumn(model->template table<MonitorElemLoad2Table>().resultTableColumn()); });
+                       { return exportTextColumn(model->template table<MonitorElemLoadTable>().labelColumn()); });
+        registerColumn(catalogue, type, "resultTable", [](const auto& model)
+                       { return exportTextColumn(model->template table<MonitorElemLoadTable>().resultTableColumn()); });
         registerColumn(catalogue, type, "kind", [](const auto& model)
-                       { return exportTextColumn(model->template table<MonitorElemLoad2Table>().kindColumn()); });
+                       { return exportTextColumn(model->template table<MonitorElemLoadTable>().kindColumn()); });
         registerColumn(catalogue, type, "resultItem", [](const auto& model)
-                       { return exportTextColumn(model->template table<MonitorElemLoad2Table>().resultItemColumn()); });
+                       { return exportTextColumn(model->template table<MonitorElemLoadTable>().resultItemColumn()); });
         registerColumn(catalogue, type, "elemId", [](const auto& model)
-                       { return exportColumn(model->template table<MonitorElemLoad2Table>().elemIdColumn()); });
+                       { return exportColumn(model->template table<MonitorElemLoadTable>().elemIdColumn()); });
     }
     {
-        using model::MonitorNodeForceSum3Table;
-        const std::uint16_t type = model::typeIndexOf<MonitorNodeForceSum3Table>();
+        using model::MonitorNodeForceSumTable;
+        const std::uint16_t type = model::typeIndexOf<MonitorNodeForceSumTable>();
         registerColumn(catalogue, type, "name", [](const auto& model)
-                       { return exportTextColumn(model->template table<MonitorNodeForceSum3Table>().nameColumn()); });
+                       { return exportTextColumn(model->template table<MonitorNodeForceSumTable>().nameColumn()); });
         registerColumn(catalogue, type, "label", [](const auto& model)
-                       { return exportTextColumn(model->template table<MonitorNodeForceSum3Table>().labelColumn()); });
+                       { return exportTextColumn(model->template table<MonitorNodeForceSumTable>().labelColumn()); });
         registerColumn(catalogue, type, "outputAxes", [](const auto& model)
-                       { return exportColumn(model->template table<MonitorNodeForceSum3Table>().outputAxesColumn()); });
+                       { return exportColumn(model->template table<MonitorNodeForceSumTable>().outputAxesColumn()); });
         registerColumn(catalogue, type, "nodeSetId", [](const auto& model)
-                       { return exportColumn(model->template table<MonitorNodeForceSum3Table>().nodeSetIdColumn()); });
+                       { return exportColumn(model->template table<MonitorNodeForceSumTable>().nodeSetIdColumn()); });
         registerColumn(catalogue, type, "elementSetId", [](const auto& model)
-                       { return exportColumn(model->template table<MonitorNodeForceSum3Table>().elementSetColumn()); });
+                       { return exportColumn(model->template table<MonitorNodeForceSumTable>().elementSetColumn()); });
         registerColumn(
             catalogue, type, "positionFrameId", [](const auto& model)
-            { return exportColumn(model->template table<MonitorNodeForceSum3Table>().positionFrameIdColumn()); });
+            { return exportColumn(model->template table<MonitorNodeForceSumTable>().positionFrameIdColumn()); });
         registerColumn(catalogue, type, "xCoord", [](const auto& model)
-                       { return exportColumn(model->template table<MonitorNodeForceSum3Table>().xCoordColumn()); });
+                       { return exportColumn(model->template table<MonitorNodeForceSumTable>().xCoordColumn()); });
         registerColumn(catalogue, type, "yCoord", [](const auto& model)
-                       { return exportColumn(model->template table<MonitorNodeForceSum3Table>().yCoordColumn()); });
+                       { return exportColumn(model->template table<MonitorNodeForceSumTable>().yCoordColumn()); });
         registerColumn(catalogue, type, "zCoord", [](const auto& model)
-                       { return exportColumn(model->template table<MonitorNodeForceSum3Table>().zCoordColumn()); });
+                       { return exportColumn(model->template table<MonitorNodeForceSumTable>().zCoordColumn()); });
         registerColumn(
             catalogue, type, "excludedForces", [](const auto& model)
-            { return exportTextColumn(model->template table<MonitorNodeForceSum3Table>().excludedColumn()); });
+            { return exportTextColumn(model->template table<MonitorNodeForceSumTable>().excludedColumn()); });
         registerColumn(
             catalogue, type, "displacementFrameId", [](const auto& model)
-            { return exportColumn(model->template table<MonitorNodeForceSum3Table>().displacementFrameIdColumn()); });
+            { return exportColumn(model->template table<MonitorNodeForceSumTable>().displacementFrameIdColumn()); });
     }
     {
         using model::MonitorSumTable;

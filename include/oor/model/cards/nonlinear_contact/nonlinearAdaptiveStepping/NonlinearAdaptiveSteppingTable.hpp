@@ -26,7 +26,7 @@ struct NonlinearAdaptiveSteppingFormat
 // All the NonlinearAdaptiveStepping cards. The ID is the ID of the NonlinearStaticParams it goes with: unique among the
 // NonlinearAdaptiveStepping cards (IdSpace::PerCardType) and numbering, in the category NonlinearStatic, the same
 // selection as that NonlinearStaticParams and its ArcLengthParams, so that a renumbering of the category moves them
-// together. A NonlinearAdaptiveStepping may also go with a NonlinearStepControl (the format reference allows both);
+// together. A NonlinearAdaptiveStepping may also go with a NonlinearStepControl (the format allows both);
 // that case is not followed by a renumbering of the NonlinearStepControl IDs, and no reference check is made, like for
 // an ArcLengthParams.
 class NonlinearAdaptiveSteppingTable final

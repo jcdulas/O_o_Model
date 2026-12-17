@@ -21,8 +21,8 @@ public:
 
     void run(const ValidationContext& context, FindingSink& sink) const override
     {
-        // format reference ProgressiveFailureMat: a ply of a CompProp, CompPropGlobal or CompSolidPropNonlinear may
-        // name it; a ply of a CompProp may name the woven fabric of SOL 700; format reference UserCompositeFailureMat:
+        // the format of ProgressiveFailureMat: a ply of a CompProp, CompPropGlobal or CompSolidPropNonlinear may
+        // name it; a ply of a CompProp may name the woven fabric of SOL 700; the format of UserCompositeFailureMat:
         // the user failure model of SOL 700 for shell composites.
         reportUnlistedMaterial(context, sink, {"CompProp"},
                                {"IsoMat", "AnisoMat2D", "OrthoMat2D", "HeatIsoMat", "HeatAnisoMat",

@@ -21,8 +21,8 @@ namespace
 {
 
 // The ID runs of the cards of one kind (SuperelementInteriorNodes, SuperelementElemTransfer), each with the
-// superelement it gives its IDs to, sorted by their first ID: the owner of an ID is found by a binary search, so a THRU
-// over millions of IDs is never walked.
+// superelement it gives its IDs to, sorted by their first ID: the owner of an ID is found by a binary search, so a
+// Through over millions of IDs is never walked.
 struct OwnedRun
 {
     base::EntityId first = 0;
@@ -109,13 +109,13 @@ ListSuperelementPartition::ListSuperelementPartition(const SuperelementCatalogue
         return;
     const model::Model& residual = catalogue.residual();
 
-    // Interior points, a SuperelementInteriorNodes takes precedence over the SEID of
+    // Interior points, a SuperelementInteriorNodes takes precedence over the superelementId of
     // the Node.
-    RunOwners sesets;
+    RunOwners superelementInteriorNodesCards;
     forEachCard<model::SuperelementInteriorNodesTable>(
         residual, [&](const model::SuperelementInteriorNodesCard& card, model::CardLocation)
-        { sesets.add(card.grids, card.superelementId); });
-    sesets.finish();
+        { superelementInteriorNodesCards.add(card.grids, card.superelementId); });
+    superelementInteriorNodesCards.finish();
     std::unordered_map<base::EntityId, base::EntityId> interiorOf;
     if (const model::NodeTable* grids = residual.findTable<model::NodeTable>())
     {
@@ -124,7 +124,8 @@ ListSuperelementPartition::ListSuperelementPartition(const SuperelementCatalogue
             if (!grids->rows().isAlive(row))
                 continue;
             const base::EntityId nid = grids->idAtRow(row);
-            base::EntityId owner = sesets.isEmpty() ? 0 : sesets.ownerOf(nid);
+            base::EntityId owner =
+                superelementInteriorNodesCards.isEmpty() ? 0 : superelementInteriorNodesCards.ownerOf(nid);
             const bool fromInteriorNodes = owner != 0;
             if (owner == 0)
                 owner = grids->card(row).superelementId;
@@ -139,11 +140,11 @@ ListSuperelementPartition::ListSuperelementPartition(const SuperelementCatalogue
     }
 
     // Elements: an element goes to the superelement of its interior points; a SuperelementElemTransfer moves one.
-    RunOwners seelts;
+    RunOwners superelementElemTransferCards;
     forEachCard<model::SuperelementElemTransferTable>(
         residual, [&](const model::SuperelementElemTransferCard& card, model::CardLocation)
-        { seelts.add(card.elements, card.superelementId); });
-    seelts.finish();
+        { superelementElemTransferCards.add(card.elements, card.superelementId); });
+    superelementElemTransferCards.finish();
     std::map<SuperelementPoint, BoundarySource> exterior;
     const model::CardRegistry& registry = model::CardRegistry::instance();
     std::vector<base::EntityId> nodes;
@@ -159,7 +160,8 @@ ListSuperelementPartition::ListSuperelementPartition(const SuperelementCatalogue
             nodes.clear();
             ElementTopology::nodesOf(*table, type, row, nodes);
             const base::EntityId eid = table->idAt(row);
-            base::EntityId owner = seelts.isEmpty() ? 0 : seelts.ownerOf(eid);
+            base::EntityId owner =
+                superelementElemTransferCards.isEmpty() ? 0 : superelementElemTransferCards.ownerOf(eid);
             const bool fromElemTransfer = owner != 0;
             if (owner == 0)
             {
@@ -191,7 +193,7 @@ ListSuperelementPartition::ListSuperelementPartition(const SuperelementCatalogue
             }
         }
     }
-    // the points an MPC alone links are made exterior by the card.
+    // the points a MultiPointConstr alone links are made exterior by the card.
     forEachCard<model::SuperelementExteriorPointsTable>(
         residual,
         [&](const model::SuperelementExteriorPointsCard& card, model::CardLocation)
@@ -200,12 +202,12 @@ ListSuperelementPartition::ListSuperelementPartition(const SuperelementCatalogue
                 return;
             for (const model::IdRun& run : card.points)
             {
-                // a range longer than the bound of THRU expansions is left out, named
+                // a range longer than the bound of Through expansions is left out, named
                 if (base::idRangeCount(run.first, run.last) > static_cast<std::uint64_t>(base::MAX_EXPANDED_IDS))
                 {
                     m_problems.push_back(std::string("SuperelementExteriorPoints") + " " +
                                          std::to_string(card.superelementId) + ": " + std::to_string(run.first) +
-                                         " THRU " + std::to_string(run.last) + " names more than " +
+                                         " Through " + std::to_string(run.last) + " names more than " +
                                          std::to_string(base::MAX_EXPANDED_IDS) + " points: left out");
                     continue;
                 }
@@ -239,7 +241,7 @@ ListSuperelementPartition::ListSuperelementPartition(const SuperelementCatalogue
             m_dofs[point] = "0";
             continue;
         }
-        // format reference SuperelementReleasedDofs: the components C of the listed exterior grid points (or of all of
+        // the format of SuperelementReleasedDofs: the components C of the listed exterior grid points (or of all of
         // them) are not connected. A point several cards name is released of the components of all of them.
         unsigned released = 0;
         for (const model::SuperelementReleasedDofsCard& release : releases)

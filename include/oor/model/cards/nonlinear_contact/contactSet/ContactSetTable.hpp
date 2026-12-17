@@ -19,11 +19,12 @@ struct ContactSetFormat
     static void write(const ContactSetCard& card, FieldWriter& writer);
 };
 
-// All the ContactSet cards. The CSID is a contact set number, unique among the ContactSet cards (IdSpace::PerCardType,
-// category ContactTable: the BCSET and BCONTACT commands select a set or a ContactSetUnion, a ContactTable1, a
-// ContactTable or a ModuleContactTable by the same kind of number, which the contact table check of the validation
-// compares across the types). A ContactSetUnion names the sets and a ContactControlParams or ContactSurfaceParams gives
-// one parameters. The regions are not looked up (see ContactSetCard). The cards are kept whole next to their ID.
+// All the ContactSet cards. The id is a contact set number, unique among the ContactSet cards (IdSpace::PerCardType,
+// category ContactTable: the ContactSetSelection and ContactSelection commands select a set or a ContactSetUnion, a
+// ContactPairList, a ContactTable or a ModuleContactTable by the same kind of number, which the contact table check of
+// the validation compares across the types). A ContactSetUnion names the sets and a ContactControlParams or
+// ContactSurfaceParams gives one parameters. The regions are not looked up (see ContactSetCard). The cards are kept
+// whole next to their ID.
 class ContactSetTable final : public TypedTable<ContactSetTable, ContactSetCard>
 {
 public:
@@ -40,7 +41,7 @@ public:
     [[nodiscard]] base::EntityId idAtRow(std::uint32_t row) const { return m_id.get(row); }
     void setIdAtRow(std::uint32_t row, base::EntityId id);
     void visitReferences(std::uint32_t, ReferenceVisitor&) override {
-    } // the regions may be BSURFS cards, which are not typed
+    } // the regions may be ContactElemSurface cards, which are not typed
 
     [[nodiscard]] Column<base::EntityId>& idColumn() noexcept { return m_id; }
 

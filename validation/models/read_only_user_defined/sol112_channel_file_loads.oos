@@ -3,13 +3,13 @@
 # O_o_Model test model: load histories read from a channel data file (SOL 112, read-only)
 #
 # Covers:
-#   - cards: TABLRPC (with the UDNAME of its file)
+#   - cards: TableTimeHistoryFile (with the UserFileName of its file)
 #   - solution: SOL 112 (modal transient response of a bracket to two
 #     measured load channels)
 #   - outputs: none (not run)
 # Run notes:
-#   - read-only: TABLRPC takes its points from an external channel file
-#     (format word RPC or DAC), a binary file of measured data; the project's test
+#   - read-only: TableTimeHistoryFile takes its points from an external channel file
+#     (format word LoadHistoryFile or DataAcquisitionFile), a binary file of measured data; the project's test
 #     models are ASCII text written here and include no such file
 # Written for this project, to exercise the reader.
 # How to run it, what to bring back: validation/models/README.md.
@@ -28,7 +28,7 @@ SubcaseStart;1
 LabelText;measured road loads, channels 1 and 2
 [model]
 Parameter;PostprocessingFile;-1
-# A steel bracket plate 100 x 50 mm, 2 mm thick, 4 x 2 CQUAD4, clamped at
+# A steel bracket plate 100 x 50 mm, 2 mm thick, 4 x 2 ShellQuad4, clamped at
 # x = 0. Units: mm, N, t, s.
 IsoMat;1;2.1E+5;;0.3;7.85E-9
 ShellProp;1;1;2.;1;;1
@@ -57,7 +57,7 @@ ShellQuad4;7;1;8;9;14;13
 ShellQuad4;8;1;9;10;15;14
 SinglePointConstrList;1;123456;1;6;11
 LanczosEigenMethod;1;;2.E+3
-TableModalDamping1;1;CriticalDamping;0.;0.02;5.E+3;0.02;EndTable
+TableModalDamping;1;CriticalDamping;0.;0.02;5.E+3;0.02;EndTable
 # 2 s of response at 1 ms.
 TransientTimeSteps;1;2000;0.001;10
 # Two load channels of the file road-loads.rsp: channel 1 (vertical, at
@@ -68,6 +68,6 @@ TableTimeHistoryFile;11;;;1;LoadHistoryFile;1;;;0.;2.;EndTable
 TableTimeHistoryFile;12;;;-1;LoadHistoryFile;2;;;0.8;0.9;EndTable
 DynamicLoadScale;21;5;3;1.
 DynamicLoadScale;22;15;2;1.
-TransientTableLoad1;31;21;;;;11
-TransientTableLoad1;32;22;;;;12
+TransientTableLoad;31;21;;;;11
+TransientTableLoad;32;22;;;;12
 DynamicLoadCombination;1;1.;1.;31;1.;32

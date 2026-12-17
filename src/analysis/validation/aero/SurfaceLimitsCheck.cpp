@@ -11,10 +11,11 @@ namespace oor::analysis
 namespace
 {
 
-// The deflection limits PLLIM and PULIM of a control surface, and its hinge moment limits HMLLIM and HMULIM, are a
-// lower and an upper limit: a lower limit above the upper one leaves the surface no position (or no hinge moment) that
-// is allowed. The card does not refuse it (no rule of the format reference says it), so this is a warning. A limit
-// given by a table (TQLLIM, TQULIM) is a function of the dynamic pressure and is not compared with a number.
+// The deflection limits deflectionLowerLimit and deflectionUpperLimit of a control surface, and its hinge moment limits
+// hingeMomentLowerLimit and hingeMomentUpperLimit, are a lower and an upper limit: a lower limit above the upper one
+// leaves the surface no position (or no hinge moment) that is allowed. The card does not refuse it (no rule of the
+// format says it), so this is a warning. A limit given by a table (lowerLimitTableId, upperLimitTableId) is a function
+// of the dynamic pressure and is not compared with a number.
 class SurfaceLimitsCheck final : public ValidationCheck
 {
 public:

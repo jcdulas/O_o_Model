@@ -3,7 +3,7 @@
 #include "oor/model/cards/aero/AeroBoxRanges.hpp"
 #include "oor/model/cards/aero/aeroQuad4/AeroQuad4Table.hpp"
 #include "oor/model/cards/aero/aeroTria3/AeroTria3Table.hpp"
-#include "oor/model/cards/sets/idListSet1/IdListSet1Table.hpp"
+#include "oor/model/cards/sets/idList/IdListTable.hpp"
 #include "oor/model/cards/superelements/SuperelementIds.hpp"
 #include "oor/model/cards/superelements/superelementExternalBoundary/SuperelementExternalBoundaryTable.hpp"
 #include "oor/model/references/PartScopes.hpp"
@@ -81,7 +81,7 @@ std::optional<base::IdSpace> spaceOf(ReferenceTarget target) noexcept
     case ReferenceTarget::RandomSet:
     case ReferenceTarget::TransferFunctionSet:
     case ReferenceTarget::InitialConditionSet:
-    case ReferenceTarget::Set: // an IdListSet1 or TypedListSet3 ID: found with the set cards (categoriesOfSet)
+    case ReferenceTarget::Set: // an IdList or TypedIdList ID: found with the set cards (categoriesOfSet)
     case ReferenceTarget::HeatBoundaryProperty:
     case ReferenceTarget::ConvectionProperty:
     case ReferenceTarget::ForcedConvectionProperty:
@@ -135,7 +135,7 @@ std::optional<base::IdSpace> spaceOf(ReferenceTarget target) noexcept
     case ReferenceTarget::PropertyRelation:
     case ReferenceTarget::MaterialRelation:
     case ReferenceTarget::ConnectivityRelation:
-    case ReferenceTarget::AeroBox: // found through the ranges of the CAERO cards (resolveReference)
+    case ReferenceTarget::AeroBox: // found through the ranges of the aerodynamic panel or body cards (resolveReference)
     case ReferenceTarget::AeroList:
     case ReferenceTarget::AeroFactor:
     case ReferenceTarget::AeroFlutterFactor:
@@ -148,8 +148,9 @@ std::optional<base::IdSpace> spaceOf(ReferenceTarget target) noexcept
     case ReferenceTarget::ControlVector:
     case ReferenceTarget::AeroNode:
     case ReferenceTarget::AeroScale:
-    case ReferenceTarget::Superelement:    // a part, a card of the family or the SEID of a grid (SuperelementIds)
-    case ReferenceTarget::MassIncrement:   // a part that carries a MASSID (massIncrementsOf)
+    case ReferenceTarget::Superelement:    // a part, a card of the family or the superelementId of a grid
+                                           // (SuperelementIds)
+    case ReferenceTarget::MassIncrement:   // a part that carries a MassModel (massIncrementsOf)
     case ReferenceTarget::MassCombination: // the ID of the cards of its category (categoriesOfSet)
     case ReferenceTarget::AeroSpline:
     case ReferenceTarget::HybridDampingRotorOptionsSpecification:
@@ -198,7 +199,7 @@ std::optional<base::IdSpace> spaceOf(ReferenceTarget target) noexcept
     return std::nullopt;
 }
 
-// The excitation set IDs that live cards define (the EXCITEID of each StaticLoadSequence), with the first card that
+// The excitation set IDs that live cards define (the excitationId of each StaticLoadSequence), with the first card that
 // defines each.
 std::unordered_map<base::EntityId, CardLocation> definedExcitations(const Model& model)
 {
@@ -220,7 +221,7 @@ std::unordered_map<base::EntityId, CardLocation> definedExcitations(const Model&
     return defined;
 }
 
-// The first AeroQuad4 or AeroTria3 whose component (CMPID) is `component`.
+// The first AeroQuad4 or AeroTria3 whose component (componentId) is `component`.
 std::optional<CardLocation> aeroMeshComponent(const Model& model, base::EntityId component)
 {
     if (const AeroQuad4Table* quads = model.findTable<AeroQuad4Table>())
@@ -313,7 +314,7 @@ private:
                 if (found->second.contains(id))
                     return true;
             }
-            // An EXCITEID may also be the one a StaticLoadSequence defines.
+            // An excitationId may also be the one a StaticLoadSequence defines.
             if (target == ReferenceTarget::ExcitationSet)
             {
                 if (!m_excitations)
@@ -330,8 +331,11 @@ private:
     {
         if (!m_externalPoints)
         {
-            const SuperelementExternalBoundaryTable* extrn = m_model.findTable<SuperelementExternalBoundaryTable>();
-            m_externalPoints = extrn != nullptr ? extrn->connectionPoints() : std::vector<IdRun>{};
+            const SuperelementExternalBoundaryTable* superelementExternalBoundaryCard =
+                m_model.findTable<SuperelementExternalBoundaryTable>();
+            m_externalPoints = superelementExternalBoundaryCard != nullptr
+                                   ? superelementExternalBoundaryCard->connectionPoints()
+                                   : std::vector<IdRun>{};
         }
         const std::vector<IdRun>& runs = *m_externalPoints;
         const auto after = std::upper_bound(runs.begin(), runs.end(), id,
@@ -386,7 +390,7 @@ std::string superelementNote(bool scoped, base::EntityId superelement)
     return superelement == 0 ? " in the residual structure" : " in superelement " + std::to_string(superelement);
 }
 
-// " in TRMC 3" for a reference to an ID of a part named by its kind and number.
+// " in TrimComponent 3" for a reference to an ID of a part named by its kind and number.
 std::string partNote(std::string_view partKind, std::int64_t partId)
 {
     return " in " + std::string(partKind) + " " + std::to_string(partId);
@@ -430,7 +434,7 @@ public:
         m_where = m_name + " " + std::to_string(id);
         m_note.clear();
     }
-    // Where the next references are, when it is not a card: "SUBCASE 3".
+    // Where the next references are, when it is not a card: "SubcaseStart 3".
     void setScope(SubcaseKind kind, std::int64_t number)
     {
         m_cardType.clear();
@@ -460,7 +464,7 @@ public:
     }
 
     // A reference of the Case Control to an ID that any model of the deck may have: the Case Control is in the
-    // residual structure and selects in the parts too (the members of a SET of grid points or elements).
+    // residual structure and selects in the parts too (the members of a SetDefinition of grid points or elements).
     void visitInDeck(std::string_view field, ReferenceTarget target, base::EntityId id)
     {
         const Model& root = m_model.root();
@@ -528,13 +532,13 @@ private:
     std::vector<std::string> m_reportedFields;
 };
 
-// " (the set lists grid points for nodeSetId of AeroSurfaceSpline1 60)": why a member of a set is looked up as it is.
+// " (the set lists grid points for nodeSetId of AeroSurfaceSpline 60)": why a member of a set is looked up as it is.
 std::string setMemberNote(const SetMemberUse& use)
 {
     return " (the set lists " + std::string(setMemberWords(use.kind())) + " for " + use.user() + ")";
 }
 
-// Reports the members of the IdListSet1 cards that name nothing, for the sets whose users say what they list
+// Reports the members of the IdList cards that name nothing, for the sets whose users say what they list
 // (bulkSetUses): a member written alone must exist, the ends of a range may name nothing (the format skips the gaps).
 // A set named both as a set of grid points and as a set of elements is not judged: a member that one meaning finds
 // may be missing for the other, and the two cannot be told apart. A negative member is not an ID (the card keeps the
@@ -542,7 +546,7 @@ std::string setMemberNote(const SetMemberUse& use)
 void checkBulkSetMembers(Model& model, Checker& checker)
 {
     const BulkSetUses uses = bulkSetUses(model);
-    const IdListSet1Table* table = model.findTable<IdListSet1Table>();
+    const IdListTable* table = model.findTable<IdListTable>();
     if (uses.empty() || table == nullptr)
         return;
     for (std::uint32_t row = 0; row < table->rows().rowCount(); ++row)
@@ -555,7 +559,7 @@ void checkBulkSetMembers(Model& model, Checker& checker)
         const std::optional<SetMemberTargets> targets = targetsOfSetMembers(use->second.kind());
         if (!targets)
             continue;
-        checker.setCard(IdListSet1Table::NAME, table->idAt(row));
+        checker.setCard(IdListTable::NAME, table->idAt(row));
         checker.setNote(setMemberNote(use->second));
         for (const IdRun& run : table->card(row).ids)
         {
@@ -565,9 +569,9 @@ void checkBulkSetMembers(Model& model, Checker& checker)
     }
 }
 
-// The same for the SETs of the Case Control that an output request names (caseSetUses): the members written alone
-// (singleMembers) must each be a grid point or an element of a model of the deck. Each SET is judged once, whatever
-// the number of requests that name it.
+// The same for the sets of the Case Control that an output request names (caseSetUses): the members written alone
+// (singleMembers) must each be a grid point or an element of a model of the deck. Each SetDefinition is judged once,
+// whatever the number of requests that name it.
 void checkCaseSetMembers(const Model& model, Checker& checker)
 {
     const CaseControl& caseControl = model.control().caseControl;
@@ -689,8 +693,8 @@ std::span<const CardCategory> categoriesOfSet(ReferenceTarget target) noexcept
     static constexpr CardCategory NONLINEAR[] = {CardCategory::NonlinearStatic};
     static constexpr CardCategory RANDOM[] = {CardCategory::Random};
     static constexpr CardCategory TRANSFER_FUNCTION[] = {CardCategory::TransferFunction};
-    // IC selects TransientInitialCondition cards, or (in heat transfer) the temperature sets NodeTemperatureLoad and
-    // DefaultTemperatureLoad, which are of the Load category.
+    // InitialConditionSelection selects TransientInitialCondition cards, or (in heat transfer) the temperature sets
+    // NodeTemperatureLoad and DefaultTemperatureLoad, which are of the Load category.
     static constexpr CardCategory INITIAL_CONDITION[] = {CardCategory::InitialCondition, CardCategory::Load};
     static constexpr CardCategory HEAT_BOUNDARY_PROPERTY[] = {CardCategory::HeatBoundaryProperty};
     static constexpr CardCategory CONVECTION_PROPERTY[] = {CardCategory::ConvectionProperty};
@@ -699,8 +703,8 @@ std::span<const CardCategory> categoriesOfSet(ReferenceTarget target) noexcept
     static constexpr CardCategory VIEW_FACTOR[] = {CardCategory::ViewFactorFaceFactor};
     static constexpr CardCategory RADIATION_CAVITY[] = {CardCategory::RadiationCavity};
     static constexpr CardCategory CONTACT_BODY[] = {CardCategory::ContactBody};
-    // A BSID names the surface of a body; the SOL 700 form of ContactNodeRegion (a cloud of grid points) is one too,
-    // and it is a card of the body category (its other form is a body of its own).
+    // A surfaceId names the surface of a body; the SOL 700 form of ContactNodeRegion (a cloud of grid points) is one
+    // too, and it is a card of the body category (its other form is a body of its own).
     static constexpr CardCategory CONTACT_SURFACE[] = {CardCategory::ContactSurface, CardCategory::ContactBody};
     static constexpr CardCategory CONTACT_RIGID[] = {CardCategory::ContactRigid};
     static constexpr CardCategory CONTACT_BODY_PARAMETERS[] = {CardCategory::ContactBodyParameters};
@@ -767,7 +771,7 @@ std::span<const CardCategory> categoriesOfSet(ReferenceTarget target) noexcept
     static constexpr CardCategory ELEMENT_LIST[] = {CardCategory::ElementList};
     static constexpr CardCategory MODULE_MOVE[] = {CardCategory::ModuleMove};
     static constexpr CardCategory MULTI_DIMENSIONAL_TABLE[] = {CardCategory::MultiDimensionalTable};
-    // The TID of a FatigueLoad with no TYPE is a TableFatigueHistory, or a TABLEDi: the dynamic
+    // The tableId of a FatigueLoad with no historyKind is a TableFatigueHistory, or a TableDynamic: the dynamic
     // tables are in the category Table.
     static constexpr CardCategory FATIGUE_TABLE[] = {CardCategory::FatigueTable, CardCategory::Table};
     static constexpr CardCategory IMPERFECTION_CASE[] = {CardCategory::ImperfectionCase};
@@ -1075,7 +1079,7 @@ std::span<const CardCategory> categoriesOfSet(ReferenceTarget target) noexcept
     case ReferenceTarget::AeroPanelOrComponent:
     case ReferenceTarget::AeroBox:
     case ReferenceTarget::AeroProperty:
-    case ReferenceTarget::MassIncrement: // a part that carries a MASSID: no card (massIncrementsOf)
+    case ReferenceTarget::MassIncrement: // a part that carries a MassModel: no card (massIncrementsOf)
     case ReferenceTarget::Other:
         break;
     }
@@ -1097,7 +1101,7 @@ std::unordered_set<base::EntityId> setIdsOfCategory(const Model& model, CardCate
     for (std::uint16_t type = 1; type < registry.size(); ++type)
     {
         const CardTable* table = model.findTable(type);
-        // A card with no ID (FreeBodySupport among the constraints, ASET among the sets) is in no set.
+        // A card with no ID (FreeBodySupport among the constraints, AnalysisDofSet among the sets) is in no set.
         if (table == nullptr || registry.entry(type).info.category != category ||
             registry.entry(type).info.idSpace == base::IdSpace::None)
             continue;
@@ -1153,7 +1157,7 @@ std::optional<CardLocation> resolveReference(const Model& model, ReferenceTarget
         }
         return std::nullopt;
     }
-    // A box is found by the range of the CAERO card that has it.
+    // A box is found by the range of the aerodynamic panel or body card that has it.
     if (target == ReferenceTarget::AeroBox)
     {
         const AeroBoxRanges boxes(model);
@@ -1164,16 +1168,18 @@ std::optional<CardLocation> resolveReference(const Model& model, ReferenceTarget
     if (!space)
         return std::nullopt;
     const std::optional<CardLocation> found = model.locate(*space, id);
-    // SDAMPING selects a TableModalDamping1, or in direct frequency response a TABLEDi that holds a viscoelastic
-    // material.
+    // ModalDampingSelection selects a TableModalDamping, or in direct frequency response a TableDynamic that holds a
+    // viscoelastic material.
     if (!found && target == ReferenceTarget::HybridDampingRotorOptionsTable)
         return model.locate(base::IdSpace::DynamicTable, id);
     // The material of a property is an IsoMat, AnisoMat2D, ... for a structural analysis and a HeatIsoMat or
     // HeatAnisoMat for a heat transfer analysis (the same SolidProp serves both).
     if (!found && target == ReferenceTarget::Material)
         return model.locate(base::IdSpace::ThermalMaterial, id);
-    // A table of a material law (the T(RHO) of a UserMatTable) is a TABLEMi, or a TABL3Di of the SOL 400 materials;
-    // the FID of an ElastoPlasticMat a TableStress1 or TableStressTemperature, or a TABL3Di.
+    // A table of a material law (the T(RHO) of a UserMatTable) is a TableMaterial, or a TableOneVariable,
+    // TableMultiVariableOrdered or TableMultiVariableByPoint of the SOL 400 materials; the stressStrainTableId of an
+    // ElastoPlasticMat a TableStress or TableStressTemperature, or a TableOneVariable, TableMultiVariableOrdered or
+    // TableMultiVariableByPoint.
     if (!found &&
         (target == ReferenceTarget::MaterialTable || target == ReferenceTarget::StressOrMultiDimensionalTable))
     {
@@ -1181,8 +1187,9 @@ std::optional<CardLocation> resolveReference(const Model& model, ReferenceTarget
         if (!multiDimensional.empty())
             return multiDimensional.front();
     }
-    // format reference AeroSurfaceSpline4: the CAERO field is the aerodynamic component that defines the interpolation
-    // surface: a CAERO panel, or the component number of the AeroQuad4 and AeroTria3 elements of an aerodynamic mesh.
+    // the format of AeroSurfaceSplineBoxList: the aerodynamic panel or body field is the aerodynamic component that
+    // defines the interpolation surface: an aerodynamic panel or body panel, or the component number of the AeroQuad4
+    // and AeroTria3 elements of an aerodynamic mesh.
     if (!found && target == ReferenceTarget::AeroPanelOrComponent)
         return aeroMeshComponent(model, id);
     return found;
@@ -1247,7 +1254,8 @@ std::optional<CardLocation> ReferenceResolver::resolve(ReferenceTarget target, b
 std::vector<UnresolvedReference> unresolvedAt(Model& model, CardLocation location)
 {
     base::DiagnosticSink sink;
-    // the set IDs the model keeps while cards are added one by one: a LOAD added makes no pass over every load card
+    // the set IDs the model keeps while cards are added one by one: a LoadCombination added makes no pass over every
+    // load card
     Checker checker(model, sink, base::Severity::Error, "model.unresolved-reference", true);
     CardTable* table = model.findTable(location.table);
     if (table != nullptr && table->rows().isAlive(location.row))
@@ -1303,8 +1311,8 @@ std::size_t ReferenceChecker::check(Model& model, base::DiagnosticSink& sink)
     }
     // The members of the sets, which the set cards do not visit: what they list is said by the cards that name them.
     checkBulkSetMembers(model, checker);
-    // The Case Control commands that name a set of cards (SPC, LOAD, METHOD, ...), the parameters that hold the ID of
-    // a card, then the members of the SETs of grid points or elements.
+    // The Case Control commands that name a set of cards (SinglePointConstr, LoadCombination, EigenMethodSelection,
+    // ...), the parameters that hold the ID of a card, then the members of the sets of grid points or elements.
     Checker caseChecker(model, sink, base::Severity::Warning, "model.unresolved-case-control-reference");
     const CaseControl::ScopeCallback onScope = [&caseChecker](SubcaseKind kind, std::int64_t number)
     { caseChecker.setScope(kind, number); };

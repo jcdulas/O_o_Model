@@ -19,7 +19,7 @@ std::optional<ShellQuad8Card> ShellQuad8Format::read(FieldReader& reader)
         card.nodes[index] = index < ShellQuad8Card::CORNER_COUNT ? reader.requiredInteger(field, NAMES[index])
                                                                 : reader.integer(field, NAMES[index], 0);
     }
-    // Fields 11 to 14 are the corner thicknesses, field 15 is THETA (a real) or MCID (an integer).
+    // Fields 11 to 14 are the corner thicknesses, field 15 is materialAngle (a real) or matFrameId (an integer).
     for (int index = 0; index < 4; ++index)
     {
         static constexpr const char* THICKNESS_NAMES[4] = {"cornerThickness1", "cornerThickness2", "cornerThickness3",

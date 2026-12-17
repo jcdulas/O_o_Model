@@ -3,15 +3,14 @@
 namespace oor::model
 {
 
-// format reference "Contact", "Module Control", "Miscellaneous", "Monte-Carlo simulation" and the commands whose
-// syntax the format reference gives as a list of options: the value is kept as text (the library reads and writes it,
+// format "Contact", "Module Control", "Miscellaneous", "Monte-Carlo simulation" and the commands whose
+// syntax the format gives as a list of options: the value is kept as text (the library reads and writes it,
 // and does not interpret it).
 void defineContactAndModuleCommands(CommandCatalogue& commands)
 {
-    // Contact.
-    // BCONTACT = n (a ContactTable1, ContactTable or ContactPair), ALLBODY, NONE, ALLELE, or AUTO with the type of the
-    // contact it generates (format reference BCONTACT: TOUCH by default, PGLUE, GGLUE, SGLUE); a record writes the
-    // neutral names (AutoContact,PermanentGlue).
+    // Contact. ContactSelection = n (a ContactPairList, ContactTable or ContactPair), AllContactBodies, None,
+    // ALLELE, or AutoContact with the type of the contact it generates (ContactSelection: TouchOnly by default,
+    // PermanentGlue, GeneralGlue, StandardGlue); a record writes the neutral names (AutoContact,PermanentGlue).
     commands.integerOrKeyword("ContactSelection")
         .refersTo(ReferenceTarget::ContactSelection)
         .qualifiedWord("AutoContact", {"TouchOnly", "PermanentGlue", "GeneralGlue", "StandardGlue"});
@@ -27,8 +26,9 @@ void defineContactAndModuleCommands(CommandCatalogue& commands)
     commands.text("SolidSkinOutput");
     commands.text("CrackClosureSelection");
 
-    // Module control, the SOL 700 and the interfaces to other programs. AUXCASE opens a section (SubcaseCommands);
-    // AUXMODEL = n names the part BEGIN AUXMODEL = n of the auxiliary model a section after AUXCASE analyses.
+    // Module control, the SOL 700 and the interfaces to other programs. AuxiliaryCase opens a section
+    // (SubcaseCommands); AuxiliaryModelSelection = n names the part [model;AuxiliaryModel;n] of the auxiliary model a
+    // section after AuxiliaryCase analyses.
     commands.integer("AuxiliaryModelSelection");
     commands.flag("ModuleEnd");
     commands.text("FlexibleBodyExport");

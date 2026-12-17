@@ -18,7 +18,7 @@ constexpr std::string_view STRUCTURAL_WORD = "StructuralVariation";
 constexpr std::string_view FLUID_WORD = "FluidVariation";
 
 // The three values of a line after its keyword: mass, stiffness and damping, each 0.0 when blank. `names` are the
-// format reference names of the fields for the diagnostics (literals).
+// format names of the fields for the diagnostics (literals).
 MonteCarloParamsVariabilities readVariabilities(FieldReader& reader, int lineBase,
                                                 const std::array<const char*, 3>& names)
 {

@@ -50,7 +50,7 @@ std::optional<CardProblem> AeroSplineStripBlendFormat::check(const AeroSplineStr
         return problem;
     if (const auto problem = checkRequiredId(card.splineId2, "splineId2"))
         return problem;
-    // 0.0 < W1 <= 1.0, whatever OPT is: a weight outside the range is never meant.
+    // 0.0 < weight1 <= 1.0, whatever option is: a weight outside the range is never meant.
     if (!(card.weight1 > 0.0 && card.weight1 <= 1.0))
         return CardProblem{"card.bad-value", "{field} must be greater than 0.0 and at most 1.0", "weight1"};
     if (const auto problem = checkOptionalId(card.nodeId, "nodeId"))
@@ -67,7 +67,7 @@ std::optional<CardProblem> AeroSplineStripBlendFormat::check(const AeroSplineStr
         return problem;
     if (const auto problem = checkOptionalId(card.frameId, "frameId"))
         return problem;
-    // Only WAVG can do without the reference grid, the depths and the direction.
+    // Only WeightedAverage can do without the reference grid, the depths and the direction.
     if (card.option != AeroSplineStripBlendOption::WeightedAverage)
     {
         if (card.nodeId == 0)

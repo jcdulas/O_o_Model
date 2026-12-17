@@ -11,7 +11,7 @@ namespace oor::model
 // ContactPairGeomParams and ContactPairPhysicalParams instead): its secondary and primary lines, its stiffness scale,
 // friction and penetration type.
 //
-// Card layout: ContactSlideline  ID  SECNDRY  PRIMARY  (blank)  SFAC  FRICID  PTYPE  CID
+// Record: ContactSlideline;id;secondaryLineId;primaryLineId;penaltyScale;frictionId;penetrationKind;frameId
 struct ContactSlidelineCard
 {
     base::EntityId id = 0;              // unique among the ContactSlideline cards

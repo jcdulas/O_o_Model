@@ -83,25 +83,27 @@ template <typename TableT>
 [[nodiscard]] std::string idFieldAt(const model::Model& model, model::CardLocation location);
 [[nodiscard]] std::string cardLabels(const model::Model& model, std::initializer_list<std::string_view> cardTypes,
                                      std::string_view conjunction = "or");
-// The keyword of a field of a card type in a message ("ZOFFS" for the field `offset` of ShellQuad4).
+// The keyword of a field of a card type in a message ("offset" for the field `offset` of ShellQuad4).
 // True when `name` is one of `names`.
 [[nodiscard]] bool isOneOf(std::string_view name, std::initializer_list<std::string_view> names) noexcept;
-// The PARAM of this name (the last one when it is given twice), nothing when the model has none.
+// The Parameter of this name (the last one when it is given twice), nothing when the model has none.
 [[nodiscard]] std::optional<model::ParameterCard> findParameter(const model::Model& model, std::string_view name);
 
 // The names of the cards of the model that the library keeps as text: a card it does not know, or a card of a type it
 // knows that could not be read (tolerant mode). Each name is as the deck writes it, so a card that could not be read
 // has the neutral name of its type ("Node").
 [[nodiscard]] std::set<std::string> unknownCardNames(const model::Model& model);
-// True when the deck is a heat transfer analysis (APP HEAT): the structural rules about constraints do not apply.
+// True when the deck is a heat transfer analysis (ApplicationKind HEAT): the structural rules about constraints do not
+// apply.
 [[nodiscard]] bool isHeatTransfer(const model::Model& root);
 
-// True when the Bulk Data has PARAM,HeatStaticAnalysis,YES: a SOL 101 deck that computes a steady-state heat transfer
-// in its first subcase and a thermal stress analysis in the second (format reference, PARAM,HeatStaticAnalysis), so
-// that it holds thermal and structural materials, and its TEMPERATURE(LOAD) names the heat subcase.
+// True when the Bulk Data has Parameter HeatStaticAnalysis,Yes: a SOL 101 deck that computes a steady-state heat
+// transfer in its first subcase and a thermal stress analysis in the second (format, Parameter HeatStaticAnalysis), so
+// that it holds thermal and structural materials, and its TemperatureSelection(TemperatureLoadPart) names the heat
+// subcase.
 [[nodiscard]] bool isHeatThenStress(const model::Model& root);
 
-// The part that a part copies: when the superelement of `model` is a REPEAT or MIRROR image of another (its
+// The part that a part copies: when the superelement of `model` is a Repeat or Mirror image of another (its
 // SuperelementBulkOptions says so), the cards of the image name the IDs of the original (the ShellPressureLoad of a
 // mirrored superelement loads the elements of the part it mirrors). Null for the residual structure, for a part that is
 // not an image and for an image of nothing.
@@ -112,13 +114,14 @@ template <typename TableT>
 // True when a node ID is a scalar point.
 [[nodiscard]] bool isScalarPoint(const model::Model& model, base::EntityId nid);
 
-// The sections of the Case Control that hold an analysis: the top-level subcases (SUBCASE, SUBCOM, SYM, SYMCOM,
-// REPCASE), in file order. When there is no subcase at all, the global section stands for the one analysis (the
-// commands above the first subcase make a deck with no SUBCASE a single-case deck). The sections after an AUXCASE
-// analyse an auxiliary model and are not among them.
+// The sections of the Case Control that hold an analysis: the top-level subcases (SubcaseStart, SubcaseCombination,
+// SYM, SymmetryCombination, RepeatSubcase), in file order. When there is no subcase at all, the global section stands
+// for the one analysis (the commands above the first subcase make a deck with no SubcaseStart a single-case deck). The
+// sections after an AuxiliaryCase analyse an auxiliary model and are not among them.
 [[nodiscard]] std::vector<const model::Subcase*> analysisSubcases(const model::CaseControl& caseControl);
-// The sections that hold an analysis of an auxiliary model, in file order: for each AUXCASE section its top-level
-// subcases, or the AUXCASE section itself when it has none (as the global section stands for a deck with no SUBCASE).
+// The sections that hold an analysis of an auxiliary model, in file order: for each AuxiliaryCase section its top-level
+// subcases, or the AuxiliaryCase section itself when it has none (as the global section stands for a deck with no
+// SubcaseStart).
 [[nodiscard]] std::vector<const model::Subcase*> auxiliarySubcases(const model::CaseControl& caseControl);
 // The effective integer value of a command of a subcase (its own, else the one it inherits); nothing when the
 // command is absent or not an integer. The lineages of the Case Control are made once for a loop over its subcases.

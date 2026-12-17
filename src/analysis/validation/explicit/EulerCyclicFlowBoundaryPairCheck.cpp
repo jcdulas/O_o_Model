@@ -11,9 +11,10 @@ namespace oor::analysis
 namespace
 {
 
-// An EulerCyclicFlowBoundary whose pair is missing. The cyclic flow boundaries are defined in pairs: the FID2 of one is
-// the FID of the other and the other way round (the format gives EulerCyclicFlowBoundary,10,30,20 with
-// EulerCyclicFlowBoundary,20,40,10), because what flows out of one boundary comes in at the other.
+// An EulerCyclicFlowBoundary whose pair is missing. The cyclic flow boundaries are defined in pairs: the
+// pairedBoundaryId of one is the id of the other and the other way round (the format gives
+// EulerCyclicFlowBoundary,10,30,20 with EulerCyclicFlowBoundary,20,40,10), because what flows out of one boundary comes
+// in at the other.
 class EulerCyclicFlowBoundaryPairCheck final : public ValidationCheck
 {
 public:
@@ -28,7 +29,7 @@ public:
         const model::Model& model = context.model();
         const std::string partnerField = std::string("pairedBoundaryId");
         const std::string ownField = std::string("id");
-        std::unordered_map<base::EntityId, base::EntityId> partnerOf; // FID -> FID2
+        std::unordered_map<base::EntityId, base::EntityId> partnerOf; // FID -> pairedBoundaryId
         forEachCard<model::EulerCyclicFlowBoundaryTable>(
             model, [&](const model::EulerCyclicFlowBoundaryCard& card, model::CardLocation)
             { partnerOf.emplace(card.id, card.pairedBoundaryId); });

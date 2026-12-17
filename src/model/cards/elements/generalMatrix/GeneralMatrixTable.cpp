@@ -74,16 +74,16 @@ std::optional<GeneralMatrixCard> GeneralMatrixFormat::read(FieldReader& reader)
         {
             if (part != Part::Ul || seenUd)
             {
-                reader.error(
-                    "card.bad-value",
-                    "UD must follow the {" + std::string("independentPoint") + "} list, once, before the matrix",
-                    "dependentPoint");
+                reader.error("card.bad-value",
+                             "dependentPoint must follow the {" + std::string("independentPoint") +
+                                 "} list, once, before the matrix",
+                             "dependentPoint");
                 break;
             }
             seenUd = true;
             part = Part::Ud;
             if (!reader.isBlank(field + 1))
-                reader.error("card.bad-value", "the field after UD is blank", "dependentPoint1");
+                reader.error("card.bad-value", "the field after dependentPoint is blank", "dependentPoint1");
             field += 2;
             continue;
         }
@@ -91,7 +91,8 @@ std::optional<GeneralMatrixCard> GeneralMatrixFormat::read(FieldReader& reader)
         {
             if (seenMatrix)
             {
-                reader.error("card.bad-value", "a " + std::string(reader.cardName()) + " has one K or Z matrix",
+                reader.error("card.bad-value",
+                             "a " + std::string(reader.cardName()) + " has one stiffness or Flexibility matrix",
                              "stiffness");
                 break;
             }
@@ -105,7 +106,8 @@ std::optional<GeneralMatrixCard> GeneralMatrixFormat::read(FieldReader& reader)
         {
             if (!seenMatrix || seenS)
             {
-                reader.error("card.bad-value", "S must follow the K or Z matrix, once", "dependencyMatrix");
+                reader.error("card.bad-value", "dependencyMatrix must follow the stiffness or Flexibility matrix, once",
+                             "dependencyMatrix");
                 break;
             }
             seenS = true;
@@ -166,25 +168,27 @@ std::optional<CardProblem> GeneralMatrixFormat::check(const GeneralMatrixCard& c
     const std::size_t m = card.independentDofs.size();
     if (card.stiffnessMatrix.size() != m * (m + 1) / 2)
         return CardProblem{"card.bad-value",
-                           "the K or Z matrix needs the lower triangle of the m x m matrix (m * (m + 1) / 2 values for "
+                           "the stiffness or Flexibility matrix needs the lower triangle of the m x m matrix (m * (m + "
+                           "1) / 2 values for "
                            "the m degrees of freedom of {{field:independentPoint}})",
                            "stiffness"};
     if (!card.dependencyMatrix.empty())
     {
         if (card.dependentDofs.empty())
-            return CardProblem{"card.missing-field", "an S matrix needs a {{field:dependentPoint}} list",
+            return CardProblem{"card.missing-field", "a dependencyMatrix matrix needs a {{field:dependentPoint}} list",
                                "dependentPoint1"};
         if (card.dependencyMatrix.size() != m * card.dependentDofs.size())
             return CardProblem{"card.bad-value",
-                               "the S matrix needs m x n values for the m degrees of freedom of "
+                               "the dependencyMatrix matrix needs m x n values for the m degrees of freedom of "
                                "{{field:independentPoint}} and the n of {{field:dependentPoint}}",
                                "dependencyMatrix"};
     }
     else if (!card.dependentDofs.empty() && card.dependentDofs.size() != 6)
     {
-        return CardProblem{"card.bad-value",
-                           "a {{field:dependentPoint}} list without an S matrix must hold six degrees of freedom",
-                           "dependentPoint1"};
+        return CardProblem{
+            "card.bad-value",
+            "a {{field:dependentPoint}} list without a dependencyMatrix matrix must hold six degrees of freedom",
+            "dependentPoint1"};
     }
     return std::nullopt;
 }
@@ -195,7 +199,7 @@ void GeneralMatrixFormat::write(const GeneralMatrixCard& card, FieldWriter& writ
     int field = writePairs(writer, 3, card.independentDofs);
     if (!card.dependentDofs.empty())
     {
-        // "UD" starts a line, the field after it is blank and the pairs follow.
+        // "dependentPoint" starts a line, the field after it is blank and the pairs follow.
         const int marker = nextLineStart(field - 1);
         writer.text(marker, "DependentDofs");
         field = writePairs(writer, marker + 2, card.dependentDofs);

@@ -141,8 +141,8 @@ bool distinctPairs(const MemoryTableInput& input, std::size_t first, std::size_t
 // PERFORMANCE: when the IDs do not decrease (the rows of an element together, as every decoder and a companion package
 // give them), the places are compared within each run of rows of one ID, in place of a sort of every row: about 100 ns
 // a row sorted, so that the 1 664 640 rows of the ShellQuad4 corner stresses of a plate of 1 M DOFs took 0.17 s (a
-// companion package P11.2). A run whose rows give no element, position or text compares its pairs of grid point and
-// layer as integers; a run with a repeated pair, or with more than these, is sorted by the whole place, so that the
+// companion package termTable11.2). A run whose rows give no element, position or text compares its pairs of grid point
+// and layer as integers; a run with a repeated pair, or with more than these, is sorted by the whole place, so that the
 // count and the first repeated row are those the sort of every row gives.
 RepeatedRows repeatedRows(const MemoryTableInput& input)
 {
@@ -207,7 +207,7 @@ const std::vector<std::string>& memoryElementNames(ResultKind kind)
 const std::vector<std::string>& memoryComponents(ResultKind kind, std::string_view elementName, bool complex,
                                                  ResultVariant variant)
 {
-    (void)variant; // a random variant (PSD, RMS, ...) has the components of the plain table
+    (void)variant; // a random variant (PSD, RootMeanSquare, ...) has the components of the plain table
     return catalogueComponents(kind, elementName, complex);
 }
 
@@ -312,7 +312,7 @@ std::vector<std::string> checkMemoryTable(const MemoryTableInput& input)
                 break;
             }
     // A row of the grid point forces is not a key: a file can list an element several times at one grid point (a
-    // SpringDofProperty between two components of one grid point gives a row a component), and the readers keep them.
+    // SpringDof between two components of one grid point gives a row a component), and the readers keep them.
     if (rowCount != 0 && input.kind != ResultKind::NodePointForces)
     {
         const RepeatedRows repeated = repeatedRows(input);
@@ -476,7 +476,7 @@ std::shared_ptr<ResultTable> makeMemoryTable(MemoryTableInput input)
             meta.subName = input.elementName;
         }
     }
-    // a random variant (PSD, RMS, ...) holds real values, as the decoded random tables say
+    // a random variant (PSD, RootMeanSquare, ...) holds real values, as the decoded random tables say
     meta.valueKind = complexType ? ValueKind::Complex : ValueKind::Real;
     meta.storedFormat =
         complexType && input.storedFormat == ResultFormat::Real ? ResultFormat::RealImaginary : input.storedFormat;

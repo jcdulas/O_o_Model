@@ -8,10 +8,10 @@ namespace
 {
 
 // The elements whose property card is of a kind of its own: the cohesive interface elements (CohesiveProp), the
-// acoustic infinite elements (AcousticInfiniteProp), the two-dimensional bush (BushProp2D), the crack tip and seam
-// elements (CrackTipProp2D, CrackTipProp3D, SeamProp), the axisymmetric line element and the SOL 700 spring
-// (AxisymShellProp, SpringOffsetProp), and the SOL 700 scalar springs and dampers. The format reference of each element
-// names the property card it takes; SpringPropTable may only be named by a SpringDofPropertyExplicit, which the check
+// acoustic infinite elements (AcousticInfiniteProp), the two-dimensional bush (Bushing2DProp), the crack tip and seam
+// elements (CrackTip2DProp, CrackTip3DProp, SeamProp), the axisymmetric line element and the SOL 700 spring
+// (ShellAxisymProp, SpringOffsetProp), and the SOL 700 scalar springs and dampers. The format of each element
+// names the property card it takes; SpringPropTable may only be named by a SpringDofExplicit, which the check
 // of the ordinary scalar elements already refuses.
 class SpecialPropertyTypeCheck final : public ValidationCheck
 {
@@ -30,17 +30,17 @@ public:
                                 {"CohesiveProp"});
         reportWrongPropertyType(context, sink, {"AcousticInfiniteTria3", "AcousticInfiniteQuad4"},
                                 {"AcousticInfiniteProp"});
-        reportWrongPropertyType(context, sink, {"Bushing2D"}, {"BushProp2D"});
-        reportWrongPropertyType(context, sink, {"CrackTip2D"}, {"CrackTipProp2D"});
-        reportWrongPropertyType(context, sink, {"CrackTip3D"}, {"CrackTipProp3D"});
+        reportWrongPropertyType(context, sink, {"Bushing2D"}, {"Bushing2DProp"});
+        reportWrongPropertyType(context, sink, {"CrackTip2D"}, {"CrackTip2DProp"});
+        reportWrongPropertyType(context, sink, {"CrackTip3D"}, {"CrackTip3DProp"});
         reportWrongPropertyType(context, sink, {"Seam"}, {"SeamProp"});
-        reportWrongPropertyType(context, sink, {"ShellAxisym"}, {"AxisymShellProp"});
+        reportWrongPropertyType(context, sink, {"ShellAxisym"}, {"ShellAxisymProp"});
         reportWrongPropertyType(context, sink, {"SpringOffsetExplicit"}, {"SpringOffsetProp"});
-        reportWrongPropertyType(context, sink, {"SpringDofPropertyExplicit"}, {"SpringProp", "SpringPropTable"});
-        // The format reference names "a PDAMPn" for the SOL 700 damper; ViscousDamperPropNonlinear is the nonlinear
+        reportWrongPropertyType(context, sink, {"SpringDofExplicit"}, {"SpringProp", "SpringPropTable"});
+        // The format names a damper property for the SOL 700 damper; ViscousDamperPropNonlinear is the nonlinear
         // damper property of SOL 700.
-        reportWrongPropertyType(context, sink, {"DamperDofPropertyExplicit"},
-                                {"DamperProp", "HeatCapacityProp5", "ViscousDamperPropNonlinear"},
+        reportWrongPropertyType(context, sink, {"DamperDofExplicit"},
+                                {"DamperProp", "HeatCapacityProp", "ViscousDamperPropNonlinear"},
                                 {"DamperProp", "ViscousDamperPropNonlinear"});
     }
 };

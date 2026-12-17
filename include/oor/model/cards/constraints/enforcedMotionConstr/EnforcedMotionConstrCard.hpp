@@ -11,11 +11,12 @@ namespace oor::model
 // One EnforcedMotionConstr card: the value of an enforced motion (displacement, velocity or acceleration) of one or two
 // grid points.
 //
-// Card layout: EnforcedMotionConstr  SID  G1  C1  D1  G2  C2  D2
-// The second group is optional: G2 is 0 when it is absent (then C2 and D2 are 0 too). Ci holds the digits of the
-// components as one number (123 for "123", 0 for a scalar point); Di is the value of the enforced motion, 0.0 when
-// blank. SID is selected by the LOAD Case Control command (static analysis) or by the EXCITEID of a dynamic load:
-// it is a load set ID, like the SID of a PointForceLoad, and the card is in the Load category.
+// Record: EnforcedMotionConstr;id;node1;components1;enforcedValue1;node2;components2;enforcedValue2
+// The second group is optional: node2 is 0 when it is absent (then components2 and enforcedValue2 are 0 too).
+// components<i> holds the digits of the components as one number (123 for "123", 0 for a scalar point);
+// enforcedValue<i> is the value of the enforced motion, 0.0 when blank. id is selected by the LoadCombination Case
+// Control command (static analysis) or by the excitationId of a dynamic load: it is a load set ID, like the id of a
+// PointForceLoad, and the card is in the Load category.
 struct EnforcedMotionConstrCard
 {
     base::EntityId id = 0;

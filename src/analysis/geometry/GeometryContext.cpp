@@ -56,9 +56,9 @@ base::Vec3 GeometryContext::pointInSystem(base::EntityId cid, const base::Vec3& 
 namespace
 {
 
-// The thickness a ShellPropNodal gives its elements: the mean of the thicknesses at the grid points that it states. T1
-// blank or zero leaves the thickness to the element card, which the property cannot know: no thickness. A T2
-// to T4 that is zero is a thickness the deck left blank, so it does not count.
+// The thickness a ShellPropNodal gives its elements: the mean of the thicknesses at the grid points that it states.
+// thickness1 blank or zero leaves the thickness to the element card, which the property cannot know: no thickness. A
+// thickness2 to thickness4 that is zero is a thickness the deck left blank, so it does not count.
 double meanThickness(const model::ShellPropNodalCard& card)
 {
     if (card.thickness1 <= 0.0)
@@ -137,7 +137,7 @@ double GeometryContext::sectionArea(base::IdClass family, base::EntityId pid) co
         }
         else if (SectionFormulas::supports(type))
         {
-            // BeamProp, BeamShapeProp, BeamProp3, BeamLumpedAreaProp and BarShapeProp: the section of the property,
+            // BeamProp, BeamShapeProp, Beam3Prop, BeamLumpedAreaProp and BarShapeProp: the section of the property,
             // averaged along the beam.
             if (const auto section = SectionFormulas::of(m_model, *location, ShearFactorRule::None))
                 area = section->meanArea();

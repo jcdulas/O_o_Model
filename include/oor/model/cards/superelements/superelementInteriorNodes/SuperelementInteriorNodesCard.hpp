@@ -10,16 +10,15 @@ namespace oor::model
 
 // One SuperelementInteriorNodes card: the interior grid points of a (list) superelement.
 //
-// Card layout: SuperelementInteriorNodes  SEID  G1  G2  G3  G4  G5  G6  G7
-//                                        G8  G9  -etc.-
-// or:         SuperelementInteriorNodes  SEID  G1  "THRU"  G2
-// The points are kept as written: single points and THRU ranges, in order. SEID names a primary superelement; the card
-// is the main way of defining one (the other is the SEID field of the GRID). A grid point appears once in all the
-// SuperelementInteriorNodes cards of a deck (a check between cards), and the solver does not report a point that no
-// card defines, so the references of the list may name nothing: the model leaves them to a check
-// (`superelement.superelement-interior-nodes-missing-node`). All the degrees of freedom of the points are interior (the
-// o-set) to the superelement. SuperelementInteriorNodes belongs in the main Bulk Data and is ignored inside a part: the
-// points are those of the residual structure.
+// Record: SuperelementInteriorNodes;superelementId;<nodes: node>
+// or, with ranges: SuperelementInteriorNodes;superelementId;node1;Through;node2
+// The points are kept as written: single points and Through ranges, in order. superelementId names a primary
+// superelement; the card is the main way of defining one (the other is the superelementId field of the Node). A grid
+// point appears once in all the SuperelementInteriorNodes cards of a deck (a check between cards), and the solver does
+// not report a point that no card defines, so the references of the list may name nothing: the model leaves them to a
+// check (`superelement.superelement-interior-nodes-missing-node`). All the degrees of freedom of the points are
+// interior (the o-set) to the superelement. SuperelementInteriorNodes belongs in the main Bulk Data and is ignored
+// inside a part: the points are those of the residual structure.
 struct SuperelementInteriorNodesCard
 {
     base::EntityId superelementId = 0;

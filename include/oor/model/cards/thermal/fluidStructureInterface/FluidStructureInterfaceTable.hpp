@@ -20,7 +20,7 @@ struct FluidStructureInterfaceFormat
 };
 
 // All the FluidStructureInterface cards. Only one is allowed in a deck; the card has no ID (IdSpace::None, category
-// Other). FSET and SSET refer to IdListSet1 cards.
+// Other). fluidSetId and structureSetId refer to IdList cards.
 class FluidStructureInterfaceTable final : public TypedTable<FluidStructureInterfaceTable, FluidStructureInterfaceCard>
 {
 public:

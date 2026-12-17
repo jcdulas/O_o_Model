@@ -10,7 +10,7 @@ namespace oor::model
 namespace
 {
 
-constexpr int FIRST_PAIR_FIELD = 3; // TYPE1; each pair takes two fields and the pairs carry on over the lines
+constexpr int FIRST_PAIR_FIELD = 3; // propertyKind1; each pair takes two fields and the pairs carry on over the lines
 
 int typeFieldOf(std::size_t index)
 {
@@ -23,7 +23,7 @@ int typeFieldOf(std::size_t index)
            property != PorousFlowProperty::Method;
 }
 
-// Reads the VALUE of a pair by the property of its TYPE.
+// Reads the propertyValue of a pair by the property of its propertyKind.
 PorousFlowBoundaryEntry readValue(FieldReader& reader, PorousFlowProperty property, int field, const char* name)
 {
     PorousFlowBoundaryEntry entry;

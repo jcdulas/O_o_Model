@@ -152,19 +152,24 @@ private:
         info.name = "spiders";
         info.family = "T6";
         info.description =
-            "The RigidBodyStar and RigidInterpolation as spiders of a unit: a spider has all its legs (the Gi of an "
+            "The RigidBodyStar and RigidInterpolation as spiders of a unit: a spider has all its legs (the node<i> of "
+            "an "
             "RigidInterpolation, the dependent points of a RigidBodyStar) on one component, or on one group with "
             "`groups` (rows keyed by "
-            "`group`; a card whose legs are in two overlapping groups has a row for each). referenceNodeId is GN of an "
-            "RigidBodyStar (referenceDofs 123456) or REFGRID of a RigidInterpolation (REFC); legNodeIds, legDofs and "
+            "`group`; a card whose legs are in two overlapping groups has a row for each). referenceNodeId is "
+            "independentNode of an "
+            "RigidBodyStar (referenceDofs 123456) or referenceNode of a RigidInterpolation (referenceComponents); "
+            "legNodeIds, legDofs and "
             "legWeights (null for "
             "a RigidBodyStar) as the card gives them. A card that is not a spider says why: um (a RigidInterpolation "
-            "with UM), "
+            "with dependentMarker), "
             "referenceIsLeg, referenceDependentElsewhere (the reference point is a dependent point of another "
-            "rigid element or the first term of an MPC equation), legsOnSeveralUnits (the legs are on several "
+            "rigid element or the first term of a multipoint constraint equation), legsOnSeveralUnits (the legs are "
+            "on several "
             "units, or one on none: the unit is then null). isEligible: a spider no leg of which another connection "
             "touches, which can be absorbed into its unit (componentBoundaries(spiders=True)); blockingNodeIds and "
-            "blockingConnections say what touches them (an MPC equation by its set ID). revision is the revision "
+            "blockingConnections say what touches them (a multipoint constraint equation by its set ID). revision is "
+            "the revision "
             "stamp of the card and of what it refers to (the grid points and their systems), as a signed int64.";
         info.parameters = {
             parameter("components", ParameterKind::IdList, "None", "keep the spiders of these components"),

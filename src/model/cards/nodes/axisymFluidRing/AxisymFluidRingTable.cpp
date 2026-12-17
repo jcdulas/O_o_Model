@@ -8,7 +8,7 @@ namespace oor::model
 namespace
 {
 
-constexpr base::EntityId FLUID_POINT_LIMIT = 500000; // an IDF is below it (0 < Integer < 500000)
+constexpr base::EntityId FLUID_POINT_LIMIT = 500000; // an id is below it (0 < Integer < 500000)
 constexpr int SECOND_POINT_FIELD = 5;
 constexpr int LAST_FIELD = 8;
 
@@ -34,7 +34,8 @@ std::vector<AxisymFluidRingCard> AxisymFluidRingFormat::readAll(FieldReader& rea
                                                     "secondPosition3"};
     std::vector<AxisymFluidRingCard> points;
     points.push_back(readPoint(reader, 1, NAMES_FIRST));
-    // The second point is there as soon as one of its fields is, and its IDFB and XB1 are then required.
+    // The second point is there as soon as one of its fields is, and its secondId and secondPosition1 are then
+    // required.
     bool hasSecond = false;
     for (int field = SECOND_POINT_FIELD; field <= LAST_FIELD; ++field)
         hasSecond = hasSecond || !reader.isBlank(field);

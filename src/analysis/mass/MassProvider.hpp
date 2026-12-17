@@ -34,10 +34,10 @@ struct Owner
     [[nodiscard]] std::string text(const model::Model&) const { return std::string(card) + " " + std::to_string(id); }
 };
 
-// The mass of one element in the basic system. `structural` is the mass of the material, `nonStructural` what the NSM
-// fields of the property and the element add (the NonStructMass cards are added by the caller). The mass is at
-// `center`; a concentrated mass or a beam with non-structural mass off its axis also has `inertia`, the tensor about
-// `center`.
+// The mass of one element in the basic system. `structural` is the mass of the material, `nonStructural` what the
+// NonStructMass fields of the property and the element add (the NonStructMass cards are added by the caller). The mass
+// is at `center`; a concentrated mass or a beam with non-structural mass off its axis also has `inertia`, the tensor
+// about `center`.
 struct MassValue
 {
     double structural = 0.0;
@@ -72,8 +72,7 @@ struct ShellData
 struct SolidData
 {
     bool found = false;
-    bool massless =
-        false; // a fluid element: its mass is not structural mass (the format reference: fluid masses are ignored)
+    bool massless = false; // a fluid element: its mass is not structural mass (the format: fluid masses are ignored)
     double density = 0.0;
     base::EntityId material = 0;
 };
@@ -107,8 +106,8 @@ public:
         double density = 0.0;
     };
     [[nodiscard]] const LineData& line(base::EntityId pid, const Owner& owner);
-    // The mass of a MassProp, a BushProp (M) or a FastenerProp. A property that does not exist is an error when
-    // `required` (the MassProp of a MassDofProperty), else it has no mass (the BushProp of a Bushing, which is not a
+    // The mass of a MassProp, a BushingProp (M) or a FastenerProp. A property that does not exist is an error when
+    // `required` (the MassProp of a MassDof), else it has no mass (the BushingProp of a Bushing, which is not a
     // mass element).
     [[nodiscard]] double lumpedMass(base::EntityId pid, const Owner& owner, bool required);
 

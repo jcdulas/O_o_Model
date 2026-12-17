@@ -9,25 +9,26 @@
 namespace oor::model
 {
 
-// OPT of an AeroSplineCurveBlend: the blending functions of the distance to the reference curve. The enumerators are
+// option of an AeroSplineCurveBlend: the blending functions of the distance to the reference curve. The enumerators are
 // numbered in the order of AERO_SPLINE_CURVE_BLEND_OPTION_WORDS. The card has no weighted average (that is
 // AeroSplineStripBlend) and its default is the linear one.
 enum class AeroSplineCurveBlendOption : std::uint8_t
 {
-    Linear, // LIN (the default)
-    Cubic   // CUB
+    Linear, // Linear (the default)
+    Cubic   // Cubic
 };
 
 inline constexpr std::array<std::string_view, 2> AERO_SPLINE_CURVE_BLEND_OPTION_WORDS{"Linear", "Cubic"};
 
 // One AeroSplineCurveBlend card: a curve based blend of two splines. The reference curve is a polygon through the
-// aerodynamic grid points of an AELIST (the order is arbitrary and the points may coincide), and the depths say how far
-// from the curve each spline counts.
+// aerodynamic grid points of an AeroBoxList (the order is arbitrary and the points may coincide), and the depths say
+// how far from the curve each spline counts.
 //
-// Card layout: AeroSplineCurveBlend  SID  SID1  SID2  OPT  AELIST  D1  D2
-// SID is the number of the blended spline, in the category AeroSpline with AeroSurfaceSpline1 to AeroFiniteBeamSpline7
-// (unique per card type, a check compares the types). SID1 and SID2 name the two splines it blends; either may be a
-// blend itself. OPT is LIN when blank. AELIST (ReferenceTarget::AeroList) lists the points of the curve. D1 and D2 are
+// Record: AeroSplineCurveBlend;id;splineId1;splineId2;option;aeroBoxListId;depth1;depth2
+// id is the number of the blended spline, in the category AeroSpline with AeroSurfaceSpline, AeroBeamSpline, their
+// BoxList forms, AeroSplineEquation, AeroFiniteSurfaceSpline, AeroFiniteBeamSpline (unique per card type, a check
+// compares the types). splineId1 and splineId2 name the two splines it blends; either may be a blend itself. option is
+// Linear when blank. AeroBoxList (ReferenceTarget::AeroList) lists the points of the curve. depth1 and depth2 are
 // positive and have no default, so a blank one is an error.
 struct AeroSplineCurveBlendCard
 {

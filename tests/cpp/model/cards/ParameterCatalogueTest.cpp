@@ -45,7 +45,7 @@ ParameterCard realCard(const std::string& name, double value)
 
 } // namespace
 
-TEST_CASE("the catalogue knows the parameters of the format reference, by neutral name", "[model][parameters]")
+TEST_CASE("the catalogue knows the parameters of the format, by neutral name", "[model][parameters]")
 {
     const ParameterCatalogue& catalogue = ParameterCatalogue::instance();
     CHECK(catalogue.entries().size() > 400);
@@ -66,7 +66,7 @@ TEST_CASE("the catalogue knows the parameters of the format reference, by neutra
     CHECK(grdpnt->defaultValue.integerValue == -1);
     CHECK(catalogue.find("PostprocessingFile")->defaultValue.integerValue == 9999999);
     CHECK(catalogue.find("ShellDrillingStiffness")->defaultValue.realValue == 100.0);
-    // a name the format reference gives with another: ALPHA1, ALPHA2 are two entries
+    // a name the format gives with another: RayleighMassDamping, RayleighStiffnessDamping are two entries
     CHECK(catalogue.find("RayleighMassDamping") != catalogue.find("RayleighStiffnessDamping"));
     CHECK(catalogue.find("RayleighStiffnessDamping") != nullptr);
     // an exact name wins over the numbered one: StressSign and StressSignNode, DofSetPrintSets1 and DofSetPrintSets
@@ -157,7 +157,7 @@ TEST_CASE("a parameter of the wrong kind or outside the listed options is found"
     CHECK_FALSE(catalogue.problemWith(pair).has_value());
     CHECK_FALSE(catalogue.problemWith(realCard("StiffnessScale1", 1.0)).has_value());
     CHECK(catalogue.problemWith(textCard("StiffnessScale1", "YES"))->fit == ParameterFit::WrongKind);
-    // a parameter with no value, a name the format reference does not list, and a parameter of any kind are not judged
+    // a parameter with no value, a name the format does not list, and a parameter of any kind are not judged
     ParameterCard blank;
     blank.name = "WeightToMass";
     CHECK_FALSE(catalogue.problemWith(blank).has_value());
@@ -169,7 +169,7 @@ TEST_CASE("a parameter of the wrong kind or outside the listed options is found"
     CHECK(catalogue.problemWith(integerCard("GeometryDeclarations", 1))->fit == ParameterFit::WrongKind);
 }
 
-TEST_CASE("the reader keeps a PARAM of the wrong kind and warns", "[model][parameters]")
+TEST_CASE("the reader keeps a Parameter of the wrong kind and warns", "[model][parameters]")
 {
     const Model wrong = readModelText(
         "Parameter;WeightToMass;Yes\nParameter;WeightReferenceNode;0\nParameter;MYPARAM;Yes\nParameter;"
@@ -184,7 +184,7 @@ TEST_CASE("the reader keeps a PARAM of the wrong kind and warns", "[model][param
             CHECK(diagnostic.severity == base::Severity::Warning);
         }
     }
-    CHECK(warnings == 2); // WTMASS and POST
+    CHECK(warnings == 2); // WeightToMass and PostprocessingOutput
     CHECK(wrong.findTable<ParameterTable>()->rows().aliveCount() == 4);
     const Model fine = readModelText(
         "Parameter;WeightToMass;0.0042\nParameter;WeightToMass;1\nParameter;AutoSingularityConstr;No\nParameter;"
@@ -192,8 +192,7 @@ TEST_CASE("the reader keeps a PARAM of the wrong kind and warns", "[model][param
     CHECK(fine.diagnostics().diagnostics().empty());
 }
 
-TEST_CASE("a parameter has the value of the last PARAM card, else the default of the format reference",
-          "[model][parameters]")
+TEST_CASE("a parameter has the value of the last Parameter card, else the default of the format", "[model][parameters]")
 {
     const Model model = readModelText(
         "Parameter;WeightToMass;0.5\nParameter;WeightToMass;0.25\nParameter;AutoSingularityConstr;No\nParameter;"
@@ -216,14 +215,14 @@ TEST_CASE("a parameter has the value of the last PARAM card, else the default of
     // a name the catalogue does not know has the value of its card, or nothing
     CHECK(parameterValue(model, "MYPARAM")->card.integerValue == 7);
     CHECK_FALSE(parameterValue(model, "OTHER").has_value());
-    // a known parameter with no default in the format reference has nothing either
+    // a known parameter with no default in the format has nothing either
     CHECK_FALSE(parameterValue(model, "OutputMaxRatio").has_value());
     // a word parameter without a default: the word of its card, or nothing
     const Model declared = readModelText("Parameter;GeometryDeclarations;Given\n");
     CHECK(declared.diagnostics().diagnostics().empty());
     CHECK(parameterValue(declared, "GeometryDeclarations")->card.textValue == "Given");
     CHECK_FALSE(parameterValue(model, "GeometryDeclarations").has_value());
-    // no PARAM at all
+    // no Parameter at all
     const Model empty = readModelText("Node;1;;0.;0.;0.\n");
     CHECK(realParameter(empty, "WeightToMass") == 1.0);
     CHECK(parameterValue(empty, "HeatStaticAnalysis")->card.textValue == "No");

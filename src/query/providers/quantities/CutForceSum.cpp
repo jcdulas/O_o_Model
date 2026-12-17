@@ -100,7 +100,7 @@ CutForceSum::Plan CutForceSum::plan(const NodePointForceTable& table, const CutD
         const std::span<const std::uint32_t> rows = layout.rowsAt(node);
         if (rows.empty())
         {
-            uncounted.emplace("GRID", node);
+            uncounted.emplace("Node", node);
             continue;
         }
         Term term;
@@ -165,7 +165,7 @@ CutForceSum::Plan CutForceSum::plan(const NodePointForceTable& table, const CutD
         }
     }
 
-    // the elements of the side on the cut that GPFORCE gives nothing for
+    // the elements of the side on the cut that NodeForceOutput gives nothing for
     for (const CutSideElement& element : cut.sideElementsAtCut)
         if (!layout.elements.contains(element.id) && !(element.damper && table.isStatic()))
             uncounted.emplace(element.card, element.id);
@@ -179,7 +179,7 @@ CutForceSum::Plan CutForceSum::plan(const NodePointForceTable& table, const CutD
     // it cannot count (a grid point of the cut without rows alone says nothing of the side)
     plan.hasRows =
         plan.nodeCount > 0 || !connections.empty() ||
-        std::any_of(uncounted.begin(), uncounted.end(), [](const auto& item) { return item.first != "GRID"; });
+        std::any_of(uncounted.begin(), uncounted.end(), [](const auto& item) { return item.first != "Node"; });
     return plan;
 }
 

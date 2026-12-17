@@ -1,27 +1,27 @@
 // Checks of the shell, plate, plane, axisymmetric and solid elements: variants, field positions, blank
 // edge points, defaults and references.
 
-#include "oor/model/cards/elements/axisymQuad/AxisymQuadTable.hpp"
 #include "oor/model/cards/elements/axisymQuad4/AxisymQuad4Table.hpp"
 #include "oor/model/cards/elements/axisymQuad8/AxisymQuad8Table.hpp"
+#include "oor/model/cards/elements/axisymQuad9/AxisymQuad9Table.hpp"
 #include "oor/model/cards/elements/axisymTria/AxisymTriaTable.hpp"
-#include "oor/model/cards/elements/axisymTria6/AxisymTria6Table.hpp"
-#include "oor/model/cards/elements/planeStrainTria3/PlaneStrainTria3Table.hpp"
+#include "oor/model/cards/elements/axisymTria6InlineMat/AxisymTria6InlineMatTable.hpp"
 #include "oor/model/cards/elements/planeStrainQuad4/PlaneStrainQuad4Table.hpp"
-#include "oor/model/cards/elements/planeStrainTria6/PlaneStrainTria6Table.hpp"
 #include "oor/model/cards/elements/planeStrainQuad8/PlaneStrainQuad8Table.hpp"
-#include "oor/model/cards/elements/planeStressTria3/PlaneStressTria3Table.hpp"
+#include "oor/model/cards/elements/planeStrainTria3/PlaneStrainTria3Table.hpp"
+#include "oor/model/cards/elements/planeStrainTria6/PlaneStrainTria6Table.hpp"
 #include "oor/model/cards/elements/planeStressQuad4/PlaneStressQuad4Table.hpp"
-#include "oor/model/cards/elements/planeStressTria6/PlaneStressTria6Table.hpp"
 #include "oor/model/cards/elements/planeStressQuad8/PlaneStressQuad8Table.hpp"
-#include "oor/model/cards/elements/solidPyramid/SolidPyramidTable.hpp"
-#include "oor/model/cards/elements/shellQuad8/ShellQuad8Table.hpp"
-#include "oor/model/cards/elements/shellQuad4Drilling/ShellQuad4DrillingTable.hpp"
+#include "oor/model/cards/elements/planeStressTria3/PlaneStressTria3Table.hpp"
+#include "oor/model/cards/elements/planeStressTria6/PlaneStressTria6Table.hpp"
 #include "oor/model/cards/elements/rod2/Rod2Table.hpp"
 #include "oor/model/cards/elements/rod2InlineSection/Rod2InlineSectionTable.hpp"
 #include "oor/model/cards/elements/shearPanel4/ShearPanel4Table.hpp"
-#include "oor/model/cards/elements/shellTria6/ShellTria6Table.hpp"
+#include "oor/model/cards/elements/shellQuad4Drilling/ShellQuad4DrillingTable.hpp"
+#include "oor/model/cards/elements/shellQuad8/ShellQuad8Table.hpp"
 #include "oor/model/cards/elements/shellTria3Drilling/ShellTria3DrillingTable.hpp"
+#include "oor/model/cards/elements/shellTria6/ShellTria6Table.hpp"
+#include "oor/model/cards/elements/solidPyramid/SolidPyramidTable.hpp"
 #include "oor/model/cards/elements/tube2/Tube2Table.hpp"
 #include "oor/model/references/ReferenceChecker.hpp"
 #include "support/ModelTestSupport.hpp"
@@ -114,7 +114,7 @@ TEST_CASE("ShellTria6 and ShellQuad8 refer to their property, their grid points 
           "[model][cards]")
 {
     Model model = readBulk("ShellTria6;1;3;34;36;76;;53\nShellQuad8;2;3;1;2;3;4;;;;;;;;;;9");
-    // PID 3, nodes 34 36 76 53 (and 1 2 3 4), no coordinate system on the first.
+    // propId 3, nodes 34 36 76 53 (and 1 2 3 4), no coordinate system on the first.
     RecordingVisitor tria;
     model.table<ShellTria6Table>().visitReferences(0, tria);
     REQUIRE(tria.fields.front() == "propId");
@@ -129,7 +129,7 @@ TEST_CASE("ShellTria6 and ShellQuad8 refer to their property, their grid points 
     REQUIRE(unresolvedIn(model) == 2 + 8 + 1);
 }
 
-TEST_CASE("ShellQuad8 lists the corner thicknesses before THETA, ZOFFS and TFLAG", "[model][cards]")
+TEST_CASE("ShellQuad8 lists the corner thicknesses before materialAngle, offset and thicknessFlag", "[model][cards]")
 {
     const Model model = readBulk(
         "ShellQuad8;1;3;34;36;78;76;35;53;58;77;0.115;0.035;0.04;0.035;25.;;0.04;1\n"
@@ -150,15 +150,17 @@ TEST_CASE("the corners of ShellTria6 and ShellQuad8 are required and every point
 {
     REQUIRE_THROWS_AS(readBulk("ShellTria6;1;3;1;2"), base::DeckError);
     REQUIRE_THROWS_AS(readBulk("ShellTria6;1;3;1;2;3;3"), base::DeckError);
-    REQUIRE_THROWS_AS(readBulk("ShellTria6;1;3;1;2;3;;;;;;;;;;2"), base::DeckError); // TFLAG 2
-    REQUIRE_THROWS_AS(readBulk("ShellTria6;1;;1;2;3"), base::DeckError);             // PID is required
+    REQUIRE_THROWS_AS(readBulk("ShellTria6;1;3;1;2;3;;;;;;;;;;2"), base::DeckError); // thicknessFlag 2
+    REQUIRE_THROWS_AS(readBulk("ShellTria6;1;;1;2;3"), base::DeckError);             // propId is required
     REQUIRE_THROWS_AS(readBulk("ShellQuad8;1;3;1;2;3"), base::DeckError);
     REQUIRE_THROWS_AS(readBulk("ShellQuad8;1;3;1;2;3;4;5;5"), base::DeckError);
     REQUIRE_NOTHROW(readBulk("ShellQuad8;1;3;1;2;3;4;0;0"));
 }
 
-TEST_CASE("ShellQuad4Drilling and ShellTria3Drilling are the plate elements of ShellQuad4 and ShellTria3 with PID "
-          "defaulting to EID", "[model][cards]")
+TEST_CASE(
+    "ShellQuad4Drilling and ShellTria3Drilling are the plate elements of ShellQuad4 and ShellTria3 with propId "
+    "defaulting to id",
+    "[model][cards]")
 {
     const Model model = readBulk(
         "ShellQuad4Drilling;1;;1;2;3;4;30.;;0.5;1;0.1;0.2;0.3;0.4\n"
@@ -178,7 +180,7 @@ TEST_CASE("ShellQuad4Drilling and ShellTria3Drilling are the plate elements of S
     REQUIRE(full.cornerThickness == std::array<double, 3>{1.94, 1.98, 2.02});
 }
 
-TEST_CASE("ShearPanel4 and Tube2 default PID to EID", "[model][cards]")
+TEST_CASE("ShearPanel4 and Tube2 default propId to id", "[model][cards]")
 {
     const Model model = readBulk("ShearPanel4;3;;2;6;4;8\nTube2;4;;1;2");
     REQUIRE(cardAt<ShearPanel4Table>(model).propId == 3);
@@ -212,40 +214,41 @@ TEST_CASE("Rod2InlineSection is an element with its own material, area and const
     REQUIRE(unresolvedIn(model) == 3 + 3);
 }
 
-TEST_CASE("AxisymTria6 has its corners in G1, G3 and G5 and a material instead of a property", "[model][cards]")
+TEST_CASE("AxisymTria6InlineMat has its corners in node1, node3 and node5 and a material instead of a property",
+          "[model][cards]")
 {
-    Model model = readBulk("AxisymTria6;1;888;14;;16;;26\nAxisymTria6;2;888;14;15;16;25;26;36;7.5");
-    REQUIRE(cardAt<AxisymTria6Table>(model, 0).nodes == std::array<base::EntityId, 6>{14, 0, 16, 0, 26, 0});
-    REQUIRE(cardAt<AxisymTria6Table>(model, 0).thetaInDegrees == 0.0);
-    REQUIRE(cardAt<AxisymTria6Table>(model, 1).thetaInDegrees == 7.5);
-    REQUIRE(cardAt<AxisymTria6Table>(model, 1).matId == 888);
-    REQUIRE_THROWS_AS(readBulk("AxisymTria6;1;888;14;15;16;25"), base::DeckError);
-    REQUIRE_THROWS_AS(readBulk("AxisymTria6;1;888;14;;16;;26;26"), base::DeckError);
+    Model model = readBulk("AxisymTria6InlineMat;1;888;14;;16;;26\nAxisymTria6InlineMat;2;888;14;15;16;25;26;36;7.5");
+    REQUIRE(cardAt<AxisymTria6InlineMatTable>(model, 0).nodes == std::array<base::EntityId, 6>{14, 0, 16, 0, 26, 0});
+    REQUIRE(cardAt<AxisymTria6InlineMatTable>(model, 0).thetaInDegrees == 0.0);
+    REQUIRE(cardAt<AxisymTria6InlineMatTable>(model, 1).thetaInDegrees == 7.5);
+    REQUIRE(cardAt<AxisymTria6InlineMatTable>(model, 1).matId == 888);
+    REQUIRE_THROWS_AS(readBulk("AxisymTria6InlineMat;1;888;14;15;16;25"), base::DeckError);
+    REQUIRE_THROWS_AS(readBulk("AxisymTria6InlineMat;1;888;14;;16;;26;26"), base::DeckError);
     RecordingVisitor visitor;
-    model.table<AxisymTria6Table>().visitReferences(0, visitor);
+    model.table<AxisymTria6InlineMatTable>().visitReferences(0, visitor);
     REQUIRE(visitor.fields.front() == "matId");
     REQUIRE(visitor.targets.front() == ReferenceTarget::Material);
     REQUIRE(countOf(visitor.fields, "nodes") == 3);
 }
 
-TEST_CASE("AxisymTria and AxisymQuad take an angle or a material system, with corners and optional points",
+TEST_CASE("AxisymTria and AxisymQuad9 take an angle or a material system, with corners and optional points",
           "[model][cards]")
 {
     const Model model = readBulk(
         "AxisymTria;1;205;34;76;78;46;47;48;30.\n"
         "AxisymTria;2;205;34;76;78;;;;;7\n"
-        "AxisymQuad;3;205;34;76;78;35;46;47;48;49;51;30.\n"
-        "AxisymQuad;4;205;34;76;78;35;;;;;;;7");
+        "AxisymQuad9;3;205;34;76;78;35;46;47;48;49;51;30.\n"
+        "AxisymQuad9;4;205;34;76;78;35;;;;;;;7");
     REQUIRE(cardAt<AxisymTriaTable>(model, 0).nodes == std::array<base::EntityId, 6>{34, 76, 78, 46, 47, 48});
     REQUIRE(cardAt<AxisymTriaTable>(model, 0).thetaInDegrees == 30.0);
     REQUIRE(cardAt<AxisymTriaTable>(model, 1).matFrameId == 7);
     REQUIRE(cardAt<AxisymTriaTable>(model, 1).nodes == std::array<base::EntityId, 6>{34, 76, 78, 0, 0, 0});
-    const AxisymQuadCard full = cardAt<AxisymQuadTable>(model, 0);
+    const AxisymQuad9Card full = cardAt<AxisymQuad9Table>(model, 0);
     REQUIRE(full.nodes == std::array<base::EntityId, 9>{34, 76, 78, 35, 46, 47, 48, 49, 51});
     REQUIRE(full.thetaInDegrees == 30.0);
-    REQUIRE(cardAt<AxisymQuadTable>(model, 1).matFrameId == 7);
+    REQUIRE(cardAt<AxisymQuad9Table>(model, 1).matFrameId == 7);
     REQUIRE_THROWS_AS(readBulk("AxisymTria;1;205;34;76"), base::DeckError);
-    REQUIRE_THROWS_AS(readBulk("AxisymQuad;1;205;34;76;78"), base::DeckError);
+    REQUIRE_THROWS_AS(readBulk("AxisymQuad9;1;205;34;76;78"), base::DeckError);
 }
 
 TEST_CASE("SolidPyramid has five corners and up to eight edge points", "[model][cards]")
@@ -258,12 +261,13 @@ TEST_CASE("SolidPyramid has five corners and up to eight edge points", "[model][
     REQUIRE(some.nodes == std::array<base::EntityId, 13>{15, 16, 17, 18, 40, 21, 0, 0, 24, 0, 32});
     REQUIRE(some.hasEdgeNodes());
     REQUIRE_THROWS_AS(readBulk("SolidPyramid;1;2;86;121;93;33"), base::DeckError);    // the apex is required
-    REQUIRE_THROWS_AS(readBulk("SolidPyramid;1;;86;121;93;33;178"), base::DeckError); // PID is required
+    REQUIRE_THROWS_AS(readBulk("SolidPyramid;1;;86;121;93;33;178"), base::DeckError); // propId is required
     REQUIRE_THROWS_AS(readBulk("SolidPyramid;1;2;86;121;93;33;178;86"), base::DeckError);
 }
 
-TEST_CASE("the plane strain and plane stress elements of another implementation read THETA after their grid points",
-          "[model][cards]")
+TEST_CASE(
+    "the plane strain and plane stress elements of another implementation read materialAngle after their grid points",
+    "[model][cards]")
 {
     const Model model = readBulk(
         "PlaneStrainTria3;1;;1;2;3;20.\n"
@@ -284,7 +288,7 @@ TEST_CASE("the plane strain and plane stress elements of another implementation 
     REQUIRE(cardAt<PlaneStressTria6Table>(model).thetaInDegrees == 12.0);
     REQUIRE(cardAt<PlaneStressQuad8Table>(model).thetaInDegrees == 10.0);
     REQUIRE_THROWS_AS(readBulk("PlaneStrainTria6;1;;1;2;3"),
-                      base::DeckError); // PID is required for the six and eight node ones
+                      base::DeckError); // propId is required for the six and eight node ones
     REQUIRE_THROWS_AS(readBulk("PlaneStrainQuad8;1;;1;2;3;4"), base::DeckError);
 }
 
@@ -304,7 +308,7 @@ TEST_CASE("PlaneStressTria3 and PlaneStressQuad4 carry a thickness flag and corn
             std::array<double, 3>{-1.0, -1.0, -1.0});
 }
 
-TEST_CASE("AxisymQuad4 and AxisymQuad8 need a property and read THETA", "[model][cards]")
+TEST_CASE("AxisymQuad4 and AxisymQuad8 need a property and read materialAngle", "[model][cards]")
 {
     const Model model =
         readBulk("AxisymQuad4;1;205;34;76;78;35;15.\nAxisymQuad8;2;205;34;76;78;35;46;47;48;49;15.");

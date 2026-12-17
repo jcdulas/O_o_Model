@@ -6,7 +6,8 @@ namespace oor::model
 namespace
 {
 
-// ID1 C1 ID2 C2 ID3 C3 ID4 C4 on the first line, then the same pairs on the continuation lines.
+// node1 components1 node2 components2 node3 components3 node4 components4 on the first line, then the same pairs on the
+// continuation lines.
 constexpr DofPairLayout LAYOUT{1, 4};
 
 } // namespace

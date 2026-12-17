@@ -14,7 +14,7 @@ constexpr int LAST_UNUSED_FIELD = 8;
 constexpr int FIRST_CONTINUED_FIELD = 9;
 
 // The field of the module of term `index` (its point, component and coefficient follow it): the first term is next to
-// the SID, the others follow each other from the first field of the continuation line.
+// the id, the others follow each other from the first field of the continuation line.
 constexpr int firstFieldOf(std::size_t index) noexcept
 {
     if (index == 0)
@@ -49,7 +49,7 @@ std::optional<ModuleMultiPointConstrCard> ModuleMultiPointConstrFormat::read(Fie
         term.point.module = reader.integer(first, "moduleId", 0);
         term.point.id = reader.requiredInteger(first + 1, "node");
         term.component = reader.integer(first + 2, "components", 0);
-        // format reference: Aj is 0.0 when blank, except A1, which must be given and not be zero.
+        // format: coefficient<j> is 0.0 when blank, except coefficient1, which must be given and not be zero.
         term.coefficient = card.terms.empty() ? reader.requiredReal(first + 3, "coefficient1")
                                               : reader.real(first + 3, "coefficient", 0.0);
         card.terms.push_back(term);

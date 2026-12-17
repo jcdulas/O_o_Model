@@ -8,7 +8,7 @@ namespace oor::model
 namespace
 {
 
-// PS is a list of the digits 1 to 6 with no repeat ("123456", "3", "246").
+// permanentConstraints is a list of the digits 1 to 6 with no repeat ("123456", "3", "246").
 bool isValidPermanentConstraint(std::int32_t digits)
 {
     if (digits == 0)
@@ -106,7 +106,7 @@ void AxisymFluidRingNodeTable::visitReferences(std::uint32_t row, ReferenceVisit
     if (const base::EntityId displacementFrame = m_displacementFrameId.get(row); displacementFrame > 0)
         m_displacementFrameId.set(row,
                                   visitor.visit("displacementFrameId", ReferenceTarget::Coordinate, displacementFrame));
-    // IDF names an AxisymFluidRing entry, a point of the node ID space.
+    // fluidPointId names an AxisymFluidRing entry, a point of the node ID space.
     if (const base::EntityId fluidPoint = m_fluidPointId.get(row); fluidPoint > 0)
         m_fluidPointId.set(row, visitor.visit("fluidPointId", ReferenceTarget::Node, fluidPoint));
 }

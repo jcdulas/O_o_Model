@@ -19,10 +19,10 @@ struct EulerCyclicFlowBoundaryFormat
     static void write(const EulerCyclicFlowBoundaryCard& card, FieldWriter& writer);
 };
 
-// All the EulerCyclicFlowBoundary cards. The FID is unique among them (IdSpace::PerCardType, category Other: no typed
-// card names it). The format says a TransientTableLoad1 must name the number, so the table says it defines excitation
-// IDs (CardTable::definesExcitationIds). The BCID names a set of ContactSegment cards (ContactSurface), the MESH an
-// Euler mesh and the TID a TableDynamic1. The cards are kept whole (CardRows) next to their ID.
+// All the EulerCyclicFlowBoundary cards. The id is unique among them (IdSpace::PerCardType, category Other: no typed
+// card names it). The format says a TransientTableLoad must name the number, so the table says it defines excitation
+// IDs (CardTable::definesExcitationIds). The contactBodyId names a set of ContactSegment cards (ContactSurface), the
+// meshId an Euler mesh and the tableId a TableDynamic. The cards are kept whole (CardRows) next to their ID.
 class EulerCyclicFlowBoundaryTable final : public TypedTable<EulerCyclicFlowBoundaryTable, EulerCyclicFlowBoundaryCard>
 {
 public:

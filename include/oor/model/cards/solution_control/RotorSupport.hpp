@@ -15,15 +15,16 @@
 namespace oor::model
 {
 
-// The words of a speed unit field, in the order of RotorSpeedUnit (the enumeration RotordynamicParams already has): RPM
-// is revolutions per minute, FREQ revolutions (cycles) per unit time.
+// The words of a speed unit field, in the order of RotorSpeedUnit (the enumeration RotordynamicParams already has):
+// RevolutionsPerMinute is revolutions per minute, FreqList revolutions (cycles) per unit time.
 inline constexpr std::array<std::string_view, 2> ROTOR_SPEED_UNIT_WORDS{"RevolutionsPerMinute", "Frequency"};
 
 // Visits the ID of a rotor (ReferenceTarget::Rotor: a RotorLineNodes, RotorModel3D, RotorAxisym or RotorSuperelement)
-// and stores what the visitor returns. The cards that say in which superelement the rotor is defined (ROTRSEID of a
-// RotorRelativeSpin, a RotorTransientSpin and an RotordynamicParams, the REFROTSE and NFROTSEi of a
-// SuperelementReferenceRotor) do not look it up when that number is not 0: the rotor is then a card of the part of the
-// superelement, not of the residual structure the visitor walks. A blank field (0) is not visited.
+// and stores what the visitor returns. The cards that say in which superelement the rotor is defined
+// (rotorSuperelementId of a RotorRelativeSpin, a RotorTransientSpin and a RotordynamicParams, the
+// referenceSuperelementId and nonFollowingSuperelementIds<i> of a SuperelementReferenceRotor) do not look it up when
+// that number is not 0: the rotor is then a card of the part of the superelement, not of the residual structure the
+// visitor walks. A blank field (0) is not visited.
 inline void visitRotor(ReferenceVisitor& visitor, std::string_view field, base::EntityId& rotorId,
                        std::int32_t superelement)
 {

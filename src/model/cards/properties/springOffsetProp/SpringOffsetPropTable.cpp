@@ -40,16 +40,16 @@ std::optional<CardProblem> SpringOffsetPropFormat::check(const SpringOffsetPropC
     if (const auto problem = checkRequiredId(card.id, "id"))
         return problem;
     if (card.loadingTableId < 0)
-        return CardProblem{"card.bad-id",
-                           std::string(CardProblem::FIELD) + " must be the positive ID of a " +
-                               CardProblem::cardNamed("TableDynamic1"),
-                           "loadingTableId"};
+        return CardProblem{
+            "card.bad-id",
+            std::string(CardProblem::FIELD) + " must be the positive ID of a " + CardProblem::cardNamed("TableDynamic"),
+            "loadingTableId"};
     if (card.unloadingTableId < 0)
         return CardProblem{"card.bad-id", std::string(CardProblem::FIELD) + " must be the positive ID of a table",
                            "unloadingTableId"};
     if (card.isLinear())
     {
-        // With K, LOAD and UNLOAD are not allowed.
+        // With stiffness, loadingTableId and unloadingTableId are not allowed.
         if (card.loadingTableId != 0)
             return CardProblem{"card.bad-value",
                                std::string(CardProblem::FIELD) + " is not allowed when " +
@@ -66,7 +66,8 @@ std::optional<CardProblem> SpringOffsetPropFormat::check(const SpringOffsetPropC
             return problem;
         return checkOptionalReal(card.compressiveFailureForce, "compressiveFailureForce", RealRule::Positive);
     }
-    // With LOAD, K, FAILMTF and FAILMCF are not allowed, and the failure forces need K besides.
+    // With loadingTableId, stiffness, tensileFailureForce and compressiveFailureForce are not allowed, and the failure
+    // forces need stiffness besides.
     if (card.loadingTableId == 0)
         return CardProblem{"card.missing-field",
                            "the card needs " + CardProblem::fieldNamed("stiffness") + " (a linear spring) or " +
@@ -149,7 +150,7 @@ void SpringOffsetPropTable::keepRows(const std::vector<std::uint32_t>& rows)
 void SpringOffsetPropTable::visitReferences(std::uint32_t row, ReferenceVisitor& visitor)
 {
     // Both curves are force against displacement tables of the dynamic table space (see the comment of the card for
-    // the TABLExx of UNLOAD).
+    // the TABLExx of unloadingTableId).
     if (const base::EntityId loadingTableId = m_loadingTableId.get(row); loadingTableId > 0)
         m_loadingTableId.set(row, visitor.visit("loadingTableId", ReferenceTarget::DynamicTable, loadingTableId));
     if (const base::EntityId unloadingTableId = m_unloadingTableId.get(row); unloadingTableId > 0)

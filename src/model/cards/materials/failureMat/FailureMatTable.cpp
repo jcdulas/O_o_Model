@@ -15,7 +15,8 @@ namespace oor::model
 namespace
 {
 
-// The values of the PF line: A1, the residual stiffness, then A2 to A5.
+// The values of the ProgressiveFailure line: residualStiffness, the residual stiffness, then degradationParameter2 to
+// degradationParameter5.
 constexpr const char* PROGRESSIVE_FAILURE_NAMES[FailureMatCard::PROGRESSIVE_FAILURE_VALUES] = {
     "residualStiffness", "degradationParameter2", "degradationParameter3", "degradationParameter4",
     "degradationParameter5"};
@@ -25,15 +26,16 @@ constexpr int BLOCK_FIELDS = 3 * LINE; // the three lines of a criterion
 
 constexpr int CRITERIA[] = {1, 2, 3, 4, 5, 7, 8, 10, 11, 13};
 
-// The SOL 700 criteria (the SOL 700 form of FailureMat in the format reference): 101 maximum equivalent stress, 102
+// The SOL 700 criteria (the SOL 700 form of FailureMat in the format): 101 maximum equivalent stress, 102
 // Johnson-Cook, 103 maximum plastic strain, 104 maximum pressure, 105 CAP.
 constexpr int FIRST_EXPLICIT_CRITERION = 101;
 constexpr int LAST_EXPLICIT_CRITERION = 105;
 constexpr int JOHNSON_COOK = 102;
 constexpr int CAP = 105;
 
-// The V values (by index) that the format of the SOL 700 form requires: MES (101), MPS (103), PRS (104), and ALPHA,
-// THETA, GAMMA, BETA, R, D and W (105). The others have defaults.
+// The criterionValue values (by index) that the format of the SOL 700 form requires: maxEquivalentStress (101),
+// maxPlasticStrain (103), maxPressure (104), and capAlpha, capTheta, capGamma, capBeta, capShapeRatio,
+// capHardeningExponent and strainLimit (105). The others have defaults.
 constexpr std::size_t CAP_REQUIRED[] = {0, 1, 2, 3, 4, 5, 8};
 
 bool is(std::string_view text, std::string_view word)
@@ -62,7 +64,8 @@ bool isExplicitCriterion(int code)
 }
 
 // The cell of a SOL 700 criterion that holds a word instead of a number, as the index into FailureMatCriterion::words,
-// or -1: MTH sits in the cell of V11 for 102; TYPE in the cell of V12 and IterativeSolverOptions in that of W1 for 105.
+// or -1: method sits in the cell of criterionValue11 for 102; TYPE in the cell of criterionValue12 and
+// IterativeSolverOptions in that of strainLimit1 for 105.
 int vWordIndex(int criterion, std::size_t vIndex)
 {
     if (criterion == JOHNSON_COOK && vIndex == 10)
@@ -101,8 +104,9 @@ bool allFinite(const std::array<std::optional<double>, N>& values)
     return true;
 }
 
-// The fields of the criterion that starts at `first` (the field of "CRI"): the V values of the first line, then V7 to
-// V9, FIND, V10 to V12 and W1 of the second, then W2 to W9 of the third.
+// The fields of the criterion that starts at `first` (the field of "criteria"): the criterionValue values of the first
+// line, then criterionValue7 to criterionValue9, failureIndexScale, criterionValue10 to criterionValue12 and
+// strainLimit1 of the second, then strainLimit2 to strainLimit9 of the third.
 int vField(int first, std::size_t index)
 {
     if (index < 6)
@@ -226,8 +230,8 @@ std::optional<FailureMatCard> FailureMatFormat::read(FieldReader& reader)
 namespace
 {
 
-// The rules of the SOL 700 form: one criterion only, no ITYPE and no PF line, the values the format requires, and the
-// words of the word cells. Nothing for the other criteria.
+// The rules of the SOL 700 form: one criterion only, no degradationKind and no ProgressiveFailure line, the values the
+// format requires, and the words of the word cells. Nothing for the other criteria.
 std::optional<CardProblem> checkExplicitForm(const FailureMatCard& card)
 {
     const bool anyExplicit =

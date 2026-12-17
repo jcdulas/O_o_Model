@@ -35,7 +35,7 @@ struct ColumnEditability
 {
     bool editable = false;
     // The column is a position in the basic system of grid points (x, y, z, xyzGlobal); `apply` converts it back to
-    // the CP system of each node.
+    // the positionFrameId system of each node.
     bool position = false;
     std::string reason; // why not, when it is not editable
     // Card types of the table whose cards cannot take this column (an editable column of a table of several card

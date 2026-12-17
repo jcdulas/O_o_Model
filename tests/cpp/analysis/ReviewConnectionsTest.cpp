@@ -122,8 +122,8 @@ TEST_CASE("a fastener near a large plate pierces the element under its location"
 
 TEST_CASE("a point of a RigidSpline with blank components is independent", "[analysis][connections]")
 {
-    // G1 = 1, G2 = 2 with blank components, G3 = 3 with the components 123456, G4 = 4: the two ends and the point 2
-    // are independent with their six components, the point 3 has its six components dependent.
+    // node1 = 1, node2 = 2 with blank components, node3 = 3 with the components 123456, node4 = 4: the two ends and the
+    // point 2 are independent with their six components, the point 3 has its six components dependent.
     const model::Model model =
         readModelText("Node;1;;0.;0.;0.\nNode;2;;1.;0.;0.\nNode;3;;2.;0.;0.\nNode;4;;3.;0.;0.\n"
                       "RigidSpline;74;;1;2;;3;123456;4\n");
@@ -156,7 +156,8 @@ TEST_CASE("a contact face whose first two corners coincide meets the grid points
         "Node;21;;0.;0.;1.\nNode;22;;0.;0.;1.\nNode;23;;1.;0.;1.\n"
         "ShellTria3;3;3;21;22;23\n"
         "ContactElemSurface;1;3\nContactElemSurface;2;2\n"
-        "ContactBody1;1;;ThreeDimensional;Deformable;1\nContactBody1;2;;ThreeDimensional;Deformable;2\n"
+        "ContactBodyWithParams;1;;ThreeDimensional;Deformable;1\nContactBodyWithParams;2;;ThreeDimensional;Deformable;"
+        "2\n"
         "ContactPair;5;;;2;1\n";
     const model::Model model = readModelText(deck);
     const auto search = analysis::ContactSearch::compute(model, std::nullopt);

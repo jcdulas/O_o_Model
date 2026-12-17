@@ -5,21 +5,21 @@
 #include "oor/base/ids/IdRangeExpansion.hpp"
 #include "oor/model/cards/elements/bar2/Bar2Table.hpp"
 #include "oor/model/cards/elements/beam2/Beam2Table.hpp"
-#include "oor/model/cards/elements/shellQuad4/ShellQuad4Table.hpp"
-#include "oor/model/cards/elements/shellQuad8/ShellQuad8Table.hpp"
-#include "oor/model/cards/elements/shellQuad4Drilling/ShellQuad4DrillingTable.hpp"
-#include "oor/model/cards/elements/planeStrainQuad/PlaneStrainQuadTable.hpp"
+#include "oor/model/cards/elements/planeStrainQuad9/PlaneStrainQuad9Table.hpp"
 #include "oor/model/cards/elements/rod2/Rod2Table.hpp"
 #include "oor/model/cards/elements/rod2InlineSection/Rod2InlineSectionTable.hpp"
 #include "oor/model/cards/elements/shearPanel4/ShearPanel4Table.hpp"
+#include "oor/model/cards/elements/shellQuad4/ShellQuad4Table.hpp"
+#include "oor/model/cards/elements/shellQuad4Drilling/ShellQuad4DrillingTable.hpp"
+#include "oor/model/cards/elements/shellQuad8/ShellQuad8Table.hpp"
 #include "oor/model/cards/elements/shellTria3/ShellTria3Table.hpp"
-#include "oor/model/cards/elements/shellTria6/ShellTria6Table.hpp"
 #include "oor/model/cards/elements/shellTria3Drilling/ShellTria3DrillingTable.hpp"
+#include "oor/model/cards/elements/shellTria6/ShellTria6Table.hpp"
 #include "oor/model/cards/elements/tube2/Tube2Table.hpp"
 #include "oor/model/cards/properties/nonStructMass/NonStructMassTable.hpp"
-#include "oor/model/cards/properties/nonStructMass1/NonStructMass1Table.hpp"
+#include "oor/model/cards/properties/nonStructMassList/NonStructMassListTable.hpp"
 #include "oor/model/cards/properties/nonStructMassLumped/NonStructMassLumpedTable.hpp"
-#include "oor/model/cards/properties/nonStructMassLumped1/NonStructMassLumped1Table.hpp"
+#include "oor/model/cards/properties/nonStructMassLumpedList/NonStructMassLumpedListTable.hpp"
 #include "oor/model/cards/properties/nonStructMassUnion/NonStructMassUnionTable.hpp"
 
 #include <algorithm>
@@ -35,7 +35,7 @@ namespace oor::analysis
 namespace
 {
 
-// The kinds of element a non-structural mass can be put on, which is also what a property TYPE of the cards means.
+// The kinds of element a non-structural mass can be put on, which is also what a property type of the cards means.
 enum class Family : std::uint8_t
 {
     Shell,      // ShellProp, CompProp, CompPropGlobal: the shells, by area
@@ -45,7 +45,7 @@ enum class Family : std::uint8_t
     Rod,        // RodProp: Rod2
     Tube,       // TubeProp: Tube2
     Bend,       // CurvedBeamProp: CurvedBeam2
-    RodWithProp // Rod2InlineSection (the NSM TYPE Rod2InlineSection)
+    RodWithProp // Rod2InlineSection (the NonStructMass type Rod2InlineSection)
 };
 
 constexpr std::size_t FAMILY_COUNT = 8;
@@ -55,8 +55,8 @@ bool isArea(Family family) noexcept
     return family == Family::Shell || family == Family::Shear;
 }
 
-// What a property TYPE of the cards stands for (a neutral card name); false for a type with no element in the library
-// (ConicalShellProp, CrackTipProp2D).
+// What a property type of the cards stands for (a neutral card name); false for a type with no element in the library
+// (ShellConicalProp, CrackTip2DProp).
 bool familyOfType(const std::string& type, Family& family) noexcept
 {
     if (type == "ShellProp" || type == "CompProp" || type == "CompPropGlobal")
@@ -103,8 +103,8 @@ struct Entry
 };
 
 // A range longer than this is matched by walking the elements of the index rather than by looking its IDs up one by
-// one: "1 THRU 99999999", a common way of writing every element, then costs the number of elements, not of IDs (and a
-// hostile "1 THRU 2147483647" costs no more).
+// one: "1 Through 99999999", a common way of writing every element, then costs the number of elements, not of IDs (and
+// a hostile "1 Through 2147483647" costs no more).
 constexpr std::uint64_t LONG_RUN = 65'536;
 
 bool isLongRun(const model::NonStructMassRun& run)
@@ -139,7 +139,7 @@ public:
         addShells<model::ShellTria6Table>(model, pool, Family::Shell);
         addShells<model::ShellQuad4DrillingTable>(model, pool, Family::Shell);
         addShells<model::ShellTria3DrillingTable>(model, pool, Family::Shell);
-        addShells<model::PlaneStrainQuadTable>(model, pool, Family::Shell);
+        addShells<model::PlaneStrainQuad9Table>(model, pool, Family::Shell);
         addShells<model::ShearPanel4Table>(model, pool, Family::Shear);
         addLines<model::Rod2Table>(model, pool, Family::Rod);
         addLines<model::Tube2Table>(model, pool, Family::Tube);
@@ -299,23 +299,23 @@ std::vector<Entry> entriesOf(const model::Model& model, const std::unordered_set
                     Entry{card.type, true, false, {model::NonStructMassRun{pair.id, pair.id, 1}}, pair.value});
         }
     }
-    if (const model::NonStructMass1Table* table = model.findTable<model::NonStructMass1Table>())
+    if (const model::NonStructMassListTable* table = model.findTable<model::NonStructMassListTable>())
     {
         for (std::uint32_t row = 0; row < table->rows().rowCount(); ++row)
         {
             if (!table->rows().isAlive(row) || !wanted(table->idAtRow(row)))
                 continue;
-            const model::NonStructMass1Card card = table->card(row);
+            const model::NonStructMassListCard card = table->card(row);
             entries.push_back(Entry{card.type, false, card.ids.all, card.ids.runs, card.nonStructMass});
         }
     }
-    if (const model::NonStructMassLumped1Table* table = model.findTable<model::NonStructMassLumped1Table>())
+    if (const model::NonStructMassLumpedListTable* table = model.findTable<model::NonStructMassLumpedListTable>())
     {
         for (std::uint32_t row = 0; row < table->rows().rowCount(); ++row)
         {
             if (!table->rows().isAlive(row) || !wanted(table->idAtRow(row)))
                 continue;
-            const model::NonStructMassLumped1Card card = table->card(row);
+            const model::NonStructMassLumpedListCard card = table->card(row);
             entries.push_back(Entry{card.type, true, card.ids.all, card.ids.runs, card.nonStructMass});
         }
     }
@@ -365,7 +365,7 @@ std::vector<std::size_t> matchedItems(const Entry& entry, const ElementIndex& in
     }
     Family family = Family::Shell;
     if (!familyOfType(entry.type, family))
-        return matched; // ConicalShellProp and CrackTipProp2D: no such element in the library
+        return matched; // ShellConicalProp and CrackTip2DProp: no such element in the library
     if (entry.all)
         return index.family(family);
     for (const model::NonStructMassRun& run : entry.runs)
@@ -408,9 +408,9 @@ std::vector<base::EntityId> NonStructuralMass::setIds(const model::Model& model)
         }
     };
     collect(model.findTable<model::NonStructMassTable>());
-    collect(model.findTable<model::NonStructMass1Table>());
+    collect(model.findTable<model::NonStructMassListTable>());
     collect(model.findTable<model::NonStructMassLumpedTable>());
-    collect(model.findTable<model::NonStructMassLumped1Table>());
+    collect(model.findTable<model::NonStructMassLumpedListTable>());
     collect(model.findTable<model::NonStructMassUnionTable>());
     std::sort(ids.begin(), ids.end());
     ids.erase(std::unique(ids.begin(), ids.end()), ids.end());
@@ -419,9 +419,10 @@ std::vector<base::EntityId> NonStructuralMass::setIds(const model::Model& model)
 
 bool NonStructuralMass::exists(const model::Model& model, base::EntityId set)
 {
-    return hasSet<model::NonStructMassTable>(model, set) || hasSet<model::NonStructMass1Table>(model, set) ||
+    return hasSet<model::NonStructMassTable>(model, set) || hasSet<model::NonStructMassListTable>(model, set) ||
            hasSet<model::NonStructMassLumpedTable>(model, set) ||
-           hasSet<model::NonStructMassLumped1Table>(model, set) || hasSet<model::NonStructMassUnionTable>(model, set);
+           hasSet<model::NonStructMassLumpedListTable>(model, set) ||
+           hasSet<model::NonStructMassUnionTable>(model, set);
 }
 
 std::optional<base::EntityId> NonStructuralMass::selectedByCaseControl(const model::Model& model)
@@ -429,7 +430,7 @@ std::optional<base::EntityId> NonStructuralMass::selectedByCaseControl(const mod
     const model::CaseControl& control = model.control().caseControl;
     for (const model::Subcase& subcase : control.segments())
     {
-        // format reference AUXCASE: what follows selects for an auxiliary model.
+        // the format of AuxiliaryCase: what follows selects for an auxiliary model.
         if (subcase.kind == model::SubcaseKind::AuxiliaryCase)
             break;
         const model::CaseEntry* entry = model::CaseControl::ownCommand(subcase, "NonStructMassSelection");
@@ -444,8 +445,8 @@ NonStructuralMass NonStructuralMass::resolve(const model::Model& model, base::En
     if (!exists(model, set))
     {
         throw MassError("the non-structural mass set " + std::to_string(set) + " is not defined by any " +
-                        std::string("NonStructMass") + ", " + std::string("NonStructMass1") + ", " +
-                        std::string("NonStructMassLumped") + ", " + std::string("NonStructMassLumped1") + " or " +
+                        std::string("NonStructMass") + ", " + std::string("NonStructMassList") + ", " +
+                        std::string("NonStructMassLumped") + ", " + std::string("NonStructMassLumpedList") + " or " +
                         std::string("NonStructMassUnion") + " card");
     }
     NonStructuralMass result;
@@ -491,9 +492,9 @@ NonStructuralMass NonStructuralMass::resolve(const model::Model& model, base::En
         }
         if (areas && lengths)
         {
-            throw MassError(
-                "the lumped non-structural mass of set " + std::to_string(set) + " (" + std::string(entry.type) +
-                ") is shared by line elements and area elements, which the format reference does not allow");
+            throw MassError("the lumped non-structural mass of set " + std::to_string(set) + " (" +
+                            std::string(entry.type) +
+                            ") is shared by line elements and area elements, which the format does not allow");
         }
         if (!(measure > 0.0))
             continue;

@@ -9,31 +9,32 @@
 namespace oor::model
 {
 
-// KMETHOD of a nonlinear static analysis: how the stiffness matrix is updated. The default depends on the solution
-// (AUTO for SOL 106, AUTO or FNT for SOL 400): a blank is kept as "not given".
+// stiffnessMethod of a nonlinear static analysis: how the stiffness matrix is updated. The default depends on the
+// solution (Automatic for SOL 106, Automatic or FullNewtonTangent for SOL 400): a blank is kept as "not given".
 enum class StiffnessMethod : std::uint8_t
 {
     NotGiven, // blank
-    Auto,     // AUTO
+    Auto,     // Automatic
     Iter,     // IterativeSolverOptions
-    Semi,     // SEMI
-    Fnt,      // FNT (SOL 400)
-    Pfnt      // PFNT (SOL 400)
+    Semi,     // Semi
+    Fnt,      // FullNewtonTangent (SOL 400)
+    Pfnt      // PseudoFullNewtonTangent (SOL 400)
 };
 
 // One NonlinearStaticParams card: the iteration strategy of a nonlinear static analysis (selected by
 // NonlinearStaticParams in Case Control).
 //
-// Card layout:
-//   NonlinearStaticParams  ID     NINC    DT  KMETHOD  KSTEP  MAXITER  CONV   INTOUT
-//                          EPSU   EPSP    EPSW   MAXDIV   MAXQN  MAXLS  FSTRESS LSTOL
-//                          MAXBIS          MAXR           RTOLB   MINITER
-// A blank field takes the default of the format reference. The defaults that depend on the solution sequence, which the
-// card does not know, stay "not given" (NINC, KMETHOD, KSTEP, CONV, MINITER), and so do the tolerances EPSU, EPSP and
-// EPSW: when they are blank the tolerances of PARAM,NonlinearTolerance apply, which a value
-// given, even the default 1.0E-2, overrides. A default that follows from this card's own KMETHOD or MAXITER is stored
-// resolved and always written (MAXQN, MAXLS, MAXBIS); the other defaults do not depend on anything and are left blank
-// when written. INTOUT is YES, NO, ALL or (SOL 400) a positive integer, kept as text.
+// Record: NonlinearStaticParams;id;incrementCount;timeStep;stiffnessMethod;stiffnessUpdateStep;maxIterations;
+//     convergenceFlags;intermediateOutput;epsilonU;epsilonP;epsilonW;maxDivergences;maxQuasiNewtonVectors;
+//     maxLineSearches;stressSubincrementFraction;lineSearchTolerance;maxBisections;maxRotationRatio;
+//     rotationTolerance;minIterations
+// A blank field takes the default of the format. The defaults that depend on the solution sequence, which the card does
+// not know, stay "not given" (incrementCount, stiffnessMethod, stiffnessUpdateStep, convergenceFlags, minIterations),
+// and so do the tolerances epsilonU, epsilonP and epsilonW: when they are blank the tolerances of Parameter
+// NonlinearTolerance apply, which a value given, even the default 1.0E-2, overrides. A default that follows from this
+// card's own stiffnessMethod or maxIterations is stored resolved and always written (maxQuasiNewtonVectors,
+// maxLineSearches, maxBisections); the other defaults do not depend on anything and are left blank when written.
+// intermediateOutput is Yes, No, All or (SOL 400) a positive integer, kept as text.
 struct NonlinearStaticParamsCard
 {
     base::EntityId id = 0;
@@ -60,7 +61,7 @@ struct NonlinearStaticParamsCard
 };
 
 // The defaults that follow from the card's own fields (see NonlinearStaticParamsCard).
-// MAXITER, whose sign (the solution continues to the end of the step, SOL 400) does not count here.
+// maxIterations, whose sign (the solution continues to the end of the step, SOL 400) does not count here.
 [[nodiscard]] inline std::int32_t nonlinearStaticParamsDefaultMaxQuasiNewtonVectors(StiffnessMethod method,
                                                                                     std::int32_t maxIterations) noexcept
 {

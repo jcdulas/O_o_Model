@@ -5,7 +5,8 @@
 namespace oor::model
 {
 
-// The fields of a SpringDofInline that a DesignElemRelation1 or DesignElemRelation2 drives, by name: K, GE and S.
+// The fields of a SpringDofInline that a DesignElemRelationLinear or DesignElemRelationEquation drives, by name:
+// stiffness, structuralDamping and stressCoefficient.
 [[nodiscard]] const DesignableCard& springDofInlineDesignFields();
 
 } // namespace oor::model

@@ -19,9 +19,9 @@ namespace oor::analysis
 namespace
 {
 
-// An FRF assembly card that names its component by name: the name must be the COMPNAME of a FrfComponent. A component
-// that is given by its ID is found (or not) by `ref.unresolved`, which cannot see a name: a name is not an ID, so no
-// reference is visited for it. The match ignores the case, as the solver's names do. A FrfConnection,
+// An FRF assembly card that names its component by name: the name must be the componentName of a FrfComponent. A
+// component that is given by its ID is found (or not) by `ref.unresolved`, which cannot see a name: a name is not an
+// ID, so no reference is visited for it. The match ignores the case, as the solver's names do. A FrfConnection,
 // FrfFlexibleConnection, FrfReleasedDofs, FrfSinglePointConstr or an FBA load card whose component is not part of the
 // FBA process is ignored with a warning, so the finding is a warning too (it is the mistake that a misspelt name
 // makes).

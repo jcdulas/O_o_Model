@@ -115,7 +115,8 @@ std::optional<CardProblem> DirectMatrixAeroKFormat::check(const DirectMatrixAero
         if (!std::isfinite(term.real) || !std::isfinite(term.imaginary))
             return CardProblem{"card.bad-value", "a term of the matrix must be a finite number", "realValue"};
         if (!card.imaginary && term.imaginary != 0.0)
-            return CardProblem{"card.bad-value", "a column of a real matrix has no imaginary parts (B is blank)",
+            return CardProblem{"card.bad-value",
+                               "a column of a real matrix has no imaginary parts (imaginaryValue is blank)",
                                "imaginaryValue"};
     }
     return std::nullopt;

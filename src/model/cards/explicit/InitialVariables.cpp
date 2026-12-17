@@ -63,7 +63,7 @@ std::vector<InitialVariable> readInitialVariables(FieldReader& reader, int first
             reader.error("card.missing-field", "a value has no variable name", "variableName");
             break;
         }
-        // The format numbers the pairs NAMEi and VALUEi; the diagnostics say the field of the pair that failed.
+        // The format numbers the pairs name<i> and value<i>; the diagnostics say the field of the pair that failed.
         InitialVariable variable;
         variable.name = std::string(reader.text(field));
         if (holdsTable(mode, variable.name))
@@ -103,7 +103,7 @@ std::optional<CardProblem> checkInitialVariables(const std::vector<InitialVariab
             if (!isTableId(variable.value))
                 return CardProblem{"card.bad-value",
                                    "the value of " + variable.name + " must be the ID of a " +
-                                       CardProblem::cardNamed("TableDynamic1") + " in a radial list",
+                                       CardProblem::cardNamed("TableDynamic") + " in a radial list",
                                    "variableValue"};
         }
         else if (const auto problem = checkReal(variable.value, "variableValue", RealRule::Finite))

@@ -3,8 +3,8 @@
 # O_o_Model test model: water tank with hydrostatic preset (SOL 700)
 #
 # Covers:
-#   - cards: PEULER1 EOSPOL PMINC HYDSTAT PORHYDS EULFOR1 EULFREG COUPLE
-#     LEAKAGE MESH MATDEUL EOSGAM TICEUL1 TICREG SPHERE CYLINDR
+#   - cards: EulerRegionProp PolynomialStateEquation ConstantSpallation EulerHydrostaticPreset PorousHydrostaticBoundary EulerBodyForceSet EulerForceRegion EulerLagrangeCoupling
+#     GasBagLeakage EulerMeshGenerator EulerMat GammaLawStateEquation EulerInitialRegions InitialConditionRegion SphereShape CylinderShape
 #   - solution: SOL 700 (explicit transient: water and air in a multi-material
 #     Euler mesh, coupled to a closed steel tank; gravity, an opening to the
 #     sea, a sideways acceleration of the water)
@@ -550,12 +550,12 @@ ShellQuad4;1532;1;258;89;90;216
 SinglePointConstrList;1;123456;1;4;20;29;38;46;47;50;52;54;91;93;95;97;99;101;103;155;164;173;182;191;200;209;217;218;219;220;221;222;223;224;225;226;227;228;229;230;231;232;233;234;235;236;237
 # Gravity on everything (structure and Euler), constant in time
 GravityLoad;1;;9810.;0.;0.;-1.
-TransientTableLoad1;1;1;;;0;60
-TableDynamic1;60;;;0.;1.;1.;1.;EndTable
+TransientTableLoad;1;1;;;0;60
+TableDynamic;60;;;0.;1.;1.;1.;EndTable
 # ---------------------------------------------------------------- Euler mesh
 # 9 x 5 x 9 hexahedra of 25 mm around the tank (no Euler plane on a wall)
 EulerMeshGenerator;1;Box;;;;;;;-12.5;-12.5;-12.5;225.;125.;225.;9;5;9;;;;Euler;10
-# Multi-material: initial regions (TICEUL1 20), region forces (EULFOR1 30)
+# Multi-material: initial regions (EulerInitialRegions 20), region forces (EulerBodyForceSet 30)
 EulerRegionProp;10;MultiMaterialHydrodynamic;20;30
 # Air (ideal gas) and water (polynomial: bulk modulus, cavitation at -0.1 MPa)
 EulerMat;11;1.2E-12;1
@@ -578,14 +578,14 @@ EulerHydrostaticPreset;1;12;;;100.;50.;100.;0.1
 EulerBodyForceSet;30;31
 EulerForceRegion;1;31;Cylinder;33;12;61;62;62
 CylinderShape;33;100.;50.;-50.;100.;50.;250.;300.
-TableDynamic1;61;;;0.;0.;0.005;2.E+3;0.01;0.;1.;0.;EndTable
-TableDynamic1;62;;;0.;0.;1.;0.;EndTable
+TableDynamic;61;;;0.;0.;0.005;2.E+3;0.01;0.;1.;0.;EndTable
+TableDynamic;62;;;0.;0.;1.;0.;EndTable
 # ---------------------------------------------------------------- coupling
-# The tank holds the Euler materials (COVER = OUTSIDE); hydrostatic preset 1
+# The tank holds the Euler materials (cover = Outside); hydrostatic preset 1
 ContactPropertyRegion;101;1
 EulerLagrangeCoupling;1;101;Outside;On;On;11;;;;;;;;;;;;;1
 # An opening low in the +X wall (Z 0 to 50, under water): the sea outside,
-# at the hydrostatic pressure of HYDSTAT 1
+# at the hydrostatic pressure of EulerHydrostaticPreset 1
 ContactElemSurface;201;1101;Through;1108
 GasBagLeakage;1;11;201;PorousHydrostaticBoundary;1
 PorousHydrostaticBoundary;1

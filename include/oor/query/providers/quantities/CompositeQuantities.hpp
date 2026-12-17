@@ -47,7 +47,7 @@ inline constexpr const char* PLY_TABLE_SWITCH = "stored ply stresses and strains
 // The name that switches off the failure index of the plies matched without the flats of its chain (buildPlyData).
 inline constexpr const char* PLY_FAILURE_SWITCH = "failure index of the plies matched without the flats of the chain";
 
-// The theory a failure index table names, as the margins name it ("TSAI-WU" -> "tsaiWu").
+// The theory a failure index table names, as the margins name it ("TsaiWu-WU" -> "tsaiWu").
 [[nodiscard]] std::string storedTheoryName(const std::string& stored);
 
 // What a failure theory says of one ply: the index at the stresses given, and its two parts, quadratic and linear in
@@ -72,9 +72,11 @@ struct PlyMaterial
     double e2 = 0.0;
     double nu12 = 0.0;
     double g12 = 0.0;
-    bool strainAllowables = false; // OrthoMat2D STRN: the allowables are strains
-    // Hashin: the strengths of the OrthoMat2D HFAIL group (HF1 HF2 HF3 HF4 HF10 HF11: Xt Xc Yt Yc, the in-plane shear
-    // and the transverse shear of the matrix), when the card has it; else Xt ... S above, the transverse shear being S
+    bool strainAllowables = false; // OrthoMat2D strainAllowables: the allowables are strains
+    // Hashin: the strengths of the OrthoMat2D hashinUnidirectional group (hashinUnidirectional1 hashinUnidirectional2
+    // hashinUnidirectional3 hashinUnidirectional4 hashinUnidirectional10 hashinUnidirectional11: Xt Xc Yt Yc, the
+    // in-plane shear and the transverse shear of the matrix), when the card has it; else Xt ... S above, the transverse
+    // shear being S
     std::optional<std::array<double, 6>> hashin;
     // Puck: the inclination parameters p(+) and p(-) of the fracture envelope in the (sigma2, tau21) plane (the
     // values VDI 2014 gives for carbon: 0.35 and 0.30)
@@ -187,10 +189,10 @@ enum class PlyTheory : std::uint8_t
 // = limit (the reserve factor of the theory); NaN when the index is zero.
 [[nodiscard]] double scaleToLimit(const PlyIndex& index, double limit);
 
-// The bonding index of a ply (the solver's failure index for bonding, CompProp SB): its interlaminar shear against the
-// allowable shear of the bond, max(|t1z|, |t2z|) / sb as the solver stores it, or the resultant sqrt(t1z^2 + t2z^2) /
-// sb with `resultant`. NaN for an allowable that is not positive (a blank SB). Linear in the stresses: the strength
-// ratio of the bond is its inverse.
+// The bonding index of a ply (the solver's failure index for bonding, CompProp bondAllowable): its interlaminar shear
+// against the allowable shear of the bond, max(|t1z|, |t2z|) / sb as the solver stores it, or the resultant sqrt(t1z^2
+// + t2z^2) / sb with `resultant`. NaN for an allowable that is not positive (a blank bondAllowable). Linear in the
+// stresses: the strength ratio of the bond is its inverse.
 [[nodiscard]] double bondIndex(double t1z, double t2z, double sb, bool resultant) noexcept;
 
 // The name of a CompProp failure theory as the margins name it ("" for none).
@@ -206,8 +208,8 @@ struct PlyFacts
     std::optional<PlyMaterial> allowables; // the OrthoMat2D of the ply
 };
 
-// The laminate of one element: its plies in stacking order (empty when the set has no model, the element no
-// laminate), the theory of its CompProp or CompPropGlobal ("" when it has none, as the margins name it) and its SB, the
+// The laminate of one element: its plies in stacking order (empty when the set has no model, the element no laminate),
+// the theory of its CompProp or CompPropGlobal ("" when it has none, as the margins name it) and its bondAllowable, the
 // allowable interlaminar shear stress (NaN when blank or none).
 struct LaminateFacts
 {

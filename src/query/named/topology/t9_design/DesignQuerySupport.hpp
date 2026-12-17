@@ -21,9 +21,11 @@
 namespace oor::query
 {
 
-// What the Case Control says about the design: DESOBJ names the response that is the objective (DESOBJ(MIN) and
-// DESOBJ(MAX); MIN when neither is written), DESSUB and DESGLB the sets of constraints a subcase has (a
-// DesignConstrUnion set stands for the DesignConstr sets it adds; DESGLB applies to every subcase).
+// What the Case Control says about the design: DesignObjectiveSelection names the response that is the objective
+// (DesignObjectiveSelection(MIN) and DesignObjectiveSelection(MAX); MIN when neither is written),
+// SubcaseDesignConstrSelection and GlobalDesignConstrSelection the sets of constraints a subcase has (a
+// DesignConstrUnion set stands for the DesignConstr sets it adds; GlobalDesignConstrSelection applies to every
+// subcase).
 struct DesignCase
 {
     std::optional<base::EntityId> objective;
@@ -33,8 +35,9 @@ struct DesignCase
 
 [[nodiscard]] DesignCase readDesignCase(const model::Model& model);
 
-// The DesignConstr sets a DESSUB or DESGLB value selects, ascending: the members of the DesignConstrUnion of that
-// number, and the number itself when a DesignConstr set has it or no DesignConstrUnion does.
+// The DesignConstr sets a SubcaseDesignConstrSelection or GlobalDesignConstrSelection value selects, ascending: the
+// members of the DesignConstrUnion of that number, and the number itself when a DesignConstr set has it or no
+// DesignConstrUnion does.
 [[nodiscard]] std::vector<base::EntityId> selectedConstraintSets(const model::Model& model, base::EntityId selected);
 
 // For each design variable, the relations it moves: the ones that name it, and (through a DesignVarLink) the ones of
@@ -49,9 +52,10 @@ struct RelationDrive
     std::vector<std::size_t> elements; // positions in DrivenCards::elements(), ascending
 };
 
-// Which elements each relation drives: a DVPREL the elements of the property, a DVMREL the elements of the properties
-// that name the material (a laminate ply, a plate), a DVCREL the element it names. The element list is every element
-// of the model.
+// Which elements each relation drives: a DesignPropRelationLinear or DesignPropRelationEquation the elements of the
+// property, a DesignMatRelationLinear or DesignMatRelationEquation the elements of the properties that name the
+// material (a laminate ply, a plate), a DesignElemRelationLinear or DesignElemRelationEquation the element it names.
+// The element list is every element of the model.
 class DrivenCards
 {
 public:
@@ -105,8 +109,9 @@ struct ElementMassList
 };
 [[nodiscard]] ElementMassList massOfEach(const model::Model& model, const CardList& elements, base::ThreadPool* pool);
 
-// The mass of the elements of a list in a model, the structural and non-structural mass of their cards and of the NSM
-// set the Case Control selects, as `element.mass()` gives it; an element whose mass cannot be computed counts nothing.
+// The mass of the elements of a list in a model, the structural and non-structural mass of their cards and of the
+// NonStructMass set the Case Control selects, as `element.mass()` gives it; an element whose mass cannot be computed
+// counts nothing.
 [[nodiscard]] double massOfElements(const model::Model& model, const std::vector<model::CardLocation>& elements,
                                     base::ThreadPool* pool);
 

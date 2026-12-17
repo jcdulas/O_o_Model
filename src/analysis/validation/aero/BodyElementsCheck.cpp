@@ -2,7 +2,7 @@
 #include "oor/analysis/validation/aero/AeroChecks.hpp"
 #include "oor/analysis/validation/engine/ValidationContext.hpp"
 #include "oor/analysis/validation/engine/ValidationSupport.hpp"
-#include "oor/model/cards/aero/aeroBody2/AeroBody2Table.hpp"
+#include "oor/model/cards/aero/aeroBody/AeroBodyTable.hpp"
 
 #include <string>
 
@@ -13,9 +13,9 @@ namespace
 {
 
 // A body needs interference elements and slender body elements to be a body: at least one interference element (format
-// reference) and at least two slender body elements. Each is a number (NSB, NINT) or the points of an
-// AeroFactorList, one more than the elements. A list that does not exist is `ref.unresolved`, one that is too short is
-// reported here (it makes no element).
+// ) and at least two slender body elements. Each is a number (slenderElemCount, interferenceElemCount) or the points of
+// an AeroFactorList, one more than the elements. A list that does not exist is `ref.unresolved`, one that is too short
+// is reported here (it makes no element).
 class BodyElementsCheck final : public ValidationCheck
 {
 public:
@@ -28,9 +28,9 @@ public:
     void run(const ValidationContext& context, FindingSink& sink) const override
     {
         const model::Model& model = context.model();
-        forEachCard<model::AeroBody2Table>(
+        forEachCard<model::AeroBodyTable>(
             model,
-            [&](const model::AeroBody2Card& card, model::CardLocation where)
+            [&](const model::AeroBodyCard& card, model::CardLocation where)
             {
                 const std::optional<std::int64_t> slender =
                     divisionElements(model, card.slenderElemCount, card.slenderListId);

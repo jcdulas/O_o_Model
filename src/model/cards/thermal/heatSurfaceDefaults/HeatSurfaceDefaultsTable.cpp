@@ -21,7 +21,7 @@ std::optional<HeatSurfaceDefaultsCard> HeatSurfaceDefaultsFormat::read(FieldRead
     card.direction1 = reader.optionalReal(10, "direction1");
     card.direction2 = reader.optionalReal(11, "direction2");
     card.direction3 = reader.optionalReal(12, "direction3");
-    requireUnusedBlank(reader, {6}, 12); // the cell between RADMIDB and PID, and the end of the card
+    requireUnusedBlank(reader, {6}, 12); // the cell between backRadiationPropId and propId, and the end of the card
     if (!reader.failed())
         reader.report(check(card));
     return card;

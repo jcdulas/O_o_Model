@@ -16,8 +16,8 @@ namespace
 // A term is a line of its own after the first: the first field of the line is blank, the term's five fields follow and
 // the last two are blank.
 constexpr int FIELDS_PER_LINE = 8;
-constexpr int TERM_FIRST_OFFSET = 1; // the MOD of the term, after the blank first field of its line
-constexpr int TERM_FIELD_COUNT = 5;  // MOD, G, C, A, B
+constexpr int TERM_FIRST_OFFSET = 1; // the moduleId of the term, after the blank first field of its line
+constexpr int TERM_FIELD_COUNT = 5;  // moduleId, node, components, realValue, imaginaryValue
 
 // True when the header fields still hold what a column keeps.
 bool hasHeaderDefaults(const ModuleDirectMatrixCard& card) noexcept
@@ -139,7 +139,8 @@ std::optional<CardProblem> ModuleDirectMatrixFormat::check(const ModuleDirectMat
     }
     if (const auto problem = checkBoundaryModule(card.columnModuleId, "columnModuleId"))
         return problem;
-    // GJ and CJ are ignored when MODJ is a column number (IFO 2 or 9), so a column may leave GJ blank.
+    // nodeJ and componentsJ are ignored when columnModuleId is a column number (matrixShape 2 or 9), so a column may
+    // leave nodeJ blank.
     if (card.nodeJ < 0)
         return CardProblem{"card.bad-id",
                            "{field} must be a point ID, or blank where " + CardProblem::fieldNamed("columnModuleId") +
@@ -226,7 +227,7 @@ void ModuleDirectMatrixTable::keepRows(const std::vector<std::uint32_t>& rows)
 void ModuleDirectMatrixTable::visitReferences(std::uint32_t row, ReferenceVisitor& visitor)
 {
     ModuleDirectMatrixCard& card = m_cards.edit(row);
-    // The point of the column: a module that is not 0 (or a column number, for IFO 2 and 9) is left alone.
+    // The point of the column: a module that is not 0 (or a column number, for matrixShape 2 and 9) is left alone.
     visitBoundaryId(visitor, "nodeJ", ReferenceTarget::ScalarOrGridPoint, card.columnModuleId, card.nodeJ);
     for (ModuleDirectMatrixTerm& term : card.terms)
         visitBoundaryId(visitor, "node", ReferenceTarget::ScalarOrGridPoint, term.module, term.point);

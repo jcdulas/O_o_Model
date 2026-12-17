@@ -8,23 +8,25 @@ namespace oor::model
 {
 
 // One HydrostaticLoad card: a hydrostatic pressure load on the faces of shell and solid elements, from element and grid
-// sets (the fluid has no cavity of its own: its density RHO is on the card). The pressure at a face is PNOM plus RHO
-// times G times the depth H below the free surface; the card becomes an equivalent set of FacePressureLoad entries with
-// the same load set SID.
+// sets (the fluid has no cavity of its own: its density is on the card). The pressure at a face is
+// nominalPressure plus density times gravity times the depth H below the free surface; the card becomes an equivalent
+// set of FacePressureLoad entries with the same load set id.
 //
-// Card layout: HydrostaticLoad  SID  PNOM  RHO  G  SETE  SETG  PLD4  OVRD
-//                              .  CID/GRD  HGHTB  HABOV  CNTL
-// In this library's numbering (field 1 is SID): PNOM is field 2, RHO 3, G 4, SETE 5, SETG 6, PLD4 7, OVRD 8, and the
-// second line is CID/GRD in field 9, HGHTB 10, HABOV 11 and CNTL 12. The defaults are static, so a field that holds its
-// default is written blank: PNOM 0.0, G 1.0, SETE, SETG, PLD4, OVRD, CID/GRD and CNTL 0, HGHTB and HABOV 0.0. RHO is
-// required and above zero (the format gives it no default). PNOM and G may be negative (an external pressure changes
-// their signs); PLD4 and OVRD are 0 or 1, as the format lists them.
+// Record: HydrostaticLoad;id;nominalPressure;density;gravity;elementSetId;nodeSetId;punchPressureLoads;
+//     overrideOption;frameOrNode;baseHeight;heightAbove;controlNodeSetId
+// In this library's numbering (field 1 is id): nominalPressure is field 2, density 3, gravity 4, elementSetId 5,
+// nodeSetId 6, punchPressureLoads 7, overrideOption 8, and the second line is frameId/GRD in field 9, baseHeight 10,
+// heightAbove 11 and controlNodeSetId 12. The defaults are static, so a field that holds its default is written blank:
+// nominalPressure 0.0, gravity 1.0, elementSetId, nodeSetId, punchPressureLoads, overrideOption, frameId/GRD and
+// controlNodeSetId 0, baseHeight and heightAbove 0.0. density is required and above zero (the format gives it no
+// default). nominalPressure and gravity may be negative (an external pressure changes their signs); punchPressureLoads
+// and overrideOption are 0 or 1, as the format lists them.
 //
-// SID is a load set ID shared with the other load cards (IdSpace::Group, category Load). SETE (elements of the
-// interface) and SETG (their grid points) name a TypedListSet3 or an IdListSet1 (ReferenceTarget::Set) and CNTL (the
-// control grids that give the direction of the pressure on an open geometry) a TypedListSet3 of points; a zero is blank
-// and names nothing. The format lets both SETE and SETG be blank, and so does the card. CID/GRD is one number whose
-// sign is a switch (HydrostaticSupport.hpp): the card keeps it as written.
+// id is a load set ID shared with the other load cards (IdSpace::Group, category Load). elementSetId (elements of the
+// interface) and nodeSetId (their grid points) name a TypedIdList or an IdList (ReferenceTarget::Set) and
+// controlNodeSetId (the control grids that give the direction of the pressure on an open geometry) a TypedIdList of
+// points; a zero is blank and names nothing. The format lets both elementSetId and nodeSetId be blank, and so does the
+// card. frameId/GRD is one number whose sign is a switch (HydrostaticSupport.hpp): the card keeps it as written.
 struct HydrostaticLoadCard
 {
     base::EntityId id = 0;

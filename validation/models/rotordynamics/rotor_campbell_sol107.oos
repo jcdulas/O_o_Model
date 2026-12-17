@@ -3,16 +3,16 @@
 # O_o_Model test model: Campbell diagram of two rotors (SOL 107)
 #
 # Covers:
-#   - cards: ROTORG, RSPINR, RGYRO, REFROT, CAMPBLL
+#   - cards: RotorLineNodes, RotorRelativeSpin, RotordynamicParams, ReferenceRotor, CampbellDiagram
 #   - solution: SOL 107 (direct complex eigenvalues with gyroscopic effects)
-#   - outputs: eigenvectors: complex real/imaginary, SORT1
+#   - outputs: eigenvectors: complex real/imaginary, SortByPoint
 # Run notes:
-#   - RGYRO = 100: asynchronous analysis, reference rotor 10 at 3000 rpm;
-#     REFROT 100 makes rotor 10 the reference of rotor 20, which spins twice
-#     as fast (RSPINR relative rates 1 and 2)
-#   - CAMPBELL = 15: the reference speed takes the values of DDVAL 16 (0 to
+#   - RotordynamicSelection = 100: asynchronous analysis, reference rotor 10 at 3000 rpm;
+#     ReferenceRotor 100 makes rotor 10 the reference of rotor 20, which spins twice
+#     as fast (RotorRelativeSpin relative rates 1 and 2)
+#   - CampbellDiagramSelection = 15: the reference speed takes the values of DesignDiscreteValues 16 (0 to
 #     5000 rpm), with mode tracking by both methods; the tracked frequencies
-#     can also go to OP4 files (format reference, CAMPBLL remarks)
+#     can also go to OP4 files (format, CampbellDiagram remarks)
 # Written for this project, to exercise the reader.
 # How to run it, what to bring back: validation/models/README.md.
 # ============================================================================

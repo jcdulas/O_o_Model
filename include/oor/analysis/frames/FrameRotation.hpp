@@ -21,8 +21,8 @@ namespace oor::analysis
 struct TargetFrame
 {
     FrameTargetKind kind = FrameTargetKind::Basic;
-    // Coordinate, Cylindrical, Spherical: the system (a CORD card of the model); Cylindrical and Spherical read its
-    // axes as those kinds of system, whatever kind the card is.
+    // Coordinate, Cylindrical, Spherical: the system (a coordinate system card of the model); Cylindrical and Spherical
+    // read its axes as those kinds of system, whatever kind the card is.
     std::int32_t system = 0;
     // Direction: the direction in the basic system, one for all the rows or one for each row (rows of the table, in
     // order). They need not be unit vectors; a zero vector gives NaN.

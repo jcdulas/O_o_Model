@@ -36,7 +36,7 @@ public:
 
     [[nodiscard]] base::EntityId idAtRow(std::uint32_t) const { return 0; }
     void setIdAtRow(std::uint32_t, base::EntityId) {}
-    // SEIDA and SEIDB are superelements; the points of each side are those of its superelement
+    // superelementIdA and superelementIdB are superelements; the points of each side are those of its superelement
     // (ReferenceVisitor::visitInSuperelement).
     void visitReferences(std::uint32_t row, ReferenceVisitor& visitor) override;
 

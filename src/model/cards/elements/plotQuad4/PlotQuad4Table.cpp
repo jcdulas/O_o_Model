@@ -11,7 +11,7 @@ std::optional<PlotQuad4Card> PlotQuad4Format::read(FieldReader& reader)
     card.node2 = reader.requiredInteger(3, "node2");
     card.node3 = reader.requiredInteger(4, "node3");
     card.node4 = reader.requiredInteger(5, "node4");
-    // The layout of the decks has no second element and nothing after G4: what is not known is refused.
+    // The layout of the decks has no second element and nothing after node4: what is not known is refused.
     if (reader.lastUsedField() > 5)
         reader.error("card.bad-value",
                      "a " + std::string(reader.cardName()) + " has five fields, " + std::string("id") + " and " +

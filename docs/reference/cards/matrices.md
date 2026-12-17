@@ -46,7 +46,7 @@ Form `column`, for every other record.
 | ---: | --- | --- | --- | --- |
 | 1 | `value` | `any` | — | Scalar or literal data attached to the current entry; its kind is given in the type column. |
 
-*Note*: a value of a column is a real (the element of the next row), an integer (the row of the element that follows) or THRU then a row (the element above repeated down to it).
+*Note*: a value of a column is a real (the element of the next row), an integer (the row of the element that follows) or Through then a row (the element above repeated down to it).
 
 Accepted words: `AeroPressureMatrix`, `AeroWeightingFactor`, `AeroWeightingMatrix`, `DownwashMatrix`, `Through`.
 
@@ -121,7 +121,7 @@ The following messages identify invalid input for the applicable field or form.
 - `nodeJ` — a header card has no column or terms.
 - `node` — a mesh point identification number must be a positive integer.
 - `realValue` — a term of the matrix must be a finite number.
-- `imaginaryValue` — a column of a real matrix has no imaginary parts (B is blank).
+- `imaginaryValue` — a column of a real matrix has no imaginary parts (imaginaryValue is blank).
 
 **Example record**
 
@@ -133,7 +133,7 @@ DirectMatrixAeroJ;DWJ;0;9;1;0;;1
 
 ## DirectMatrixAeroJInterference
 
-Either the header of a matrix at the js-set of the aerodynamic mesh of the interference body of a [AeroBody2](aero.md#aerobody2) (the second field is the integer 0) or one column of it.
+Either the header of a matrix at the js-set of the aerodynamic mesh of the interference body of a [AeroBody](aero.md#aerobody) (the second field is the integer 0) or one column of it.
 
 **Record format and fields**
 
@@ -185,7 +185,7 @@ The following messages identify invalid input for the applicable field or form.
 - `nodeJ` — a header card has no column or terms.
 - `node` — a mesh point identification number must be a positive integer.
 - `realValue` — a term of the matrix must be a finite number.
-- `imaginaryValue` — a column of a real matrix has no imaginary parts (B is blank).
+- `imaginaryValue` — a column of a real matrix has no imaginary parts (imaginaryValue is blank).
 
 **Example record**
 
@@ -249,7 +249,7 @@ The following messages identify invalid input for the applicable field or form.
 - `nodeJ` — a header card has no column or terms.
 - `node` — a mesh point identification number must be a positive integer.
 - `realValue` — a term of the matrix must be a finite number.
-- `imaginaryValue` — a column of a real matrix has no imaginary parts (B is blank).
+- `imaginaryValue` — a column of a real matrix has no imaginary parts (imaginaryValue is blank).
 
 **Example record**
 
@@ -311,7 +311,7 @@ The following messages identify invalid input for the applicable field or form.
 - `nodeJ` — a header card has no column or terms.
 - `node` — a point identification number must be a positive integer.
 - `realValue` — a term of the matrix must be a finite number.
-- `imaginaryValue` — a column of a real matrix has no imaginary parts (B is blank).
+- `imaginaryValue` — a column of a real matrix has no imaginary parts (imaginaryValue is blank).
 
 **Example record**
 
@@ -373,7 +373,7 @@ The following messages identify invalid input for the applicable field or form.
 - `nodeJ` — a header card has no column or terms.
 - `node` — a grid, scalar or extra point ID must be a positive integer.
 - `realValue` — a term of the matrix must be a finite number.
-- `imaginaryValue` — a column of a real matrix has no imaginary parts (B is blank).
+- `imaginaryValue` — a column of a real matrix has no imaginary parts (imaginaryValue is blank).
 
 **Example record**
 
@@ -422,7 +422,7 @@ Reading the example gives `entryName = INDTA`, `recordNumber = 1`.
 
 ## MonitorChordNormalCoeffs
 
-A monitor point of the stripwise normal force and pitching moment coefficients of the chordwise strips of [AeroLiftingPanel1](aero.md#aeroliftingpanel1) panels (flutter and aeroelastic response).
+A monitor point of the stripwise normal force and pitching moment coefficients of the chordwise strips of [AeroLiftingPanel](aero.md#aeroliftingpanel) panels (flutter and aeroelastic response).
 
 **Record format and fields**
 
@@ -489,20 +489,20 @@ MonitorDisplacement;TIPDSP;tip displacement;3;WINGS;0;200.;1.E+3;0.
 
 Reading the example gives `entryName = TIPDSP`, `label = tip displacement`, `outputAxes = 3`, `component = WINGS`.
 
-## MonitorElemLoad2
+## MonitorElemLoad
 
 An internal load monitor point.
 
 **Record format and fields**
 
-`MonitorElemLoad2;entryName;label;resultTable;kind;resultItem;elemId`
+`MonitorElemLoad;entryName;label;resultTable;kind;resultItem;elemId`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
 | 1 | `entryName` | `text` | — | Name identifying the associated item in the list. |
 | 2 | `label` | `text` | — | Text identifying the entry to the user or to records which select it by label. Written as one text field. |
 | 3 | `resultTable` | `text` | — | Stress, Force or Strain. |
-| 4 | `kind` | `text` | — | Selects the kind for MonitorElemLoad2. |
+| 4 | `kind` | `text` | — | Selects the kind for MonitorElemLoad. |
 | 5 | `resultItem` | `text` | — | Identifies the result quantity included in the selection. |
 | 6 | `elemId` | `integer` | 0 | Identifier of the element addressed by this record. |
 
@@ -511,7 +511,7 @@ Accepted words: `Force`, `Strain`, `Stress`.
 **Example record**
 
 ~~~text
-MonitorElemLoad2;M2BMX;bending moment x of the root element;Force;ShellQuad4;BMX;1201
+MonitorElemLoad;M2BMX;bending moment x of the root element;Force;ShellQuad4;BMX;1201
 ~~~
 
 [Model containing this record](../../../validation/models/constraints_sets_rigid/coordinates_monitor_static.oos)
@@ -541,7 +541,7 @@ A collection of monitor points that is available to the postprocessing.
 | 4 | `integerAttribute` | `integer` | — | Payload passed in the declared type and order to the consumer of the record. |
 | 5 | `textAttribute` | `text` | — | Payload passed in the declared type and order to the consumer of the record. Written as one text field. |
 
-Accepted words: `AeroMonitorDisplacement`, `AeroMonitorIntegratedLoad`, `Constant`, `Element`, `MonitorElemLoad2`, `MonitorNodeForceSum3`, `StructMonitorDisplacement`, `StructMonitorIntegratedLoad`, `Table`.
+Accepted words: `AeroMonitorDisplacement`, `AeroMonitorIntegratedLoad`, `Constant`, `Element`, `MonitorElemLoad`, `MonitorNodeForceSum`, `StructMonitorDisplacement`, `StructMonitorIntegratedLoad`, `Table`.
 
 **Model diagnostics**
 
@@ -553,20 +553,20 @@ The following messages identify invalid input for the applicable field or form.
 **Example record**
 
 ~~~text
-MonitorGroup;PANEL;monitor points of the panel;M3CUT20;MonitorNodeForceSum3;20.;;CUT20;M3CUT40;MonitorNodeForceSum3;40.;;CUT40;M2SX;MonitorElemLoad2;;1201;ROOTSX;M2BMX;MonitorElemLoad2;;1201;ROOTBMX
+MonitorGroup;PANEL;monitor points of the panel;M3CUT20;MonitorNodeForceSum;20.;;CUT20;M3CUT40;MonitorNodeForceSum;40.;;CUT40;M2SX;MonitorElemLoad;;1201;ROOTSX;M2BMX;MonitorElemLoad;;1201;ROOTBMX
 ~~~
 
 [Model containing this record](../../../validation/models/constraints_sets_rigid/coordinates_monitor_static.oos)
 
 Reading the example gives `groupName = PANEL`, `label = monitor points of the panel`.
 
-## MonitorIntegratedLoad1
+## MonitorIntegratedLoad
 
 An integrated load monitor point.
 
 **Record format and fields**
 
-`MonitorIntegratedLoad1;entryName;label;outputAxes;component;positionFrameId;xCoord;yCoord;zCoord;displacementFrameId`
+`MonitorIntegratedLoad;entryName;label;outputAxes;component;positionFrameId;xCoord;yCoord;zCoord;displacementFrameId`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
@@ -583,20 +583,20 @@ An integrated load monitor point.
 **Example record**
 
 ~~~text
-MonitorIntegratedLoad1;ROOTS;wing root on the structure;123456;WINGS;0;0.;0.;0.
+MonitorIntegratedLoad;ROOTS;wing root on the structure;123456;WINGS;0;0.;0.;0.
 ~~~
 
 [Model containing this record](../../../validation/models/aero_sol144/aero_model.oos)
 
 Reading the example gives `entryName = ROOTS`, `label = wing root on the structure`, `outputAxes = 123456`, `component = WINGS`.
 
-## MonitorNodeForceSum3
+## MonitorNodeForceSum
 
 An integrated load monitor point that sums selected grid point forces.
 
 **Record format and fields**
 
-`MonitorNodeForceSum3;entryName;label;outputAxes;nodeSetId;elementSetId;positionFrameId;xCoord;yCoord;zCoord;excludedForces;displacementFrameId`
+`MonitorNodeForceSum;entryName;label;outputAxes;nodeSetId;elementSetId;positionFrameId;xCoord;yCoord;zCoord;excludedForces;displacementFrameId`
 
 | Position | Field | Type | Default | Meaning and conventions |
 | ---: | --- | --- | --- | --- |
@@ -617,7 +617,7 @@ Accepted words: `AlphaLetter`.
 **Example record**
 
 ~~~text
-MonitorNodeForceSum3;M3ALPHA;cut at x 40 no element set;123456;71;;0;40.;10.;0.
+MonitorNodeForceSum;M3ALPHA;cut at x 40 no element set;123456;71;;0;40.;10.;0.
 ~~~
 
 [Model containing this record](../../../validation/models/cuts_monitor_points/cuts_model.oos)
@@ -680,12 +680,12 @@ Form `axesFirst`, for every other record.
 | 7 | `secondTermAxes` | `integer` | — | Axes used to resolve the second contributing term. |
 | 8 | `secondTermCoefficient` | `real` | — | Coefficient in the relation for second term. |
 
-Accepted words: `AeroMonitorDisplacement`, `AeroMonitorIntegratedLoad`, `Constant`, `Element`, `MonitorNodeForceSum3`, `StructMonitorDisplacement`, `StructMonitorIntegratedLoad`, `Table`.
+Accepted words: `AeroMonitorDisplacement`, `AeroMonitorIntegratedLoad`, `Constant`, `Element`, `MonitorNodeForceSum`, `StructMonitorDisplacement`, `StructMonitorIntegratedLoad`, `Table`.
 
 **Example record**
 
 ~~~text
-MonitorSum;M3DIFF;difference of the panel cuts;123;MonitorNodeForceSum3;M3CUT20;123;1.;M3CUT40;123;-1.
+MonitorSum;M3DIFF;difference of the panel cuts;123;MonitorNodeForceSum;M3CUT20;123;1.;M3CUT40;123;-1.
 ~~~
 
 [Model containing this record](../../../validation/models/constraints_sets_rigid/coordinates_monitor_static.oos)
@@ -756,12 +756,12 @@ Form `axesFirst`, for every other record.
 | 7 | `secondTermAxes` | `integer` | — | Axes used to resolve the second contributing term. |
 | 8 | `secondTermCoefficient` | `real` | — | Coefficient in the relation for second term. |
 
-Accepted words: `AeroMonitorDisplacement`, `AeroMonitorIntegratedLoad`, `Constant`, `Element`, `MonitorNodeForceSum3`, `StructMonitorDisplacement`, `StructMonitorIntegratedLoad`, `Table`.
+Accepted words: `AeroMonitorDisplacement`, `AeroMonitorIntegratedLoad`, `Constant`, `Element`, `MonitorNodeForceSum`, `StructMonitorDisplacement`, `StructMonitorIntegratedLoad`, `Table`.
 
 **Example record**
 
 ~~~text
-MonitorSumLocated;M3AVG;average of the panel cuts at mid panel;10;100.;30.;20.;20;123456;MonitorNodeForceSum3;M3CUT20;123456;0.5;M3CUT40;123456;0.5
+MonitorSumLocated;M3AVG;average of the panel cuts at mid panel;10;100.;30.;20.;20;123456;MonitorNodeForceSum;M3CUT20;123456;0.5;M3CUT40;123456;0.5
 ~~~
 
 [Model containing this record](../../../validation/models/constraints_sets_rigid/coordinates_monitor_static.oos)
@@ -805,7 +805,7 @@ Begin each section with its key, then write its fixed fields and any counted lis
 | ---: | --- | --- | --- | --- |
 | 1 | `memberName` | `text` | — | Text naming the member. |
 
-**Section `MonitorNodeForceSum3`**
+**Section `MonitorNodeForceSum`**
 
 **Repeated group `members`**. Give the number of entries before their values.
 
@@ -813,7 +813,7 @@ Begin each section with its key, then write its fixed fields and any counted lis
 | ---: | --- | --- | --- | --- |
 | 1 | `memberName` | `text` | — | Text naming the member. |
 
-Accepted words: `AeroMonitorDisplacement`, `AeroMonitorIntegratedLoad`, `Constant`, `Element`, `MonitorNodeForceSum3`, `StructMonitorDisplacement`, `StructMonitorIntegratedLoad`, `Table`.
+Accepted words: `AeroMonitorDisplacement`, `AeroMonitorIntegratedLoad`, `Constant`, `Element`, `MonitorNodeForceSum`, `StructMonitorDisplacement`, `StructMonitorIntegratedLoad`, `Table`.
 
 **Model diagnostics**
 
@@ -824,7 +824,7 @@ The following messages identify invalid input for the applicable field or form.
 **Example record**
 
 ~~~text
-MonitorSumTotal;M3MOVE;sum of the panel cuts moved to mid panel;123456;10;100.;30.;20.;0;MonitorNodeForceSum3;2;M3CUT20;M3CUT40
+MonitorSumTotal;M3MOVE;sum of the panel cuts moved to mid panel;123456;10;100.;30.;20.;0;MonitorNodeForceSum;2;M3CUT20;M3CUT40
 ~~~
 
 [Model containing this record](../../../validation/models/constraints_sets_rigid/coordinates_monitor_static.oos)

@@ -11,9 +11,11 @@ namespace oor::model
 // One DesignBoundaryShape card: a boundary shape vector, as a combination of the vectors that the load sequences of an
 // auxiliary model give.
 //
-// Card layout: DesignBoundaryShape  DVID  AUXMOD  COL1  SF1  COL2  SF2  COL3  SF3  fields 1 to 8
-// DVID is a DesignVar; AUXMOD the number of the auxiliary model (the AUXMODEL of a Case Control command and of a
-// BEGIN AUXMODEL part); COLi a load sequence of that model. Several cards add their vectors. No ID.
+// Record: DesignBoundaryShape;designVarId;auxiliaryModified;column1;scaleFactor1;column2;scaleFactor2;column3;
+//     scaleFactor3
+// designVarId is a DesignVar; auxiliaryModified the number of the auxiliary model (the AuxiliaryModelSelection of a
+// Case Control command and of a [model;AuxiliaryModel] part); columns<i> a load sequence of that model. Several cards
+// add their vectors. No ID.
 struct DesignBoundaryShapeCard
 {
     base::EntityId designVarId = 0;

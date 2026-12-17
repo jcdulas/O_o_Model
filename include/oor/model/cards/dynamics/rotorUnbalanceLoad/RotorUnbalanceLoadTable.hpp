@@ -20,8 +20,8 @@ struct RotorUnbalanceLoadFormat
 };
 
 // All the RotorUnbalanceLoad cards. The ID is a set ID shared by the RotorUnbalanceLoad cards and the other dynamic
-// loads (IdSpace::Group, category DynamicLoad: the DynamicLoadCombination command selects it). GRID and the ExtraPoints
-// are points (Node); the integer MASS, ROFFSET and ZOFFSET are dynamic tables.
+// loads (IdSpace::Group, category DynamicLoad: the DynamicLoadCombination command selects it). The node and the
+// ExtraPoints are points (Node); the integer mass, radialOffset and axialOffset are dynamic tables.
 class RotorUnbalanceLoadTable final : public TypedTable<RotorUnbalanceLoadTable, RotorUnbalanceLoadCard>
 {
 public:

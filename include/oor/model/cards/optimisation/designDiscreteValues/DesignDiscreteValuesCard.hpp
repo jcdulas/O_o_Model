@@ -8,8 +8,8 @@
 namespace oor::model
 {
 
-// A value of a DesignDiscreteValues, or a range of them "first THRU last BY increment". A single value has `last` equal
-// to `first` and an increment of 0 (a range never has 0: `isRange`).
+// A value of a DesignDiscreteValues, or a range of them "first through last stepKeyword increment". A single value has
+// `last` equal to `first` and an increment of 0 (a range never has 0: `isRange`).
 struct DesignDiscreteValuesRun
 {
     double first = 0.0;
@@ -21,20 +21,17 @@ struct DesignDiscreteValuesRun
 };
 
 // One DesignDiscreteValues card: the discrete values a design variable may take (DesignVar DesignDiscreteValues), a
-// topometry variable (DesignTopometryRegion DSVID), the rotor speeds of a Campbell diagram (CampbellDiagram DDVALID) or
-// a relative spin rate (RotorRelativeSpin SPTID).
+// topometry variable (DesignTopometryRegion discreteValuesId), the rotor speeds of a Campbell diagram (CampbellDiagram
+// discreteValuesId) or a relative spin rate (RotorRelativeSpin spinTableId).
 //
-// Card layout: DesignDiscreteValues  ID  DVAL1  DVAL2  DVAL3  DVAL4  DVAL5  DVAL6  DVAL7  fields 1 to 8
-//             DesignDiscreteValues  ID  DVAL1  THRU  DVAL2  BY  INC               the alternate format
-//                                   DVAL8  DVAL9  DVAL10  ...                       continuation lines: eight to a line
-//                                   DVAL8  THRU  DVAL9  BY  INC                          in either format, in any order
-// The values and ranges are kept as written, in order: the values of a sequence need not be ascending and
-// the card is written back as it was read. A range goes from `first` to `last` by `increment`, which has the sign of
-// the way it goes (positive when first is below last, negative when above), and `last` is always one of the
-// values even when the range is not evenly divisible by the increment: `designDiscreteValuesValues` gives
-// them. The format draws no range without BY, so a THRU with no BY is refused; the values it expands keep the order of
-// the card. A range stays on one line when it is written (it takes five fields; the format asks the rest of the line to
-// be blank). The ID is unique among the DesignDiscreteValues cards.
+// Record: DesignDiscreteValues;id;<discreteValues: discreteValue>
+// The values and ranges are kept as written, in order: the values of a sequence need not be ascending and the card is
+// written back as it was read. A range goes from `first` to `last` by `increment`, which has the sign of the way it
+// goes (positive when first is below last, negative when above), and `last` is always one of the values even when the
+// range is not evenly divisible by the increment: `designDiscreteValuesValues` gives them. The format draws no range
+// without stepKeyword, so a through with no stepKeyword is refused; the values it expands keep the order of the card. A
+// range stays on one line when it is written (it takes five fields; the format asks the rest of the line to be blank).
+// The ID is unique among the DesignDiscreteValues cards.
 struct DesignDiscreteValuesCard
 {
     base::EntityId id = 0;

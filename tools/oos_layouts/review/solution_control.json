@@ -204,7 +204,7 @@
           }
         }
       ],
-      "note": "a list of IDs may hold THRU between two IDs (a range)"
+      "note": "a list of IDs may hold Through between two IDs (a range)"
     },
     "CosimulationInputs": {
       "fields": [
@@ -1843,7 +1843,7 @@
         ]
       }
     },
-    "ResidualVectorDofs1": {
+    "ResidualVectorDofList": {
       "fields": [
         {
           "name": "components",

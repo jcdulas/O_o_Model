@@ -28,7 +28,8 @@ std::optional<CardProblem> SinglePointConstrAxisymFormat::check(const SinglePoin
     if (card.harmonic < 0)
         return CardProblem{"card.bad-value", "the harmonic ID must not be negative", "harmonicId"};
     if (card.components <= 0 || !base::isComponentSet(card.components))
-        return CardProblem{"card.bad-value", "C must be a list of the digits 1 to 6, each at most once", "components"};
+        return CardProblem{"card.bad-value", "components must be a list of the digits 1 to 6, each at most once",
+                           "components"};
     return std::nullopt;
 }
 

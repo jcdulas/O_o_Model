@@ -14,7 +14,7 @@ enum class RenumberSpace
 {
     Node,
     Element,
-    SurfaceElement, // HeatSurfaceSide, HeatSurfaceNodes, HeatSurfaceProperty
+    SurfaceElement, // HeatSurfaceSide, HeatSurfaceNodes, HeatSurfacePointOrLine
     Property,
     Material,
     ThermalMaterial, // HeatIsoMat and HeatAnisoMat
@@ -24,18 +24,19 @@ enum class RenumberSpace
     MaterialTable,
     StressTable,
     HeatTable,
-    HybridDampingRotorOptionsTable, // TableModalDamping1
-    RandomTable,                    // TableRandomSpectrum1 and TableGustSpectrum
+    HybridDampingRotorOptionsTable, // TableModalDamping
+    RandomTable,                    // TableRandomSpectrum and TableGustSpectrum
     // the set IDs of LoadCombination, PointForceLoad, FacePressureLoad, ... (category Load)
     LoadCombinationSet,
     // the set IDs of SinglePointConstr, SinglePointConstrList, MultiPointConstr, SinglePointConstrUnion (category
     // Constraint)
     ConstraintSet,
-    // the set IDs of TransientTableLoad1, FreqResponseLoad1, DynamicLoadCombination, DynamicLoadScale, ... (category
-    // DynamicLoad)
+    // the set IDs of TransientTableLoad, FreqResponseLoadRealImag, DynamicLoadCombination, DynamicLoadScale, ...
+    // (category DynamicLoad)
     DynamicLoadSet,
-    Set,                            // the IDs of IdListSet1 and TypedListSet3 (category Set)
-    // the set IDs of FreqList, FreqLinearSteps1 to FreqModeFractions5 (category Frequency)
+    Set, // the IDs of IdList and TypedIdList (category Set)
+    // the set IDs of FreqList, FreqLinearSteps, FreqLogSteps, FreqBetweenModes, FreqSpreadAroundModes,
+    // FreqModeFractions (category Frequency)
     FrequencySet,
     // the IDs of ComplexEigenMethod and ComplexEigenPoles (the real methods are the Method space)
     ComplexMethod,
@@ -46,16 +47,16 @@ enum class RenumberSpace
     TimeStep,
     Nonlinear,            // the IDs of NonlinearStaticParams and ArcLengthParams
     Random,               // the set IDs of RandomSpectralDensity and RandomTimeLags
-    TransferFunction,     // the set IDs of TF
+    TransferFunction,     // the set IDs of TransferFunction
     InitialCondition,     // the set IDs of TransientInitialCondition
     HeatBoundaryProperty, // the IDs of HeatSurfaceProp
     ConvectionProperty,   // the IDs of FreeConvectionProp
     ForcedConvectionProperty, // the IDs of ForcedConvectionProp
     RadiationMaterial,        // the IDs of RadiationProp
     ViewFactorFaceFactor,     // the IDs of ViewFactorFace
-    // the cavity IDs of RadiationCavity, RadiationCavityList, RadiationExchangeMatrix and ViewFactorIntegration
+    // the cavity IDs of RadiationCavity, RadiationCavityElems, RadiationExchangeMatrix and ViewFactorIntegration
     RadiationCavity,
-    // ContactBody, ContactBody1, ContactFaceRegion, ContactNodeRegion: a body of a contact pair
+    // ContactBody, ContactBodyWithParams, ContactFaceRegion, ContactNodeRegion: a body of a contact pair
     ContactBody,
     // ContactElemSurface, ContactPropertyRegion, ContactBoxRegion, ... and the rigid surfaces ContactPatchSurface,
     // ContactBezierSurface, ...: what a body is made of
@@ -65,9 +66,9 @@ enum class RenumberSpace
     ContactGeometricParameters, // ContactPairGeomParams: the geometric parameters of a contact pair
     ContactPhysicalParameters,  // ContactPairPhysicalParams: the physical parameters of a contact pair
     ContactPair,                // ContactPair and ModuleContactPair: a contact pair
-    // ContactTable1, ContactTable, ContactSetUnion, ContactSet and ModuleContactTable: a contact table
+    // ContactPairList, ContactTable, ContactSetUnion, ContactSet and ModuleContactTable: a contact table
     ContactTable,
-    TrimmingCurve,              // ContactTrimCurve: the trimming curve of a NURBS surface
+    TrimmingCurve,              // ContactTrimCurve: the trimming curve of a NurbsSurface surface
     SlidelineSegments,          // SlidelineSegments: the line segments of a slideline contact region
     SlidelineContact,           // ContactSlideline: a slideline contact region
     SlidelineFriction,          // SlidelineFriction: the friction of a slideline contact region
@@ -85,7 +86,7 @@ enum class RenumberSpace
     YieldModel,
     // JohnsonCookFailure, MaxPlasticStrainFailure, UserFailureModel: the failure model an EulerMat names
     FailureModel,
-    SpallModel,                 // ConstantSpallation: the spall model an EulerMat names
+    SpallModel, // ConstantSpallation: the spall model an EulerMat names
     // EulerMeshGenerator: an Euler mesh (an EulerLagrangeCoupling, EulerBarrier or flow boundary names it)
     EulerMesh,
     MeshBias,                   // EulerMeshBias: the mesh size variation an EulerMeshGenerator names
@@ -94,20 +95,20 @@ enum class RenumberSpace
     // InitialSurfaceVolume, CylinderShape, SphereShape: a geometric shape that defines an Euler region
     EulerRegionShape,
     Coupling,                   // EulerLagrangeCoupling: an Euler-Lagrange coupling surface
-    CouplingOptions,            // CouplingOptions: the set of coupling options an EulerLagrangeCoupling names (OPTID)
+    CouplingOptions,            // CouplingOptions: the set of coupling options an EulerLagrangeCoupling names (setId)
     CohesiveFriction,           // CohesiveFriction: a cohesive friction model
-    // CouplingCohesiveFriction: the set of cohesive frictions an EulerLagrangeCoupling names (COHFRID)
+    // CouplingCohesiveFriction: the set of cohesive frictions an EulerLagrangeCoupling names (setId)
     CohesiveFrictionSet,
     CouplingFailure,            // CouplingFailedSegmentFlow: the surroundings of a failed coupling surface segment
     HydrostaticPreset,          // EulerHydrostaticPreset: a hydrostatic preset of the Euler densities
     GasBag,                     // GasBag: a gas bag with a uniform pressure
-    // GasBagLeakage: the set of porosity definitions a GasBag or EulerLagrangeCoupling names (PORID)
+    // GasBagLeakage: the set of porosity definitions a GasBag or EulerLagrangeCoupling names (setId)
     Leakage,
     // SurfacePermeability, GasBagPermeableLink, CouplingHoleToCoupling, CouplingHoleToGasBag, PorousFlowBoundary,
     // PorousTimeFlowBoundary, GasBagVentHole, PorousHydrostaticBoundary, PorousUserBoundary: the porosity model a
     // GasBagLeakage names
     Porosity,
-    InflatorSet, // InflatorInlet: the set of inflators a GasBag or EulerLagrangeCoupling names (INFID)
+    InflatorSet, // InflatorInlet: the set of inflators a GasBag or EulerLagrangeCoupling names (inflatorId)
     // ColdGasInflator, HybridInflator, TankTestInflator, StandardInflator: the inflator model an InflatorInlet names
     Inflator,
     InflatorGas, // InflatorGas: a gas of an inflator or of an initial gas composition
@@ -115,43 +116,44 @@ enum class RenumberSpace
     InitialGas,           // InitialGasComposition: the initial gas composition of a gas bag or a coupling surface
     DesignVariable,       // the IDs of DesignVar
     DesignEquation,       // the IDs of DesignEquation
-    DesignResponse,       // the IDs of DesignResp1, DesignResp2 and DesignResp3 (one number space)
+    DesignResponse, // the IDs of DesignRespStructural, DesignRespCombined and DesignRespUserRoutine (one number space)
     DesignConstraintSet,  // the DCIDs of DesignConstr and DesignConstrUnion
-    PropertyRelation,     // the IDs of DesignPropRelation1 and DesignPropRelation2
-    MaterialRelation,     // the IDs of DesignMatRelation1 and DesignMatRelation2
-    ConnectivityRelation, // the IDs of DesignElemRelation1 and DesignElemRelation2
-    // the EIDs of AeroLiftingPanel1 to AeroPistonPanel5; the boxes (AeroBox references) follow their CAERO, so use a
-    // mapping that keeps the ranges apart (an offset)
+    PropertyRelation,     // the IDs of DesignPropRelationLinear and DesignPropRelationEquation
+    MaterialRelation,     // the IDs of DesignMatRelationLinear and DesignMatRelationEquation
+    ConnectivityRelation, // the IDs of DesignElemRelationLinear and DesignElemRelationEquation
+    // the EIDs of AeroLiftingPanel, AeroBody, AeroMachBoxPanel, AeroStripPanel, AeroPistonPanel; the boxes (AeroBox
+    // references) follow their aerodynamic panel or body, so use a mapping that keeps the ranges apart (an offset)
     AeroElement,
-    AeroProperty,         // the IDs of AeroLiftingPanelProp1 to AeroPistonProp5
+    AeroProperty, // the IDs of AeroLiftingPanelProp, AeroBodyProp, AeroMachBoxProp, AeroStripProp, AeroPistonProp
     AeroList,             // the IDs of AeroBoxList
     AeroFactor,           // the IDs of AeroFactorList
     AeroFlutterFactor,    // the IDs of AeroFlutterFactors
     AeroControlSurface,   // the IDs of AeroControlSurface
     AeroTrimSet,          // the IDs of AeroTrim and AeroTrim2 (one selection: both get the same new ID)
-    AeroFlutterSet,       // the IDs of FLUTTER
+    AeroFlutterSet,       // the IDs of AeroFlutter
     AeroGustSet,          // the IDs of AeroGust
     DivergenceSet,        // the IDs of AeroDivergence
     ControlSchedule,      // the IDs of AeroControlSchedule
     ControlVector,        // the IDs of AeroControlVector
     AeroNode,             // the IDs of AeroNode
     AeroScale,            // the IDs of AeroNodeScale
-    // the superelement numbers: the SEID of SuperelementInteriorNodes, SuperelementElemTransfer,
-    // SuperelementBulkOptions, SuperelementExteriorPoints, SuperelementCopyPoints, every reference to one, the SEID of
-    // Node and NodeDefaults, the Case Control selections and the BEGIN SUPER=n lines of the parts (one number space for
-    // the whole deck: the residual structure and its parts)
+    // the superelement numbers: the superelementId of SuperelementInteriorNodes, SuperelementElemTransfer,
+    // SuperelementBulkOptions, SuperelementExteriorPoints, SuperelementCopyPoints, every reference to one, the
+    // superelementId of Node and NodeDefaults, the Case Control selections and the [model;SuperelementPart;n] lines of
+    // the parts (one number space for the whole deck: the residual structure and its parts)
     Superelement,
     MassCombination, // the IDs of MassCaseCombination
-    // the IDs of AeroSurfaceSpline1 to AeroFiniteBeamSpline7, AeroUserSpline, AeroSplineStripBlend,
-    // AeroSplineCurveBlend and AeroRigidSpline (the cards of one category, IDs unique per card type: two types with one
-    // ID are one selection and get one new ID)
+    // the IDs of AeroSurfaceSpline, AeroBeamSpline, their BoxList forms, AeroSplineEquation, AeroFiniteSurfaceSpline,
+    // AeroFiniteBeamSpline, AeroUserSpline, AeroSplineStripBlend, AeroSplineCurveBlend and AeroRigidSpline (the cards
+    // of one category, IDs unique per card type: two types with one ID are one selection and get one new ID)
     AeroSpline,
     HybridDampingRotorOptionsSpecification, // the IDs of HybridDampingRotorOptions
     HybridDamping,                          // the IDs of HybridDamping
     ElementList,                            // the IDs of FluidMassElemList
-    // the MVIDs of ModuleTranslation, ModuleRotation1, ModuleRotation2, ModuleMirror1 and ModuleMirror2
+    // the MVIDs of ModuleTranslation, ModuleRotationByPoints, ModuleRotationByFrame, ModuleMirrorByPoints and
+    // ModuleMirrorByFrame
     ModuleMove,
-    // the IDs of TableMultiVariable0, TableMultiVariable1, TableMultiVariable2 and TableScattered3D
+    // the IDs of TableOneVariable, TableMultiVariableOrdered, TableMultiVariableByPoint and TableScattered3D
     MultiDimensionalTable,
     FatigueTable,                           // the IDs of TableFatigueHistory
     ImperfectionCase,                       // the IDs of ImperfectionCase
@@ -178,10 +180,10 @@ enum class RenumberSpace
     WettedElement,                          // the WEIDs of WettedElemSide and WettedElemNodes
     WettedSurface,                          // the WSIDs of WettedSurface
     BrakeProperty,                          // the IDs of BrakeProp
-    BrakeMotion,                            // the IDs of MOTION
+    BrakeMotion,                            // the IDs of BrakeMotion
     BrakeSqueal,                            // the IDs of BrakeSqueal and BrakeSystem
     FrfComponent,                           // the COMPIDs of FrfComponent
-    BushingForceSet,                        // the LIDs of NonlinearBushForceTables
+    BushingForceSet,                        // the LIDs of NonlinearBushingForceTables
     LoadStepControl,                        // the IDs of StepControlCriteria
     TemperatureGroup,                       // the IDs of TemperatureTimeGroup
     MonteCarloSet,                          // the SIDs of MonteCarloParams
@@ -205,16 +207,16 @@ struct Renumbering
     // Gives every ID of the space a new one and rewrites the references to them, in the model and (with
     // `includeParts`) in each of its parts, which have ID spaces of their own, each with the mapping of its own IDs.
     // Atomic: when a new ID is not valid, or two IDs would become the same (or one becomes an ID that stays), nothing
-    // is changed and DuplicateIdError or UsageError is thrown. Returns the number of cards whose ID changed. A THRU
+    // is changed and DuplicateIdError or UsageError is thrown. Returns the number of cards whose ID changed. A Through
     // range keeps its end points renumbered (it stays correct for an offset or any increasing mapping).
     //
     // The members of a set follow a renumbering of the nodes or of the elements when a user of the set says what it
-    // lists (SetMemberUses.hpp): an IdListSet1 that a card field names as a set of grid points or of elements, a SET
-    // of the Case Control that an output request names (DisplacementOutput: grid points, StressOutput: elements). A
-    // set that no such user names is left as it is. A set named both as a set of grid points and as a set of elements
-    // cannot follow either renumbering: UsageError is thrown, with the set and its two users, and nothing is changed.
-    // The Case Control of a deck is in its residual structure: a member of one of its SETs that only a part has is
-    // left alone by a renumbering of the residual structure, and a renumbering of the part does not reach it.
+    // lists (SetMemberUses.hpp): an IdList that a card field names as a set of grid points or of elements, a
+    // SetDefinition of the Case Control that an output request names (DisplacementOutput: grid points, StressOutput:
+    // elements). A set that no such user names is left as it is. A set named both as a set of grid points and as a set
+    // of elements cannot follow either renumbering: UsageError is thrown, with the set and its two users, and nothing
+    // is changed. The Case Control of a deck is in its residual structure: a member of one of its sets that only a part
+    // has is left alone by a renumbering of the residual structure, and a renumbering of the part does not reach it.
     //
     // A part is renumbered on its own too (`apply` on the part): what the residual structure names in it (the grid
     // points of a SuperelementConnection, SuperelementBoundarySearch or SuperelementExcludedNodes, the design variables

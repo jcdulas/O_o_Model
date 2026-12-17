@@ -19,8 +19,8 @@ struct GasBagPermeableLinkFormat
     static void write(const GasBagPermeableLinkCard& card, FieldWriter& writer);
 };
 
-// All the GasBagPermeableLink cards: the PID is unique among them (IdSpace::PerCardType, category Porosity). A
-// GasBagLeakage names it; the GBID is a GasBag.
+// All the GasBagPermeableLink cards: the id is unique among them (IdSpace::PerCardType, category Porosity). A
+// GasBagLeakage names it; the gasBagId is a GasBag.
 class GasBagPermeableLinkTable final : public TypedTable<GasBagPermeableLinkTable, GasBagPermeableLinkCard>
 {
 public:

@@ -3,7 +3,6 @@
 #include "oor/base/diagnostics/Severity.hpp"
 #include "oor/base/diagnostics/SourceLocation.hpp"
 
-#include <iterator>
 #include <utility>
 
 namespace oor::base
@@ -64,6 +63,12 @@ void DiagnosticSink::warning(std::string code, std::string message, SourceLocati
     report(Diagnostic{Severity::Warning, std::move(code), std::move(message), std::move(location)});
 }
 
+void DiagnosticSink::warningOnce(const std::string& code, const std::string& message, SourceLocation location)
+{
+    if (m_givenOnce.emplace(code, message).second)
+        warning(code, message, std::move(location));
+}
+
 void DiagnosticSink::info(std::string code, std::string message, SourceLocation location)
 {
     report(Diagnostic{Severity::Info, std::move(code), std::move(message), std::move(location)});
@@ -72,9 +77,16 @@ void DiagnosticSink::info(std::string code, std::string message, SourceLocation 
 void DiagnosticSink::append(DiagnosticSink&& other)
 {
     m_errorCount += other.m_errorCount;
-    m_diagnostics.insert(m_diagnostics.end(), std::make_move_iterator(other.m_diagnostics.begin()),
-                         std::make_move_iterator(other.m_diagnostics.end()));
+    m_diagnostics.reserve(m_diagnostics.size() + other.m_diagnostics.size());
+    for (Diagnostic& diagnostic : other.m_diagnostics)
+    {
+        const std::pair<std::string, std::string> key{diagnostic.code, diagnostic.message};
+        const bool isGivenOnce = !other.m_givenOnce.empty() && other.m_givenOnce.contains(key);
+        if (!isGivenOnce || m_givenOnce.insert(key).second)
+            m_diagnostics.push_back(std::move(diagnostic));
+    }
     other.m_diagnostics.clear();
+    other.m_givenOnce.clear();
     other.m_errorCount = 0;
 }
 

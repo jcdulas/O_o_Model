@@ -3,13 +3,13 @@
 # O_o_Model test model: snap-through of a shallow two-bar truss (SOL 106)
 #
 # Covers:
-#   - cards: NLPCI
+#   - cards: ArcLengthParams
 #   - solution: SOL 106 (nonlinear static, large displacements, arc-length
 #     increments past the limit load)
-#   - outputs: displacements, SPC forces
+#   - outputs: displacements, constraint forces
 # Run notes:
 #   - the apex load (2000 N) is above the limit load (about 1000 N): the
-#     arc-length method follows the snap-through; the run may stop at MXINC
+#     arc-length method follows the snap-through; the run may stop at maxIncrements
 #     before the full load, which is expected
 # Written for this project, to exercise the reader.
 # How to run it, what to bring back: validation/models/README.md.

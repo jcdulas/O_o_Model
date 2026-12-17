@@ -19,7 +19,7 @@ struct InitialGasCompositionFormat
     static void write(const InitialGasCompositionCard& card, FieldWriter& writer);
 };
 
-// All the InitialGasComposition cards. The INTID is unique among them (IdSpace::PerCardType, category InitialGas): a
+// All the InitialGasComposition cards. The id is unique among them (IdSpace::PerCardType, category InitialGas): a
 // GasBag or an EulerLagrangeCoupling names it. Each gas is an InflatorGas.
 class InitialGasCompositionTable final : public TypedTable<InitialGasCompositionTable, InitialGasCompositionCard>
 {

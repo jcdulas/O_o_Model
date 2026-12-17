@@ -4,12 +4,12 @@
 #include "oor/model/cards/elements/bushing/BushingTable.hpp"
 #include "oor/model/cards/elements/bushing1D/Bushing1DTable.hpp"
 #include "oor/model/cards/elements/fastener/FastenerTable.hpp"
-#include "oor/model/cards/elements/springDofProperty/SpringDofPropertyTable.hpp"
+#include "oor/model/cards/elements/springDof/SpringDofTable.hpp"
 #include "oor/model/cards/elements/springDofInline/SpringDofInlineTable.hpp"
-#include "oor/model/cards/elements/springScalarProperty/SpringScalarPropertyTable.hpp"
+#include "oor/model/cards/elements/springScalar/SpringScalarTable.hpp"
 #include "oor/model/cards/elements/springScalarInline/SpringScalarInlineTable.hpp"
 #include "oor/model/cards/elements/weld/WeldTable.hpp"
-#include "oor/model/cards/properties/bushProp/BushPropTable.hpp"
+#include "oor/model/cards/properties/bushingProp/BushingPropTable.hpp"
 #include "oor/model/cards/properties/fastenerProp/FastenerPropTable.hpp"
 #include "oor/model/cards/properties/springProp/SpringPropTable.hpp"
 #include "oor/model/cards/properties/weldProp/WeldPropTable.hpp"
@@ -79,9 +79,9 @@ bool read(const model::Model& cards, model::CardLocation location, Fastener& fas
         fastener.n2 = card.nodeB;
         fastener.pid = card.propId;
     }
-    else if (type == typeIndexOf<SpringDofPropertyTable>())
+    else if (type == typeIndexOf<SpringDofTable>())
     {
-        const SpringDofPropertyCard card = tableOf<SpringDofPropertyTable>(cards).card(location.row);
+        const SpringDofCard card = tableOf<SpringDofTable>(cards).card(location.row);
         fastener.n1 = card.node1;
         fastener.n2 = card.node2;
         fastener.dof1 = card.components1;
@@ -99,9 +99,9 @@ bool read(const model::Model& cards, model::CardLocation location, Fastener& fas
         fastener.elementStiffness = card.stiffness;
         fastener.scalarSpring = true;
     }
-    else if (type == typeIndexOf<SpringScalarPropertyTable>())
+    else if (type == typeIndexOf<SpringScalarTable>())
     {
-        const SpringScalarPropertyCard card = tableOf<SpringScalarPropertyTable>(cards).card(location.row);
+        const SpringScalarCard card = tableOf<SpringScalarTable>(cards).card(location.row);
         fastener.n1 = card.scalarPoint1;
         fastener.n2 = card.scalarPoint2;
         fastener.pid = card.propId;
@@ -245,9 +245,9 @@ public:
                 if (const auto property = model.locatePropertyOf(list.types[index], fastener.pid))
                 {
                     const std::uint16_t kind = property->table;
-                    if (kind == model::typeIndexOf<model::BushPropTable>())
+                    if (kind == model::typeIndexOf<model::BushingPropTable>())
                     {
-                        const model::BushPropCard card = tableOf<model::BushPropTable>(model).card(property->row);
+                        const model::BushingPropCard card = tableOf<model::BushingPropTable>(model).card(property->row);
                         for (std::size_t item = 0; item < 6; ++item)
                             stiffness[item][index] = card.stiffness[item];
                     }
@@ -272,7 +272,7 @@ public:
                     }
                     else
                     {
-                        // BushProp1D and any other spring property: its stiffness K when it has one.
+                        // Bushing1DProp and any other spring property: its stiffness K when it has one.
                         stiffness[0][index] = facts.realField(model, *property, "stiffness");
                     }
                 }
@@ -324,7 +324,8 @@ private:
         info.name = "fastenersTable";
         info.family = "T6";
         info.description =
-            "The Bushing, Fastener, Weld, SpringDofProperty to SpringScalarInline and Bushing1D elements: the two ends "
+            "The Bushing, Fastener, Weld, SpringDof, SpringDofInline, SpringScalar, SpringScalarInline and Bushing1D "
+            "elements: the two ends "
             "(n1, n2), the component a "
             "scalar "
             "spring acts on at each end (dof1, dof2), the length, the stiffnesses of the property (k1 to k6 of a bush, "
@@ -335,7 +336,7 @@ private:
             "system "
             "of the element, the fastener axis in the basic system (the line from n1 to n2 when the ends are apart, "
             "else the "
-            "x axis of the element) and the components (T4) that each end belongs to.";
+            "x axis of the element) and the components (TriaPatch4) that each end belongs to.";
         info.parameters = {parameter("types", ParameterKind::TextList, "None", "keep these card types"),
                            parameter("elementIds", ParameterKind::IdList, "None", "keep these elements")};
         info.defaultSort = "elementId";

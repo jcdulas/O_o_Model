@@ -7,7 +7,8 @@ namespace oor::analysis
 namespace
 {
 
-// A deck with Executive Control (it has a CEND) and no SOL statement: the solver does not know which analysis to run.
+// A deck with Executive Control (it has a ExecutiveEnd) and no SOL statement: the solver does not know which analysis
+// to run.
 class MissingSolutionSequenceCheck final : public ValidationCheck
 {
 public:

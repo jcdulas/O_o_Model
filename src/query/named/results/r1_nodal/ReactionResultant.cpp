@@ -11,7 +11,7 @@ namespace
 {
 
 // reactionResultant: the force and moment of the reactions of each subcase and step about a point. The reactions come
-// from the SPC force table, else from the grid point force balance.
+// from the constraint force table, else from the grid point force balance.
 class ReactionResultantQuery final : public ResultQuery
 {
 public:
@@ -48,7 +48,8 @@ private:
         info.description =
             "The resultant of the reactions of each subcase and step: the sum of the forces of the constraints and of "
             "their moments about `point` (basic system, the origin by default), in the basic system or along the axes "
-            "of the coordinate system `frame`. The reactions come from the SPC force table of the result file, else "
+            "of the coordinate system `frame`. The reactions come from the constraint force table of the result file, "
+            "else "
             "from the singlePointConstrForce rows of the grid point force balance (`source` says which); the grid "
             "points are those of the model (the moments need their positions).";
         info.parameters = {parameter("point", ParameterKind::Point, "(0, 0, 0)",

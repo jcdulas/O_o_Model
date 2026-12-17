@@ -16,7 +16,8 @@ constexpr int LINE = 8; // fields to a line
 constexpr int FIELD_WLF_CONSTANT1 = 9;
 constexpr int FIELD_WLF_CONSTANT2 = 10;
 constexpr int FIRST_SERIES_FIELD = 17;
-constexpr int MAX_TERMS = 100000; // a bound on NP, so that a damaged field does not make the reader loop for long
+constexpr int MAX_TERMS =
+    100000; // a bound on termCount, so that a damaged field does not make the reader loop for long
 
 // The first field of the line after the one that holds `field`.
 int nextLine(int field)

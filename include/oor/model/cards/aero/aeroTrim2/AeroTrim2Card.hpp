@@ -12,8 +12,8 @@
 namespace oor::model
 {
 
-// The words that stand for a value on an AeroTrim2 card: what the trim does with a variable that has no number. FREE is
-// solved for; LINKED is set by an AeroTrimLink card and SCHED by an AeroControlSchedule card (the two are a
+// The words that stand for a value on an AeroTrim2 card: what the trim does with a variable that has no number. Free is
+// solved for; Linked is set by an AeroTrimLink card and Scheduled by an AeroControlSchedule card (the two are a
 // convenience: the solver finds the linked and scheduled variables from those cards itself).
 enum class TrimState : std::uint8_t
 {
@@ -22,7 +22,7 @@ enum class TrimState : std::uint8_t
     Scheduled
 };
 
-// The words of the format reference, in the order of the enumerators (the third is SCHED, not the whole word).
+// The words of the format, in the order of the enumerators (the third is Scheduled, not the whole word).
 inline constexpr std::array<std::string_view, 3> TRIM_STATE_WORDS{"Free", "Linked", "Scheduled"};
 
 // A trim variable of an AeroTrim2 card: the label of an AeroRigidTrimVariable, AeroControlSurface or AeroController and
@@ -36,22 +36,22 @@ struct AeroTrim2Variable
 };
 
 // One AeroTrim2 card: the flight condition of a static aeroelastic trim and the state of its trim variables, an
-// alternative to TRIM for a model with many variables.
+// alternative to AeroTrim for a model with many variables.
 //
-// Card layout: AeroTrim2  SID     MACH    Q   (blank)  (blank)  (blank)  (blank)  AEQR
-//                        LABEL1  VALUE1  LABEL2  VALUE2  -etc.-
-// The first line holds SID, MACH and Q in fields 1 to 3 and AEQR in field 8; fields 4 to 7 are blank in the drawing of
-// the format and the card refuses a value there. The pairs
-// of a label and a value start on the continuation line, in field 9, two fields to a pair, four pairs to a line; there
-// may be none. An AeroTrim card is laid out differently (it has pairs in fields 4 to 7), so a TRIM written as an
-// AeroTrim2 is refused. A variable that no pair names is fixed to zero.
+// Record: AeroTrim2;id;machNumber;dynamicPressure;equivalentAspectRatio;<variables: label;trimValue>
+// The first line holds id, machNumber and dynamicPressure in fields 1 to 3 and equivalentAspectRatio in field 8; fields
+// 4 to 7 are blank in the drawing of the format and the card refuses a value there. The pairs of a label and a value
+// start on the continuation line, in field 9, two fields to a pair, four pairs to a line; there may be none. An
+// AeroTrim card is laid out differently (it has pairs in fields 4 to 7), so an AeroTrim written as an AeroTrim2 is
+// refused. A variable that no pair names is fixed to zero.
 //
-// The Case Control TRIM selects the card by its SID, which is unique among all the AeroTrim and AeroTrim2 cards:
-// the two types share the category AeroTrimSet and a check between cards reports a SID that both have. MACH is not
-// negative and not 1.0 (Doublet-Lattice below 1.0, the supersonic lifting-surface theory above it), Q is positive.
-// AEQR is 1.0 for the elastic trim (blank), 0.0 for the rigid trim; values between have no physical meaning but are
-// allowed. The labels name a variable by its LABEL, not by its ID, so a renumbering does not touch them; they are kept
-// as written and compared without regard to the case. A variable may be given once.
+// The Case Control TrimSelection selects the card by its id, which is unique among all the AeroTrim and AeroTrim2
+// cards: the two types share the category AeroTrimSet and a check between cards reports an id that both have.
+// machNumber is not negative and not 1.0 (Doublet-Lattice below 1.0, the supersonic lifting-surface theory above it),
+// dynamicPressure is positive. equivalentAspectRatio is 1.0 for the elastic trim (blank), 0.0 for the rigid trim;
+// values between have no physical meaning but are allowed. The labels name a variable by its label, not by its ID, so a
+// renumbering does not touch them; they are kept as written and compared without regard to the case. A variable may be
+// given once.
 struct AeroTrim2Card
 {
     base::EntityId id = 0;

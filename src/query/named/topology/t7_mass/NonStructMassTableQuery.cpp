@@ -1,8 +1,8 @@
 #include "oor/model/cards/properties/NonStructMassFields.hpp"
 #include "oor/model/cards/properties/nonStructMass/NonStructMassTable.hpp"
-#include "oor/model/cards/properties/nonStructMass1/NonStructMass1Table.hpp"
+#include "oor/model/cards/properties/nonStructMassList/NonStructMassListTable.hpp"
 #include "oor/model/cards/properties/nonStructMassLumped/NonStructMassLumpedTable.hpp"
-#include "oor/model/cards/properties/nonStructMassLumped1/NonStructMassLumped1Table.hpp"
+#include "oor/model/cards/properties/nonStructMassLumpedList/NonStructMassLumpedListTable.hpp"
 #include "oor/model/cards/properties/nonStructMassUnion/NonStructMassUnionTable.hpp"
 #include "oor/model/references/ReferenceChecker.hpp"
 #include "oor/query/named/TableBuilder.hpp"
@@ -38,7 +38,7 @@ struct Measures
 bool isAreaType(const std::string& type)
 {
     return type == "ShellProp" || type == "CompProp" || type == "CompPropGlobal" || type == "ShearPanelProp" ||
-           type == "ConicalShellProp" || type == "CrackTipProp2D";
+           type == "ShellConicalProp" || type == "CrackTip2DProp";
 }
 
 // The property cards a TYPE stands for: the card of that name, and the ones that count as it.
@@ -69,14 +69,14 @@ std::string propertyCardNamed(const model::Model& model, const std::string& type
     return std::find(names.begin(), names.end(), found) != names.end() ? std::string(found) : type;
 }
 
-// The properties a TYPE and ALL stand for: the cards of that type, and the ones that count as it.
+// The properties a TYPE and All stand for: the cards of that type, and the ones that count as it.
 std::vector<std::int32_t> propertiesOfType(const model::Model& model, const std::string& type)
 {
     const std::vector<std::string> names = cardsCountedAs(type);
     std::vector<std::int32_t> ids;
     for (const std::uint16_t cardType : typesInSpace(model::CardCategory::Property, base::IdSpace::Property))
     {
-        // The TYPE of a NonStructMass card is the neutral name of a card type.
+        // The type of a NonStructMass card is the neutral name of a card type.
         if (std::find(names.begin(), names.end(), typeName(cardType)) == names.end())
             continue;
         const model::CardTable* table = model.findTable(cardType);
@@ -145,9 +145,9 @@ public:
         {
             std::set<base::EntityId> found;
             collectSets<model::NonStructMassTable>(model, found);
-            collectSets<model::NonStructMass1Table>(model, found);
+            collectSets<model::NonStructMassListTable>(model, found);
             collectSets<model::NonStructMassLumpedTable>(model, found);
-            collectSets<model::NonStructMassLumped1Table>(model, found);
+            collectSets<model::NonStructMassLumpedListTable>(model, found);
             collectSets<model::NonStructMassUnionTable>(model, found);
             sets.assign(found.begin(), found.end());
         }
@@ -304,17 +304,17 @@ private:
                 emit("NonStructMass", data.type, targets, values, false, false);
             }
         }
-        if (const auto* table = model.findTable<model::NonStructMass1Table>())
+        if (const auto* table = model.findTable<model::NonStructMassListTable>())
         {
             for (std::uint32_t row = 0; row < table->rows().rowCount(); ++row)
             {
                 if (!table->rows().isAlive(row) || table->idAt(row) != member)
                     continue;
-                const model::NonStructMass1Card data = table->card(row);
+                const model::NonStructMassListCard data = table->card(row);
                 std::vector<Target> targets;
                 std::vector<double> values;
                 idsToTargets(data.type, data.ids, data.nonStructMass, targets, values);
-                emit("NonStructMass1", data.type, targets, values, false, false);
+                emit("NonStructMassList", data.type, targets, values, false, false);
             }
         }
         if (const auto* table = model.findTable<model::NonStructMassLumpedTable>())
@@ -330,17 +330,17 @@ private:
                 emit("NonStructMassLumped", data.type, targets, values, true, false);
             }
         }
-        if (const auto* table = model.findTable<model::NonStructMassLumped1Table>())
+        if (const auto* table = model.findTable<model::NonStructMassLumpedListTable>())
         {
             for (std::uint32_t row = 0; row < table->rows().rowCount(); ++row)
             {
                 if (!table->rows().isAlive(row) || table->idAt(row) != member)
                     continue;
-                const model::NonStructMassLumped1Card data = table->card(row);
+                const model::NonStructMassLumpedListCard data = table->card(row);
                 std::vector<Target> targets;
                 std::vector<double> values;
                 idsToTargets(data.type, data.ids, data.nonStructMass, targets, values);
-                emit("NonStructMassLumped1", data.type, targets, values, true, true);
+                emit("NonStructMassLumpedList", data.type, targets, values, true, true);
             }
         }
     }
@@ -351,24 +351,26 @@ private:
         info.name = "nonStructMassTable";
         info.family = "T7";
         info.description =
-            "The non-structural mass cards (NonStructMass, NonStructMass1, NonStructMassLumped, NonStructMassLumped1; "
+            "The non-structural mass cards (NonStructMass, NonStructMassList, NonStructMassLumped, "
+            "NonStructMassLumpedList; "
             "NonStructMassUnion expanded) of the sets asked for, one row "
             "for each "
             "property or element they name: the kind (perArea for shells, perLength for rods, bars and beams, lumped "
             "for "
-            "NonStructMassLumped and NonStructMassLumped1), the value of the card and the mass it puts on the target "
+            "NonStructMassLumped and NonStructMassLumpedList), the value of the card and the mass it puts on the "
+            "target "
             "(a per-unit value times the "
             "area or "
-            "length of its elements; NonStructMassLumped the value itself; NonStructMassLumped1 the value shared "
+            "length of its elements; NonStructMassLumped the value itself; NonStructMassLumpedList the value shared "
             "between the targets in proportion "
             "to "
-            "their area or length). setId is the set asked for. ALL stands for every property of the type (or every "
+            "their area or length). setId is the set asked for. All stands for every property of the type (or every "
             "element). propertyType is the property card a property target is: the card of that ID when it is of the "
             "type the card names or counts as it (a CompProp or CompPropGlobal for ShellProp, a BarShapeProp for "
             "BarProp, a BeamShapeProp or BeamLumpedAreaProp for BeamProp), else the type named, which no element then "
             "has; null for an element target.";
         info.parameters = {
-            parameter("setIds", ParameterKind::IdList, "None", "the NSM sets to list (default: every set)")};
+            parameter("setIds", ParameterKind::IdList, "None", "the NonStructMass sets to list (default: every set)")};
         info.defaultSort = "setId (then the order of the cards)";
         ColumnListBuilder columns;
         columns.int32("setId")

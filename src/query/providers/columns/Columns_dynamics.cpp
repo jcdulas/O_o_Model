@@ -11,14 +11,14 @@
 #include "oor/model/cards/dynamics/dynamicLoadDelay/DynamicLoadDelayTable.hpp"
 #include "oor/model/cards/dynamics/dynamicLoadPhase/DynamicLoadPhaseTable.hpp"
 #include "oor/model/cards/dynamics/dynamicLoadScale/DynamicLoadScaleTable.hpp"
-#include "oor/model/cards/dynamics/freqBetweenModes3/FreqBetweenModes3Table.hpp"
-#include "oor/model/cards/dynamics/freqLinearSteps1/FreqLinearSteps1Table.hpp"
+#include "oor/model/cards/dynamics/freqBetweenModes/FreqBetweenModesTable.hpp"
+#include "oor/model/cards/dynamics/freqLinearSteps/FreqLinearStepsTable.hpp"
 #include "oor/model/cards/dynamics/freqList/FreqListTable.hpp"
-#include "oor/model/cards/dynamics/freqLogSteps2/FreqLogSteps2Table.hpp"
-#include "oor/model/cards/dynamics/freqModeFractions5/FreqModeFractions5Table.hpp"
-#include "oor/model/cards/dynamics/freqResponseLoad1/FreqResponseLoad1Table.hpp"
-#include "oor/model/cards/dynamics/freqResponseLoad2/FreqResponseLoad2Table.hpp"
-#include "oor/model/cards/dynamics/freqSpreadAroundModes4/FreqSpreadAroundModes4Table.hpp"
+#include "oor/model/cards/dynamics/freqLogSteps/FreqLogStepsTable.hpp"
+#include "oor/model/cards/dynamics/freqModeFractions/FreqModeFractionsTable.hpp"
+#include "oor/model/cards/dynamics/freqResponseLoadAmplitudePhase/FreqResponseLoadAmplitudePhaseTable.hpp"
+#include "oor/model/cards/dynamics/freqResponseLoadRealImag/FreqResponseLoadRealImagTable.hpp"
+#include "oor/model/cards/dynamics/freqSpreadAroundModes/FreqSpreadAroundModesTable.hpp"
 #include "oor/model/cards/dynamics/frfAssemblyLoadDelay/FrfAssemblyLoadDelayTable.hpp"
 #include "oor/model/cards/dynamics/frfAssemblyLoadPhase/FrfAssemblyLoadPhaseTable.hpp"
 #include "oor/model/cards/dynamics/frfAssemblyLoadScale/FrfAssemblyLoadScaleTable.hpp"
@@ -36,19 +36,19 @@
 #include "oor/model/cards/dynamics/initialValuesUserRoutine/InitialValuesUserRoutineTable.hpp"
 #include "oor/model/cards/dynamics/initialVelocityField/InitialVelocityFieldTable.hpp"
 #include "oor/model/cards/dynamics/lanczosEigenMethod/LanczosEigenMethodTable.hpp"
-#include "oor/model/cards/dynamics/nonlinearNegativePowerLoad4/NonlinearNegativePowerLoad4Table.hpp"
-#include "oor/model/cards/dynamics/nonlinearPositivePowerLoad3/NonlinearPositivePowerLoad3Table.hpp"
-#include "oor/model/cards/dynamics/nonlinearProductLoad2/NonlinearProductLoad2Table.hpp"
-#include "oor/model/cards/dynamics/nonlinearTableLoad1/NonlinearTableLoad1Table.hpp"
+#include "oor/model/cards/dynamics/nonlinearNegativePowerLoad/NonlinearNegativePowerLoadTable.hpp"
+#include "oor/model/cards/dynamics/nonlinearPositivePowerLoad/NonlinearPositivePowerLoadTable.hpp"
+#include "oor/model/cards/dynamics/nonlinearProductLoad/NonlinearProductLoadTable.hpp"
+#include "oor/model/cards/dynamics/nonlinearTableLoad/NonlinearTableLoadTable.hpp"
 #include "oor/model/cards/dynamics/randomSpectralDensity/RandomSpectralDensityTable.hpp"
 #include "oor/model/cards/dynamics/randomTimeLags/RandomTimeLagsTable.hpp"
 #include "oor/model/cards/dynamics/realEigenMethod/RealEigenMethodTable.hpp"
 #include "oor/model/cards/dynamics/rotorHybridDamping/RotorHybridDampingTable.hpp"
 #include "oor/model/cards/dynamics/rotorUnbalanceLoad/RotorUnbalanceLoadTable.hpp"
 #include "oor/model/cards/dynamics/transferFunction/TransferFunctionTable.hpp"
-#include "oor/model/cards/dynamics/transientFormulaLoad2/TransientFormulaLoad2Table.hpp"
+#include "oor/model/cards/dynamics/transientFormulaLoad/TransientFormulaLoadTable.hpp"
 #include "oor/model/cards/dynamics/transientInitialCondition/TransientInitialConditionTable.hpp"
-#include "oor/model/cards/dynamics/transientTableLoad1/TransientTableLoad1Table.hpp"
+#include "oor/model/cards/dynamics/transientTableLoad/TransientTableLoadTable.hpp"
 #include "oor/model/cards/loads/LoadClosureSupport.hpp"
 #include "oor/query/providers/ColumnExport.hpp"
 
@@ -385,77 +385,76 @@ void registerDynamicsColumns(StoredColumnCatalogue& catalogue)
                        { return exportVariableColumn(model->template table<FreqListTable>().frequenciesColumn()); });
     }
     {
-        using model::FreqLinearSteps1Table;
-        const std::uint16_t type = model::typeIndexOf<FreqLinearSteps1Table>();
+        using model::FreqLinearStepsTable;
+        const std::uint16_t type = model::typeIndexOf<FreqLinearStepsTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<FreqLinearSteps1Table>().idColumn()); });
+                       { return exportColumn(model->template table<FreqLinearStepsTable>().idColumn()); });
         registerColumn(catalogue, type, "frequency1", [](const auto& model)
-                       { return exportColumn(model->template table<FreqLinearSteps1Table>().frequency1Column()); });
+                       { return exportColumn(model->template table<FreqLinearStepsTable>().frequency1Column()); });
         registerColumn(
             catalogue, type, "frequencyIncrement", [](const auto& model)
-            { return exportColumn(model->template table<FreqLinearSteps1Table>().frequencyIncrementColumn()); });
+            { return exportColumn(model->template table<FreqLinearStepsTable>().frequencyIncrementColumn()); });
         registerColumn(catalogue, type, "incrementCount", [](const auto& model)
-                       { return exportColumn(model->template table<FreqLinearSteps1Table>().incrementCountColumn()); });
+                       { return exportColumn(model->template table<FreqLinearStepsTable>().incrementCountColumn()); });
     }
     {
-        using model::FreqLogSteps2Table;
-        const std::uint16_t type = model::typeIndexOf<FreqLogSteps2Table>();
+        using model::FreqLogStepsTable;
+        const std::uint16_t type = model::typeIndexOf<FreqLogStepsTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<FreqLogSteps2Table>().idColumn()); });
+                       { return exportColumn(model->template table<FreqLogStepsTable>().idColumn()); });
         registerColumn(catalogue, type, "frequency1", [](const auto& model)
-                       { return exportColumn(model->template table<FreqLogSteps2Table>().frequency1Column()); });
+                       { return exportColumn(model->template table<FreqLogStepsTable>().frequency1Column()); });
         registerColumn(catalogue, type, "frequency2", [](const auto& model)
-                       { return exportColumn(model->template table<FreqLogSteps2Table>().frequency2Column()); });
+                       { return exportColumn(model->template table<FreqLogStepsTable>().frequency2Column()); });
         registerColumn(catalogue, type, "intervalCount", [](const auto& model)
-                       { return exportColumn(model->template table<FreqLogSteps2Table>().intervalCountColumn()); });
+                       { return exportColumn(model->template table<FreqLogStepsTable>().intervalCountColumn()); });
     }
     {
-        using model::FreqBetweenModes3Table;
-        const std::uint16_t type = model::typeIndexOf<FreqBetweenModes3Table>();
+        using model::FreqBetweenModesTable;
+        const std::uint16_t type = model::typeIndexOf<FreqBetweenModesTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<FreqBetweenModes3Table>().idColumn()); });
+                       { return exportColumn(model->template table<FreqBetweenModesTable>().idColumn()); });
         registerColumn(catalogue, type, "frequency1", [](const auto& model)
-                       { return exportColumn(model->template table<FreqBetweenModes3Table>().frequency1Column()); });
+                       { return exportColumn(model->template table<FreqBetweenModesTable>().frequency1Column()); });
         registerColumn(catalogue, type, "frequency2", [](const auto& model)
-                       { return exportColumn(model->template table<FreqBetweenModes3Table>().frequency2Column()); });
+                       { return exportColumn(model->template table<FreqBetweenModesTable>().frequency2Column()); });
         registerColumn(catalogue, type, "kind", [](const auto& model)
-                       { return exportColumn(model->template table<FreqBetweenModes3Table>().kindColumn()); });
-        registerColumn(
-            catalogue, type, "frequencyCount", [](const auto& model)
-            { return exportColumn(model->template table<FreqBetweenModes3Table>().frequencyCountColumn()); });
+                       { return exportColumn(model->template table<FreqBetweenModesTable>().kindColumn()); });
+        registerColumn(catalogue, type, "frequencyCount", [](const auto& model)
+                       { return exportColumn(model->template table<FreqBetweenModesTable>().frequencyCountColumn()); });
         registerColumn(catalogue, type, "clustering", [](const auto& model)
-                       { return exportColumn(model->template table<FreqBetweenModes3Table>().clusteringColumn()); });
+                       { return exportColumn(model->template table<FreqBetweenModesTable>().clusteringColumn()); });
     }
     {
-        using model::FreqSpreadAroundModes4Table;
-        const std::uint16_t type = model::typeIndexOf<FreqSpreadAroundModes4Table>();
+        using model::FreqSpreadAroundModesTable;
+        const std::uint16_t type = model::typeIndexOf<FreqSpreadAroundModesTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<FreqSpreadAroundModes4Table>().idColumn()); });
+                       { return exportColumn(model->template table<FreqSpreadAroundModesTable>().idColumn()); });
         registerColumn(
             catalogue, type, "frequency1", [](const auto& model)
-            { return exportColumn(model->template table<FreqSpreadAroundModes4Table>().frequency1Column()); });
+            { return exportColumn(model->template table<FreqSpreadAroundModesTable>().frequency1Column()); });
         registerColumn(
             catalogue, type, "frequency2", [](const auto& model)
-            { return exportColumn(model->template table<FreqSpreadAroundModes4Table>().frequency2Column()); });
+            { return exportColumn(model->template table<FreqSpreadAroundModesTable>().frequency2Column()); });
         registerColumn(
             catalogue, type, "frequencySpread", [](const auto& model)
-            { return exportColumn(model->template table<FreqSpreadAroundModes4Table>().frequencySpreadColumn()); });
+            { return exportColumn(model->template table<FreqSpreadAroundModesTable>().frequencySpreadColumn()); });
         registerColumn(
             catalogue, type, "frequencyCount", [](const auto& model)
-            { return exportColumn(model->template table<FreqSpreadAroundModes4Table>().frequencyCountColumn()); });
+            { return exportColumn(model->template table<FreqSpreadAroundModesTable>().frequencyCountColumn()); });
     }
     {
-        using model::FreqModeFractions5Table;
-        const std::uint16_t type = model::typeIndexOf<FreqModeFractions5Table>();
+        using model::FreqModeFractionsTable;
+        const std::uint16_t type = model::typeIndexOf<FreqModeFractionsTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<FreqModeFractions5Table>().idColumn()); });
+                       { return exportColumn(model->template table<FreqModeFractionsTable>().idColumn()); });
         registerColumn(catalogue, type, "frequency1", [](const auto& model)
-                       { return exportColumn(model->template table<FreqModeFractions5Table>().frequency1Column()); });
+                       { return exportColumn(model->template table<FreqModeFractionsTable>().frequency1Column()); });
         registerColumn(catalogue, type, "frequency2", [](const auto& model)
-                       { return exportColumn(model->template table<FreqModeFractions5Table>().frequency2Column()); });
+                       { return exportColumn(model->template table<FreqModeFractionsTable>().frequency2Column()); });
         registerColumn(
             catalogue, type, "fractions", [](const auto& model)
-            { return exportVariableColumn(model->template table<FreqModeFractions5Table>().fractionsColumn()); });
+            { return exportVariableColumn(model->template table<FreqModeFractionsTable>().fractionsColumn()); });
     }
     {
         using model::FrfComponentTable;
@@ -529,94 +528,94 @@ void registerDynamicsColumns(StoredColumnCatalogue& catalogue)
                        { return exportColumn(model->template table<HybridDampingTable>().idColumn()); });
     }
     {
-        using model::NonlinearTableLoad1Table;
-        const std::uint16_t type = model::typeIndexOf<NonlinearTableLoad1Table>();
+        using model::NonlinearTableLoadTable;
+        const std::uint16_t type = model::typeIndexOf<NonlinearTableLoadTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<NonlinearTableLoad1Table>().idColumn()); });
+                       { return exportColumn(model->template table<NonlinearTableLoadTable>().idColumn()); });
         registerColumn(catalogue, type, "nodeI", [](const auto& model)
-                       { return exportColumn(model->template table<NonlinearTableLoad1Table>().nodeIColumn()); });
+                       { return exportColumn(model->template table<NonlinearTableLoadTable>().nodeIColumn()); });
         registerColumn(catalogue, type, "componentsI", [](const auto& model)
-                       { return exportColumn(model->template table<NonlinearTableLoad1Table>().componentsIColumn()); });
+                       { return exportColumn(model->template table<NonlinearTableLoadTable>().componentsIColumn()); });
         registerColumn(catalogue, type, "scaleFactor", [](const auto& model)
-                       { return exportColumn(model->template table<NonlinearTableLoad1Table>().scaleFactorColumn()); });
+                       { return exportColumn(model->template table<NonlinearTableLoadTable>().scaleFactorColumn()); });
         registerColumn(catalogue, type, "nodeJ", [](const auto& model)
-                       { return exportColumn(model->template table<NonlinearTableLoad1Table>().nodeJColumn()); });
+                       { return exportColumn(model->template table<NonlinearTableLoadTable>().nodeJColumn()); });
         registerColumn(catalogue, type, "componentsJ", [](const auto& model)
-                       { return exportColumn(model->template table<NonlinearTableLoad1Table>().componentsJColumn()); });
+                       { return exportColumn(model->template table<NonlinearTableLoadTable>().componentsJColumn()); });
         registerColumn(catalogue, type, "tableId", [](const auto& model)
-                       { return exportColumn(model->template table<NonlinearTableLoad1Table>().tableIdColumn()); });
+                       { return exportColumn(model->template table<NonlinearTableLoadTable>().tableIdColumn()); });
     }
     {
-        using model::NonlinearProductLoad2Table;
-        const std::uint16_t type = model::typeIndexOf<NonlinearProductLoad2Table>();
+        using model::NonlinearProductLoadTable;
+        const std::uint16_t type = model::typeIndexOf<NonlinearProductLoadTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<NonlinearProductLoad2Table>().idColumn()); });
+                       { return exportColumn(model->template table<NonlinearProductLoadTable>().idColumn()); });
         registerColumn(catalogue, type, "nodeI", [](const auto& model)
-                       { return exportColumn(model->template table<NonlinearProductLoad2Table>().nodeIColumn()); });
+                       { return exportColumn(model->template table<NonlinearProductLoadTable>().nodeIColumn()); });
         registerColumn(
             catalogue, type, "componentsI", [](const auto& model)
-            { return exportColumn(model->template table<NonlinearProductLoad2Table>().componentsIColumn()); });
+            { return exportColumn(model->template table<NonlinearProductLoadTable>().componentsIColumn()); });
         registerColumn(
             catalogue, type, "scaleFactor", [](const auto& model)
-            { return exportColumn(model->template table<NonlinearProductLoad2Table>().scaleFactorColumn()); });
+            { return exportColumn(model->template table<NonlinearProductLoadTable>().scaleFactorColumn()); });
         registerColumn(catalogue, type, "nodeJ", [](const auto& model)
-                       { return exportColumn(model->template table<NonlinearProductLoad2Table>().nodeJColumn()); });
+                       { return exportColumn(model->template table<NonlinearProductLoadTable>().nodeJColumn()); });
         registerColumn(
             catalogue, type, "componentsJ", [](const auto& model)
-            { return exportColumn(model->template table<NonlinearProductLoad2Table>().componentsJColumn()); });
+            { return exportColumn(model->template table<NonlinearProductLoadTable>().componentsJColumn()); });
         registerColumn(catalogue, type, "nodeK", [](const auto& model)
-                       { return exportColumn(model->template table<NonlinearProductLoad2Table>().nodeKColumn()); });
+                       { return exportColumn(model->template table<NonlinearProductLoadTable>().nodeKColumn()); });
         registerColumn(
             catalogue, type, "componentsK", [](const auto& model)
-            { return exportColumn(model->template table<NonlinearProductLoad2Table>().componentsKColumn()); });
+            { return exportColumn(model->template table<NonlinearProductLoadTable>().componentsKColumn()); });
     }
     {
-        using model::NonlinearPositivePowerLoad3Table;
-        const std::uint16_t type = model::typeIndexOf<NonlinearPositivePowerLoad3Table>();
+        using model::NonlinearPositivePowerLoadTable;
+        const std::uint16_t type = model::typeIndexOf<NonlinearPositivePowerLoadTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<NonlinearPositivePowerLoad3Table>().idColumn()); });
+                       { return exportColumn(model->template table<NonlinearPositivePowerLoadTable>().idColumn()); });
         registerColumn(
             catalogue, type, "nodeI", [](const auto& model)
-            { return exportColumn(model->template table<NonlinearPositivePowerLoad3Table>().nodeIColumn()); });
+            { return exportColumn(model->template table<NonlinearPositivePowerLoadTable>().nodeIColumn()); });
         registerColumn(
             catalogue, type, "componentsI", [](const auto& model)
-            { return exportColumn(model->template table<NonlinearPositivePowerLoad3Table>().componentsIColumn()); });
+            { return exportColumn(model->template table<NonlinearPositivePowerLoadTable>().componentsIColumn()); });
         registerColumn(
             catalogue, type, "scaleFactor", [](const auto& model)
-            { return exportColumn(model->template table<NonlinearPositivePowerLoad3Table>().scaleFactorColumn()); });
+            { return exportColumn(model->template table<NonlinearPositivePowerLoadTable>().scaleFactorColumn()); });
         registerColumn(
             catalogue, type, "nodeJ", [](const auto& model)
-            { return exportColumn(model->template table<NonlinearPositivePowerLoad3Table>().nodeJColumn()); });
+            { return exportColumn(model->template table<NonlinearPositivePowerLoadTable>().nodeJColumn()); });
         registerColumn(
             catalogue, type, "componentsJ", [](const auto& model)
-            { return exportColumn(model->template table<NonlinearPositivePowerLoad3Table>().componentsJColumn()); });
+            { return exportColumn(model->template table<NonlinearPositivePowerLoadTable>().componentsJColumn()); });
         registerColumn(
             catalogue, type, "exponent", [](const auto& model)
-            { return exportColumn(model->template table<NonlinearPositivePowerLoad3Table>().exponentColumn()); });
+            { return exportColumn(model->template table<NonlinearPositivePowerLoadTable>().exponentColumn()); });
     }
     {
-        using model::NonlinearNegativePowerLoad4Table;
-        const std::uint16_t type = model::typeIndexOf<NonlinearNegativePowerLoad4Table>();
+        using model::NonlinearNegativePowerLoadTable;
+        const std::uint16_t type = model::typeIndexOf<NonlinearNegativePowerLoadTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<NonlinearNegativePowerLoad4Table>().idColumn()); });
+                       { return exportColumn(model->template table<NonlinearNegativePowerLoadTable>().idColumn()); });
         registerColumn(
             catalogue, type, "nodeI", [](const auto& model)
-            { return exportColumn(model->template table<NonlinearNegativePowerLoad4Table>().nodeIColumn()); });
+            { return exportColumn(model->template table<NonlinearNegativePowerLoadTable>().nodeIColumn()); });
         registerColumn(
             catalogue, type, "componentsI", [](const auto& model)
-            { return exportColumn(model->template table<NonlinearNegativePowerLoad4Table>().componentsIColumn()); });
+            { return exportColumn(model->template table<NonlinearNegativePowerLoadTable>().componentsIColumn()); });
         registerColumn(
             catalogue, type, "scaleFactor", [](const auto& model)
-            { return exportColumn(model->template table<NonlinearNegativePowerLoad4Table>().scaleFactorColumn()); });
+            { return exportColumn(model->template table<NonlinearNegativePowerLoadTable>().scaleFactorColumn()); });
         registerColumn(
             catalogue, type, "nodeJ", [](const auto& model)
-            { return exportColumn(model->template table<NonlinearNegativePowerLoad4Table>().nodeJColumn()); });
+            { return exportColumn(model->template table<NonlinearNegativePowerLoadTable>().nodeJColumn()); });
         registerColumn(
             catalogue, type, "componentsJ", [](const auto& model)
-            { return exportColumn(model->template table<NonlinearNegativePowerLoad4Table>().componentsJColumn()); });
+            { return exportColumn(model->template table<NonlinearNegativePowerLoadTable>().componentsJColumn()); });
         registerColumn(
             catalogue, type, "exponent", [](const auto& model)
-            { return exportColumn(model->template table<NonlinearNegativePowerLoad4Table>().exponentColumn()); });
+            { return exportColumn(model->template table<NonlinearNegativePowerLoadTable>().exponentColumn()); });
     }
     {
         using model::RandomSpectralDensityTable;
@@ -648,59 +647,83 @@ void registerDynamicsColumns(StoredColumnCatalogue& catalogue)
                        { return exportColumn(model->template table<RandomTimeLagsTable>().maximumTimeColumn()); });
     }
     {
-        using model::FreqResponseLoad1Table;
-        const std::uint16_t type = model::typeIndexOf<FreqResponseLoad1Table>();
+        using model::FreqResponseLoadRealImagTable;
+        const std::uint16_t type = model::typeIndexOf<FreqResponseLoadRealImagTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<FreqResponseLoad1Table>().idColumn()); });
-        registerColumn(catalogue, type, "excitationId", [](const auto& model)
-                       { return exportColumn(model->template table<FreqResponseLoad1Table>().excitationIdColumn()); });
-        registerColumn(catalogue, type, "delayId", [](const auto& model)
-                       { return exportColumn(model->template table<FreqResponseLoad1Table>().delayIdColumn()); });
+                       { return exportColumn(model->template table<FreqResponseLoadRealImagTable>().idColumn()); });
+        registerColumn(
+            catalogue, type, "excitationId", [](const auto& model)
+            { return exportColumn(model->template table<FreqResponseLoadRealImagTable>().excitationIdColumn()); });
+        registerColumn(
+            catalogue, type, "delayId", [](const auto& model)
+            { return exportColumn(model->template table<FreqResponseLoadRealImagTable>().delayIdColumn()); });
         registerColumn(catalogue, type, "delay", [](const auto& model)
-                       { return exportColumn(model->template table<FreqResponseLoad1Table>().delayColumn()); });
-        registerColumn(catalogue, type, "phaseId", [](const auto& model)
-                       { return exportColumn(model->template table<FreqResponseLoad1Table>().phaseIdColumn()); });
+                       { return exportColumn(model->template table<FreqResponseLoadRealImagTable>().delayColumn()); });
+        registerColumn(
+            catalogue, type, "phaseId", [](const auto& model)
+            { return exportColumn(model->template table<FreqResponseLoadRealImagTable>().phaseIdColumn()); });
         registerColumn(catalogue, type, "phase", [](const auto& model)
-                       { return exportColumn(model->template table<FreqResponseLoad1Table>().phaseColumn()); });
-        registerColumn(catalogue, type, "realTableId", [](const auto& model)
-                       { return exportColumn(model->template table<FreqResponseLoad1Table>().realTableIdColumn()); });
-        registerColumn(catalogue, type, "realValue", [](const auto& model)
-                       { return exportColumn(model->template table<FreqResponseLoad1Table>().realValueColumn()); });
+                       { return exportColumn(model->template table<FreqResponseLoadRealImagTable>().phaseColumn()); });
+        registerColumn(
+            catalogue, type, "realTableId", [](const auto& model)
+            { return exportColumn(model->template table<FreqResponseLoadRealImagTable>().realTableIdColumn()); });
+        registerColumn(
+            catalogue, type, "realValue", [](const auto& model)
+            { return exportColumn(model->template table<FreqResponseLoadRealImagTable>().realValueColumn()); });
         registerColumn(
             catalogue, type, "imaginaryTableId", [](const auto& model)
-            { return exportColumn(model->template table<FreqResponseLoad1Table>().imaginaryTableIdColumn()); });
+            { return exportColumn(model->template table<FreqResponseLoadRealImagTable>().imaginaryTableIdColumn()); });
         registerColumn(
             catalogue, type, "imaginaryValue", [](const auto& model)
-            { return exportColumn(model->template table<FreqResponseLoad1Table>().imaginaryValueColumn()); });
+            { return exportColumn(model->template table<FreqResponseLoadRealImagTable>().imaginaryValueColumn()); });
         registerColumn(catalogue, type, "kind", [](const auto& model)
-                       { return exportColumn(model->template table<FreqResponseLoad1Table>().kindColumn()); });
+                       { return exportColumn(model->template table<FreqResponseLoadRealImagTable>().kindColumn()); });
     }
     {
-        using model::FreqResponseLoad2Table;
-        const std::uint16_t type = model::typeIndexOf<FreqResponseLoad2Table>();
-        registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<FreqResponseLoad2Table>().idColumn()); });
-        registerColumn(catalogue, type, "excitationId", [](const auto& model)
-                       { return exportColumn(model->template table<FreqResponseLoad2Table>().excitationIdColumn()); });
-        registerColumn(catalogue, type, "delayId", [](const auto& model)
-                       { return exportColumn(model->template table<FreqResponseLoad2Table>().delayIdColumn()); });
-        registerColumn(catalogue, type, "delay", [](const auto& model)
-                       { return exportColumn(model->template table<FreqResponseLoad2Table>().delayColumn()); });
-        registerColumn(catalogue, type, "phaseId", [](const auto& model)
-                       { return exportColumn(model->template table<FreqResponseLoad2Table>().phaseIdColumn()); });
-        registerColumn(catalogue, type, "phase", [](const auto& model)
-                       { return exportColumn(model->template table<FreqResponseLoad2Table>().phaseColumn()); });
+        using model::FreqResponseLoadAmplitudePhaseTable;
+        const std::uint16_t type = model::typeIndexOf<FreqResponseLoadAmplitudePhaseTable>();
         registerColumn(
-            catalogue, type, "amplitudeTableId", [](const auto& model)
-            { return exportColumn(model->template table<FreqResponseLoad2Table>().amplitudeTableIdColumn()); });
-        registerColumn(catalogue, type, "amplitude", [](const auto& model)
-                       { return exportColumn(model->template table<FreqResponseLoad2Table>().amplitudeColumn()); });
-        registerColumn(catalogue, type, "phaseTableId", [](const auto& model)
-                       { return exportColumn(model->template table<FreqResponseLoad2Table>().phaseTableIdColumn()); });
-        registerColumn(catalogue, type, "phaseAngle", [](const auto& model)
-                       { return exportColumn(model->template table<FreqResponseLoad2Table>().phaseAngleColumn()); });
-        registerColumn(catalogue, type, "kind", [](const auto& model)
-                       { return exportColumn(model->template table<FreqResponseLoad2Table>().kindColumn()); });
+            catalogue, type, "id", [](const auto& model)
+            { return exportColumn(model->template table<FreqResponseLoadAmplitudePhaseTable>().idColumn()); });
+        registerColumn(
+            catalogue, type, "excitationId",
+            [](const auto& model)
+            {
+                return exportColumn(model->template table<FreqResponseLoadAmplitudePhaseTable>().excitationIdColumn());
+            });
+        registerColumn(
+            catalogue, type, "delayId", [](const auto& model)
+            { return exportColumn(model->template table<FreqResponseLoadAmplitudePhaseTable>().delayIdColumn()); });
+        registerColumn(
+            catalogue, type, "delay", [](const auto& model)
+            { return exportColumn(model->template table<FreqResponseLoadAmplitudePhaseTable>().delayColumn()); });
+        registerColumn(
+            catalogue, type, "phaseId", [](const auto& model)
+            { return exportColumn(model->template table<FreqResponseLoadAmplitudePhaseTable>().phaseIdColumn()); });
+        registerColumn(
+            catalogue, type, "phase", [](const auto& model)
+            { return exportColumn(model->template table<FreqResponseLoadAmplitudePhaseTable>().phaseColumn()); });
+        registerColumn(catalogue, type, "amplitudeTableId",
+                       [](const auto& model)
+                       {
+                           return exportColumn(
+                               model->template table<FreqResponseLoadAmplitudePhaseTable>().amplitudeTableIdColumn());
+                       });
+        registerColumn(
+            catalogue, type, "amplitude", [](const auto& model)
+            { return exportColumn(model->template table<FreqResponseLoadAmplitudePhaseTable>().amplitudeColumn()); });
+        registerColumn(
+            catalogue, type, "phaseTableId",
+            [](const auto& model)
+            {
+                return exportColumn(model->template table<FreqResponseLoadAmplitudePhaseTable>().phaseTableIdColumn());
+            });
+        registerColumn(
+            catalogue, type, "phaseAngle", [](const auto& model)
+            { return exportColumn(model->template table<FreqResponseLoadAmplitudePhaseTable>().phaseAngleColumn()); });
+        registerColumn(
+            catalogue, type, "kind", [](const auto& model)
+            { return exportColumn(model->template table<FreqResponseLoadAmplitudePhaseTable>().kindColumn()); });
     }
     {
         using model::RotorHybridDampingTable;
@@ -792,72 +815,68 @@ void registerDynamicsColumns(StoredColumnCatalogue& catalogue)
                        { return exportColumn(model->template table<InitialValuesUserRoutineTable>().idColumn()); });
     }
     {
-        using model::TransientTableLoad1Table;
-        const std::uint16_t type = model::typeIndexOf<TransientTableLoad1Table>();
+        using model::TransientTableLoadTable;
+        const std::uint16_t type = model::typeIndexOf<TransientTableLoadTable>();
         registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<TransientTableLoad1Table>().idColumn()); });
+                       { return exportColumn(model->template table<TransientTableLoadTable>().idColumn()); });
+        registerColumn(catalogue, type, "excitationId", [](const auto& model)
+                       { return exportColumn(model->template table<TransientTableLoadTable>().excitationIdColumn()); });
+        registerColumn(catalogue, type, "delayId", [](const auto& model)
+                       { return exportColumn(model->template table<TransientTableLoadTable>().delayIdColumn()); });
+        registerColumn(catalogue, type, "delay", [](const auto& model)
+                       { return exportColumn(model->template table<TransientTableLoadTable>().delayColumn()); });
+        registerColumn(catalogue, type, "kind", [](const auto& model)
+                       { return exportColumn(model->template table<TransientTableLoadTable>().kindColumn()); });
+        registerColumn(catalogue, type, "tableId", [](const auto& model)
+                       { return exportColumn(model->template table<TransientTableLoadTable>().tableIdColumn()); });
+        registerColumn(catalogue, type, "value", [](const auto& model)
+                       { return exportColumn(model->template table<TransientTableLoadTable>().valueColumn()); });
+        registerColumn(
+            catalogue, type, "initialDisplacementFactor",
+            [](const auto& model)
+            {
+                return exportColumn(model->template table<TransientTableLoadTable>().initialDisplacementFactorColumn());
+            });
+        registerColumn(
+            catalogue, type, "initialVelocityFactor", [](const auto& model)
+            { return exportColumn(model->template table<TransientTableLoadTable>().initialVelocityFactorColumn()); });
+    }
+    {
+        using model::TransientFormulaLoadTable;
+        const std::uint16_t type = model::typeIndexOf<TransientFormulaLoadTable>();
+        registerColumn(catalogue, type, "id", [](const auto& model)
+                       { return exportColumn(model->template table<TransientFormulaLoadTable>().idColumn()); });
         registerColumn(
             catalogue, type, "excitationId", [](const auto& model)
-            { return exportColumn(model->template table<TransientTableLoad1Table>().excitationIdColumn()); });
+            { return exportColumn(model->template table<TransientFormulaLoadTable>().excitationIdColumn()); });
         registerColumn(catalogue, type, "delayId", [](const auto& model)
-                       { return exportColumn(model->template table<TransientTableLoad1Table>().delayIdColumn()); });
+                       { return exportColumn(model->template table<TransientFormulaLoadTable>().delayIdColumn()); });
         registerColumn(catalogue, type, "delay", [](const auto& model)
-                       { return exportColumn(model->template table<TransientTableLoad1Table>().delayColumn()); });
+                       { return exportColumn(model->template table<TransientFormulaLoadTable>().delayColumn()); });
         registerColumn(catalogue, type, "kind", [](const auto& model)
-                       { return exportColumn(model->template table<TransientTableLoad1Table>().kindColumn()); });
-        registerColumn(catalogue, type, "tableId", [](const auto& model)
-                       { return exportColumn(model->template table<TransientTableLoad1Table>().tableIdColumn()); });
-        registerColumn(catalogue, type, "value", [](const auto& model)
-                       { return exportColumn(model->template table<TransientTableLoad1Table>().valueColumn()); });
+                       { return exportColumn(model->template table<TransientFormulaLoadTable>().kindColumn()); });
+        registerColumn(catalogue, type, "time1", [](const auto& model)
+                       { return exportColumn(model->template table<TransientFormulaLoadTable>().time1Column()); });
+        registerColumn(catalogue, type, "time2", [](const auto& model)
+                       { return exportColumn(model->template table<TransientFormulaLoadTable>().time2Column()); });
+        registerColumn(catalogue, type, "frequency", [](const auto& model)
+                       { return exportColumn(model->template table<TransientFormulaLoadTable>().frequencyColumn()); });
+        registerColumn(catalogue, type, "phase", [](const auto& model)
+                       { return exportColumn(model->template table<TransientFormulaLoadTable>().phaseColumn()); });
+        registerColumn(
+            catalogue, type, "coefficientC", [](const auto& model)
+            { return exportColumn(model->template table<TransientFormulaLoadTable>().coefficientCColumn()); });
+        registerColumn(catalogue, type, "exponentB", [](const auto& model)
+                       { return exportColumn(model->template table<TransientFormulaLoadTable>().exponentBColumn()); });
         registerColumn(catalogue, type, "initialDisplacementFactor",
                        [](const auto& model)
                        {
                            return exportColumn(
-                               model->template table<TransientTableLoad1Table>().initialDisplacementFactorColumn());
+                               model->template table<TransientFormulaLoadTable>().initialDisplacementFactorColumn());
                        });
         registerColumn(
             catalogue, type, "initialVelocityFactor", [](const auto& model)
-            { return exportColumn(model->template table<TransientTableLoad1Table>().initialVelocityFactorColumn()); });
-    }
-    {
-        using model::TransientFormulaLoad2Table;
-        const std::uint16_t type = model::typeIndexOf<TransientFormulaLoad2Table>();
-        registerColumn(catalogue, type, "id", [](const auto& model)
-                       { return exportColumn(model->template table<TransientFormulaLoad2Table>().idColumn()); });
-        registerColumn(
-            catalogue, type, "excitationId", [](const auto& model)
-            { return exportColumn(model->template table<TransientFormulaLoad2Table>().excitationIdColumn()); });
-        registerColumn(catalogue, type, "delayId", [](const auto& model)
-                       { return exportColumn(model->template table<TransientFormulaLoad2Table>().delayIdColumn()); });
-        registerColumn(catalogue, type, "delay", [](const auto& model)
-                       { return exportColumn(model->template table<TransientFormulaLoad2Table>().delayColumn()); });
-        registerColumn(catalogue, type, "kind", [](const auto& model)
-                       { return exportColumn(model->template table<TransientFormulaLoad2Table>().kindColumn()); });
-        registerColumn(catalogue, type, "time1", [](const auto& model)
-                       { return exportColumn(model->template table<TransientFormulaLoad2Table>().time1Column()); });
-        registerColumn(catalogue, type, "time2", [](const auto& model)
-                       { return exportColumn(model->template table<TransientFormulaLoad2Table>().time2Column()); });
-        registerColumn(catalogue, type, "frequency", [](const auto& model)
-                       { return exportColumn(model->template table<TransientFormulaLoad2Table>().frequencyColumn()); });
-        registerColumn(catalogue, type, "phase", [](const auto& model)
-                       { return exportColumn(model->template table<TransientFormulaLoad2Table>().phaseColumn()); });
-        registerColumn(
-            catalogue, type, "coefficientC", [](const auto& model)
-            { return exportColumn(model->template table<TransientFormulaLoad2Table>().coefficientCColumn()); });
-        registerColumn(catalogue, type, "exponentB", [](const auto& model)
-                       { return exportColumn(model->template table<TransientFormulaLoad2Table>().exponentBColumn()); });
-        registerColumn(catalogue, type, "initialDisplacementFactor",
-                       [](const auto& model)
-                       {
-                           return exportColumn(
-                               model->template table<TransientFormulaLoad2Table>().initialDisplacementFactorColumn());
-                       });
-        registerColumn(
-            catalogue, type, "initialVelocityFactor",
-            [](const auto& model)
-            {
-                return exportColumn(model->template table<TransientFormulaLoad2Table>().initialVelocityFactorColumn());
-            });
+            { return exportColumn(model->template table<TransientFormulaLoadTable>().initialVelocityFactorColumn()); });
     }
     {
         using model::RotorUnbalanceLoadTable;

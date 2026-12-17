@@ -15,19 +15,20 @@ struct CombinationTerm
     double coefficient = 0.0;
 };
 
-// What a combination subcase (SUBCOM, SYMCOM) adds up, as the solver reads its coefficients.
+// What a combination subcase (SubcaseCombination, SymmetryCombination) adds up, as the solver reads its coefficients.
 //
-// SUBCOM with SUBSEQ: the plain subcases (SUBCASE) before it, in order. Rn applies to the most
-// recently appearing subcase, R(n-1) to the one before, and so on: a list shorter than the subcases is aligned on the
-// last ones, and the earlier ones take 0 (a SUBCOM 40 with one coefficient, after SUBCASE 20 and SUBCOM 30, combines
-// SUBCASE 20, the last plain one: the SUBCOM 30 between them is not counted). Leading coefficients beyond the first
-// subcase have no subcase and are ignored.
-// SUBCOM with SUBSEQ1 = S0, S1, SUB1, S2, SUB2, ...: the subcases named, each with S0 times its own factor, in the
-// order of the list (format reference SUBSEQ1; a SUBSEQ1 takes precedence over a SUBSEQ, which the format reference
-// forbids with it). A named subcase that is not a plain subcase before the SUBCOM is left out. SYMCOM with SYMSEQ: the
-// SYM subcases before it, aligned on the last ones as for SUBSEQ (format reference SYMSEQ: the coefficients of the
-// previously occurring SYM subcases); every coefficient is 1.0 when there is no SYMSEQ. A SUBCOM with neither list
-// gives its subcases the coefficient 0.
+// SubcaseCombination with SubcaseCombinationFactors: the plain subcases (SubcaseStart) before it, in order. Rn applies
+// to the most recently appearing subcase, R(n-1) to the one before, and so on: a list shorter than the subcases is
+// aligned on the last ones, and the earlier ones take 0 (a SubcaseCombination 40 with one coefficient, after
+// SubcaseStart 20 and SubcaseCombination 30, combines SubcaseStart 20, the last plain one: the SubcaseCombination 30
+// between them is not counted). Leading coefficients beyond the first subcase have no subcase and are ignored.
+// SubcaseCombination with SubcaseCombinationFactors1 = S0, S1, SUB1, S2, SUB2, ...: the subcases named, each with S0
+// times its own factor, in the order of the list (format SubcaseCombinationFactors1; a SubcaseCombinationFactors1 takes
+// precedence over a SubcaseCombinationFactors, which the format forbids with it). A named subcase that is not a plain
+// subcase before the SubcaseCombination is left out. SymmetryCombination with SymmetryCombinationFactors: the SYM
+// subcases before it, aligned on the last ones as for SubcaseCombinationFactors (SymmetryCombinationFactors: the
+// coefficients of the previously occurring SYM subcases); every coefficient is 1.0 when there is no
+// SymmetryCombinationFactors. A SubcaseCombination with neither list gives its subcases the coefficient 0.
 class SubcaseCombination
 {
 public:

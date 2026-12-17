@@ -19,9 +19,9 @@ struct InflatorGasFormat
     static void write(const InflatorGasCard& card, FieldWriter& writer);
 };
 
-// All the InflatorGas cards. The GASNAM is unique among the gases (IdSpace::PerCardType, category InflatorGas): a
+// All the InflatorGas cards. The id is unique among the gases (IdSpace::PerCardType, category InflatorGas): a
 // ColdGasInflator, StandardInflator, HybridInflator or InitialGasComposition names it. The specific heat may be a
-// TableDynamic1 of the temperature.
+// TableDynamic of the temperature.
 class InflatorGasTable final : public TypedTable<InflatorGasTable, InflatorGasCard>
 {
 public:

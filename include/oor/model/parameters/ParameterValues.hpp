@@ -14,12 +14,12 @@ namespace oor::model
 // The value a parameter has in a model.
 struct ParameterValue
 {
-    ParameterCard card;    // the Parameter card, or the format reference default as a card
+    ParameterCard card;    // the Parameter card, or the format default as a card
     bool fromDeck = false; // false when no Parameter card gives it and `card` is the default of the catalogue
 };
 
 // The value of the parameter `name` (its neutral name, exactly: "WeightToMass"): the last Parameter card of that name,
-// which is the one the solver uses, or the format reference default of the catalogue when the model has none. Nullopt
+// which is the one the solver uses, or the format default of the catalogue when the model has none. Nullopt
 // for a name the catalogue does not know and a known one that has no default (the program computes it).
 [[nodiscard]] std::optional<ParameterValue> parameterValue(const Model& model, std::string_view name);
 

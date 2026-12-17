@@ -17,7 +17,7 @@
     {"name": "alphaCoefficient", "slot": 8, "kind": "real", "default": "0.0"},
     {"name": "referenceTemperature", "slot": 9, "kind": "real", "default": "0.0"}
   ]},
-  "RigidBar1": {"fields": [
+  "RigidBarFromA": {"fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "nodeA", "slot": 2, "kind": "integer"},
     {"name": "nodeB", "slot": 3, "kind": "integer"},
@@ -53,7 +53,7 @@
     {"name": "dependentList", "period": 1, "marker": "EndList", "fields": [
       {"name": "dependentNodes", "offset": 0, "kind": "any"}
     ]}
-  ], "note": "a list of nodes may hold THRU between two nodes (a range)"},
+  ], "note": "a list of nodes may hold Through between two nodes (a range)"},
   "RigidBodyStar": {"fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "independentNode", "slot": 2, "kind": "integer"},
@@ -145,7 +145,7 @@
     {"name": "alphaCoefficient", "slot": 12, "kind": "real", "default": "0.0"},
     {"name": "referenceTemperature", "slot": 13, "kind": "real", "default": "0.0"}
   ]},
-  "RigidTriaPlate1": {"fields": [
+  "RigidTriaPlateFromA": {"fields": [
     {"name": "id", "slot": 1, "kind": "integer"},
     {"name": "nodeA", "slot": 2, "kind": "integer"},
     {"name": "nodeB", "slot": 3, "kind": "integer"},

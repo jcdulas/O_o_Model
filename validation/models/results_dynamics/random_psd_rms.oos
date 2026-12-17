@@ -1,15 +1,15 @@
 [executive]
 # ============================================================================
-# O_o_Model validation deck: random response (SOL 111 with RANDPS)
+# O_o_Model validation deck: random response (SOL 111 with RandomSpectralDensity)
 #
 # Validates:
-#   - the PSD, autocorrelation, cumulative RMS, RMS and number of zero
-#     crossings tables (OUG/OES/OSTR/OEF/OQMG with PSD, ATO, CRM, RMS, NO) of
-#     nodal results, MPC forces and the element families of the shared model
+#   - the PSD, autocorrelation, cumulative RootMeanSquare, RootMeanSquare and number of zero
+#     crossings tables (OutputDisplacementTables/OES/OSTR/OEF/OQMG with PSD, ATO, CRM, RootMeanSquare, No) of
+#     nodal results, multipoint constraint forces and the element families of the shared model
 #   - the random strain energy (5-word entry)
-#   - the HDF5 domains with RANDOM not zero (no decoder today: their layout)
+#   - the HDF5 domains with RandomAnalysisSelection not zero (no decoder today: their layout)
 # Run notes:
-#   - the listing (RPRINT) gives the printed PSD and RMS values the comparison
+#   - the listing (RandomPrint) gives the printed PSD and RootMeanSquare values the comparison
 #     needs
 # Written for this project, to exercise the reader.
 # How to run it, what to bring back: validation/models/README.md.
@@ -39,10 +39,10 @@ LabelText;base load set 1, white noise
 Parameter;PostprocessingFile;-1
 ResultFileParams;Precision;64;CompressionMethod;GzipCompression
 LanczosEigenMethod;71;;;12
-FreqLinearSteps1;41;5.;5.;40
-TableDynamic1;31;;;0.;1.;2.E+3;1.;EndTable
-FreqResponseLoad1;21;1;;;;;31
-TableModalDamping1;72;CriticalDamping;0.;0.02;2.E+3;0.02;EndTable
+FreqLinearSteps;41;5.;5.;40
+TableDynamic;31;;;0.;1.;2.E+3;1.;EndTable
+FreqResponseLoadRealImag;21;1;;;;;31
+TableModalDamping;72;CriticalDamping;0.;0.02;2.E+3;0.02;EndTable
 RandomSpectralDensity;91;1;1;1.;0.;92
-TableRandomSpectrum1;92;;;1.;1.;2.E+3;1.;EndTable
+TableRandomSpectrum;92;;;1.;1.;2.E+3;1.;EndTable
 Include;../common/elements_model.oos

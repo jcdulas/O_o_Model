@@ -105,7 +105,7 @@ void ElemGenerationTable::keepRows(const std::vector<std::uint32_t>& rows)
 
 void ElemGenerationTable::visitReferences(std::uint32_t row, ReferenceVisitor& visitor)
 {
-    // The property of the generated elements. FIELD_ID names a GRIDG, which no card types: a plain ID, not visited.
+    // The property of the generated elements. gridFieldId names a nodeG, which no card types: a plain ID, not visited.
     ElemGenerationCard& card = m_cards.edit(row);
     visitId(visitor, "propId", ReferenceTarget::Property, card.propId);
     m_propId.set(row, card.propId);

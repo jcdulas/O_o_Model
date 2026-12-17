@@ -5,23 +5,23 @@
 #include "oor/model/cards/elements/bar2Stations/Bar2StationsTable.hpp"
 #include "oor/model/cards/elements/beam3/Beam3Table.hpp"
 #include "oor/model/cards/elements/bushing1D/Bushing1DTable.hpp"
-#include "oor/model/cards/elements/shellConical2/ShellConical2Table.hpp"
 #include "oor/model/cards/elements/curvedBeam2/CurvedBeam2Table.hpp"
-#include "oor/model/cards/elements/damperDofProperty/DamperDofPropertyTable.hpp"
+#include "oor/model/cards/elements/damperDof/DamperDofTable.hpp"
 #include "oor/model/cards/elements/damperDofInline/DamperDofInlineTable.hpp"
-#include "oor/model/cards/elements/damperScalarProperty/DamperScalarPropertyTable.hpp"
+#include "oor/model/cards/elements/damperScalar/DamperScalarTable.hpp"
 #include "oor/model/cards/elements/damperScalarInline/DamperScalarInlineTable.hpp"
 #include "oor/model/cards/elements/fastener/FastenerTable.hpp"
 #include "oor/model/cards/elements/gap2/Gap2Table.hpp"
 #include "oor/model/cards/elements/generalMatrix/GeneralMatrixTable.hpp"
 #include "oor/model/cards/elements/heatCapacity2/HeatCapacity2Table.hpp"
-#include "oor/model/cards/elements/massDofProperty/MassDofPropertyTable.hpp"
+#include "oor/model/cards/elements/massDof/MassDofTable.hpp"
 #include "oor/model/cards/elements/massDofInline/MassDofInlineTable.hpp"
-#include "oor/model/cards/elements/massScalarProperty/MassScalarPropertyTable.hpp"
+#include "oor/model/cards/elements/massScalar/MassScalarTable.hpp"
 #include "oor/model/cards/elements/massScalarInline/MassScalarInlineTable.hpp"
+#include "oor/model/cards/elements/planeStrainQuad9/PlaneStrainQuad9Table.hpp"
 #include "oor/model/cards/elements/plotLine2/PlotLine2Table.hpp"
 #include "oor/model/cards/elements/pointMassMatrix/PointMassMatrixTable.hpp"
-#include "oor/model/cards/elements/planeStrainQuad/PlaneStrainQuadTable.hpp"
+#include "oor/model/cards/elements/shellConical2/ShellConical2Table.hpp"
 #include "oor/model/cards/elements/springScalarInline/SpringScalarInlineTable.hpp"
 #include "oor/model/cards/elements/viscousDamper2/ViscousDamper2Table.hpp"
 #include "oor/model/cards/elements/weld/WeldTable.hpp"
@@ -99,31 +99,30 @@ struct RecordingVisitor final : ReferenceVisitor
 
 } // namespace
 
-TEST_CASE("DamperDofProperty, MassDofProperty and HeatCapacity2 default PID to EID and take a blank point as ground",
+TEST_CASE("DamperDof, MassDof and HeatCapacity2 default propId to id and take a blank point as ground",
           "[model][cards]")
 {
-    Model model =
-        readBulk("DamperDofProperty;1;;8;1\nMassDofProperty;2;;8;1;9;3\nHeatCapacity2;3;;10;20\nMassDofProperty;4;7;14;;15");
-    const DamperDofPropertyCard damper = cardAt<DamperDofPropertyTable>(model);
+    Model model = readBulk("DamperDof;1;;8;1\nMassDof;2;;8;1;9;3\nHeatCapacity2;3;;10;20\nMassDof;4;7;14;;15");
+    const DamperDofCard damper = cardAt<DamperDofTable>(model);
     REQUIRE(damper.propId == 1);
     REQUIRE(damper.node1 == 8);
     REQUIRE(damper.components1 == 1);
     REQUIRE(damper.node2 == 0);
     REQUIRE(damper.components2 == 0);
-    const MassDofPropertyCard mass = cardAt<MassDofPropertyTable>(model, 0);
+    const MassDofCard mass = cardAt<MassDofTable>(model, 0);
     REQUIRE(mass.propId == 2);
     REQUIRE(mass.node2 == 9);
     REQUIRE(mass.components2 == 3);
-    REQUIRE(cardAt<MassDofPropertyTable>(model, 1).propId == 7);
-    REQUIRE(cardAt<MassDofPropertyTable>(model, 1).components1 == 0); // a scalar point has no component
+    REQUIRE(cardAt<MassDofTable>(model, 1).propId == 7);
+    REQUIRE(cardAt<MassDofTable>(model, 1).components1 == 0); // a scalar point has no component
     const HeatCapacity2Card heat = cardAt<HeatCapacity2Table>(model);
     REQUIRE(heat.propId == 3);
     REQUIRE(heat.node1 == 10);
     REQUIRE(heat.node2 == 20);
-    // The property is a reference; the points are grid or scalar points, which a scalar element may name without an
+    // The property is a reference; the points are grid or scalar points, which a scalar element may name without a
     // ScalarPoint: only the three missing properties (and the fourth) are reported.
     RecordingVisitor visitor;
-    model.table<DamperDofPropertyTable>().visitReferences(0, visitor);
+    model.table<DamperDofTable>().visitReferences(0, visitor);
     REQUIRE(visitor.fields == std::vector<std::string>{"propId", "node1"});
     REQUIRE(visitor.targets ==
             std::vector<ReferenceTarget>{ReferenceTarget::Property, ReferenceTarget::ScalarOrGridPoint});
@@ -133,14 +132,14 @@ TEST_CASE("DamperDofProperty, MassDofProperty and HeatCapacity2 default PID to E
 TEST_CASE("the scalar elements with a property refuse a point twice, a component above 6 and two grounded ends",
           "[model][cards]")
 {
-    expectInvalid("DamperDofProperty;1;;8;1;8;1", "node2");
-    expectInvalid("MassDofProperty;1;;8;7", "components1");
-    expectInvalid("DamperDofProperty;1;;0;0;0;0", "node2");
-    expectInvalid("MassDofProperty;1;;8;1;9;-1", "components2");
+    expectInvalid("DamperDof;1;;8;1;8;1", "node2");
+    expectInvalid("MassDof;1;;8;7", "components1");
+    expectInvalid("DamperDof;1;;0;0;0;0", "node2");
+    expectInvalid("MassDof;1;;8;1;9;-1", "components2");
     expectInvalid("HeatCapacity2;1;;10;10", "node2");
     expectInvalid("HeatCapacity2;1;;0;0", "node2");
-    expectInvalid("DamperDofProperty;1;0;8;1", "propId");
-    REQUIRE_NOTHROW(readBulk("DamperDofProperty;1;;8;1;8;2")); // the same point, another component
+    expectInvalid("DamperDof;1;0;8;1", "propId");
+    REQUIRE_NOTHROW(readBulk("DamperDof;1;;8;1;8;2")); // the same point, another component
 }
 
 TEST_CASE("DamperDofInline and MassDofInline hold their own value, which is required", "[model][cards]")
@@ -165,21 +164,20 @@ TEST_CASE("DamperDofInline and MassDofInline hold their own value, which is requ
     expectInvalid("DamperDofInline;1;2.;1;9", "components1");
 }
 
-TEST_CASE("DamperScalarProperty and MassScalarProperty connect two scalar points with a property that defaults to EID",
-          "[model][cards]")
+TEST_CASE("DamperScalar and MassScalar connect two scalar points with a property that defaults to id", "[model][cards]")
 {
-    Model model = readBulk("DamperScalarProperty;1;;14;15\nMassScalarProperty;2;47;58\nMassScalarProperty;3;;7;8");
-    REQUIRE(cardAt<DamperScalarPropertyTable>(model).propId == 1);
-    REQUIRE(cardAt<DamperScalarPropertyTable>(model).scalarPoint1 == 14);
-    REQUIRE(cardAt<DamperScalarPropertyTable>(model).scalarPoint2 == 15);
-    REQUIRE(cardAt<MassScalarPropertyTable>(model, 0).propId == 47);
-    REQUIRE(cardAt<MassScalarPropertyTable>(model, 0).scalarPoint2 == 0);
-    REQUIRE(cardAt<MassScalarPropertyTable>(model, 1).propId == 3);
-    expectInvalid("DamperScalarProperty;1;;14;14", "scalarPoint2");
-    expectInvalid("MassScalarProperty;1;;0", "scalarPoint2");
-    expectInvalid("MassScalarProperty;1;;-4;5", "scalarPoint1");
+    Model model = readBulk("DamperScalar;1;;14;15\nMassScalar;2;47;58\nMassScalar;3;;7;8");
+    REQUIRE(cardAt<DamperScalarTable>(model).propId == 1);
+    REQUIRE(cardAt<DamperScalarTable>(model).scalarPoint1 == 14);
+    REQUIRE(cardAt<DamperScalarTable>(model).scalarPoint2 == 15);
+    REQUIRE(cardAt<MassScalarTable>(model, 0).propId == 47);
+    REQUIRE(cardAt<MassScalarTable>(model, 0).scalarPoint2 == 0);
+    REQUIRE(cardAt<MassScalarTable>(model, 1).propId == 3);
+    expectInvalid("DamperScalar;1;;14;14", "scalarPoint2");
+    expectInvalid("MassScalar;1;;0", "scalarPoint2");
+    expectInvalid("MassScalar;1;;-4;5", "scalarPoint1");
     RecordingVisitor visitor;
-    model.table<DamperScalarPropertyTable>().visitReferences(0, visitor);
+    model.table<DamperScalarTable>().visitReferences(0, visitor);
     REQUIRE(visitor.fields == std::vector<std::string>{"propId", "scalarPoint1", "scalarPoint2"});
     REQUIRE(visitor.targets[1] == ReferenceTarget::ScalarOrGridPoint);
 }
@@ -212,14 +210,14 @@ TEST_CASE("DamperScalarInline, MassScalarInline and SpringScalarInline may carry
     // Each element is a card of its own when written.
 
     oor::testing::requireModelFileRoundTrip(model);
-    // The second element needs its EID and value; a third field group is not part of the card.
+    // The second element needs its id and value; a third field group is not part of the card.
     expectInvalid("DamperScalarInline;1;2.5;5;6;2", "damping2");
     expectInvalid("DamperScalarInline;1;2.5;5;6;;3.5;7", "id2");
     REQUIRE_THROWS_AS(readBulk("DamperScalarInline;1;2.5;5;6;1;3.5;7"), base::DeckError); // the same element ID twice
     expectInvalid("DamperScalarInline;1;2.5;5;6;2;3.5;6;6", "scalarPoint2");
 }
 
-TEST_CASE("ViscousDamper2 connects two different grid points with a property that defaults to EID", "[model][cards]")
+TEST_CASE("ViscousDamper2 connects two different grid points with a property that defaults to id", "[model][cards]")
 {
     Model model = readBulk("ViscousDamper2;1;;26;34\nViscousDamper2;2;5418;26;34");
     REQUIRE(cardAt<ViscousDamper2Table>(model, 0).propId == 1);
@@ -268,7 +266,7 @@ TEST_CASE("PointMassMatrix keeps the lower triangle of its 6 x 6 matrix in the o
     expectInvalid("PointMassMatrix;1;5;-1", "frameId");
 }
 
-TEST_CASE("Gap2 takes its orientation as a vector or a grid point and a blank CID differs from 0", "[model][cards]")
+TEST_CASE("Gap2 takes its orientation as a vector or a grid point and a blank frameId differs from 0", "[model][cards]")
 {
     const Model model = readBulk(
         "Gap2;1;2;120;124;;4.6;0.4;-5.3\n"
@@ -284,7 +282,7 @@ TEST_CASE("Gap2 takes its orientation as a vector or a grid point and a blank CI
     REQUIRE(cardAt<Gap2Table>(model, 1).orientationNode == 13);
     REQUIRE_FALSE(cardAt<Gap2Table>(model, 1).hasVector());
     const Gap2Card system = cardAt<Gap2Table>(model, 2);
-    REQUIRE(system.propId == 3); // PID defaults to EID
+    REQUIRE(system.propId == 3); // propId defaults to id
     REQUIRE(system.frameId == 5);
     REQUIRE_FALSE(system.hasVector());
     REQUIRE(cardAt<Gap2Table>(model, 3).frameId == 0); // the basic system, not blank
@@ -325,10 +323,11 @@ TEST_CASE("Bushing1D has an optional second point and an optional coordinate sys
     expectInvalid("Bushing1D;1;104;107;113;-2", "frameId");
     RecordingVisitor visitor;
     model.table<Bushing1DTable>().visitReferences(1, visitor);
-    REQUIRE(visitor.fields == std::vector<std::string>{"propId", "nodeA", "frameId"}); // no GB: grounded
+    REQUIRE(visitor.fields == std::vector<std::string>{"propId", "nodeA", "frameId"}); // no nodeB: grounded
 }
 
-TEST_CASE("Fastener locates the fastener by GS, by the piercing points or by XS, YS and ZS", "[model][cards]")
+TEST_CASE("Fastener locates the fastener by spotNode, by the piercing points or by locationX, locationY and locationZ",
+          "[model][cards]")
 {
     Model model = readBulk(
         "Fastener;1;30;Property;31;35;412\nFastener;2;;Elements;36;58;;613;614\nFastener;3;60;Elements;36;"
@@ -351,7 +350,7 @@ TEST_CASE("Fastener locates the fastener by GS, by the piercing points or by XS,
     expectInvalid("Fastener;1;30;Property;31;35", "spotNode");         // no location at all
     expectInvalid("Fastener;1;30;Property;31;35;;;;1.5", "locationX"); // a part of the location
     expectInvalid("Fastener;1;30;Property;31", "patchIdB");
-    // IDA and IDB are two properties for PROP and two shell elements for ELEM.
+    // patchIdA and patchIdB are two properties for Property and two shell elements for Elements.
     RecordingVisitor property_visitor;
     model.table<FastenerTable>().visitReferences(0, property_visitor);
     REQUIRE(property_visitor.fields == std::vector<std::string>{"propId", "patchIdA", "patchIdB", "spotNode"});
@@ -362,7 +361,7 @@ TEST_CASE("Fastener locates the fastener by GS, by the piercing points or by XS,
     REQUIRE(element_visitor.targets[2] == ReferenceTarget::Element);
 }
 
-TEST_CASE("Weld has five formats selected by TYPE, each with its own fields", "[model][cards]")
+TEST_CASE("Weld has five formats selected by kind, each with its own fields", "[model][cards]")
 {
     const Model model = readBulk(
         "Weld;1;8;207;PartPatch;405;406;9;24;36;1.5;2.5;3.5\n"
@@ -397,36 +396,36 @@ TEST_CASE("Weld has five formats selected by TYPE, each with its own fields", "[
     REQUIRE(align.nodeB == 262);
     REQUIRE(align.matFrameId == 3);
     REQUIRE(align.spotNode == 0);
-    // MCID is in field 8 and the formats write what they use and nothing else.
+    // matFrameId is in field 8 and the formats write what they use and nothing else.
 
     oor::testing::requireModelFileRoundTrip(model);
 }
 
 TEST_CASE("the Weld formats refuse what they do not have and require what they need", "[model][cards]")
 {
-    // PARTPAT and ELPAT need two patches and a location.
+    // PartPatch and ElemPatch need two patches and a location.
     expectInvalid("Weld;1;8;207;PartPatch;;;;24", "propIdB");
     expectInvalid("Weld;1;8;207;ElemPatch;;;;24", "shellIdB");
     expectInvalid("Weld;1;8;207;PartPatch;;;;24;24", "patchIdB");
     expectInvalid("Weld;1;8;;PartPatch;;;;24;36", "spotNode");
     expectInvalid("Weld;1;8;;PartPatch;;;;24;36;1.5;2.5", "locationX");
-    REQUIRE_NOTHROW(readBulk("Weld;1;8;;PartPatch;405;;;24;36")); // GA locates it
-    // ELEMID needs only the first element.
+    REQUIRE_NOTHROW(readBulk("Weld;1;8;;PartPatch;405;;;24;36")); // nodeA locates it
+    // ElemIdPatch needs only the first element.
     expectInvalid("Weld;1;8;207;ElemIdPatch", "shellIdA");
     // Fields of another format are an error, not silently dropped.
-    // GRIDID: SPTYP, three grid points of patch A, three of patch B (none for a point to patch).
+    // NodeIdPatch: patchShapes, three grid points of patch A, three of patch B (none for a point to patch).
     expectInvalid("Weld;1;26;241;NodeIdPatch;;;XX;;12;24;33", "patchShapes");
     expectInvalid("Weld;1;26;241;NodeIdPatch;;;QuadQuadPatch;;12;24", "nodeA1");
     expectInvalid("Weld;1;26;241;NodeIdPatch;;;QuadQuadPatch;;12;24;33", "nodeB1");
     expectInvalid("Weld;1;26;241;NodeIdPatch;;;QuadPatch;;12;24;33;;;;;;3", "nodeB1");
     REQUIRE_NOTHROW(readBulk("Weld;1;26;241;NodeIdPatch;;;QuadPatch;;12;24;33;37"));
-    // ALIGN needs GA and GB.
+    // AlignedNodes needs nodeA and nodeB.
     expectInvalid("Weld;1;26;;AlignedNodes;113", "nodeA");
     expectInvalid("Weld;1;26;;AlignedNodes;113;113", "nodeB");
     expectInvalid("Weld;1;26;;AlignedNodes;113;262;-2", "matFrameId");
 }
 
-TEST_CASE("Weld refers to a property, its points and, by TYPE, to two properties or two shell elements",
+TEST_CASE("Weld refers to a property, its points and, by kind, to two properties or two shell elements",
           "[model][cards]")
 {
     Model model = readBulk(
@@ -443,7 +442,7 @@ TEST_CASE("Weld refers to a property, its points and, by TYPE, to two properties
     REQUIRE(elpat.targets.back() == ReferenceTarget::Element);
     RecordingVisitor grid;
     model.table<WeldTable>().visitReferences(2, grid);
-    REQUIRE(grid.fields.size() == 2 + 8 + 3); // PWID, GS, the 8 + 3 listed grid points
+    REQUIRE(grid.fields.size() == 2 + 8 + 3); // propId, spotNode, the 8 + 3 listed grid points
 }
 
 TEST_CASE("Beam3 reads its offsets, pretwist and warping points from the continuation lines", "[model][cards]")
@@ -457,7 +456,7 @@ TEST_CASE("Beam3 reads its offsets, pretwist and warping points from the continu
     REQUIRE(full.orientation == std::array<double, 3>{1.0, 2.5, -3.0});
     REQUIRE(full.offsetA == std::array<double, 3>{2.0, 4.0, 1.8});
     REQUIRE(full.offsetB == std::array<double, 3>{-1.5, 3.5, 12.0});
-    REQUIRE(full.offsetC == std::array<double, 3>{14.0, 18.0, 1.5}); // W3C is the first field of the last line
+    REQUIRE(full.offsetC == std::array<double, 3>{14.0, 18.0, 1.5}); // offset3C is the first field of the last line
     REQUIRE(full.twist == std::array<double, 3>{0.1, 0.2, 0.3});
     REQUIRE(full.warpingPointA == 216);
     REQUIRE(full.warpingPointB == 311);
@@ -466,7 +465,7 @@ TEST_CASE("Beam3 reads its offsets, pretwist and warping points from the continu
     REQUIRE(cardAt<Beam3Table>(model, 2).orientationNode == 115);
 
     oor::testing::requireModelFileRoundTrip(model);
-    // The property and the orientation are required, and GO is not one of the three points.
+    // The property and the orientation are required, and orientationNode is not one of the three points.
     expectInvalid("Beam3;1;;211;342;1100;;1.;0.;0.", "propId");
     expectInvalid("Beam3;1;2;211;342;1100", "orientationNode");
     expectInvalid("Beam3;1;2;211;342;1100;;0.;0.;0.", "orientationNode");
@@ -474,7 +473,7 @@ TEST_CASE("Beam3 reads its offsets, pretwist and warping points from the continu
     expectInvalid("Beam3;1;2;211;342;1100;1100", "orientationNode");
     expectInvalid("Beam3;1;2;211;211;;;1.;0.;0.", "nodeB");
     expectInvalid("Beam3;1;2;211;342;211;;1.;0.;0.", "nodeB");
-    // SA, SB and SC are grid or scalar points.
+    // SA, bondAllowable and compressionAllowable are grid or scalar points.
     RecordingVisitor visitor;
     model.table<Beam3Table>().visitReferences(0, visitor);
     REQUIRE(visitor.fields == std::vector<std::string>{"propId", "nodeA", "nodeB", "nodeC", "warpingPointA",
@@ -482,7 +481,7 @@ TEST_CASE("Beam3 reads its offsets, pretwist and warping points from the continu
     REQUIRE(visitor.targets.back() == ReferenceTarget::ScalarOrGridPoint);
 }
 
-TEST_CASE("CurvedBeam2 requires its orientation and GEOM", "[model][cards]")
+TEST_CASE("CurvedBeam2 requires its orientation and geometryOption", "[model][cards]")
 {
     const Model model = readBulk(
         "CurvedBeam2;1;43;18;22;;5.4;4.3;-1.6;3\nCurvedBeam2;2;;18;22;108;;;;1\nCurvedBeam2;3;4;1;2;;0.5;1.E+"
@@ -508,7 +507,7 @@ TEST_CASE("PlotLine2 may carry a second element and has an ID space of its own",
     REQUIRE(cardAt<PlotLine2Table>(model, 1).id == 2);
     REQUIRE(cardAt<PlotLine2Table>(model, 2).id == 3);
     REQUIRE(cardAt<PlotLine2Table>(model, 2).node2 == 3);
-    // A PlotLine2 with the ID of a bar does not replace it (the format reference asks for distinct IDs; decks that ran
+    // A PlotLine2 with the ID of a bar does not replace it (the format asks for distinct IDs; decks that ran
     // in a solver do not always keep them): both are there. Two PlotLine2s cannot have the same ID.
     REQUIRE(countOfCards<Bar2Table>(model) == 1);
     REQUIRE_THROWS_AS(readBulk("PlotLine2;1;37;18\nPlotLine2;1;1;2"), base::DeckError);
@@ -577,21 +576,24 @@ TEST_CASE("renumbering the elements renumbers the Bar2 that a Bar2Stations refer
     REQUIRE(unresolvedIn(model) == 2 + 4);
 }
 
-TEST_CASE("PlaneStrainQuad takes four corners, edge points, a centre point and THETA or MCID", "[model][cards]")
+TEST_CASE("PlaneStrainQuad9 takes four corners, edge points, a centre point and materialAngle or matFrameId",
+          "[model][cards]")
 {
     Model model = readBulk(
-        "PlaneStrainQuad;1;205;34;76;78;35\nPlaneStrainQuad;2;205;34;76;78;35;46;47;48;49;51;30.\nPlaneStrainQuad;3;205;34;"
+        "PlaneStrainQuad9;1;205;34;76;78;35\nPlaneStrainQuad9;2;205;34;76;78;35;46;47;48;49;51;30.\nPlaneStrainQuad9;3;"
+        "205;34;"
         "76;78;35;;;;;;;7");
-    REQUIRE(cardAt<PlaneStrainQuadTable>(model, 0).nodes == std::array<base::EntityId, 9>{34, 76, 78, 35, 0, 0, 0, 0, 0});
-    REQUIRE(cardAt<PlaneStrainQuadTable>(model, 1).nodes ==
+    REQUIRE(cardAt<PlaneStrainQuad9Table>(model, 0).nodes ==
+            std::array<base::EntityId, 9>{34, 76, 78, 35, 0, 0, 0, 0, 0});
+    REQUIRE(cardAt<PlaneStrainQuad9Table>(model, 1).nodes ==
             std::array<base::EntityId, 9>{34, 76, 78, 35, 46, 47, 48, 49, 51});
-    REQUIRE(cardAt<PlaneStrainQuadTable>(model, 1).thetaInDegrees == 30.0);
-    REQUIRE(cardAt<PlaneStrainQuadTable>(model, 2).matFrameId == 7);
-    expectInvalid("PlaneStrainQuad;1;205;34;76;78", "node4");
-    expectInvalid("PlaneStrainQuad;1;;34;76;78;35", "propId");
-    expectInvalid("PlaneStrainQuad;1;205;34;76;78;34", "node1");
+    REQUIRE(cardAt<PlaneStrainQuad9Table>(model, 1).thetaInDegrees == 30.0);
+    REQUIRE(cardAt<PlaneStrainQuad9Table>(model, 2).matFrameId == 7);
+    expectInvalid("PlaneStrainQuad9;1;205;34;76;78", "node4");
+    expectInvalid("PlaneStrainQuad9;1;;34;76;78;35", "propId");
+    expectInvalid("PlaneStrainQuad9;1;205;34;76;78;34", "node1");
     RecordingVisitor visitor;
-    model.table<PlaneStrainQuadTable>().visitReferences(1, visitor);
+    model.table<PlaneStrainQuad9Table>().visitReferences(1, visitor);
     REQUIRE(visitor.fields.size() == 1 + 9);
     REQUIRE(visitor.targets.front() == ReferenceTarget::Property);
 }
@@ -647,7 +649,7 @@ TEST_CASE("the points of a GeneralMatrix are grid or scalar points that renumber
     REQUIRE(card.independentDofs[1] == std::array<base::EntityId, 2>{113, 0});
 }
 
-TEST_CASE("ShellConical2 defaults PID to EID and names two rings", "[model][cards]")
+TEST_CASE("ShellConical2 defaults propId to id and names two rings", "[model][cards]")
 {
     Model model = readBulk("ShellConical2;1;;1200;1201\nShellConical2;2;5;3;4");
     REQUIRE(cardAt<ShellConical2Table>(model, 0).propId == 1);

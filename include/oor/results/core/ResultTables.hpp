@@ -17,9 +17,9 @@
 namespace oor::results
 {
 
-// The tables of one kind (the displacements, the SPC forces, ...; for a family kind, those of one element type or one
-// variant), keyed by subcase. A subcase has one table of a kind unless the file holds several variants of it (another
-// analysis, another superelement, another design cycle, the same table written twice with different points);
+// The tables of one kind (the displacements, the constraint forces, ...; for a family kind, those of one element type
+// or one variant), keyed by subcase. A subcase has one table of a kind unless the file holds several variants of it
+// (another analysis, another superelement, another design cycle, the same table written twice with different points);
 // `tablesOf` then returns all of them in the order of the file and `ofAnalysis` and `ofDesignCycle` narrow them.
 class ResultContainer
 {

@@ -30,7 +30,7 @@ public:
         m_done.store(0, std::memory_order_relaxed);
     }
     void add(std::uint64_t amount) noexcept { m_done.fetch_add(amount, std::memory_order_relaxed); }
-    // The total grows when more work is found (an INCLUDE file).
+    // The total grows when more work is found (an included file).
     void addTotal(std::uint64_t amount) noexcept { m_total.fetch_add(amount, std::memory_order_relaxed); }
     // Read by the thread that watches the operation.
     [[nodiscard]] Snapshot snapshot() const

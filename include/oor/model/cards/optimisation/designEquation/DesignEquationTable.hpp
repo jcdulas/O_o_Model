@@ -21,9 +21,9 @@ struct DesignEquationFormat
     static void write(const DesignEquationCard& card, FieldWriter& writer);
 };
 
-// All the DesignEquation cards. The ID is unique among them (IdSpace::PerCardType); a DesignPropRelation2,
-// DesignMatRelation2, DesignElemRelation2 or DesignResp2, a BushProp1D of type EQUAT and a GeneralFrame3 of form EQN
-// name an equation by it.
+// All the DesignEquation cards. The ID is unique among them (IdSpace::PerCardType); a DesignPropRelationEquation,
+// DesignMatRelationEquation, DesignElemRelationEquation or DesignRespCombined, a Bushing1DProp of type Equation and a
+// GeneralFrame of form EquationForm name an equation by it.
 class DesignEquationTable final : public TypedTable<DesignEquationTable, DesignEquationCard>
 {
 public:

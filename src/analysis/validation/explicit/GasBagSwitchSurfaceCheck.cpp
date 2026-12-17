@@ -15,10 +15,10 @@ namespace oor::analysis
 namespace
 {
 
-// A GasBagSwitch whose EulerLagrangeCoupling and GasBag do not have the same BSID. The switch moves one air bag from
-// the gas dynamics model (the EulerLagrangeCoupling) to the uniform pressure model (the GasBag), so the surface that
-// each of them encloses must be the same one. A GasBagSwitch with no GasBag, or whose EulerLagrangeCoupling or GasBag
-// does not exist (`ref.unresolved` says so), has nothing to compare.
+// A GasBagSwitch whose EulerLagrangeCoupling and GasBag do not have the same surfaceId. The switch moves one air bag
+// from the gas dynamics model (the EulerLagrangeCoupling) to the uniform pressure model (the GasBag), so the surface
+// that each of them encloses must be the same one. A GasBagSwitch with no GasBag, or whose EulerLagrangeCoupling or
+// GasBag does not exist (`ref.unresolved` says so), has nothing to compare.
 class GasBagSwitchSurfaceCheck final : public ValidationCheck
 {
 public:

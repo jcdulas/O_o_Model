@@ -18,9 +18,10 @@ struct GasketMatFormat
     static void write(const GasketMatCard& card, FieldWriter& writer);
 };
 
-// All the GasketMat cards. The ID is a material ID, in the space every material type shares (IdSpace::Material). IDMEM
-// refers to an IsoMat (ReferenceTarget::Material) and the loading and unloading tables to TableStress1 cards
-// (StressTable). The four tables that the program does not use yet (TABYPRS, TABEPL, TABGPL, TABGAP) are not visited.
+// All the GasketMat cards. The ID is a material ID, in the space every material type shares (IdSpace::Material).
+// membraneMatId refers to an IsoMat (ReferenceTarget::Material) and the loading and unloading tables to TableStress
+// cards (StressTable). The four tables that the program does not use yet (yieldPressureTableId, tensileModulusTableId,
+// transverseShearModulusTableId, initialGapTableId) are not visited.
 class GasketMatTable final : public TypedTable<GasketMatTable, GasketMatCard>
 {
 public:

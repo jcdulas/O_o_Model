@@ -36,8 +36,8 @@ public:
         const model::Model& root = context.root();
         const bool hasAero = root.findTable<model::AeroUnsteadyParamsTable>() != nullptr &&
                              root.findTable<model::AeroUnsteadyParamsTable>()->rows().aliveCount() > 0;
-        const bool hasAeros = root.findTable<model::AeroStaticParamsTable>() != nullptr &&
-                              root.findTable<model::AeroStaticParamsTable>()->rows().aliveCount() > 0;
+        const bool hasAeroStaticParams = root.findTable<model::AeroStaticParamsTable>() != nullptr &&
+                                         root.findTable<model::AeroStaticParamsTable>()->rows().aliveCount() > 0;
         const model::CaseControl& caseControl = root.control().caseControl;
         const model::CaseLineages lineages(caseControl);
         for (const model::Subcase* subcase : analysisSubcases(caseControl))
@@ -56,7 +56,7 @@ public:
             }
             for (const char* command : {"TrimSelection", "DivergenceSelection"})
             {
-                if (!hasAeros && hasEffectiveCommand(lineages, *subcase, command))
+                if (!hasAeroStaticParams && hasEffectiveCommand(lineages, *subcase, command))
                 {
                     sink.reportStatement(statement, subcase->id,
                                          std::string(command) +

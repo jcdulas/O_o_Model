@@ -13,15 +13,16 @@
 namespace oor::model
 {
 
-// The items of the text of a LIST: "LIST=(101,102(Q),-103(Q),104(L))" gives (101, L), (102, Q), (-103, Q), (104, L).
-// Blanks anywhere are ignored, the word LIST and the letters are read in any case, and an item without parentheses is
-// linear. Gives the items, or nothing and the reason in `problem` when the text is not a LIST of the format (it must
-// have the form LIST=(...), at least two items, each a non-zero integer and, if it has parentheses, L or Q).
+// The items of the text of a boundaryList: "boundaryList=(101,102(Quadratic),-103(Quadratic),104(Linear))" gives (101,
+// Linear), (102, Quadratic), (-103, Quadratic), (104, Linear). Blanks anywhere are ignored, the word boundaryList and
+// the letters are read in any case, and an item without parentheses is linear. Gives the items, or nothing and the
+// reason in `problem` when the text is not a boundaryList of the format (it must have the form boundaryList=(...), at
+// least two items, each a non-zero integer and, if it has parentheses, Linear or Quadratic).
 [[nodiscard]] std::optional<std::vector<LineInterfaceBoundary>> parseLineInterfaceList(std::string_view text,
                                                                                            std::string& problem);
 
-// The text of a LIST: LIST=(BID1,BID2(Q),...). The interpolation L is written in parentheses only when
-// `explicitLinear` is true (otherwise it is the blank default).
+// The text of a boundaryList: boundaryList=(BID1,BID2(Quadratic),...). The interpolation Linear is written in
+// parentheses only when `explicitLinear` is true (otherwise it is the blank default).
 [[nodiscard]] std::string formatLineInterfaceList(const std::vector<LineInterfaceBoundary>& boundaries,
                                                   bool explicitLinear);
 
@@ -33,10 +34,10 @@ struct LineInterfaceFormat
     static void write(const LineInterfaceCard& card, FieldWriter& writer);
 };
 
-// All the LineInterface cards, each kept whole (the LIST has a variable number of items). The ID is unique per card
-// type (IdSpace::PerCardType, category Other): a line interface element is not an element of the structure. The BID of
-// every boundary of the LIST is a GeometricBoundary reference (a GeomBoundaryCurve): the sign says which boundary is
-// the independent one and stays on the card, the number is what the target sees.
+// All the LineInterface cards, each kept whole (the boundaryList has a variable number of items). The ID is unique per
+// card type (IdSpace::PerCardType, category Other): a line interface element is not an element of the structure. The id
+// of every boundary of the boundaryList is a GeometricBoundary reference (a GeomBoundaryCurve): the sign says which
+// boundary is the independent one and stays on the card, the number is what the target sees.
 class LineInterfaceTable final : public TypedTable<LineInterfaceTable, LineInterfaceCard>
 {
 public:

@@ -596,7 +596,7 @@ std::optional<QuadMesh> planMesh(const SectionMeshPlan& plan, std::span<const Se
     return mesh;
 }
 
-// The mesh of the HEXA hexagon: rows across the height, each row cut into the same number of cells across the width
+// The mesh of the Hexagon hexagon: rows across the height, each row cut into the same number of cells across the width
 // it has there (a mapped mesh whose cells follow the sloping sides).
 QuadMesh hexagonMesh(double inset, double width, double height, int cellsPerThickness)
 {
@@ -627,8 +627,8 @@ QuadMesh hexagonMesh(double inset, double width, double height, int cellsPerThic
 // The reverse Cuthill-McKee order of the nodes: a node's neighbours get numbers close to its own, so the profile of
 // the matrix stays narrow.
 // PERFORMANCE: on a thin-walled section the profile is about the thickness of a wall instead of the width of the
-// section. Measured (the two meshes and the three problems): BOX 2 x 2 x 0.1 in 6 ms instead of 13.5 ms in grid order,
-// I 100 x 50 x 0.5 in 21 ms instead of 450 ms, BOX 0.6 x 0.2 x 0.0025 in 34 ms instead of 9.2 s.
+// section. Measured (the two meshes and the three problems): Box 2 x 2 x 0.1 in 6 ms instead of 13.5 ms in grid order,
+// I 100 x 50 x 0.5 in 21 ms instead of 450 ms, Box 0.6 x 0.2 x 0.0025 in 34 ms instead of 9.2 s.
 std::vector<std::uint32_t> reverseCuthillMcKee(const QuadMesh& mesh)
 {
     const std::size_t count = mesh.nodes.size();
@@ -1629,16 +1629,16 @@ SectionStiffness solveOn(const QuadMesh& mesh, const NodeDerivatives* moves = nu
     return result;
 }
 
-// Richardson's extrapolation of the results of a mesh and of the mesh twice as fine, whose error falls as h^p:
-// R = fine + (fine - coarse) / (2^p - 1), the factor 1 / (2^p - 1) given.
+// Richardson's extrapolation of the results of a mesh and of the mesh twice as fine, whose error falls as h^p: R = fine
+// + (fine - coarse) / (2^p - 1), the factor 1 / (2^p - 1) given.
 // - The uniform meshes of a union of rectangles with a re-entrant corner (the 270 degrees of material where a flange
-//   meets a web): p = 4/3. Such a corner makes the warping and the shear functions singular, as r^(2/3) at a distance
-//   r from it (the Laplace problem in a wedge of 3 pi / 2; Strang and Fix, An Analysis of the Finite Element Method,
+//   meets a web): p = 4/3. Such a corner makes the warping and the shear functions singular, as r^(2/3) at a distance r
+//   from it (the Laplace problem in a wedge of 3 pi / 2; Strang and Fix, An Analysis of the Finite Element Method,
 //   section 8.2), and the error of the energies then falls as h^(4/3), not h^2, on meshes refined uniformly. Measured
 //   on 2026-10-22 against values converged on graded meshes (Aitken's limit of meshes 2, 4 and 8 times as fine, the
-//   same to 1e-5 under either exponent) for I, T, T2, Z, L, CHAN, CHAN1, BOX, BOX1, HAT and CROSS: with p = 2 the error
-//   reached 2.5e-3 of J (a CROSS; 1.2e-3 on an I of one thickness), 1.1e-3 of K1, 1.5e-3 of K2, 1.9e-3 of Cw (a BOX);
-//   with p = 4/3 at most 3.1e-4 of J, 5e-5 of K1, 1.4e-4 of K2, 2.2e-4 of Cw, on the same meshes.
+//   same to 1e-5 under either exponent) for I, T, T2, Z, L, Channel, Channel1, Box, Box1, Hat and Cross: with p = 2 the
+//   error reached 2.5e-3 of J (a Cross; 1.2e-3 on an I of one thickness), 1.1e-3 of K1, 1.5e-3 of K2, 1.9e-3 of Cw (a
+//   Box); with p = 4/3 at most 3.1e-4 of J, 5e-5 of K1, 1.4e-4 of K2, 2.2e-4 of Cw, on the same meshes.
 // - A section with no re-entrant corner (a rectangle, the hexagon) and the graded meshes (cells as short as across the
 //   walls at every corner): p = 2, the error of a smooth solution (with p = 4/3 the K2 of a rectangle 20 times longer
 //   than thick was 5.6e-3 off; on the graded meshes p = 4/3 doubled the error of a thin web's J).

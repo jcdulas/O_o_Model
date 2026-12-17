@@ -13,7 +13,7 @@ namespace
 {
 
 constexpr int LAST_FIELD = 16;
-constexpr base::EntityId ID_LIMIT = 100000000; // an element ID is below it (format reference, EID)
+constexpr base::EntityId ID_LIMIT = 100000000; // an element ID is below it (format, id)
 constexpr std::array<const char*, 3> LOCATION_NAMES{"xStation", "yStation", "zStation"};
 
 } // namespace
@@ -22,7 +22,7 @@ std::optional<ModuleFastenerCard> ModuleFastenerFormat::read(FieldReader& reader
 {
     ModuleFastenerCard card;
     card.id = reader.requiredInteger(1, "id");
-    card.propId = reader.integer(2, "propId", card.id); // format reference: PID defaults to EID
+    card.propId = reader.integer(2, "propId", card.id); // format: propId defaults to id
     card.type = readRequiredKeyword<ModuleFastenerType>(reader, 3, "kind", MODULE_FASTENER_TYPE_WORDS);
     card.patchIdA = reader.requiredInteger(4, "patchIdA");
     card.patchIdB = reader.requiredInteger(5, "patchIdB");
@@ -63,7 +63,7 @@ std::optional<CardProblem> ModuleFastenerFormat::check(const ModuleFastenerCard&
         return problem;
     if (const auto problem = checkModuleNumber(card.moduleIdB, "moduleIdB"))
         return problem;
-    // IDA and IDB differ (format reference); two patches of two modules may have the same number, so only the patches
+    // patchIdA and patchIdB differ (format); two patches of two modules may have the same number, so only the patches
     // of one module are told apart.
     if (card.moduleIdA == card.moduleIdB && card.patchIdA == card.patchIdB)
         return CardProblem{
@@ -98,7 +98,7 @@ std::optional<CardProblem> ModuleFastenerFormat::check(const ModuleFastenerCard&
 void ModuleFastenerFormat::write(const ModuleFastenerCard& card, FieldWriter& writer)
 {
     writer.integer(1, card.id);
-    writer.integer(2, card.propId); // stored resolved (the default is EID): always written
+    writer.integer(2, card.propId); // stored resolved (the default is id): always written
     writeKeyword(writer, 3, MODULE_FASTENER_TYPE_WORDS, card.type);
     writer.integer(4, card.patchIdA);
     writer.integer(5, card.patchIdB);
@@ -144,13 +144,13 @@ void ModuleFastenerTable::visitReferences(std::uint32_t row, ReferenceVisitor& v
 {
     ModuleFastenerCard& card = m_cards.edit(row);
     visitId(visitor, "propId", ReferenceTarget::Property, card.propId); // a FastenerProp of the main Bulk Data
-    // IDA and IDB are properties (PROP) or shell elements (ELEM) of the module that MODA and MODB name: looked up only
-    // in the main Bulk Data (ModuleConnectionSupport.hpp).
+    // patchIdA and patchIdB are properties (Property) or shell elements (Elements) of the module that moduleIdA and
+    // moduleIdB name: looked up only in the main Bulk Data (ModuleConnectionSupport.hpp).
     const ReferenceTarget patches =
         card.type == ModuleFastenerType::Element ? ReferenceTarget::Element : ReferenceTarget::Property;
     visitIdInModule(visitor, "patchIdA", patches, card.moduleIdA, card.patchIdA);
     visitIdInModule(visitor, "patchIdB", patches, card.moduleIdB, card.patchIdB);
-    // The format reference puts the grid points of the fastener in the main Bulk Data.
+    // The format puts the grid points of the fastener in the main Bulk Data.
     visitId(visitor, "spotNode", ReferenceTarget::Node, card.spotNode);
     visitId(visitor, "nodeA", ReferenceTarget::Node, card.nodeA);
     visitId(visitor, "nodeB", ReferenceTarget::Node, card.nodeB);

@@ -11,10 +11,10 @@ namespace oor::model
 namespace
 {
 
-// A disk is a line of its own after the first: DISK in the first field of the line and seven numbers after it.
+// A disk is a line of its own after the first: diskName in the first field of the line and seven numbers after it.
 constexpr int FIELDS_PER_LINE = 8;
 
-// The binary flags of the first line (IVEC, ISLIDEBS): 0 or 1.
+// The binary flags of the first line (frictionVectorMethod, contactMethod): 0 or 1.
 std::optional<CardProblem> checkFlag(std::int32_t value, const char* field)
 {
     if (value == 0 || value == 1)
@@ -157,7 +157,7 @@ void ModuleBrakeSystemTable::setIdAtRow(std::uint32_t row, base::EntityId id)
 void ModuleBrakeSystemTable::visitReferences(std::uint32_t row, ReferenceVisitor& visitor)
 {
     ModuleBrakeSystemCard& card = m_cards.edit(row);
-    // A body is a ContactBody1 of its module, looked up there (ModuleBoundarySupport.hpp). The BrakeMotion and
+    // A body is a ContactBodyWithParams of its module, looked up there (ModuleBoundarySupport.hpp). The BrakeMotion and
     // BrakeSystem numbers name cards that are not typed yet.
     for (ModuleBrakeSystemDisk& disk : card.disks)
     {

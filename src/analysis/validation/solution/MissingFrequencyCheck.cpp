@@ -7,7 +7,7 @@ namespace oor::analysis
 namespace
 {
 
-// A frequency response solution (SOL 108, 111) with no FREQUENCY command: no frequencies to solve at.
+// A frequency response solution (SOL 108, 111) with no FreqSetSelection command: no frequencies to solve at.
 class MissingFrequencyCheck final : public ValidationCheck
 {
 public:

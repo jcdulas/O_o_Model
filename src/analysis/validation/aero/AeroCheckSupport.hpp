@@ -26,7 +26,7 @@ struct ControlLabelOwner
 [[nodiscard]] std::unordered_set<std::string> componentNames(const model::Model& model);
 
 // How many numbers the AeroFactorList `list` holds; nothing when no AeroFactorList has the ID.
-[[nodiscard]] std::optional<std::size_t> aefactSize(const model::Model& model, base::EntityId list);
+[[nodiscard]] std::optional<std::size_t> aeroFactorListSize(const model::Model& model, base::EntityId list);
 
 // How many elements a division makes: `count` equal divisions when it is positive, else one less than the points of the
 // AeroFactorList `list` (0 for a list of fewer than two points); nothing when the list does not exist (`ref.unresolved`

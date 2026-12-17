@@ -19,7 +19,7 @@ struct DesignOptimParamsFormat
 };
 
 // All the DesignOptimParams cards (no ID: IdSpace::None). A model has one; a second is reported by
-// `design.doptprm-repeated`.
+// `design.designOptimParamsCard-repeated`.
 class DesignOptimParamsTable final : public TypedTable<DesignOptimParamsTable, DesignOptimParamsCard>
 {
 public:

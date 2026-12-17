@@ -3,18 +3,18 @@
 # O_o_Model test model: crack tips, seam weld, line interface
 #
 # Covers:
-#   - cards: CRAC2D, PRAC2D, CRAC3D, PRAC3D, CSEAM, PSEAM, CINTC, GMBNDC (with
-#     ADUM8, ADUM9, CQUAD4, PSHELL)
+#   - cards: CrackTip2D, CrackTip2DProp, CrackTip3D, CrackTip3DProp, Seam, SeamProp, LineInterface, GeomBoundaryCurve (with
+#     UserDefined8Attributes, UserDefined9Attributes, ShellQuad4, ShellProp)
 #   - solution: SOL 101 (linear static, one subcase)
-#   - outputs: displacements, SPC forces, MPC forces, element stresses and
+#   - outputs: displacements, constraint forces, multipoint constraint forces, element stresses and
 #     forces; the stress intensity factors of the crack tip elements
 #     (listing)
 # Run notes:
-#   - CRAC2D and CRAC3D are dummy elements: the ADUM8 and ADUM9 entries the
-#     format reference asks for are in the deck
-#   - the CINTC interface writes MPC equations (MPC forces); GMBNDC remark:
-#     PARAM,BAILOUT,-1 lets the run go on past the high factor diagonal ratios
-#     an interface element may give
+#   - CrackTip2D and CrackTip3D are dummy elements: the UserDefined8Attributes and UserDefined9Attributes
+#     entries the format asks for are in the deck
+#   - the LineInterface interface writes multipoint constraint equations (multipoint constraint forces);
+#     GeomBoundaryCurve remark: Parameter SingularityBailOut,-1 lets the run go on past the high factor
+#     diagonal ratios an interface element may give
 # Written for this project, to exercise the reader.
 # How to run it, what to bring back: validation/models/README.md.
 # ============================================================================
@@ -34,14 +34,14 @@ LabelText;crack opening, seam and interface loads
 [model]
 Parameter;PostprocessingFile;-1
 Parameter;SingularityBailOut;-1
-# Units: mm, N, tonne, s. Steel (MAT1 1).
+# Units: mm, N, tonne, s. Steel (IsoMat 1).
 IsoMat;1;2.1E+5;;0.3;7.85E-9
-# Region 1: one CRAC2D (full crack, required points only), a 20 x 20 square in
-# the basic XY plane with the crack along -x from the tip G1 (grid 101); grids
+# Region 1: one CrackTip2D (full crack, required points only), a 20 x 20 square in
+# the basic XY plane with the crack along -x from the tip node1 (grid 101); grids
 # 102 and 110 are the two crack lips. The bottom edge is held in y, the top
 # edge pulled in +y (mode I).
 UserDefined8Attributes;18;0;5;0;CrackTip2D
-CrackTipProp2D;11;1;1.;1
+CrackTip2DProp;11;1;1.;1
 Node;101;;0.;0.;0.;;3456
 Node;102;;-10.;0.;0.;;3456
 Node;103;;-10.;10.;0.;;3456
@@ -58,12 +58,12 @@ SinglePointConstrList;1;1;108
 PointForceLoad;1;103;;50.;0.;1.;0.
 PointForceLoad;1;104;;100.;0.;1.;0.
 PointForceLoad;1;105;;50.;0.;1.;0.
-# Region 2: one CRAC3D (brick crack, required points only): the front face z =
-# 0 repeats the CRAC2D pattern around x = 100 (G1 to G10 = grids 201 to 210),
-# the back face z = -10 holds G19 to G28 (grids 219 to 228). The bottom faces
+# Region 2: one CrackTip3D (brick crack, required points only): the front face z =
+# 0 repeats the CrackTip2D pattern around x = 100 (node1 to node10 = grids 201 to 210),
+# the back face z = -10 holds node19 to node28 (grids 219 to 228). The bottom faces
 # are held in y, the top faces pulled in +y.
 UserDefined9Attributes;64;0;6;0;CrackTip3D
-CrackTipProp3D;21;1
+CrackTip3DProp;21;1
 Node;201;;100.;0.;0.;;456
 Node;202;;90.;0.;0.;;456
 Node;203;;90.;10.;0.;;456
@@ -94,9 +94,9 @@ PointForceLoad;1;205;;25.;0.;1.;0.
 PointForceLoad;1;221;;25.;0.;1.;0.
 PointForceLoad;1;222;;50.;0.;1.;0.
 PointForceLoad;1;223;;25.;0.;1.;0.
-# Region 3: two 20 x 20 plates 2 mm apart (PSHELL 31 at z = 0, PSHELL 32 at z
-# = 2) joined only by a CSEAM (PSHELL search, start and end given by
-# coordinates, PSEAM 33 4 mm wide). The lower plate is clamped along x = 0;
+# Region 3: two 20 x 20 plates 2 mm apart (ShellProp 31 at z = 0, ShellProp 32 at z
+# = 2) joined only by a Seam (ShellProp search, start and end given by
+# coordinates, SeamProp 33 4 mm wide). The lower plate is clamped along x = 0;
 # the free edge of the upper plate is loaded.
 ShellProp;31;1;1.5;1
 ShellProp;32;1;1.5;1
@@ -133,8 +133,8 @@ PointForceLoad;1;313;;20.;1.;0.;0.1
 PointForceLoad;1;316;;20.;1.;0.;0.1
 PointForceLoad;1;319;;20.;1.;0.;0.1
 # Region 4: two plates that meet along x = 20 without sharing grids: plate A
-# (2 x 2 CQUAD4, grids 401 to 409) has three grids on the edge, plate B (2 x 4
-# CQUAD4, grids 411 to 425) has five. GMBNDC 1 and 2 list the two edges; CINTC
+# (2 x 2 ShellQuad4, grids 401 to 409) has three grids on the edge, plate B (2 x 4
+# ShellQuad4, grids 411 to 425) has five. GeomBoundaryCurve 1 and 2 list the two edges; LineInterface
 # 431 ties them (boundary 1, the first, is independent). Plate A is clamped
 # along x = 0, plate B loaded at x = 40.
 ShellProp;41;1;2.;1

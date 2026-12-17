@@ -8,7 +8,7 @@ namespace oor::model
 namespace
 {
 
-constexpr int LAST_FIELD = 3; // TID
+constexpr int LAST_FIELD = 3; // tableId
 
 } // namespace
 
@@ -78,7 +78,7 @@ void TimeTemperatureLoadTable::keepRows(const std::vector<std::uint32_t>& rows)
 
 void TimeTemperatureLoadTable::visitReferences(std::uint32_t row, ReferenceVisitor& visitor)
 {
-    // GROUP_ID -1 is every grid point in one group: it names no TemperatureTimeGroup, and a renumbering leaves it as it
+    // groupId -1 is every grid point in one group: it names no TemperatureTimeGroup, and a renumbering leaves it as it
     // is.
     if (const base::EntityId groupId = m_groupId.get(row); groupId > 0)
         m_groupId.set(row, visitor.visit("groupId", ReferenceTarget::TemperatureGroup, groupId));

@@ -94,7 +94,7 @@ int valueCountOf(const std::string& keyword) noexcept
         return 2;
     if (keyword == "MemberSize")
         return 2;
-    return 1; // STRESS
+    return 1; // Stress
 }
 
 } // namespace

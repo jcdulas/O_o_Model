@@ -10,7 +10,7 @@ namespace
 {
 
 constexpr int FIRST_LOAD_FIELD = 2;
-constexpr int FIELDS_PER_LOAD = 3; // Gi, Ci, Qi
+constexpr int FIELDS_PER_LOAD = 3; // node<i>, components<i>, heatFlux<i>
 constexpr int LAST_FIELD = FIRST_LOAD_FIELD + static_cast<int>(HeatShellNodalLoadCard::MAX_LOADS) * FIELDS_PER_LOAD - 1;
 
 // The names of the fields of the first and of the second load, for the diagnostics.

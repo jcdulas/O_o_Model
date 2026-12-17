@@ -49,7 +49,7 @@ std::optional<CardProblem> RigidShellSolidConnectionFormat::check(const RigidShe
         return CardProblem{"card.missing-field", std::string(CardProblem::FIELD) + " is required", "solidIdA1"};
     if (card.kind == RigidShellSolidConnectionType::Element)
     {
-        // The fields that are for TYPE = GRID only must be blank: nothing is dropped silently.
+        // The fields that are for kind = Node only must be blank: nothing is dropped silently.
         for (std::size_t index = 2; index < RigidShellSolidConnectionCard::ID_COUNT; ++index)
         {
             if (card.ids[index] != 0)

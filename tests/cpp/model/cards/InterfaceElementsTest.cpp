@@ -1,15 +1,14 @@
 // Checks of the interface element cards: AcousticInfiniteTria3, AcousticInfiniteQuad4 and AcousticInfiniteProp (the
-// acoustic infinite elements), ShellAxisym (the axisymmetric line), Bushing2D and BushProp2D (the 2-D bush),
+// acoustic infinite elements), ShellAxisym (the axisymmetric line), Bushing2D and Bushing2DProp (the 2-D bush),
 // CohesiveHexa, CohesivePenta, CohesiveAxisymQuad, CohesiveQuad and CohesiveProp (the cohesive interface elements) and
-// LineInterface (the line interface element). Per card: the fields in their format reference positions, the defaults,
+// LineInterface (the line interface element). Per card: the fields in their format positions, the defaults,
 // the references the card lists, the renumbering of the ID space it owns, the refused values and the round trip through
 // a model file. The generic tests of CardRoundTripTest.cpp cover reading, writing and copying every sample; this file
 // covers what each card means.
 
-#include "oor/model/cards/elements/acousticInfiniteTria3/AcousticInfiniteTria3Table.hpp"
-#include "oor/model/cards/elements/acousticInfiniteQuad4/AcousticInfiniteQuad4Table.hpp"
 #include "oor/model/cards/elements/acousticInfiniteProp/AcousticInfinitePropTable.hpp"
-#include "oor/model/cards/elements/shellAxisym/ShellAxisymTable.hpp"
+#include "oor/model/cards/elements/acousticInfiniteQuad4/AcousticInfiniteQuad4Table.hpp"
+#include "oor/model/cards/elements/acousticInfiniteTria3/AcousticInfiniteTria3Table.hpp"
 #include "oor/model/cards/elements/bushing2D/Bushing2DTable.hpp"
 #include "oor/model/cards/elements/cohesiveAxisymQuad/CohesiveAxisymQuadTable.hpp"
 #include "oor/model/cards/elements/cohesiveHexa/CohesiveHexaTable.hpp"
@@ -17,7 +16,8 @@
 #include "oor/model/cards/elements/cohesiveProp/CohesivePropTable.hpp"
 #include "oor/model/cards/elements/cohesiveQuad/CohesiveQuadTable.hpp"
 #include "oor/model/cards/elements/lineInterface/LineInterfaceTable.hpp"
-#include "oor/model/cards/properties/bushProp2D/BushProp2DTable.hpp"
+#include "oor/model/cards/elements/shellAxisym/ShellAxisymTable.hpp"
+#include "oor/model/cards/properties/bushing2DProp/Bushing2DPropTable.hpp"
 #include "support/ExplicitTestSupport.hpp"
 
 #include <catch2/catch_test_macros.hpp>
@@ -136,20 +136,21 @@ TEST_CASE("a ShellAxisym has two or three nodes and an optional offset", "[model
     const ShellAxisymCard example = cardAt<ShellAxisymTable>(model, 0); // two nodes, no offset
     REQUIRE((example.id == 2201 && example.propId == 2098 && !example.hasMiddleNode()));
     REQUIRE((example.nodes == std::array<base::EntityId, 3>{3008, 3016, 0}));
-    REQUIRE_FALSE(example.offset.has_value()); // the format gives NOFF no default: a blank one stays blank
+    REQUIRE_FALSE(example.offset.has_value()); // the format gives offset no default: a blank one stays blank
     const ShellAxisymCard curved = cardAt<ShellAxisymTable>(model, 1);
     REQUIRE((curved.hasMiddleNode() && curved.nodes == std::array<base::EntityId, 3>{3008, 3016, 3012}));
     REQUIRE((cardAt<ShellAxisymTable>(model, 2).offset == 0.25 &&
              !cardAt<ShellAxisymTable>(model, 2).hasMiddleNode()));
     REQUIRE((cardAt<ShellAxisymTable>(model, 3).offset == -0.5 &&
              cardAt<ShellAxisymTable>(model, 3).hasMiddleNode()));
-    // The column of NOFF holds a NaN where it is blank.
+    // The column of offset holds a NaN where it is blank.
     REQUIRE(std::isnan(model.table<ShellAxisymTable>().offsetColumn().get(0)));
     REQUIRE(model.table<ShellAxisymTable>().offsetColumn().get(2) == 0.25);
 
     RecordingVisitor visitor;
     model.table<ShellAxisymTable>().visitReferences(0, visitor);
-    // The AxisymShellProp is a property card: the reference is a property reference, and the blank G3 is not visited.
+    // The ShellAxisymProp is a property card: the reference is a property reference, and the blank node3 is not
+    // visited.
     REQUIRE(visitor.fields == std::vector<std::string>{"propId", "nodes", "nodes"});
     REQUIRE(visitor.targets ==
             std::vector<ReferenceTarget>{ReferenceTarget::Property, ReferenceTarget::Node, ReferenceTarget::Node});
@@ -187,16 +188,17 @@ TEST_CASE("a ShellAxisym refuses what its format does not allow", "[model][cards
 
 TEST_CASE("a Bushing2D has a plane in a system, an inner and an outer grid", "[model][cards][interface]")
 {
-    Model model = readBulk("BushProp2D;2101;75.;225.\nRectFrame2;5\n" + grids(4001, 4001) + grids(5001, 5001) +
-                           "Bushing2D;2100;2101;4001;5001;0;PlaneXy\n"
-                           "Bushing2D;2102;2101;4001;5001\n"
-                           "Bushing2D;2103;2101;4001;5001;5;PlaneYz\n"
-                           "Bushing2D;2104;2101;4001;5001;;PlaneZx");
+    Model model =
+        readBulk("Bushing2DProp;2101;75.;225.\nRectFrameByPoints;5\n" + grids(4001, 4001) + grids(5001, 5001) +
+                 "Bushing2D;2100;2101;4001;5001;0;PlaneXy\n"
+                 "Bushing2D;2102;2101;4001;5001\n"
+                 "Bushing2D;2103;2101;4001;5001;5;PlaneYz\n"
+                 "Bushing2D;2104;2101;4001;5001;;PlaneZx");
     const Bushing2DCard example = cardAt<Bushing2DTable>(model, 0); // a system and a plane given
     REQUIRE((example.id == 2100 && example.propId == 2101 && example.frameId == 0 && example.plane == "PlaneXy"));
     REQUIRE((example.nodes == std::array<base::EntityId, 2>{4001, 5001}));
     const Bushing2DCard defaults = cardAt<Bushing2DTable>(model, 1);
-    REQUIRE((defaults.frameId == 0 && defaults.plane == "PlaneXy")); // the format reference defaults
+    REQUIRE((defaults.frameId == 0 && defaults.plane == "PlaneXy")); // the format defaults
     const Bushing2DCard system = cardAt<Bushing2DTable>(model, 2);
     REQUIRE((system.frameId == 5 && system.plane == "PlaneYz"));
     REQUIRE(cardAt<Bushing2DTable>(model, 3).plane == "PlaneZx");
@@ -214,7 +216,7 @@ TEST_CASE("a Bushing2D has a plane in a system, an inner and an outer grid", "[m
 
     REQUIRE_THROWS_AS(readBulk("Bushing2D;2100;2101;1;2\nRod2;2100;1;1;2"), base::DeckError);
     Renumbering::apply(model, RenumberSpace::Property, Renumbering::offset(1000));
-    REQUIRE((cardAt<BushProp2DTable>(model).id == 3101 && cardAt<Bushing2DTable>(model, 2).propId == 3101));
+    REQUIRE((cardAt<Bushing2DPropTable>(model).id == 3101 && cardAt<Bushing2DTable>(model, 2).propId == 3101));
     Renumbering::apply(model, RenumberSpace::Coordinate, Renumbering::offset(10));
     REQUIRE(cardAt<Bushing2DTable>(model, 2).frameId == 15);
     Renumbering::apply(model, RenumberSpace::Node, Renumbering::offset(1));
@@ -237,33 +239,33 @@ TEST_CASE("a Bushing2D refuses what its format does not allow", "[model][cards][
     expectInvalid("Bushing2D;2100;2101;1;2;0;AB", "plane");
 }
 
-// --- BushProp2D
+// --- Bushing2DProp
 // -------------------------------------------------------------------------------------------------------
 
-TEST_CASE("a BushProp2D is the nominal line alone, with a squeeze film damper or with cross coupling terms",
+TEST_CASE("a Bushing2DProp is the nominal line alone, with a squeeze film damper or with cross coupling terms",
           "[model][cards][interface]")
 {
     Model model = readBulk(
-        "BushProp2D;1000;75.;225.;0.035;0.045;;;SqueezeFilm;1.5;2.5;0.04;Long;1.8;250.;2;85.;45.;110.;135.;0.02;0.\n"
-        "BushProp2D;1001;10.;20.\n"
-        "BushProp2D;1002;10.;20.;;;1.;2.;Cross;0.1;0.2;0.3;0.4;0.5;0.6\n"
-        "BushProp2D;1003;10.;20.;;;;;SqueezeFilm;1.;2.;0.05;Short;2.1;-5.;1;0.;359.5");
+        "Bushing2DProp;1000;75.;225.;0.035;0.045;;;SqueezeFilm;1.5;2.5;0.04;Long;1.8;250.;2;85.;45.;110.;135.;0.02;0.\n"
+        "Bushing2DProp;1001;10.;20.\n"
+        "Bushing2DProp;1002;10.;20.;;;1.;2.;Cross;0.1;0.2;0.3;0.4;0.5;0.6\n"
+        "Bushing2DProp;1003;10.;20.;;;;;SqueezeFilm;1.;2.;0.05;Short;2.1;-5.;1;0.;359.5");
     // Two ports, the first line and the squeeze film damper.
-    const BushProp2DCard squeezed = cardAt<BushProp2DTable>(model, 0);
+    const Bushing2DPropCard squeezed = cardAt<Bushing2DPropTable>(model, 0);
     REQUIRE((squeezed.id == 1000 && squeezed.stiffness11 == 75.0 && squeezed.stiffness22 == 225.0));
     REQUIRE((squeezed.damping11 == 0.035 && squeezed.damping22 == 0.045 && squeezed.mass11 == 0.0 &&
              squeezed.mass22 == 0.0));
     REQUIRE((squeezed.squeeze.has_value() && !squeezed.crossCoupling.has_value()));
-    const BushProp2DSqueeze& film = *squeezed.squeeze;
+    const Bushing2DPropSqueeze& film = *squeezed.squeeze;
     REQUIRE((film.bearingDiameter == 1.5 && film.bearingLength == 2.5 && film.bearingClearance == 0.04 &&
-             film.bearingModel == BushProp2DSolution::Long));
+             film.bearingModel == Bushing2DPropSolution::Long));
     REQUIRE((film.viscosity == 1.8 && film.vaporPressure == 250.0 && film.portCount == 2));
     REQUIRE((film.pressure1 == 85.0 && film.portAngle1 == 45.0));
     REQUIRE((film.pressure2 == 110.0 && film.portAngle2 == 135.0 && film.offset1 == 0.02 && film.offset2 == 0.0));
     // The plain form has neither option, and the defaults of its damping and mass terms.
-    const BushProp2DCard plain = cardAt<BushProp2DTable>(model, 1);
+    const Bushing2DPropCard plain = cardAt<Bushing2DPropTable>(model, 1);
     REQUIRE((!plain.squeeze && !plain.crossCoupling && plain.damping11 == 0.0 && plain.mass22 == 0.0));
-    const BushProp2DCard coupled = cardAt<BushProp2DTable>(model, 2);
+    const Bushing2DPropCard coupled = cardAt<Bushing2DPropTable>(model, 2);
     REQUIRE((coupled.mass11 == 1.0 && coupled.mass22 == 2.0 && !coupled.squeeze.has_value() &&
              coupled.crossCoupling.has_value()));
     REQUIRE((coupled.crossCoupling->stiffness12 == 0.1 && coupled.crossCoupling->stiffness21 == 0.2 &&
@@ -271,62 +273,62 @@ TEST_CASE("a BushProp2D is the nominal line alone, with a squeeze film damper or
     REQUIRE((coupled.crossCoupling->damping21 == 0.4 && coupled.crossCoupling->mass12 == 0.5 &&
              coupled.crossCoupling->mass21 == 0.6));
     // One port: the second port stays blank, the offsets are 0.0 and the bearing is the one that was given.
-    const BushProp2DSqueeze oneport = *cardAt<BushProp2DTable>(model, 3).squeeze;
-    REQUIRE(
-        (oneport.bearingModel == BushProp2DSolution::Short && oneport.portCount == 1 && oneport.vaporPressure == -5.0));
+    const Bushing2DPropSqueeze oneport = *cardAt<Bushing2DPropTable>(model, 3).squeeze;
+    REQUIRE((oneport.bearingModel == Bushing2DPropSolution::Short && oneport.portCount == 1 &&
+             oneport.vaporPressure == -5.0));
     REQUIRE((!oneport.pressure2 && !oneport.portAngle2 && oneport.offset1 == 0.0 && oneport.portAngle1 == 359.5));
     REQUIRE(unresolvedIn(model) == 0);
 
     RecordingVisitor visitor;
-    model.table<BushProp2DTable>().visitReferences(0, visitor);
-    REQUIRE(visitor.fields.empty()); // a BushProp2D names no other card
+    model.table<Bushing2DPropTable>().visitReferences(0, visitor);
+    REQUIRE(visitor.fields.empty()); // a Bushing2DProp names no other card
     // A property: its ID is shared with the other properties that are in no family.
-    REQUIRE_THROWS_AS(readBulk("BushProp2D;5;1.;2.\nPlaneProp;5;1;1."), base::DeckError);
-    REQUIRE_THROWS_AS(readBulk("BushProp2D;5;1.;2.\nBushProp2D;5;3.;4."), base::DeckError);
+    REQUIRE_THROWS_AS(readBulk("Bushing2DProp;5;1.;2.\nPlaneProp;5;1;1."), base::DeckError);
+    REQUIRE_THROWS_AS(readBulk("Bushing2DProp;5;1.;2.\nBushing2DProp;5;3.;4."), base::DeckError);
     Renumbering::apply(model, RenumberSpace::Property, Renumbering::offset(10));
-    REQUIRE((cardAt<BushProp2DTable>(model, 0).id == 1010 && cardAt<BushProp2DTable>(model, 3).id == 1013));
+    REQUIRE((cardAt<Bushing2DPropTable>(model, 0).id == 1010 && cardAt<Bushing2DPropTable>(model, 3).id == 1013));
     requireRoundTrip(model);
 }
 
-TEST_CASE("a BushProp2D has at most one option, whatever way it is made", "[model][cards][interface]")
+TEST_CASE("a Bushing2DProp has at most one option, whatever way it is made", "[model][cards][interface]")
 {
-    BushProp2DCard card;
+    Bushing2DPropCard card;
     card.id = 1;
     card.stiffness11 = 1.0;
     card.stiffness22 = 2.0;
-    card.crossCoupling = BushProp2DCross{};
-    REQUIRE_FALSE(BushProp2DFormat::check(card).has_value());
-    BushProp2DSqueeze film;
+    card.crossCoupling = Bushing2DPropCross{};
+    REQUIRE_FALSE(Bushing2DPropFormat::check(card).has_value());
+    Bushing2DPropSqueeze film;
     film.bearingDiameter = 1.0;
     film.bearingLength = 2.0;
     film.bearingClearance = 0.05;
     film.viscosity = 2.1;
     film.pressure1 = 1.0;
     card.squeeze = film;
-    const auto problem = BushProp2DFormat::check(card); // not both
+    const auto problem = Bushing2DPropFormat::check(card); // not both
     REQUIRE(problem.has_value());
     REQUIRE(std::string(problem->field) == "crossCoupling");
     card.crossCoupling.reset();
-    REQUIRE_FALSE(BushProp2DFormat::check(card).has_value());
+    REQUIRE_FALSE(Bushing2DPropFormat::check(card).has_value());
     card.squeeze->portCount = 2; // two ports need the second one
-    REQUIRE(std::string(BushProp2DFormat::check(card)->field) == "pressure2");
+    REQUIRE(std::string(Bushing2DPropFormat::check(card)->field) == "pressure2");
     card.squeeze->pressure2 = 3.0;
-    REQUIRE(std::string(BushProp2DFormat::check(card)->field) == "portAngle2");
+    REQUIRE(std::string(Bushing2DPropFormat::check(card)->field) == "portAngle2");
     card.squeeze->portAngle2 = 360.0; // below 360
-    REQUIRE(std::string(BushProp2DFormat::check(card)->field) == "portAngle2");
+    REQUIRE(std::string(Bushing2DPropFormat::check(card)->field) == "portAngle2");
     card.squeeze->portAngle2 = 0.0;
-    REQUIRE_FALSE(BushProp2DFormat::check(card).has_value());
+    REQUIRE_FALSE(Bushing2DPropFormat::check(card).has_value());
 }
 
-TEST_CASE("a BushProp2D refuses what its format does not allow", "[model][cards][interface]")
+TEST_CASE("a Bushing2DProp refuses what its format does not allow", "[model][cards][interface]")
 {
-    const std::string head = "BushProp2D;1;75.;225.;;;;;SqueezeFilm;";
-    expectInvalid("BushProp2D;0;75.;225.", "id");
-    expectInvalid("BushProp2D;1;50.", "stiffness22"); // K11 and K22 are required
-    expectInvalid("BushProp2D;1;;150.", "stiffness11");
-    expectInvalid("BushProp2D;1;75.;225.;x", "damping11");
+    const std::string head = "Bushing2DProp;1;75.;225.;;;;;SqueezeFilm;";
+    expectInvalid("Bushing2DProp;0;75.;225.", "id");
+    expectInvalid("Bushing2DProp;1;50.", "stiffness22"); // K11 and K22 are required
+    expectInvalid("Bushing2DProp;1;;150.", "stiffness11");
+    expectInvalid("Bushing2DProp;1;75.;225.;x", "damping11");
     // The squeeze film damper: every required field, and the ranges of the format.
-    expectInvalid(head + "1.;2.;0.04;Long;1.8;250.", "portCount"); // no third line: NPORT has no default
+    expectInvalid(head + "1.;2.;0.04;Long;1.8;250.", "portCount"); // no third line: portCount has no default
     expectInvalid(head + ";2.;0.04;Long;1.8;250.;1;85.;45.", "bearingDiameter");
     expectInvalid(head + "0.;2.;0.04;Long;1.8;250.;1;85.;45.", "bearingDiameter");
     expectInvalid(head + "1.;-2.;0.04;Long;1.8;250.;1;85.;45.", "bearingLength");
@@ -345,7 +347,7 @@ TEST_CASE("a BushProp2D refuses what its format does not allow", "[model][cards]
     expectInvalid(head + "1.;2.;0.04;Long;1.8;250.;2;85.;45.;-110.;135.", "pressure2");
     expectInvalid(head + "1.;2.;0.04;Long;1.8;250.;2;85.;45.;110.;400.", "portAngle2");
     // The cross coupling form has only its own line.
-    expectInvalid("BushProp2D;1;75.;225.;;;;;Cross;0.1;x", "stiffness21");
+    expectInvalid("Bushing2DProp;1;75.;225.;;;;;Cross;0.1;x", "stiffness21");
 }
 
 // --- the cohesive interface elements -------------------------------------------------------------------------------
@@ -356,7 +358,7 @@ TEST_CASE("a CohesiveProp has its defaults, names a CohesiveMat and a cohesive e
     Model model = readBulk("CohesiveMat;7701\nCohesiveProp;7700;7701\nCohesiveProp;7702;7701;1;0.5;GaussPoints;1\n" +
                            grids(1, 8) + "CohesiveHexa;10;7700;1;2;3;4;5;6;7;8\nCohesiveQuad;11;7702;1;2;3;4");
     const CohesivePropCard bare =
-        cardAt<CohesivePropTable>(model, 0); // the PID and the MID alone, and the defaults of the other fields
+        cardAt<CohesivePropTable>(model, 0); // the propId and the matId alone, and the defaults of the other fields
     REQUIRE((bare.id == 7700 && bare.matId == 7701));
     REQUIRE((bare.integration == COHESIVE_PROP_INTEGRATION_GAUSS && bare.thickness == 1.0 &&
              bare.output == CohesivePropOutput::Grid));
@@ -364,7 +366,7 @@ TEST_CASE("a CohesiveProp has its defaults, names a CohesiveMat and a cohesive e
     const CohesivePropCard full = cardAt<CohesivePropTable>(model, 1);
     REQUIRE((full.integration == COHESIVE_PROP_INTEGRATION_LOBATTO && full.thickness == 0.5));
     REQUIRE((full.output == CohesivePropOutput::Gauss &&
-             full.tangentStiffness == 1)); // INT = 1 sets OUTPUT to GRID in the solver, the card keeps the word
+             full.tangentStiffness == 1)); // INT = 1 sets OutputBlock to Node in the solver, the card keeps the word
     REQUIRE(unresolvedIn(model) == 0);
 
     RecordingVisitor visitor;
@@ -405,7 +407,7 @@ TEST_CASE("the cohesive elements keep their corner and edge points in one array"
         "CohesivePenta;710;700;1;2;3;4;5;6\n" + "CohesivePenta;711;700;1;2;3;4;5;6;7;8;9;10;11;12;13;14;15\n" +
         "CohesiveAxisymQuad;720;700;1;2;3;4\n" + "CohesiveAxisymQuad;721;700;1;2;3;4;5;6;7;8\n" +
         "CohesiveQuad;730;700;1;2;3;4\nCohesiveQuad;731;700;1;2;3;4;5;;7");
-    // CohesiveHexa: the linear element (G1 to G8), then all the points, then the quadratic one without the points
+    // CohesiveHexa: the linear element (node1 to node8), then all the points, then the quadratic one without the points
     // halfway between the faces.
     const CohesiveHexaCard linear = cardAt<CohesiveHexaTable>(model, 0);
     REQUIRE((linear.id == 700 && linear.propId == 700));
@@ -418,18 +420,18 @@ TEST_CASE("the cohesive elements keep their corner and edge points in one array"
         REQUIRE(all.nodes[index] == static_cast<base::EntityId>(index + 1));
     const CohesiveHexaCard quadratic = cardAt<CohesiveHexaTable>(model, 2);
     for (std::size_t index = 8; index < 12; ++index)
-        REQUIRE(quadratic.nodes[index] == static_cast<base::EntityId>(index + 1)); // G9 to G12
+        REQUIRE(quadratic.nodes[index] == static_cast<base::EntityId>(index + 1)); // node9 to node12
     for (std::size_t index = 12; index < 16; ++index)
-        REQUIRE(quadratic.nodes[index] == 0); // G13 to G16 are optional
+        REQUIRE(quadratic.nodes[index] == 0); // node13 to node16 are optional
     for (std::size_t index = 16; index < 20; ++index)
-        REQUIRE(quadratic.nodes[index] == static_cast<base::EntityId>(index + 1)); // G17 to G20
+        REQUIRE(quadratic.nodes[index] == static_cast<base::EntityId>(index + 1)); // node17 to node20
     REQUIRE((cardAt<CohesivePentaTable>(model, 0).nodes[5] == 6 &&
              cardAt<CohesivePentaTable>(model, 0).nodes[6] == 0));
     REQUIRE(cardAt<CohesivePentaTable>(model, 1).nodes[14] == 15);
     REQUIRE((cardAt<CohesiveAxisymQuadTable>(model, 0).nodes[3] == 4 &&
              cardAt<CohesiveAxisymQuadTable>(model, 0).nodes[4] == 0));
     REQUIRE(cardAt<CohesiveAxisymQuadTable>(model, 1).nodes[7] == 8);
-    const CohesiveQuadCard sides = cardAt<CohesiveQuadTable>(model, 1); // G5 and G7 without the side point G6
+    const CohesiveQuadCard sides = cardAt<CohesiveQuadTable>(model, 1); // node5 and node7 without the side point node6
     REQUIRE((sides.nodes[4] == 5 && sides.nodes[5] == 0 && sides.nodes[6] == 7 && sides.nodes[7] == 0));
     REQUIRE(unresolvedIn(model) == 0);
     // The element space is shared with every element.
@@ -447,7 +449,7 @@ TEST_CASE("the cohesive elements keep their corner and edge points in one array"
     REQUIRE(visitor.fields.size() == 21);
     visitor = RecordingVisitor{};
     model.table<CohesiveQuadTable>().visitReferences(1, visitor);
-    REQUIRE(visitor.fields.size() == 7); // PID and G1 to G5, G7
+    REQUIRE(visitor.fields.size() == 7); // propId and node1 to node5, node7
     visitor = RecordingVisitor{};
     model.table<CohesivePentaTable>().visitReferences(0, visitor);
     REQUIRE(visitor.fields.size() == 7);
@@ -481,7 +483,7 @@ TEST_CASE("the cohesive elements refuse what their formats do not allow", "[mode
 // --- LineInterface
 // ---------------------------------------------------------------------------------------------------------
 
-TEST_CASE("a LineInterface reads its LIST into boundaries and writes it back", "[model][cards][interface]")
+TEST_CASE("a LineInterface reads its boundaryList into boundaries and writes it back", "[model][cards][interface]")
 {
     Model model = readBulk(
         "LineInterface;1001;NodeList;boundaries=(421,422(Quadratic),-423(Quadratic),424(Linear))\n"
@@ -496,7 +498,7 @@ TEST_CASE("a LineInterface reads its LIST into boundaries and writes it back", "
                                                    {-423, LineInterfaceInterpolation::Quadratic},
                                                    {424, LineInterfaceInterpolation::Linear}});
     const LineInterfaceCard blank =
-        cardAt<LineInterfaceTable>(model, 1); // the interpolation and the type are linear and GRDLIST when left out
+        cardAt<LineInterfaceTable>(model, 1); // the interpolation and the type are linear and NodeList when left out
     REQUIRE((blank.type == LineInterfaceType::GridList && blank.boundaries.size() == 2));
     REQUIRE((blank.boundaries[0].boundaryId == 5 &&
              blank.boundaries[1].interpolation == LineInterfaceInterpolation::Linear));
@@ -513,7 +515,8 @@ TEST_CASE("a LineInterface reads its LIST into boundaries and writes it back", "
     // the 21 boundaries of the four lists name GeomBoundaryCurve cards that the deck lacks
     REQUIRE(unresolvedIn(model) == 21);
 
-    // The written LIST has its commas and no blank; a linear boundary has no parentheses unless defaults are written.
+    // The written boundaryList has its commas and no blank; a linear boundary has no parentheses unless defaults are
+    // written.
     const std::string text = writeModelText(model);
     REQUIRE_THAT(text, Catch::Matchers::ContainsSubstring("boundaries=(421,422(Quadratic),-423(Quadratic),424)"));
     REQUIRE_THAT(text, Catch::Matchers::ContainsSubstring("boundaries=(5,6)"));
@@ -565,7 +568,7 @@ TEST_CASE("a LineInterface refuses what its format does not allow", "[model][car
     expectInvalid("LineInterface;1;OTHER;boundaries=(1,2)", "kind");
     expectInvalid("LineInterface;1;;LIST=(1,2)", "boundaryList");
     expectInvalid("LineInterface;1;;boundaries=(1,2(quadratic))", "boundaryList");
-    expectInvalid("LineInterface;1", "boundaryList");                 // the LIST is required
+    expectInvalid("LineInterface;1", "boundaryList");                 // the boundaryList is required
     expectInvalid("LineInterface;1;;boundaries=(1)", "boundaryList"); // at least two boundaries
     expectInvalid("LineInterface;1;;boundaries=(1,0)", "boundaryList");
     expectInvalid("LineInterface;1;;boundaries=(1,2(X))", "boundaryList");
@@ -577,6 +580,6 @@ TEST_CASE("a LineInterface refuses what its format does not allow", "[model][car
     expectInvalid("LineInterface;1;;boundaries=(1,2(Quadratic)(Linear))", "boundaryList");
     expectInvalid("LineInterface;1;;boundaries=(1,99999999999)", "boundaryList");
     expectInvalid("LineInterface;1;;422(Quadratic),-423(Quadratic)", "boundaryList"); // not a boundaries=(...)
-    // A list in parentheses with no LIST= is refused too.
+    // A list in parentheses with no boundaryList= is refused too.
     expectInvalid("LineInterface;1001;NodeList;(421,422(Quadratic),-423(Quadratic),424(Linear))", "boundaryList");
 }

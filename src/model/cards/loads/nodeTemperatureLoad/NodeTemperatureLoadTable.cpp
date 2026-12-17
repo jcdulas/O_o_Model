@@ -14,7 +14,7 @@ std::optional<NodeTemperatureLoadCard> NodeTemperatureLoadFormat::read(FieldRead
 {
     NodeTemperatureLoadCard card;
     card.id = reader.requiredInteger(1, "id");
-    // The pairs (Gi, Ti) follow each other from field 2. A pair with both fields blank is padding.
+    // The pairs (node<i>, temperature<i>) follow each other from field 2. A pair with both fields blank is padding.
     const int last = reader.lastUsedField();
     for (int field = FIRST_POINT_FIELD; field <= last && !reader.failed(); field += 2)
     {

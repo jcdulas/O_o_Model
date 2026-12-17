@@ -20,7 +20,7 @@ struct GasBagSwitchFormat
 };
 
 // All the GasBagSwitch cards. The ID is unique among them (IdSpace::PerCardType) and nothing names it, so the category
-// is Other. CID names an EulerLagrangeCoupling and GID a GasBag.
+// is Other. couplingId names an EulerLagrangeCoupling and gasBagId a GasBag.
 class GasBagSwitchTable final : public TypedTable<GasBagSwitchTable, GasBagSwitchCard>
 {
 public:

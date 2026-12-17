@@ -1,7 +1,7 @@
 // Checks of the cards of the design optimisation family: DesignEquation with its equations, the design variables,
-// the relations (DesignPropRelation1/2, DesignMatRelation1/2, DesignElemRelation1/2), DesignVarLink, DesignNodeMove,
-// DesignShapeBasis, DesignBoundaryShape, the responses (DesignResp1/2/3), the constraints (DesignConstr,
-// DesignConstrUnion), DesignConstrScreen, DesignConstants, DesignFieldConstants, DesignOptimParams and
+// the relations (DesignPropRelationLinear/2, DesignMatRelationLinear/2, DesignElemRelationLinear/2), DesignVarLink,
+// DesignNodeMove, DesignShapeBasis, DesignBoundaryShape, the responses (DesignRespStructural/2/3), the constraints
+// (DesignConstr, DesignConstrUnion), DesignConstrScreen, DesignConstants, DesignFieldConstants, DesignOptimParams and
 // DesignTopologyRegion: field positions, defaults, the continuation groups, references, renumbering, the Case Control
 // commands that name them, and refused values.
 
@@ -11,26 +11,26 @@
 #include "oor/model/cards/optimisation/designConstr/DesignConstrTable.hpp"
 #include "oor/model/cards/optimisation/designConstrScreen/DesignConstrScreenTable.hpp"
 #include "oor/model/cards/optimisation/designConstrUnion/DesignConstrUnionTable.hpp"
-#include "oor/model/cards/optimisation/designElemRelation1/DesignElemRelation1Table.hpp"
-#include "oor/model/cards/optimisation/designElemRelation2/DesignElemRelation2Table.hpp"
+#include "oor/model/cards/optimisation/designElemRelationEquation/DesignElemRelationEquationTable.hpp"
+#include "oor/model/cards/optimisation/designElemRelationLinear/DesignElemRelationLinearTable.hpp"
 #include "oor/model/cards/optimisation/designEquation/DesignEquationTable.hpp"
 #include "oor/model/cards/optimisation/designFieldConstants/DesignFieldConstantsTable.hpp"
-#include "oor/model/cards/optimisation/designMatRelation1/DesignMatRelation1Table.hpp"
-#include "oor/model/cards/optimisation/designMatRelation2/DesignMatRelation2Table.hpp"
+#include "oor/model/cards/optimisation/designMatRelationEquation/DesignMatRelationEquationTable.hpp"
+#include "oor/model/cards/optimisation/designMatRelationLinear/DesignMatRelationLinearTable.hpp"
 #include "oor/model/cards/optimisation/designNodeMove/DesignNodeMoveTable.hpp"
 #include "oor/model/cards/optimisation/designOptimParams/DesignOptimParamsCatalogue.hpp"
 #include "oor/model/cards/optimisation/designOptimParams/DesignOptimParamsTable.hpp"
 #include "oor/model/cards/optimisation/designOptimParams/DesignOptimParamsValues.hpp"
-#include "oor/model/cards/optimisation/designPropRelation1/DesignPropRelation1Table.hpp"
-#include "oor/model/cards/optimisation/designPropRelation2/DesignPropRelation2Table.hpp"
-#include "oor/model/cards/optimisation/designResp1/DesignResp1Table.hpp"
-#include "oor/model/cards/optimisation/designResp2/DesignResp2Table.hpp"
-#include "oor/model/cards/optimisation/designResp3/DesignResp3Table.hpp"
+#include "oor/model/cards/optimisation/designPropRelationEquation/DesignPropRelationEquationTable.hpp"
+#include "oor/model/cards/optimisation/designPropRelationLinear/DesignPropRelationLinearTable.hpp"
+#include "oor/model/cards/optimisation/designRespCombined/DesignRespCombinedTable.hpp"
+#include "oor/model/cards/optimisation/designRespStructural/DesignRespStructuralTable.hpp"
+#include "oor/model/cards/optimisation/designRespUserRoutine/DesignRespUserRoutineTable.hpp"
 #include "oor/model/cards/optimisation/designShapeBasis/DesignShapeBasisTable.hpp"
 #include "oor/model/cards/optimisation/designTopologyRegion/DesignTopologyRegionTable.hpp"
 #include "oor/model/cards/optimisation/designVar/DesignVarTable.hpp"
 #include "oor/model/cards/optimisation/designVarLink/DesignVarLinkTable.hpp"
-#include "oor/model/cards/properties/bushProp1D/BushProp1DTable.hpp"
+#include "oor/model/cards/properties/bushing1DProp/Bushing1DPropTable.hpp"
 #include "oor/model/expressions/EquationSet.hpp"
 #include "support/ExplicitTestSupport.hpp"
 
@@ -80,7 +80,7 @@ const std::string DESIGN_DECK =
     "Node;2;;1.;0.;0.\n"
     "Node;3;;1.;1.;0.\n"
     "Node;4;;0.;1.;0.\n"
-    "RectFrame2;5;;0.;0.;0.;0.;0.;1.;1.;0.;0.\n"
+    "RectFrameByPoints;5;;0.;0.;0.;0.;0.;1.;1.;0.;0.\n"
     "IsoMat;3;2.1E+11;;0.3;7850.\n"
     "ShellProp;10;3;0.01\n"
     "BarProp;20;3;1.E-4;1.E-8;1.E-8;1.E-8\n"
@@ -88,17 +88,17 @@ const std::string DESIGN_DECK =
     "DesignVar;1;T1;0.01;0.005;0.02\n"
     "DesignVar;2;A1;1.E-4\n"
     "DesignVar;3;RHO;7850.\n"
-    "DesignPropRelation1;11;ShellProp;10;thickness;;;;1;1.\n"
-    "DesignPropRelation1;12;BarProp;20;area;1.E-5;;;2;1.\n"
-    "DesignMatRelation1;21;IsoMat;3;density;;;;3;1.\n"
-    "DesignElemRelation1;31;ShellQuad4;100;offset;;;;1;0.5\n"
+    "DesignPropRelationLinear;11;ShellProp;10;thickness;;;;1;1.\n"
+    "DesignPropRelationLinear;12;BarProp;20;area;1.E-5;;;2;1.\n"
+    "DesignMatRelationLinear;21;IsoMat;3;density;;;;3;1.\n"
+    "DesignElemRelationLinear;31;ShellQuad4;100;offset;;;;1;0.5\n"
     "DesignEquation;1;F(A,B)=A*B\n"
-    "DesignPropRelation2;41;ShellProp;10;bendingStiffnessRatio;;;1;DesignVar;2;1;2;DesignConstants;1;SCALE\n"
+    "DesignPropRelationEquation;41;ShellProp;10;bendingStiffnessRatio;;;1;DesignVar;2;1;2;DesignConstants;1;SCALE\n"
     "DesignConstants;SCALE;2.\n"
-    "DesignResp1;51;Stress;Stress;ShellProp;;9;;10\n"
-    "DesignResp1;52;U1;Displacement;;;1;;1\n"
-    "DesignResp1;53;WT;Weight;;;;;All\n"
-    "DesignResp2;61;RATIO;1;;;;;;;DesignVar;2;1;2;DesignResp1;2;51;52\n"
+    "DesignRespStructural;51;Stress;Stress;ShellProp;;9;;10\n"
+    "DesignRespStructural;52;U1;Displacement;;;1;;1\n"
+    "DesignRespStructural;53;WT;Weight;;;;;All\n"
+    "DesignRespCombined;61;RATIO;1;;;;;;;DesignVar;2;1;2;DesignRespStructural;2;51;52\n"
     "DesignConstr;70;51;;;1.E+8\n"
     "DesignConstr;70;52;-0.1;;0.1\n"
     "DesignConstrUnion;71;70\n";
@@ -240,7 +240,7 @@ TEST_CASE("a DesignVarLink is a design variable that is a linear function of oth
 TEST_CASE("a DesignConstants has its constants as pairs, and an integer value is a table", "[model][cards][design]")
 {
     Model model = readBulk(
-        "DesignConstants;CK;2.718;W;6.4;M;7.2E+6;;;N;2.7E+6;L;250.;TABL;12\nTableDynamic1;12;;;0.;1.;1.;2.;EndTable\n");
+        "DesignConstants;CK;2.718;W;6.4;M;7.2E+6;;;N;2.7E+6;L;250.;TABL;12\nTableDynamic;12;;;0.;1.;1.;2.;EndTable\n");
     const DesignConstantsCard card = cardAt<DesignConstantsTable>(model);
     REQUIRE(card.entries.size() == 6);
     REQUIRE((card.entries[0].label == "CK" && card.entries[0].value == Approx(2.718)));
@@ -281,7 +281,7 @@ TEST_CASE("a DesignFieldConstants names the field of a property, a material or a
     REQUIRE(visitor.targets == std::vector<ReferenceTarget>{ReferenceTarget::Property, ReferenceTarget::Material,
                                                             ReferenceTarget::Element});
     // A card the library does not type names nothing it could look for.
-    Model foreign = readBulk("DesignFieldConstants;P1;PWELDX;5;t\n");
+    Model foreign = readBulk("DesignFieldConstants;P1;UNLISTEDCARD;5;t\n");
     REQUIRE(unresolvedIn(foreign) == 0);
     Model dangling = readBulk("DesignFieldConstants;P1;ShellProp;5;thickness\n");
     REQUIRE(unresolvedIn(dangling) == 1);
@@ -311,7 +311,7 @@ TEST_CASE("a DesignOptimParams keeps its pairs as the deck wrote them and the ca
     REQUIRE(card.entries[5].value.isWord("ads")); // a word is kept as written
     requireRoundTrip(model);
 
-    // The value of a parameter: the card, else the default of the format reference.
+    // The value of a parameter: the card, else the default of the format.
     REQUIRE(designOptimParamsNumber(model, "MaxDesignCycles").value() == 14.0);
     REQUIRE(designOptimParamsNumber(model, "DesignVarMoveLimit").value() == 1.0); // an integer written for a real
     REQUIRE(designOptimParamsNumber(model, "RelativeObjectiveConvergence").value() == 0.001);
@@ -374,16 +374,17 @@ TEST_CASE("a DesignConstrScreen has its threshold and count as defaults", "[mode
     expectInvalid("DesignConstrScreen;Stress;-0.5;0", "maxRetained");
 }
 
-TEST_CASE("a DesignConstr bounds a response, by numbers or by tables, and joins the set DCID", "[model][cards][design]")
+TEST_CASE("a DesignConstr bounds a response, by numbers or by tables, and joins the set constraintSetId",
+          "[model][cards][design]")
 {
     Model model = readBulk(
-        "DesignResp1;4;S;Stress;ShellProp;;9;;10\n"
-        "DesignResp1;5;F;FreqDisplacement;;;1;;1\n"
+        "DesignRespStructural;4;S;Stress;ShellProp;;9;;10\n"
+        "DesignRespStructural;5;F;FreqDisplacement;;;1;;1\n"
         "ShellProp;10;1;0.01\n"
         "IsoMat;1;2.1E+11;;0.3\n"
         "Node;1;;0.;0.;0.\n"
-        "TableDynamic1;21;;;0.;1.;1.;2.;EndTable\n"
-        "TableDynamic1;22;;;0.;1.;1.;2.;EndTable\n"
+        "TableDynamic;21;;;0.;1.;1.;2.;EndTable\n"
+        "TableDynamic;22;;;0.;1.;1.;2.;EndTable\n"
         "DesignConstr;10;4;;;1.6\n"
         "DesignConstr;10;5;;21;;22;10.;200.\n"
         "DesignConstr;11;4;-1.E+3\n");
@@ -401,7 +402,7 @@ TEST_CASE("a DesignConstr bounds a response, by numbers or by tables, and joins 
     REQUIRE(lists(visitor, "lowerAllowableTableId", ReferenceTarget::DynamicTable));
     REQUIRE(lists(visitor, "upperAllowableTableId", ReferenceTarget::DynamicTable));
     requireRoundTrip(model);
-    // Two cards of one set are not a duplicate: the DCID is a set number.
+    // Two cards of one set are not a duplicate: the constraintSetId is a set number.
     REQUIRE(rowCount<DesignConstrTable>(model) == 3);
 
     expectInvalid("DesignConstr;0;4", "constraintSetId");
@@ -412,11 +413,13 @@ TEST_CASE("a DesignConstr bounds a response, by numbers or by tables, and joins 
     REQUIRE(unresolvedIn(dangling) == 1);
 }
 
-TEST_CASE("a DesignConstrUnion joins DesignConstr sets, and a DESSUB or DESGLB selects a set",
-          "[model][cards][design][control]")
+TEST_CASE(
+    "a DesignConstrUnion joins DesignConstr sets, and a SubcaseDesignConstrSelection or GlobalDesignConstrSelection "
+    "selects a set",
+    "[model][cards][design][control]")
 {
     const std::string cards =
-        "DesignResp1;4;S;Stress;ShellProp;;9;;10\n"
+        "DesignRespStructural;4;S;Stress;ShellProp;;9;;10\n"
         "ShellProp;10;1;0.01\n"
         "IsoMat;1;2.1E+11;;0.3\n"
         "DesignConstr;10;4;;;1.\n"
@@ -462,7 +465,7 @@ TEST_CASE("a DesignNodeMove moves a grid point by a vector, and several cards ad
 {
     Model model = readBulk(
         "Node;117;;0.;0.;0.\n"
-        "RectFrame2;6;;0.;0.;0.;0.;0.;1.;1.;0.;0.\n"
+        "RectFrameByPoints;6;;0.;0.;0.;0.;0.;1.;1.;0.;0.\n"
         "DesignVar;4;X;1.\n"
         "DesignNodeMove;4;117;6;0.3;0.4;0.6;0.8\n"
         "DesignNodeMove;4;117;;;0.;0.;1.\n");
@@ -470,7 +473,7 @@ TEST_CASE("a DesignNodeMove moves a grid point by a vector, and several cards ad
     REQUIRE((first.designVarId == 4 && first.nodeId == 117 && first.frameId == 6 && first.coefficient == 0.3));
     REQUIRE((first.direction[0] == 0.4 && first.direction[1] == 0.6 && first.direction[2] == 0.8));
     const DesignNodeMoveCard second = cardAt<DesignNodeMoveTable>(model, 1);
-    REQUIRE((second.frameId == 0 && second.coefficient == 0.0)); // the format reference default of COEFF is 0.0
+    REQUIRE((second.frameId == 0 && second.coefficient == 0.0)); // the format default of coefficient is 0.0
     REQUIRE(unresolvedIn(model) == 0);
     const RecordingVisitor visitor = referencesOf<DesignNodeMoveTable>(model);
     REQUIRE(visitor.targets == std::vector<ReferenceTarget>{ReferenceTarget::DesignVariable, ReferenceTarget::Node,
@@ -506,7 +509,7 @@ TEST_CASE("a DesignShapeBasis and a DesignBoundaryShape combine columns with sca
 
 // --------------------------------------------------------------------------------------------- the linear relations
 
-TEST_CASE("a DesignPropRelation1 drives a field of a property by name or by position", "[model][cards][design]")
+TEST_CASE("a DesignPropRelationLinear drives a field of a property by name or by position", "[model][cards][design]")
 {
     Model model = readBulk(
         "DesignVar;6;A;0.3\n"
@@ -514,45 +517,45 @@ TEST_CASE("a DesignPropRelation1 drives a field of a property by name or by posi
         "DesignVar;8;C;1.\n"
         "BarProp;534;1;1.;1.;1.;1.\n"
         "IsoMat;1;2.1E+11;;0.15\n"
-        "DesignPropRelation1;17;BarProp;534;bendingInertia1;0.3;2.5;0.4;6;0.35;21;12.;8;0.15\n"
-        "DesignPropRelation1;13;BarProp;534;area(EndB);;;;6;1.\n"
-        "DesignPropRelation1;14;BarProp;534;area;;;;6;PropertyValue\n"
-        "DesignPropRelation1;15;GlobalPly;3;t;;;;6;1.\n");
-    const DesignPropRelation1Card first = cardAt<DesignPropRelation1Table>(model, 0);
+        "DesignPropRelationLinear;17;BarProp;534;bendingInertia1;0.3;2.5;0.4;6;0.35;21;12.;8;0.15\n"
+        "DesignPropRelationLinear;13;BarProp;534;area(EndB);;;;6;1.\n"
+        "DesignPropRelationLinear;14;BarProp;534;area;;;;6;PropertyValue\n"
+        "DesignPropRelationLinear;15;GlobalPly;3;t;;;;6;1.\n");
+    const DesignPropRelationLinearCard first = cardAt<DesignPropRelationLinearTable>(model, 0);
     REQUIRE((first.id == 17 && first.kind == "BarProp" && first.propId == 534));
     REQUIRE((first.field.name == "bendingInertia1"));
     REQUIRE((first.minValue == 0.3 && first.maxValue == 2.5 && first.constant0 == 0.4));
     REQUIRE(first.terms == std::vector<DesignTerm>{{6, 0.35}, {21, 12.0}, {8, 0.15}});
     REQUIRE_FALSE(first.fromProperty);
-    const DesignPropRelation1Card byName = cardAt<DesignPropRelation1Table>(model, 1);
+    const DesignPropRelationLinearCard byName = cardAt<DesignPropRelationLinearTable>(model, 1);
     REQUIRE((byName.field.name == "area(EndB)"));
     REQUIRE((byName.maxValue == 1.0e20 && byName.constant0 == 0.0));
     REQUIRE_FALSE(byName.minValue.has_value()); // its default depends on the field: not resolved
-    const DesignPropRelation1Card property = cardAt<DesignPropRelation1Table>(model, 2);
+    const DesignPropRelationLinearCard property = cardAt<DesignPropRelationLinearTable>(model, 2);
     REQUIRE((property.field.name == "area" && property.fromProperty));
     REQUIRE(property.terms.size() == 1);
     requireRoundTrip(model);
     const std::string text = writeModelText(model);
-    REQUIRE(text.find("DesignPropRelation1;14;BarProp;534;area;;;;6;PropertyValue\n") != std::string::npos);
+    REQUIRE(text.find("DesignPropRelationLinear;14;BarProp;534;area;;;;6;PropertyValue\n") != std::string::npos);
 
-    // The PID names a property of the type the card says; a ply (GPLY) and a type the library does not type name
+    // The propId names a property of the type the card says; a ply (GPLY) and a type the library does not type name
     // nothing.
-    const RecordingVisitor visitor = referencesOf<DesignPropRelation1Table>(model, 0);
+    const RecordingVisitor visitor = referencesOf<DesignPropRelationLinearTable>(model, 0);
     REQUIRE(lists(visitor, "propId", ReferenceTarget::Property));
     REQUIRE(lists(visitor, "designVarIds", ReferenceTarget::DesignVariable));
-    REQUIRE(referencesOf<DesignPropRelation1Table>(model, 3).fields == std::vector<std::string>{"designVarIds"});
+    REQUIRE(referencesOf<DesignPropRelationLinearTable>(model, 3).fields == std::vector<std::string>{"designVarIds"});
     REQUIRE(unresolvedIn(model) == 0);
 
-    expectInvalid("DesignPropRelation1;17;BarProp;534;bendingInertia1", "designVarIds");
-    expectInvalid("DesignPropRelation1;17;BarProp;534;0;;;;6;1.", "fieldName");
-    expectInvalid("DesignPropRelation1;17;BarProp;534;1.5;;;;6;1.", "fieldName");
-    expectInvalid("DesignPropRelation1;17;BarProp;534;;;;;6;1.", "fieldName");
-    expectInvalid("DesignPropRelation1;17;;534;t;;;;6;1.", "kind");
-    expectInvalid("DesignPropRelation1;17;BarProp;0;t;;;;6;1.", "propId");
-    expectInvalid("DesignPropRelation1;17;BarProp;534;t;;;;6", "coefficients");
-    expectInvalid("DesignPropRelation1;17;BarProp;534;t;;;;6;1.;8", "coefficients");
-    expectInvalid("DesignPropRelation1;17;BarProp;534;t;;;;6;1.;8;PropertyValue", "coefficients");
-    expectInvalid("DesignPropRelation1;17;BarProp;534;t;;;;6;1.;8;PropertyValue", "coefficients");
+    expectInvalid("DesignPropRelationLinear;17;BarProp;534;bendingInertia1", "designVarIds");
+    expectInvalid("DesignPropRelationLinear;17;BarProp;534;0;;;;6;1.", "fieldName");
+    expectInvalid("DesignPropRelationLinear;17;BarProp;534;1.5;;;;6;1.", "fieldName");
+    expectInvalid("DesignPropRelationLinear;17;BarProp;534;;;;;6;1.", "fieldName");
+    expectInvalid("DesignPropRelationLinear;17;;534;t;;;;6;1.", "kind");
+    expectInvalid("DesignPropRelationLinear;17;BarProp;0;t;;;;6;1.", "propId");
+    expectInvalid("DesignPropRelationLinear;17;BarProp;534;t;;;;6", "coefficients");
+    expectInvalid("DesignPropRelationLinear;17;BarProp;534;t;;;;6;1.;8", "coefficients");
+    expectInvalid("DesignPropRelationLinear;17;BarProp;534;t;;;;6;1.;8;PropertyValue", "coefficients");
+    expectInvalid("DesignPropRelationLinear;17;BarProp;534;t;;;;6;1.;8;PropertyValue", "coefficients");
 }
 
 TEST_CASE("the material and connectivity relations are read like the property relation", "[model][cards][design]")
@@ -564,63 +567,63 @@ TEST_CASE("the material and connectivity relations are read like the property re
         "Node;2;;1.;0.;0.\n"
         "Bar2;100;20;1;2;0.;;0.;1.\n"
         "BarProp;20;5;1.;1.;1.;1.\n"
-        "DesignMatRelation1;6;IsoMat;5;density;0.02;0.9;;1;1.\n"
-        "DesignElemRelation1;5;Bar2;100;orientation1;;;0.5;1;PropertyValue\n");
-    const DesignMatRelation1Card material = cardAt<DesignMatRelation1Table>(model);
+        "DesignMatRelationLinear;6;IsoMat;5;density;0.02;0.9;;1;1.\n"
+        "DesignElemRelationLinear;5;Bar2;100;orientation1;;;0.5;1;PropertyValue\n");
+    const DesignMatRelationLinearCard material = cardAt<DesignMatRelationLinearTable>(model);
     REQUIRE((material.id == 6 && material.kind == "IsoMat" && material.matId == 5 && material.name == "density"));
     REQUIRE((material.minValue == 0.02 && material.maxValue == 0.9 && material.constant0 == 0.0));
     REQUIRE(material.terms == std::vector<DesignTerm>{{1, 1.0}});
-    const DesignElemRelation1Card element = cardAt<DesignElemRelation1Table>(model);
+    const DesignElemRelationLinearCard element = cardAt<DesignElemRelationLinearTable>(model);
     REQUIRE((element.kind == "Bar2" && element.elemId == 100 && element.name == "orientation1" &&
              element.constant0 == 0.5));
     REQUIRE(element.fromProperty);
     REQUIRE(unresolvedIn(model) == 0);
-    REQUIRE(lists(referencesOf<DesignMatRelation1Table>(model), "matId", ReferenceTarget::Material));
-    REQUIRE(lists(referencesOf<DesignElemRelation1Table>(model), "elemId", ReferenceTarget::Element));
+    REQUIRE(lists(referencesOf<DesignMatRelationLinearTable>(model), "matId", ReferenceTarget::Material));
+    REQUIRE(lists(referencesOf<DesignElemRelationLinearTable>(model), "elemId", ReferenceTarget::Element));
     requireRoundTrip(model);
     // A material card that no card types (and those of other implementations) is not looked up.
-    Model foreign = readBulk("DesignVar;1;A;1.\nDesignMatRelation1;5;MATXYZ;5;rHO;;;;1;1.\n");
+    Model foreign = readBulk("DesignVar;1;A;1.\nDesignMatRelationLinear;5;MATXYZ;5;rHO;;;;1;1.\n");
     REQUIRE(unresolvedIn(foreign) == 0);
     Model dangling = readBulk(
-        "DesignVar;1;A;1.\nDesignMatRelation1;5;IsoMat;5;density;;;;1;1.\nDesignElemRelation1;5;Bar2;100;"
+        "DesignVar;1;A;1.\nDesignMatRelationLinear;5;IsoMat;5;density;;;;1;1.\nDesignElemRelationLinear;5;Bar2;100;"
         "orientation1;;;;1;1.\n");
     REQUIRE(unresolvedIn(dangling) == 2);
-    expectInvalid("DesignMatRelation1;5;IsoMat;5;;;;;1;1.", "fieldName");
-    expectInvalid("DesignMatRelation1;5;IsoMat;5;0;;;;1;1.", "fieldName");
-    expectInvalid("DesignElemRelation1;5;Bar2;100;;;;;1;1.", "fieldName");
-    expectInvalid("DesignElemRelation1;5;Bar2;0;orientation1;;;;1;1.", "elemId");
+    expectInvalid("DesignMatRelationLinear;5;IsoMat;5;;;;;1;1.", "fieldName");
+    expectInvalid("DesignMatRelationLinear;5;IsoMat;5;0;;;;1;1.", "fieldName");
+    expectInvalid("DesignElemRelationLinear;5;Bar2;100;;;;;1;1.", "fieldName");
+    expectInvalid("DesignElemRelationLinear;5;Bar2;0;orientation1;;;;1;1.", "elemId");
 }
 
 // ------------------------------------------------------------------------------------------ the equation relations
 
-TEST_CASE("a DesignPropRelation2 gives a field by an equation of design variables and constants",
+TEST_CASE("a DesignPropRelationEquation gives a field by an equation of design variables and constants",
           "[model][cards][design]")
 {
-    Model model =
-        readBulk("DesignVar;1;A;1.\nDesignVar;2;B;1.\nDesignVar;3;C;1.\nShellProp;10;1;0.01\nIsoMat;1;2.1E+11;;0.3\n" +
-                 designEquationCard(1, "F(A,B,C,D)=A*B+C*D") +
-                 "DesignPropRelation2;13;ShellProp;10;thickness;0.15;0.35;1;DesignVar;3;1;2;3;DesignConstants;1;KT\n"
-                 "DesignConstants;KT;2.5\n"
-                 "DesignPropRelation2;14;ShellProp;10;thickness;;;1;DesignVar;8;1;2;;;;;;3\n");
-    const DesignPropRelation2Card card = cardAt<DesignPropRelation2Table>(model, 0);
+    Model model = readBulk(
+        "DesignVar;1;A;1.\nDesignVar;2;B;1.\nDesignVar;3;C;1.\nShellProp;10;1;0.01\nIsoMat;1;2.1E+11;;0.3\n" +
+        designEquationCard(1, "F(A,B,C,D)=A*B+C*D") +
+        "DesignPropRelationEquation;13;ShellProp;10;thickness;0.15;0.35;1;DesignVar;3;1;2;3;DesignConstants;1;KT\n"
+        "DesignConstants;KT;2.5\n"
+        "DesignPropRelationEquation;14;ShellProp;10;thickness;;;1;DesignVar;8;1;2;;;;;;3\n");
+    const DesignPropRelationEquationCard card = cardAt<DesignPropRelationEquationTable>(model, 0);
     REQUIRE((card.id == 13 && card.kind == "ShellProp" && card.propId == 10 && card.field.name == "thickness"));
     REQUIRE((card.minValue == 0.15 && card.maxValue == 0.35 && card.equationId == 1));
     REQUIRE(card.designVarIds == std::vector<base::EntityId>{1, 2, 3});
     REQUIRE(card.labels == std::vector<std::string>{"KT"});
     // The DesignVar line goes on over the lines after it.
-    REQUIRE(cardAt<DesignPropRelation2Table>(model, 1).designVarIds == std::vector<base::EntityId>{1, 2, 3});
+    REQUIRE(cardAt<DesignPropRelationEquationTable>(model, 1).designVarIds == std::vector<base::EntityId>{1, 2, 3});
     REQUIRE(unresolvedIn(model) == 0);
-    const RecordingVisitor visitor = referencesOf<DesignPropRelation2Table>(model, 0);
+    const RecordingVisitor visitor = referencesOf<DesignPropRelationEquationTable>(model, 0);
     REQUIRE(lists(visitor, "equationId", ReferenceTarget::DesignEquation));
     REQUIRE(lists(visitor, "propId", ReferenceTarget::Property));
     requireRoundTrip(model);
     // The DesignConstants line before the DesignVar line is out of order.
-    expectInvalid("DesignPropRelation2;13;ShellProp;10;thickness;;;1;DesignConstants;1;PI;DesignVar;1;1",
+    expectInvalid("DesignPropRelationEquation;13;ShellProp;10;thickness;;;1;DesignConstants;1;PI;DesignVar;1;1",
                   "groupKeyword");
-    expectInvalid("DesignPropRelation2;13;ShellProp;10;thickness;;;1", "designVarIds");
-    expectInvalid("DesignPropRelation2;13;ShellProp;10;thickness;;;;DesignVar;1;1", "equationId");
-    expectInvalid("DesignPropRelation2;13;ShellProp;10;thickness;;;1;DesignVar;2;1;0", "designVarIds");
-    Model dangling = readBulk("DesignPropRelation2;13;ShellProp;10;thickness;;;1;DesignVar;1;1\n");
+    expectInvalid("DesignPropRelationEquation;13;ShellProp;10;thickness;;;1", "designVarIds");
+    expectInvalid("DesignPropRelationEquation;13;ShellProp;10;thickness;;;;DesignVar;1;1", "equationId");
+    expectInvalid("DesignPropRelationEquation;13;ShellProp;10;thickness;;;1;DesignVar;2;1;0", "designVarIds");
+    Model dangling = readBulk("DesignPropRelationEquation;13;ShellProp;10;thickness;;;1;DesignVar;1;1\n");
     REQUIRE(unresolvedIn(dangling) == 3); // the property, the equation and the design variable
 }
 
@@ -634,26 +637,26 @@ TEST_CASE("the material and connectivity relations by equation have the same gro
         "Bar2;100;20;1;2;0.;;0.;1.\n"
         "BarProp;20;5;1.;1.;1.;1.\n" +
         designEquationCard(100, "G(A,B)=A+B") +
-        "DesignMatRelation2;5;IsoMat;5;youngsModulus;0.03;1.5;100;DesignVar;1;1;DesignConstants;1;E0\n"
-        "DesignElemRelation2;1;Bar2;100;orientation1;0.03;1.5;100;DesignVar;1;1;DesignConstants;1;X10\n"
+        "DesignMatRelationEquation;5;IsoMat;5;youngsModulus;0.03;1.5;100;DesignVar;1;1;DesignConstants;1;E0\n"
+        "DesignElemRelationEquation;1;Bar2;100;orientation1;0.03;1.5;100;DesignVar;1;1;DesignConstants;1;X10\n"
         "DesignConstants;E0;2.1E+11;X10;1.5\n");
-    const DesignMatRelation2Card material = cardAt<DesignMatRelation2Table>(model);
+    const DesignMatRelationEquationCard material = cardAt<DesignMatRelationEquationTable>(model);
     REQUIRE((material.matId == 5 && material.name == "youngsModulus" && material.equationId == 100 &&
              material.minValue == 0.03));
     REQUIRE(material.designVarIds == std::vector<base::EntityId>{1});
     REQUIRE(material.labels == std::vector<std::string>{"E0"});
-    const DesignElemRelation2Card element = cardAt<DesignElemRelation2Table>(model);
+    const DesignElemRelationEquationCard element = cardAt<DesignElemRelationEquationTable>(model);
     REQUIRE(
         (element.elemId == 100 && element.name == "orientation1" && element.labels == std::vector<std::string>{"X10"}));
     REQUIRE(unresolvedIn(model) == 0);
     requireRoundTrip(model);
-    expectInvalid("DesignMatRelation2;5;IsoMat;5;youngsModulus;;;100", "designVarIds");
-    expectInvalid("DesignElemRelation2;5;Bar2;100;orientation1;;;100", "designVarIds");
+    expectInvalid("DesignMatRelationEquation;5;IsoMat;5;youngsModulus;;;100", "designVarIds");
+    expectInvalid("DesignElemRelationEquation;5;Bar2;100;orientation1;;;100", "designVarIds");
 }
 
 // ------------------------------------------------------------------------------------------------------- responses
 
-TEST_CASE("a DesignResp1 keeps its attributes as written and names what the response type says",
+TEST_CASE("a DesignRespStructural keeps its attributes as written and names what the response type says",
           "[model][cards][design]")
 {
     Model model = readBulk(
@@ -667,24 +670,24 @@ TEST_CASE("a DesignResp1 keeps its attributes as written and names what the resp
         "Node;6;;2.;1.;0.\n"
         "ShellQuad4;200;10;100;101;5;6\n"
         "ShellQuad4;201;11;100;101;5;6\n"
-        "DesignResp1;1;SPX;Stress;PXYZ;2;3;;106\n"
-        "DesignResp1;2;S1;Stress;ShellProp;;9;;10;11\n"
-        "DesignResp1;3;S2;Stress;Elements;;9;;200;Through;201\n"
-        "DesignResp1;4;U1;Displacement;;;1;;100;101\n"
-        "DesignResp1;5;W;Weight;;;3;3;All\n"
-        "DesignResp1;6;F;Frequency;;;1\n"
-        "DesignResp1;7;CS;CompositeStress;CompProp;;1;2;10\n"
-        "DesignResp1;8;G;NodeForce;;;1;;200\n"
-        "DesignResp1;9;P;SpectralDisplacement;7;;1;;100\n"
-        "DesignResp1;10;R;RootMeanSquareDisplacement;;;1;7;100\n"
-        "DesignResp1;11;FR;FreqDisplacement;;;1;1.5;100\n"
-        "DesignResp1;12;FRA;FreqDisplacement;;;1;Average;100\n"
-        "DesignResp1;13;FL;Flutter;PkMethodNoLoop;;;;30;31;32;33\n"
-        "DesignResp1;14;WM;WeightPerPropertyId;ShellProp;;1;0;10\n"
-        "DesignResp1;15;GP;NodeForcePanel;;;100;;101\n"
-        "IdListSet1;30;1;2;3\n"
+        "DesignRespStructural;1;SPX;Stress;PXYZ;2;3;;106\n"
+        "DesignRespStructural;2;S1;Stress;ShellProp;;9;;10;11\n"
+        "DesignRespStructural;3;S2;Stress;Elements;;9;;200;Through;201\n"
+        "DesignRespStructural;4;U1;Displacement;;;1;;100;101\n"
+        "DesignRespStructural;5;W;Weight;;;3;3;All\n"
+        "DesignRespStructural;6;F;Frequency;;;1\n"
+        "DesignRespStructural;7;CS;CompositeStress;CompProp;;1;2;10\n"
+        "DesignRespStructural;8;G;NodeForce;;;1;;200\n"
+        "DesignRespStructural;9;P;SpectralDisplacement;7;;1;;100\n"
+        "DesignRespStructural;10;R;RootMeanSquareDisplacement;;;1;7;100\n"
+        "DesignRespStructural;11;FR;FreqDisplacement;;;1;1.5;100\n"
+        "DesignRespStructural;12;FRA;FreqDisplacement;;;1;Average;100\n"
+        "DesignRespStructural;13;FL;Flutter;PkMethodNoLoop;;;;30;31;32;33\n"
+        "DesignRespStructural;14;WM;WeightPerPropertyId;ShellProp;;1;0;10\n"
+        "DesignRespStructural;15;GP;NodeForcePanel;;;100;;101\n"
+        "IdList;30;1;2;3\n"
         "RandomSpectralDensity;7;1;1;1.;0.\n");
-    const DesignResp1Card stress = cardAt<DesignResp1Table>(model, 1);
+    const DesignRespStructuralCard stress = cardAt<DesignRespStructuralTable>(model, 1);
     REQUIRE((stress.id == 2 && stress.entryLabel == "S1" && stress.responseKind == "Stress" &&
              stress.ownerKind.isWord("ShellProp")));
     REQUIRE(stress.attributeA.isInteger());
@@ -692,14 +695,15 @@ TEST_CASE("a DesignResp1 keeps its attributes as written and names what the resp
     REQUIRE(stress.attributeB.isBlank());
     REQUIRE(
         (stress.attributes.size() == 2 && stress.attributes[0].integer == 10 && stress.attributes[1].integer == 11));
-    REQUIRE(cardAt<DesignResp1Table>(model, 2).attributes[1].isWord("Through"));
-    REQUIRE(cardAt<DesignResp1Table>(model, 4).attributes[0].isWord("All"));
-    REQUIRE(cardAt<DesignResp1Table>(model, 10).attributeB.isReal());
-    REQUIRE(cardAt<DesignResp1Table>(model, 11).attributeB.isWord("Average"));
-    REQUIRE(cardAt<DesignResp1Table>(model, 8).ownerKind.isInteger());
+    REQUIRE(cardAt<DesignRespStructuralTable>(model, 2).attributes[1].isWord("Through"));
+    REQUIRE(cardAt<DesignRespStructuralTable>(model, 4).attributes[0].isWord("All"));
+    REQUIRE(cardAt<DesignRespStructuralTable>(model, 10).attributeB.isReal());
+    REQUIRE(cardAt<DesignRespStructuralTable>(model, 11).attributeB.isWord("Average"));
+    REQUIRE(cardAt<DesignRespStructuralTable>(model, 8).ownerKind.isInteger());
 
     // What each integer names: the targets of every card of the model.
-    const auto targetsOf = [&](std::uint32_t row) { return referencesOf<DesignResp1Table>(model, row).targets; };
+    const auto targetsOf = [&](std::uint32_t row)
+    { return referencesOf<DesignRespStructuralTable>(model, row).targets; };
     REQUIRE(targetsOf(0).empty()); // PXYZ is no card the library types
     REQUIRE(targetsOf(1) == std::vector<ReferenceTarget>{ReferenceTarget::Property, ReferenceTarget::Property});
     REQUIRE(targetsOf(2) ==
@@ -717,29 +721,29 @@ TEST_CASE("a DesignResp1 keeps its attributes as written and names what the resp
     REQUIRE(targetsOf(14) == std::vector<ReferenceTarget>{ReferenceTarget::Node, ReferenceTarget::Node});
     requireRoundTrip(model);
     const std::string text = writeModelText(model);
-    REQUIRE(text.find("DesignResp1;5;W;Weight;;;3;3;All") != std::string::npos);
+    REQUIRE(text.find("DesignRespStructural;5;W;Weight;;;3;3;All") != std::string::npos);
 
     // An element that the response names and the model lacks is reported; so is the end of a range that names no
     // element.
     Model dangling = readBulk(
         "ShellProp;10;1;0.01\n"
         "IsoMat;1;2.1E+11;;0.3\n"
-        "DesignResp1;2;S1;Stress;ShellProp;;9;;10;11\n"
-        "DesignResp1;3;S2;Stress;Elements;;9;;5;Through;9\n"
-        "DesignResp1;4;U1;Displacement;;;1;;100;101\n");
+        "DesignRespStructural;2;S1;Stress;ShellProp;;9;;10;11\n"
+        "DesignRespStructural;3;S2;Stress;Elements;;9;;5;Through;9\n"
+        "DesignRespStructural;4;U1;Displacement;;;1;;100;101\n");
     REQUIRE(unresolvedIn(dangling) == 3);
 
-    expectInvalid("DesignResp1;1;;Stress;ShellProp;;9;;10", "entryLabel");
-    expectInvalid("DesignResp1;1;S1;;ShellProp;;9;;10", "responseKind");
-    expectInvalid("DesignResp1;0;S1;Stress", "id");
-    expectInvalid("DesignResp1;1;S1;Stress;1.5;;9;;10", "ownerKind");
-    expectInvalid("DesignResp1;1;S1;Stress;ShellProp;-1;9;;10", "regionId");
+    expectInvalid("DesignRespStructural;1;;Stress;ShellProp;;9;;10", "entryLabel");
+    expectInvalid("DesignRespStructural;1;S1;;ShellProp;;9;;10", "responseKind");
+    expectInvalid("DesignRespStructural;0;S1;Stress", "id");
+    expectInvalid("DesignRespStructural;1;S1;Stress;1.5;;9;;10", "ownerKind");
+    expectInvalid("DesignRespStructural;1;S1;Stress;ShellProp;-1;9;;10", "regionId");
     // a word of 65 characters: longer than any name of the format
     oor::testing::requireModelFileRoundTrip(
-        readBulk("DesignResp1;1;S1;Stress;ShellProp;;9;;10;" + std::string(650, 'A')));
+        readBulk("DesignRespStructural;1;S1;Stress;ShellProp;;9;;10;" + std::string(650, 'A')));
 }
 
-TEST_CASE("a DesignResp2 gives a response by an equation or a function over groups of arguments",
+TEST_CASE("a DesignRespCombined gives a response by an equation or a function over groups of arguments",
           "[model][cards][design]")
 {
     Model model = readBulk(
@@ -748,40 +752,42 @@ TEST_CASE("a DesignResp2 gives a response by an equation or a function over grou
         "Node;26;;0.;0.;0.\n"
         "ShellProp;10;1;0.01\n"
         "IsoMat;1;2.1E+11;;0.3\n"
-        "DesignResp1;24;S;Stress;ShellProp;;9;;10\n"
-        "DesignResp1;25;T;Stress;ShellProp;;9;;10\n" +
+        "DesignRespStructural;24;S;Stress;ShellProp;;9;;10\n"
+        "DesignRespStructural;25;T;Stress;ShellProp;;9;;10\n" +
         designEquationCard(8, "G2(P,Q,S,U,W)=P*Q+S-(U**2-3.0)+COS(PI(1)*W)") +
-        "DesignPropRelation1;111;ShellProp;10;thickness;;;;104;1.\n"
-        "DesignPropRelation2;112;ShellProp;10;thickness;;;8;DesignVar;1;104\n"
-        "DesignMatRelation1;211;IsoMat;1;youngsModulus;;;;7;1.\n"
-        "DesignResp2;1;PNLBKL;8;;6;;;;;DesignVar;2;104;7;DesignConstants;2;CK;KS;DesignResp1;2;24;25;DesignNodes;1;26;"
-        "2;DesignPropRelation1;1;111;DesignMatRelation1;"
-        "1;211;DesignPropRelation2;1;112\n"
-        "DesignResp2;2;AVGFD;;Average;;;;;;DesignResp1;2;24;25\n"
-        "DesignResp2;3;MATCHER;;MatchedResponses;;LeastSquares;2.;0.1;5.;DesignResp1;1;24\n"
-        "DesignResp2;4;OTHER;8;;;;;;;DesignResp2;1;1\n"
+        "DesignPropRelationLinear;111;ShellProp;10;thickness;;;;104;1.\n"
+        "DesignPropRelationEquation;112;ShellProp;10;thickness;;;8;DesignVar;1;104\n"
+        "DesignMatRelationLinear;211;IsoMat;1;youngsModulus;;;;7;1.\n"
+        "DesignRespCombined;1;PNLBKL;8;;6;;;;;DesignVar;2;104;7;DesignConstants;2;CK;KS;DesignRespStructural;2;24;25;"
+        "DesignNodes;1;26;"
+        "2;DesignPropRelationLinear;1;111;DesignMatRelationLinear;"
+        "1;211;DesignPropRelationEquation;1;112\n"
+        "DesignRespCombined;2;AVGFD;;Average;;;;;;DesignRespStructural;2;24;25\n"
+        "DesignRespCombined;3;MATCHER;;MatchedResponses;;LeastSquares;2.;0.1;5.;DesignRespStructural;1;24\n"
+        "DesignRespCombined;4;OTHER;8;;;;;;;DesignRespCombined;1;1\n"
         "DesignConstants;CK;2.5;KS;7.2E+10\n");
-    const DesignResp2Card card = cardAt<DesignResp2Table>(model, 0);
+    const DesignRespCombinedCard card = cardAt<DesignRespCombinedTable>(model, 0);
     REQUIRE((card.id == 1 && card.entryLabel == "PNLBKL" && card.equationId == 8 && card.function.empty() &&
              card.regionId == 6));
     REQUIRE((card.constant1 == 1.0 && card.constant2 == 0.005 && card.constant3 == 10.0 && card.methodName.empty()));
     REQUIRE(findDesignGroup(card.groups, "DesignVar")->ids == std::vector<base::EntityId>{104, 7});
     REQUIRE(findDesignGroup(card.groups, "DesignConstants")->words == std::vector<std::string>{"CK", "KS"});
     REQUIRE(findDesignGroup(card.groups, "DesignNodes")->ids == std::vector<base::EntityId>{26, 2});
-    REQUIRE(findDesignGroup(card.groups, "DesignMatRelation1")->ids == std::vector<base::EntityId>{211});
-    // The groups come in the order of the format reference, which is the order of the arguments.
+    REQUIRE(findDesignGroup(card.groups, "DesignMatRelationLinear")->ids == std::vector<base::EntityId>{211});
+    // The groups come in the order of the format, which is the order of the arguments.
     std::vector<std::string> order;
     for (const DesignGroup& group : card.groups)
         order.push_back(group.keyword);
-    REQUIRE(order == std::vector<std::string>{"DesignVar", "DesignConstants", "DesignResp1", "DesignNodes",
-                                              "DesignPropRelation1", "DesignMatRelation1", "DesignPropRelation2"});
-    const DesignResp2Card function = cardAt<DesignResp2Table>(model, 1);
+    REQUIRE(order == std::vector<std::string>{"DesignVar", "DesignConstants", "DesignRespStructural", "DesignNodes",
+                                              "DesignPropRelationLinear", "DesignMatRelationLinear",
+                                              "DesignPropRelationEquation"});
+    const DesignRespCombinedCard function = cardAt<DesignRespCombinedTable>(model, 1);
     REQUIRE((function.function == "Average" && function.equationId == 0));
-    const DesignResp2Card match = cardAt<DesignResp2Table>(model, 2);
+    const DesignRespCombinedCard match = cardAt<DesignRespCombinedTable>(model, 2);
     REQUIRE((match.function == "MatchedResponses" && match.methodName == "LeastSquares" && match.constant1 == 2.0 &&
              match.constant2 == 0.1 && match.constant3 == 5.0));
     REQUIRE(unresolvedIn(model) == 0);
-    const RecordingVisitor visitor = referencesOf<DesignResp2Table>(model, 0);
+    const RecordingVisitor visitor = referencesOf<DesignRespCombinedTable>(model, 0);
     REQUIRE(lists(visitor, "equationId", ReferenceTarget::DesignEquation));
     REQUIRE(lists(visitor, "designVarIds", ReferenceTarget::DesignVariable));
     REQUIRE(lists(visitor, "responseIds", ReferenceTarget::DesignResponse));
@@ -793,80 +799,85 @@ TEST_CASE("a DesignResp2 gives a response by an equation or a function over grou
     REQUIRE(text.find(";DesignNodes;1;26;2;") != std::string::npos);
 
     // A name that is no function and no number, a missing group, a group out of order, a component other than 1 to 3.
-    expectInvalid("DesignResp2;1;X;;FOO;;;;;;DesignVar;1;1", "function");
-    expectInvalid("DesignResp2;1;X;5", "groupKeyword");
-    expectInvalid("DesignResp2;1;X;5;;;;;;;DesignResp1;1;1;DesignVar;1;2", "groupKeyword");
-    expectInvalid("DesignResp2;1;X;5;;;;;;;DesignNodes;1;1;4", "nodeComponents");
-    expectInvalid("DesignResp2;1;X;5;;;;;;;DesignNodes;2;1;1;2", "groupKeyword");
-    expectInvalid("DesignResp2;1;X;5;;;BIG;;;;DesignVar;1;1", "methodName");
-    expectInvalid("DesignResp2;1;;5;;;;;;;DesignVar;1;1", "entryLabel");
-    expectInvalid("DesignResp2;1;X;;;;;;;;DesignVar;1;1", "equationId");
+    expectInvalid("DesignRespCombined;1;X;;FOO;;;;;;DesignVar;1;1", "function");
+    expectInvalid("DesignRespCombined;1;X;5", "groupKeyword");
+    expectInvalid("DesignRespCombined;1;X;5;;;;;;;DesignRespStructural;1;1;DesignVar;1;2", "groupKeyword");
+    expectInvalid("DesignRespCombined;1;X;5;;;;;;;DesignNodes;1;1;4", "nodeComponents");
+    expectInvalid("DesignRespCombined;1;X;5;;;;;;;DesignNodes;2;1;1;2", "groupKeyword");
+    expectInvalid("DesignRespCombined;1;X;5;;;BIG;;;;DesignVar;1;1", "methodName");
+    expectInvalid("DesignRespCombined;1;;5;;;;;;;DesignVar;1;1", "entryLabel");
+    expectInvalid("DesignRespCombined;1;X;;;;;;;;DesignVar;1;1", "equationId");
 }
 
-TEST_CASE("a DesignResp2 takes an envelope function with its parameter, its scale and its side",
+TEST_CASE("a DesignRespCombined takes an envelope function with its parameter, its scale and its side",
           "[model][cards][design]")
 {
-    Model model = readBulk("ShellProp;10;1;0.01\n"
-                           "IsoMat;1;2.1E+11;;0.3\n"
-                           "DesignResp1;24;S;Stress;ShellProp;;9;;10\n"
-                           "DesignResp2;1;KSMAX;;KreisselmeierSteinhauser;;;;;;DesignResp1;1;24\n"
-                           "DesignResp2;2;KSMIN;;KreisselmeierSteinhauser;;Minimum;20.;3.5E+8;;DesignResp1;1;24\n"
-                           "DesignResp2;3;NORM;;PNorm;;;;;;DesignResp1;1;24\n"
-                           "DesignResp2;4;NORM8;;PNorm;;;8.;;;DesignResp1;1;24\n");
+    Model model = readBulk(
+        "ShellProp;10;1;0.01\n"
+        "IsoMat;1;2.1E+11;;0.3\n"
+        "DesignRespStructural;24;S;Stress;ShellProp;;9;;10\n"
+        "DesignRespCombined;1;KSMAX;;KreisselmeierSteinhauser;;;;;;DesignRespStructural;1;24\n"
+        "DesignRespCombined;2;KSMIN;;KreisselmeierSteinhauser;;Minimum;20.;3.5E+8;;DesignRespStructural;1;24\n"
+        "DesignRespCombined;3;NORM;;PNorm;;;;;;DesignRespStructural;1;24\n"
+        "DesignRespCombined;4;NORM8;;PNorm;;;8.;;;DesignRespStructural;1;24\n");
     // Blank constants are the settings of the function: the parameter 50 and the scale 1, or the exponent 6.
-    const DesignResp2Card largest = cardAt<DesignResp2Table>(model, 0);
+    const DesignRespCombinedCard largest = cardAt<DesignRespCombinedTable>(model, 0);
     REQUIRE((largest.function == "KreisselmeierSteinhauser" && largest.methodName.empty() &&
              largest.constant1 == 50.0 && largest.constant2 == 1.0));
-    const DesignResp2Card smallest = cardAt<DesignResp2Table>(model, 1);
+    const DesignRespCombinedCard smallest = cardAt<DesignRespCombinedTable>(model, 1);
     REQUIRE((smallest.methodName == "Minimum" && smallest.constant1 == 20.0 && smallest.constant2 == 3.5e8));
-    REQUIRE(cardAt<DesignResp2Table>(model, 2).constant1 == 6.0);
-    REQUIRE(cardAt<DesignResp2Table>(model, 3).constant1 == 8.0);
+    REQUIRE(cardAt<DesignRespCombinedTable>(model, 2).constant1 == 6.0);
+    REQUIRE(cardAt<DesignRespCombinedTable>(model, 3).constant1 == 8.0);
     REQUIRE(unresolvedIn(model) == 0);
     requireRoundTrip(model);
     // A setting equal to what a blank means is written blank.
     const std::string text = writeModelText(model);
-    REQUIRE(text.find("DesignResp2;1;KSMAX;;KreisselmeierSteinhauser;;;;;;DesignResp1;1;24") != std::string::npos);
-    REQUIRE(text.find("DesignResp2;3;NORM;;PNorm;;;;;;DesignResp1;1;24") != std::string::npos);
+    REQUIRE(text.find("DesignRespCombined;1;KSMAX;;KreisselmeierSteinhauser;;;;;;DesignRespStructural;1;24") !=
+            std::string::npos);
+    REQUIRE(text.find("DesignRespCombined;3;NORM;;PNorm;;;;;;DesignRespStructural;1;24") != std::string::npos);
 
     // A parameter or a scale that is not above zero, an exponent below 2, a side that is none or that PNorm has not.
-    expectInvalid("DesignResp2;1;X;;KreisselmeierSteinhauser;;;0.;;;DesignResp1;1;1", "constant1");
-    expectInvalid("DesignResp2;1;X;;KreisselmeierSteinhauser;;;50.;-1.;;DesignResp1;1;1", "constant2");
-    expectInvalid("DesignResp2;1;X;;KreisselmeierSteinhauser;;LeastSquares;;;;DesignResp1;1;1", "methodName");
-    expectInvalid("DesignResp2;1;X;;PNorm;;;1.5;;;DesignResp1;1;1", "constant1");
-    expectInvalid("DesignResp2;1;X;;PNorm;;Minimum;;;;DesignResp1;1;1", "methodName");
+    expectInvalid("DesignRespCombined;1;X;;KreisselmeierSteinhauser;;;0.;;;DesignRespStructural;1;1", "constant1");
+    expectInvalid("DesignRespCombined;1;X;;KreisselmeierSteinhauser;;;50.;-1.;;DesignRespStructural;1;1", "constant2");
+    expectInvalid("DesignRespCombined;1;X;;KreisselmeierSteinhauser;;LeastSquares;;;;DesignRespStructural;1;1",
+                  "methodName");
+    expectInvalid("DesignRespCombined;1;X;;PNorm;;;1.5;;;DesignRespStructural;1;1", "constant1");
+    expectInvalid("DesignRespCombined;1;X;;PNorm;;Minimum;;;;DesignRespStructural;1;1", "methodName");
 }
 
-TEST_CASE("a DesignResp3 names a group and a type of external response and keeps its user data",
+TEST_CASE("a DesignRespUserRoutine names a group and a type of external response and keeps its user data",
           "[model][cards][design]")
 {
     Model model = readBulk(
         "DesignVar;101;A;1.\n"
         "DesignVar;3;B;1.\n"
         "Node;14;;0.;0.;0.\n"
-        "DesignResp3;1;PNLRSP;FINGRP;CRIP;;DesignVar;2;101;3;DesignConstants;1;KT;DesignNodes;1;14;1;UserData;1;"
+        "DesignRespUserRoutine;1;PNLRSP;FINGRP;CRIP;;DesignVar;2;101;3;DesignConstants;1;KT;DesignNodes;1;14;1;"
+        "UserData;1;"
         "Factors: 2468.5 31.25 7.\n"
         "DesignConstants;KT;2.5\n");
-    const DesignResp3Card card = cardAt<DesignResp3Table>(model);
+    const DesignRespUserRoutineCard card = cardAt<DesignRespUserRoutineTable>(model);
     REQUIRE((card.id == 1 && card.groupName == "FINGRP" && card.type == "CRIP" && card.regionId == 0));
     REQUIRE(findDesignGroup(card.groups, "DesignVar")->ids == std::vector<base::EntityId>{101, 3});
     REQUIRE(findDesignGroup(card.groups, "UserData")->words == std::vector<std::string>{"Factors: 2468.5 31.25 7."});
     REQUIRE(unresolvedIn(model) == 0);
     requireRoundTrip(model);
-    expectInvalid("DesignResp3;1;X;GRP;TYP", "groupKeyword");
-    expectInvalid("DesignResp3;1;X;;TYP;;DesignVar;1;1", "groupName");
-    expectInvalid("DesignResp3;1;X;GRP;;;DesignVar;1;1", "kind");
+    expectInvalid("DesignRespUserRoutine;1;X;GRP;TYP", "groupKeyword");
+    expectInvalid("DesignRespUserRoutine;1;X;;TYP;;DesignVar;1;1", "groupName");
+    expectInvalid("DesignRespUserRoutine;1;X;GRP;;;DesignVar;1;1", "kind");
 }
 
 TEST_CASE("the responses of the three cards share one number space", "[model][cards][design]")
 {
     // Each type is unique on its own for the reader; the check design.response-id-repeated reports the ID two of them
     // share.
-    Model model =
-        readBulk("DesignVar;1;A;1.\nDesignResp1;5;W;Weight;;;1;;All\nDesignResp2;5;X;;Sum;;;;;;DesignVar;1;1\n");
-    REQUIRE(rowCount<DesignResp1Table>(model) == 1);
-    REQUIRE(rowCount<DesignResp2Table>(model) == 1);
-    REQUIRE_THROWS_AS(readModelText("[model]\nDesignResp1;5;W;Weight;;;1;;All\nDesignResp1;5;V;Volume\n", true),
-                      base::DeckError);
+    Model model = readBulk(
+        "DesignVar;1;A;1.\nDesignRespStructural;5;W;Weight;;;1;;All\nDesignRespCombined;5;X;;Sum;;;;;;DesignVar;1;1\n");
+    REQUIRE(rowCount<DesignRespStructuralTable>(model) == 1);
+    REQUIRE(rowCount<DesignRespCombinedTable>(model) == 1);
+    REQUIRE_THROWS_AS(
+        readModelText("[model]\nDesignRespStructural;5;W;Weight;;;1;;All\nDesignRespStructural;5;V;Volume\n", true),
+        base::DeckError);
 }
 
 // ---------------------------------------------------------------------------------------------------------
@@ -879,7 +890,7 @@ TEST_CASE("a DesignTopologyRegion has its constraint lines each once and its den
         "ShellProp;1;1;0.01\n"
         "SolidProp;2;1;0\n"
         "IsoMat;1;2.1E+11;;0.3\n"
-        "RectFrame2;3;;0.;0.;0.;0.;0.;1.;1.;0.;0.\n"
+        "RectFrameByPoints;3;;0.;0.;0.;0.;0.;1.;1.;0.;0.\n"
         "DesignTopologyRegion;1;SHTOP;ShellProp;0.35;0.001;0.2;3.;1\n"
         "DesignTopologyRegion;2;SL2;SolidProp;0.4;0.001;;;2;Symmetry;3;PlaneXy;PlaneYz;;ZDirection;4;Casting;3;"
         "NegativeXDirection;2;Yes;Overhang;3;ZDirection;MemberSize;0.1;0.5;"
@@ -932,39 +943,39 @@ TEST_CASE("the design cards of a small model resolve and follow every renumberin
 
     Renumbering::apply(model, RenumberSpace::DesignVariable, Renumbering::offset(100));
     REQUIRE(cardAt<DesignVarTable>(model, 2).id == 103);
-    REQUIRE(cardAt<DesignPropRelation1Table>(model, 0).terms[0].designVarId == 101);
-    REQUIRE(cardAt<DesignMatRelation1Table>(model).terms[0].designVarId == 103);
-    REQUIRE(cardAt<DesignElemRelation1Table>(model).terms[0].designVarId == 101);
-    REQUIRE(cardAt<DesignPropRelation2Table>(model).designVarIds == std::vector<base::EntityId>{101, 102});
-    REQUIRE(findDesignGroup(cardAt<DesignResp2Table>(model).groups, "DesignVar")->ids ==
+    REQUIRE(cardAt<DesignPropRelationLinearTable>(model, 0).terms[0].designVarId == 101);
+    REQUIRE(cardAt<DesignMatRelationLinearTable>(model).terms[0].designVarId == 103);
+    REQUIRE(cardAt<DesignElemRelationLinearTable>(model).terms[0].designVarId == 101);
+    REQUIRE(cardAt<DesignPropRelationEquationTable>(model).designVarIds == std::vector<base::EntityId>{101, 102});
+    REQUIRE(findDesignGroup(cardAt<DesignRespCombinedTable>(model).groups, "DesignVar")->ids ==
             std::vector<base::EntityId>{101, 102});
 
     Renumbering::apply(model, RenumberSpace::DesignEquation, Renumbering::offset(10));
     REQUIRE(cardAt<DesignEquationTable>(model).id == 11);
-    REQUIRE(cardAt<DesignPropRelation2Table>(model).equationId == 11);
+    REQUIRE(cardAt<DesignPropRelationEquationTable>(model).equationId == 11);
 
     Renumbering::apply(model, RenumberSpace::DesignResponse, Renumbering::offset(1000));
-    REQUIRE(cardAt<DesignResp1Table>(model, 0).id == 1051);
-    REQUIRE(cardAt<DesignResp2Table>(model).id == 1061);
-    REQUIRE(findDesignGroup(cardAt<DesignResp2Table>(model).groups, "DesignResp1")->ids ==
+    REQUIRE(cardAt<DesignRespStructuralTable>(model, 0).id == 1051);
+    REQUIRE(cardAt<DesignRespCombinedTable>(model).id == 1061);
+    REQUIRE(findDesignGroup(cardAt<DesignRespCombinedTable>(model).groups, "DesignRespStructural")->ids ==
             std::vector<base::EntityId>{1051, 1052});
     REQUIRE(cardAt<DesignConstrTable>(model, 0).responseId == 1051);
     oor::testing::requireModelFileRoundTrip(model);
 
     Renumbering::apply(model, RenumberSpace::Property, Renumbering::offset(5));
-    REQUIRE(cardAt<DesignPropRelation1Table>(model, 0).propId == 15);
-    REQUIRE(cardAt<DesignPropRelation1Table>(model, 1).propId == 25);
-    REQUIRE(lists(referencesOf<DesignResp1Table>(model, 0), "attributes", ReferenceTarget::Property));
-    REQUIRE(cardAt<DesignResp1Table>(model, 0).attributes[0].integer == 15);
+    REQUIRE(cardAt<DesignPropRelationLinearTable>(model, 0).propId == 15);
+    REQUIRE(cardAt<DesignPropRelationLinearTable>(model, 1).propId == 25);
+    REQUIRE(lists(referencesOf<DesignRespStructuralTable>(model, 0), "attributes", ReferenceTarget::Property));
+    REQUIRE(cardAt<DesignRespStructuralTable>(model, 0).attributes[0].integer == 15);
     Renumbering::apply(model, RenumberSpace::Material, Renumbering::offset(1));
-    REQUIRE(cardAt<DesignMatRelation1Table>(model).matId == 4);
+    REQUIRE(cardAt<DesignMatRelationLinearTable>(model).matId == 4);
     Renumbering::apply(model, RenumberSpace::Element, Renumbering::offset(1));
-    REQUIRE(cardAt<DesignElemRelation1Table>(model).elemId == 101);
+    REQUIRE(cardAt<DesignElemRelationLinearTable>(model).elemId == 101);
     Renumbering::apply(model, RenumberSpace::Node, Renumbering::offset(10));
-    REQUIRE(cardAt<DesignResp1Table>(model, 1).attributes[0].integer == 11);
+    REQUIRE(cardAt<DesignRespStructuralTable>(model, 1).attributes[0].integer == 11);
     REQUIRE(unresolvedIn(model) == 0);
 
-    // The relations as the lists of a DesignResp2 name them.
+    // The relations as the lists of a DesignRespCombined name them.
     Model relations = readBulk(
         "DesignVar;1;A;1.\n"
         "ShellProp;10;1;0.01\n"
@@ -973,42 +984,44 @@ TEST_CASE("the design cards of a small model resolve and follow every renumberin
         "Node;2;;1.;0.;0.\n"
         "Bar2;100;20;1;2;0.;;0.;1.\n"
         "BarProp;20;1;1.;1.;1.;1.\n"
-        "DesignPropRelation1;7;ShellProp;10;thickness;;;;1;1.\n"
-        "DesignMatRelation1;8;IsoMat;1;youngsModulus;;;;1;1.\n"
-        "DesignElemRelation1;9;Bar2;100;orientation1;;;;1;1.\n"
-        "DesignResp2;1;R;;Sum;;;;;;DesignPropRelation1;1;7;DesignElemRelation1;1;9;DesignMatRelation1;1;8\n");
+        "DesignPropRelationLinear;7;ShellProp;10;thickness;;;;1;1.\n"
+        "DesignMatRelationLinear;8;IsoMat;1;youngsModulus;;;;1;1.\n"
+        "DesignElemRelationLinear;9;Bar2;100;orientation1;;;;1;1.\n"
+        "DesignRespCombined;1;R;;Sum;;;;;;DesignPropRelationLinear;1;7;DesignElemRelationLinear;1;9;"
+        "DesignMatRelationLinear;1;8\n");
     REQUIRE(unresolvedIn(relations) == 0);
     Renumbering::apply(relations, RenumberSpace::PropertyRelation, Renumbering::offset(100));
     Renumbering::apply(relations, RenumberSpace::MaterialRelation, Renumbering::offset(200));
     Renumbering::apply(relations, RenumberSpace::ConnectivityRelation, Renumbering::offset(300));
-    const DesignResp2Card response = cardAt<DesignResp2Table>(relations);
-    REQUIRE(findDesignGroup(response.groups, "DesignPropRelation1")->ids == std::vector<base::EntityId>{107});
-    REQUIRE(findDesignGroup(response.groups, "DesignMatRelation1")->ids == std::vector<base::EntityId>{208});
-    REQUIRE(findDesignGroup(response.groups, "DesignElemRelation1")->ids == std::vector<base::EntityId>{309});
-    REQUIRE(cardAt<DesignPropRelation1Table>(relations).id == 107);
+    const DesignRespCombinedCard response = cardAt<DesignRespCombinedTable>(relations);
+    REQUIRE(findDesignGroup(response.groups, "DesignPropRelationLinear")->ids == std::vector<base::EntityId>{107});
+    REQUIRE(findDesignGroup(response.groups, "DesignMatRelationLinear")->ids == std::vector<base::EntityId>{208});
+    REQUIRE(findDesignGroup(response.groups, "DesignElemRelationLinear")->ids == std::vector<base::EntityId>{309});
+    REQUIRE(cardAt<DesignPropRelationLinearTable>(relations).id == 107);
     REQUIRE(unresolvedIn(relations) == 0);
     // A relation the model lacks is reported.
-    Model lacking = readBulk("DesignVar;1;A;1.\nDesignResp2;1;R;;Sum;;;;;;DesignPropRelation1;1;7\n");
+    Model lacking = readBulk("DesignVar;1;A;1.\nDesignRespCombined;1;R;;Sum;;;;;;DesignPropRelationLinear;1;7\n");
     REQUIRE(unresolvedIn(lacking) == 1);
 }
 
-TEST_CASE("a BushProp1D of type EQUAT and a GeneralFrame3 of form EQN name their equations", "[model][cards][design]")
+TEST_CASE("a Bushing1DProp of type Equation and a GeneralFrame of form EquationForm name their equations",
+          "[model][cards][design]")
 {
     const std::string equations = designEquationCard(30, "F(X)=2.*X") + designEquationCard(31, "G(X)=3.*X") +
                                   designEquationCard(32, "H(X)=2.") + designEquationCard(33, "K(X)=3.");
     const std::string cards =
-        "BushProp1D;1;;;;;;Spring;Equation;30;31;32;33\nGeneralFrame3;7;EulerAngles313;EquationForm;30;31;30\n";
+        "Bushing1DProp;1;;;;;;Spring;Equation;30;31;32;33\nGeneralFrame;7;EulerAngles313;EquationForm;30;31;30\n";
     Model model = readBulk(equations + cards);
     REQUIRE(unresolvedIn(model) == 0);
     Renumbering::apply(model, RenumberSpace::DesignEquation, Renumbering::offset(5));
-    const BushProp1DCard bush = cardAt<BushProp1DTable>(model);
+    const Bushing1DPropCard bush = cardAt<Bushing1DPropTable>(model);
     REQUIRE((bush.spring.tensionCurveId == 35 && bush.spring.compressionCurveId == 36 &&
              bush.spring.tensionDerivativeId == 37 && bush.spring.compressionDerivativeId == 38));
     REQUIRE(unresolvedIn(model) == 0);
     // Without the equations the six numbers of the two cards name nothing.
     Model missing = readBulk(cards);
     REQUIRE(unresolvedIn(missing) == 7);
-    // A table is a table: the same numbers of a curve of type TABLE are looked up among the TABLEDi.
-    Model table = readBulk("BushProp1D;1;;;;;;Spring;Table;30\n");
+    // A table is a table: the same numbers of a curve of type Table are looked up among the TableDynamic.
+    Model table = readBulk("Bushing1DProp;1;;;;;;Spring;Table;30\n");
     REQUIRE(unresolvedIn(table) == 2);
 }

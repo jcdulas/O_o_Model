@@ -14,7 +14,7 @@ std::optional<Bar2StationsCard> Bar2StationsFormat::read(FieldReader& reader)
     Bar2StationsCard card;
     card.id = reader.requiredInteger(1, "id");
     card.stationScale = std::string(reader.word(2));
-    // Field 3 is NPTS (an integer: equally spaced stations) or X1 (a real: a list of stations).
+    // Field 3 is stationCount (an integer: equally spaced stations) or station1 (a real: a list of stations).
     const auto third = reader.integerOrReal(3, "station1/stationCount");
     if (third && std::holds_alternative<std::int32_t>(*third))
     {

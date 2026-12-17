@@ -9,7 +9,7 @@ std::optional<RotationalForceLoadCard> RotationalForceLoadFormat::read(FieldRead
     card.id = reader.requiredInteger(1, "id");
     card.node = reader.integer(2, "node", 0);
     card.frameId = reader.integer(3, "frameId", 0);
-    // format reference: A has no default; a blank real is 0.0.
+    // format: A has no default; a blank real is 0.0.
     card.magnitude = reader.real(4, "magnitude", 0.0);
     card.axis[0] = reader.real(5, "radius1", 0.0);
     card.axis[1] = reader.real(6, "radius2", 0.0);
@@ -35,7 +35,7 @@ std::optional<CardProblem> RotationalForceLoadFormat::check(const RotationalForc
         return CardProblem{"card.bad-value", std::string(CardProblem::FIELD) + " must be 1 or 2", "methodName"};
     if (card.regionId < 0)
         return CardProblem{"card.bad-id", std::string(CardProblem::FIELD) + " cannot be negative", "regionId"};
-    // format reference: the rotation vector is not zero unless A and RACC both are.
+    // format: the rotation vector is not zero unless magnitude and angularAcceleration both are.
     if (card.axis[0] == 0.0 && card.axis[1] == 0.0 && card.axis[2] == 0.0 &&
         (card.magnitude != 0.0 || card.angularAcceleration != 0.0))
         return CardProblem{"card.bad-value",

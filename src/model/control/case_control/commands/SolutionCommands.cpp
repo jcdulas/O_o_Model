@@ -3,7 +3,7 @@
 namespace oor::model
 {
 
-// format reference "Data Selection": the dynamic and nonlinear solution conditions (eigenvalue extraction, frequencies,
+// format "Data Selection": the dynamic and nonlinear solution conditions (eigenvalue extraction, frequencies,
 // time steps, damping, random analysis, nonlinear parameters).
 void defineSolutionCommands(CommandCatalogue& commands)
 {
@@ -15,8 +15,8 @@ void defineSolutionCommands(CommandCatalogue& commands)
     commands.integer("IterativeSolverSelection").refersTo(ReferenceTarget::IterativeSolver);
     commands.integer("RotorMethodSelection");
     commands.integer("FreqSetSelection").refersTo(ReferenceTarget::FrequencySet);
-    // FRF and FRF(GEN | ASM | GENASM, COMPID=..., COMPNAME=..., CONNPTS=..., ...): a list of describers in parentheses
-    // and no value (format reference FRF); the describers are kept as written.
+    // FRF and FRF(GEN | ASM | GENASM, COMPID=..., componentName=..., CONNPTS=..., ...): a list of describers in
+    // parentheses and no value (format FRF); the describers are kept as written.
     commands.flag("FrfGeneration");
     // a TransientTimeSteps or a NonlinearTimeSteps
     commands.integer("TimeStepSelection").refersTo(ReferenceTarget::TimeStepSet);
@@ -33,7 +33,7 @@ void defineSolutionCommands(CommandCatalogue& commands)
     commands.text("OperatingShapeFreqs");
 
     // Damping, mass, random analysis and harmonics.
-    // a TableModalDamping1, or a TABLEDi
+    // a TableModalDamping, or a TableDynamic
     commands.integer("ModalDampingSelection").refersTo(ReferenceTarget::HybridDampingRotorOptionsTable);
     // a HybridDampingRotorOptions entry
     commands.integer("RotorDampingSelection").refersTo(ReferenceTarget::HybridDampingRotorOptionsSpecification);

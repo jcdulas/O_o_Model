@@ -9,7 +9,7 @@ namespace oor::model
 namespace
 {
 
-// PS is a list of the digits 1 to 6 with no repeat ("123456", "3", "246").
+// permanentConstraints is a list of the digits 1 to 6 with no repeat ("123456", "3", "246").
 bool isValidPermanentConstraint(std::int32_t digits)
 {
     if (digits == 0)

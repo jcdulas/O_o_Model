@@ -16,7 +16,7 @@ namespace oor::analysis
 namespace
 {
 
-// A field of the axisymmetric cards that names a point of another kind than the one the format reference says: the ring
+// A field of the axisymmetric cards that names a point of another kind than the one the format says: the ring
 // of an AxisymConePoint, AxisymRingMomentLoad or AxisymConePressureLoad is an AxisymConeRing, the fluid point of an
 // AxisymFluidFreePoint or an AxisymFluidPressurePoint an AxisymFluidRing and the interface point of an
 // AcousticSlotSurfacePoint an AcousticSlotFluidPoint. The points share the node ID space, so the reference resolves to

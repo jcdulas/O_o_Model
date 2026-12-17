@@ -10,16 +10,15 @@ namespace oor::model
 // One CosimulationSelection card (SOL 400): the co-simulation services an analysis uses, listed by the number of their
 // CosimulationService.
 //
-// Card layout: CosimulationSelection  SID                field 1, fields 2 to 8 blank
-//             +        CSRVID1  CSRVID2  CSRVID3        fields 9 to 11
-// The Case Control command CosimulationSelection selects the card by its SID (the command is kept as text: a number
+// Record: CosimulationSelection;id;serviceId1;serviceId2;serviceId3
+// The Case Control command CosimulationSelection selects the card by its id (the command is kept as text: a number
 // that no card has is not reported). The format draws three services and says that only one is supported today; the
 // card accepts the three of the layout, at least one, and refuses a service in a later field. A blank field between two
-// services is skipped. The SID is unique among the CosimulationSelection cards (IdSpace::PerCardType, category Other).
+// services is skipped. The id is unique among the CosimulationSelection cards (IdSpace::PerCardType, category Other).
 struct CosimulationSelectionCard
 {
     base::EntityId id = 0;
-    std::vector<base::EntityId> services; // CSRVID1 to CSRVID3: the CosimulationService cards
+    std::vector<base::EntityId> services; // serviceId1 to serviceId3: the CosimulationService cards
 };
 
 } // namespace oor::model

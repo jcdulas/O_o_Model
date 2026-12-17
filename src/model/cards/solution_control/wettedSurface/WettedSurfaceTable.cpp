@@ -11,9 +11,9 @@ namespace
 {
 
 constexpr int WETTED_TAG_FIELD = 2;
-constexpr int FIRST_ELEMENT_FIELD = 9; // WEID1, the first field of the first continuation line
+constexpr int FIRST_ELEMENT_FIELD = 9; // wettedElemIds, the first field of the first continuation line
 
-// THRU and BY are allowed, and a run goes upwards (the format draws no descending list).
+// Through and By are allowed, and a run goes upwards (the format draws no descending list).
 constexpr ContactRunRules RUN_RULES{true, false};
 
 } // namespace
@@ -80,7 +80,7 @@ void WettedSurfaceTable::setIdAtRow(std::uint32_t row, base::EntityId id)
 
 void WettedSurfaceTable::visitReferences(std::uint32_t row, ReferenceVisitor& visitor)
 {
-    // The WSID is the card's own number, and the tag a name: only the wetted elements are references. The kind has no
+    // The id is the card's own number, and the tag a name: only the wetted elements are references. The kind has no
     // "range" form, so the two ends of a run must exist like a single ID.
     visitContactRuns(m_cards.edit(row).runs, visitor, "wettedElemIds", ReferenceTarget::WettedElement,
                      ReferenceTarget::WettedElement);

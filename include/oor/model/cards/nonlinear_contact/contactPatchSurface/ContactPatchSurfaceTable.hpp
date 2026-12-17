@@ -21,7 +21,7 @@ struct ContactPatchSurfaceFormat
 };
 
 // All the ContactPatchSurface cards (category ContactSurface, unique among them). The patches are one CSR column of
-// rows of five IDs (IDP, G1 to G4); the grid points are references.
+// rows of five IDs (patchId, node1 to node4); the grid points are references.
 class ContactPatchSurfaceTable final : public TypedTable<ContactPatchSurfaceTable, ContactPatchSurfaceCard>
 {
 public:

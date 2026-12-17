@@ -11,7 +11,7 @@ std::optional<UserFailureModelCard> UserFailureModelFormat::read(FieldReader& re
     card.id = reader.requiredInteger(1, "id");
     if (reader.isBlank(2))
         reader.error("card.missing-field",
-                     std::string("groupName") + " is required: the group name of the CONNECT SERVICE statement",
+                     std::string("groupName") + " is required: the group name of the ServiceConnection statement",
                      "groupName");
     card.groupName = std::string(reader.text(2));
     card.userRoutineName = routineNameOf(reader.text(3), USER_FAILURE_MODEL_DEFAULT_ROUTINE_NAME);

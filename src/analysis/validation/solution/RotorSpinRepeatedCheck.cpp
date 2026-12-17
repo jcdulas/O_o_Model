@@ -13,7 +13,7 @@ namespace
 {
 
 // The pair of a rotor and the superelement it is defined in must be unique among the RotorRelativeSpin cards, and among
-// the RotorTransientSpin cards (the ROTORID and the ROTRSEID fields need not be unique one by one). An
+// the RotorTransientSpin cards (the rotorId and the rotorSuperelementId fields need not be unique one by one). A
 // RotorRelativeSpin and a RotorTransientSpin of one rotor are for different analyses and do not count.
 class RotorSpinRepeatedCheck final : public ValidationCheck
 {

@@ -13,7 +13,7 @@ namespace
 constexpr int FIRST_TERM_FIELD = 5;
 constexpr int FIELDS_PER_TERM = 4;
 
-// The field of the RID of term `index`: four fields a term, from field 5 on, over the continuation lines.
+// The field of the ringId of term `index`: four fields a term, from field 5 on, over the continuation lines.
 int firstFieldOf(std::size_t index)
 {
     return FIRST_TERM_FIELD + FIELDS_PER_TERM * static_cast<int>(index);
@@ -36,7 +36,7 @@ std::optional<MultiPointConstrAxisymCard> MultiPointConstrAxisymFormat::read(Fie
         term.ringId = reader.requiredInteger(field, "ringId");
         term.harmonic = reader.requiredInteger(field + 1, "harmonicId");
         term.component = reader.requiredInteger(field + 2, "components");
-        // format reference: Aj defaults to 0.0, except A1, which must be given and not be zero.
+        // format: coefficient<j> defaults to 0.0, except coefficient1, which must be given and not be zero.
         term.coefficient = card.terms.empty() ? reader.requiredReal(field + 3, "coefficient")
                                               : reader.real(field + 3, "coefficient", 0.0);
         card.terms.push_back(term);
@@ -59,7 +59,7 @@ std::optional<CardProblem> MultiPointConstrAxisymFormat::check(const MultiPointC
         if (term.harmonic < 0)
             return CardProblem{"card.bad-value", "a harmonic ID must not be negative", "harmonicId1"};
         if (term.component < 1 || term.component > 6)
-            return CardProblem{"card.bad-value", "C must be one of the integers 1 to 6", "components1"};
+            return CardProblem{"card.bad-value", "components must be one of the integers 1 to 6", "components1"};
     }
     if (card.terms.front().coefficient == 0.0)
         return CardProblem{

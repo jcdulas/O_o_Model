@@ -13,11 +13,11 @@ namespace oor::analysis
 {
 
 // The boundary points of a deck: the points that links join, directly or through others, are one boundary point (a
-// point where three parts and the residual structure meet is one), numbered as the solver numbers them in its GPLS tables and
-// its BOUNDARY SEQUENCE ASSIGNMENT TABLE: the primary superelements by ascending number, then the images (REPEAT,
-// MIRROR, SuperelementCopyPoints) by ascending number, each its points by ascending ID; a boundary point not yet
-// numbered takes the next number from 1. The residual structure never numbers one (its points are numbered through the
-// superelements that join them).
+// point where three parts and the residual structure meet is one), numbered as the solver numbers them in its GPLS
+// tables and its BOUNDARY SEQUENCE ASSIGNMENT Table: the primary superelements by ascending number, then the images
+// (REPEAT, MIRROR, SuperelementCopyPoints) by ascending number, each its points by ascending ID; a boundary point not
+// yet numbered takes the next number from 1. The residual structure never numbers one (its points are numbered through
+// the superelements that join them).
 class BoundaryPointNumbering
 {
 public:

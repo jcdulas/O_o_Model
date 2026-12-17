@@ -3,15 +3,16 @@
 # O_o_Model test model: brake squeal of a pad on a disk held in another module
 #
 # Covers:
-#   - cards: MDBKSYS (with MDBCNCT, MDBCTB1, MDBULK, MOTION, BRKPROP,
-#     BCBODY1, BCPROP, NLPARM, EIGRL, EIGC and BEGIN MODULE)
+#   - cards: ModuleBrakeSystem (with ModuleContactPair, ModuleContactTable, ModuleBulkOptions, BrakeMotion,
+#     BrakeProp, ContactBodyWithParams, ContactPropertyRegion, NonlinearStaticParams, LanczosEigenMethod,
+#     ComplexEigenMethod and [model;ModuleSection])
 #   - solution: SOL 400 (nonlinear static contact step with the brake
 #     squeal friction stiffness, then complex modes)
 #   - outputs: displacements, complex eigenvectors
 # Run notes:
-#   - module 0 is the pad (one CHEXA pressed by a pressure), module 1 the
-#     disk (four CHEXA, bottom face fixed) turning about the z axis; the
-#     brake system of MDBKSYS is selected by BSQUEAL = 1
+#   - module 0 is the pad (one SolidHexa pressed by a pressure), module 1 the
+#     disk (four SolidHexa, bottom face fixed) turning about the z axis; the
+#     brake system of ModuleBrakeSystem is selected by BrakeSquealSelection = 1
 # Written for this project, to exercise the reader.
 # How to run it, what to bring back: validation/models/README.md.
 # ============================================================================
@@ -36,7 +37,7 @@ EigenMethodSelection;2
 ComplexEigenMethodSelection;3
 [model]
 Parameter;PostprocessingFile;-1
-# Module 0: the pad, one steel CHEXA at x 0 to 10, y -5 to 5, z 4 to 8,
+# Module 0: the pad, one steel SolidHexa at x 0 to 10, y -5 to 5, z 4 to 8,
 # held in x and y on its top face and pressed by 1 MPa. Units: mm, N,
 # tonne, s.
 IsoMat;1;2.1E+5;;0.3;7.85E-9
@@ -53,14 +54,14 @@ SolidHexa;1;12;1;2;3;4;5;6;7;8
 SinglePointConstrList;1;12;5;Through;8
 FacePressureLoad;1;1;1.;;;;5;7
 ContactPropertyRegion;2;12
-ContactBody1;2;;ThreeDimensional;Deformable;2
+ContactBodyWithParams;2;;ThreeDimensional;Deformable;2
 ModuleBulkOptions;1;;;Automatic
 # Contact table 10: the pad (body 2 of module 0) touches the disk (body 1
 # of module 1).
 ModuleContactPair;1;;;0;2;1;1
 ModuleContactTable;10;;1
 # Brake system 1: the disk turns about the z axis through the origin; the
-# friction coefficient and the contact stiffness are in BRKPROP 1.
+# friction coefficient and the contact stiffness are in BrakeProp 1.
 BrakeMotion;1;10.;RotationMotion;0.;0.;1.;0.;0.;0.
 BrakeProp;1;AverageStiffnessMethod;1.E+5;Friction;0.3
 ModuleBrakeSystem;1;1.;0;No;0;DISK1;1;1;0;2;1;;1
@@ -68,7 +69,7 @@ NonlinearStaticParams;1;4
 LanczosEigenMethod;2;;;10
 ComplexEigenMethod;3;ComplexLanczos;;;;;;0.;0.;;;;;6
 [model;ModuleSection;1]
-# Module 1: the disk, a steel slab of 2 x 2 x 1 CHEXA at x -20 to 20, y -20
+# Module 1: the disk, a steel slab of 2 x 2 x 1 SolidHexa at x -20 to 20, y -20
 # to 20, z 0 to 4, fixed on its bottom face.
 IsoMat;1;2.1E+5;;0.3;7.85E-9
 SolidProp;11;1
@@ -96,4 +97,4 @@ SolidHexa;103;11;104;105;108;107;114;115;118;117
 SolidHexa;104;11;105;106;109;108;115;116;119;118
 SinglePointConstrList;1;123;101;Through;109
 ContactPropertyRegion;1;11
-ContactBody1;1;;ThreeDimensional;Deformable;1
+ContactBodyWithParams;1;;ThreeDimensional;Deformable;1

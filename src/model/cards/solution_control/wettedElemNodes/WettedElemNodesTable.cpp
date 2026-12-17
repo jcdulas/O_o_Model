@@ -11,8 +11,8 @@ namespace oor::model
 namespace
 {
 
-constexpr int FIRST_GRID_FIELD = 9; // G1, the first field of the continuation line
-constexpr int LAST_GRID_FIELD = 16; // G8: the last field of the card
+constexpr int FIRST_GRID_FIELD = 9; // nodes, the first field of the continuation line
+constexpr int LAST_GRID_FIELD = 16; // node8: the last field of the card
 
 // The names of the grid points in the diagnostics and for the references.
 constexpr std::array<const char*, 8> GRID_NAMES{"nodes", "node2", "node3", "node4", "node5", "node6", "node7", "node8"};
@@ -97,7 +97,7 @@ void WettedElemNodesTable::setIdAtRow(std::uint32_t row, base::EntityId id)
 
 void WettedElemNodesTable::visitReferences(std::uint32_t row, ReferenceVisitor& visitor)
 {
-    // The WEID is the card's own number; only the grid points are references.
+    // The id is the card's own number; only the grid points are references.
     std::vector<base::EntityId>& grids = m_cards.edit(row).grids;
     for (std::size_t index = 0; index < grids.size() && index < GRID_REFERENCE_NAMES.size(); ++index)
         visitId(visitor, GRID_REFERENCE_NAMES[index], ReferenceTarget::Node, grids[index]);

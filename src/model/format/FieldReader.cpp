@@ -1,9 +1,13 @@
 #include "oor/model/format/FieldReader.hpp"
 
 #include "oor/base/ids/EntityId.hpp"
-#include "oor/base/text/NumberParser.hpp"
 #include "oor/base/text/NumberFormatter.hpp"
+#include "oor/base/text/NumberParser.hpp"
+#include "oor/model/format/CardLayouts.hpp"
+#include "oor/model/format/FormerNames.hpp"
+#include "oor/model/format/LayoutSlots.hpp"
 #include "oor/model/format/SignificantDigits.hpp"
+#include "oor/model/format/ValueFields.hpp"
 
 #include <functional>
 #include <string>
@@ -12,15 +16,45 @@ namespace oor::model
 {
 
 FieldReader::FieldReader(const deck::RawCardBlock& block, const deck::RawCard& card, base::DiagnosticSink& sink,
-                         std::string_view fileName) noexcept
+                         std::string_view fileName)
     : m_card(card), m_fields(block.fieldsOf(card)), m_sink(sink), m_file(fileName)
 {
+    warnOfFormerName(m_card.name.view());
 }
 
 FieldReader::FieldReader(std::span<const FieldValue> fields, const deck::RawCard& card, base::DiagnosticSink& sink,
                          std::string_view fileName)
     : m_card(card), m_typed(true), m_typedFields(fields), m_sink(sink), m_file(fileName)
 {
+    warnOfFormerName(m_card.name.view());
+}
+
+void FieldReader::warnOfFormerName(std::string_view former) const
+{
+    // A card without a line comes from an archive, which nobody edits.
+    if (m_card.line != 0 && isFormerCardName(former))
+        m_sink.warningOnce("card.former-name", formerNameMessage(former), location(nullptr));
+}
+
+std::string_view FieldReader::currentWord(int field, std::string_view word) const
+{
+    if (!isFormerCardName(word))
+        return word;
+    // A label, a title or another text of the user stays as it is, whatever it says.
+    if (const CardLayout* layout = CardLayouts::standard()->find(cardName()))
+    {
+        std::vector<std::string> slots;
+        slots.reserve(static_cast<std::size_t>(slotCount()));
+        for (int slot = 1; slot <= slotCount(); ++slot)
+            slots.emplace_back(m_typed ? typedText(slot) : m_fields[static_cast<std::size_t>(slot - 1)]);
+        const SlotPlaces places = placeSlots(*layout, slots);
+        const auto name = places.fieldNames.find(field);
+        if (name != places.fieldNames.end() &&
+            ValueFields::standard()->kind(layout->card, name->second) == ValueFieldKind::Literal)
+            return word;
+    }
+    warnOfFormerName(word);
+    return currentCardName(word);
 }
 
 const FieldValue* FieldReader::typedValue(int field) const noexcept

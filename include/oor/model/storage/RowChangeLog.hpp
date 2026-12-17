@@ -9,7 +9,7 @@ namespace oor::model
 {
 
 // Which rows of a table were edited since a reader last looked, for the readers that keep something derived from a
-// column and want to redo only what changed (the cache of node positions in the basic system reads the log of the GRID
+// column and want to redo only what changed (the cache of node positions in the basic system reads the log of the Node
 // table).
 //
 // Nothing is recorded until a reader calls enable(): reading a deck of a million cards must not fill a log nobody

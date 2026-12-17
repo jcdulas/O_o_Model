@@ -9,15 +9,14 @@ namespace oor::analysis
 namespace
 {
 
-// A parameter of the format reference given a value of another kind: a word for a real (PARAM,WeightToMass,YES), a real
-// for an integer (PARAM,PostprocessingFile,-1.5). The reader keeps the card and warns; this finds it again in a model
-// that was edited, and in the parts. An integer where a real is expected is accepted, as the solver does.
+// A parameter of the format given a value of another kind: a word for a real (Parameter WeightToMass,Yes), a
+// real for an integer (Parameter PostprocessingFile,-1.5). The reader keeps the card and warns; this finds it again in
+// a model that was edited, and in the parts. An integer where a real is expected is accepted, as the solver does.
 class ParameterKindCheck final : public ValidationCheck
 {
 public:
-    static constexpr CheckInfo INFO{
-        "field.parameter-kind", base::Severity::Warning, "fields",
-        "A parameter of the format reference has a value of another kind than the one it takes."};
+    static constexpr CheckInfo INFO{"field.parameter-kind", base::Severity::Warning, "fields",
+                                    "A parameter of the format has a value of another kind than the one it takes."};
 
     [[nodiscard]] const CheckInfo& info() const noexcept override { return INFO; }
 
@@ -31,7 +30,7 @@ public:
                 const auto problem = catalogue.problemWith(card);
                 if (problem && problem->fit == model::ParameterFit::WrongKind)
                     sink.reportCard(where, "value1", problem->message,
-                                    "give the parameter a value of the kind the format reference lists");
+                                    "give the parameter a value of the kind the format lists");
             });
     }
 };

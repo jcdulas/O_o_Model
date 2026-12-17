@@ -3,8 +3,8 @@
 # O_o_Model test model: poroelastic trim component between plate and cavity
 #
 # Covers:
-#   - cards: ACPEMCP, TRMCPL (with MATPE1, PSOLID PORO in a BEGIN BULK TRMC
-#     part, ACMODL)
+#   - cards: TrimComponentCoupling, TrimCouplingTolerances (with PoroElasticMat, SolidProp Poroelastic in a
+#     [model;TrimComponent] part, FluidStructureInterface)
 #   - solution: SOL 111 (modal frequency response of the plate and the
 #     cavity coupled through the reduced impedance of the trim)
 #   - outputs: complex displacements and fluid pressures, plate stresses
@@ -12,9 +12,9 @@
 # Run notes:
 #   - needs the PEM (poroelastic material) capability of the solver
 #   - the 10 mm gap of acoustics/plate_cavity_model.inc is a foam layer of
-#     4 x 4 CHEXA (trim component 1), glued to the plate on its bottom face
+#     4 x 4 SolidHexa (trim component 1), glued to the plate on its bottom face
 #     and open to the cavity on its top face; the plate and the cavity are
-#     not coupled directly (ACMODL search height 0.5 mm, absolute)
+#     not coupled directly (FluidStructureInterface search height 0.5 mm, absolute)
 # Written for this project, to exercise the reader.
 # How to run it, what to bring back: validation/models/README.md.
 # ============================================================================
@@ -39,9 +39,9 @@ Parameter;PostprocessingFile;-1
 Parameter;UniformStructuralDamping;0.02
 LanczosEigenMethod;1;;2.E+3
 LanczosEigenMethod;2;;4.E+3
-FreqResponseLoad1;21;1;;;;;31
-TableDynamic1;31;;;0.;1.;1.E+3;1.;EndTable
-FreqLinearSteps1;41;50.;50.;9
+FreqResponseLoadRealImag;21;1;;;;;31
+TableDynamic;31;;;0.;1.;1.E+3;1.;EndTable
+FreqLinearSteps;41;50.;50.;9
 # No direct coupling of the plate (z = 0) and the cavity floor (z = 10).
 FluidStructureInterface;DifferenceForm;None;;;0.5;SurfaceCoupling;0.5;0.75;0.5;No;Absolute
 # Trim component 1: glued to the structure (set 1 of the trim part), open
@@ -51,7 +51,7 @@ TrimCouplingTolerances;1;SolidGlued;0.1;1.
 TrimCouplingTolerances;1;SolidOpen;0.1;1.
 Include;plate_cavity_model.oos
 [model;TrimComponent;1]
-# Foam: skeleton (MAT1 with loss factor), air in the pores (MAT10),
+# Foam: skeleton (IsoMat with loss factor), air in the pores (FluidMat),
 # porosity, tortuosity, flow resistivity (N.s/mm4), characteristic lengths.
 IsoMat;102;0.2;;0.3;3.E-11;;;0.1
 FluidMat;103;0.142;1.2E-12
@@ -124,5 +124,5 @@ SolidHexa;7013;101;7016;7017;7022;7021;7116;7117;7122;7121
 SolidHexa;7014;101;7017;7018;7023;7022;7117;7118;7123;7122
 SolidHexa;7015;101;7018;7019;7024;7023;7118;7119;7124;7123
 SolidHexa;7016;101;7019;7020;7025;7024;7119;7120;7125;7124
-IdListSet1;1;7001;Through;7025
-IdListSet1;2;7101;Through;7125
+IdList;1;7001;Through;7025
+IdList;2;7101;Through;7125

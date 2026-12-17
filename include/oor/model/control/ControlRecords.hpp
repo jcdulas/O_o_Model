@@ -38,12 +38,13 @@ public:
 // `name`, `name=value` or `name(options)=value`.
 //
 // Case: a command is `Name;value;option;option=value`: the neutral name of the command, its value as one field (a list
-// with commas: 1,2,3), then its options by their neutral names. A set is `SetDefinition;id;member;member;...` (THRU
-// and EXCEPT are members of their own), a parameter `SubcaseParameter;name;value`. A subcase (SubcaseStart;n, and the
+// with commas: 1,2,3), then its options by their neutral names. A set is `SetDefinition;id;member;member;...` (Through
+// and Except are members of their own), a parameter `SubcaseParameter;name;value`. A subcase (SubcaseStart;n, and the
 // other section headers) holds the records that follow it, up to the next one.
 //
-// The words inside values are those the structures hold today (ALL, YES, THRU). Comments become leading comments of
-// the statement after them ('$' lines of the deck structure); `Include;path` becomes an INCLUDE marker of the section.
+// The words inside values are those the structures hold today (All, Yes, Through). Comments become leading comments of
+// the statement after them ('$' lines of the deck structure); `Include;path` becomes an IncludeFile marker of the
+// section.
 struct ControlRecords
 {
     [[nodiscard]] static ExecutiveControl readExecutive(std::span<const deck::ModelItem> items,

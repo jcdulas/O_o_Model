@@ -17,7 +17,8 @@ struct SuperelementTreeEdge
     model::CardLocation where;
 };
 
-// The links of the SuperelementTree cards of a model, in the order of the cards and of the SEUPi on each.
+// The links of the SuperelementTree cards of a model, in the order of the cards and of the upstreamSuperelementId<i> on
+// each.
 inline std::vector<SuperelementTreeEdge> superelementTreeEdges(const model::Model& model)
 {
     std::vector<SuperelementTreeEdge> edges;

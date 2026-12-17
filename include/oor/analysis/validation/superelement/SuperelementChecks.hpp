@@ -2,10 +2,10 @@
 
 #include "oor/analysis/validation/engine/CheckRegistry.hpp"
 
-// Family 9: superelements. The structure of the deck (the parts opened by BEGIN SUPER, BEGIN AUXMODEL, ...) and the
-// rules of the superelement cards that the format reference states (SuperelementInteriorNodes, SuperelementBulkOptions,
-// SuperelementConnection, SuperelementTree, ...): which cards belong in the main Bulk Data, the points of a list, the
-// tree, the mirror plane, the manual search of the boundary.
+// Family 9: superelements. The structure of the deck (the parts opened by [model;SuperelementPart],
+// [model;AuxiliaryModel], ...) and the rules of the superelement cards that the format states
+// (SuperelementInteriorNodes, SuperelementBulkOptions, SuperelementConnection, SuperelementTree, ...): which cards
+// belong in the main Bulk Data, the points of a list, the tree, the mirror plane, the manual search of the boundary.
 
 namespace oor::analysis
 {

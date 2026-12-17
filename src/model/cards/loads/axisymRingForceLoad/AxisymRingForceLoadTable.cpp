@@ -30,7 +30,7 @@ std::optional<AxisymRingForceLoadCard> AxisymRingForceLoadFormat::read(FieldRead
     AxisymRingForceLoadCard card;
     card.id = reader.requiredInteger(1, "id");
     card.ringId = reader.requiredInteger(2, "ringId");
-    // HID is a harmonic, or a sequence "Sn1Tn2".
+    // harmonicId is a harmonic, or a sequence "Sn1Tn2".
     if (const std::string_view text = reader.text(3); !text.empty() && (text.front() == 'S' || text.front() == 's'))
     {
         std::string_view rest;
@@ -63,7 +63,7 @@ std::optional<CardProblem> AxisymRingForceLoadFormat::check(const AxisymRingForc
         return CardProblem{"card.bad-id", "the load set ID must be a positive integer", "id"};
     if (card.ringId <= 0)
         return CardProblem{"card.bad-id", "the ring ID must be a positive integer", "ringId"};
-    // The harmonic 0 is accepted, so HID is not limited to positive values.
+    // The harmonic 0 is accepted, so harmonicId is not limited to positive values.
     if (card.harmonicId < 0)
         return CardProblem{"card.bad-value", "the harmonic cannot be negative", "harmonicId"};
     if (card.isSequence() && card.harmonicEnd < card.harmonicId)

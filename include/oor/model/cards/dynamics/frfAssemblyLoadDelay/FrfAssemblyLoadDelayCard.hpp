@@ -9,14 +9,15 @@ namespace oor::model
 {
 
 // One FrfAssemblyLoadDelay card: the time delay of a dynamic load on one degree of freedom of an FRF component, in an
-// FRF based assembly (FBA). It plays the part of a DELAY card there (the program turns each into an equivalent DELAY),
-// and the DELAY field of a FreqResponseLoad1, a FreqResponseLoad2 and an AcousticSourceLoad names it by its SID.
+// FRF based assembly (FBA). It plays the part of a DynamicLoadDelay card there (the program turns each into an
+// equivalent delay), and the DynamicLoadDelay field of a FreqResponseLoadRealImag, a
+// FreqResponseLoadAmplitudePhase and an AcousticSourceLoad names it by its id.
 //
-// Card layout: FrfAssemblyLoadDelay  SID  COMPID/COMPNAME  PNTID  C  DELAY
-// SID is a set ID shared by the cards of the set, as that of a DELAY. The component is the ID of a FrfComponent or its
-// name (a whole number is an ID, anything else a name); PNTID is a grid or scalar point of that component's own model,
-// a plain number never looked up. C is one component: 1 to 6 for a grid point, 0 or blank for a scalar point. DELAY is
-// the time delay, any real. Unlike a DELAY, a card holds one group only.
+// Record: FrfAssemblyLoadDelay;id;frfComponent;pointId;components;delay
+// id is a set ID shared by the cards of the set, as that of a DynamicLoadDelay. The component is the ID of a
+// FrfComponent or its name (a whole number is an ID, anything else a name); pointId is a grid or scalar point of that
+// component's own model, a plain number never looked up. components is one component: 1 to 6 for a grid point, 0 or
+// blank for a scalar point. delay is the time delay, any real. Unlike a DynamicLoadDelay, a card holds one group only.
 struct FrfAssemblyLoadDelayCard
 {
     base::EntityId id = 0;

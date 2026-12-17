@@ -12,8 +12,8 @@ namespace oor::analysis
 namespace
 {
 
-// An EulerMeshGenerator whose PID names a property that is not an Eulerian one. The PID field says "an EulerProp or
-// EulerRegionProp" and a property of any family with that number resolves the reference (a ShellProp, when no solid
+// An EulerMeshGenerator whose propId names a property that is not an Eulerian one. The propId field says "an EulerProp
+// or EulerRegionProp" and a property of any family with that number resolves the reference (a ShellProp, when no solid
 // property has the number): only the kind of card tells the mistake.
 class EulerMeshPropertyKindCheck final : public ValidationCheck
 {
@@ -34,7 +34,7 @@ public:
                     return;
                 const std::optional<model::CardLocation> property =
                     model.locateProperty(base::IdClass::SolidProperty, card.propId);
-                // A PID that names no card is for ref.unresolved.
+                // A propId that names no card is for ref.unresolved.
                 if (!property || isType<model::EulerPropTable>(*property) ||
                     isType<model::EulerRegionPropTable>(*property))
                     return;

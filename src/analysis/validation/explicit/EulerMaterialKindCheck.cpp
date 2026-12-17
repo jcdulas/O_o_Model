@@ -11,9 +11,9 @@ namespace oor::analysis
 namespace
 {
 
-// An EulerProp whose MID names a material that is not an EulerMat. The format of EulerProp says the MID is the number
-// of a EulerMat, the constitutive model of an Eulerian material; the material space is shared by every material card,
-// so a IsoMat with that number resolves as a reference and only the kind of card tells the mistake.
+// An EulerProp whose matId names a material that is not an EulerMat. The format of EulerProp says the matId is the
+// number of an EulerMat, the constitutive model of an Eulerian material; the material space is shared by every material
+// card, so an IsoMat with that number resolves as a reference and only the kind of card tells the mistake.
 class EulerMaterialKindCheck final : public ValidationCheck
 {
 public:

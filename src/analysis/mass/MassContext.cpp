@@ -6,11 +6,11 @@
 #include "oor/model/cards/nodes/node/NodeTable.hpp"
 #include "oor/model/cards/properties/barProp/BarPropTable.hpp"
 #include "oor/model/cards/properties/barShapeProp/BarShapePropTable.hpp"
+#include "oor/model/cards/properties/beam3Prop/Beam3PropTable.hpp"
 #include "oor/model/cards/properties/beamLumpedAreaProp/BeamLumpedAreaPropTable.hpp"
 #include "oor/model/cards/properties/beamProp/BeamPropTable.hpp"
-#include "oor/model/cards/properties/beamProp3/BeamProp3Table.hpp"
 #include "oor/model/cards/properties/beamShapeProp/BeamShapePropTable.hpp"
-#include "oor/model/cards/properties/bushProp/BushPropTable.hpp"
+#include "oor/model/cards/properties/bushingProp/BushingPropTable.hpp"
 #include "oor/model/cards/properties/compProp/CompPropTable.hpp"
 #include "oor/model/cards/properties/compPropGlobal/CompPropGlobalTable.hpp"
 #include "oor/model/cards/properties/curvedBeamProp/CurvedBeamPropTable.hpp"
@@ -39,7 +39,7 @@ typename TableT::CardType cardAt(const model::Model& model, model::CardLocation 
     return static_cast<const TableT&>(*model.findTable(location.table)).card(location.row);
 }
 
-// The density of a material that may be absent (MID 0 or negative: none); throws for a material that does not exist.
+// The density of a material that may be absent (matId 0 or negative: none); throws for a material that does not exist.
 double densityOrThrow(const model::Model& model, base::EntityId mid, const Owner& owner)
 {
     const std::optional<double> density = MaterialProperties::density(model, mid);
@@ -120,7 +120,7 @@ const ShellData& MassContext::shell(base::EntityId pid, const Owner& owner)
         nsm = type == model::typeIndexOf<model::CompPropTable>()
                   ? cardAt<model::CompPropTable>(model(), *location).nonStructMass
                   : cardAt<model::CompPropGlobalTable>(model(), *location).nonStructMass;
-        // Z0 places the plies, not the mass (the solver: format reference ModelParams OffsetDefinition note;
+        // bottomOffset places the plies, not the mass (the solver: the format of ModelParams OffsetDefinition note;
         // ShellMass.cpp)
         for (const LaminatePly& ply : Laminate::stack(model(), *location))
             data.massPerArea += propertyDensity(ply.materialId, pid, owner) * ply.thickness;
@@ -215,8 +215,8 @@ double MassContext::lumpedMass(base::EntityId pid, const Owner& owner, bool requ
     const std::uint16_t type = location->table;
     if (type == model::typeIndexOf<model::MassPropTable>())
         mass = cardAt<model::MassPropTable>(model(), *location).mass;
-    else if (type == model::typeIndexOf<model::BushPropTable>())
-        mass = cardAt<model::BushPropTable>(model(), *location).mass;
+    else if (type == model::typeIndexOf<model::BushingPropTable>())
+        mass = cardAt<model::BushingPropTable>(model(), *location).mass;
     else if (type == model::typeIndexOf<model::FastenerPropTable>())
         mass = cardAt<model::FastenerPropTable>(model(), *location).mass;
     return m_lumped.emplace(key, mass).first->second;

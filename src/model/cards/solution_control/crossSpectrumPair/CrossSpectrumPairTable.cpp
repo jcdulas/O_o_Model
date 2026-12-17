@@ -35,7 +35,7 @@ std::optional<CrossSpectrumPairCard> CrossSpectrumPairFormat::read(FieldReader& 
     card.targetIds[1] = reader.integer(6, "targetId2", 0);
     card.components[1] = reader.integer(7, "component2", 0);
     card.curveId = reader.integer(8, "curveId", 0);
-    // A blank RTYPE is the other one: stored resolved.
+    // A blank responseKind is the other one: stored resolved.
     if (card.responseKinds[0].empty())
         card.responseKinds[0] = card.responseKinds[1];
     if (card.responseKinds[1].empty())
@@ -84,7 +84,7 @@ void CrossSpectrumPairFormat::write(const CrossSpectrumPairCard& card, FieldWrit
     writer.text(2, card.responseKinds[0]);
     writer.integer(3, card.targetIds[0]);
     writer.integer(4, card.components[0]);
-    writer.text(5, card.responseKinds[1]); // a blank RTYPE is the other one: always written
+    writer.text(5, card.responseKinds[1]); // a blank responseKind is the other one: always written
     writer.integer(6, card.targetIds[1]);
     writer.integer(7, card.components[1]);
     if (card.curveId != 0)

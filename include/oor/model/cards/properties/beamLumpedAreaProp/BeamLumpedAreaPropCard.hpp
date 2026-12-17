@@ -19,16 +19,13 @@ struct BeamLumpedAreaPropArea
 // One BeamLumpedAreaProp card: the alternate form of a BeamProp for a uniform beam, with the lumped areas of its
 // cross-section.
 //
-// Card layout:
-//   BeamLumpedAreaProp  PID  MID  A   I1  I2  I12  J  NSM
-//                       K1   K2   M1  M2  N1  N2  SYMOPT
-//                       Y1   Z1  C1  MID1
-//                       Y2   Z2  C2  MID2
-//                       -etc.-
+// Record: BeamLumpedAreaProp;id;matId;area;bendingInertia1;bendingInertia2;productInertia12;torsionConstant;
+//     nonStructMass;shearFactor1;shearFactor2;nsmCenterY;nsmCenterZ;neutralAxisY;neutralAxisZ;symmetricOption;
+//     <areas: areaY;areaZ;areaFraction;areaMatId>
 //
-// A blank MIDi is MID (stored resolved). I1, I2, I12 and J are 0.0 when blank (a common deck leaves them blank, and
-// they are ignored when lumped areas are given). A line of lumped area has four fields, the four after them are blank.
-// There are at most 20 lumped areas.
+// A blank matId<i> is matId (stored resolved). bendingInertia1, bendingInertia2, productInertia12 and torsionConstant
+// are 0.0 when blank (a common deck leaves them blank, and they are ignored when lumped areas are given). A line of
+// lumped area has four fields, the four after them are blank. There are at most 20 lumped areas.
 struct BeamLumpedAreaPropCard
 {
     static constexpr std::size_t MAX_AREAS = 20;

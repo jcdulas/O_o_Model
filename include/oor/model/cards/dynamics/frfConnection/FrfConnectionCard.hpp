@@ -11,10 +11,10 @@ namespace oor::model
 // One FrfConnection card: an explicit connection between a point of one FRF component and a point of another, in an FRF
 // based assembly (FBA).
 //
-// Card layout: FrfConnection  CONNID  COMPID1/COMPNAM1  POINT1  COMPID2/COMPNAM2  POINT2
+// Record: FrfConnection;id;frfComponent1;point1;frfComponent2;point2
 //
-// CONNID is the unique number of the card. Each component is given by the ID of its FrfComponent or by its name (a
-// whole number is an ID, anything else a name). A POINTi is a grid or scalar point of that component's own model, not
+// id is the unique number of the card. Each component is given by the ID of its FrfComponent or by its name (a
+// whole number is an ID, anything else a name). A point<i> is a grid or scalar point of that component's own model, not
 // of the model being read: it is a plain number, never looked up. All five fields are required, and the format does not
 // ask the two components to differ.
 struct FrfConnectionCard

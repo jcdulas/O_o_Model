@@ -1,12 +1,12 @@
 [executive]
 # ============================================================================
-# O_o_Model validation deck: part superelements: REPEAT image and a two-level tree (SOL 101)
+# O_o_Model validation deck: part superelements: Repeat image and a two-level tree (SOL 101)
 #
 # Validates:
-#   - a REPEAT image placed by SELOC, a multi-level tree (SETREE), the
+#   - a Repeat image placed by SuperelementLocation, a multi-level tree (SuperelementTree), the
 #     boundary points of each level
 # Run notes:
-#   - PARAM,POST,-2 writes the GPLS tables
+#   - Parameter PostprocessingFile,-2 writes the GPLS tables
 # Written for this project, to exercise the reader.
 # How to run it, what to bring back: validation/models/README.md.
 # ============================================================================
@@ -22,7 +22,7 @@ LabelText;load on the residual
 [model]
 Parameter;PostprocessingFile;-2
 ResultFileParams;Precision;64;CompressionMethod;GzipCompression
-# Residual structure: a plate of 2 x 2 CQUAD4 at x 0 to 20, clamped at x = 0.
+# Residual structure: a plate of 2 x 2 ShellQuad4 at x 0 to 20, clamped at x = 0.
 # Units: mm, N, tonne.
 IsoMat;1;7.E+4;;0.33;2.7E-9
 ShellProp;1;1;2.;1;;1
@@ -41,9 +41,9 @@ ShellQuad4;3;1;4;5;8;7
 ShellQuad4;4;1;5;6;9;8
 SinglePointConstrList;1;123456;1;4;7
 PointForceLoad;1;9;;10.;0.;0.;1.
-# A two-level tree: parts 10 and 11 (11 a REPEAT image of 10 placed by SELOC)
-# are upstream of part 20, which is upstream of the residual (SETREE). The
-# SELOC target points are POINT entries of the main Bulk Data.
+# A two-level tree: parts 10 and 11 (11 a Repeat image of 10 placed by SuperelementLocation)
+# are upstream of part 20, which is upstream of the residual (SuperelementTree). The
+# SuperelementLocation target points are GeomPoint entries of the main Bulk Data.
 SuperelementBulkOptions;10;Primary;;Automatic
 SuperelementBulkOptions;11;Repeat;10;Automatic
 SuperelementBulkOptions;20;Primary;;Automatic

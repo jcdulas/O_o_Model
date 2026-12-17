@@ -3,8 +3,8 @@
 # O_o_Model test model: acoustic absorbers, barriers and panels
 #
 # Covers:
-#   - cards: ACMODL, CHACAB, PACABS, CHACBR, PACBAR, CAABSF, PAABSF, MAT10F,
-#     PANEL, ERPPNL
+#   - cards: FluidStructureInterface, AcousticAbsorberHexa, AcousticAbsorberHexaProp, AcousticBarrierHexa, AcousticBarrierProp, AcousticAbsorber, AcousticAbsorberProp, FluidMatFreq,
+#     FluidStructurePanels, RadiatedPowerPanelSet
 #   - solution: SOL 108 (direct frequency response, coupled fluid and
 #     structure)
 #   - outputs: complex displacements and fluid pressures, plate stresses
@@ -13,8 +13,8 @@
 #   - the 10 mm gap of acoustics/plate_cavity_model.inc is filled with
 #     acoustic absorber elements (y 0 to 100) and acoustic barrier elements
 #     (y 100 to 200); their top grid points coincide with the cavity floor
-#     (ACMODL IDENT); the cavity wall x = 0 is lined with impedance
-#     elements (CAABSF)
+#     (FluidStructureInterface IdenticalMesh); the cavity wall x = 0 is lined with impedance
+#     elements (AcousticAbsorber)
 # Written for this project, to exercise the reader.
 # How to run it, what to bring back: validation/models/README.md.
 # ============================================================================
@@ -36,18 +36,18 @@ LabelText;plate driven at (50, 50), lined cavity
 Parameter;PostprocessingFile;-1
 Parameter;UniformStructuralDamping;0.02
 # Unit force from 50 to 500 Hz.
-FreqResponseLoad1;21;1;;;;;31
-TableDynamic1;31;;;0.;1.;1.E+3;1.;EndTable
-FreqLinearSteps1;41;50.;50.;9
+FreqResponseLoadRealImag;21;1;;;;;31
+TableDynamic;31;;;0.;1.;1.E+3;1.;EndTable
+FreqLinearSteps;41;50.;50.;9
 # Fluid and structure are coupled where their grid points coincide.
 FluidStructureInterface;IdenticalMesh
 # Air with a frequency-dependent bulk modulus and damping (tables replace
-# the BULK and GE values of MAT10 2).
+# the bulkModulus and structuralDamping values of FluidMat 2).
 FluidMatFreq;2;34;;;35
-TableDynamic1;34;;;0.;0.142;1.E+3;0.146;EndTable
-TableDynamic1;35;;;0.;0.01;1.E+3;0.03;EndTable
+TableDynamic;34;;;0.;0.142;1.E+3;0.146;EndTable
+TableDynamic;35;;;0.;0.01;1.E+3;0.03;EndTable
 # Treatment layer: structural grid points 501 to 525 at z = 10 on the
-# cavity floor; G1-G4 of each element on the plate, G5-G8 on the fluid.
+# cavity floor; node1-node4 of each element on the plate, node5-node8 on the fluid.
 Node;501;;0.;0.;10.
 Node;502;;50.;0.;10.
 Node;503;;100.;0.;10.
@@ -74,7 +74,7 @@ Node;523;;100.;200.;10.
 Node;524;;150.;200.;10.
 Node;525;;200.;200.;10.
 # Absorber elements (y 0 to 100): damping, stiffness and mass per area.
-AcousticAbsorberBrickProp;21;No;;;;;;1.E-6;0.01;3.E-10
+AcousticAbsorberHexaProp;21;No;;;;;;1.E-6;0.01;3.E-10
 # Barrier elements (y 100 to 200): backing and septum masses per area and
 # the resonance of the sandwich.
 AcousticBarrierProp;22;2.E-9;1.E-9;300.
@@ -97,8 +97,8 @@ AcousticBarrierHexa;316;22;119;120;125;124;519;520;525;524
 # Impedance lining of the cavity wall x = 0: resistance and reactance
 # tables (N.s/mm3), rho.c of air for the absorption coefficient.
 AcousticAbsorberProp;31;32;33;1.;;;;4.13E-7
-TableDynamic1;32;;;0.;8.E-7;1.E+3;8.E-7;EndTable
-TableDynamic1;33;;;0.;-4.E-7;1.E+3;-2.E-7;EndTable
+TableDynamic;32;;;0.;8.E-7;1.E+3;8.E-7;EndTable
+TableDynamic;33;;;0.;-4.E-7;1.E+3;-2.E-7;EndTable
 AcousticAbsorber;401;31;1001;1101;1106;1006
 AcousticAbsorber;402;31;1006;1106;1111;1011
 AcousticAbsorber;403;31;1011;1111;1116;1016
@@ -107,9 +107,9 @@ AcousticAbsorber;405;31;1101;1201;1206;1106
 AcousticAbsorber;406;31;1106;1206;1211;1111
 AcousticAbsorber;407;31;1111;1211;1216;1116
 AcousticAbsorber;408;31;1116;1216;1221;1121
-# The plate as a panel (grid points) and as an ERP panel (elements).
-IdListSet1;41;101;Through;125
+# The plate as a panel (grid points) and as a RadiatedPowerOutput panel (elements).
+IdList;41;101;Through;125
 FluidStructurePanels;FLOOR;41
-TypedListSet3;42;Elements;101;Through;116
+TypedIdList;42;Elements;101;Through;116
 RadiatedPowerPanelSet;PLATE;42
 Include;plate_cavity_model.oos

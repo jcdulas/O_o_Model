@@ -36,7 +36,7 @@ std::optional<MonitorSumLocatedCard> MonitorSumLocatedFormat::read(FieldReader& 
     card.yCoord = reader.real(Y_FIELD, "yCoord", 0.0);
     card.zCoord = reader.real(Z_FIELD, "zCoord", 0.0);
     card.displacementFrameId = reader.integer(DISPLACEMENT_FRAME_FIELD, "displacementFrameId",
-                                              card.positionFrameId); // the format reference: the system of CP
+                                              card.positionFrameId); // the format: the system of positionFrameId
     for (int field = DISPLACEMENT_FRAME_FIELD + 1; field <= LAST_LOCATION_FIELD; ++field)
     {
         if (!reader.isBlank(field))
@@ -81,7 +81,7 @@ void MonitorSumLocatedFormat::write(const MonitorSumLocatedCard& card, FieldWrit
     writer.realUnlessDefault(X_FIELD, card.xCoord, 0.0);
     writer.realUnlessDefault(Y_FIELD, card.yCoord, 0.0);
     writer.realUnlessDefault(Z_FIELD, card.zCoord, 0.0);
-    writer.integer(DISPLACEMENT_FRAME_FIELD, card.displacementFrameId); // resolved: its default is CP
+    writer.integer(DISPLACEMENT_FRAME_FIELD, card.displacementFrameId); // resolved: its default is positionFrameId
     writeMonitorSumTerms(writer, FIRST_TERM_LINE, card.body);
 }
 

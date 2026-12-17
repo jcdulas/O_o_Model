@@ -12,15 +12,14 @@ namespace oor::model
 // One FrfReleasedDofs card: degrees of freedom of the connection grid points of FRF components that an FRF based
 // assembly (FBA) does not connect.
 //
-// Card layout: FrfReleasedDofs  SID  C  COMPID1/COMPNAM1  GRIDPNT1  COMPID2/COMPNAM2  GRIDPNT2  COMPID3/COMPNAM3
-//                               GRIDPNT3
-// C is a combination of the digits 1 to 6 with no digit twice (the released components of every point of the card),
-// kept in ascending order; it is required, and a scalar point (0) has nothing to release. The card names up to three
-// points, each by a component (the ID of its FrfComponent or its name) and a grid point of that component's own model,
-// a plain number. The first group is required; a group that is left out is blank in both members, and the card allows a
-// gap (a third group with no second one), as the DynamicLoadDelay and DynamicLoadScale cards allow theirs. The format
-// calls SID the identification number of the entry: nothing selects it and a deck may well give the same number to
-// several cards, so it is a set ID (IdSpace::Group) rather than a number that is unique.
+// Record: FrfReleasedDofs;id;components;frfComponent1;node1;frfComponent2;node2;frfComponent3;node3
+// components is a combination of the digits 1 to 6 with no digit twice (the released components of every point of the
+// card), kept in ascending order; it is required, and a scalar point (0) has nothing to release. The card names up to
+// three points, each by a component (the ID of its FrfComponent or its name) and a grid point of that component's own
+// model, a plain number. The first group is required; a group that is left out is blank in both members, and the card
+// allows a gap (a third group with no second one), as the DynamicLoadDelay and DynamicLoadScale cards allow theirs. The
+// format calls id the identification number of the entry: nothing selects it and a deck may well give the same number
+// to several cards, so it is a set ID (IdSpace::Group) rather than a number that is unique.
 struct FrfReleasedDofsCard
 {
     base::EntityId id = 0;

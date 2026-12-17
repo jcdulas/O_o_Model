@@ -7,11 +7,10 @@ namespace oor::model
 
 // One ShearPanelProp card: the property of a shear panel (ShearPanel4).
 //
-// Card layout:
-//   ShearPanelProp  PID  MID  T  NSM  F1  F2
+// Record: ShearPanelProp;id;matId;thickness;nonStructMass;extensionalFactor1;extensionalFactor2
 //
-// F1 and F2 are the effectiveness factors for the extensional stiffness along the edges 1-2 and 3-4, and 2-3 and 1-4
-// (0.0, the default, gives the panel no extensional stiffness).
+// extensionalFactor1 and extensionalFactor2 are the effectiveness factors for the extensional stiffness along the edges
+// 1-2 and 3-4, and 2-3 and 1-4 (0.0, the default, gives the panel no extensional stiffness).
 struct ShearPanelPropCard
 {
     base::EntityId id = 0;

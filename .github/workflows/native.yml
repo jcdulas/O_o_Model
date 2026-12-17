@@ -47,14 +47,14 @@ jobs:
         run: |
           ctest --test-dir build/clients/model --output-on-failure --no-tests=error
           python tools/check_layering.py
-      - name: Verify the RBE3 edit with the C++ client and candidate Python extension
+      - name: Verify the edit of a rigid interpolation with the C++ client and candidate Python extension
         run: |
           mkdir -p build/candidate/oo_model
           cp python/oo_model/*.py build/clients/model/python/_native*.so build/candidate/oo_model/
           export PYTHONPATH="$PWD/build/candidate"
-          fixture=external/solver/wasm/test/fixtures/trim-rbe3-wing.oos
+          fixture=tests/clients/wing.oos
           python python/tests/smoke.py
-          python tests/clients/rbe3.py "$fixture" > build/python-rbe3.json
-          python tests/clients/check_rbe3.py build/python-rbe3.json
-          build/clients/rbe3 "$fixture" > build/cpp-rbe3.json
-          python tests/clients/check_rbe3.py build/cpp-rbe3.json
+          python tests/clients/rigid_interpolation.py "$fixture" > build/python-wing.json
+          python tests/clients/check_rigid_interpolation.py build/python-wing.json
+          build/clients/rigid_interpolation "$fixture" > build/cpp-wing.json
+          python tests/clients/check_rigid_interpolation.py build/cpp-wing.json

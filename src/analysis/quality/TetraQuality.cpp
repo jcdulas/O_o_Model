@@ -4,7 +4,7 @@
 // clang-format off
 // The tetrahedron: four corners and up to six mid-side nodes.
 //
-//   aspect ratio   longest edge over shortest edge (format reference GEOMCHECK TET_AR)
+//   aspect ratio   longest edge over shortest edge (GeometryCheck TET_AR)
 //   interior angles  the angles of the four triangular faces
 //   collapse       the smallest height of a vertex over its opposite face, over the height of the regular
 //                  tetrahedron whose faces have that area (sqrt(2/3) times the side of the equilateral triangle

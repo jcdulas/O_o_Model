@@ -3,17 +3,17 @@
 # O_o_Model test model: user controllers, schedule, divergence (SOL 144)
 #
 # Covers:
-#   - cards: AEPARM UXVEC AEPRESS AEDW AEFORCE TRIM2 AELINK CSSCHD AESURFS
-#     AECOMPL MONCNCM DIVERG AELISTC
+#   - cards: AeroController AeroControlVector AeroPressureVector AeroDownwash AeroForceVector AeroTrim2 AeroTrimLink AeroControlSchedule AeroControlSurfaceNodes
+#     AeroComponentUnion MonitorChordNormalCoeffs AeroDivergence AeroLabelList
 #   - solution: SOL 144 (restrained static aeroelastic trim with user defined
 #     pressure, downwash and force controllers; static divergence)
-#   - outputs: displacements, CQUAD4 stresses, trim variables, stability and
+#   - outputs: displacements, ShellQuad4 stresses, trim variables, stability and
 #     hinge moment derivatives, control surface positions and hinge moments,
 #     aerodynamic pressures and forces
 # Run notes:
-#   - reuses the wing of aero_sol144/aero_model.inc (CAERO1 1001, 8 x 4
+#   - reuses the wing of aero_sol144/aero_model.inc (AeroLiftingPanel 1001, 8 x 4
 #     boxes, surface ELEV); symmetric half model, root clamped
-#   - subcase 2 is the divergence analysis (DIVERG with CMETHOD)
+#   - subcase 2 is the divergence analysis (AeroDivergence with ComplexEigenMethodSelection)
 # Written for this project, to exercise the reader.
 # How to run it, what to bring back: validation/models/README.md.
 # ============================================================================
@@ -42,20 +42,20 @@ AeroStaticParams;;;200.;2.E+3;4.E+5;1
 Include;../aero_sol144/aero_model.oos
 # Second control surface AIL on the trailing edge boxes of strips 3 and 4,
 # hinge line of the coordinate system 10 (x = 150). The structural grid points
-# aft of the hinge of ELEV give its inertia (AESURFS).
+# aft of the hinge of ELEV give its inertia (AeroControlSurfaceNodes).
 AeroBoxList;1210;1012;1016
 AeroControlSurface;1211;AIL;10;1210
-IdListSet1;1220;9;12;15
+IdList;1220;9;12;15
 AeroControlSurfaceNodes;1221;ELEV;1220
 # User controllers and the control vectors that excite them one at a time
-# (perturbation loads: INTERCPT = 0).
+# (perturbation loads: Intercept = 0).
 AeroController;1311;SPOIL;RAD
 AeroController;1312;VANE;RAD
 AeroController;1313;TIPLD;N
 AeroControlVector;1411;SPOIL;1.;Intercept;0.
 AeroControlVector;1412;VANE;1.;Intercept;0.
 AeroControlVector;1413;TIPLD;1.;Intercept;0.
-# SPOIL: a pressure coefficient on four mid-chord boxes (DMIJ, j-set,
+# SPOIL: a pressure coefficient on four mid-chord boxes (DirectMatrixAeroJ, j-set,
 # component 3 of the boxes).
 AeroPressureVector;0.5;Symmetric;Asymmetric;1411;SPOILP
 DirectMatrixAeroJ;SPOILP;0;9;1;0;;1
@@ -80,7 +80,7 @@ AeroTrim2;1;0.5;2.E-4;1.;AngleOfAttack;0.05;ELEV;Scheduled;AIL;Linked;SPOIL;0.2;
 AeroComponent;AILA;AeroBoxList;1210
 AeroComponent;ELEVA;AeroBoxList;1200
 AeroComponentUnion;SURFA;AILA;ELEVA
-MonitorIntegratedLoad1;SURFA;control surfaces on the aero model;123456;SURFA;0;150.;500.;0.
+MonitorIntegratedLoad;SURFA;control surfaces on the aero model;123456;SURFA;0;150.;500.;0.
 MonitorChordNormalCoeffs;WINGCN;strip coefficients of the wing;0.25;1001
 # Divergence: two roots at Mach 0.5, complex eigenvalue method.
 AeroDivergence;70;2;0.5

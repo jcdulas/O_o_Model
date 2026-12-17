@@ -25,12 +25,12 @@ std::optional<CardProblem> ShellPressureLoadFormat::check(const ShellPressureLoa
 {
     if (card.id <= 0)
         return CardProblem{"card.bad-id", "the load set ID must be a positive integer", "id"};
-    // at least one positive EID on each entry.
+    // at least one positive elemId on each entry.
     if (card.elements.empty())
         return CardProblem{"card.missing-field", "the card needs at least one element", "elemId1"};
     if (auto problem = checkElementRuns(card.elements, "elemId"))
         return problem;
-    // The alternate format is "EID1 THRU EID2" and nothing else.
+    // The alternate format is "elemId1 Through elemId2" and nothing else.
     for (const ElementRun& run : card.elements)
     {
         if (run.first != run.last && card.elements.size() != 1)
@@ -47,7 +47,7 @@ void ShellPressureLoadFormat::write(const ShellPressureLoadCard& card, FieldWrit
 {
     writer.integer(1, card.id);
     writer.real(2, card.pressure);
-    // The THRU form of ShellPressureLoad is the whole list: the writer compresses only a list that is one run.
+    // The Through form of ShellPressureLoad is the whole list: the writer compresses only a list that is one run.
     writeElementRuns(writer, FIRST_ELEMENT_FIELD, card.elements, writer.compressesRanges() && isOneRun(card.elements));
 }
 

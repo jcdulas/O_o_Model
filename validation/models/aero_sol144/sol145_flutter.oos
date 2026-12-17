@@ -26,8 +26,8 @@ Parameter;ReferenceVelocity;1.
 Parameter;LowestModesCount;6
 AeroUnsteadyParams;;1.E+5;200.;1.2E-12
 LanczosEigenMethod;71;;;6
-TableModalDamping1;72;CriticalDamping;0.;0.02;1.E+3;0.02;EndTable
-AeroMachFreqTable1;0.5;;;;;;;;0.001;0.05;0.1;0.3;0.6;1.
+TableModalDamping;72;CriticalDamping;0.;0.02;1.E+3;0.02;EndTable
+AeroMachFreqTable;0.5;;;;;;;;0.001;0.05;0.1;0.3;0.6;1.
 AeroFlutter;81;PkMethod;1;2;3;Linear;6
 AeroFlutterFactors;1;1.
 AeroFlutterFactors;2;0.5

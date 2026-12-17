@@ -20,10 +20,10 @@ struct RadiationCavityFormat
     static void write(const RadiationCavityCard& card, FieldWriter& writer);
 };
 
-// All the RadiationCavity cards. The ID is the ICAVITY that the RadiationCavityList, RadiationExchangeMatrix,
+// All the RadiationCavity cards. The ID is the id that the RadiationCavityElems, RadiationExchangeMatrix,
 // ViewFactorIntegration and ViewFactorFace cards of the cavity name (category RadiationCavity, IdSpace::PerCardType:
-// one RadiationCavity per cavity). ELEAMB is a surface element, the SET pairs are IdListSet1 cards. A blank PRTPCH is
-// -1 in the column.
+// one RadiationCavity per cavity). ambientElemId is a surface element, the pairSetId pairs are IdList cards. A blank
+// viewFactorOutput is -1 in the column.
 class RadiationCavityTable final : public TypedTable<RadiationCavityTable, RadiationCavityCard>
 {
 public:
@@ -31,7 +31,7 @@ public:
     static inline const CardTypeInfo INFO{NAME, CardCategory::RadiationCavity, base::IdSpace::PerCardType};
     using Format = RadiationCavityFormat;
 
-    // The value of the PRTPCH column for a blank field.
+    // The value of the viewFactorOutput column for a blank field.
     static constexpr std::int32_t NO_VIEW_FACTOR_OUTPUT = -1;
 
     RadiationCavityTable();

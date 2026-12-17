@@ -1,6 +1,7 @@
 #include "oor/model/core/CardRegistry.hpp"
 
 #include "oor/model/core/UnknownCardTable.hpp"
+#include "oor/model/format/FormerNames.hpp"
 
 namespace oor::model
 {
@@ -30,7 +31,9 @@ void CardRegistry::add(const CardTypeInfo& info, CardTableFactory factory)
 
 std::optional<std::uint16_t> CardRegistry::typeIndexOf(std::string_view name) const
 {
-    const auto found = m_indexByName.find(name);
+    auto found = m_indexByName.find(name);
+    if (found == m_indexByName.end())
+        found = m_indexByName.find(currentCardName(name));
     if (found == m_indexByName.end())
         return std::nullopt;
     return found->second;

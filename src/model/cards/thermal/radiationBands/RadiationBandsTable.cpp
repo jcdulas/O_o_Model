@@ -50,8 +50,8 @@ std::optional<CardProblem> RadiationBandsFormat::check(const RadiationBandsCard&
                            "bandCount"};
     if (const auto problem = checkReal(card.planckSecondConstant, "planckSecondConstant", RealRule::Positive))
         return problem;
-    // The first band ends at LAMBDA1 and the last starts at LAMBDAn, n = NUMBER - 1; the fields from NUMBER
-    // on are blank.
+    // The first band ends at bandWavelength1 and the last starts at bandWavelength<n>, n = NUMBER - 1; the fields from
+    // NUMBER on are blank.
     if (card.wavelengths.size() != static_cast<std::size_t>(card.bandCount - 1))
         return CardProblem{"card.bad-value",
                            "a card of " + std::to_string(card.bandCount) + " bands has " +

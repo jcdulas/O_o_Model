@@ -8,8 +8,8 @@
 #include <unordered_set>
 #include <vector>
 
-// The degrees of freedom the constraint checks compare: which ones the rigid elements and the MPC equations make
-// dependent, and which ones the single point constraints fix.
+// The degrees of freedom the constraint checks compare: which ones the rigid elements and the multipoint constraint
+// equations make dependent, and which ones the single point constraints fix.
 
 namespace oor::analysis
 {
@@ -39,15 +39,16 @@ struct DofUse
 // freedom (0) when the number is 0.
 void appendDofs(base::EntityId node, std::int32_t components, model::CardLocation where, std::vector<DofUse>& out);
 
-// The degrees of freedom that the rigid elements make dependent: RigidBodyStar (the GM at the components CM),
-// RigidInterpolation (the reference grid, or the UM list when there is one), RigidBar and RigidRod (the CMA and CMB
-// ends), RigidBodyMulti (the dependent list).
+// The degrees of freedom that the rigid elements make dependent: RigidBodyStar (the dependentNode at the components
+// dependentComponents), RigidInterpolation (the reference grid, or the dependentMarker list when there is one),
+// RigidBar and RigidRod (the componentsAtA and componentsAtB ends), RigidBodyMulti (the dependent list).
 [[nodiscard]] std::vector<DofUse> rigidDependentDofs(const model::Model& model);
 
 // A rigid element that makes a degree of freedom depend on another: every dependent degree of freedom of the element on
-// every independent one (RigidBodyStar: the GM at CM on the six of GN; RigidInterpolation: the reference degrees of
-// freedom, or the UM list, on the degrees of freedom of the weighted groups; RigidBodyMulti and RigidBar: the dependent
-// set on the independent set; RigidRod: the dependent translation on the other translations of both ends).
+// every independent one (RigidBodyStar: the dependentNode at dependentComponents on the six of independentNode;
+// RigidInterpolation: the reference degrees of freedom, or the dependentMarker list, on the degrees of freedom of the
+// weighted groups; RigidBodyMulti and RigidBar: the dependent set on the independent set; RigidRod: the dependent
+// translation on the other translations of both ends).
 struct DofLink
 {
     std::uint64_t dependent = 0;
@@ -70,8 +71,8 @@ using DofUsesBySet = std::unordered_map<base::EntityId, std::vector<DofUse>>;
 [[nodiscard]] DofUsesBySet spcDofsBySet(const model::Model& model, const std::vector<base::EntityId>& nodes,
                                         const std::unordered_set<std::uint64_t>& wanted);
 
-// The degrees of freedom fixed by the PS field of the grid points, among `wanted`. They belong to no set: they are
-// fixed whatever the Case Control selects.
+// The degrees of freedom fixed by the permanentConstraints field of the grid points, among `wanted`. They belong to no
+// set: they are fixed whatever the Case Control selects.
 [[nodiscard]] std::vector<DofUse> permanentConstraintDofs(const model::Model& model,
                                                           const std::unordered_set<std::uint64_t>& wanted);
 

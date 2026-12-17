@@ -107,9 +107,10 @@ void requireRoundTrip(const Model& model)
 
 // ------------------------------------------------------------------------------------------------ the companions
 
-TEST_CASE("an ElastoPlasticMatTemperature has its tables in the fields of the format reference and the Chaboche group "
-          "on the third line",
-          "[model][cards]")
+TEST_CASE(
+    "an ElastoPlasticMatTemperature has its tables in the fields of the format and the Chaboche group "
+    "on the third line",
+    "[model][cards]")
 {
     Model model = readBulk(
         "ElastoPlasticMatTemperature;100;20;;5;ChabocheHardening;11;12;13;14;15;16;17;18;19;20\n"
@@ -128,13 +129,14 @@ TEST_CASE("an ElastoPlasticMatTemperature has its tables in the fields of the fo
     REQUIRE_FALSE(cardAt<ElastoPlasticMatTemperatureTable>(model, 1).chabocheHardening.has_value());
     REQUIRE((*cardAt<ElastoPlasticMatTemperatureTable>(model, 2).chabocheHardening)[6] == 7);
     requireRoundTrip(model);
-    // T(FID) replaces T(Y0) and T(H); the blank cells of the layout stay blank; the group is CHABOCHE
+    // T(FID) replaces T(Y0) and T(H); the blank cells of the layout stay blank; the group is chabocheHardening
     // only.
     expectInvalid("ElastoPlasticMatTemperature;1;20;4", "stressStrainCurvesTableId");
     expectInvalid("ElastoPlasticMatTemperature;1;-3", "yieldStressTableId");
 }
 
-TEST_CASE("a ViscoElasticMatTemperature has the WLF, POWER, NARA and USER shift functions", "[model][cards]")
+TEST_CASE("a ViscoElasticMatTemperature has the WilliamsLandelFerry, PowerLaw, Narayanaswamy and User shift functions",
+          "[model][cards]")
 {
     Model model = readBulk(
         "ViscoElasticMatTemperature;100;WilliamsLandelFerry;100.;;;;;;0.8;1.2\n"
@@ -167,16 +169,17 @@ TEST_CASE("a ViscoElasticMatTemperature has the WLF, POWER, NARA and USER shift 
     expectInvalid("ViscoElasticMatTemperature;1;WilliamsLandelFerry;100.", "wlfConstant1"); // WLF needs A1 and A2
     expectInvalid("ViscoElasticMatTemperature;1;SHIFT", "shiftFunction");
     expectInvalid("ViscoElasticMatTemperature;1;Narayanaswamy;;;0.65;180.;360.;1;0.;0.;1.;;;;;;;;315.",
-                  "activationEnergy"); // NARA needs its four reals
+                  "activationEnergy"); // Narayanaswamy needs its four reals
     expectInvalid("ViscoElasticMatTemperature;1;PowerLaw;;;;;;12;0.;0.;1.;2.;3.;4.;5.;6.;7.;8.;9.;10.;11.;12.",
                   "termCount");
     expectInvalid("ViscoElasticMatTemperature;1;Narayanaswamy;;1.;0.65;180.;360.;1;0.;0.;1.;;;;;;;;315.;;;;;;;;4",
                   "fictiveTemperatureOption");
     expectInvalid("ViscoElasticMatTemperature;1;WilliamsLandelFerry;100.;1.;;;;;0.8;1.2",
-                  "activationEnergy"); // ENER is for NARA only
+                  "activationEnergy"); // activationEnergy is for Narayanaswamy only
 }
 
-TEST_CASE("a UserMatService has its INT, REAL and CHAR blocks in any order, seven values to a line", "[model][cards]")
+TEST_CASE("a UserMatService has its IntegerBlock, RealBlock and TextBlock blocks in any order, seven values to a line",
+          "[model][cards]")
 {
     Model model = readBulk(
         "UserMatService;17;ElastoPlasticMat;MATERIAL;UELAST1\n"
@@ -195,7 +198,7 @@ TEST_CASE("a UserMatService has its INT, REAL and CHAR blocks in any order, seve
     REQUIRE(third.words == std::vector<std::string>{"AAA", "BBB"});
     requireRoundTrip(model);
     expectInvalid("UserMatService;1;UserMat;G;U;IntegerBlock;1;1;IntegerBlock;1;2"); // a block twice
-    expectInvalid("UserMatService;1;UserMat;G;U;TextBlock;2;AAA;RealBlock");         // a CDATA cannot be a keyword
+    expectInvalid("UserMatService;1;UserMat;G;U;TextBlock;2;AAA;RealBlock");         // a textData cannot be a keyword
     expectInvalid("UserMatService;1;UserMat;G;U;IntegerBlock;3;1;;3");               // a blank cell between data
     oor::testing::requireModelFileRoundTrip(
         readModelText("UserMatService;1;UserMat;G;UNAMETOOLONG", true)); // long routine names are preserved
@@ -208,9 +211,10 @@ TEST_CASE("a UserMatService has its INT, REAL and CHAR blocks in any order, seve
 
 // ------------------------------------------------------------------------------------------------ SOL 700 and failure
 
-TEST_CASE("the SOL 700 materials BulkViscosityMat, IsoMatExplicitExt, OrthoMat2DFailure, EulerMat and FabricMat have "
-          "the layouts of the format reference",
-          "[model][cards]")
+TEST_CASE(
+    "the SOL 700 materials BulkViscosityMat, IsoMatExplicitExt, OrthoMat2DFailure, EulerMat and FabricMat have "
+    "the layouts of the format",
+    "[model][cards]")
 {
     Model model = readBulk(
         "BulkViscosityMat;7;;1.2\n"
@@ -237,7 +241,7 @@ TEST_CASE("the SOL 700 materials BulkViscosityMat, IsoMatExplicitExt, OrthoMat2D
     REQUIRE(failure.theory == OrthoMat2DFailureTheory::Combination);
     REQUIRE(failure.modes[0] == OrthoMat2DFailureTheory::Chang);
     REQUIRE(failure.modes[2] == OrthoMat2DFailureTheory::ModifiedTsai);
-    REQUIRE(failure.propertyDegradation[4] == "0101"); // PRDSH keeps its leading zeros
+    REQUIRE(failure.propertyDegradation[4] == "0101"); // matrixShearDegradation keeps its leading zeros
     REQUIRE(failure.propertyDegradation[0] == "1111"); // the default
     REQUIRE(failure.degradationParameter == Approx(250.0));
     REQUIRE(cardAt<OrthoMat2DFailureTable>(model, 1).theory == OrthoMat2DFailureTheory::None);
@@ -263,7 +267,7 @@ TEST_CASE("the SOL 700 materials BulkViscosityMat, IsoMatExplicitExt, OrthoMat2D
     expectInvalid("BulkViscosityMat;1;TNT", "bulkViscosityKind");
     expectInvalid("IsoMatExplicitExt;1", "equationOfStateId");
     expectInvalid("OrthoMat2DFailure;1;CombinedFailure;;50.;;;;1.;1.;1.;1.",
-                  "fiberTensionTheory");                                // COMBINAT needs the five modes
+                  "fiberTensionTheory");                                // CombinedFailure needs the five modes
     expectInvalid("OrthoMat2DFailure;1;Hill;;50.", "tensionStrength1"); // a theory needs its stresses
     expectInvalid("OrthoMat2DFailure;1;;;50.;;;;;;;;;;;;;;;;0102", "fiberTensionDegradation"); // 0 or 1 digits only
     expectInvalid("OrthoMat2DFailure;1", "shearStrength");                                     // S is required
@@ -341,26 +345,28 @@ TEST_CASE("a FailureMat of SOL 700 has one criterion from 101 to 105, its words 
         "FailureMat;3;;Criterion;105;0.1;0.2;0.3;0.4;0.5;0.6;;;1.;0.;0.;0.;SoilModel;VectorizedIterations;;;-1.");
     const FailureMatCard plastic = cardAt<FailureMatTable>(model, 0);
     REQUIRE((plastic.criteria.size() == 1 && plastic.criteria[0].criterion == 103));
-    REQUIRE(plastic.criteria[0].values[0].value() == Approx(0.05)); // MPS
+    REQUIRE(plastic.criteria[0].values[0].value() == Approx(0.05)); // maxPlasticStrain
     const FailureMatCard johnsonCook = cardAt<FailureMatTable>(model, 1);
     REQUIRE(johnsonCook.criteria[0].values[5].value() == Approx(1.0));           // 0DOT
-    REQUIRE(johnsonCook.criteria[0].values[8].value() == Approx(20.0));          // TROOM
-    REQUIRE(johnsonCook.criteria[0].failureIndexScale.value() == Approx(1650.)); // TMELT, in the cell of FIND
+    REQUIRE(johnsonCook.criteria[0].values[8].value() == Approx(20.0));          // roomTemperature
+    REQUIRE(johnsonCook.criteria[0].failureIndexScale.value() ==
+            Approx(1650.)); // meltTemperature, in the cell of failureIndexScale
     REQUIRE(johnsonCook.criteria[0].words == std::array<std::string, 2>{"Discard", ""});
     const FailureMatCard cap = cardAt<FailureMatTable>(model, 2);
     REQUIRE(cap.criteria[0].words == std::array<std::string, 2>{"SoilModel", "VectorizedIterations"});
     REQUIRE(cap.criteria[0].strainValues[3].value() == Approx(-1.0)); // TOFF, in the cell of W4
     requireRoundTrip(model);
-    expectInvalid("FailureMat;1;2;Criterion;103;0.05", "criteria");              // no ITYPE in the SOL 700 form
-    expectInvalid("FailureMat;1;;Criterion;103", "criterionValue");              // MPS is required
-    expectInvalid("FailureMat;1;;Criterion;102;0.1;;;;;;;;;;;BLUE", "criteria"); // MTH is CONT or DISC
+    expectInvalid("FailureMat;1;2;Criterion;103;0.05", "criteria"); // no degradationKind in the SOL 700 form
+    expectInvalid("FailureMat;1;;Criterion;103", "criterionValue"); // maxPlasticStrain is required
+    expectInvalid("FailureMat;1;;Criterion;102;0.1;;;;;;;;;;;BLUE", "criteria"); // method is Continue or Discard
     expectInvalid("FailureMat;1;;Criterion;103;0.05;;;;;;;;;;;;;;;;;;;;;;Criterion;1;1.",
                   "criteria"); // the only criterion of its card
     expectInvalid("FailureMat;1;;Criterion;106;0.05", "criterion");
 }
 
 TEST_CASE(
-    "a FatigueMat has its blocks in any order, the MATID list with THRU, and no reference for the ID with a MATID line",
+    "a FatigueMat has its blocks in any order, the servedMaterials list with Through, and no reference for the ID with "
+    "a servedMaterials line",
     "[model][cards]")
 {
     Model model = readBulk(
@@ -380,7 +386,7 @@ TEST_CASE(
     REQUIRE(plain.fixed.materialCode.value() == 77);
     REQUIRE_FALSE(plain.curves[0].has_value());
     const FatigueMatCard curve = cardAt<FatigueMatTable>(model, 1);
-    REQUIRE(curve.fixed.standardError.value() == Approx(0.1)); // the eighth field of the STATIC line is SE
+    REQUIRE(curve.fixed.standardError.value() == Approx(0.1)); // the eighth field of the staticProperties line is SE
     REQUIRE(curve.curves[0].has_value());
     REQUIRE(curve.curves[0]->curve[1].value() == Approx(-0.1246));
     const FatigueMatCard listed = cardAt<FatigueMatTable>(model, 2);
@@ -388,39 +394,43 @@ TEST_CASE(
     REQUIRE(listed.materials->youngsModulus.value() == Approx(2.1e5));
     REQUIRE(listed.materials->matIds.size() == 2);
     REQUIRE(listed.materials->matIds[0].first == 9);
-    REQUIRE(listed.materials->matIds[0].last == 15); // 9 THRU 15
+    REQUIRE(listed.materials->matIds[0].last == 15); // 9 Through 15
     REQUIRE(listed.materials->matIds[1].first == 18);
     const FatigueMatCard every = cardAt<FatigueMatTable>(model, 3);
     REQUIRE(every.stressUnitFactor == Approx(1.5));
     REQUIRE(every.fixed.curveKind == "MeanStress");
-    REQUIRE(every.fixed.areaReduction.value() == Approx(50.0)); // on the second line of STATIC
-    REQUIRE(every.curves[1].has_value());                       // SNS1
+    REQUIRE(every.fixed.areaReduction.value() == Approx(50.0)); // on the second line of staticProperties
+    REQUIRE(every.curves[1].has_value());                       // spotWeldSheetCurve1
     REQUIRE(every.curves[1]->meanStress[0].value() == Approx(-0.1));
-    REQUIRE(every.curves[1]->spotWeld[11].value() == Approx(12.0)); // SF-FZ to TE-MZ: the last spot weld value
+    REQUIRE(every.curves[1]->spotWeld[11].value() ==
+            Approx(12.0)); // spotWeldTerm7 to spotWeldTerm12: the last spot weld value
     REQUIRE(every.table.has_value());
     REQUIRE(every.table->size() == 4);
     REQUIRE((*every.table)[3].second == 14);
     REQUIRE(every.handbookCoefficients.has_value());
     REQUIRE(every.strainLife.has_value());
     REQUIRE(every.strainLife->errors[3].value() == Approx(1.0e8));
-    REQUIRE(every.strainLife->errors[4].value() == Approx(1.0e-5)); // TOLER is the eighth field of the second line
+    REQUIRE(every.strainLife->errors[4].value() == Approx(1.0e-5)); // tolerance is the eighth field of the second line
     REQUIRE(every.materials->matIds.size() == 6);
     REQUIRE(cardAt<FatigueMatTable>(model, 4).debugOutput == 1);
     requireRoundTrip(model);
-    // The ID is a reference to the IsoMat only when there is no MATID line, and the single MIDi are references then.
+    // The ID is a reference to the IsoMat only when there is no servedMaterials line, and the single id<i> are
+    // references then.
     RecordingVisitor plainVisitor;
     model.table<FatigueMatTable>().visitReferences(0, plainVisitor);
     REQUIRE(plainVisitor.fields == std::vector<std::string>{"id"});
     RecordingVisitor listedVisitor;
     model.table<FatigueMatTable>().visitReferences(2, listedVisitor);
-    REQUIRE(listedVisitor.fields == std::vector<std::string>{"matIds"}); // 18; the range 9 THRU 15 is left as written
+    REQUIRE(listedVisitor.fields ==
+            std::vector<std::string>{"matIds"}); // 18; the range 9 Through 15 is left as written
     expectInvalid("FatigueMat;1", "staticProperties");
     expectInvalid("FatigueMat;1;;;Static;410;655;;;;;;;Static;410;655", "staticProperties");
-    expectInvalid("FatigueMat;1;;;Static;410;655;;TYPE"); // TYPE is a known word only
+    expectInvalid("FatigueMat;1;;;Static;410;655;;TYPE"); // curveKind is a known word only
     expectInvalid("FatigueMat;1;;;Static;410;655;;;;;;;MatIds;2.1E+5;0.3;;3;15;Through;9", "matIds");
     expectInvalid("FatigueMat;1;;;Static;410;655;;;;;;;MatIds;2.1E+5;0.3;;2;Through;9");
-    expectInvalid("FatigueMat;1;;;Static;410;655;;;;;;;MatIds;2.1E+5;0.3"); // the MATID line needs a MIDi
-    expectInvalid("FatigueMat;1;;;Static;410;655;;;;;;;Table;1;1.");        // a VALUE without its TID
+    expectInvalid(
+        "FatigueMat;1;;;Static;410;655;;;;;;;MatIds;2.1E+5;0.3");    // the servedMaterials line needs a matIds<i>
+    expectInvalid("FatigueMat;1;;;Static;410;655;;;;;;;Table;1;1."); // a VALUE without its tableId
     expectInvalid(
         "FatigueMat;1;;;Static;410;655;;;;;;;StressLifeMethod;1.;;;;;;;;;;;;;;;;;;;;;;;;;;StressLifeMethod;2.");
     expectInvalid("FatigueMat;1;;;Static;410;655;;;;11.", "standardError"); // SE is from 0.0 to 10.0
@@ -438,7 +448,8 @@ TEST_CASE("NonlinearMatOptions options come in any order, each at most once, and
     REQUIRE(first.creep->implicitTangent == 0);
     REQUIRE(first.hemicube.has_value());
     REQUIRE(first.hemicube->pixelCount == 500);
-    REQUIRE(first.hemicube->implicitFraction == Approx(0.01)); // the sixth value, after a blank field and CUTOFF
+    REQUIRE(first.hemicube->implicitFraction ==
+            Approx(0.01)); // the sixth value, after a blank field and viewFactorCutoff
     REQUIRE_FALSE(first.hemicube->reflectionTolerance.has_value());
     const NonlinearMatOptionsCard second = cardAt<NonlinearMatOptionsTable>(model, 1);
     REQUIRE(second.mapTolerance.value() == Approx(0.2));
@@ -473,12 +484,12 @@ TEST_CASE("the frequency dependent cards have their tables where the material ha
         "52;53;54;55;56;57;58;59;60;61\n"
         "FluidMatFreq;103;555\n"
         "FluidMatFreq;104;1;2;3;4;5");
-    // GE is in the eighth field, as on an IsoMat
+    // structuralDamping is in the eighth field, as on an IsoMat
     REQUIRE(cardAt<IsoMatFreqTable>(model).structuralDampingTableId == 19);
     REQUIRE(cardAt<AnisoMat2DFreqTable>(model, 0).structuralDampingTermTableIds[0] == 44); // GE11 is field 18
-    REQUIRE(cardAt<AnisoMat2DFreqTable>(model, 1).structuralDampingTableId == 7);          // GE is field 13
+    REQUIRE(cardAt<AnisoMat2DFreqTable>(model, 1).structuralDampingTableId == 7); // structuralDamping is field 13
     REQUIRE(cardAt<AnisoMat2DFreqTable>(model, 1).stiffnessTableIds == std::array<base::EntityId, 6>{1, 2, 3, 4, 5, 6});
-    REQUIRE(cardAt<OrthoMat2DFreqTable>(model, 0).structuralDampingTableId == 93); // GE is field 17
+    REQUIRE(cardAt<OrthoMat2DFreqTable>(model, 0).structuralDampingTableId == 93); // structuralDamping is field 17
     REQUIRE(cardAt<OrthoMat2DFreqTable>(model, 1).shearModulus2ZTableId == 6);
     const AnisoMat3DFreqCard single = cardAt<AnisoMat3DFreqTable>(model, 0);
     REQUIRE(single.stiffnessTableIds[0] == 5);  // G11
@@ -488,12 +499,12 @@ TEST_CASE("the frequency dependent cards have their tables where the material ha
     REQUIRE(single.stiffnessTableIds[20] == 5); // G66 is field 22
     const AnisoMat3DFreqCard everyTable = cardAt<AnisoMat3DFreqTable>(model, 1);
     REQUIRE(everyTable.stiffnessTableIds[20] == 21);
-    REQUIRE(everyTable.structuralDampingTableId == 31); // GE is field 31
+    REQUIRE(everyTable.structuralDampingTableId == 31); // structuralDamping is field 31
     REQUIRE(everyTable.structuralDampingTermTableIds[0] == 41);
     REQUIRE(everyTable.structuralDampingTermTableIds[20] == 61); // GE66 is field 53
     REQUIRE(cardAt<FluidMatFreqTable>(model, 1).normalizedAdmittanceTableId == 5);
     requireRoundTrip(model);
-    // The tables are TABLEDi cards, the ID the material.
+    // The tables are TableDynamic cards, the ID the material.
     RecordingVisitor visitor;
     model.table<IsoMatFreqTable>().visitReferences(0, visitor);
     REQUIRE(visitor.fields == std::vector<std::string>{"id", "youngsModulusTableId", "shearModulusTableId",
@@ -535,12 +546,12 @@ TEST_CASE("the new companions refer to their material and their tables, and foll
         "UserMatService;50;UserMat;GRP;UMAT\n"
         "ViscoPlasticMat;10;1.\n"
         "FatigueMat;10;;;Static;410;655\n"
-        "TableMaterial1;201;;;0.;1.;1.;2.;EndTable\n"
-        "TableMaterial1;202;;;0.;1.;1.;2.;EndTable\n"
-        "TableStress1;310;;0.;0.;1.;1.;EndTable\n"
-        "TableDynamic1;501;;;0.;1.;1.;2.;EndTable");
+        "TableMaterial;201;;;0.;1.;1.;2.;EndTable\n"
+        "TableMaterial;202;;;0.;1.;1.;2.;EndTable\n"
+        "TableStress;310;;0.;0.;1.;1.;EndTable\n"
+        "TableDynamic;501;;;0.;1.;1.;2.;EndTable");
     REQUIRE(unresolvedIn(model) == 0);
-    // Each companion has the ID space of its card type, so the same MID in all of them is not a clash.
+    // Each companion has the ID space of its card type, so the same matIds in all of them is not a clash.
     REQUIRE(model.locate(base::IdSpace::Material, 10).has_value());
     REQUIRE(model.locateInType(typeIndexOf<ElastoPlasticMatTemperatureTable>(), 10).has_value());
     REQUIRE(model.locateInType(typeIndexOf<BulkViscosityMatTable>(), 10).has_value());
@@ -588,7 +599,8 @@ TEST_CASE("the new companions refer to their material and their tables, and foll
     REQUIRE(cardAt<HyperelasticMatTemperatureTable>(model).bulkModulusTableId == 5201);
     REQUIRE(cardAt<HyperelasticMatTemperatureTable>(model).coefficientCTableIds[0] == 0);
     REQUIRE(cardAt<UserMatTableTable>(model).structuralDampingTableId == 5201);
-    // T(RHO) may be a TABL3Di too: this one is a TableMaterial1.
+    // T(RHO) may be a TableOneVariable, TableMultiVariableOrdered or TableMultiVariableByPoint too: this one is a
+    // TableMaterial.
     REQUIRE(cardAt<UserMatTableTable>(model).densityTableId == 5201);
     REQUIRE(cardAt<PoroElasticMatFreqTable>(model).youngsModulusTableId == 5201);
     REQUIRE(cardAt<FailureMatTemperatureTable>(model).blocks[0].tables[0] == 5201);
@@ -605,10 +617,13 @@ TEST_CASE("the new companions refer to their material and their tables, and foll
     REQUIRE(unresolvedIn(lacking) == 6);
 }
 
-TEST_CASE("the FatigueMat with a MATID line and the materials of SOL 700 are primaries of the shared material space",
-          "[model][cards]")
+TEST_CASE(
+    "the FatigueMat with a servedMaterials line and the materials of SOL 700 are primaries of the shared material "
+    "space",
+    "[model][cards]")
 {
-    // The primaries share one ID space; a FatigueMat with a MATID line has an ID of its own that is not a material.
+    // The primaries share one ID space; a FatigueMat with a servedMaterials line has an ID of its own that is not a
+    // material.
     REQUIRE_NOTHROW(
         readBulk("IsoMat;9;1.;;0.3\nFatigueMat;9;;;Static;410;655\nFatigueMat;13;;;Static;410;655;;;;;;;MatIds;2.1E+5;"
                  "0.3;;1;9"));

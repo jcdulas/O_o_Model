@@ -53,7 +53,7 @@ std::optional<FacePressureLoadCard> FacePressureLoadFormat::read(FieldReader& re
         others[index] =
             reader.optionalReal(4 + index, index == 0 ? "pressure2" : (index == 1 ? "pressure3" : "pressure4"));
 
-    // Field 7 is G1 (any element) or "Through" (a range of shell elements, with EID2 in field 8).
+    // Field 7 is node1 (any element) or "Through" (a range of shell elements, with elemId2 in field 8).
     if ((reader.text(7) == "Through"))
     {
         card.elemId2 = reader.requiredInteger(8, "elemId2");
@@ -97,7 +97,8 @@ std::optional<FacePressureLoadCard> FacePressureLoadFormat::read(FieldReader& re
                          "lineLoadDirection");
     }
 
-    // format reference: P2, P3 and P4 default to P1; for a line load a blank stays blank (see FacePressureLoadCard).
+    // format: pressure2, pressure3 and pressure4 default to pressure1; for a line load a blank stays blank (see
+    // FacePressureLoadCard).
     for (int index = 0; index < 3; ++index)
     {
         const double blank = card.kind == PressureKind::Surface ? card.pressures[0] : BLANK_PRESSURE;
@@ -144,7 +145,7 @@ std::optional<CardProblem> FacePressureLoadFormat::check(const FacePressureLoadC
                                    "pressure2"};
         }
     }
-    // a line load has its direction from the vector or from LDIR, not from both.
+    // a line load has its direction from the vector or from lineLoadDirection, not from both.
     if (card.kind == PressureKind::Line && card.lineDirection != LineLoadDirection::Normal && hasVector(card))
         return CardProblem{"card.bad-value",
                            "a line load has a vector (" + CardProblem::fieldNamed("directionX") + ", " +
@@ -159,7 +160,7 @@ void FacePressureLoadFormat::write(const FacePressureLoadCard& card, FieldWriter
     writer.integer(1, card.id);
     writer.integer(2, card.elemId);
     writer.realUnlessDefault(3, card.pressures[0], 0.0);
-    // P2 to P4 depend on P1 (surface loads): always written.
+    // pressure2 to pressure4 depend on pressure1 (surface loads): always written.
     for (std::size_t index = 1; index < 4; ++index)
     {
         if (!std::isnan(card.pressures[index]))
@@ -245,8 +246,8 @@ void FacePressureLoadTable::keepRows(const std::vector<std::uint32_t>& rows)
 
 void FacePressureLoadTable::visitReferences(std::uint32_t row, ReferenceVisitor& visitor)
 {
-    // The two ends of a THRU range are elements that exist; the ones between them keep their IDs (renumbering a model
-    // with ranges must renumber the elements in order, as for the nodes of a THRU list).
+    // The two ends of a Through range are elements that exist; the ones between them keep their IDs (renumbering a
+    // model with ranges must renumber the elements in order, as for the nodes of a Through list).
     m_elemId.set(row, visitor.visit("elemId", ReferenceTarget::Element, m_elemId.get(row)));
     if (const base::EntityId elemId2 = m_elemId2.get(row); elemId2 > 0)
         m_elemId2.set(row, visitor.visit("elemId2", ReferenceTarget::Element, elemId2));

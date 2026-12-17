@@ -15,8 +15,8 @@
 namespace oor::model
 {
 
-// The ID lists of the thermal cards (HeatVolumeSourceLoad, HeatFluxSurfaceLoad1, HeatFluxBoundaryLoad3,
-// HeatFluxVectorLoad, RadiationToSpace, RadiationCavityList and the grid points of TemperatureBoundary): IDs, with "a
+// The ID lists of the thermal cards (HeatVolumeSourceLoad, HeatFluxUniformLoad, HeatFluxControlledLoad,
+// HeatFluxVectorLoad, RadiationToSpace, RadiationCavityElems and the grid points of TemperatureBoundary): IDs, with "a
 // Through b" and, on the cards that have it, "a Through b By n". One kind of value used inside one family: each card
 // still reads and writes its own fields and says what its IDs refer to.
 

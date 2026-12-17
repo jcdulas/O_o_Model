@@ -23,7 +23,7 @@ std::int64_t asInt64(std::uint64_t stamp)
     return value;
 }
 
-// constraintStamps: the constraint stamp of each component (or group) and SPC set.
+// constraintStamps: the constraint stamp of each component (or group) and SinglePointConstr set.
 class ConstraintStampsQuery final : public QueryBase
 {
 public:
@@ -101,14 +101,17 @@ private:
         info.family = "T4";
         info.description =
             "The constraint stamp of each component, or of each group with `groups` (rows keyed by `group`), for each "
-            "SPC set: a content hash (64 bits, as a signed int64) of the constraints on its nodes, for caching a "
+            "SinglePointConstr set: a content hash (64 bits, as a signed int64) of the constraints on its nodes, for "
+            "caching a "
             "reduction: the "
             "components and enforced values the SinglePointConstr and SinglePointConstrList cards of the set give "
             "(SinglePointConstrUnion expanded), the enforced "
-            "motions of the EnforcedMotionConstr cards and the permanent constraints of the grid points (GRID PS). A "
+            "motions of the EnforcedMotionConstr cards and the permanent constraints of the grid points (Node "
+            "permanentConstraints). A "
             "reduction made "
             "with the constraints applied before reducing stays valid while the stamp is the same; an edit of a "
-            "constraint on other nodes leaves it alone. spcSets: the sets asked for; by default every set an SPC, "
+            "constraint on other nodes leaves it alone. spcSets: the sets asked for; by default every set an "
+            "SinglePointConstr, "
             "SinglePointConstrList or SinglePointConstrUnion card defines or a subcase selects (a model with none "
             "gives one row per unit with a null "
             "spcSet: the permanent constraints and enforced motions alone). constrainedNodeCount counts the nodes "
@@ -116,7 +119,7 @@ private:
         info.parameters = {parameter("components", ParameterKind::IdList, "None", "keep these components"),
                            parameter("groups", ParameterKind::Groups, "None",
                                      "{name: {\"components\": IDs}} or {name: {\"elements\": IDs}}: stamps of groups"),
-                           parameter("spcSets", ParameterKind::IdList, "None", "the SPC sets")};
+                           parameter("spcSets", ParameterKind::IdList, "None", "the SinglePointConstr sets")};
         const std::vector<ParameterInfo> contact = contactParameters();
         info.parameters.insert(info.parameters.end(), contact.begin(), contact.end());
         info.defaultSort = "componentId (or the order of the groups), spcSet";

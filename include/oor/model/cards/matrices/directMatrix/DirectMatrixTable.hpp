@@ -21,9 +21,9 @@ struct DirectMatrixFormat
     static void write(const DirectMatrixCard& card, FieldWriter& writer);
 };
 
-// All the DirectMatrix cards: the headers and the columns of every matrix, one row each, in the order of the deck. A
-// card has no numeric ID (IdSpace::None); the matrix is found by the name. The fields of a column after its first row
-// are three lists in CSR form (kind, value, row).
+// All the DirectMatrix cards: the headers and the columns of every matrix, one row each, in the order of the deck.
+// value card has no numeric ID (IdSpace::None); the matrix is found by the name. The fields of a column after its first
+// row are three lists in CSR form (kind, value, row).
 class DirectMatrixTable final : public TypedTable<DirectMatrixTable, DirectMatrixCard>
 {
 public:

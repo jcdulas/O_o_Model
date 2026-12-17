@@ -1,16 +1,16 @@
 [executive]
 # ============================================================================
-# O_o_Model test model: imperfect strip heated in time, IMPGEOM and TTEMP
+# O_o_Model test model: imperfect strip heated in time, ImperfectionGeometry and TimeTemperatureLoad
 # (SOL 400)
 #
 # Covers:
-#   - cards: IMPCASE IMPGEOM (a DISP and a GEOM imperfection file), TTEMP
-#     TMPSET (time-dependent temperature of two grid point groups)
-#   - solution: SOL 400 (ANALYSIS = NLTRAN, large displacements)
+#   - cards: ImperfectionCase ImperfectionGeometry (a DisplacementOutput and a geometryOption imperfection
+#     file), TimeTemperatureLoad TemperatureTimeGroup (time-dependent temperature of two grid point groups)
+#   - solution: SOL 400 (AnalysisKind = NonlinearTransient, large displacements)
 #   - outputs: displacements (one table per output time)
 # Run notes:
-#   - the imperfection files imperfection_bow.impf (DISP format) and
-#     imperfection_crown.impf (GEOM format) sit next to the deck (ASSIGN
+#   - the imperfection files imperfection_bow.impf (DisplacementOutput format) and
+#     imperfection_crown.impf (geometryOption format) sit next to the deck (FileAssignment
 #     IMPFIN, units 31 and 32): run the deck from its folder
 #   - the strip is clamped at both ends; heating from 20 to 70 (y = 0 edge)
 #     and to 56 (y = 20 edge) makes it buckle thermally from its bow
@@ -36,7 +36,7 @@ TemperatureSelection;11;TemperatureLoadPart
 [model]
 Parameter;PostprocessingFile;-1
 Parameter;LargeDisplacements;1
-# Steel strip 200 x 20 x 2 (mm, N, t, s), 8 CQUAD4 along x, clamped ends.
+# Steel strip 200 x 20 x 2 (mm, N, t, s), 8 ShellQuad4 along x, clamped ends.
 IsoMat;1;2.1E+5;;0.3;7.85E-9;1.2E-5;20.
 ShellProp;1;1;2.;1;;1
 Node;1;;0.;0.;0.
@@ -66,11 +66,11 @@ ShellQuad4;6;1;6;7;17;16
 ShellQuad4;7;1;7;8;18;17
 ShellQuad4;8;1;8;9;19;18
 SinglePointConstrList;1;123456;1;11;9;19
-# Imperfection case 5: a bow read from unit 31 (DISP file, scale 1, points
-# of SET1 101) and the crown points read from unit 32 (GEOM file, SET1 102).
+# Imperfection case 5: a bow read from unit 31 (DisplacementOutput file, scale 1, points
+# of IdList 101) and the crown points read from unit 32 (geometryOption file, IdList 102).
 ImperfectionCase;5;1;2
-IdListSet1;101;2;3;4;6;7;8;12;13;14;16;17;18
-IdListSet1;102;5;15
+IdList;101;2;3;4;6;7;8;12;13;14;16;17;18
+IdList;102;5;15
 ImperfectionGeometry;1;;;;;;;;101;1.;31
 ImperfectionGeometry;2;;;;;;;;102;1.;32
 # Temperatures: 20 at the start (set 12); set 11 is the time-dependent field
@@ -82,7 +82,7 @@ TemperatureTimeGroup;101;1;Through;9
 TemperatureTimeGroup;102;11;Through;19
 TimeTemperatureLoad;11;101;31
 TimeTemperatureLoad;11;102;32
-TableDynamic1;31;;;0.;0.285714;1.;1.;EndTable
-TableDynamic1;32;;;0.;0.285714;1.;0.8;EndTable
+TableDynamic;31;;;0.;0.285714;1.;1.;EndTable
+TableDynamic;32;;;0.;0.285714;1.;0.8;EndTable
 # 20 steps of .05 s.
 NonlinearTimeSteps;1;20;0.05;1

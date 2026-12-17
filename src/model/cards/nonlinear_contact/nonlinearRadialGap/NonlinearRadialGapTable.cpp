@@ -13,7 +13,7 @@ namespace
 
 constexpr int SMOOTHING_FIELD = 9;
 
-// TABK is negative when it names a table of gap force against penetration: the table is the absolute value.
+// stiffnessTableId is negative when it names a table of gap force against penetration: the table is the absolute value.
 void visitSignedTable(base::EntityId& id, ReferenceVisitor& visitor, const char* name)
 {
     if (id == 0)
@@ -74,7 +74,7 @@ std::optional<CardProblem> NonlinearRadialGapFormat::check(const NonlinearRadial
     if (!(card.smoothingValue > 0.0) || !std::isfinite(card.smoothingValue))
         return CardProblem{"card.bad-value", std::string(CardProblem::FIELD) + " must be greater than zero",
                            "smoothingValue"};
-    // SMVAL belongs to the GAMMA line: a value without the keyword would not be written.
+    // smoothingValue belongs to the smoothing line: a value without the keyword would not be written.
     if (!card.smoothing && card.smoothingValue != 1.0E6)
         return CardProblem{"card.bad-value",
                            CardProblem::fieldNamed("smoothingValue") + " needs " + std::string(CardProblem::FIELD),

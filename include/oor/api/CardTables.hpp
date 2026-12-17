@@ -96,9 +96,9 @@ struct CardRecordForm
 // True when at least one live node uses a non-basic displacement frame.
 [[nodiscard]] bool hasDisplacementFrames(const Deck& deck);
 
-// For every grid point, in the rows of the "nodes" table, the rotation from its displacement system CD to the basic
-// system: 9 values per grid point, a 3 x 3 matrix row-major whose columns are the directions 1, 2, 3 of CD in the basic
-// system at the grid point (the identity for CD = 0).
+// For every grid point, in the rows of the "nodes" table, the rotation from its displacement system displacementFrameId
+// to the basic system: 9 values per grid point, a 3 x 3 matrix row-major whose columns are the directions 1, 2, 3 of
+// displacementFrameId in the basic system at the grid point (the identity for displacementFrameId = 0).
 [[nodiscard]] std::vector<double> displacementRotations(const Deck& deck);
 
 // Independent revision counters: connectivity and identifiers, card content, and analysis controls. A client

@@ -1,7 +1,7 @@
 #include "ThermalQuerySupport.hpp"
 #include "oor/analysis/geometry/SurfaceSides.hpp"
 #include "oor/model/cards/thermal/heatSurfaceNodes/HeatSurfaceNodesTable.hpp"
-#include "oor/model/cards/thermal/heatSurfaceProperty/HeatSurfacePropertyTable.hpp"
+#include "oor/model/cards/thermal/heatSurfacePointOrLine/HeatSurfacePointOrLineTable.hpp"
 #include "oor/model/cards/thermal/heatSurfaceSide/HeatSurfaceSideTable.hpp"
 #include "oor/query/named/TableBuilder.hpp"
 #include "oor/query/named/common/CardList.hpp"
@@ -33,7 +33,7 @@ const char* kindName(analysis::SurfaceKind kind)
     return "";
 }
 
-// thermalBoundaryElementsTable: the surface elements HeatSurfaceSide, HeatSurfaceNodes and HeatSurfaceProperty.
+// thermalBoundaryElementsTable: the surface elements HeatSurfaceSide, HeatSurfaceNodes and HeatSurfacePointOrLine.
 class ThermalBoundaryElementsTableQuery final : public QueryBase
 {
 public:
@@ -44,7 +44,7 @@ public:
         const model::Model& model = *run.model;
         const std::vector<std::uint16_t> types = {model::typeIndexOf<model::HeatSurfaceSideTable>(),
                                                   model::typeIndexOf<model::HeatSurfaceNodesTable>(),
-                                                  model::typeIndexOf<model::HeatSurfacePropertyTable>()};
+                                                  model::typeIndexOf<model::HeatSurfacePointOrLineTable>()};
         const CardList list = listCards(model, types, run.arguments.ids("elementIds"));
         if (list.size() == 0)
             return emptyTable(info().defaultColumns());
@@ -95,8 +95,8 @@ public:
             }
             else
             {
-                const model::HeatSurfacePropertyCard data =
-                    static_cast<const model::HeatSurfacePropertyTable&>(table).card(where.row);
+                const model::HeatSurfacePointOrLineCard data =
+                    static_cast<const model::HeatSurfacePointOrLineTable&>(table).card(where.row);
                 surfaceType[index] = data.kind;
                 pid[index] = data.propId;
                 pidValid[index] = 1;
@@ -147,26 +147,29 @@ private:
         info.family = "T11";
         info.description =
             "The heat transfer surface elements: type is the card (HeatSurfaceSide, HeatSurfaceNodes, "
-            "HeatSurfaceProperty) and surfaceType the type "
+            "HeatSurfacePointOrLine) and surfaceType the type "
             "of "
-            "its surface (AREA3 to AREA8, REV, REV1 of a CHBDYG; POINT, LINE, ELCYL, FTUBE, TUBE of a CHBDYP; AREA, "
+            "its surface (AreaTria3 to AreaQuad8, ReversedNormal, ReversedNormal1 of a HeatSurfaceNodes; GeomPoint, "
+            "Line, EllipticCylinder, ForcedConvectionTube, Tube of a "
+            "HeatSurfacePointOrLine; AREA, "
             "LINE or "
-            "POINT, the kind of the side, for a HeatSurfaceSide). propId is the HeatSurfaceProp of a "
-            "HeatSurfaceProperty, underlyingElementId and side "
+            "GeomPoint, the kind of the side, for a HeatSurfaceSide). propId is the HeatSurfaceProp of a "
+            "HeatSurfacePointOrLine, underlyingElementId and side "
             "the "
             "conduction element and the side of a HeatSurfaceSide (null for the others). nodes are the grid points of "
             "the "
             "surface (a "
-            "HeatSurfaceSide: the corners of its side, found from the element and the format reference side "
+            "HeatSurfaceSide: the corners of its side, found from the element and the format side "
             "numbering). area is "
             "the area of "
             "the "
-            "surface (the analysis geometry: the face of a HeatSurfaceSide or HeatSurfaceNodes, AF of a POINT, AF "
+            "surface (the analysis geometry: the face of a HeatSurfaceSide or HeatSurfaceNodes, area of a GeomPoint, "
+            "area "
             "times the length of a "
             "LINE; "
             "null where it is not defined, for instance when the conduction element is missing). The radiation "
             "materials "
-            "(RadiationProp) and view factors (VIEW) of the front and back faces are null when blank.";
+            "(RadiationProp) and view factors (ViewFactorFace) of the front and back faces are null when blank.";
         info.parameters = {parameter("elementIds", ParameterKind::IdList, "None", "keep these surface elements")};
         info.defaultSort = "elementId";
         ColumnListBuilder columns;

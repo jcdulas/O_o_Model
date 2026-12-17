@@ -186,7 +186,7 @@ void requireUnusedFields(FieldReader& reader, std::initializer_list<int> fields)
         {
             reader.error("card.bad-value", "field " + std::to_string(field + 1) + " of a " +
                                                std::string(reader.cardName()) +
-                                               " is not used (the format reference leaves it blank)");
+                                               " is not used (the format leaves it blank)");
             return;
         }
     }

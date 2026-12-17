@@ -6,11 +6,12 @@ namespace oor::model
 {
 
 // One StaticLoadSequence card: the static load vector a dynamic analysis starts from (selected by the Case Control
-// command LOADSET).
+// command LoadSequenceSelection).
 //
-// Card layout: StaticLoadSequence  SID  EXCITEID  LID  TID
-// SID is the set of StaticLoadSequence cards that LOADSET = SID picks. EXCITEID is the excitation set the vector is
-// given (the EXCITEID of an RLOADi or TLOADi); LID names a set of static loads and TID a set of temperatures
+// Record: StaticLoadSequence;id;excitationId;loadId;tableId
+// id is the set of StaticLoadSequence cards that LoadSequenceSelection = id picks. excitationId is the excitation set
+// the vector is given (the excitationId of a FreqResponseLoadRealImag or FreqResponseLoadAmplitudePhase or
+// TransientTableLoad or TransientFormulaLoad); loadId names a set of static loads and tableId a set of temperatures
 // (NodeTemperatureLoad, DefaultTemperatureLoad, ...), either may be blank (0 here), both only in a superelement
 // analysis.
 struct StaticLoadSequenceCard

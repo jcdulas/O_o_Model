@@ -183,7 +183,7 @@ void SolidPropTable::visitReferences(std::uint32_t row, ReferenceVisitor& visito
 {
     if (const base::EntityId matId = m_matId.get(row); matId > 0)
         m_matId.set(row, visitor.visit("matId", ReferenceTarget::Material, matId));
-    // CORDM 0, -1 and -2 are not coordinate systems of the model.
+    // matFrameId 0, -1 and -2 are not coordinate systems of the model.
     if (const base::EntityId matFrameId = m_matFrameId.get(row); matFrameId > 0)
         m_matFrameId.set(row, visitor.visit("matFrameId", ReferenceTarget::Coordinate, matFrameId));
 }

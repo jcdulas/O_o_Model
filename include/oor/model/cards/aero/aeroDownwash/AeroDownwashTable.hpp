@@ -20,8 +20,8 @@ struct AeroDownwashFormat
 };
 
 // All the AeroDownwash cards. An AeroDownwash has no numeric ID of its own (IdSpace::None, category Aero): there is one
-// for each Mach number, symmetry and control vector, so a deck has many. The UXID names an AeroControlVector
-// (ReferenceTarget::ControlVector); the DirectMatrixAeroJ and DirectMatrixAeroJInterference are matrix names, not
+// for each Mach number, symmetry and control vector, so a deck has many. The controlVectorId names an AeroControlVector
+// (ReferenceTarget::ControlVector); the matrixName and interpolationMatrixName are matrix names, not
 // references. The cards are kept whole next to a column of their UXIDs, which is what the query engine and the Arrow
 // export see.
 class AeroDownwashTable final : public TypedTable<AeroDownwashTable, AeroDownwashCard>

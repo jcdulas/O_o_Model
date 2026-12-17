@@ -13,25 +13,28 @@ namespace oor::model
 namespace
 {
 
-// The card is a grid of lines of eight fields. A place is a column of the line, 1 to 8 as the format reference draws
+// The card is a grid of lines of eight fields. A place is a column of the line, 1 to 8 as the format draws
 // them after the card name; the field of the FieldReader is the line number (from 0) times eight, plus the place.
 constexpr int FIELDS_PER_LINE = 8;
 
-constexpr int LINE_HEAD = 0;   // RID  TLIMIT
+constexpr int LINE_HEAD = 0;   // id  timeLimit
 constexpr int LINE_TITLE1 = 1; // text over the eight places
 constexpr int LINE_TITLE2 = 2;
-constexpr int LINE_BODY = 3;   // RADIUS ... ALPHS
-constexpr int LINE_COUNTS = 4; // NPADS  NEL  IECC
+constexpr int LINE_BODY = 3;   // journalRadius ... housingExpansion
+constexpr int LINE_COUNTS = 4; // padCount  elementCount  eccentricityInput
 constexpr int LINE_FIRST_PAD = 5;
 
 // The lines after the pads, counted from the first of them (the one after the last pad).
-constexpr int AFTER_THERMAL = 0;    // KFILM ... CCAV
-constexpr int AFTER_FLUID = 1;      // DENSITY ... TMANU
-constexpr int AFTER_SOLVER = 2;     // ERROR XG YG . . NAX FACTOR XFACT
-constexpr int AFTER_FLAGS = 3;      // ITJ IBC ITUR IDIM . ICOND ITB ITG
-constexpr int AFTER_MORE_FLAGS = 4; // . . ICAV ICROSS IDEF IFLEX IUN ISUMP
-constexpr int AFTER_PIVOT = 5;      // KTHETA DEL0 HOTOVER COLDOVER
-constexpr int AFTER_CASES = 6;      // NCASE MAXC IALPH
+constexpr int AFTER_THERMAL = 0; // oilConductivity ... cavitationSpecificHeat
+constexpr int AFTER_FLUID = 1;   // oilDensity ... manufacturingTemperature
+constexpr int AFTER_SOLVER = 2;  // convergenceTolerance initialPositionX initialPositionY . . axialNodeCount
+                                 // pressureRelaxation temperatureRelaxation
+constexpr int AFTER_FLAGS = 3; // journalThermalModel inletThermalBoundary turbulence dimensionalOutput . padConduction
+                               // padBackThermal journalThermalGradient
+constexpr int AFTER_MORE_FLAGS =
+    4;                         // . . cavitation crossCoupling padDeformation pivotFlexibility unitSystem floodedSump
+constexpr int AFTER_PIVOT = 5; // pivotRotationStiffness initialPivotDeflection hotOilCarryOver coldOilCarryOver
+constexpr int AFTER_CASES = 6; // caseCount maxIterations stiffnessSmoothing
 constexpr int AFTER_FIRST_CASE = 7;
 
 constexpr int fieldOf(int line, int place) noexcept
@@ -78,7 +81,7 @@ void requireBlankCells(FieldReader& reader, int line, std::initializer_list<int>
     }
 }
 
-// The name of the value `index` of a row (ARC3, RPM2): the format numbers the rows from 1.
+// The name of the value `index` of a row (padArc3, speed2): the format numbers the rows from 1.
 std::string rowValueName(const char* name, int row)
 {
     return std::string(name) + std::to_string(row + 1);
@@ -473,7 +476,8 @@ void TiltingPadBearingPropTable::setIdAtRow(std::uint32_t row, base::EntityId id
 
 void TiltingPadBearingPropTable::visitReferences(std::uint32_t row, ReferenceVisitor& visitor)
 {
-    // The ID is the one of the BushProp2D (and of the UserElemService) of the bearing. The ID column follows the card.
+    // The ID is the one of the Bushing2DProp (and of the UserElemService) of the bearing. The ID column follows the
+    // card.
     TiltingPadBearingPropCard& card = m_cards.edit(row);
     card.id = visitor.visit("id", ReferenceTarget::Property, card.id);
     m_id.set(row, card.id);

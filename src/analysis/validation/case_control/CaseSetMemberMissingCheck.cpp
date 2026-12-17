@@ -8,10 +8,10 @@ namespace oor::analysis
 namespace
 {
 
-// An output request that selects a SET with members, listed one by one, that are not in the model (the residual
-// structure or any of its parts): grid points for DISPLACEMENT, SPCFORCES, ..., elements for STRESS, FORCE, ... The
-// solver skips the missing ones; a request whose set has none left outputs nothing. The IDs of a THRU range are not
-// judged (a range may have gaps).
+// An output request that selects a SetDefinition with members, listed one by one, that are not in the model (the
+// residual structure or any of its parts): grid points for DisplacementOutput, SinglePointConstrForceOutput, ...,
+// elements for StressOutput, ElemForceOutput, ... The solver skips the missing ones; a request whose set has none left
+// outputs nothing. The IDs of a Through range are not judged (a range may have gaps).
 class CaseSetMemberMissingCheck final : public ValidationCheck
 {
 public:

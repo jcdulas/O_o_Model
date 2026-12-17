@@ -19,8 +19,8 @@ struct RigidTriaPlateFormat
     [[nodiscard]] static std::optional<RigidTriaPlateCard> read(FieldReader& reader);
     static void write(const RigidTriaPlateCard& card, FieldWriter& writer);
 
-    // Gives CNA its default when the three independent sets are blank (the reader and the Python constructors both
-    // call it).
+    // Gives independentComponentsA its default when the three independent sets are blank (the reader and the Python
+    // constructors both call it).
     static void resolveDefaults(RigidTriaPlateCard& card) noexcept;
 };
 

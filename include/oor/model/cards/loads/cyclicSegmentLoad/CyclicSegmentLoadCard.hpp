@@ -7,7 +7,8 @@
 namespace oor::model
 {
 
-// SEGTYPE: which half of a segment of a dihedral cyclic symmetry model the load is on (R or L), blank for both.
+// segmentType: which half of a segment of a dihedral cyclic symmetry model the load is on (Right or Left), blank for
+// both.
 enum class SegmentType : std::uint8_t
 {
     Both, // blank
@@ -17,14 +18,15 @@ enum class SegmentType : std::uint8_t
 
 // One CyclicSegmentLoad card: a physical load on a segment of a cyclic symmetry model, from one or two load sets.
 //
-// Card layout: CyclicSegmentLoad  SID  S  SEGID  SEGTYPE  S1  L1  S2  L2
-// The load on the segment is S times (S1 times the load set L1 plus S2 times the load set L2). The second pair is
-// optional (l2 is 0 and s2 0.0 when it is not there). S must not be zero, nor S1 and S2 both.
+// Record: CyclicSegmentLoad;id;scaleFactor;segmentId;segmentType;scaleFactor1;loadSetId1;scaleFactor2;loadSetId2
+// The load on the segment is scaleFactor times (scaleFactor1 times the load set loadSetId1 plus scaleFactor2 times the
+// load set loadSetId2). The second pair is optional (l2 is 0 and s2 0.0 when it is not there). scaleFactor must not be
+// zero, nor scaleFactor1 and scaleFactor2 both.
 struct CyclicSegmentLoadCard
 {
     base::EntityId id = 0;
     double scaleFactor = 0.0;
-    std::int32_t segmentId = 0; // SEGID
+    std::int32_t segmentId = 0; // segmentId
     SegmentType segmentType = SegmentType::Both;
     double scaleFactor1 = 0.0;
     base::EntityId loadSetId1 = 0;

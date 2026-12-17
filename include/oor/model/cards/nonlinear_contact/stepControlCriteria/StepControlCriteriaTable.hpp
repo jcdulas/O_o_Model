@@ -20,8 +20,8 @@ struct StepControlCriteriaFormat
 };
 
 // All the StepControlCriteria cards. The ID is unique among them (IdSpace::PerCardType, category LoadStepControl): the
-// CRITTID of a NonlinearStepControl names it. The SET3_IDi of a criterion name a TypedListSet3 (`Set`). The cards are
-// kept whole next to their ID.
+// criterionTableId of a NonlinearStepControl names it. The setId<i> of a criterion name a TypedIdList (`Set`). The
+// cards are kept whole next to their ID.
 class StepControlCriteriaTable final : public TypedTable<StepControlCriteriaTable, StepControlCriteriaCard>
 {
 public:

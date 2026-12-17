@@ -1,6 +1,6 @@
 #include "oor/analysis/validation/design/DesignChecks.hpp"
 #include "oor/analysis/validation/engine/ValidationSupport.hpp"
-#include "oor/model/cards/optimisation/designResp2/DesignResp2Table.hpp"
+#include "oor/model/cards/optimisation/designRespCombined/DesignRespCombinedTable.hpp"
 
 #include <map>
 #include <set>
@@ -12,8 +12,8 @@ namespace oor::analysis
 namespace
 {
 
-// a DesignResp2 may use other DesignResp2 responses (the "DesignResp2" line), but not itself, directly or through the
-// ones it uses. Every DesignResp2 on such a circle is reported, once.
+// a DesignRespCombined may use other DesignRespCombined responses (the "DesignRespCombined" line), but not itself,
+// directly or through the ones it uses. Every DesignRespCombined on such a circle is reported, once.
 class ResponseCycleCheck final : public ValidationCheck
 {
 public:
@@ -25,25 +25,25 @@ public:
     void run(const ValidationContext& context, FindingSink& sink) const override
     {
         std::map<base::EntityId, std::set<base::EntityId>> uses;
-        forEachCard<model::DesignResp2Table>(
+        forEachCard<model::DesignRespCombinedTable>(
             context.model(),
-            [&](const model::DesignResp2Card& card, model::CardLocation)
+            [&](const model::DesignRespCombinedCard& card, model::CardLocation)
             {
-                if (const model::DesignGroup* group = model::findDesignGroup(card.groups, "DesignResp2"))
+                if (const model::DesignGroup* group = model::findDesignGroup(card.groups, "DesignRespCombined"))
                     uses[card.id].insert(group->ids.begin(), group->ids.end());
             });
         if (uses.empty())
             return;
-        forEachCard<model::DesignResp2Table>(context.model(),
-                                             [&](const model::DesignResp2Card& card, model::CardLocation where)
-                                             {
-                                                 if (reachesItself(uses, card.id))
-                                                     sink.reportCard(where, "responseIds",
-                                                                     std::string("DesignResp2") + " " +
-                                                                         std::to_string(card.id) +
-                                                                         " uses itself through the responses it uses",
-                                                                     "remove the response that closes the circle");
-                                             });
+        forEachCard<model::DesignRespCombinedTable>(
+            context.model(),
+            [&](const model::DesignRespCombinedCard& card, model::CardLocation where)
+            {
+                if (reachesItself(uses, card.id))
+                    sink.reportCard(where, "responseIds",
+                                    std::string("DesignRespCombined") + " " + std::to_string(card.id) +
+                                        " uses itself through the responses it uses",
+                                    "remove the response that closes the circle");
+            });
     }
 
 private:

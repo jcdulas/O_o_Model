@@ -23,7 +23,7 @@ namespace oor::model
 // (`CooMatrix`) is derived from it.
 struct LabelledTerms
 {
-    std::int32_t form = 6; // IFO
+    std::int32_t form = 6; // matrixShape
     std::int32_t inputType = 2;
     std::int32_t outputType = 0;
     std::int32_t polar = 0; // the values were given as amplitude and phase (read converts them)
@@ -78,21 +78,22 @@ struct CooMatrix
 [[nodiscard]] std::vector<std::string> directMatrixNames(const Model& model);
 
 // The terms of the DirectMatrixNodal matrix `name`, from its header and its columns (nullopt when it has no header). An
-// amplitude and phase matrix is converted to real and imaginary parts. Complex is decided by the header (TIN 3 or 4).
+// amplitude and phase matrix is converted to real and imaginary parts. Complex is decided by the header (inputType 3 or
+// 4).
 [[nodiscard]] std::optional<LabelledTerms> directMatrixNodalTerms(const Model& model, std::string_view name);
 
 // The degrees of freedom of a DirectMatrixNodal matrix are numbered in the order of their sort (point, then component),
 // rows and columns of a square or symmetric matrix on one list (every degree of freedom that appears as a row or a
-// column), the rows and the columns of a rectangular matrix on a list each. A rectangular matrix with NCOL has the
-// columns 1 to NCOL (the column index is GJ - 1, the label has component 0). The terms keep the order of the deck.
-// Throws UsageError for a column index above NCOL.
+// column), the rows and the columns of a rectangular matrix on a list each. A rectangular matrix with columnCount has
+// the columns 1 to columnCount (the column index is nodeJ - 1, the label has component 0). The terms keep the order of
+// the deck. Throws UsageError for a column index above columnCount.
 [[nodiscard]] CooMatrix directMatrixNodalCoo(std::string_view name, const LabelledTerms& terms);
 
 // The coordinate form of the DirectMatrix matrix `name` (nullopt when it has no header): the elements of each column
-// after expansion of the groups and the THRU runs, rows and columns from 0, in the order of the deck. A matrix of FORM
-// 3 is a column of M elements (N = 1) and one of FORM 8 has no element: they are given as stored. Throws UsageError for
-// a row beyond M or a column beyond N, a column given on two cards (a column is one logical entry),
-// rows that go back (a group starting above the next row, a THRU ending above its element: the rows of a
+// after expansion of the groups and the through runs, rows and columns from 0, in the order of the deck. A matrix of
+// matrixForm 3 is a column of M elements (N = 1) and one of matrixForm 8 has no element: they are given as stored.
+// Throws UsageError for a row beyond M or a column beyond N, a column given on two cards (a column is one logical
+// entry), rows that go back (a group starting above the next row, a through ending above its element: the rows of a
 // column increase).
 [[nodiscard]] std::optional<CooMatrix> directMatrixCoo(const Model& model, std::string_view name);
 
@@ -141,16 +142,15 @@ std::size_t removePointMatrix(Model& model, PointMatrixCard kind, std::string_vi
                                                    const std::vector<std::string>& names = {});
 
 // The name of the form of a matrix of the card type `card` (CooMatrix::card): for a DirectMatrix square, rectangular,
-// diagonal, lower triangular factor, upper triangular factor, symmetric, identity (FORM 1 to 6 and 8; "unknown"
-// otherwise); for the matrices at points square (IFO 1), symmetric (6), rectangular (any other).
+// diagonal, lower triangular factor, upper triangular factor, symmetric, identity (matrixForm 1 to 6 and 8; "unknown"
+// otherwise); for the matrices at points square (matrixShape 1), symmetric (6), rectangular (any other).
 [[nodiscard]] std::string_view matrixFormName(std::int32_t form, std::string_view card) noexcept;
 
-// The matrix the format reference makes from the terms a matrix stores: a diagonal DirectMatrix (FORM 3, its M x 1
-// column of elements) on the diagonal of an M x M matrix, an identity DirectMatrix (FORM 8, no element) with its M
-// ones, a symmetric matrix at points (IFO 6: either triangle given) with both triangles, the mirror of
-// each term off the diagonal after the terms given. Any other matrix as it is (a FORM 6 DirectMatrix gives the whole
-// matrix). Throws UsageError for a symmetric matrix at points that gives an element both above
-// and below the diagonal.
+// The matrix the format makes from the terms a matrix stores: a diagonal DirectMatrix (matrixForm 3, its M x 1 column
+// of elements) on the diagonal of an M x M matrix, an identity DirectMatrix (matrixForm 8, no element) with its M ones,
+// a symmetric matrix at points (matrixShape 6: either triangle given) with both triangles, the mirror of each term off
+// the diagonal after the terms given. Any other matrix as it is (a matrixForm 6 DirectMatrix gives the whole matrix).
+// Throws UsageError for a symmetric matrix at points that gives an element both above and below the diagonal.
 [[nodiscard]] CooMatrix madeMatrix(const CooMatrix& stored);
 
 // DirectMatrixAxisym: the names with a header card, the terms (columns and rows labelled by point, component and

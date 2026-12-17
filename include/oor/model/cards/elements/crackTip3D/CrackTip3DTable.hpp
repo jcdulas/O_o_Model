@@ -20,7 +20,7 @@ struct CrackTip3DFormat
 };
 
 // All the CrackTip3D elements: the nodes are one column of 64 IDs per element, 0 for a blank field (an (N, 64) NumPy
-// view without copy). The ID is an element ID, in the space every element shares; PID names a CrackTipProp3D.
+// view without copy). The ID is an element ID, in the space every element shares; propId names a CrackTip3DProp.
 class CrackTip3DTable final : public TypedTable<CrackTip3DTable, CrackTip3DCard>
 {
 public:

@@ -8,7 +8,7 @@ namespace oor::model
 namespace
 {
 
-constexpr int LAST_FIELD = 8; // RID
+constexpr int LAST_FIELD = 8; // regionId
 
 } // namespace
 
@@ -56,9 +56,9 @@ void TrimCouplingTolerancesFormat::write(const TrimCouplingTolerancesCard& card,
     writer.integer(1, card.id);
     writeKeyword(writer, 2, TRIM_TOLERANCES_TYPE_WORDS, card.couplingKind);
     writer.realUnlessDefault(3, card.relativeTolerance, TRIM_TOLERANCES_DEFAULT_RELATIVE);
-    writer.real(
-        4,
-        card.gapTolerance1); // GAPTOL1 and the three that default to the one before it are resolved: always written
+    writer.real(4,
+                card.gapTolerance1); // gapTolerance1 and the three that default to the one before it are resolved:
+                                     // always written
     writer.real(5, card.gapTolerance2);
     writer.real(6, card.gapTolerance3);
     writer.real(7, card.gapTolerance4);

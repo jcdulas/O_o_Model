@@ -7,8 +7,8 @@ namespace oor::analysis
 namespace
 {
 
-// The acoustic elements and their properties (format reference): an AcousticAbsorber uses an AcousticAbsorberProp, an
-// AcousticAbsorberHexa an AcousticAbsorberBrickProp, an AcousticBarrierHexa a AcousticBarrierProp.
+// The acoustic elements and their properties (format): an AcousticAbsorber uses an AcousticAbsorberProp, an
+// AcousticAbsorberHexa an AcousticAbsorberHexaProp, an AcousticBarrierHexa an AcousticBarrierProp.
 class AcousticPropertyTypeCheck final : public ValidationCheck
 {
 public:
@@ -22,7 +22,7 @@ public:
     void run(const ValidationContext& context, FindingSink& sink) const override
     {
         reportWrongPropertyType(context, sink, {"AcousticAbsorber"}, {"AcousticAbsorberProp"});
-        reportWrongPropertyType(context, sink, {"AcousticAbsorberHexa"}, {"AcousticAbsorberBrickProp"});
+        reportWrongPropertyType(context, sink, {"AcousticAbsorberHexa"}, {"AcousticAbsorberHexaProp"});
         reportWrongPropertyType(context, sink, {"AcousticBarrierHexa"}, {"AcousticBarrierProp"});
     }
 };

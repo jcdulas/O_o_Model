@@ -17,7 +17,7 @@ constexpr std::array<std::string_view, 10> SECTION_KEYWORDS{
     "Stress",   "Strain",   "RainflowCounting", "CertaintyOfSurvival", "FactorOfSafety",
     "SpotWeld", "SeamWeld", "Multiaxial",       "NodeAverage",         "VibrationFatigue"};
 
-// The static defaults of the lines that the format reference gives.
+// The static defaults of the lines that the format gives.
 constexpr int DEFAULT_ANGLES = 36;
 constexpr double DEFAULT_CERTAINTY = 50.0;
 constexpr double DEFAULT_ACCURACY = 1.0;
@@ -26,16 +26,17 @@ constexpr double DEFAULT_MINIMUM_FACTOR = 0.2;
 constexpr int DEFAULT_SPOT_ANGLES = 18;
 constexpr double DEFAULT_MAXIMUM_STRESS = 10.0;
 constexpr double DEFAULT_MAXIMUM_FREQUENCY = 99.9;
-constexpr int SINES_BINS = 1280; // the default STRBINS of the ATYPE SINES, 32 for the others
+constexpr int SINES_BINS = 1280; // the default stressBins of the spectrumMethod SinesCorrection, 32 for the others
 constexpr int OTHER_BINS = 32;
 
-// The RECOVER of a blank field: the corners for LOC NODA or NODE, the centre for LOC ELEM.
+// The stressRecovery of a blank field: the corners for resultLocation NodalAveraging or Node, the centre for
+// resultLocation Elements.
 FatigueParamsRecovery defaultRecovery(FatigueParamsLocation location) noexcept
 {
     return location == FatigueParamsLocation::Elem ? FatigueParamsRecovery::Center : FatigueParamsRecovery::Corner;
 }
 
-// A YES or NO field; blank is NO.
+// A Yes or No field; blank is No.
 bool readYesNo(FieldReader& reader, int field, const char* name)
 {
     const std::string_view word = reader.text(field);
@@ -91,7 +92,7 @@ FatigueParamsResults readResults(FieldReader& reader, const LineSection& section
     results.recovery = readKeyword(reader, fatigueField(line, 8), "stressRecovery", FATIGUE_PARAMS_RECOVERY_WORDS,
                                    defaultRecovery(results.location));
     results.surfaceResolved = readYesNo(reader, fatigueField(line, 9), "surfaceResolved");
-    // NANGLE has the line below the keyword, in its field 3.
+    // planeAngleCount has the line below the keyword, in its field 3.
     if (section.lastLine > line)
     {
         results.angles = reader.integer(fatigueField(line + 1, 3), "planeAngleCount", DEFAULT_ANGLES);
@@ -107,7 +108,7 @@ void readRainflow(FieldReader& reader, const LineSection& section, FatigueParams
     requireOneLine(reader, section);
     const int line = section.firstLine;
     if (reader.isBlank(fatigueField(line, 3)))
-        reader.error("card.missing-field", "RAINFLOW needs its " + std::string("responseKind") + ": Load",
+        reader.error("card.missing-field", "RainflowCounting needs its " + std::string("responseKind") + ": Load",
                      "responseKind");
     else if (!(reader.text(fatigueField(line, 3)) == FATIGUE_PARAMS_RAINFLOW_TYPE))
         reader.error("card.bad-value",
@@ -170,7 +171,7 @@ FatigueParamsSeamWeld readSeamWeld(FieldReader& reader, const LineSection& secti
     weld.thickness = reader.integer(fatigueField(line, 5), "thicknessCorrection", 0);
     weld.location = readKeyword(reader, fatigueField(line, 6), "seamWeldLocation", FATIGUE_PARAMS_SEAM_LOCATION_WORDS,
                                 FatigueParamsSeamLocation::Node);
-    // RESENT has the one word STRESS: it is checked and not kept.
+    // seamWeldResult has the one word Stress: it is checked and not kept.
     if (!reader.isBlank(fatigueField(line, 7)) && !(reader.text(fatigueField(line, 7)) == "Stress"))
         reader.error("card.bad-value",
                      std::string("seamWeldResult") + " must be Stress, not \"" +
@@ -192,7 +193,7 @@ FatigueParamsMulti readMulti(FieldReader& reader, const LineSection& section)
     multi.biaxialMiddle = readNumber(reader, fatigueField(line, 7), "biaxialityMiddle");
     multi.biaxialUpper = readNumber(reader, fatigueField(line, 8), "biaxialityUpper");
     multi.zero = readNumber(reader, fatigueField(line, 9), "zeroThreshold");
-    // GATE has the line below the keyword, in its field 3.
+    // gateThreshold has the line below the keyword, in its field 3.
     if (section.lastLine > line)
     {
         multi.gate = readNumber(reader, fatigueField(line + 1, 3), "gateThreshold");
@@ -246,7 +247,7 @@ void readSections(FieldReader& reader, FatigueParamsCard& card)
         std::size_t which = 0;
         while (SECTION_KEYWORDS[which] != section.keyword)
             ++which;
-        // STRESS and STRAIN are the two flags of one line: the card has one of them.
+        // Stress and strainResults are the two flags of one line: the card has one of them.
         const std::size_t slot = which == 1 ? 0 : which;
         if (seen[slot])
         {
@@ -308,7 +309,7 @@ int writeResults(FieldWriter& writer, int line, const FatigueParamsResults& resu
     writeKeywordUnlessDefault(writer, fatigueField(line, 6), FATIGUE_PARAMS_LOCATION_WORDS, results.location,
                               FatigueParamsLocation::Noda);
     writer.integerUnlessDefault(fatigueField(line, 7), results.interpolation, 0);
-    // RECOVER: its default depends on LOC, so it is always written.
+    // stressRecovery: its default depends on resultLocation, so it is always written.
     writeKeyword(writer, fatigueField(line, 8), FATIGUE_PARAMS_RECOVERY_WORDS, results.recovery);
     writer.textUnlessDefault(fatigueField(line, 9), results.surfaceResolved ? "Yes" : "No", "No");
     int next = line + 1;
@@ -390,7 +391,7 @@ int writeVibration(FieldWriter& writer, int line, const FatigueParamsVibration& 
     writeKeywordUnlessDefault(writer, fatigueField(line, 3), FATIGUE_PARAMS_SPECTRUM_WORDS, vibration.method,
                               FatigueParamsSpectrumMethod::Dirlik);
     writer.realUnlessDefault(fatigueField(line, 4), vibration.maximumStress, DEFAULT_MAXIMUM_STRESS);
-    // CLIPLVL, MAXPEAK and STRBINS have defaults that depend on other fields: they are always written.
+    // clipLevel, maxPeak and stressBins have defaults that depend on other fields: they are always written.
     writer.real(fatigueField(line, 5), vibration.clipLevel);
     writer.real(fatigueField(line, 6), vibration.maximumPeak);
     writer.integer(fatigueField(line, 7), vibration.bins);
@@ -427,7 +428,7 @@ std::optional<CardProblem> checkResults(const FatigueParamsResults& results, Fat
         return CardProblem{"card.bad-value",
                            "the " + std::string(CardProblem::FIELD) + " line is not valid for " +
                                CardProblem::fieldNamed("lifeModel") + " StressLife: use Stress, or " +
-                               CardProblem::fieldNamed("lifeModel") + " EN",
+                               CardProblem::fieldNamed("lifeModel") + " StrainLifeMethod",
                            "strainResults"};
     if (results.combination == FatigueParamsCombination::Standard)
         return CardProblem{"card.bad-value",
@@ -654,7 +655,8 @@ void FatigueParamsTable::setIdAtRow(std::uint32_t row, base::EntityId id)
 void FatigueParamsTable::visitReferences(std::uint32_t row, ReferenceVisitor& visitor)
 {
     FatigueParamsCard& card = m_cards.edit(row);
-    // OUTPUT: -1 is the element system and 0 the basic system, which no card defines; a positive number is a CORDij.
+    // output: -1 is the element system and 0 the basic system, which no card defines; a positive number is a coordinate
+    // system.
     if (card.average && card.average->output > 0)
         visitId(visitor, "output", ReferenceTarget::Coordinate, card.average->output);
 }

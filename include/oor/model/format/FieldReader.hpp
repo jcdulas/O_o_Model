@@ -25,7 +25,7 @@ class FieldReader
 {
 public:
     FieldReader(const deck::RawCardBlock& block, const deck::RawCard& card, base::DiagnosticSink& sink,
-                std::string_view fileName) noexcept;
+                std::string_view fileName);
     FieldReader(std::span<const FieldValue> fields, const deck::RawCard& card, base::DiagnosticSink& sink,
                 std::string_view fileName);
 
@@ -47,7 +47,8 @@ public:
 #endif
         if (field < 1 || field > slotCount())
             return {};
-        return m_typed ? typedText(field) : m_fields[static_cast<std::size_t>(field - 1)];
+        const std::string_view value = m_typed ? typedText(field) : m_fields[static_cast<std::size_t>(field - 1)];
+        return !value.empty() && value.front() >= 'A' && value.front() <= 'Z' ? currentWord(field, value) : value;
     }
     [[nodiscard]] bool isBlank(int field) const noexcept;
     // Number of the last field that is not blank (0 for an empty card).
@@ -63,7 +64,7 @@ public:
     [[nodiscard]] double requiredReal(int field, const char* name);
     [[nodiscard]] std::optional<double> optionalReal(int field, const char* name);
 
-    // A field that is an integer (an ID) or a real (an angle): THETA/MCID. Blank gives nullopt.
+    // A field that is an integer (an ID) or a real (an angle): materialAngle/MCID. Blank gives nullopt.
     [[nodiscard]] std::optional<std::variant<std::int32_t, double>> integerOrReal(int field, const char* name);
 
     // A text value occupies its first internal slot; remaining slots in its declared span are padding.
@@ -96,6 +97,9 @@ public:
 
 private:
     [[nodiscard]] std::string_view typedText(int field) const;
+    // The word of a field, where a card type named by its former name gets the one it has now (FormerNames.hpp).
+    [[nodiscard]] std::string_view currentWord(int field, std::string_view word) const;
+    void warnOfFormerName(std::string_view former) const;
     [[nodiscard]] const FieldValue* typedValue(int field) const noexcept;
     [[nodiscard]] base::SourceLocation location(const char* name) const;
     void noteDigits(int field, std::string_view value);

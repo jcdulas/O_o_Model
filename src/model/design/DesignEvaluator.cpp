@@ -17,7 +17,8 @@ namespace
 constexpr double NOT_A_NUMBER = std::numeric_limits<double>::quiet_NaN();
 
 // The values of the variables a design point gives: the independent ones as the point has them, the dependent ones from
-// their DesignVarLink (DDVID = C0 + CMULT * the sum of Ci * IDVi). A value given for a dependent variable is ignored.
+// their DesignVarLink (dependentVarId = constant0 + multiplier * the sum of Ci * independentIds<i>). A value given for
+// a dependent variable is ignored.
 std::vector<double> variableValues(const DesignModel& design, const DesignPoint& point)
 {
     std::vector<double> values = point.values;

@@ -19,9 +19,9 @@ struct RotordynamicParamsFormat
 };
 
 // All the RotordynamicParams cards. The ID is a set ID shared by the RotordynamicParams cards (IdSpace::Group): all the
-// cards of a RID are analysed together. The reference rotor REFROTR is a Rotor reference (a RotorLineNodes,
-// RotorModel3D, RotorAxisym or RotorSuperelement) when ROTRSEID is 0; a rotor of another superelement is a card of that
-// part and is not looked up.
+// cards of an id are analysed together. The reference rotor referenceRotorId is a Rotor reference (a RotorLineNodes,
+// RotorModel3D, RotorAxisym or RotorSuperelement) when rotorSuperelementId is 0; a rotor of another superelement is a
+// card of that part and is not looked up.
 class RotordynamicParamsTable final : public TypedTable<RotordynamicParamsTable, RotordynamicParamsCard>
 {
 public:

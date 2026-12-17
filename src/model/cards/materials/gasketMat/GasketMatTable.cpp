@@ -23,7 +23,7 @@ constexpr const char* UNLOADING_NAMES[GasketMatCard::UNLOADING_TABLES] = {
     "unloadingTableId1", "unloadingTableId2", "unloadingTableId3", "unloadingTableId4", "unloadingTableId5",
     "unloadingTableId6", "unloadingTableId7", "unloadingTableId8", "unloadingTableId9", "unloadingTableId10"};
 
-// Shows a table field that may be blank to the visitor: a TableStress1 when it holds an ID, nothing when it is 0.
+// Shows a table field that may be blank to the visitor: a TableStress when it holds an ID, nothing when it is 0.
 void visitOptionalTable(ReferenceVisitor& visitor, const char* name, std::uint32_t row, Column<base::EntityId>& column)
 {
     const base::EntityId id = column.get(row);
@@ -78,7 +78,7 @@ std::optional<CardProblem> GasketMatFormat::check(const GasketMatCard& card)
             return CardProblem{"card.bad-id", std::string(CardProblem::FIELD) + " must not be negative",
                                UNLOADING_NAMES[index]};
     }
-    // YPRS, EPL and GPL are not zero.
+    // yieldPressure, tensileModulus and transverseShearModulus are not zero.
     if (card.yieldPressure == 0.0 || !std::isfinite(card.yieldPressure))
         return CardProblem{"card.bad-value", std::string(CardProblem::FIELD) + " must not be zero", "yieldPressure"};
     if (card.tensileModulus == 0.0 || !std::isfinite(card.tensileModulus))
@@ -202,7 +202,7 @@ void GasketMatTable::visitReferences(std::uint32_t row, ReferenceVisitor& visito
     if (unloading != before)
         m_unloadingTableIds.set(row, unloading);
     // The tables of the yield pressure, the tensile modulus, the transverse shear modulus and the initial gap are
-    // TableStress1 tables too; a blank one (0) names nothing.
+    // TableStress tables too; a blank one (0) names nothing.
     visitOptionalTable(visitor, "yieldPressureTableId", row, m_yieldPressureTableId);
     visitOptionalTable(visitor, "tensileModulusTableId", row, m_tensileModulusTableId);
     visitOptionalTable(visitor, "transverseShearModulusTableId", row, m_transverseShearModulusTableId);

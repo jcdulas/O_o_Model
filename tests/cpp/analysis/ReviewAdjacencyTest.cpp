@@ -22,9 +22,9 @@ using oor::testing::readModelText;
 TEST_CASE("the triangular free faces of a hexahedron collapsed to a wedge keep the outward order",
           "[analysis][adjacency]")
 {
-    // A SolidHexa with G3 = G4 and G7 = G8: a wedge between the triangles z = 0 (grid points 1, 2, 3) and z = 1 (grid
-    // points 7, 6, 5 above them). The IDs are such that neither triangle is outward in increasing order: 1 2 3 turns
-    // towards +z (inward for the bottom), 5 6 7 towards -z (inward for the top).
+    // A SolidHexa with node3 = node4 and node7 = node8: a wedge between the triangles z = 0 (grid points 1, 2, 3) and z
+    // = 1 (grid points 7, 6, 5 above them). The IDs are such that neither triangle is outward in increasing order: 1 2
+    // 3 turns towards +z (inward for the bottom), 5 6 7 towards -z (inward for the top).
     const std::map<base::EntityId, base::Vec3> points = {{1, {0.0, 0.0, 0.0}}, {2, {1.0, 0.0, 0.0}},
                                                          {3, {0.0, 1.0, 0.0}}, {7, {0.0, 0.0, 1.0}},
                                                          {6, {1.0, 0.0, 1.0}}, {5, {0.0, 1.0, 1.0}}};
@@ -44,11 +44,12 @@ TEST_CASE("the triangular free faces of a hexahedron collapsed to a wedge keep t
     model.add<SolidHexaTable>(card);
 
     const FreeFaces faces = MeshAdjacency::freeFaces(model);
-    // The two triangles and three quadrilaterals; the side G3 G4 G8 G7 is a line and no face.
+    // The two triangles and three quadrilaterals; the side node3 node4 node8 node7 is a line and no face.
     REQUIRE(faces.nodes.size() == 5);
     REQUIRE(faces.elements.size() == 5);
     using Face = std::array<base::EntityId, 4>;
-    // The bottom is G1 G4 G3 G2 and the top G5 G6 G7 G8, each with its repeated grid point once.
+    // The bottom is node1 node4 node3 node2 and the top node5 node6 node7 node8, each with its repeated grid point
+    // once.
     CHECK(std::find(faces.nodes.begin(), faces.nodes.end(), Face{1, 3, 2, 0}) != faces.nodes.end());
     CHECK(std::find(faces.nodes.begin(), faces.nodes.end(), Face{7, 6, 5, 0}) != faces.nodes.end());
 

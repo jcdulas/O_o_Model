@@ -8,7 +8,7 @@
 namespace oor::model
 {
 
-// TYPE: the direction of a BeamDistributedLoad load. F is a force and M a moment; X, Y, Z is the axis in the basic
+// kind: the direction of a BeamDistributedLoad load. F is a force and M a moment; xCoord, Y, Z is the axis in the basic
 // coordinate system, and an E at the end puts the axis in the element coordinate system.
 enum class BarLoadType : std::uint8_t
 {
@@ -26,8 +26,9 @@ enum class BarLoadType : std::uint8_t
     MZE
 };
 
-// SCALE: how X1 and X2 are measured along the element axis: LE actual lengths, FR fractions of the length; PR
-// (projected) measures the length of a distributed load projected on the axis it acts along.
+// scaleFactor: how xCoord1 and xCoord2 are measured along the element axis: ActualLength actual lengths,
+// FractionalLength fractions of the length; PR (projected) measures the length of a distributed load projected on the
+// axis it acts along.
 enum class BarLoadScale : std::uint8_t
 {
     LE,
@@ -38,11 +39,11 @@ enum class BarLoadScale : std::uint8_t
 
 // One BeamDistributedLoad card: a concentrated or distributed load on a Bar2, Beam2 or CurvedBeam2 element.
 //
-// Card layout: BeamDistributedLoad  SID  EID  TYPE  SCALE  X1  P1  X2  P2
-// A blank X2 is X1 (blank X2 or X2 = X1 is a concentrated load P1 at X1): X2 is stored resolved and
-// always written. A blank P2 stays blank on the card (written back blank) and is taken as P1, also when X2 is given:
-// a uniform load P1 from X1 to X2. A load that falls linearly from P1 to nothing is written with P2 = 0.
-// effectiveP2() is the value the loads are made with.
+// Record: BeamDistributedLoad;id;elemId;kind;scaleFactor;xCoord1;pressure1;xCoord2;pressure2
+// A blank xCoord2 is xCoord1 (blank xCoord2 or xCoord2 = xCoord1 is a concentrated load pressure1 at xCoord1): xCoord2
+// is stored resolved and always written. A blank pressure2 stays blank on the card (written back blank) and is taken as
+// pressure1, also when xCoord2 is given: a uniform load pressure1 from xCoord1 to xCoord2. A load that falls linearly
+// from pressure1 to nothing is written with pressure2 = 0. effectiveP2() is the value the loads are made with.
 struct BeamDistributedLoadCard
 {
     base::EntityId id = 0;
@@ -55,8 +56,8 @@ struct BeamDistributedLoadCard
     std::optional<double> pressure2; // none: the field is blank
 
     [[nodiscard]] bool isConcentrated() const noexcept { return xCoord2 == xCoord1; }
-    // The P2 the loads are made with: the value given, else P1 (a uniform load; at a concentrated load P2 plays no
-    // part).
+    // The pressure2 the loads are made with: the value given, else pressure1 (a uniform load; at a concentrated load
+    // pressure2 plays no part).
     [[nodiscard]] double effectiveP2() const noexcept { return pressure2.value_or(pressure1); }
     [[nodiscard]] bool isFractional() const noexcept
     {

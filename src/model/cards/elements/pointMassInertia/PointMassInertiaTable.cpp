@@ -88,7 +88,7 @@ void PointMassInertiaTable::keepRows(const std::vector<std::uint32_t>& rows)
 void PointMassInertiaTable::visitReferences(std::uint32_t row, ReferenceVisitor& visitor)
 {
     m_node.set(row, visitor.visit("node", ReferenceTarget::Node, m_node.get(row)));
-    // CID 0 is the basic system and CID -1 means "coordinates in the basic system": neither refers to a card.
+    // frameId 0 is the basic system and frameId -1 means "coordinates in the basic system": neither refers to a card.
     if (const base::EntityId frameId = m_frameId.get(row); frameId > 0)
         m_frameId.set(row, visitor.visit("frameId", ReferenceTarget::Coordinate, frameId));
 }

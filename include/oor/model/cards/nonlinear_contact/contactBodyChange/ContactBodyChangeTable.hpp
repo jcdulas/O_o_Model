@@ -22,9 +22,9 @@ struct ContactBodyChangeFormat
 };
 
 // All the ContactBodyChange cards. Several cards may have the same ID (a body may be entered more than once):
-// IdSpace::Group, category Other. The bodies are references to ContactBody and ContactBody1 cards, the ends of the
-// ranges to grid points that may not exist (they are the ends of a range). The ranges are one CSR column of (body, N1,
-// N2, INC) rows.
+// IdSpace::Group, category Other. The bodies are references to ContactBody and ContactBodyWithParams cards, the ends of
+// the ranges to grid points that may not exist (they are the ends of a range). The ranges are one CSR column of (body,
+// firstNode, lastNode, increment) rows.
 class ContactBodyChangeTable final : public TypedTable<ContactBodyChangeTable, ContactBodyChangeCard>
 {
 public:

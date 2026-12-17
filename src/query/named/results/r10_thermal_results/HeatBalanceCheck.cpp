@@ -144,7 +144,8 @@ public:
     {
         std::vector<TableRef> tables = context.tables(results::ResultKind::ThermalLoads, false);
         if (tables.empty())
-            return {0, "the result file has no applied heat load table (output of OLOAD was not requested)"};
+            return {0,
+                    "the result file has no applied heat load table (output of AppliedLoadOutput was not requested)"};
         sortTables(tables);
         TotalSet local;
         for (const TableRef& ref : tables)
@@ -164,7 +165,7 @@ public:
         Outcome outcome;
         bool anyTable = false;
         TotalSet local;
-        for (const char* name : {"HeatSurfaceSide", "HeatSurfaceNodes", "HeatSurfaceProperty"})
+        for (const char* name : {"HeatSurfaceSide", "HeatSurfaceNodes", "HeatSurfacePointOrLine"})
         {
             std::vector<TableRef> tables = context.elementTables(results::ResultKind::HeatFlows, name, false);
             sortTables(tables);
@@ -182,10 +183,11 @@ public:
     }
 };
 
-// The heat load cards (HeatFluxSurfaceLoad1, HeatFluxNodalLoad2, HeatFluxBoundaryLoad3, HeatFluxNodeSetLoad,
-// HeatVolumeSourceLoad, HeatFluxVectorLoad) the LOAD command of a subcase selects: the power they put into their
-// targets, added (`heatLoadsTable`). It is the way of a steady-state analysis whose result file has no table of the
-// applied heat: the load of a transient analysis is a function of time (TLOADi) that the cards do not give as a number.
+// The heat load cards (HeatFluxUniformLoad, HeatFluxNodalLoad, HeatFluxControlledLoad, HeatFluxNodeSetLoad,
+// HeatVolumeSourceLoad, HeatFluxVectorLoad) the StaticLoadSelection command of a subcase selects: the power they put
+// into their targets, added (`heatLoadsTable`). It is the way of a steady-state analysis whose result file has no table
+// of the applied heat: the load of a transient analysis is a function of time (TransientTableLoad or
+// TransientFormulaLoad) that the cards do not give as a number.
 class HeatLoadCardsProvider final : public HeatProvider
 {
 public:
@@ -228,7 +230,7 @@ public:
             note(ref);
         for (const TableRef& ref : context.tables(results::ResultKind::ConstraintHeat, false))
             note(ref);
-        for (const char* element : {"HeatSurfaceSide", "HeatSurfaceNodes", "HeatSurfaceProperty"})
+        for (const char* element : {"HeatSurfaceSide", "HeatSurfaceNodes", "HeatSurfacePointOrLine"})
         {
             for (const TableRef& ref : context.elementTables(results::ResultKind::HeatFlows, element, false))
                 note(ref);
@@ -237,7 +239,8 @@ public:
             return {
                 0,
                 transient
-                    ? "the analysis is transient: its heat loads are functions of time (TLOADi), which the "
+                    ? "the analysis is transient: its heat loads are functions of time (TransientTableLoad or "
+                      "TransientFormulaLoad), which the "
                       "cards do not give as one number"
                     : "the result file has no temperature, constraint heat or heat flow table to say which subcase to "
                       "take the loads of"};
@@ -257,8 +260,8 @@ public:
                                                 : std::nullopt;
             if (!set)
             {
-                reason =
-                    "subcase " + std::to_string(item.subcase) + " has no LOAD command in the Case Control of the model";
+                reason = "subcase " + std::to_string(item.subcase) +
+                         " has no StaticLoadSelection command in the Case Control of the model";
                 continue;
             }
             const std::vector<HeatLoad> loads = computeHeatLoads(
@@ -266,7 +269,7 @@ public:
             if (loads.empty())
             {
                 reason = "the set " + std::to_string(*set) + " of subcase " + std::to_string(item.subcase) +
-                         " has no heat load card (HeatFluxSurfaceLoad1, HeatFluxNodalLoad2, HeatFluxBoundaryLoad3, "
+                         " has no heat load card (HeatFluxUniformLoad, HeatFluxNodalLoad, HeatFluxControlledLoad, "
                          "HeatFluxNodeSetLoad, HeatVolumeSourceLoad, HeatFluxVectorLoad)";
                 continue;
             }
@@ -331,7 +334,7 @@ protected:
         TotalSet constraint;
         const auto sumFlows = [&](const std::vector<std::string>& names, TotalSet& into)
         {
-            for (const char* element : {"HeatSurfaceSide", "HeatSurfaceNodes", "HeatSurfaceProperty"})
+            for (const char* element : {"HeatSurfaceSide", "HeatSurfaceNodes", "HeatSurfacePointOrLine"})
             {
                 std::vector<TableRef> tables = context.elementTables(results::ResultKind::HeatFlows, element, false);
                 sortTables(tables);
@@ -450,7 +453,7 @@ private:
             "terms; `balanced` is true when it is within `tolerance`. The applied heat comes from the applied-load "
             "table, else "
             "from the applied flux of the surface elements, else, for a steady-state subcase, from the heat load cards "
-            "its LOAD "
+            "its LoadCombination "
             "command selects (the power of `heatLoadsTable`; `appliedSource` says which). A transient analysis "
             "stores heat in the materials, which is not a term "
             "here: only a "

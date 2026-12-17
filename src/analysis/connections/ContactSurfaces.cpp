@@ -153,7 +153,7 @@ base::Vec3 areaNormalOf(const ContactFace& face) noexcept
     return base::Vec3{};
 }
 
-// The offset ZOFFS of a shell card (format reference ShellQuad4 and the other shells: the distance from the grid points
+// The offset of a shell card (ShellQuad4 and the other shells: the distance from the grid points
 // to the reference plane of the element along its normal); 0 for a shell that has none.
 double offsetOf(const model::Model& model, model::CardLocation location)
 {
@@ -173,11 +173,11 @@ double offsetOf(const model::Model& model, model::CardLocation location)
 }
 
 // Where the plies of a laminate stand across its thickness: the distance from the reference plane of the element (the
-// plane its offset ZOFFS gives) to the middle of the stack. format reference CompProp and CompPropGlobal: Z0 is the
-// distance from the reference plane to the bottom surface, -T/2 by default (the laminate centred on its plane); a
-// laminate maintained at the outer mould line has Z0 = 0 and stands entirely on the side of the normal. 0 for any other
-// property. The library's assumption, which the model glued_contact/glued_pcomp_z0.oos exercises: contact places the
-// skins of a laminate on its plies, as its stiffness does. One value per property.
+// plane its offset gives) to the middle of the stack. The format of CompProp and CompPropGlobal: bottomOffset is
+// the distance from the reference plane to the bottom surface, -T/2 by default (the laminate centred on its plane); a
+// laminate maintained at the outer mould line has bottomOffset = 0 and stands entirely on the side of the normal. 0 for
+// any other property. The library's assumption, which the model glued_contact/glued_composite_offset.oos exercises:
+// contact places the skins of a laminate on its plies, as its stiffness does. One value per property.
 class LaminateCentres
 {
 public:
@@ -654,11 +654,11 @@ std::optional<SurfaceHit> ContactSurface::meet(const ContactSurface& from, std::
     const base::Vec3& gridPoint = from.points()[index];
     const SurfaceDirection& direction = from.directions()[index];
     const NodeSkin& skin = from.skins()[index];
-    // The point on the mid surface of its shells (ZOFFS), and half its thickness when it counts.
+    // The point on the mid surface of its shells (offset), and half its thickness when it counts.
     const base::Vec3 point = gridPoint + skin.offset;
     const double ownHalf = fromSkins.withThickness ? skin.halfThickness : 0.0;
     const double reach = std::max(zone.outside, zone.inside) + ownHalf + m_largestReach;
-    // A point of shells meets a solid face by the point of its skin (the the solver rule): ZOFFS along its vertex
+    // A point of shells meets a solid face by the point of its skin (the solver rule): offset along its vertex
     // normal.
     const bool onSkin = zone.surfacePoints && skin.halfThickness > 0.0 && base::norm(skin.vertexNormal) > 0.0;
     const double alongNormal = base::dot(skin.offset, skin.vertexNormal);

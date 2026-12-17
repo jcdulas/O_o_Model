@@ -1,6 +1,6 @@
-// The sets a LOAD combination reaches and the loads of a set's own cards: with the factors of the
-// LOAD entries on the way, the own loads of the sets reached are the expansion of the combination, to the bit (the
-// cards of its own of a set that also holds a LOAD entry with the scale 1).
+// The sets a LoadCombination reaches and the loads of a set's own cards: with the factors of the
+// LoadCombination entries on the way, the own loads of the sets reached are the expansion of the combination, to the
+// bit (the cards of its own of a set that also holds a LoadCombination entry with the scale 1).
 
 #include "oor/analysis/components/LoadSets.hpp"
 #include "oor/model/cards/loads/gravityLoad/GravityLoadTable.hpp"
@@ -20,9 +20,9 @@ using oor::testing::readModelText;
 namespace
 {
 
-// Sets 1 (two FORCE), 2 (a ShellPressureLoad range) and 3 (a GravityLoad); LOAD 10 of sets 1 and 2, LOAD 20 of LOAD 10
-// and set 3 (nested), LOAD 30 that reaches set 1 twice, LOAD 40 whose set holds a PointForceLoad of its own, LOAD 50
-// and 51 a cycle.
+// Sets 1 (two PointForceLoad), 2 (a ShellPressureLoad range) and 3 (a GravityLoad); LoadCombination 10 of sets 1 and 2,
+// LoadCombination 20 of LoadCombination 10 and set 3 (nested), LoadCombination 30 that reaches set 1 twice,
+// LoadCombination 40 whose set holds a PointForceLoad of its own, LoadCombination 50 and 51 a cycle.
 const char* const DECK =
     "[model]\n"
     "IsoMat;1;2.E+5;;0.3\n"
@@ -52,7 +52,7 @@ bool sameBits(double left, double right)
 
 } // namespace
 
-TEST_CASE("The sets a nested LOAD reaches, with the factors of the expansion", "[analysis][loads]")
+TEST_CASE("The sets a nested LoadCombination reaches, with the factors of the expansion", "[analysis][loads]")
 {
     const model::Model model = readModelText(DECK);
     const analysis::LoadSetIndex index(model);
@@ -61,8 +61,8 @@ TEST_CASE("The sets a nested LOAD reaches, with the factors of the expansion", "
     CHECK(sets[0].sid == 1);
     CHECK(sets[1].sid == 2);
     CHECK(sets[2].sid == 3);
-    // factor: the factors on the way without the S of LOAD 20, as loadCombinationsTable multiplies them; scale: every
-    // factor, in the order of the expansion
+    // factor: the factors on the way without the S of LoadCombination 20, as loadCombinationsTable multiplies them;
+    // scale: every factor, in the order of the expansion
     CHECK(sameBits(sets[0].factor, ((1.0 * 2.2) * 0.7) * 0.1));
     CHECK(sameBits(sets[0].scale, ((1.0 * 1.1) * 2.2) * 0.7 * 0.1));
     CHECK(sameBits(sets[2].factor, -1.3));
@@ -76,7 +76,7 @@ TEST_CASE("The own loads of the sets reached, scaled, are the expansion", "[anal
     for (const base::EntityId sid : {10, 20, 30, 40})
     {
         const std::vector<analysis::ElementaryLoad> expanded = analysis::LoadSets::expand(model, index, sid);
-        // a set with cards of its own besides its LOAD entry (40) brings them with the scale 1
+        // a set with cards of its own besides its LoadCombination entry (40) brings them with the scale 1
         std::vector<analysis::ElementaryLoad> made = analysis::LoadSets::ownLoads(model, index, sid);
         for (const analysis::ReachedSet& set : analysis::LoadSets::reachedSets(model, index, sid))
         {
@@ -90,7 +90,7 @@ TEST_CASE("The own loads of the sets reached, scaled, are the expansion", "[anal
         }
         REQUIRE(made.size() == expanded.size());
         // the same cards with the same scales; the order differs from the expansion's only where a set holds cards of
-        // its own besides a LOAD entry (LOAD 40)
+        // its own besides a LoadCombination entry (LoadCombination 40)
         const auto key = [](const analysis::ElementaryLoad& load)
         { return std::tuple(load.card.table, load.card.row, load.sourceSid, load.scale); };
         std::vector<std::tuple<std::uint16_t, std::uint32_t, base::EntityId, double>> left;
@@ -120,16 +120,17 @@ TEST_CASE("A set reached twice is listed twice; the own cards of a combination's
     CHECK(own[0].sid == 3);
     CHECK(sameBits(own[0].factor, 1.0 * 0.5));
     CHECK(sameBits(own[0].scale, (1.0 * 2.0) * 0.5));
-    CHECK(analysis::LoadSets::ownLoads(model, index, 40).size() == 1); // its FORCE
+    CHECK(analysis::LoadSets::ownLoads(model, index, 40).size() == 1); // its PointForceLoad
 }
 
-TEST_CASE("A cycle of LOAD entries stops where it closes; a set of its own reaches itself", "[analysis][loads]")
+TEST_CASE("A cycle of LoadCombination entries stops where it closes; a set of its own reaches itself",
+          "[analysis][loads]")
 {
     const model::Model model = readModelText(DECK);
     const analysis::LoadSetIndex index(model);
     const std::vector<analysis::ReachedSet> cycle = analysis::LoadSets::reachedSets(model, index, 50);
     REQUIRE(cycle.size() == 2);
-    CHECK(cycle[0].sid == 2); // through LOAD 51
+    CHECK(cycle[0].sid == 2); // through LoadCombination 51
     CHECK(cycle[1].sid == 1);
     const std::vector<analysis::ReachedSet> alone = analysis::LoadSets::reachedSets(model, index, 1);
     REQUIRE(alone.size() == 1);

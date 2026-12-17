@@ -12,22 +12,21 @@ namespace oor::model
 // motions and general controllers of a trim), which the user defined forces of an AeroDownwash, AeroForceVector or
 // AeroPressureVector card are evaluated at.
 //
-// Card layout: AeroControlVector  ID  (fields 2 to 8 blank)
-//                                LABEL1  UX1  LABEL2  UX2  -etc.-
+// Record: AeroControlVector;id;<variables: label;controlValue>
 // The first line holds the ID alone. The pairs of a label and a magnitude start on the continuation line, in field 9,
 // two fields to a pair and four pairs to a line, with no limit; the card refuses a value in fields 2 to 8 (the format
 // draws them blank) and a pair with only one of its two fields. There may be no pair: a variable that no pair names is
-// 0.0. A label is the LABEL of an AeroControlSurface, AeroRigidTrimVariable or AeroController, or INTERCPT, the word
+// 0.0. A label is the labels of an AeroControlSurface, AeroRigidTrimVariable or AeroController, or Intercept, the word
 // that scales the intercept aerodynamics (it is a name like the others, the card does not single it out). The labels
 // are kept as written and compared without regard to the case by a check between cards. The same label may be given
-// more than once: the format reference says that several magnitudes of one controller are listed that way.
+// more than once: the format says that several magnitudes of one controller are listed that way.
 //
-// The ID is referenced by the Case Control command AEUXREF and by the UXID field of an AeroDownwash, AeroForceVector or
-// AeroPressureVector card (ReferenceTarget::ControlVector).
+// The ID is referenced by the Case Control command AeroReferenceControlVector and by the controlVectorId field of an
+// AeroDownwash, AeroForceVector or AeroPressureVector card (ReferenceTarget::ControlVector).
 struct AeroControlVectorCard
 {
     base::EntityId id = 0;
-    std::vector<LabeledValue> variables; // the label and the magnitude (UX) of each variable
+    std::vector<LabeledValue> variables; // the label and the magnitude (values) of each variable
 
     [[nodiscard]] bool operator==(const AeroControlVectorCard&) const noexcept = default;
 };

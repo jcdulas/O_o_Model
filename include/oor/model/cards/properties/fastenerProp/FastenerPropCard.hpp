@@ -9,12 +9,13 @@ namespace oor::model
 
 // One FastenerProp card: the property of a fastener element (Fastener).
 //
-// Card layout:
-//   FastenerProp  PID  D  MCID  MFLAG  KT1  KT2  KT3  KR1
-//                 KR2  KR3  MASS  GE  ALPHA TREF COINL
+// Record: FastenerProp;id;diameter;matFrameId;absoluteFrame;translationalStiffness1;translationalStiffness2;
+//     translationalStiffness3;rotationalStiffness1;rotationalStiffness2;rotationalStiffness3;mass;structuralDamping;
+//     alphaCoefficient;referenceTemperature;coincidentLength
 //
-// MCID is the element stiffness coordinate system (-1, the default, is none); MFLAG says whether it is relative (0) or
-// absolute (1). The translational stiffnesses KT1 to KT3 are required, the rotational ones are 0.0 when blank.
+// matFrameId is the element stiffness coordinate system (-1, the default, is none); absoluteFrame says whether it is
+// relative (0) or absolute (1). The translational stiffnesses translationalStiffness1 to translationalStiffness3 are
+// required, the rotational ones are 0.0 when blank.
 struct FastenerPropCard
 {
     static constexpr base::EntityId NO_FRAME = -1;
@@ -22,7 +23,7 @@ struct FastenerPropCard
     base::EntityId id = 0;
     double diameter = 0.0; // diameter of the fastener
     base::EntityId matFrameId = NO_FRAME;
-    int absoluteFrame = 0; // 0: MCID is relative, 1: absolute
+    int absoluteFrame = 0; // 0: matFrameId is relative, 1: absolute
     std::array<double, 3> translationalStiffness = {};
     std::array<double, 3> rotationalStiffness = {};
     double mass = 0.0;                 // lumped mass of the fastener

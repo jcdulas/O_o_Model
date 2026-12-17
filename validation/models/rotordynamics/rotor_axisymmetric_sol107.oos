@@ -1,17 +1,17 @@
 [executive]
 # ============================================================================
-# O_o_Model test model: axisymmetric harmonic rotor (ROTORAX)
+# O_o_Model test model: axisymmetric harmonic rotor (RotorAxisym)
 #
 # Covers:
-#   - cards: ROTORAX
+#   - cards: RotorAxisym
 #   - solution: SOL 107 (direct complex eigenvalues with gyroscopic effects)
-#   - outputs: eigenvectors: complex real/imaginary, SORT1
+#   - outputs: eigenvectors: complex real/imaginary, SortByPoint
 # Run notes:
 #   - rotor 30 is a 2D axisymmetric model in the basic x-y plane (x radial, y
-#     the spin axis): CQUADX on PAXSYMH with the harmonic 1, a solid shaft of
-#     radius 10 and a disk of radius 60 at mid-length; ROTORAX lists its
+#     the spin axis): AxisymQuad9 on AxisymHarmonicProp with the harmonic 1, a solid shaft of
+#     radius 10 and a disk of radius 60 at mid-length; RotorAxisym lists its
 #     elements and its axis grid points
-#   - grounded bearings (CBUSH) at the axis points of the shaft ends; RGYRO =
+#   - grounded bearings (Bushing) at the axis points of the shaft ends; RotordynamicSelection =
 #     600: asynchronous at 3000 rpm
 # Written for this project, to exercise the reader.
 # How to run it, what to bring back: validation/models/README.md.
@@ -43,14 +43,14 @@ Node;5004;;0.;300.;0.
 Node;5014;;10.;300.;0.
 Node;5021;;60.;140.;0.
 Node;5022;;60.;160.;0.
-AxisymQuad;5101;7;5001;5011;5012;5002
-AxisymQuad;5102;7;5002;5012;5013;5003
-AxisymQuad;5103;7;5003;5013;5014;5004
-AxisymQuad;5104;7;5012;5021;5022;5013
+AxisymQuad9;5101;7;5001;5011;5012;5002
+AxisymQuad9;5102;7;5002;5012;5013;5003
+AxisymQuad9;5103;7;5003;5013;5014;5004
+AxisymQuad9;5104;7;5012;5021;5022;5013
 RotorAxisym;30;Elements;5101;Through;5104
 RotorAxisym;30;Node;5001;5002;5003;5004
 # Bearings at the axis points of the shaft ends.
-BushProp;3;Stiffness;1.E+4;1.E+3;1.E+4;;;;Damping;1.;;1.
+BushingProp;3;Stiffness;1.E+4;1.E+3;1.E+4;;;;Damping;1.;;1.
 Bushing;5201;3;5001;;;;;;0
 Bushing;5202;3;5004;;;;;;0
 RotorRelativeSpin;30;5001;5004;RevolutionsPerMinute;;1.

@@ -9,14 +9,12 @@ namespace oor::model
 // of freedom (the pressure) with a two-dimensional location. The card needs an AcousticSlotControl card in the deck,
 // which is a rule between cards.
 //
-// Card layout:
-//   AcousticSlotFluidPoint  ID  R  Z
+// Record: AcousticSlotFluidPoint;id;radius;zCoord
 //
-// The ID is a number below 1000000 in the node ID space (unique with respect to the scalar,
-// structural, fluid and extra points). R is the radial location in the basic system (above zero) and Z the axial one.
-// For plotting the R location is the basic X coordinate and the Z location the basic Y coordinate (a geometry
-// rule that is not the card's). The grid points on the slot boundaries are AcousticSlotSurfacePoint cards, not
-// AcousticSlotFluidPoint.
+// The ID is a number below 1000000 in the node ID space (unique with respect to the scalar, structural, fluid and extra
+// points). radius is the radial location in the basic system (above zero) and zCoord the axial one. For plotting the
+// radius location is the basic X coordinate and the zCoord location the basic Y coordinate (a geometry rule that is not
+// the card's). The grid points on the slot boundaries are AcousticSlotSurfacePoint cards, not AcousticSlotFluidPoint.
 struct AcousticSlotFluidPointCard
 {
     base::EntityId id = 0;
