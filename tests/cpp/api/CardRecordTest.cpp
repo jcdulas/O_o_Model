@@ -1,3 +1,4 @@
+#include "oor/api/CardEdits.hpp"
 #include "oor/api/CardTables.hpp"
 #include "oor/model/core/Model.hpp"
 #include "oor/query/QueryErrors.hpp"
@@ -5,7 +6,9 @@
 
 #include <catch2/catch_test_macros.hpp>
 
+#include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 // A refused word is reported with the words the reader takes: each of them, written in its place, is accepted.
@@ -94,6 +97,49 @@ TEST_CASE("the forms of a record give its fields in the order a model file write
     REQUIRE(laminate.size() == 1);
     REQUIRE(laminate[0].repeated.size() == 1);
     CHECK(laminate[0].repeated[0].size() == 4);
+    CHECK(laminate[0].groups[0].count == api::CardRecordCount::ToTheEnd);
 
     CHECK_THROWS_AS(api::cardRecordForms("NoSuchCard"), query::QueryError);
+}
+
+TEST_CASE("the forms of a record say where it writes a number of entries", "[api]")
+{
+    // RigidInterpolation;5;5;123456;1;1.;123;4;1;2;3;4: one term, its weight and components, four grid points.
+    const std::vector<api::CardRecordForm> average = api::cardRecordForms("RigidInterpolation");
+    REQUIRE(average.size() == 1);
+    REQUIRE(average[0].groups.size() == 1);
+    const api::CardRecordGroup& terms = average[0].groups[0];
+    CHECK(terms.name == "terms");
+    CHECK(terms.fields == std::vector<std::string>{"weight", "components"});
+    CHECK(terms.count == api::CardRecordCount::Given);
+    CHECK(terms.listFields == std::vector<std::string>{"node"});
+    REQUIRE(average[0].sectionForms.size() == 2);
+    CHECK(average[0].sectionForms[0].key == "DependentDofs");
+    CHECK(average[0].sectionForms[0].listFields == std::vector<std::string>{"dependentNode", "dependentComponents"});
+    CHECK(average[0].sectionForms[1].fields == std::vector<std::string>{"alphaCoefficient", "referenceTemperature"});
+    CHECK(average[0].sectionForms[1].listFields.empty());
+
+    // A record written from that description is read.
+    const model::Model read = readModelText(
+        "RigidInterpolation;5;5;123456;2;1.;123;2;1;2;0.5;123;1;3;DependentDofs;1;1;3;"
+        "ThermalExpansion;1.e-5;20.\n",
+        false);
+    const auto problem = read.diagnostics().firstError();
+    INFO((problem ? problem->message : std::string()));
+    CHECK(!problem.has_value());
+}
+
+TEST_CASE("the offset definition is that of the last ModelParams card that gives it", "[api]")
+{
+    const auto deck = api::Deck::createModel();
+    CHECK(api::offsetDefinition(*deck) == "ElemOffsetsOnly");
+    using Field = model::FieldValue;
+    const auto word = [](const char* text) { return Field{Field::Kind::Text, 0, 0., text}; };
+    const auto give = [&](std::vector<Field> fields)
+    { api::insertCard(*deck, {"ModelParams", std::move(fields), std::nullopt, {}}); };
+    give({word("ShearPanelFormulation"), word("HarderShearPanel"), word("OffsetDefinition"),
+          word("LoadRecoveryOffsets")});
+    CHECK(api::offsetDefinition(*deck) == "LoadRecoveryOffsets");
+    give({word("OffsetDefinition"), word("ElemOffsetZ")});
+    CHECK(api::offsetDefinition(*deck) == "ElemOffsetZ");
 }

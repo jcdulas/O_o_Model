@@ -47,6 +47,23 @@ py::capsule capsule(const char* name)
     return result;
 }
 
+// The number of entries of a group as Python has it: "given", the name of a field, a number, or None.
+py::object recordCountOf(const api::CardRecordGroup& group)
+{
+    switch (group.count)
+    {
+    case api::CardRecordCount::Given:
+        return py::str("given");
+    case api::CardRecordCount::ByField:
+        return py::str(group.countField);
+    case api::CardRecordCount::Fixed:
+        return py::int_(group.fixedCount);
+    case api::CardRecordCount::ToTheEnd:
+        break;
+    }
+    return py::none();
+}
+
 py::tuple exportTable(const Table& table, const py::object& requested)
 {
     if (!requested.is_none())
@@ -78,12 +95,12 @@ PYBIND11_MODULE(_native, m)
     auto deck = py::class_<api::Deck, std::shared_ptr<api::Deck>>(m, "Deck", py::module_local());
     bindModelBuilder(deck);
     m.def("create_model", &api::Deck::createModel);
-    deck
-        .def("copy", &api::Deck::copy)
-        .def("set_card_value", [](const api::Deck& d, const std::string& card, std::int32_t id,
-                                  const std::string& field, py::object value) {
-            api::setCardValue(d, card, id, field, py::str(value).cast<std::string>());
-        }, py::arg("card"), py::arg("id"), py::arg("field"), py::arg("value"))
+    deck.def("copy", &api::Deck::copy)
+        .def(
+            "set_card_value",
+            [](const api::Deck& d, const std::string& card, std::int32_t id, const std::string& field, py::object value)
+            { api::setCardValue(d, card, id, field, py::str(value).cast<std::string>()); }, py::arg("card"),
+            py::arg("id"), py::arg("field"), py::arg("value"))
         .def_property_readonly("card_counts",
                                [](const api::Deck& d)
                                {
@@ -101,26 +118,16 @@ PYBIND11_MODULE(_native, m)
                                })
         .def("card_types", &api::cardTypesOf)
         .def(
-            "card_table",
-            [](const api::Deck& d, const std::string& name, const std::vector<std::string>& cols)
-            { return Table{api::cardTable(d, name, cols)}; },
-            py::arg("name"), py::arg("columns") = std::vector<std::string>{})
+            "card_table", [](const api::Deck& d, const std::string& name, const std::vector<std::string>& cols)
+            { return Table{api::cardTable(d, name, cols)}; }, py::arg("name"),
+            py::arg("columns") = std::vector<std::string>{})
         .def("query",
              [workers](const std::shared_ptr<api::Deck>& d, const std::string& name, const py::kwargs& args)
              {
                  auto json = py::module_::import("json").attr("dumps")(args).cast<std::string>();
                  return Table{api::runQueryWithPool(name, d, nullptr, api::argumentsFromJson(name, json), workers->get())};
              })
-        .def_property_readonly("offset_definition",
-                               [](const api::Deck& d)
-                               {
-                                   const auto table = api::cardTable(d, "ModelParams", {"name", "text"});
-                                   std::string result = "ElemOffsetsOnly";
-                                   for (std::int64_t i = 0; i < table->rowCount(); ++i)
-                                       if (table->column("name").textAt(i) == "OffsetDefinition")
-                                           result = table->column("text").textAt(i);
-                                   return result;
-                               })
+        .def_property_readonly("offset_definition", &api::offsetDefinition)
         .def_property_readonly("has_displacement_frames", &api::hasDisplacementFrames)
         .def("displacement_rotations",
              [](const api::Deck& d)
@@ -178,11 +185,37 @@ PYBIND11_MODULE(_native, m)
                 entry["fields"] = form.fields;
                 entry["repeated"] = form.repeated;
                 entry["sections"] = form.sections;
+                py::list groups;
+                for (const api::CardRecordGroup& group : form.groups)
+                {
+                    py::dict description;
+                    description["name"] = group.name;
+                    description["fields"] = group.fields;
+                    description["count"] = recordCountOf(group);
+                    description["list"] = group.listFields;
+                    groups.append(description);
+                }
+                entry["groups"] = groups;
+                py::list sections;
+                for (const api::CardRecordSection& section : form.sectionForms)
+                {
+                    py::dict description;
+                    description["key"] = section.key;
+                    description["fields"] = section.fields;
+                    description["list"] = section.listFields;
+                    sections.append(description);
+                }
+                entry["section_forms"] = sections;
                 forms.append(entry);
             }
             return forms;
         },
         py::arg("name"),
         "The forms of the record of a card type, each with its fields in the order a model file writes them after the "
-        "card name, the fields repeated after them and the key words of its sections.");
+        "card name, the fields repeated after them and the key words of its sections. `groups` gives the repeated "
+        "fields again with their number: `count` is \"given\" when the record writes it before the first entry, the "
+        "name "
+        "of the field that holds it, a fixed number, or None when the entries go on to the end of the record; a "
+        "`list` ends each entry, written as its number of items, then their fields. `section_forms` gives the fields "
+        "and the list of each section.");
 }

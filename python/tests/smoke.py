@@ -88,3 +88,19 @@ with tempfile.TemporaryDirectory() as directory:
 (material,) = oo_model.card_record_forms("IsoMat")
 assert material["fields"][:4] == ["id", "youngsModulus", "shearModulus", "poissonRatio"]
 assert [form["fields"][2] for form in oo_model.card_record_forms("BeamProp")] == ["area", "area"]
+
+# The numbers a record writes before its repeated fields.
+(average,) = oo_model.card_record_forms("RigidInterpolation")
+assert average["groups"] == [{"name": "terms", "fields": ["weight", "components"], "count": "given", "list": ["node"]}]
+assert average["section_forms"][0] == {
+    "key": "DependentDofs", "fields": [], "list": ["dependentNode", "dependentComponents"]}
+(laminate,) = oo_model.card_record_forms("CompProp")
+assert laminate["groups"][0]["count"] is None
+
+# The last ModelParams card that gives the offset definition, among other parameters.
+offsets = oo_model.create_model()
+assert offsets.offset_definition == "ElemOffsetsOnly"
+offsets.add_card("ModelParams", ["ShearPanelFormulation", "HarderShearPanel", "OffsetDefinition", "LoadRecoveryOffsets"])
+assert offsets.offset_definition == "LoadRecoveryOffsets"
+offsets.add_card("ModelParams", ["OffsetDefinition", "ElemOffsetZ"])
+assert offsets.offset_definition == "ElemOffsetZ"

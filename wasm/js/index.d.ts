@@ -368,8 +368,15 @@ export declare class OoModel {
   cardTableColumns(source: string): { stored: string[]; computed: string[] };
   // The fields of a record in the order a model file writes them after the card name (cardTableColumns gives the
   // columns of the table in memory, in another order), the fields repeated after them and the key words of its
-  // sections: one entry per form of the card.
-  cardRecordForms(card: string): { form: string; fields: string[]; repeated: string[][]; sections: string[] }[];
+  // sections: one entry per form of the card. `groups` gives the repeated fields again with their number: `count` is
+  // "given" when the record writes it before the first entry, the name of the field that holds it, a fixed number, or
+  // null when the entries go on to the end of the record; a `list` ends each entry, written as its number of items, then
+  // their fields. `sectionForms` gives the fields and the list of each section, the list written the same way.
+  cardRecordForms(card: string): {
+    form: string; fields: string[]; repeated: string[][]; sections: string[];
+    groups: { name: string; fields: string[]; count: string | number | null; list: string[] }[];
+    sectionForms: { key: string; fields: string[]; list: string[] }[];
+  }[];
   cardTypesOf(deck: Deck, category: "elements" | "properties" | "materials" | "methods" | "loads" | "constraints" |
     "coordinates" | "nodes" | "points"): string[];
   displacementRotations(deck: Deck): Float64Array;

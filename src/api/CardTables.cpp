@@ -4,6 +4,7 @@
 #include "oor/model/cards/nodes/node/NodeTable.hpp"
 #include "oor/model/core/CardRegistry.hpp"
 #include "oor/model/format/CardLayouts.hpp"
+#include "oor/model/parameters/ParameterValues.hpp"
 #include "oor/query/QueryErrors.hpp"
 #include "oor/query/operators/ExecutionContext.hpp"
 #include "oor/query/plan/Query.hpp"
@@ -81,6 +82,34 @@ std::shared_ptr<const query::QueryTable> runSelect(std::shared_ptr<query::ModelS
     return query::Query(std::move(source)).select(std::move(items)).run(context);
 }
 
+std::vector<std::string> namesOf(const std::vector<model::LayoutGroupField>& fields)
+{
+    std::vector<std::string> names; // bounded by the fields of one entry
+    names.reserve(fields.size());
+    for (const model::LayoutGroupField& field : fields)
+        names.push_back(field.name);
+    return names;
+}
+
+// The group as a record writes it. `isLast`: nothing can follow it in the record (model::LayoutGroup).
+CardRecordGroup recordGroupOf(const model::LayoutGroup& group, bool isLast)
+{
+    CardRecordGroup result;
+    result.name = group.name;
+    result.fields = namesOf(group.fields);
+    result.countField = group.countField;
+    result.fixedCount = group.fixedCount;
+    if (!group.countField.empty())
+        result.count = CardRecordCount::ByField;
+    else if (group.fixedCount > 0)
+        result.count = CardRecordCount::Fixed;
+    else
+        result.count = isLast ? CardRecordCount::ToTheEnd : CardRecordCount::Given;
+    if (group.list)
+        result.listFields = namesOf(group.list->fields);
+    return result;
+}
+
 CardRecordForm recordFormOf(const std::string& name, const model::CardLayout& layout)
 {
     CardRecordForm form;
@@ -89,12 +118,11 @@ CardRecordForm recordFormOf(const std::string& name, const model::CardLayout& la
         form.fields.push_back(field.name);
     const auto addGroup = [&](const model::LayoutGroup& group)
     {
-        std::vector<std::string> names;
-        for (const model::LayoutGroupField& field : group.fields)
-            names.push_back(field.name);
-        if (group.list)
-            for (const model::LayoutGroupField& field : group.list->fields)
-                names.push_back(field.name);
+        const bool isLast = form.groups.size() == layout.nextGroups.size() && !layout.sections;
+        form.groups.push_back(recordGroupOf(group, isLast));
+        std::vector<std::string> names = form.groups.back().fields;
+        const std::vector<std::string>& listed = form.groups.back().listFields;
+        names.insert(names.end(), listed.begin(), listed.end());
         form.repeated.push_back(std::move(names));
     };
     if (layout.group)
@@ -103,7 +131,11 @@ CardRecordForm recordFormOf(const std::string& name, const model::CardLayout& la
         addGroup(group);
     if (layout.sections)
         for (const model::LayoutSectionKind& kind : layout.sections->kinds)
+        {
             form.sections.push_back(kind.key);
+            form.sectionForms.push_back(
+                {kind.key, namesOf(kind.fields), kind.list ? namesOf(kind.list->fields) : std::vector<std::string>{}});
+        }
     return form;
 }
 
@@ -166,6 +198,23 @@ std::vector<std::string> cardTypesOf(const Deck& deck, const std::string& catego
     }
     std::sort(names.begin(), names.end());
     return names;
+}
+
+std::string offsetDefinition(const Deck& deck)
+{
+    const std::optional<model::ModelParameter> given = model::modelParameter(*deck.model(), "OffsetDefinition");
+    if (!given)
+        return "ElemOffsetsOnly";
+    switch (given->kind)
+    {
+    case model::ModelParameterKind::Integer:
+        return std::to_string(given->integerValue);
+    case model::ModelParameterKind::Real:
+        return std::to_string(given->realValue);
+    case model::ModelParameterKind::Text:
+        break;
+    }
+    return given->textValue;
 }
 
 bool hasDisplacementFrames(const Deck& deck)

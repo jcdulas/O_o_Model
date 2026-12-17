@@ -713,7 +713,25 @@ val cardTableColumns(const std::string& source)
         });
 }
 
-// cardRecordForms(card): [{form, fields: [...], repeated: [[...]], sections: [...]}].
+// The number of entries of a group as JavaScript has it: "given", the name of a field, a number, or null.
+val recordCountOf(const api::CardRecordGroup& group)
+{
+    switch (group.count)
+    {
+    case api::CardRecordCount::Given:
+        return val("given");
+    case api::CardRecordCount::ByField:
+        return val(group.countField);
+    case api::CardRecordCount::Fixed:
+        return val(group.fixedCount);
+    case api::CardRecordCount::ToTheEnd:
+        break;
+    }
+    return val::null();
+}
+
+// cardRecordForms(card): [{form, fields: [...], repeated: [[...]], sections: [...], groups: [{name, fields, count,
+// list}], sectionForms: [{key, fields, list}]}].
 val cardRecordForms(const std::string& card)
 {
     return guarded(
@@ -730,6 +748,27 @@ val cardRecordForms(const std::string& card)
                 entry.set("fields", textArray(form.fields));
                 entry.set("repeated", repeated);
                 entry.set("sections", textArray(form.sections));
+                val groups = val::array();
+                for (const api::CardRecordGroup& group : form.groups)
+                {
+                    val description = val::object();
+                    description.set("name", group.name);
+                    description.set("fields", textArray(group.fields));
+                    description.set("count", recordCountOf(group));
+                    description.set("list", textArray(group.listFields));
+                    groups.call<void>("push", description);
+                }
+                entry.set("groups", groups);
+                val sections = val::array();
+                for (const api::CardRecordSection& section : form.sectionForms)
+                {
+                    val description = val::object();
+                    description.set("key", section.key);
+                    description.set("fields", textArray(section.fields));
+                    description.set("list", textArray(section.listFields));
+                    sections.call<void>("push", description);
+                }
+                entry.set("sectionForms", sections);
                 result.call<void>("push", entry);
             }
             return result;

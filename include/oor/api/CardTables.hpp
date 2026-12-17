@@ -24,6 +24,36 @@ struct CardTableColumns
     std::vector<std::string> computed;
 };
 
+// How a record says the number of entries of a repeated group.
+enum class CardRecordCount
+{
+    Given,   // the record writes the number just before the first entry
+    ByField, // the value of a fixed field (CardRecordGroup::countField)
+    Fixed,   // always the same number (CardRecordGroup::fixedCount)
+    ToTheEnd // not written: the entries go on to the end of the record
+};
+
+// The fields a record repeats, entry after entry. A list at the end of each entry (the grid points of a term of a
+// RigidInterpolation) is written as its number of items, then the fields of each item.
+struct CardRecordGroup
+{
+    std::string name;
+    std::vector<std::string> fields;
+    CardRecordCount count = CardRecordCount::ToTheEnd;
+    std::string countField;
+    int fixedCount = 0;
+    std::vector<std::string> listFields; // empty when the entries have no list
+};
+
+// A section that may come last in a record: its key word, its fields, then for a list the number of its entries and
+// their fields.
+struct CardRecordSection
+{
+    std::string key; // empty for a section without a key word, whose place is then a blank field
+    std::vector<std::string> fields;
+    std::vector<std::string> listFields; // empty when the section has no list
+};
+
 // One form of the record of a card type in a model file: the names of its fields in the order they are written after
 // the card name, then what may follow them. Most card types have one form, whose name is empty; a card whose fields
 // change with a value (a BeamProp with or without stress points at its end A) has several, in the order they are tried.
@@ -35,6 +65,9 @@ struct CardRecordForm
     std::vector<std::vector<std::string>> repeated;
     // The key words of the sections that may come last (the stations of a beam); empty when there are none.
     std::vector<std::string> sections;
+    // The same groups and sections with the numbers a record writes in them: `repeated` and `sections` give names only.
+    std::vector<CardRecordGroup> groups;
+    std::vector<CardRecordSection> sectionForms;
 };
 
 // The forms of the record of a card type ("ShellQuad4", "BeamProp"). Throws QueryError for a name that is no card type
@@ -55,6 +88,10 @@ struct CardRecordForm
 // The card types of the deck that have live cards, by category: "elements", "properties", "materials", "methods",
 // "loads", "points", "nodes", "coordinates", "constraints" (the other categories are not listed). Sorted by name.
 [[nodiscard]] std::vector<std::string> cardTypesOf(const Deck& deck, const std::string& category);
+
+// The value of the OffsetDefinition parameter of the ModelParams cards, as the last card that gives it writes it:
+// "ElemOffsetsOnly", its default, when none does.
+[[nodiscard]] std::string offsetDefinition(const Deck& deck);
 
 // True when at least one live node uses a non-basic displacement frame.
 [[nodiscard]] bool hasDisplacementFrames(const Deck& deck);

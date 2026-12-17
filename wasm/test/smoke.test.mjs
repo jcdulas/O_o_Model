@@ -379,5 +379,11 @@ test("the forms of a record give its fields in the order a model file writes the
   const forms = oor.cardRecordForms("BeamProp");
   assert.equal(forms.length, 2);
   for (const form of forms) assert.ok(form.sections.length > 0);
+  const [average] = oor.cardRecordForms("RigidInterpolation");
+  assert.deepEqual(average.groups,
+    [{ name: "terms", fields: ["weight", "components"], count: "given", list: ["node"] }]);
+  assert.deepEqual(average.sectionForms[0],
+    { key: "DependentDofs", fields: [], list: ["dependentNode", "dependentComponents"] });
+  assert.equal(oor.cardRecordForms("CompProp")[0].groups[0].count, null);
   assert.throws(() => oor.cardRecordForms("NoSuchCard"));
 });

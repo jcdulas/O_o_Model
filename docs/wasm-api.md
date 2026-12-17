@@ -545,6 +545,37 @@ for form in card_record_forms("BeamProp"):
 auto forms = oor::api::cardRecordForms("BeamProp");
 ```
 
+Some records write a number before the fields they repeat. `groups` gives each repeated group with its `count`: `"given"`
+when the number comes just before the first entry, the name of the field that holds it, a fixed number, or `null` (`None`
+in Python) when the entries go on to the end of the record. A `list` at the end of each entry is written as its number
+of items, then their fields. `sectionForms` (`section_forms` in Python) gives the fields and the list of each section the
+same way, after its key word. The record of a `RigidInterpolation` of one term, of weight 1 on the components 123 of four
+grid points, is `RigidInterpolation;5;5;123456;1;1.;123;4;1;2;3;4`:
+
+**JavaScript / WebAssembly**
+
+```js
+const [form] = oor.cardRecordForms("RigidInterpolation");
+form.fields;          // ["id", "referenceNode", "referenceComponents"]
+form.groups[0];       // { name: "terms", fields: ["weight", "components"], count: "given", list: ["node"] }
+form.sectionForms[0]; // { key: "DependentDofs", fields: [], list: ["dependentNode", "dependentComponents"] }
+```
+
+**Python**
+
+```python
+(form,) = card_record_forms("RigidInterpolation")
+print(form["groups"][0])  # {"name": "terms", "fields": ["weight", "components"], "count": "given", "list": ["node"]}
+deck.add_card("RigidInterpolation", [5, 5, 123456, 1, 1., 123, 4, 1, 2, 3, 4])
+```
+
+**C++20**
+
+```cpp
+const auto form = oor::api::cardRecordForms("RigidInterpolation").front();
+const bool isNumberWritten = form.groups.front().count == oor::api::CardRecordCount::Given; // true
+```
+
 `nodesRows` indexes the rows of `cardTable(deck, "nodes")`, and `propIdRow` the rows of the property's card table.
 A table package hands a table to another WebAssembly module: [table-package.md](table-package.md).
 
