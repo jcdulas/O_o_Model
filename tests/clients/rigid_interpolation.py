@@ -1,4 +1,4 @@
-"""Run with the Model under test and oo-solver 0.2.2."""
+"""Run with the Model under test and the Solver that reads its data contract."""
 import json
 import sys
 import numpy as np

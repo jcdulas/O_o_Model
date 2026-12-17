@@ -9,13 +9,14 @@ permissions:
 jobs:
   clients:
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: jcdulas/O_o_Solver
-          ref: d9492507eb10fa050198ea66ad97542387c490d3
+          # A version that reads the card names of this Model: raise it with the data contract.
+          ref: d0c1b1a2aff03dd65026975589a0f062519041f5
           path: external/solver
       - uses: actions/setup-python@v5
         with:
@@ -24,7 +25,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y ninja-build zlib1g-dev
-          python -m pip install pybind11 pyarrow oo-solver==0.2.2
+          python -m pip install pybind11 pyarrow numpy
       - name: Restore libhdf5
         # The archive adapter needs HDF5 1.12 or later and the distribution packages 1.10: the library is built from
         # its sources, the version of the Python wheels. It changes only with its build script.
@@ -43,6 +44,10 @@ jobs:
             -DOOR_BUILD_PYTHON=ON -DPython_EXECUTABLE="$(which python)" \
             -DCMAKE_PREFIX_PATH="$RUNNER_TEMP/hdf5"
           cmake --build build/clients --parallel 3
+      - name: Build the Python extension of the reference Solver
+        # From the sources checked out above: the package index gets a Solver version only after the Model it needs.
+        run: >-
+          python -m pip install --no-deps --config-settings=cmake.define.OOS_WARNINGS_AS_ERRORS=OFF ./external/solver
       - name: Run native tests and inspect module dependencies
         run: |
           ctest --test-dir build/clients/model --output-on-failure --no-tests=error
