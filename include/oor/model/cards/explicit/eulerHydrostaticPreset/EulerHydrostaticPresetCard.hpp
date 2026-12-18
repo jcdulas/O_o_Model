@@ -8,7 +8,7 @@ namespace oor::model
 {
 
 // One EulerHydrostaticPreset card (SOL 700): the hydrostatic preset of the density of a fluid in the Euler elements,
-// which an EulerLagrangeCoupling names in its EulerHydrostaticPreset field. The fluid is the EulerMat of matId (a
+// which an EulerLagrangeCoupling names in its hydrostaticId field. The fluid is the EulerMat of matId (a
 // PolynomialStateEquation material); the free surface sits at a point that the card gives in one of two ways, and
 // surfacePressure is the pressure there (the pressure of the air above it).
 //

@@ -9,10 +9,10 @@ namespace oor::model
 // One DesignConstrScreen card: the screening of the constraints of one response type, to the most critical ones.
 //
 // Record: DesignConstrScreen;responseKind;threshold;maxRetained
-// responseKind is a response type of the DesignRespStructural cards (Displacement, Stress, FreqList, ...), Equation for
-// the constraints of DesignRespCombined cards, DesignRespUserRoutine for those of DesignRespUserRoutine cards, or All
-// for every type (then the other DesignConstrScreen cards are ignored). A constraint is kept only if it is above the
-// truncation threshold, and at most maxRetained constraints are kept for each region of each load case.
+// responseKind is a response type of the DesignRespStructural cards (Displacement, Stress, Frequency, ...), Equation
+// for the constraints of DesignRespCombined cards, DesignRespUserRoutine for those of DesignRespUserRoutine cards, or
+// All for every type (then the other DesignConstrScreen cards are ignored). A constraint is kept only if it is above
+// the truncation threshold, and at most maxRetained constraints are kept for each region of each load case.
 struct DesignConstrScreenCard
 {
     static constexpr double DEFAULT_THRESHOLD = -0.5;

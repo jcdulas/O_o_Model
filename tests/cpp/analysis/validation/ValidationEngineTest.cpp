@@ -280,7 +280,7 @@ TEST_CASE("ReferenceChecker::scan shows every reference field, with whether it r
                                       }
                                   });
     REQUIRE(sawPid);
-    REQUIRE(unresolved == 2);  // the property 9 and the LoadCombination 77
+    REQUIRE(unresolved == 2);  // the property 9 and the load set 77
     REQUIRE(caseControl == 2); // SinglePointConstrSelection = 1 and StaticLoadSelection = 77
     REQUIRE(references > caseControl);
     REQUIRE(model.cardCount() > 0);

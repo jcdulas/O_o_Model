@@ -85,6 +85,6 @@ NonStructMassUnion;20;10;11;12;13
 # and a PlotSurface face over the plate corners.
 PlotLine2;391;309;323
 PlotSurface;392;301;303;309;307
-# Constraints: SinglePointConstr set 1 clamps grid 101 (the dependentPoint side of the GeneralMatrix), the
+# Constraints: single point constraint set 1 clamps grid 101 (the dependentPoint side of the GeneralMatrix), the
 # plate edge x = 0 and the root of the bar.
 SinglePointConstrList;1;123456;101;301;304;307;321

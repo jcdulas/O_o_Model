@@ -11,7 +11,7 @@ namespace oor::model
 //
 // Record: SphereShape;id;centerX;centerY;centerZ;radius
 // The centre is the origin when blank. Only this entry of the format is typed here: the shapes of the initial
-// conditions are named by the id of the region cards, whose shapeType (Surface, SphereShape, Cylinder, BOX, Elements)
+// conditions are named by the id of the region cards, whose shapeType (Surface, Sphere, Cylinder, Box, Elements)
 // tells which card holds the shape. Sphere has no other entry of the same name, and no keyword tells it from another
 // form.
 struct SphereShapeCard

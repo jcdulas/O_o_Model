@@ -21,24 +21,24 @@ namespace oor::model
 
 // The properties a flow boundary of EulerFlowBoundary or EulerDefaultFlowBoundary can define. The enumerators are
 // numbered in the order of FLOW_PROPERTY_WORDS. The value that goes with a type is an ID for Material and
-// EulerHydrostaticPreset, a word for EulerFlowBoundary and a real for the others.
+// Hydrostatic, a word for Flow and a real for the others.
 enum class FlowPropertyType : std::uint8_t
 {
     Material,       // Material: the EulerMat of the material that flows in
     XVelocity,      // VelocityX
     YVelocity,      // VelocityY
     ZVelocity,      // VelocityZ
-    Pressure,       // pressure
-    Density,        // DENSITY at inflow
-    SpecificEnergy, // specificEnergy: the specific internal energy at inflow
-    Flow,           // EulerFlowBoundary: which way the material may cross the boundary
-    Hydrostatic     // EulerHydrostaticPreset: the hydrostatic pressure profile of an EulerHydrostaticPreset card
+    Pressure,       // Pressure
+    Density,        // Density at inflow
+    SpecificEnergy, // SpecificInternalEnergy: the specific internal energy at inflow
+    Flow,           // Flow: which way the material may cross the boundary
+    Hydrostatic     // Hydrostatic: the hydrostatic pressure profile of an EulerHydrostaticPreset card
 };
 inline constexpr std::array<std::string_view, 9> FLOW_PROPERTY_WORDS{
     "Material", "VelocityX",  "VelocityY", "VelocityZ", "Pressure", "Density", "SpecificInternalEnergy",
     "Flow",     "Hydrostatic"};
 
-// The value of an EulerFlowBoundary property: the way material may cross the boundary. Both is the default of a blank
+// The value of a Flow property: the way material may cross the boundary. Both is the default of a blank
 // value; Symmetry (a symmetry boundary) is listed by EulerFlowBoundary and not by EulerDefaultFlowBoundary.
 enum class FlowMode : std::uint8_t
 {
@@ -59,7 +59,7 @@ enum class FlowBoundaryType : std::uint8_t
 inline constexpr std::array<std::string_view, 3> FLOW_BOUNDARY_TYPE_WORDS{"In", "Out", "Both"};
 
 // One propertyKind<i> and propertyValue<i>. Only the member that the type uses has a meaning: `id` for Material and
-// EulerHydrostaticPreset, `mode` for EulerFlowBoundary and `number` for the other types.
+// Hydrostatic, `mode` for Flow and `number` for the other types.
 struct EulerFlowBoundaryProperty
 {
     FlowPropertyType type = FlowPropertyType::XVelocity;
@@ -83,7 +83,7 @@ struct EulerFlowBoundaryPropertyRules
                                                                         std::size_t index,
                                                                         const EulerFlowBoundaryPropertyRules& rules);
 
-// Writes the pair from `typeField` on. An EulerFlowBoundary property that allows both ways leaves its value blank when
+// Writes the pair from `typeField` on. A Flow property that allows both ways leaves its value blank when
 // the writer omits defaults.
 void writeFlowProperty(FieldWriter& writer, int typeField, const EulerFlowBoundaryProperty& property);
 

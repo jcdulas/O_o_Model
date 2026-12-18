@@ -19,7 +19,7 @@ struct ContactBodyWithParamsCard
     base::EntityId id = 0;
     base::EntityId bodyParamsId = 0;            // the ContactBodyParams of the body parameters; 0 when blank (defaults)
     std::string dimension = "ThreeDimensional"; // 2D or 3D
-    std::string behavior = "Deformable";        // AxialDeformationLoad, Rigid, Symmetric (a symmetry rigid body) or
+    std::string behavior = "Deformable";        // Deformable, Rigid, Symmetric (a symmetry rigid body) or
                                                 // HeatTransfer (a heat-rigid body)
     // ContactElemSurface or ContactPropertyRegion (deformable), ContactRigidSurfaceList, ContactPatchSurface,
     // ContactBezierSurface, ContactNurbsCurve or ContactNurbsSurface (rigid)

@@ -19,7 +19,7 @@ namespace oor::model
 // outputFreqStep.
 struct NonlinearHarmonicFreqContinuationCard
 {
-    base::EntityId id = 0;                 // the NonlinearHarmonicFreqList field of a NonlinearHarmonicParams names it
+    base::EntityId id = 0;                 // the freqListId field of a NonlinearHarmonicParams names it
     double initialFreq = 0.0;              // initialFreq: the frequency the continuation starts at (not negative)
     double initialStep = 0.0;              // initialStep: the first step, up or down (not zero)
     std::optional<double> minimumStepSize; // minimumStepSize: blank is 1.0E-5 * |initialStep|

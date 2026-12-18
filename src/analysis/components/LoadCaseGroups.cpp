@@ -45,7 +45,7 @@ std::vector<std::pair<std::int64_t, model::CardLocation>> elementsSortedById(con
 }
 
 // The load sets one subcase applies, each with the scale of its cards (LoadSets::expansionSets: the loads the expansion
-// of its LoadCombination gives, a set at a time; a combination of subcases those of the subcases it combines, each
+// of its load set gives, a set at a time; a combination of subcases those of the subcases it combines, each
 // scale times the coefficient). A set reached by thousands of subcases (the cabin pressure of 6 000 LoadCombination
 // combinations) is read once, its footprint on the units kept, not once a subcase.
 struct SubcaseLoads

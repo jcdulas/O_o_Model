@@ -5,7 +5,8 @@
 #
 # Covers:
 #   - cards: RigidBar, RigidBarFromA, RigidBodyMulti, RigidRod, RigidTriaPlate, RigidTriaPlateFromA, RigidSpline, RigidShellSolidConnection,
-#     RigidJoint, RigidBodySearched, SinglePointConstrUnion, MultiPointConstrUnion, AutoConstrExclusion, AutoConstrExclusionList, TypedIdList (RigidExcluded), NodeSequence
+#     RigidJoint, RigidBodySearched, SinglePointConstrUnion, MultiPointConstrUnion, AutoConstrExclusion,
+#     AutoConstrExclusionList, TypedIdList (RigidElemsExcluded), NodeSequence
 #   - solution: SOL 101 (linear statics, two subcases: every rigid element,
 #     then the same multipoint constraint equations without the RigidRod strut)
 #   - outputs: displacements, constraint forces, multipoint constraint forces, element stresses
@@ -132,9 +133,9 @@ Node;441;;25.;50.;0.
 RigidSpline;508;0.1;429;441;123456;403
 Node;461;;30.;70.;0.5
 RigidBodySearched;509;406;;;1.
-# Constraints: SinglePointConstr set 1 is the union of the clamp (11) and a vertical
+# Constraints: single point constraint set 1 is the union of the clamp (11) and a vertical
 # support of the solid end (12). The multipoint constraint equations 21 and 22 are combined in
-# MultiPointConstr sets 20 and 30; TypedIdList 30 leaves the RigidRod out of MultiPointConstrSelection = 30.
+# multipoint constraint sets 20 and 30; TypedIdList 30 leaves the RigidRod out of MultiPointConstrSelection = 30.
 SinglePointConstrList;11;123456;1;6;11
 SinglePointConstrList;12;3;113;114
 SinglePointConstrUnion;1;11;12

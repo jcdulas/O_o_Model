@@ -8,14 +8,15 @@
 namespace oor::model
 {
 
-// One term of a LoadCaseIdLabel: a load that the Case Control LoadCombination or SuperelementLoadCombination command of
-// a part gave a number (loadIds<i>), the part that holds it and the factor it is multiplied by.
+// One term of a LoadCaseIdLabel: a load that the Case Control StaticLoadSelection or
+// SuperelementLoadCombinationSelection command of a part gave a number (loadIds<i>), the part that holds it and the
+// factor it is multiplied by.
 struct LoadCaseIdLabelItem
 {
     double scale = 0.0; // scaleFactors<i>, not zero
     base::EntityId loadCombinationId =
-        // loadIds<i>: the number given during GENERATE by a LoadCombination or SuperelementLoadCombination command of
-        // the part
+        // loadIds<i>: the number given during GENERATE by a StaticLoadSelection or
+        // SuperelementLoadCombinationSelection command of the part
         0;
     std::string partName; // partNames<i>: up to 64 characters
 

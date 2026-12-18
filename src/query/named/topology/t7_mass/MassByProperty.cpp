@@ -60,7 +60,7 @@ private:
         info.description =
             "The mass of the elements of each property: the number of elements, the structural mass (the material), "
             "the "
-            "non-structural mass (the NonStructMass fields and the NonStructMass set the Case Control selects) and "
+            "non-structural mass (the nonStructMass fields and the NonStructMass set the Case Control selects) and "
             "their sum, and the "
             "centre of "
             "gravity. Elements with no property (concentrated masses) are in a row with a null propId when they carry "

@@ -40,9 +40,9 @@ bool constrainsTemperature(std::int32_t components)
     return std::to_string(components).find('1') != std::string::npos;
 }
 
-// The sets the call asks for: the `setIds`, and the sets the commands of the `subcases` select (SinglePointConstr,
-// LoadCombination, DynamicLoadCombination, and the four forms of TemperatureSelection). Nothing when the caller gave
-// neither.
+// The sets the call asks for: the `setIds`, and the sets the commands of the `subcases` select
+// (SinglePointConstrSelection, StaticLoadSelection, DynamicLoadSelection, and the four forms of TemperatureSelection).
+// Nothing when the caller gave neither.
 std::optional<std::set<base::EntityId>> askedSets(const model::Model& model, const QueryArguments& arguments)
 {
     if (!arguments.has("setIds") && !arguments.has("subcases"))
@@ -280,8 +280,8 @@ private:
             "DefaultTemperatureLoad, "
             "kind default, no grid point: the temperature of every point the set does not give). setIds "
             "and "
-            "subcases name the sets (a subcase selects the sets its SinglePointConstr, LoadCombination, "
-            "DynamicLoadCombination and TemperatureSelection commands name); "
+            "subcases name the sets (a subcase selects the sets its SinglePointConstrSelection, StaticLoadSelection, "
+            "DynamicLoadSelection and TemperatureSelection commands name); "
             "with "
             "neither, every set.";
         info.parameters = {parameter("setIds", ParameterKind::IdList, "None", "the sets to list"),

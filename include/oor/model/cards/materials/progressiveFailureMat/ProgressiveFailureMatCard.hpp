@@ -11,7 +11,7 @@ namespace oor::model
 
 // One keyword line of a ProgressiveFailureMat card: the keyword and its values, a blank value being absent. The values
 // are, by keyword:
-//   NodeTemperatureLoad     AF AC AT referenceTemperature                     the thermal expansion coefficients and
+//   temperature     AF AC AT referenceTemperature                     the thermal expansion coefficients and
 //     the reference
 //   temperature unidirectional   M MU-FC MU-TF MU-CT               the exponent of the fracture mode and the friction
 //   coefficients woven    M MU-WF MU-WT MU-FT               (the same for a woven material) fibreDirection,
@@ -19,7 +19,7 @@ namespace oor::model
 //   a material direction: nine values, the five of its tension line (E, R, strain at break, reduction ratio, Poisson's
 //                                              ratio) and the four of its compression line (E, R, strain at break,
 //                                              reduction ratio)
-//   fibreCrossShear, crossThicknessShear, TransferFunction-DIR, warpFibreShear, fibreThicknessShear, thicknessWarpShear
+//   fibreCrossShear, crossThicknessShear, thicknessFibreShear, warpFibreShear, fibreThicknessShear, thicknessWarpShear
 //     a shear plane: six values (node, R, shear strain,
 //   residual node, residual shear strain, reduction ratio)
 struct ProgressiveFailureMatEntry

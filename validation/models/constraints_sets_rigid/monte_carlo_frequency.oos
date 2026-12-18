@@ -10,7 +10,7 @@
 #   - outputs: complex displacements of the beam tip (one subcase for each
 #     random sample)
 # Run notes:
-#   - MonteCarloParams(NSAMPLE=4,SEED=7) = 1 asks for four random samples; each one
+#   - MonteCarloSelection(NSAMPLE=4,SEED=7) = 1 asks for four random samples; each one
 #     is written as its own subcase
 # Written for this project, to exercise the reader.
 # How to run it, what to bring back: validation/models/README.md.

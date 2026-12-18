@@ -10,7 +10,7 @@ namespace oor::model
 
 // One FrfAssemblyLoadPhase card: the phase lead of a dynamic load on one degree of freedom of an FRF component, in an
 // FRF based assembly (FBA). It plays the part of a DynamicLoadPhase card there (the program turns each into an
-// equivalent DynamicLoadPhase), and the DynamicLoadPhase field of a FreqResponseLoadRealImag, a
+// equivalent DynamicLoadPhase), and the phaseId field of a FreqResponseLoadRealImag, a
 // FreqResponseLoadAmplitudePhase and an AcousticSourceLoad names it by its id.
 //
 // Record: FrfAssemblyLoadPhase;id;frfComponent;pointId;components;phase

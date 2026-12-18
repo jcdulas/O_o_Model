@@ -317,8 +317,8 @@ const std::vector<ExplicitParamEntry>& explicitParamCatalogueEntries()
                 // ThicknessKind, GapKind, HybridDampingRotorOptions, DampingForce and ElemView read their first value
                 // only; the option of the external explicit program has no value (the format marks it a required word
                 // but has no word for it, only the ThicknessKind and thicknessOffset it implies). AMBIGUOUS,
-                // PointForceLoad: the format is not consistent on the default of NMCYC (10 or 100) and on the kind of
-                // SCALE; the detailed definition of each value is followed.
+                // Force: the format is not consistent on the default of cycleCount (10 or 100) and on the kind of
+                // scaleFactor; the detailed definition of each value is followed.
                 entryWithForms("ContactDefaults", 0, "contactOption", 1,
                                {makeForm(
                                     "VersionKind", {wordSlot("contactOption", "VersionKind", required()),

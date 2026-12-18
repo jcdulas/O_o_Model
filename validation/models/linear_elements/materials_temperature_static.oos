@@ -129,7 +129,7 @@ Node;508;;50.;0.;5.;;2456
 Node;509;;55.;0.;5.;;2456
 AxisymTria6InlineMat;501;5;501;502;503;504;505;509
 AxisymTria6InlineMat;502;5;501;509;505;506;507;508
-# Constraints: SinglePointConstr set 1 clamps the plates along x = 0, holds the base of the
+# Constraints: single point constraint set 1 clamps the plates along x = 0, holds the base of the
 # solid and the bottom of the ring section.
 SinglePointConstrList;1;123456;101;104;201;204;301;304
 SinglePointConstrList;1;123;401;402;403;404

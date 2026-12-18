@@ -9,7 +9,7 @@ namespace
 {
 
 // A static solution whose Bulk Data has SinglePointConstr or SinglePointConstrList cards while no subcase selects a set
-// with SinglePointConstr: the constraints are in the deck and not used.
+// with SinglePointConstrSelection: the constraints are in the deck and not used.
 class MissingSpcCheck final : public ValidationCheck
 {
 public:

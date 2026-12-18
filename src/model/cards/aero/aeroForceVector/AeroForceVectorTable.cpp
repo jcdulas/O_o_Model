@@ -15,7 +15,7 @@ namespace
 constexpr int PER_UNIT_PRESSURE_FIELD = 8;
 constexpr int LAST_FIELD = PER_UNIT_PRESSURE_FIELD;
 
-// The perUnitPressure field: the word perUnitPressure, or blank.
+// The perUnitPressure field: the word PerDynamicPressure, or blank.
 bool readPerq(FieldReader& reader)
 {
     const std::string_view text = reader.text(PER_UNIT_PRESSURE_FIELD);
@@ -67,7 +67,7 @@ std::optional<CardProblem> AeroForceVectorFormat::check(const AeroForceVectorCar
         return CardProblem{"card.bad-value", "{field} must be a nonempty matrix name without control characters",
                            "matrixName"};
     // The mesh selects the fields that are used; the one that belongs to the other mesh must be blank
-    // (perUnitPressure is only ignored for AeroUnsteadyParams, so it is allowed with both).
+    // (perUnitPressure is only ignored for AeroMesh, so it is allowed with both).
     switch (card.mesh)
     {
     case AeroForceVectorMesh::Aero:

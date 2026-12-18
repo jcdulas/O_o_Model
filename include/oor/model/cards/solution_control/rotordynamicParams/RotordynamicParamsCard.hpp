@@ -20,7 +20,7 @@ enum class RotorSynchronisation : std::uint8_t
 enum class RotorSpeedUnit : std::uint8_t
 {
     Rpm, // RevolutionsPerMinute: revolutions per minute
-    Freq // FreqList: revolutions (cycles) per unit time
+    Freq // Frequency: revolutions (cycles) per unit time
 };
 
 // One RotordynamicParams card: the parameters of a rotordynamic analysis (selected by RotordynamicParams in Case

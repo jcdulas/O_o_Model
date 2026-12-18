@@ -16,7 +16,7 @@ namespace oor::model
 // Record: CampbellDiagram;id;varyingParameter;discreteValuesId;speedUnit;modeTrackingMethod;correlationThreshold;
 //     trackingSwitch;trackedModeCount;printCorrelation
 // varyingParameter is the parameter that varies and Speed is the only one the format allows (the speed of the reference
-// rotor), speedUnit the unit of the speeds (RevolutionsPerMinute or FreqList, the unit RotordynamicParams already has)
+// rotor), speedUnit the unit of the speeds (RevolutionsPerMinute or Frequency, the unit RotordynamicParams already has)
 // that the DesignDiscreteValues gives; the format gives neither a default, so a blank is kept blank (`std::string`
 // empty and `std::nullopt`) and written as a blank, and the checks of the solution judge it. discreteValuesId is the
 // DesignDiscreteValues that lists the values of the varying parameter. modeTrackingMethod chooses the mode tracking: 0

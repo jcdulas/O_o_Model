@@ -14,7 +14,7 @@ namespace oor::analysis
 // families that have none (which every frame change refuses, with a reason).
 enum class FrameFamily : std::uint8_t
 {
-    NodalVector, // displacements, velocities, accelerations, eigenvectors, SinglePointConstr and multipoint constraint
+    NodalVector, // displacements, velocities, accelerations, eigenvectors, single-point and multipoint constraint
                  // forces, applied loads, non-linear loads: a translation vector and a rotation vector (or force and
                  // moment) at a grid point
     NodeForceBalance, // the grid point force balance: force and moment of an element at a grid point

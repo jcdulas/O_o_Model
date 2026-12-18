@@ -18,9 +18,9 @@ namespace oor::model
 // MultiMaterialHydrodynamic or MultiMaterialStrength (the other two words of an EulerProp, 1STORDER and 2NDORDER, are
 // refused here; the card uses the enumeration of the EulerProp). The propertyKind<i> and propertyValue<i> pairs are the
 // same as those of EulerFlowBoundary (an EulerMat for Material, numbers for VelocityX, VelocityY, VelocityZ, Pressure,
-// Density and SpecificInternalEnergy, In, Out or Both for EulerFlowBoundary, an EulerHydrostaticPreset for
-// EulerHydrostaticPreset), except that the format lists no Symmetry for EulerFlowBoundary. They are kept in the order
-// written, and a pair whose two fields are blank is not a property.
+// Density and SpecificInternalEnergy, In, Out or Both for Flow, an EulerHydrostaticPreset for Hydrostatic), except
+// that the format lists no Symmetry for Flow. They are kept in the order written, and a pair whose two fields are blank
+// is not a property.
 struct EulerDefaultFlowBoundaryCard
 {
     base::EntityId id = 0; // unique among the EulerDefaultFlowBoundary cards

@@ -8,7 +8,7 @@
 #   - solution: SOL 101 (linear static: harmonic loads, then a temperature
 #     field)
 #   - outputs: displacements of the ring harmonics and of the points and
-#     sectors, SinglePointConstr and multipoint constraint forces; ShellConical2 stresses and forces (listing,
+#     sectors, single point constraint and multipoint constraint forces; ShellConical2 stresses and forces (listing,
 #     results)
 # Run notes:
 #   - HarmonicsSelection = All asks the output of every harmonic (only harmonic 0 is

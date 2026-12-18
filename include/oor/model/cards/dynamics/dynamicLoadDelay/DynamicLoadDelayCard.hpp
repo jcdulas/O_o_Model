@@ -13,7 +13,7 @@ namespace oor::model
 // Record: DynamicLoadDelay;id;point1;components1;delay1;point2;components2;delay2
 // A card holds one or two delays: the second group is optional, point2 is 0 when it is absent (then components2 and
 // delay2 are 0 too). components<i> is one component, 1 to 6 for a grid point and 0 for an extra or scalar point;
-// delay<i> is the time delay, a real. The id is the set ID that the DynamicLoadDelay field of FreqResponseLoadRealImag,
+// delay<i> is the time delay, a real. The id is the set ID that the delayId field of FreqResponseLoadRealImag,
 // FreqResponseLoadAmplitudePhase, TransientTableLoad, TransientFormulaLoad and AcousticSourceLoad cards refers to.
 struct DynamicLoadDelayCard
 {

@@ -20,7 +20,7 @@ struct FrfAssemblyLoadDelayFormat
 };
 
 // All the FrfAssemblyLoadDelay cards. The id is a set ID shared by many cards, in the category of the DynamicLoadDelay
-// cards (IdSpace::Group, category Delay), so the delay field of a dynamic load finds it
+// cards (IdSpace::Group, category Delay), so the delayId field of a dynamic load finds it
 // (ReferenceTarget::DelaySet). A component given by its ID is a reference to a FrfComponent
 // (ReferenceTarget::FrfComponent); one given by its name is kept as written; the point is a plain number of the
 // component's own model.

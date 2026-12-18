@@ -94,7 +94,7 @@ void writeFields(ShellPropCard& card, std::span<const DesignFieldValue> values)
 }
 
 // The contract columns: thickness (thickness), bendingStiffnessRatio (12I/T**3), shearThicknessRatio (TS/T),
-// nonStructMass (NonStructMass), fiberDistance1, fiberDistance2.
+// nonStructMass, fiberDistance1, fiberDistance2.
 DesignColumn columnOf(const ShellPropCard&, const DesignFieldFacts& facts)
 {
     switch (facts.kind)

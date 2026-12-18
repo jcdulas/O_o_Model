@@ -9,8 +9,8 @@ namespace oor::model
 
 // One CouplingFailedSegmentFlow card (SOL 700): the state of the surroundings that flows through a segment of a
 // coupling surface after the segment fails (the structure that carries it breaks). An EulerLagrangeCoupling names it in
-// its CouplingFailedSegmentFlow field. It is used with the fast coupling algorithm in its failure form
-// (ExplicitParam,FASTCOUP,,FailureCriterion).
+// its failedSegmentFlowId field. It is used with the fast coupling algorithm in its failure form
+// (ExplicitParam,FastCoupling,,FailureCriterion).
 //
 // Record: CouplingFailedSegmentFlow;id;density;specificEnergy;xVelocity;yVelocity;zVelocity;pressure;matId
 // density, specificEnergy, the three velocities and pressure are the surrounding density, specific internal energy,

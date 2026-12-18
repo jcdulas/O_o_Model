@@ -21,7 +21,7 @@ std::optional<CosimulationInputsCard> CosimulationInputsFormat::read(FieldReader
     CosimulationInputsCard card;
     card.id = reader.requiredInteger(1, "id");
     requireBlankFields(reader, {2, 3, 4, 5, 6, 7, 8}, SECOND_QUANTITY_FIELD);
-    // A blank quantity1 is PointForceLoad, as the format says; a blank quantity2 is no second quantity.
+    // A blank quantity1 is Force, as the format says; a blank quantity2 is no second quantity.
     card.quantities.clear();
     card.quantities.push_back(
         readKeyword(reader, FIRST_QUANTITY_FIELD, "quantity1", COSIMULATION_INPUT_WORDS, DEFAULT_QUANTITY));

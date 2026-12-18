@@ -67,8 +67,8 @@ template <typename TableT>
     return cards;
 }
 
-// The subcases of the Case Control whose command `command` (AeroTrim, FlutterMethodSelection, ...) selects each set ID,
-// in the order of the subcases. The command may be inherited from the global section.
+// The subcases of the Case Control whose command `command` (TrimSelection, FlutterMethodSelection, ...) selects each
+// set ID, in the order of the subcases. The command may be inherited from the global section.
 [[nodiscard]] std::map<base::EntityId, std::vector<std::int32_t>> subcasesSelecting(const model::Model& model,
                                                                                      std::string_view command);
 

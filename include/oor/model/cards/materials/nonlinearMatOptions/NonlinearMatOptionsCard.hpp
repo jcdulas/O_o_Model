@@ -6,8 +6,8 @@
 namespace oor::model
 {
 
-// CreepMat: the creep model of the job. explicitCreepModel (0 Maxwell, 1 explicit viscoplastic by the user subroutine
-// CRPLAW) and explicitCreepOption (0, or 1 reserved) are the explicit creep; implicitCreep (0 off, 1 on) and
+// creepOption: the creep model of the job. explicitCreepModel (0 Maxwell, 1 explicit viscoplastic by the user
+// subroutine CRPLAW) and explicitCreepOption (0, or 1 reserved) are the explicit creep; implicitCreep (0 off, 1 on) and
 // implicitCreepTangent (0 elastic tangent, 1 secant tangent, 2 radial return) the implicit creep.
 struct NonlinearMatOptionsCreep
 {
@@ -49,9 +49,9 @@ struct NonlinearMatOptionsPropertyMap
     int printFlag = 0;
 };
 
-// DeactivatedElems: the default rules and the diagnostics of element deactivation. deactivationRule (-1 to 2) is absent
-// when blank (the default depends on the analysis, -1 for a single physics and 0 for a coupled one); deactivationOutput
-// (0 to 3) is the diagnostic output.
+// deactivationOption: the default rules and the diagnostics of element deactivation. deactivationRule (-1 to 2) is
+// absent when blank (the default depends on the analysis, -1 for a single physics and 0 for a coupled one);
+// deactivationOutput (0 to 3) is the diagnostic output.
 struct NonlinearMatOptionsDeactivation
 {
     std::optional<int> rule;

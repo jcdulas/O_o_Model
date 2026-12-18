@@ -1,6 +1,6 @@
 # Shared element model of results_static/ and results_dynamics/ (INCLUDEd by
 # their decks). Units: mm, N, tonne, s.  Each region is a small cantilever
-# clamped at x = 0 (SinglePointConstr set 1), placed at y = 100 * region so that no two
+# clamped at x = 0 (single point constraint set 1), placed at y = 100 * region so that no two
 # regions touch.  Load set 1: tip loads; load set 2: pressures and gravity. No
 # region is a mechanism: the grid points that only carry one component have
 # the others in Node permanentConstraints.
@@ -324,7 +324,7 @@ Fastener;2321;2321;Property;231;232;2320
 FastenerProp;2321;3.;-1;;2.E+4;1.E+4;1.E+4;100.;100.;100.
 Weld;2322;2322;;ElemPatch;;;;2304;2314;15.;2315.;1.
 WeldProp;2322;1;4.
-# Constraints: SinglePointConstr set 1 clamps the root of every region and the base of the
+# Constraints: single point constraint set 1 clamps the root of every region and the base of the
 # solids
 SinglePointConstrList;1;123456;101;104;201;204;301;304;311;401;404;501;504;601;606;611;701;704;801;804;901;904;911;1001;1004;1101;1104;1201;1206;1211;1301;1304;1401;1501;1601;1701;1703;1705;1901;2001;2101;2301;2304;2307
 SinglePointConstrList;1;123;2201;2202;2203;2204;2211;2212;2213;2221;2222;2223;2231;2232;2233;2234

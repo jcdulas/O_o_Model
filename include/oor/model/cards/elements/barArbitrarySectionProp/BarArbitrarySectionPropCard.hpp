@@ -16,13 +16,13 @@ namespace oor::model
 // form is GeneralSection (general section: an outer perimeter, inner ones), OpenProfile (open profile) or ClosedProfile
 // (closed profile): no default. nonStructMass, the non-structural mass per unit length, is a field of the first line
 // (0.0 when blank) and also a keyword of the description: a card gives it in one place, not both. The items are kept in
-// the order of the card, parsed (`ArbitrarySectionItem`); the keywords are OUTP, INP, BRP, TSection and nonStructMass,
-// each with the (id) the format
+// the order of the card, parsed (`ArbitrarySectionItem`); the keywords are outerPerimeter, innerPerimeter, branch,
+// thickness and nonStructMass, each with the (id) the format
 //  gives it, and the form says which an item may be
-// (`checkSectionItems`: INP for GeneralSection, BRP and TSection for OpenProfile and ClosedProfile). The section needs
-// an OUTP; that OpenProfile and ClosedProfile sections have a TSection without a PT as the thickness of the segments
-// that have none, that the points of a segment are in the sets, and the rest of the geometry are rules the checks of
-// the model keep. The ID is in the space of all the properties (the format
+// (`checkSectionItems`: innerPerimeter for GeneralSection, branch and thickness for OpenProfile and ClosedProfile). The
+// section needs an outerPerimeter; that OpenProfile and ClosedProfile sections have a thickness without points as the
+// thickness of the segments that have none, that the points of a segment are in the sets, and the rest of the geometry
+// are rules the checks of the model keep. The ID is in the space of all the properties (the format
 //  asks it to be unique among BarProp, BarShapeProp and BarArbitrarySectionProp, which is a rule between
 // cards).
 struct BarArbitrarySectionPropCard
@@ -30,7 +30,7 @@ struct BarArbitrarySectionPropCard
     base::EntityId id = 0;
     base::EntityId matId = 0;
     ArbitrarySectionForm form = ArbitrarySectionForm::General;
-    double nonStructMass = 0.0; // the nonStructMass field; a NonStructMass item of the description is in `items`
+    double nonStructMass = 0.0; // the nonStructMass field; a nonStructMass item of the description is in `items`
     std::vector<ArbitrarySectionItem> items;
 
     [[nodiscard]] bool operator==(const BarArbitrarySectionPropCard&) const noexcept = default;

@@ -23,7 +23,7 @@ inline constexpr std::string_view FREE_BODY_EXCLUSION_LETTERS = "SMALPD";
 // fields 9 to 16, the second line (the continuation line is optional). Fields 5 to 8 of the first line must be blank.
 //
 // A subsystem is named, not numbered (IdSpace::None, category Other): names is the key of the card and is what a
-// FreeBodyLoad names in its FreeBodyLoadSubcase field; a name is kept as written and matched without regard to the
+// FreeBodyLoad names in its subsystemName field; a name is kept as written and matched without regard to the
 // case, and no reference resolves it. nodeSetId is required and names an IdList (the grid points whose forces are
 // included); elementSetId is an IdList of elements and may be blank, and then no element contributes. Both are `Set`
 // references (the sets of IdList, TypedIdList and their kin: the format says IdList only, and the library does not tell

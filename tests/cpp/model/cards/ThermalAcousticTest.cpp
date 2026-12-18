@@ -752,8 +752,8 @@ TEST_CASE("TemperatureBoundary has a type and pairs of a temperature and a grid 
     requireRoundTrip(model);
     // A group is written whole on one line; the type Static is not written.
 
-    // A TemperatureBoundary Static is the SinglePointConstr set of a subcase; a Transient one is the excitationId of a
-    // TransientTableLoad or TransientFormulaLoad.
+    // A TemperatureBoundary Static is the SinglePointConstrSelection set of a subcase; a Transient one is the
+    // excitationId of a TransientTableLoad or TransientFormulaLoad.
     Model decks = readModelText(
         "[executive]\n"
         "SolutionSequence;153\n"

@@ -28,9 +28,8 @@ enum class CoverSide : std::uint8_t
 };
 inline constexpr std::array<std::string_view, 3> COVER_SIDE_WORDS{"Inside", "Outside", "None"};
 
-// The direction of a flow through a hole or a porous surface (the EulerFlowBoundary field of GasBagVentHole,
-// SurfacePermeability,
-// ...): both ways, only into the volume or only out of it.
+// The direction of a flow through a hole or a porous surface (the flowDirection field of GasBagVentHole,
+// SurfacePermeability, ...): both ways, only into the volume or only out of it.
 enum class FlowDirection : std::uint8_t
 {
     Both,

@@ -309,8 +309,8 @@ public:
                 bcontact[index] = static_cast<std::int32_t>(*table);
                 bcontactValid[index] = 1;
             }
-            // format, AxialDeformationLoad (Case): the element deformation set; a SubcaseCombination gives its own or
-            // inherits the global one (the deformations of the subcases it combines are not taken from them)
+            // format, DeformationLoadSelection (Case): the element deformation set; a SubcaseCombination gives its own
+            // or inherits the global one (the deformations of the subcases it combines are not taken from them)
             if (const auto set = integerOf(lineages, subcase, "DeformationLoadSelection"))
             {
                 deform[index] = static_cast<std::int32_t>(*set);
@@ -402,13 +402,14 @@ private:
             "The analysis subcases of the Case Control (SubcaseStart, SubcaseCombination, SymmetrySubcase, "
             "SymmetryCombination, RepeatSubcase; the global section when "
             "there is no subcase) with the effective value of their commands, inherited from the global section: the "
-            "title, subtitle and label, the sets selected (SinglePointConstr, MultiPointConstr, LoadCombination, "
-            "DynamicLoadCombination, EigenMethodSelection, TemperatureSelection(TemperatureLoadPart), "
+            "title, subtitle and label, the sets selected (SinglePointConstrSelection, MultiPointConstrSelection, "
+            "StaticLoadSelection, "
+            "DynamicLoadSelection, EigenMethodSelection, TemperatureSelection(TemperatureLoadPart), "
             "TemperatureSelection(InitialTemperature), TemperatureSelection(MaterialTemperature), "
-            "NonlinearStaticParams, FreqSetSelection, TransientTimeSteps, "
-            "NonStructMass, "
-            "StaticSubcaseSelection, FreeBodySupportSet, AeroDivergence, "
-            "AeroControlSchedule; "
+            "NonlinearStaticParamsSelection, FreqSetSelection, TimeStepSelection, "
+            "NonStructMassSelection, "
+            "StaticSubcaseSelection, FreeBodySupportSelection, DivergenceSelection, "
+            "ControlScheduleSelection; "
             "ModeRepetition as modeRepetition, the number of modes a subcase of normal modes takes; "
             "ComplexEigenMethodSelection as complexMethod, "
             "the "
@@ -422,14 +423,15 @@ private:
             "(DisplacementOutput(SortByPoint,RealPart) = "
             "All), and for a SubcaseCombination or SymmetryCombination the subcases it combines and their factors as "
             "the solver reads them: "
-            "SUBSEQ "
+            "SubcaseCombinationFactors "
             "aligned on the last subcases before the SubcaseCombination (a SubcaseCombination between them "
             "is not "
-            "counted, a short list gives the earlier ones 0), SUBSEQ1 its named subcases times scaleFactor0, "
+            "counted, a short list gives the earlier ones 0), SubcaseCombinationFactors1 its named subcases times "
+            "scaleFactor0, "
             "SymmetryCombinationFactors the SymmetrySubcase "
             "subcases (1.0 each without SymmetryCombinationFactors). The subcases of the auxiliary models follow "
             "(format "
-            "AUXCASE, SOL 200): "
+            "AuxiliaryCase, SOL 200): "
             "kind is the kind of the section (global, subcase, subcaseCombination, symmetrySubcase, "
             "symmetryCombination, repeatSubcase), `auxiliary` for those, auxcase the ordinal of their AuxiliaryCase "
             "section (0 for the primary Case Control; an AuxiliaryCase "
@@ -453,8 +455,8 @@ private:
             "SetDefinition number; "
             "loadSequence the load sequence number l of SuperelementSelection = i, l (1 when not given, null for All). "
             "deform is the "
-            "element deformation set (format, AxialDeformationLoad, effective; null for none); a SubcaseCombination or "
-            "SymmetryCombination has its "
+            "element deformation set (format, DeformationLoadSelection, effective; null for none); a "
+            "SubcaseCombination or SymmetryCombination has its "
             "own or the "
             "global section's, never that of the subcases it combines. staticSubcaseSelection is the static subcase "
             "whose load a buckling analysis multiplies (StaticSubcaseSelection alone or with the variant Buckling), "

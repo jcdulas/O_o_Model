@@ -426,7 +426,7 @@ private:
         info.family = "T8";
         info.description =
             "The resultant force and moment of the loads of each set (or, with `subcases`, of each subcase: the set "
-            "its LoadCombination "
+            "its StaticLoadSelection "
             "command selects) about `point` (basic system, the origin by default), in the basic system or along the "
             "axes of "
             "the coordinate system `frame`. It adds the concentrated forces and moments, the pressures "

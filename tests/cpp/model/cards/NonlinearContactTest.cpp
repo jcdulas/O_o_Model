@@ -1242,7 +1242,7 @@ TEST_CASE("NonlinearStepControl has its keyword lines with the named fields in t
     requireRoundTrip(model);
 }
 
-TEST_CASE("NonlinearAdaptiveStepping has its Stepping and CreepMat lines in any order", "[model][cards][nonlinear]")
+TEST_CASE("NonlinearAdaptiveStepping has its Stepping and Creep lines in any order", "[model][cards][nonlinear]")
 {
     Model model = readBulk(
         "NonlinearStaticParams;700\n"
@@ -1313,7 +1313,7 @@ TEST_CASE(
     REQUIRE((minimal.initialStep == 0.5 && !minimal.minimumStepSize && !minimal.maximumStepSize &&
              !minimal.maximumFreq && minimal.maximumSteps == 3 && minimal.derivativeStep == 1.E-3 &&
              minimal.printOnFailure == "No" && !minimal.outputRequest && !minimal.outputStartFreq));
-    // The three kinds of frequency list are one set of IDs (the NonlinearHarmonicFreqList field of a
+    // The three kinds of frequency list are one set of IDs (the freqListId field of a
     // NonlinearHarmonicParams names any); NonlinearHarmonicParams 43 is dangling.
     RecordingVisitor visitor;
     model.table<NonlinearHarmonicParamsTable>().visitReferences(0, visitor);

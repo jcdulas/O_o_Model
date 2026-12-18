@@ -6,9 +6,9 @@ namespace oor::model
 // format "Data Selection": static and dynamic loads, constraints, thermal fields, static solution conditions.
 void defineLoadAndConstraintCommands(CommandCatalogue& commands)
 {
-    // Static and dynamic load selection. AxialDeformationLoad, LoadSequenceSelection and NonlinearLoadSelection select
-    // typed cards: the AxialDeformationLoad set, the StaticLoadSequence set (a StaticLoadSequence is a card of the Load
-    // category) and the NonlinearTableLoad, NonlinearProductLoad, NonlinearPositivePowerLoad,
+    // Static and dynamic load selection. DeformationLoadSelection, LoadSequenceSelection and NonlinearLoadSelection
+    // select typed cards: the AxialDeformationLoad set, the StaticLoadSequence set (a StaticLoadSequence is a card of
+    // the Load category) and the NonlinearTableLoad, NonlinearProductLoad, NonlinearPositivePowerLoad,
     // NonlinearNegativePowerLoad set (the DynamicLoad category).
     commands.integer("DeformationLoadSelection").refersTo(ReferenceTarget::LoadCombinationSet);
     commands
@@ -38,7 +38,7 @@ void defineLoadAndConstraintCommands(CommandCatalogue& commands)
     // Buckling, the load that a buckling analysis multiplies; with Preload, a state that stays constant.
     commands.integer("StaticSubcaseSelection").variant("Buckling").variant("Preload");
 
-    // format: TemperatureSelection(InitialTemperature), (LoadCombination), (MaterialTemperature) and
+    // format: TemperatureSelection(InitialTemperature), (TemperatureLoadPart), (MaterialTemperature) and
     // (BothLoadAndInitial) select a temperature set for different uses: each is an attribute of its own. All of them
     // name a set of NodeTemperatureLoad cards.
     commands.integer("TemperatureSelection")

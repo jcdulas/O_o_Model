@@ -25,7 +25,7 @@ inline constexpr std::array<std::string_view, 2> BEAD_BUFFER_WORDS{"Yes", "No"};
 enum class BeadSkip : std::uint8_t
 {
     Bc, // BoundaryCondition: the nodes of SinglePointConstr and SinglePointConstrList
-    // LoadCombination: the nodes of PointForceLoad, PointForceLoadAlongLine, PointForceLoadNormal, PointMomentLoad,
+    // Load: the nodes of PointForceLoad, PointForceLoadAlongLine, PointForceLoadNormal, PointMomentLoad,
     // PointMomentLoadAlongLine, PointMomentLoadNormal and EnforcedMotionConstr
     Load,
     Both, // Both: either of them (the default)

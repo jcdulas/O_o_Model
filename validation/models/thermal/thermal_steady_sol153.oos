@@ -6,7 +6,7 @@
 #   - the temperatures, the heat flux tables (gradients and fluxes) of Rod2, Rod2InlineSection, Tube2, Bar2,
 #     Beam2, CurvedBeam2, ShellQuad4, ShellQuad8, ShellTria3, ShellTria6, SolidHexa, SolidPenta, SolidTetra,
 #     AxisymTria6InlineMat, the heat flows of HeatSurfaceSide, HeatSurfaceNodes, HeatSurfacePointOrLine and
-#     FreeConvection, the thermal loads and the SinglePointConstr (heat) forces, SortByPoint
+#     FreeConvection, the thermal loads and the single point constraint (heat) forces, SortByPoint
 #   - the HDF5 heat transfer datasets of the same run (GRAD_FLUX, the thermal
 #     NODAL tables)
 # Run notes:

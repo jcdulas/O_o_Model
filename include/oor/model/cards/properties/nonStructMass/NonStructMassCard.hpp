@@ -15,8 +15,9 @@ namespace oor::model
 // type is a property type (ShellProp, CompProp, CompPropGlobal, BarProp, BarShapeProp, BeamProp, BeamShapeProp,
 // BeamLumpedAreaProp, RodProp, Rod2InlineSection, CurvedBeamProp, ShearPanelProp, TubeProp, ShellConicalProp,
 // CrackTip2DProp) or Element, in upper case. targetValue is the mass per unit area for the shells and shear panels, per
-// unit length for the bars, beams, rods and tubes, added to the NonStructMass of the property. The set is selected by
-// the Case Control command nonStructMass = id; several cards (of any of the NonStructMass cards) may share the id.
+// unit length for the bars, beams, rods and tubes, added to the nonStructMass of the property. The set is selected by
+// the Case Control command NonStructMassSelection = id; several cards (of any of the NonStructMass cards) may share the
+// id.
 struct NonStructMassCard
 {
     base::EntityId id = 0;

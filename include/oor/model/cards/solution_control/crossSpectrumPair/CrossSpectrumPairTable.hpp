@@ -21,7 +21,7 @@ struct CrossSpectrumPairFormat
 };
 
 // All the CrossSpectrumPair cards. The ID is a set ID shared by the CrossSpectrumPair cards (IdSpace::Group). The ID of
-// a response is an element for Stress, Strain and PointForceLoad (ReferenceTarget::Element) and a grid or scalar point
+// a response is an element for Stress, Strain and Force (ReferenceTarget::Element) and a grid or scalar point
 // (Node) for the others.
 class CrossSpectrumPairTable final : public TypedTable<CrossSpectrumPairTable, CrossSpectrumPairCard>
 {

@@ -13,7 +13,7 @@
 #     EchoOffMarker only (BulkEcho = Unsorted, as the EchoOnMarker entry recommends)
 #   - the plate is module 0 (the main Bulk Data) and module 1 ([model;ModuleSection;1], found on the edge x =
 #     100 by ModuleBulkOptions Automatic); ModuleResultFileParams sets the HDF5 output of module 0 and the
-#     ResultFileModules request with its ResultFileModules entry sends each module to a dedicated file
+#     ResultFileModulesOutput request with its ResultFileModules entry sends each module to a dedicated file
 #     (module0-dedicated.h5, module1-dedicated.h5): bring back every .h5 the run writes
 # Written for this project, to exercise the reader.
 # How to run it, what to bring back: validation/models/README.md.

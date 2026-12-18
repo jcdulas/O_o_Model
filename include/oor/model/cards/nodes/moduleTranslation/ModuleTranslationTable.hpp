@@ -21,8 +21,8 @@ struct ModuleTranslationFormat
 
 // All the ModuleTranslation cards, in the category ModuleMove with the other four moves (ModuleRotationByPoints,
 // ModuleRotationByFrame, ModuleMirrorByPoints, ModuleMirrorByFrame): the id is unique per card type
-// (IdSpace::PerCardType) and a ModuleMoveSequence names it. IDS and endNode are references to the points (Node or
-// GeomPoint) of the main Bulk Data. The cards are kept whole next to a column of their MVIDs.
+// (IdSpace::PerCardType) and a ModuleMoveSequence names it. startNode and endNode are references to the points (Node or
+// GeomPoint) of the main Bulk Data. The cards are kept whole next to a column of their ids.
 class ModuleTranslationTable final : public TypedTable<ModuleTranslationTable, ModuleTranslationCard>
 {
 public:

@@ -28,8 +28,8 @@ void defineSubcaseCommands(CommandCatalogue& commands)
     commands.integer("ModeRepetition");
     commands.flag("MasterSubcase");
 
-    // SetDefinition n = members, Parameter NAME,value and the output blocks have a structure of their own (sets,
-    // parameters, blocks).
+    // SetDefinition n = members, SubcaseParameter NAME,value and the output blocks have a structure of their own
+    // (sets, parameters, blocks).
     commands.setDefinition("SetDefinition");
     commands.parameter("SubcaseParameter");
     commands.blockHeader("OutputBlock", "");

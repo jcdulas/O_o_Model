@@ -390,8 +390,8 @@ TEST_CASE("a Bushing2DPropFreq refuses a bad flag, a group twice, a negative tab
 // --------------------------------------------------------------------------------------------------------
 
 TEST_CASE(
-    "a SpringOffsetProp is a linear spring (K) or a nonlinear one (LoadCombination) and has its values on the third "
-    "line",
+    "a SpringOffsetProp is a linear spring (stiffness) or a nonlinear one (loadingTableId) and has its values on the "
+    "third line",
     "[model][cards][springOffsetProp]")
 {
     REQUIRE((SpringOffsetPropTable::INFO.category == CardCategory::Property &&

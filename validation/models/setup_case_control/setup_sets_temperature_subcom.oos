@@ -28,15 +28,15 @@ DisplacementOutput;1;PlotOnly
 StressOutput;2;PlotOnly
 SinglePointConstrForceOutput;3;PlotOnly
 SubcaseStart;1
-LabelText;load 1, TEMPERATURE(BOTH) = 11
+LabelText;load 1, one temperature set 11 for the load and the initial state
 StaticLoadSelection;1
 TemperatureSelection;11;BothLoadAndInitial
 SubcaseStart;2
-LabelText;load 2, bare TEMPERATURE = 12
+LabelText;load 2, temperature set 12 selected without an option
 StaticLoadSelection;2
 TemperatureSelection;12
 SubcaseStart;3
-LabelText;load 3, TEMPERATURE(LoadCombination) = 12, TEMPERATURE(MATERIAL) = 11
+LabelText;load 3, load temperature set 12, material temperature set 11
 StaticLoadSelection;3
 TemperatureSelection;12;TemperatureLoadPart
 TemperatureSelection;11;MaterialTemperature
@@ -45,10 +45,10 @@ LabelText;load 4 at the reference temperature
 StaticLoadSelection;4
 TemperatureSelection;13;TemperatureLoadPart
 SubcaseCombination;10
-LabelText;SUBSEQ with two factors (aligned on the last two subcases)
+LabelText;combination with two factors (aligned on the last two subcases)
 SubcaseCombinationFactors;2.,-1.
 SubcaseCombination;20
-LabelText;SUBSEQ1 over subcases 1 and 4
+LabelText;combination by subcase, over subcases 1 and 4
 SubcaseCombinationFactors1;1.,1.,1.,0.5,4.
 OutputBlock;;Plot
 SetDefinition;5;All;Except;4

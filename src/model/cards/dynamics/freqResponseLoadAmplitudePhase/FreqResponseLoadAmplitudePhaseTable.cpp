@@ -44,7 +44,7 @@ std::optional<CardProblem> FreqResponseLoadAmplitudePhaseFormat::check(const Fre
         card.kind != ExcitationType::Velocity && card.kind != ExcitationType::Acceleration)
         return CardProblem{"card.bad-value",
                            "the " + std::string(CardProblem::FIELD) +
-                               " of the card is 0 to 3 (LoadCombination, Displacement, Velocity, Acceleration)",
+                               " of the card is 0 to 3 (Load, Displacement, Velocity, Acceleration)",
                            "kind"};
     return std::nullopt;
 }

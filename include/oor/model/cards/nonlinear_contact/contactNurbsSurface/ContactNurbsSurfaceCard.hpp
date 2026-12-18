@@ -31,7 +31,7 @@ struct ContactNurbsSurfaceCard
     std::int32_t subdivisionsU = 0;           // the subdivisions along U
     std::int32_t subdivisionsV = 0;           // the subdivisions along V
     ContactNurbsData data;                    // Nodes or coordinates, homogeneous, knots
-    std::vector<base::EntityId> trimCurveIds; // the ContactTrimCurve trimming curves, in the AeroTrim list
+    std::vector<base::EntityId> trimCurveIds; // the ContactTrimCurve trimming curves, in the Trimming list
 };
 
 } // namespace oor::model

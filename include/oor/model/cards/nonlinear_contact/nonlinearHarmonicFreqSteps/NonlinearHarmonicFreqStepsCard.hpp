@@ -14,7 +14,7 @@ namespace oor::model
 // 0), stepCount times. The frequencies are in cycles per unit time.
 struct NonlinearHarmonicFreqStepsCard
 {
-    base::EntityId id = 0; // the NonlinearHarmonicFreqList field of a NonlinearHarmonicParams names it
+    base::EntityId id = 0; // the freqListId field of a NonlinearHarmonicParams names it
     double startFreq = 0.0;
     double freqStep = 0.0;
     std::int32_t stepCount = 1; // the number of increments or decrements

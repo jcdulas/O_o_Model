@@ -156,9 +156,9 @@ void normaliseExplicitParam(ExplicitParamCard& card);
 // are returned as written.
 [[nodiscard]] std::vector<ExplicitParamValue> resolveExplicitParamValues(const ExplicitParamCard& card);
 
-// The text that says which setting of its entry a card gives ("ContactOutput,PointForceLoad",
-// "SharedMemoryParallel,BeamEntities,BatchSize", "HICGRAV"); nullopt for a name the catalogue does not know and for an
-// entry that may be repeated.
+// The text that says which setting of its entry a card gives ("ContactDefaults,Force",
+// "SharedMemoryParallel,BeamEntities,BatchSize", "HydrostaticInitialGravity"); nullopt for a name the catalogue does
+// not know and for an entry that may be repeated.
 [[nodiscard]] std::optional<std::string> explicitParamIdentity(const ExplicitParamCard& card);
 
 // A value that names another card.

@@ -16,9 +16,9 @@ inline constexpr double POLYNOMIAL_STATE_EQUATION_VOLUME_LIMIT_DEFAULT = 1.1;
 //     coefficientB2;coefficientB3;volumeLimit;viscosity
 // Every coefficient is a real, zero when blank (coefficientA1 is the bulk modulus of the linear law). volumeLimit is
 // the hydrodynamic volume limit: when the relative volume rho0 / rho goes beyond it the pressure is cut off (and with
-// Parameter HVLFAIL the element fails); it must exceed 1 and is 1.1 when blank. viscosity is the viscosity coefficient,
-// zero when blank. The format gives no range for the coefficients or for viscosity, so the card checks only that they
-// are finite.
+// the HydroVolumeFailure parameter the element fails); it must exceed 1 and is 1.1 when blank. viscosity is the
+// viscosity coefficient, zero when blank. The format gives no range for the coefficients or for viscosity, so the card
+// checks only that they are finite.
 struct PolynomialStateEquationCard
 {
     base::EntityId id = 0; // unique among the equations of state

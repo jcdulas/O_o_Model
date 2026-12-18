@@ -24,7 +24,7 @@ inline constexpr std::array<std::string_view, 2> COSIMULATION_INPUT_WORDS{"Force
 // co-simulation partner. A CosimulationService names it in its inputId.
 //
 // Record: CosimulationInputs;id;quantity1;quantity2
-// quantity1 is PointForceLoad when blank (the format's default for a quantity); quantity2 is blank when there is no
+// quantity1 is Force when blank (the format's default for a quantity); quantity2 is blank when there is no
 // second quantity. The format names the force and the temperature only; a quantity given twice has no meaning and is
 // refused (the format does not say so: it lists the quantities as a set). The id is unique among the CosimulationInputs
 // cards (IdSpace::PerCardType, category CosimulationInput).

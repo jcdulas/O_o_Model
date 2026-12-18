@@ -62,7 +62,7 @@ enum class ReferenceTarget
                    // FreqModeFractions
     ComplexMethod, // the ID of a ComplexEigenMethod (and of the ComplexEigenPoles cards that go with it):
                    // ComplexEigenMethodSelection
-    DelaySet,      // the set ID of a DynamicLoadDelay (the DynamicLoadDelay field of a dynamic load)
+    DelaySet,      // the set ID of a DynamicLoadDelay (the delayId field of a dynamic load)
     PhaseSet,            // the set ID of a DynamicLoadPhase
     TimeStepSet,         // the ID of a TransientTimeSteps or NonlinearTimeSteps
     NonlinearSet,        // the ID of a NonlinearStaticParams (and of its ArcLengthParams)

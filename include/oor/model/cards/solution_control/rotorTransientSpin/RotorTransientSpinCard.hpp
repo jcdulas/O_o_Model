@@ -13,9 +13,9 @@ namespace oor::model
 // Record: RotorTransientSpin;rotorId;nodeA;nodeB;speedUnit;spinTableId;speedOutput;rotorSuperelementId;node;
 //     massDampingFactor;stiffnessDampingFactor;viscousDampingFrequency;structuralDampingFrequency;
 //     hybridDampingFrequency
-// The rotor turns about the axis from nodeA to nodeB, in the unit speedUnit (RevolutionsPerMinute or FreqList, the unit
-// RotordynamicParams already has), at the rate that the TableDynamic spinTableId gives over time. speedOutput is an
-// optional extra point (an ExtraPoint) that receives the speed of the rotor over time, in speedUnit; it is 0 when
+// The rotor turns about the axis from nodeA to nodeB, in the unit speedUnit (RevolutionsPerMinute or Frequency, the
+// unit RotordynamicParams already has), at the rate that the TableDynamic spinTableId gives over time. speedOutput is
+// an optional extra point (an ExtraPoint) that receives the speed of the rotor over time, in speedUnit; it is 0 when
 // blank. rotorSuperelementId is the superelement in which the rotor is defined (0, the residual structure, when blank):
 // the rotor and the two grid points are looked up in the model only then, since a rotor of another superelement is a
 // card of its part. The six damping fields mean what they do on the RotorRelativeSpin (node, massDampingFactor,

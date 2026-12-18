@@ -13,7 +13,7 @@ namespace oor::model
 // Record: DynamicLoadPhase;id;point1;components1;phaseAngle1;point2;components2;phaseAngle2
 // A card holds one or two phase leads: the second group is optional, point2 is 0 when it is absent (then components2
 // and phaseAngle2 are 0 too). components<i> is one component, 1 to 6 for a grid point and 0 for an extra or scalar
-// point; phaseAngle<i> is the phase lead in degrees. The id is the set ID that the DynamicLoadPhase field of
+// point; phaseAngle<i> is the phase lead in degrees. The id is the set ID that the phaseId field of
 // FreqResponseLoadRealImag, FreqResponseLoadAmplitudePhase and AcousticSourceLoad cards refers to.
 struct DynamicLoadPhaseCard
 {

@@ -8,7 +8,7 @@
 #   - outputs: displacements (with the extra points): real, SortByTime
 # Run notes:
 #   - RotordynamicSelection = 400 selects the unbalance RotorUnbalanceLoad 400 (in transient response
-#     RotordynamicParams names the RotorUnbalanceLoad set); RotorTransientSpin gives the spin rate histories:
+#     RotordynamicSelection names the RotorUnbalanceLoad set); RotorTransientSpin gives the spin rate histories:
 #     rotor 10 runs up to 3000 rpm in 0.2 s (TableDynamic 401), rotor 20 to 6000
 #     rpm (TableDynamic 402)
 #   - extra points: 4001 carries the speed of rotor 10, 4011 and 4012 the

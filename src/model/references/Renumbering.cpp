@@ -1319,9 +1319,9 @@ std::size_t rewriteModel(Model& model, RenumberSpace space, const IdMapping& map
     // The members of the sets that list IDs of the space (the IdList cards do not visit them: they cannot tell
     // what they list).
     rewriteBulkSetMembers(model, sets, rewriter);
-    // The Case Control commands that hold a set ID (SinglePointConstr, LoadCombination, EigenMethodSelection, ...)
-    // follow the cards, and so do the parameters that hold the ID of a card and the members of the sets of grid points
-    // or elements.
+    // The Case Control commands that hold a set ID (SinglePointConstrSelection, StaticLoadSelection,
+    // EigenMethodSelection, ...) follow the cards, and so do the parameters that hold the ID of a card and the members
+    // of the sets of grid points or elements.
     model.control().caseControl.visitReferences(rewriter);
     visitCaseParameterReferences(model.control().caseControl, rewriter);
     rewriteCaseSetMembers(model, space, mapping, newIds, sets);

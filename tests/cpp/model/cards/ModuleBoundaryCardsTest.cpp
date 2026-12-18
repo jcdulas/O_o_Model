@@ -423,7 +423,7 @@ TEST_CASE("a ModuleConnection reads every type and looks up what the main Bulk D
         "ModuleConnection;128;;;;50;;;;;0;5;0;6;7;9\n"
         "ModuleConnection;129;;0.1;0.;;0.;0.;;3;0;7;10;70\n"
         "ModuleConnection;130;;;;50;;;11;;0;5");
-    // Module 0: the Node (with a moduleId of 0) and the pairs; a coordinate system is one of module 0.
+    // Module 0: the locationNode (with a moduleId of 0) and the pairs; a coordinate system is one of module 0.
     const RecordingVisitor grid = referencesOf<ModuleConnectionTable>(model, 0);
     REQUIRE(grid.fields == std::vector<std::string>{"locationNode", "memberNodeId",
                                                     "memberNodeId"}); // the pair of module 7 is not looked up

@@ -6,7 +6,7 @@
 // AeroLiftingPanelProp, AeroBodyProp, AeroMachBoxProp, AeroStripProp, AeroPistonProp, the splines, AeroControlSurface,
 // the lists and factors, AeroTrim, AeroFlutter, AeroGust, ...). What the cards say that the reference checks do not
 // see: a card that names something that does not exist is `ref.unresolved` (the cards say what they refer to, and a
-// Case Control TrimSelection, FlutterMethodSelection, AeroGust, AeroDivergence, AeroControlSchedule or
+// Case Control TrimSelection, FlutterMethodSelection, GustSelection, DivergenceSelection, ControlScheduleSelection or
 // AeroReferenceControlVector that names no card is `case.unresolved-reference`), and a repeated ID of one card type is
 // `ref.duplicate-id`. The checks here are about what the numbers of the boxes, the labels of the trim variables and the
 // values of the cards mean: panels whose boxes share IDs, a spline that names boxes its panel does not have, a label no

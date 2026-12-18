@@ -8,7 +8,7 @@
 #     accelerations, velocities, pressure), the pressures at the fluid grid
 #     points, the grid point weight with fluid elements
 # Run notes:
-#   - the element output of a fluid element is asked with PointForceLoad (and StressOutput);
+#   - the element output of a fluid element is asked with ElemForceOutput (and StressOutput);
 #     keep whatever the solver writes
 # Written for this project, to exercise the reader.
 # How to run it, what to bring back: validation/models/README.md.

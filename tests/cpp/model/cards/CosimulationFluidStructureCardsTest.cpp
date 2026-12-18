@@ -236,7 +236,7 @@ TEST_CASE("a CosimulationInputs has one or two quantities of input, PointForceLo
     REQUIRE(cardAt<CosimulationInputsTable>(model, 2).quantities == Quantities{INPUT_TEMP}); // any case
     REQUIRE(cardAt<CosimulationInputsTable>(model, 3).quantities == Quantities{INPUT_FORCE, INPUT_TEMP});
     REQUIRE(cardAt<CosimulationInputsTable>(model, 4).quantities ==
-            Quantities{INPUT_FORCE, INPUT_TEMP}); // a blank quantity1 is PointForceLoad
+            Quantities{INPUT_FORCE, INPUT_TEMP}); // a blank quantity1 is Force
     REQUIRE(cardAt<CosimulationInputsTable>(model, 5).quantities ==
             Quantities{INPUT_TEMP, INPUT_FORCE}); // the order is kept
     REQUIRE(cardAt<CosimulationInputsTable>(model, 0).id == 415);
@@ -277,7 +277,7 @@ TEST_CASE("a CosimulationInputs has one or two quantities of input, PointForceLo
     expectInvalid("CosimulationInputs;415;PRESSURE", "quantity1");
     expectInvalid("CosimulationInputs;415;Force;PRESSURE", "quantity2");
     expectInvalid("CosimulationInputs;415;Force;Force", "quantity2"); // a quantity once
-    expectInvalid("CosimulationInputs;415;;Force", "quantity2");      // a blank quantity1 is PointForceLoad
+    expectInvalid("CosimulationInputs;415;;Force", "quantity2");      // a blank quantity1 is Force
     expectInvalid("CosimulationInputs;415;5", "quantity1");
     oor::testing::requireModelFileRoundTrip(plain);
     oor::testing::requireModelFileRoundTrip(plain, false);

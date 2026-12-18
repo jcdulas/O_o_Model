@@ -9,7 +9,7 @@ namespace oor::model
 {
 
 // One ContactTrimCurve card: the geometry of a trimming curve of a NURBS surface of a rigid contact body. A
-// ContactNurbsSurface names it in its AeroTrim list.
+// ContactNurbsSurface names it in its Trimming list.
 //
 // Record: ContactTrimCurve;id;pointCount;order;subdivisions;<keyed sections>
 //   Coordinates;<coordinates: coordinate>

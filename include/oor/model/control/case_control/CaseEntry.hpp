@@ -17,7 +17,7 @@ enum class EntryKind : std::uint8_t
                   // 0,1,2, a plot command
     Output,       // an output request: DisplacementOutput(PlotOnly,SortByPoint,RealPart) = All
     Set,          // SetDefinition 10 = 1 Through 5, 9
-    Param,        // Parameter PostprocessingFile,-1
+    Param,        // SubcaseParameter PostprocessingFile,-1
     Header,       // SubcaseStart 1, StepStart 2: the line that opens a subcase or a step
     OutputBlock,  // OutputBlock(PlotOnly), OutputBlock(PostprocessingOutput), OutputBlock(XyPlotRequest): the line that
                   // opens a block of plot commands
@@ -28,12 +28,12 @@ enum class EntryKind : std::uint8_t
 };
 
 inline constexpr std::string_view SET_COMMAND = "SetDefinition";          // SetDefinition n = members
-inline constexpr std::string_view PARAMETER_COMMAND = "SubcaseParameter"; // Parameter NAME,value
+inline constexpr std::string_view PARAMETER_COMMAND = "SubcaseParameter"; // SubcaseParameter NAME,value
 inline constexpr std::string_view OUTPUT_BLOCK_COMMAND =
     "OutputBlock"; // OutputBlock(PlotOnly), OutputBlock(PostprocessingOutput), OutputBlock(XyPlotRequest)
 inline constexpr std::string_view SETS_BLOCK_COMMAND = "SetsBlock"; // SetsBlock Definition
-// The neutral names of the commands that select the constraint sets (SinglePointConstr, MultiPointConstr) and the
-// static loads (LoadCombination).
+// The neutral names of the commands that select the constraint sets (SinglePointConstrSelection,
+// MultiPointConstrSelection) and the static loads (StaticLoadSelection).
 inline constexpr std::string_view SINGLE_POINT_CONSTR_SELECTION = "SinglePointConstrSelection";
 inline constexpr std::string_view MULTI_POINT_CONSTR_SELECTION = "MultiPointConstrSelection";
 inline constexpr std::string_view LOAD_SELECTION = "StaticLoadSelection";

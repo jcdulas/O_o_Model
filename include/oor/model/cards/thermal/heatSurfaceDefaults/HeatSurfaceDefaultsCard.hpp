@@ -10,7 +10,7 @@
 namespace oor::model
 {
 
-// The kind field of a HeatSurfaceDefaults: the default type of the surface of a HeatSurfacePointOrLine (GeomPoint,
+// The kind field of a HeatSurfaceDefaults: the default type of the surface of a HeatSurfacePointOrLine (Point,
 // Line, EllipticCylinder, ForcedConvectionTube, Tube) or of a HeatSurfaceNodes (ReversedNormal, AreaTria3, AreaQuad4,
 // AreaTria6, AreaQuad8). The enumerators are numbered in the order of HEAT_SURFACE_TYPE_WORDS, which is the order the
 // format lists them in.

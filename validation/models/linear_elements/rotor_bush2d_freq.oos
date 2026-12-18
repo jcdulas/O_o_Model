@@ -71,7 +71,7 @@ Bushing2DPropFreq;21;Stiffness;22;22
 Bushing2D;211;21;201;301;0;PlaneYz
 Bushing2D;215;21;205;305;0;PlaneYz
 TableDynamic;22;;;0.;1.E+4;1.E+3;2.E+4;EndTable
-# Constraints and load: SinglePointConstr set 1 clamps the outer bearing grids and holds the
+# Constraints and load: single point constraint set 1 clamps the outer bearing grids and holds the
 # axial and torsional motion of the shaft at grid 101; FreqResponseLoadRealImag 50 applies a
 # unit lateral force (DynamicLoadScale 51) on the disk with the constant TableDynamic 52.
 SinglePointConstrList;1;123456;301;305

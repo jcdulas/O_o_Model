@@ -937,7 +937,7 @@ TEST_CASE("a DesignVar names the DesignDiscreteValues that lists its discrete va
 // DesignBeadRegion
 // ---------------------------------------------------------------------------------------------------------------------
 
-TEST_CASE("a DesignBeadRegion has a property, the size of a bead, and optional DesignVar and Node lines",
+TEST_CASE("a DesignBeadRegion has a property, the size of a bead, and optional DesignVar and Nodes lines",
           "[model][cards][design]")
 {
     Model model =

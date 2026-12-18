@@ -611,6 +611,8 @@ private:
             "tractionAngle the degrees from the normal into the element (null for the other cards). elementIds keeps "
             "these "
             "elements. "
+            "setIds and subcases name the sets (a subcase selects the one its StaticLoadSelection command names); "
+            "with neither, every load set. "
             "expandCombinations=False leaves the LoadCombination cards unexpanded: each load set once, "
             "its own cards (setId the set of the card, scale 1), a combination asked for replaced by the sets it "
             "reaches; loadCombinationsTable gives its factors, and the rows of a set times its combinedFactor "
@@ -627,6 +629,7 @@ private:
             "fields expanded in order are the rows of the default form to the bit.";
         info.detailParameter = "detail";
         info.parameters = {parameter("setIds", ParameterKind::IdList, "None", "the load sets"),
+                           parameter("subcases", ParameterKind::IdList, "None", "the sets these subcases select"),
                            parameter("elementIds", ParameterKind::IdList, "None", "keep these elements"),
                            expandCombinationsParameter(),
                            parameter("detail", ParameterKind::Text, "\"rows\"",

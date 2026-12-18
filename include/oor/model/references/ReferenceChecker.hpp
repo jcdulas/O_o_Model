@@ -17,7 +17,7 @@
 namespace oor::model
 {
 
-// The categories of cards a set-ID target stands for: a LoadCombination set ID (LoadCombinationSet) is the set ID of
+// The categories of cards a set-ID target stands for: a load set ID (LoadCombinationSet) is the set ID of
 // cards of the Load category, a constraint set ID (ConstraintSet) the set ID of cards of the Constraint category, a
 // dynamic load set ID (DynamicLoadSet) one of the DynamicLoad category, and an excitation set (ExcitationSet, the
 // excitationId of a dynamic load) one of the DynamicLoad or the Load category, a Bulk Data set (Set: the ID of an

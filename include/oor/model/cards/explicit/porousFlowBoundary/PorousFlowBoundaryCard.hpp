@@ -23,7 +23,7 @@ enum class PorousFlowProperty : std::uint8_t
     Pressure,       // PressureQuantity
     Density,        // Density
     SpecificEnergy, // SpecificInternalEnergy: the specific internal energy
-    Flow,           // EulerFlowBoundary: In, Out or Both (a word)
+    Flow,           // FlowDirection: In, Out or Both (a word)
     Method          // Method: how the material is transported, VelocityQuantity or PressureQuantity (a word)
 };
 inline constexpr std::array<std::string_view, 9> POROUS_FLOW_PROPERTY_WORDS{
@@ -59,7 +59,7 @@ struct PorousFlowBoundaryEntry
     PorousFlowProperty property = PorousFlowProperty::XVelocity;
     double number = 0.0; // VelocityX, VelocityY, VelocityZ, PressureQuantity, Density and SpecificInternalEnergy
     base::EntityId material = 0;                          // Material
-    FlowDirection flow = FlowDirection::Both;             // EulerFlowBoundary
+    FlowDirection flow = FlowDirection::Both;             // FlowDirection
     PorousFlowMethod method = PorousFlowMethod::Velocity; // Method
 
     [[nodiscard]] bool operator==(const PorousFlowBoundaryEntry&) const noexcept = default;
@@ -74,7 +74,7 @@ struct PorousFlowBoundaryEntry
 // Record: PorousFlowBoundary;id;<properties: propertyKind;propertyValue>
 // The pairs go on without a gap over the continuation lines, propertyKind<i> in field 2i+1 and propertyValue<i> in
 // field 2i+2; field 2 is an empty cell. The propertyValue is read by the propertyKind: an integer for Material, a real
-// for the six physical quantities, and a word for EulerFlowBoundary (In, Out or Both, Both when blank) and for Method
+// for the six physical quantities, and a word for FlowDirection (In, Out or Both, Both when blank) and for Method
 // (VelocityQuantity or PressureQuantity, VelocityQuantity when blank). The format marks the value required but also
 // gives a default for the two words, and the card follows the defaults. At least one pair is needed, and a property
 // comes once (the format does not say it, but a repeat would contradict itself). A pair that is blank in both fields is

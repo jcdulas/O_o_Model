@@ -26,7 +26,7 @@ enum class CommandShape : std::uint8_t
     SubcaseHeader, // SubcaseStart n, SubcaseCombination n, SymmetrySubcase n, SymmetryCombination n, RepeatSubcase n,
                    // StepStart n, SubstepStart n
     SetDefinition, // SetDefinition n = members
-    Parameter,     // Parameter NAME,value
+    Parameter,     // SubcaseParameter NAME,value
     BlockHeader    // OutputBlock(PlotOnly), OutputBlock(PostprocessingOutput), OutputBlock(XyPlotRequest), SetsBlock
                    // DEFINITION
 };

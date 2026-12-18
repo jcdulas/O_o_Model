@@ -109,7 +109,7 @@ ShellQuad4;603;61;604;605;608;607
 ShellQuad4;604;61;605;606;609;608
 PropDistribution;2;ShellProp;61;thickness;;;;601;1.5;602;2.5
 PropMatDistribution;3;ShellProp;61;1;603;2
-# Constraints: SinglePointConstr set 1 clamps the root (x = 0) of every region.
+# Constraints: single point constraint set 1 clamps the root (x = 0) of every region.
 SinglePointConstrList;1;123456;101;121;301;401;511;601;607
 # Load set 1: a tip force with a lateral component and a torque on every line
 # region, a bending force on the free edge of the plate.

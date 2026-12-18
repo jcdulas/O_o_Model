@@ -39,7 +39,7 @@ enum class OffsetMass : std::uint8_t
 //
 //   weightFactor   multiplies every mass and inertia (Parameter WeightToMass; 1.0 gives the masses of the deck's unit
 //   system) nonStructural  the non-structural mass of a NonStructMass set (NonStructuralMass::resolve), added on top
-//   of the NonStructMass
+//   of the nonStructMass
 //                          fields
 //                  of the properties; none when null
 //   offsets        where the mass of the elements with offsets is (OffsetMass; the model's ModelParams OffsetDefinition
@@ -64,10 +64,10 @@ struct OwnInertia
 // has no mass (a spring, a rigid element) has 0.
 struct ElementMasses
 {
-    // everything: the structural mass, the NonStructMass of the property and the NonStructMass cards
+    // everything: the structural mass, the nonStructMass of the property and the NonStructMass cards
     std::vector<double> mass;
     std::vector<double> structural;        // the part that is the mass of the material
-    std::vector<double> nonStructural; // the NonStructMass of the property, of the element and of the NonStructMass set
+    std::vector<double> nonStructural; // the nonStructMass of the property, of the element and of the NonStructMass set
     std::vector<base::Vec3> center;        // where the mass is (NaN for an element with no place)
     std::vector<base::EntityId> property; // the property, 0 for an element that has none
     std::vector<base::EntityId> material; // the material of the structural mass, 0 for none or for several (laminates)
@@ -109,12 +109,12 @@ struct MassGroups
 
 // The mass of every mass-bearing element of a model, in the basic system.
 //
-//   shells         ShellProp, ShearPanelProp: area times (density times thickness + NonStructMass); CompProp,
+//   shells         ShellProp, ShearPanelProp: area times (density times thickness + nonStructMass); CompProp,
 //   CompPropGlobal: area times (the plies' density
-//                  times thickness + NonStructMass); PlanePropNonlinear and the axisymmetric elements: density times
+//                  times thickness + nonStructMass); PlanePropNonlinear and the axisymmetric elements: density times
 //                  volume
 //   solids         SolidProp, SolidPropHyperelastic: density times the isoparametric volume
-//   rods and bars  (density times area + NonStructMass) times length, the section varying linearly between the stations
+//   rods and bars  (density times area + nonStructMass) times length, the section varying linearly between the stations
 //   of a beam Rod2InlineSection  the same with the section on the element PointMassMatrix, PointMassInertia  the
 //   concentrated mass with its centre and inertia; MassDof,
 //                                      MassDofInline on grid points; Bushing and Fastener with

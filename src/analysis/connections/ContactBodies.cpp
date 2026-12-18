@@ -45,7 +45,7 @@ bool isSurfaceType(std::uint16_t type) noexcept
     return dimension == 2 || dimension == 3;
 }
 
-// the format of ContactBody and ContactBodyWithParams, behavior: Deformable (AxialDeformationLoad) is a deformable
+// the format of ContactBody and ContactBodyWithParams, behavior: Deformable is a deformable
 // body; Rigid, Symmetric (a symmetry rigid body) and HeatTransfer (a heat-rigid body) are rigid surfaces.
 bool isRigidBehaviour(const std::string& behav) noexcept
 {

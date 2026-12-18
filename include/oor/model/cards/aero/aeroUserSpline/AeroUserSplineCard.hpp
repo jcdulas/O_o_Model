@@ -25,7 +25,7 @@ namespace oor::model
 // mesh: dependentNodeComponent and dependentElemComponent are not both blank, and independentNodeComponent and
 // independentElemComponent are not both blank.
 //
-// AeroBoxList (ReferenceTarget::AeroList) and AeroFactorList (ReferenceTarget::AeroFactor) are the integer and the real
+// aeroBoxListId (ReferenceTarget::AeroList) and factorListId (ReferenceTarget::AeroFactor) are the integer and the real
 // data the program reads, and labelListId is the AeroLabelList card of its character data (a plain ID: there is no
 // reference target for it, so nothing visits it). The solver never looks inside them. The format gives the
 // three no default; they are optional here (0 is blank), since a program that needs no real data has nothing to name.

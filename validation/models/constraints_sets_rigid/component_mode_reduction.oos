@@ -13,7 +13,7 @@
 #   - the q-set (ScalarPoint 1001 to 1008) makes the solver compute component modes of
 #     the residual structure with LanczosEigenMethod 2 (Parameter ResidualModeMethod), b-set fixed and
 #     c-set free; the system modes use LanczosEigenMethod 1
-#   - Parameter DofSetPrint,0 with USETSTR1 prints the user sets U1 and U2
+#   - Parameter DofSetPrint,0 with DofSetPrintSets1 prints the user sets U1 and U2
 # Written for this project, to exercise the reader.
 # How to run it, what to bring back: validation/models/README.md.
 # ============================================================================
@@ -94,7 +94,7 @@ GeneralizedDofSetList;0;1001;Through;1006
 GeneralizedDofSet;1007;0;1008;0
 OmittedDofSet;13;3;23;3
 OmittedDofSetList;3;3;Through;4
-# User sets: U1 and U2 are printed by Parameter USETSTR1; U4 is renamed TIPS.
+# User sets: U1 and U2 are printed by Parameter DofSetPrintSets1; U4 is renamed TIPS.
 UserDofSet;U1;9;3;29;3
 UserDofSetList;U2;3;5;15;25
 DofSetRenames;U4;TIPS

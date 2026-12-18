@@ -26,7 +26,7 @@ enum class ComplexMethod : std::uint8_t
 enum class ComplexNorm : std::uint8_t
 {
     Max,  // Maximum: the largest component is one (the default)
-    Point // GeomPoint: the component of point normNode and component normComponent is one
+    Point // Point: the component of point normNode and component normComponent is one
 };
 
 // One continuation line of a ComplexEigenMethod card: a search region of the complex plane (or, for ComplexLanczos, a

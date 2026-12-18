@@ -14,7 +14,7 @@ namespace oor::model
 //
 // A load case is named, not numbered (IdSpace::None, category Other): the name is the key of the card
 // (`model.freeBodyLoad["WINGLD"]`), is unique among the FreeBodyLoad cards (a repeat is reported when the deck is
-// read) and is what the Case Control names. The FreeBodyLoadSubcase field names a FreeBodyLoadSubcase card by its
+// read) and is what the Case Control names. The subsystemName field names a FreeBodyLoadSubcase card by its
 // names. A name is not an ID: both names are kept as the deck wrote them and are matched without regard to the case,
 // and no reference resolves them (the check `load.free-body-subsystem` looks the subsystemName up). Each name is
 // one to sixteen characters (the format gives no length: see FreeBodySupport.hpp).

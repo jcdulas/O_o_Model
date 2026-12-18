@@ -44,11 +44,11 @@ struct CosimulationFace
 // it, so a value in fields 3 to 8 is refused.
 //
 // The format does not draw Through. The step brief asked for it, and a list of grid points or elements is the usual
-// place for it, so the GeomPoint and Volume lists accept "a Through b" (upwards, no By), kept as written like every
+// place for it, so the Point and Volume lists accept "a Through b" (upwards, no By), kept as written like every
 // list of IDs of the library; the Surface pairs have none. A line holds eight values: a ninth one would sit in the
 // field that a fixed deck keeps for the continuation marker, so the card reads eight to a line, as the layout has it.
 //
-// The card is one of the three forms: `faces` for Surface, `runs` for GeomPoint (grid points) and Volume (elements),
+// The card is one of the three forms: `faces` for Surface, `runs` for Point (grid points) and Volume (elements),
 // and the other list is empty. The id is unique among the CosimulationArea cards (IdSpace::PerCardType, category
 // CosimulationGroup).
 struct CosimulationAreaCard
@@ -56,7 +56,7 @@ struct CosimulationAreaCard
     base::EntityId id = 0;
     CosimulationAreaType kind = CosimulationAreaType::Surface;
     std::vector<CosimulationFace> faces; // Surface
-    std::vector<ContactRun> runs;        // GeomPoint and Volume
+    std::vector<ContactRun> runs;        // Point and Volume
 };
 
 } // namespace oor::model

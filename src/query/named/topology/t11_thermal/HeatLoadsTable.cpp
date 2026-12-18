@@ -101,7 +101,7 @@ private:
             "heat "
             "per unit time the load puts into the target; null where the geometry is missing). targetType is "
             "surfaceElement, element or node. setIds and subcases name the sets (a subcase selects the set its "
-            "LoadCombination "
+            "StaticLoadSelection "
             "command "
             "names; a LoadCombination card is not expanded); with neither, every set.";
         info.parameters = {parameter("setIds", ParameterKind::IdList, "None", "the load sets to list"),

@@ -14,7 +14,7 @@
 # ============================================================================
 SolutionSequence;101
 [case]
-TitleText;O_o_Model validation: shell results with Parameter OMID,YES
+TitleText;O_o_Model validation: shell results with Parameter OutputMaterialFrame,Yes
 BulkEcho;Sorted
 SinglePointConstrSelection;1
 StaticLoadSelection;1

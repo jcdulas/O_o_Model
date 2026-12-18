@@ -9,7 +9,7 @@ namespace oor::query
 {
 
 // The catalogue entry of the queries that list a nodal vector table (displacements, velocities, accelerations,
-// SinglePointConstr and multipoint constraint forces): `subcase`, `[step]`, `nodeId`, `t1 t2 t3 r1 r2 r3`, `magnitude`,
+// single point and multipoint constraint forces): `subcase`, `[step]`, `nodeId`, `t1 t2 t3 r1 r2 r3`, `magnitude`,
 // `frame`.
 [[nodiscard]] QueryInfo nodalVectorInfo(const std::string& name, const std::string& description);
 

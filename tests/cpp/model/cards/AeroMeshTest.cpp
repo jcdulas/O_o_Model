@@ -356,11 +356,11 @@ TEST_CASE("an AeroForceVector is given on the aerodynamic mesh by a DirectMatrix
              AeroForceVectorTable::INFO.idSpace == base::IdSpace::None));
     requireRoundTrip(model);
 
-    // The fields of the layout: loadSetId is field 6, DirectMatrixAeroK field 7 and perUnitPressure field 8, so the
+    // The fields of the layout: loadSetId is field 6, matrixName field 7 and perUnitPressure field 8, so the
     // blanks are kept in between.
 
     // The controlVectorId names a control vector and the loadSetId a load set (the Structure mesh only); the
-    // DirectMatrixAeroK is a name.
+    // matrixName is a name.
     RecordingVisitor visitor;
     model.table<AeroForceVectorTable>().visitReferences(0, visitor);
     REQUIRE(visitor.fields == std::vector<std::string>{"controlVectorId"});

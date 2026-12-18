@@ -33,8 +33,8 @@ ContactSelection;1
 NonlinearTimeStepSelection;1
 StepEndTime;0.001
 # Time history of the cap centre and a block corner (passed to the solver)
-# S700 failureKind(gridhist) = TIMEHIS
-# S700 AcousticSlotSurfacePoint(gridhist) = 901
+# S700 type(gridhist) = TIMEHIS
+# S700 grid points(gridhist) = 901
 # S700 SetDefinition 901 = 1500 2001
 # S700 GPOUT(gridhist) = xVelocity,yVelocity,zVelocity
 # S700 TIMES(gridhist) = 0,Through,OutputEnd,By,1.E-5

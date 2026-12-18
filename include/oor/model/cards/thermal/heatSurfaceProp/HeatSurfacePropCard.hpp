@@ -10,7 +10,7 @@ namespace oor::model
 // One HeatSurfaceProp card: the property of a HeatSurfacePointOrLine surface element.
 //
 // Record: HeatSurfaceProp;id;area;diameter1;diameter2
-// area is the area (GeomPoint), the effective width (LINE, EllipticCylinder), the wall thickness (an inner Tube);
+// area is the area (Point), the effective width (Line, EllipticCylinder), the wall thickness (an inner Tube);
 // diameter1 and diameter2 are the diameters of EllipticCylinder, Tube and ForcedConvectionTube surfaces. All three may
 // be blank: absent values are `std::nullopt`. A blank diameter2 is diameter1 (format), stored resolved and always
 // written once diameter1 is there.

@@ -74,9 +74,9 @@ inline constexpr double EULER_MESH_DEFAULT_REFERENCE = -1.0e-6;
 
 // One EulerMeshGenerator card (SOL 700): the generator of an Eulerian mesh, either a box of elements or a mesh that
 // adapts around a coupling surface. It generates the grid points and the SolidHexa elements of the Euler domain, with
-// the property propId (an EulerProp or an EulerRegionProp). The card shares its name with the Parameter mesh parameter
-// of the format chapter on parameters, which is another thing; the EulerMeshGenerator and EulerMeshBias cards are the
-// Bulk Data entries of the Euler mesh.
+// the property propId (an EulerProp or an EulerRegionProp). The card is not the MeshPlot parameter of the format
+// chapter on parameters (a Parameter card), which is another thing; the EulerMeshGenerator and EulerMeshBias cards are
+// the Bulk Data entries of the Euler mesh.
 //
 // Record: EulerMeshGenerator;id;meshType;elemSizeX;elemSizeY;elemSizeZ;xReference;yReference;zReference;originX;
 //     originY;originZ;widthX;widthY;widthZ;elemCountX;elemCountY;elemCountZ;subMeshId;firstNodeId;firstElemId;

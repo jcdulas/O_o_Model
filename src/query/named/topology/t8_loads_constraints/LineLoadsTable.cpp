@@ -100,11 +100,14 @@ private:
             "`scale`, the product of the LoadCombination factors, and isConcentrated (xCoord2 blank or "
             "equal "
             "to xCoord1: a load pressure1 at xCoord1). "
+            "setIds and subcases name the sets (a subcase selects the one its StaticLoadSelection command names); "
+            "with neither, every load set. "
             "expandCombinations=False leaves the LoadCombination cards unexpanded: each load set once, "
             "its own cards (setId the set of the card, scale 1), a combination asked for replaced by the sets it "
             "reaches; loadCombinationsTable gives its factors, and the rows of a set times its combinedFactor "
             "are the expanded rows of the combination that reaches it once, to the bit.";
         info.parameters = {parameter("setIds", ParameterKind::IdList, "None", "the load sets"),
+                           parameter("subcases", ParameterKind::IdList, "None", "the sets these subcases select"),
                            parameter("elementIds", ParameterKind::IdList, "None", "keep these elements"),
                            expandCombinationsParameter()};
         info.defaultSort = "setId (then the order of the cards)";

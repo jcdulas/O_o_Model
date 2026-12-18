@@ -10,7 +10,7 @@ namespace oor::model
 
 // One FrfAssemblyLoadDelay card: the time delay of a dynamic load on one degree of freedom of an FRF component, in an
 // FRF based assembly (FBA). It plays the part of a DynamicLoadDelay card there (the program turns each into an
-// equivalent delay), and the DynamicLoadDelay field of a FreqResponseLoadRealImag, a
+// equivalent delay), and the delayId field of a FreqResponseLoadRealImag, a
 // FreqResponseLoadAmplitudePhase and an AcousticSourceLoad names it by its id.
 //
 // Record: FrfAssemblyLoadDelay;id;frfComponent;pointId;components;delay

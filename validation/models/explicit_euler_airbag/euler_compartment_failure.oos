@@ -11,8 +11,8 @@
 #   - outputs: none that O_o_Model decodes (the explicit solver writes its
 #     own result files)
 # Run notes:
-#   - CouplingFailedSegmentFlow and CouplingInteraction act with ExplicitParam,FASTCOUP,,FailureCriterion,
-#     which needs a failure model on the material of the shells (format: ExplicitParam,FASTCOUP,
+#   - CouplingFailedSegmentFlow and CouplingInteraction act with ExplicitParam,FastCoupling,,FailureCriterion,
+#     which needs a failure model on the material of the shells (format: ExplicitParam,FastCoupling,
 #     CouplingFailedSegmentFlow and CouplingInteraction): the SOL 700 form of FailureMat with criterion 103
 #     (maximum plastic strain)
 #   - needs the explicit solver of SOL 700 in the installation

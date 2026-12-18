@@ -20,7 +20,7 @@ struct FrfAssemblyLoadPhaseFormat
 };
 
 // All the FrfAssemblyLoadPhase cards. The id is a set ID shared by many cards, in the category of the DynamicLoadPhase
-// cards (IdSpace::Group, category PhaseLead), so the DynamicLoadPhase field of a dynamic load finds it
+// cards (IdSpace::Group, category PhaseLead), so the phaseId field of a dynamic load finds it
 // (ReferenceTarget::PhaseSet). A component given by its ID is a reference to a FrfComponent
 // (ReferenceTarget::FrfComponent); one given by its name is kept as written; the point is a plain number of the
 // component's own model.

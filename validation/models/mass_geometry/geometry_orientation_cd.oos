@@ -5,7 +5,7 @@
 # Validates:
 #   - the element frame of a Bar2 and a Beam2 whose orientation vector is
 #     given in the cylindrical or spherical displacement system of end A: the
-#     plane 1 and plane 2 forces (PointForceLoad) of a known tip load and the element
+#     plane 1 and plane 2 forces (ElemForceOutput) of a known tip load and the element
 #     geometry of the result data
 # Written for this project, to exercise the reader.
 # How to run it, what to bring back: validation/models/README.md.

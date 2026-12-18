@@ -34,7 +34,7 @@ inline constexpr std::array<std::string_view, 2> FLUID_STRUCTURE_INTERFACE_WORDS
 //
 // Record: FluidStructureControl;serviceName;couplingKind;frequency;interfaceKind
 // serviceName is required, at most eight characters, and is kept as the deck wrote it; the WettedSurfaceLoad cards of
-// the service carry the same name. couplingKind is ExplicitSolver when blank, FreqList (a positive integer, the update
+// the service carry the same name. couplingKind is ExplicitSolver when blank, frequency (a positive integer, the update
 // frequency per time step, which the format ties to the ImplicitSolver strategy) is 1 and interfaceKind is
 // DesignVariables; all three defaults are static, so a card leaves the field blank when it holds the default.
 //

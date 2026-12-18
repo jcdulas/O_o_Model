@@ -107,7 +107,7 @@ struct ContactBodyCard
     base::EntityId id = 0;
     std::string dimension = "ThreeDimensional"; // 2D or 3D
     std::string behavior =
-        "Deformable"; // AxialDeformationLoad, Rigid, Symmetric (a symmetry body) or HeatTransfer (a heat-rigid body)
+        "Deformable"; // Deformable, Rigid, Symmetric (a symmetry body) or HeatTransfer (a heat-rigid body)
     base::EntityId surfaceId =
         // a ContactElemSurface or ContactPropertyRegion (deformable body); for SOL 700 also a ContactBoxRegion,
         // ContactMaterialRegion, ContactSegment, ContactNodeRegion or ContactEllipsoidList

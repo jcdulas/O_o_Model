@@ -20,7 +20,7 @@ enum class BucklingMethod : std::uint8_t
 enum class BucklingNorm : std::uint8_t
 {
     Max,  // Maximum: the largest component is one (the default)
-    Point // GeomPoint: the component of point normNode and component normComponent is one
+    Point // Point: the component of point normNode and component normComponent is one
 };
 
 // One BucklingEigenMethod card: the data for a buckling analysis (selected by method in Case Control, with
@@ -32,7 +32,7 @@ enum class BucklingNorm : std::uint8_t
 // positive range (not used by SturmInverse); desiredPositiveModeCount and desiredNegativeModeCount are the roots wanted
 // in the positive and the negative range, 3 * estimatedModeCount when blank: stored resolved (0 is a blank
 // estimatedModeCount, desiredPositiveModeCount or desiredNegativeModeCount that has nothing to resolve from) and
-// written when not zero. normNode and normComponent are the point for norm = GeomPoint: the format asks for them only
+// written when not zero. normNode and normComponent are the point for norm = Point: the format asks for them only
 // then, and this card does not refuse them with Maximum.
 struct BucklingEigenMethodCard
 {

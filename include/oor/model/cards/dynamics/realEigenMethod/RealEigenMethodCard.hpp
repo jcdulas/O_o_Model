@@ -28,7 +28,7 @@ enum class RealEigenMethodNorm : std::uint8_t
 {
     Mass, // Mass: unit generalised mass (the default)
     Max,  // Maximum: unit value of the largest component of the analysis set
-    Point // GeomPoint: unit value of the component normNode, normComponent
+    Point // Point: unit value of the component normNode, normComponent
 };
 
 // One RealEigenMethod card: real eigenvalue extraction, with the method named on the card.
@@ -50,8 +50,8 @@ struct RealEigenMethodCard
     std::int32_t estimatedModeCount = 0;          // the estimate of the number of roots in the range; 0 is blank
     std::optional<std::int32_t> desiredModeCount; // the number of roots desired; empty when blank
     RealEigenMethodNorm normalization = RealEigenMethodNorm::Mass;
-    base::EntityId normNode = 0;    // GeomPoint: the grid or scalar point; 0 is blank
-    std::int32_t normComponent = 0; // GeomPoint: the component of a grid point (1 to 6); 0 is blank
+    base::EntityId normNode = 0;    // Point: the grid or scalar point; 0 is blank
+    std::int32_t normComponent = 0; // Point: the component of a grid point (1 to 6); 0 is blank
 };
 
 } // namespace oor::model

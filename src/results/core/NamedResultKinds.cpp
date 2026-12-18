@@ -256,8 +256,8 @@ constexpr auto MODAL_EFFECTIVE_MASS = std::to_array<NamedArrayInfo>({
     {"participation", "float", "(n, 6)", "the modal participation factors in the six directions"},
     {"rigidBodyMass", "float", "(6, 6)", "the rigid body mass matrix about the reference point"},
     {"referencePoint", "int64", "",
-     "the grid point the rigid body motions are about (Node= of ModalEffectiveMassOutput; 0: the origin of the basic "
-     "system)",
+     "the grid point the rigid body motions are about (ReferenceNode= of ModalEffectiveMassOutput; 0: the origin of "
+     "the basic system)",
      false, true},
 });
 

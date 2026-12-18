@@ -14,7 +14,7 @@ namespace oor::model
 // solution of one frequency over to the next). They follow from field 2 over as many continuation lines as needed.
 struct NonlinearHarmonicFreqListCard
 {
-    base::EntityId id = 0; // the NonlinearHarmonicFreqList field of a NonlinearHarmonicParams names it
+    base::EntityId id = 0; // the freqListId field of a NonlinearHarmonicParams names it
     std::vector<double> frequencies;
 };
 

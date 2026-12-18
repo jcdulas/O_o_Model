@@ -31,9 +31,9 @@ inline constexpr std::array<std::string_view, 2> RIGID_WALL_METHOD_WORDS{"Penalt
 // ContactNodeRegion card that lists the grid points. method is PenaltyMethod when blank. staticFriction and
 // kineticFriction are the static and the kinetic coefficient of friction and frictionDecay the exponential decay
 // coefficient of the friction law (none of them is negative, all are zero when blank). The first paragraph of the
-// format speaks of FINITE, ORTHO, MOVING and PointForceLoad cards options of the wall: the layout has no field for
-// them, so the card has none either. The format does not say that the normal must not be zero, and the card does not
-// check it.
+// format speaks of options of the wall (a finite wall, an orthotropic friction, a moving wall, the forces on it):
+// the layout has no field for them, so the card has none either. The format does not say that the normal must not
+// be zero, and the card does not check it.
 struct RigidWallCard
 {
     base::EntityId id = 0; // unique among the walls

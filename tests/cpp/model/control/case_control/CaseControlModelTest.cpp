@@ -195,7 +195,7 @@ TEST_CASE("an Include in the case section survives reading and writing", "[contr
     REQUIRE(control.segments()[1].entries[1].kind == EntryKind::IncludeBegin);
     REQUIRE(control.segments()[2].entries[1].name == "DisplacementOutput");
     REQUIRE(control.segments()[2].entries.size() ==
-            3); // LoadCombination, DisplacementOutput and the end of the included file
+            3); // StaticLoadSelection, DisplacementOutput and the end of the included file
     REQUIRE(control.segments()[2].entries.back().kind == EntryKind::IncludeEnd);
 
     // One file: the included records are in the text.

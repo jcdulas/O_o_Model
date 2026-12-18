@@ -27,8 +27,8 @@ struct RelativeSpinRate
 // Record: RotorRelativeSpin;rotorId;nodeA;nodeB;speedUnit;spinTableId;spinRate;rotorSuperelementId;node;
 //     massDampingFactor;stiffnessDampingFactor;viscousDampingFrequency;structuralDampingFrequency;
 //     hybridDampingFrequency
-// The rotor turns about the axis from nodeA to nodeB, in the unit speedUnit (RevolutionsPerMinute or FreqList, the unit
-// RotordynamicParams already has). rotorSuperelementId is the superelement in which the rotor is defined (0, the
+// The rotor turns about the axis from nodeA to nodeB, in the unit speedUnit (RevolutionsPerMinute or Frequency, the
+// unit RotordynamicParams already has). rotorSuperelementId is the superelement in which the rotor is defined (0, the
 // residual structure, when blank): the rotor and the two grid points are looked up in the model only then, since a
 // rotor of another superelement is a card of its part. node is the structural damping of the rotor, massDampingFactor
 // and stiffnessDampingFactor the Rayleigh scale factors of its mass and stiffness matrices, and

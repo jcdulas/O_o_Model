@@ -31,7 +31,7 @@ struct OutputRequest
 // The describers of a request by their neutral names, in the order of the command: an option the dictionary names
 // (SortByPoint: SortByPoint), or written as a shortened form of one of the describers of the output requests (at least
 // four letters that begin one describer and no other: VONMI for VonMisesStress), is given by the neutral name of the
-// describer; any other option (Node=12 of a ModalEffectiveMassOutput, a THRESH value) is kept as written.
+// describer; any other option (ReferenceNode=12 of a ModalEffectiveMassOutput, a THRESH value) is kept as written.
 [[nodiscard]] std::vector<std::string> fullDescribers(const model::CaseEntry& entry);
 
 } // namespace oor::query

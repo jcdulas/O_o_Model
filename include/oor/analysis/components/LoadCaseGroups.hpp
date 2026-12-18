@@ -18,7 +18,7 @@ struct LoadCaseRow
     std::int32_t group = 0; // 0: the load case applies no concentrated load to the component
     std::int64_t subcase = 0;
     std::int64_t loadSid =
-        0; // the LoadCombination set the subcase selects, 0 when it selects none (a SubcaseCombination has none)
+        0; // the load set the subcase selects, 0 when it selects none (a SubcaseCombination has none)
     std::size_t loadedNodeCount = 0;
     // The load case has a pressure, an inertial or a thermal load on the component.
     bool isDistributed = false;

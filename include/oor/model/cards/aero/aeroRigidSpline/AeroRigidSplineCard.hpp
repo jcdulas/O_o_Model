@@ -18,9 +18,9 @@ namespace oor::model
 // id is the number of the spline, in the category AeroSpline with AeroSurfaceSpline, AeroBeamSpline, their BoxList
 // forms, AeroSplineEquation, AeroFiniteSurfaceSpline, AeroFiniteBeamSpline (unique per card type, a check compares the
 // types). aeroPanelId (ReferenceTarget::AeroElement) is the aerodynamic component that defines the
-// interpolation surface and may be blank: the format takes a positive integer or a blank. AeroBoxList
+// interpolation surface and may be blank: the format takes a positive integer or a blank. aeroBoxListId
 // (ReferenceTarget::AeroList) lists the boxes, or the aerodynamic grid points of an AeroNode mesh, or the grid points
-// of a Mach box AeroFactorList. usage is PointForceLoad, Displacement or Both, Both when blank.
+// of a Mach box AeroFactorList. usage is Force, Displacement or Both, Both when blank.
 //
 // The up to six (grid point, components) pairs are kept in the order of the card, each as a DofPair (the components are
 // the digits of components<i> in ascending order). A pair that is blank on both fields is padding and is dropped. The

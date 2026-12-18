@@ -10,8 +10,8 @@ namespace oor::analysis
 namespace
 {
 
-// A SOL 101 or 106 subcase with nothing that loads it: no LoadCombination, LoadSequenceSelection,
-// SuperelementLoadCombination, AxialDeformationLoad, TemperatureSelection(TemperatureLoadPart),
+// A SOL 101 or 106 subcase with nothing that loads it: no StaticLoadSelection, LoadSequenceSelection,
+// SuperelementLoadCombinationSelection, DeformationLoadSelection, TemperatureSelection(TemperatureLoadPart),
 // TemperatureSelection(BothLoadAndInitial) or DirectInputLoadMatrix (a load matrix of DirectMatrixNodal, added to the
 // load vector: the format of DirectInputLoadMatrix), and no enforced displacement (a SinglePointConstr set with a value
 // in its D field). The response is zero.

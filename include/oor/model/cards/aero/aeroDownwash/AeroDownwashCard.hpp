@@ -19,7 +19,7 @@ namespace oor::model
 // Asymmetric and Antisymmetric, the symmetry of the force vector about the xz and the xy planes
 // (`FORCE_SYMMETRY_WORDS`). The format gives neither a default nor a blank for them, so both are required, like
 // controlVectorId, the number of the AeroControlVector that holds the control parameters of the vector, and matrixName,
-// the name of the DirectMatrix or DirectMatrixAeroJ matrix that gives the downwash. interferenceMatrixName is the name
+// the name of the DirectMatrix or DirectMatrixAeroJ matrix that gives the downwash. interpolationMatrixName is the name
 // of a DirectMatrixAeroJInterference matrix with the downwash of the interference elements of an AeroBody body: it is
 // needed only when those elements have a downwash, so it may be blank. The program expects an AeroDownwash for each
 // Mach number and symmetry the analysis uses.

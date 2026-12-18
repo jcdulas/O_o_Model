@@ -435,8 +435,8 @@ TEST_CASE(
 }
 
 TEST_CASE(
-    "the Case Control commands loadSetId, AxialDeformationLoad, TemperatureSelection and NonlinearLoadSelection "
-    "resolve to the cards of the "
+    "the Case Control commands LoadSequenceSelection, DeformationLoadSelection, TemperatureSelection and "
+    "NonlinearLoadSelection resolve to the cards of the "
     "step",
     "[model][cards]")
 {

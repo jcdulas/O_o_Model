@@ -1311,8 +1311,9 @@ std::size_t ReferenceChecker::check(Model& model, base::DiagnosticSink& sink)
     }
     // The members of the sets, which the set cards do not visit: what they list is said by the cards that name them.
     checkBulkSetMembers(model, checker);
-    // The Case Control commands that name a set of cards (SinglePointConstr, LoadCombination, EigenMethodSelection,
-    // ...), the parameters that hold the ID of a card, then the members of the sets of grid points or elements.
+    // The Case Control commands that name a set of cards (SinglePointConstrSelection, StaticLoadSelection,
+    // EigenMethodSelection, ...), the parameters that hold the ID of a card, then the members of the sets of grid
+    // points or elements.
     Checker caseChecker(model, sink, base::Severity::Warning, "model.unresolved-case-control-reference");
     const CaseControl::ScopeCallback onScope = [&caseChecker](SubcaseKind kind, std::int64_t number)
     { caseChecker.setScope(kind, number); };

@@ -18,7 +18,7 @@ namespace oor::model
 // pressure per unit dynamic pressure and not the downwash): machNumber is zero or more and not 1.0 (`checkForceMach`);
 // symmetricXz and symmetricXy are one of Symmetric, Asymmetric and Antisymmetric (`FORCE_SYMMETRY_WORDS`) and, with no
 // default or blank in the format , both are required, as are controlVectorId (the AeroControlVector of the control
-// parameters) and DirectMatrixAeroJ (the name of a DirectMatrix or DirectMatrixAeroJ matrix). interferenceMatrixName,
+// parameters) and matrixName (the name of a DirectMatrix or DirectMatrixAeroJ matrix). interpolationMatrixName,
 // the name of the DirectMatrixAeroJInterference matrix of the AeroBody interference elements, is needed only when those
 // elements have a nonzero downwash and may be blank.
 //

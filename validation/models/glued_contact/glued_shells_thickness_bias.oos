@@ -20,7 +20,7 @@
 # ============================================================================
 SolutionSequence;101
 [case]
-TitleText;glued shells with thickness, ZOFFS and EulerMeshBias
+TitleText;glued shells with thickness, offset and contactToleranceBias
 BulkEcho;Sorted
 NonlinearOutputParams;PunchGlueEquations
 ContactSelection;1

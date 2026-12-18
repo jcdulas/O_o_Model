@@ -2606,7 +2606,7 @@ const std::vector<Sample>& samples()
         {"DesignDiscreteValues descending range over two lines",
          "DesignDiscreteValues;91093;10.;9.;8.;7.;6.;5.;4.;3.;2.;1.;5.;Through;1.;By;-1."},
         {"DesignBeadRegion first line only", "DesignBeadRegion;91100;ShellProp;4501;7.5;12.5;55."},
-        {"DesignBeadRegion DesignVar and Node lines",
+        {"DesignBeadRegion DesignVar and Nodes lines",
          "DesignBeadRegion;91101;ShellProp;4502;6.25;15.;62.5;;None;DesignVar;0.5;1.5;2.5;;-0.75;1.;;Nodes;4601"},
         {"DesignBeadRegion every field",
          "DesignBeadRegion;91102;CompProp;5;1.5;2.5;60.;No;BoundaryCondition;DesignVar;ElementNormals;;;7;0.;2.;0.5;"

@@ -3,7 +3,7 @@
 # kg disk (PointMassInertia) at mid-span, grid points 1001 to 1005. Rotor 20: 2 Beam2 (x
 # 0 to 300 at y = 200, radius 8) with a 1 kg disk, grid points 2001 to 2003.
 # Bearings: grounded Bushing at the shaft ends (axial and lateral stiffness,
-# lateral damping); SinglePointConstr set 1 holds the torsion at one end of each shaft.
+# lateral damping); single point constraint set 1 holds the torsion at one end of each shaft.
 # Units: mm, N, tonne, s.
 IsoMat;1;2.1E+5;;0.3;7.85E-9
 BeamProp;1;1;314.16;7853.98;7853.98;0.;15707.96

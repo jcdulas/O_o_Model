@@ -6,7 +6,7 @@
 #   - the piercing points (generated grid points) of Fastener Elements located by spotNode, by locationX
 #     locationY locationZ, with nodeA given and nodeB blank, on a warped ShellQuad4, on ShellQuad8 and
 #     ShellTria6 shells; the fastener frame of FastenerProp absoluteFrame 1 and of a cylindrical matFrameId
-#   - the fastener forces (PointForceLoad) in the element system each FastenerProp defines
+#   - the fastener forces (ElemForceOutput) in the element system each FastenerProp defines
 # Run notes:
 #   - ConnectorSearchParams PRTSW 1 prints the projections in the listing
 # Written for this project, to exercise the reader.

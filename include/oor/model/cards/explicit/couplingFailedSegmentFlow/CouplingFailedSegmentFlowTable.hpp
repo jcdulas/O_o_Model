@@ -20,7 +20,7 @@ struct CouplingFailedSegmentFlowFormat
 };
 
 // All the CouplingFailedSegmentFlow cards: the id is unique among them (IdSpace::PerCardType, category
-// CouplingFailure), and an EulerLagrangeCoupling names it in its CouplingFailedSegmentFlow field. The matId is an
+// CouplingFailure), and an EulerLagrangeCoupling names it in its failedSegmentFlowId field. The matId is an
 // EulerMat.
 class CouplingFailedSegmentFlowTable final
     : public TypedTable<CouplingFailedSegmentFlowTable, CouplingFailedSegmentFlowCard>

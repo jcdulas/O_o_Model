@@ -173,7 +173,7 @@ TEST_CASE("a fluid solid is not structural mass", "[analysis][mass]")
     REQUIRE(mass(model, 10) == 0.0);
 }
 
-TEST_CASE("rods, tubes and bars weigh density times area plus NonStructMass, times length", "[analysis][mass]")
+TEST_CASE("rods, tubes and bars weigh density times area plus nonStructMass, times length", "[analysis][mass]")
 {
     const model::Model model = readModelText(std::string(MATERIAL) +
                                              "RodProp;1;1;2.;;;0.1\n"

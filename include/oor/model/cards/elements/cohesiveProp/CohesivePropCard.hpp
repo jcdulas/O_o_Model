@@ -13,7 +13,7 @@ namespace oor::model
 // numbered in the order of COHESIVE_PROP_OUTPUT_WORDS.
 enum class CohesivePropOutput : std::uint8_t
 {
-    Grid, // Node (the default): at the corner grid points
+    Grid, // Nodes (the default): at the corner grid points
     Gauss // GaussPoints: at the Gauss points
 };
 
@@ -31,8 +31,8 @@ inline constexpr std::int32_t COHESIVE_PROP_INTEGRATION_LOBATTO = 1;
 // id is a property ID, in the space of all the properties (the format asks for an ID that no other property has, and
 // one CohesiveProp per ID). matId names a CohesiveMat, the cohesive law, which is a material. integration is 0 (Gauss
 // integration, when blank) or 1 (Newton-Cotes / Lobatto). thickness is the thickness, greater than zero and 1.0 when
-// blank; it applies to the CohesiveQuad only. output is Node (when blank) or GaussPoints; the format says that
-// integration = 1 sets output to Node, which the solver does: the card keeps the word it was given, as the other cards
+// blank; it applies to the CohesiveQuad only. output is Nodes (when blank) or GaussPoints; the format says that
+// integration = 1 sets output to Nodes, which the solver does: the card keeps the word it was given, as the other cards
 // keep a value the solver overrides. tangentStiffness is 0 (a secant stiffness matrix, when blank) or 1 (a tangent
 // one).
 struct CohesivePropCard

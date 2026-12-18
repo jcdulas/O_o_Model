@@ -1,6 +1,6 @@
 # Shared axisymmetric ring of results_static/static_axisymmetric_triangle.oos,
 # static_axisymmetric_triangle_sort2.oos and results_dynamics/*_axisymmetric-triangle.oos (INCLUDEd). Units:
-# mm, N, tonne, s. SinglePointConstr set 1; load set 1 (axial pull and radial load), load set 2 (the radial
+# mm, N, tonne, s. Single point constraint set 1; load set 1 (axial pull and radial load), load set 2 (the radial
 # load alone). An axisymmetric ring of four AxisymTria6InlineMat (AxisymHarmonicProp is not used:
 # AxisymTria6InlineMat takes an IsoMat directly), r = x, z = z. The grid points lie in the XZ plane of the
 # basic system; components 1 (radial) and 3 (axial) are the only ones of an AxisymTria6InlineMat, the others

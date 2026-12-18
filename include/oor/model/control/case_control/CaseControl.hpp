@@ -202,9 +202,10 @@ public:
     // --- references --------------------------------------------------------------------------------------------------
     // Called when a new section is entered: its kind and number.
     using ScopeCallback = std::function<void(SubcaseKind kind, std::int64_t number)>;
-    // Shows every command that holds a Bulk Data set ID (SinglePointConstr, LoadCombination, EigenMethodSelection, ...)
-    // to the visitor, which gives back the ID the command should hold; a changed ID is stored and the entry's original
-    // text dropped. Renumbering, reference checks and resolution are visitors, as for the cards.
+    // Shows every command that holds a Bulk Data set ID (SinglePointConstrSelection, StaticLoadSelection,
+    // EigenMethodSelection, ...) to the visitor, which gives back the ID the command should hold; a changed ID is
+    // stored and the entry's original text dropped. Renumbering, reference checks and resolution are visitors, as for
+    // the cards.
     void visitReferences(ReferenceVisitor& visitor, const ScopeCallback& onScope = {});
 
 private:

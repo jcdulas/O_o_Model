@@ -12,8 +12,8 @@ namespace oor::analysis
 // The non-structural mass that a set of the cards NonStructMass, NonStructMassList, NonStructMassLumped,
 // NonStructMassLumpedList and NonStructMassUnion puts on the elements of a model.
 //
-// The set is selected by the Case Control command nonStructMass = id. The mass is on top of the NonStructMass field of
-// the property and of the element:
+// The set is selected by the Case Control command NonStructMassSelection = id. The mass is on top of the nonStructMass
+// field of the property and of the element:
 //   NonStructMass, NonStructMassList  targetValue is a mass per unit area (shells, shear panels) or per unit length
 //                                  (rods, tubes, bars, beams) put on
 //                 every element of the property (or on the element): the mass of an element is targetValue times its

@@ -12,14 +12,14 @@ namespace oor::model
 // The kind of region of an Eulerian mesh that a region card describes (the shapeType field of an EulerForceRegion, and
 // of the InitialConditionRegion that gives initial conditions in the same way): the region is a closed surface, a
 // sphere, a cylinder, a box or a list of elements. The enumerators are numbered in the order of EULER_REGION_WORDS. The
-// words are those of the format: the sphere is SphereShape, but the cylinder is Cylinder while the card that defines it
-// is CylinderShape.
+// words are those of the format: the sphere is Sphere and the cylinder is Cylinder, while the cards that define them
+// are SphereShape and CylinderShape.
 enum class EulerRegionType : std::uint8_t
 {
     Surface,  // Surface: inside or outside a closed multifaceted surface (an InitialSurfaceVolume)
-    Sphere,   // SphereShape: inside a sphere (a SphereShape card)
+    Sphere,   // Sphere: inside a sphere (a SphereShape card)
     Cylinder, // Cylinder: inside a cylinder (a CylinderShape card)
-    Box,      // BOX: inside a box (a ContactBoxRegion card)
+    Box,      // Box: inside a box (a ContactBoxRegion card)
     Element   // Elements: a list of Euler elements (an IdList)
 };
 

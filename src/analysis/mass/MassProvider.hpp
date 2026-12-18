@@ -35,7 +35,7 @@ struct Owner
 };
 
 // The mass of one element in the basic system. `structural` is the mass of the material, `nonStructural` what the
-// NonStructMass fields of the property and the element add (the NonStructMass cards are added by the caller). The mass
+// nonStructMass fields of the property and the element add (the NonStructMass cards are added by the caller). The mass
 // is at `center`; a concentrated mass or a beam with non-structural mass off its axis also has `inertia`, the tensor
 // about `center`.
 struct MassValue

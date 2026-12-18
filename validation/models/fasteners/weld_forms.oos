@@ -9,7 +9,7 @@
 #     nodes), NodeIdPatch TriaTriaPatch on ShellTria6, NodeIdPatch point to patch, AlignedNodes, a second
 #     ElemPatch and PartPatch (the numbering after the first connector), WeldProp kind
 #     SpotWeld
-#   - the weld forces and stresses (PointForceLoad, StressOutput)
+#   - the weld forces and stresses (ElemForceOutput, StressOutput)
 # Run notes:
 #   - ConnectorSearchParams PRTSW 1 prints the projections in the listing: bring the listing back
 # Written for this project, to exercise the reader.

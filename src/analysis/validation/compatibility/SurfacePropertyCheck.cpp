@@ -9,7 +9,7 @@ namespace oor::analysis
 namespace
 {
 
-// A HeatSurfacePointOrLine whose HeatSurfaceProp lacks what its type needs: the area factor area for a GeomPoint (the
+// A HeatSurfacePointOrLine whose HeatSurfaceProp lacks what its type needs: the area factor area for a Point (the
 // area), a Line or an EllipticCylinder (the effective width), and the diameter diameter1 for an EllipticCylinder, a
 // Tube or a ForcedConvectionTube. Without them the surface has no area and carries no heat. A HeatSurfaceProp that
 // does not exist is the business of ref.unresolved.

@@ -5,7 +5,7 @@
 # Validates:
 #   - the complex SortByTime tables, real/imaginary (subcase 1) and magnitude/phase
 #     (subcase 2), of every family of the shared model: nodal (displacement,
-#     velocity, acceleration, SinglePointConstr, MultiPointConstr, applied loads) and element (stress,
+#     velocity, acceleration, single point and multipoint constraint forces, applied loads) and element (stress,
 #     strain, force of springs, dampers, rods, bars, beams, bends, shells,
 #     laminates, solids, bushes, fasteners, welds)
 #   - complex grid point forces (the complex cuts of section_cut)

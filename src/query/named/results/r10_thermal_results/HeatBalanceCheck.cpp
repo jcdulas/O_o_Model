@@ -453,7 +453,7 @@ private:
             "terms; `balanced` is true when it is within `tolerance`. The applied heat comes from the applied-load "
             "table, else "
             "from the applied flux of the surface elements, else, for a steady-state subcase, from the heat load cards "
-            "its LoadCombination "
+            "its StaticLoadSelection "
             "command selects (the power of `heatLoadsTable`; `appliedSource` says which). A transient analysis "
             "stores heat in the materials, which is not a term "
             "here: only a "

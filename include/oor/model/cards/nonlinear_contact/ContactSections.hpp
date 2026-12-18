@@ -14,9 +14,9 @@
 #include <vector>
 
 // What the contact and nonlinear cards have in common in the way they are laid out: lines of eight fields that start
-// with a keyword (secondaryList, Primary, Node, KNOT, ...), the lists that follow the keyword, and the lines that have
-// no keyword and are told by their place. Each card still reads and writes its own fields by hand: these functions only
-// find where the lines of a card are and move lists of one kind of value.
+// with a keyword (secondaryList, Primary, Node, KnotVector, ...), the lists that follow the keyword, and the lines that
+// have no keyword and are told by their place. Each card still reads and writes its own fields by hand: these functions
+// only find where the lines of a card are and move lists of one kind of value.
 namespace oor::model
 {
 

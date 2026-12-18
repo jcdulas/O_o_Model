@@ -44,7 +44,7 @@ DamperDof;102;12;102;1;101;1
 PointMassInertia;103;102;;0.001
 TableDynamic;13;;;0.;0.5;100.;1.;1.E+3;2.;EndTable
 # Region 2: two 20 x 20 plates 2 mm apart (ShellProp 21 at z = 0, ShellProp 22 at z
-# = 2) joined by a Fastener (PROP form, piercing point grid 230); FastenerPropFreq 23 makes
+# = 2) joined by a Fastener (Property form, piercing point grid 230); FastenerPropFreq 23 makes
 # the three translational stiffnesses and the damping of FastenerProp 23 follow
 # TableDynamic 24, 25 and 26. The lower plate is clamped along x = 0.
 ShellProp;21;1;1.5;1
@@ -82,7 +82,7 @@ Fastener;231;23;Property;21;22;230
 TableDynamic;24;;;0.;2.E+4;1.E+3;2.5E+4;EndTable
 TableDynamic;25;;;0.;1.E+4;1.E+3;1.2E+4;EndTable
 TableDynamic;26;;;0.;0.01;1.E+3;0.03;EndTable
-# Constraints and loads: SinglePointConstr set 1 clamps grid 101 and the lower plate edge;
+# Constraints and loads: single point constraint set 1 clamps grid 101 and the lower plate edge;
 # FreqResponseLoadRealImag 40 applies the DynamicLoadScale 41 unit forces (axial on grid 102, out of plane
 # on the upper plate tip) with the constant TableDynamic 42.
 SinglePointConstrList;1;123456;101;201;204;207

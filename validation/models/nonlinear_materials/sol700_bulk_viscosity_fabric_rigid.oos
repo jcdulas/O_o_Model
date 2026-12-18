@@ -14,7 +14,7 @@
 #     membrane pulled at its centre and a rigid block thrown along X
 #   - SOL 700 needs the explicit solver of SOL 700 and its
 #     licence; the Case Control and Bulk Data use only the entries the format
-#     lists as available in SOL 700 (no Parameter no output request)
+#     lists as available in SOL 700 (no Parameter, no output request)
 # Written for this project, to exercise the reader.
 # How to run it, what to bring back: validation/models/README.md.
 # ============================================================================

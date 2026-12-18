@@ -62,8 +62,8 @@ ParameterRow rowOfCard(const model::ParameterCard& card, std::optional<std::int6
     return row;
 }
 
-// A Parameter of the Case Control (Parameter NAME,value in a subcase) as a row: ControlRecords gives an integer, a
-// real, a word, two reals (a complex value) or the rest of the statement as text.
+// A Parameter of the Case Control (SubcaseParameter NAME,value in a subcase) as a row: ControlRecords gives an
+// integer, a real, a word, two reals (a complex value) or the rest of the statement as text.
 ParameterRow rowOfStatement(const model::CaseEntry& entry, std::int64_t subcase)
 {
     ParameterRow row;

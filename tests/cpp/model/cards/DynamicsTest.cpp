@@ -176,8 +176,8 @@ TEST_CASE("RealEigenMethod keeps a blank desiredModeCount blank and keeps normNo
     // A blank ND is written blank, a given one as given.
 
     oor::testing::requireModelFileRoundTrip(model);
-    (void)0; // LAN is the default EigenMethodSelection
-    // G and C are not used without GeomPoint, but a card that has them keeps them.
+    (void)0; // Lanczos is the default method
+    // normNode and normComponent are not used without Point, but a card that has them keeps them.
     const Model kept = readBulk("RealEigenMethod;1;Lanczos;;;;;Maximum;5;2");
     REQUIRE(cardAt<RealEigenMethodTable>(kept).normNode == 5);
     REQUIRE(cardAt<RealEigenMethodTable>(kept).normComponent == 2);

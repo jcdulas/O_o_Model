@@ -26,8 +26,8 @@ namespace oor::model
 // kept as given. mesh is the Euler mesh, used only when several exist and contactBodyId is blank (a blank mesh means
 // all of them). The box has the defaults and the shape of BoundaryBox. The propertyKind<i> and propertyValue<i> pairs
 // (at most five) define the properties: Material (an EulerMat), VelocityX, VelocityY, VelocityZ, Pressure, Density and
-// SpecificInternalEnergy (numbers), EulerFlowBoundary (In, Out, Both or Symmetry, Both when blank: how the material may
-// cross the boundary) and EulerHydrostaticPreset (an EulerHydrostaticPreset). The pairs are kept in the order written,
+// SpecificInternalEnergy (numbers), Flow (In, Out, Both or Symmetry, Both when blank: how the material may
+// cross the boundary) and Hydrostatic (an EulerHydrostaticPreset). The pairs are kept in the order written,
 // and a pair whose two fields are blank is not a property. The card does not check that a type is given once, which the
 // format does not say either, nor its advice against giving the pressure and the velocity together.
 struct EulerFlowBoundaryCard

@@ -4,7 +4,7 @@
 #
 # Validates:
 #   - the real SortByPoint tables of a transient response: displacements,
-#     velocities, accelerations, SinglePointConstr and multipoint constraint forces, applied loads, stresses,
+#     velocities, accelerations, single point and multipoint constraint forces, applied loads, stresses,
 #     strains and forces of every family of the shared model
 #   - the HDF5 NODAL/VELOCITY, NODAL/ACCELERATION, NODAL/MPC_FORCE of the same
 #     run
