@@ -184,3 +184,36 @@ TEST_CASE("the contact cards are in the stamp of the component they merge", "[an
     const analysis::ContactOptions ignore{analysis::ContactMode::Ignore, std::nullopt};
     CHECK(*analysis::RevisionStamp::of(named, ignore) == *analysis::RevisionStamp::of(renamed, ignore));
 }
+
+TEST_CASE("a ContactSet pairs the elements of two property regions", "[analysis][contact]")
+{
+    // The cubes of stackedCubes, each of its own property, paired by a ContactSet of the regions of the two
+    // properties: the regions of a ContactSet share the ID space of ContactElemSurface, ContactPropertyRegion and
+    // ContactMaterialRegion, as the surface of a ContactBody does.
+    std::string text = "IsoMat;1;2.E+5;7.5E+4;0.3\nSolidProp;1;1\nSolidProp;2;1\n";
+    const double corners[4][2] = {{0.0, 0.0}, {1.0, 0.0}, {1.0, 1.0}, {0.0, 1.0}};
+    for (const auto& [first, z0] : {std::pair{1, 0.0}, std::pair{11, 1.0}})
+    {
+        for (int layer = 0; layer < 2; ++layer)
+            for (int corner = 0; corner < 4; ++corner)
+                text += testing::modelRecord("Node", first + 4 * layer + corner, "", corners[corner][0],
+                                             corners[corner][1], z0 + layer);
+        const int element = first == 1 ? 1 : 2;
+        text += testing::modelRecord("SolidHexa", element, element, first, first + 1, first + 2, first + 3, first + 4,
+                                     first + 5, first + 6, first + 7);
+    }
+    text += "ContactPropertyRegion;21;1\nContactPropertyRegion;22;2\nContactSet;7;22;21;0.;0.;0.5\n";
+    const model::Model model = readModelText(text);
+    const auto search = analysis::ContactSearch::compute(model, std::nullopt);
+    REQUIRE(search->pairs().size() == 1);
+    const analysis::ContactPair& pair = search->pairs().front();
+    CHECK(pair.tableLabel() == "ContactSet 7");
+    CHECK(pair.secondary->id == 22);
+    CHECK(pair.primary->id == 21);
+    CHECK(pair.secondary->source == analysis::ContactBodySource::ContactPropertyRegion);
+    REQUIRE(search->results().front().meets);
+    std::vector<base::EntityId> nids;
+    for (const analysis::ContactMeeting& meeting : search->results().front().meetings)
+        nids.push_back(meeting.nid);
+    CHECK(nids == std::vector<base::EntityId>{11, 12, 13, 14});
+}

@@ -407,3 +407,27 @@ TEST_CASE("every solution sequence has a name and a number of its own", "[contro
     REQUIRE(SolutionSequences::numberOf("NonlinearTransient") == 129);
     REQUIRE(SolutionSequences::nameOf(129) == "NonlinearTransient");
 }
+
+TEST_CASE("a list written over several fields is the list, and a word that is no variant of a command is refused",
+          "[control]")
+{
+    // SubcaseCombinationFactors;2.0;-1.5 is the list 2.0, -1.5, as SubcaseCombinationFactors;2.0,-1.5.
+    const CaseControl control = parse("SubcaseCombinationFactors;2.0;-1.5");
+    REQUIRE(control.segments().size() == 1);
+    REQUIRE(control.segments().front().entries.size() == 1);
+    CHECK(control.segments().front().entries.front().value.reals == std::vector<double>{2.0, -1.5});
+    CHECK(textOf(control) == textOf(parse("SubcaseCombinationFactors;2.0,-1.5")));
+
+    // A word that abbreviates one variant alone is that variant; any other word after the value of a command with
+    // variants was dropped, the command read without its variant: TemperatureSelection;6;Load selected the load and
+    // the material temperatures. It is refused, naming the variants.
+    CHECK(parse("TemperatureSelection;6;Initial").segments().front().entries.front().variant == "InitialTemperature");
+    const std::string misspelt = problemOf("TemperatureSelection;6;Load");
+    CHECK(contains(misspelt, "'Load'"));
+    CHECK(contains(misspelt, "InitialTemperature"));
+    // The variants as written, and the options of the commands without variants, are read as before.
+    CHECK(parse("TemperatureSelection;6;InitialTemperature").segments().front().entries.front().variant ==
+          "InitialTemperature");
+    CHECK(parse("MonteCarloSelection;3;NSAMPLE=4").segments().front().entries.front().options ==
+          std::vector<std::string>{"NSAMPLE=4"});
+}

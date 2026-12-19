@@ -402,6 +402,30 @@ private:
         m_path.clear();
     }
 
+    // The variant of which `word` is the start, when it is the start of one of them alone.
+    static std::optional<std::string> abbreviatedVariant(const CommandDefinition& definition, const std::string& word)
+    {
+        std::optional<std::string> found;
+        for (const std::string& variant : definition.variants)
+            if (variant.size() > word.size() && variant.compare(0, word.size(), word) == 0)
+            {
+                if (found)
+                    return std::nullopt;
+                found = variant;
+            }
+        return found;
+    }
+
+    // What a command with variants says of a field that is none of them.
+    static std::string unexpectedFieldMessage(const CommandDefinition& definition, const std::string& field)
+    {
+        std::string message =
+            "the field '" + field + "' after the value is no variant of the command; expected one of ";
+        for (std::size_t index = 0; index < definition.variants.size(); ++index)
+            message += (index == 0 ? "" : ", ") + definition.variants[index];
+        return message;
+    }
+
     static std::string joined(const std::vector<std::string>& fields, std::size_t first)
     {
         std::string text;
@@ -464,16 +488,36 @@ private:
             break;
         }
         entry.kind = definition.shape == CommandShape::Output ? EntryKind::Output : EntryKind::Command;
+        // The fields after the value: a variant of the command (or a word that abbreviates one variant alone,
+        // TemperatureSelection;6;Initial for InitialTemperature), the numbers that continue a list written over
+        // several fields (SubcaseCombinationFactors;2.0;-1.5 is the list 2.0, -1.5), and options the record keeps as
+        // written. A command that has variants refuses a word that is none of them: read without its variant, the
+        // command would select another set of what it names, without a word.
+        const bool isList = definition.shape == CommandShape::IntegerList || definition.shape == CommandShape::RealList;
+        std::string listValue = value;
         for (std::size_t index = 1; index < fields.size(); ++index)
         {
-            if (fields[index].empty())
+            const std::string& field = fields[index];
+            if (field.empty())
                 continue;
-            if (entry.variant.empty() && definition.hasVariant(fields[index]))
-                entry.variant = fields[index];
+            if (entry.variant.empty() && definition.hasVariant(field))
+                entry.variant = field;
+            else if (isList && base::NumberParser::parseReal(field))
+                listValue += (listValue.empty() ? "" : ",") + field;
+            else if (entry.variant.empty() && !definition.variants.empty())
+            {
+                const std::optional<std::string> abbreviated = abbreviatedVariant(definition, field);
+                if (!abbreviated)
+                {
+                    message = unexpectedFieldMessage(definition, field);
+                    return std::nullopt;
+                }
+                entry.variant = *abbreviated;
+            }
             else
-                entry.options.push_back(fields[index]);
+                entry.options.push_back(field);
         }
-        const auto parsed = CaseValueParser::parse(definition, value, message);
+        const auto parsed = CaseValueParser::parse(definition, isList ? listValue : value, message);
         if (!parsed)
             return std::nullopt;
         entry.value = *parsed;

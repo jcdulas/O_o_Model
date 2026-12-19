@@ -207,6 +207,10 @@ std::string_view contactBodySourceName(ContactBodySource source) noexcept
         return "ContactNodeRegion";
     case ContactBodySource::ContactElemSurface:
         return "ContactElemSurface";
+    case ContactBodySource::ContactPropertyRegion:
+        return "ContactPropertyRegion";
+    case ContactBodySource::ContactMaterialRegion:
+        return "ContactMaterialRegion";
     case ContactBodySource::SlidelineSegments:
         return "SlidelineSegments";
     }
@@ -299,6 +303,33 @@ ContactBodies ContactBodies::read(const model::Model& model)
                 region.source = ContactBodySource::ContactElemSurface;
                 region.card = where;
                 region.elements = surfaces.contactElemSurfaceElements(where);
+                result.m_regions.push_back(std::move(region));
+            });
+        // A ContactSet names its regions in the ID space of ContactElemSurface, ContactPropertyRegion and
+        // ContactMaterialRegion, as a ContactBody names its surface: the elements of the properties, or of the
+        // materials, are the region.
+        forEachCard<model::ContactPropertyRegionTable>(
+            model,
+            [&](const model::ContactPropertyRegionCard& card, model::CardLocation where)
+            {
+                ContactBody region;
+                region.id = card.id;
+                region.source = ContactBodySource::ContactPropertyRegion;
+                region.card = where;
+                if (const auto read = surfaces.read(card.id); read && read->first == where)
+                    region.elements = read->second;
+                result.m_regions.push_back(std::move(region));
+            });
+        forEachCard<model::ContactMaterialRegionTable>(
+            model,
+            [&](const model::ContactMaterialRegionCard& card, model::CardLocation where)
+            {
+                ContactBody region;
+                region.id = card.id;
+                region.source = ContactBodySource::ContactMaterialRegion;
+                region.card = where;
+                if (const auto read = surfaces.read(card.id); read && read->first == where)
+                    region.elements = read->second;
                 result.m_regions.push_back(std::move(region));
             });
         std::stable_sort(result.m_regions.begin(), result.m_regions.end(), byId);
