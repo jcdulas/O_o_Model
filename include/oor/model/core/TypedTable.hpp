@@ -80,7 +80,12 @@ public:
             return;
         const CardT replacement = derived().card(last);
         derived().store(row, replacement);
+        // The card takes the digits its new values were written with, when they were read from text, in place of
+        // those it had (a copy: recording them may move the stored digits).
+        const std::span<const std::uint8_t> read = m_rows.significantDigits(last);
+        const std::vector<std::uint8_t> digits(read.begin(), read.end());
         m_rows.forgetSource(row);
+        m_rows.setSource(row, digits);
         m_rows.kill(last);
     }
 

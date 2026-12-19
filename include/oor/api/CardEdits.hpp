@@ -70,7 +70,8 @@ struct CardView
 [[nodiscard]] std::vector<std::string> cardFields(const Deck& deck, const std::string& source, base::EntityId id);
 
 // Editing. An edited card keeps its place in the deck, its comment and its link to attached results (its card key);
-// its new fields are read and checked as the model reader checks them. Each function changes nothing when it throws:
+// its new fields are read and checked as the model reader checks them, and the digits its reals are written with as
+// text are kept as the reader keeps them. Each function changes nothing when it throws:
 // UsageError for fields the card cannot hold (with the reasons), DuplicateIdError for an ID another card has.
 
 // Sets field `field` (from 1, the numbering of the card's fields: field 1 is the first after the name) to the text

@@ -146,7 +146,7 @@ public:
     // ----------------------------------------------------------------------------------
 
     // The significant digits of the fields of the card in `row`, field 1 first (0 for a field that is blank or not a
-    // real); empty when the card has no numeric source precision or was made or edited since.
+    // real); empty when the card has no numeric source precision: made, or edited since, from values rather than text.
     [[nodiscard]] std::span<const std::uint8_t> significantDigits(std::size_t row) const noexcept
     {
         if (!m_digits)

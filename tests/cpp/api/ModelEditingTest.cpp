@@ -11,7 +11,10 @@
 
 #include <algorithm>
 #include <array>
+#include <cstdint>
 #include <limits>
+#include <span>
+#include <vector>
 
 using namespace oor;
 
@@ -314,3 +317,22 @@ MODEL_EDITING_BATCH(5)
 MODEL_EDITING_BATCH(6)
 MODEL_EDITING_BATCH(7)
 #undef MODEL_EDITING_BATCH
+
+TEST_CASE("an edited card keeps the digits its reals are written with as text", "[api][builder]")
+{
+    const auto deck = api::Deck::createModel();
+    api::addCards(*deck, "IsoMat;1;2.E+5;;0.3\nShellProp;2;1;2.\nShellProp;3;1;2.50\n");
+    const model::Model& model = *deck->model();
+    const std::uint16_t type = *model::CardRegistry::instance().typeIndexOf("ShellProp");
+    const auto digitsOf = [&](base::EntityId id)
+    {
+        const std::span<const std::uint8_t> digits =
+            model.findTable(type)->rows().significantDigits(model.locateOfType(type, id)->row);
+        return std::vector<std::uint8_t>(digits.begin(), digits.end());
+    };
+    REQUIRE_FALSE(digitsOf(2).empty());
+    CHECK(digitsOf(2) != digitsOf(3));
+    api::setCardValue(*deck, "properties", 2, "thickness", "2.50");
+    // As the card read with that text.
+    CHECK(digitsOf(2) == digitsOf(3));
+}
