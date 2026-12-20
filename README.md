@@ -23,9 +23,9 @@ Build, edit and query finite element models through the O_o_Model API in JavaScr
 
 | Interface | Install |
 | --- | --- |
-| JavaScript / WebAssembly | Extract the [Model ZIP](https://github.com/jcdulas/O_o_Model/releases/download/v0.7.1/O_o_Model-wasm.zip) into `model/` next to your script. Use Node.js 24+ or a browser with Memory64 support. |
-| Python | Install the [native wheel](https://pypi.org/project/oo-model/0.7.1/) with `python -m pip install oo-model==0.7.1`. For source builds, see the [native build requirements](docs/python.md#build-and-publish). |
-| C++20 | Build version 0.7.1 [from the sources](#c-from-the-sources) and link `oor::core`. The [O_o vcpkg registry](https://github.com/jcdulas/O_o_vcpkg) has version 0.2.3, with a [CMake example](https://github.com/jcdulas/O_o_vcpkg/tree/main/examples/rod). |
+| JavaScript / WebAssembly | Extract the [Model ZIP](https://github.com/jcdulas/O_o_Model/releases/download/v0.7.2/O_o_Model-wasm.zip) into `model/` next to your script. Use Node.js 24+ or a browser with Memory64 support. |
+| Python | Install the [native wheel](https://pypi.org/project/oo-model/0.7.2/) with `python -m pip install oo-model==0.7.2`. For source builds, see the [native build requirements](docs/python.md#build-and-publish). |
+| C++20 | Build version 0.7.2 [from the sources](#c-from-the-sources) and link `oor::core`. The [O_o vcpkg registry](https://github.com/jcdulas/O_o_vcpkg) has version 0.2.3, with a [CMake example](https://github.com/jcdulas/O_o_vcpkg/tree/main/examples/rod). |
 
 ### C++ from the sources
 
@@ -34,7 +34,7 @@ empty for models in memory; its default value adds the files and needs libhdf5
 ([build profiles](docs/architecture.md#file-adapters)).
 
 ```bash
-git clone --branch v0.7.1 --depth 1 https://github.com/jcdulas/O_o_Model.git
+git clone --branch v0.7.2 --depth 1 https://github.com/jcdulas/O_o_Model.git
 cmake -S O_o_Model -B build/model -G Ninja -DCMAKE_BUILD_TYPE=Release -DOOR_BUILD_TESTS=OFF -DOOR_FORMATS= -DCMAKE_INSTALL_PREFIX="$PWD/sdk"
 cmake --build build/model --target install
 ```
@@ -42,7 +42,7 @@ cmake --build build/model --target install
 Configure the application with `-DCMAKE_PREFIX_PATH` set to that folder, and link the library in its `CMakeLists.txt`:
 
 ```cmake
-find_package(oo-model 0.7.1 CONFIG REQUIRED)
+find_package(oo-model 0.7.2 CONFIG REQUIRED)
 target_link_libraries(my_application PRIVATE oor::core)
 ```
 
@@ -168,7 +168,7 @@ Each WebAssembly test checks its own duration against the same one-second limit.
 The `WebAssembly` workflow builds the package on every push to `main` that changes the sources, runs these tests and
 publishes it as `O_o_Model-wasm.zip` in two [releases](https://github.com/jcdulas/O_o_Model/releases):
 `wasm-latest`, a pre-release that follows the branch, and one release kept for each version of `wasm/package.json`
-(`v0.7.1`, ...), made by the first build of that version and not changed afterwards; the newest of these is the
+(`v0.7.2`, ...), made by the first build of that version and not changed afterwards; the newest of these is the
 latest release of the repository. Raise the version in `wasm/package.json` to keep a new one. Each run also keeps the
 package 90 days as its `O_o_Model-wasm` artifact.
 
