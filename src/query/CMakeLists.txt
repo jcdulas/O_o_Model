@@ -113,6 +113,7 @@ add_library(oor_query STATIC
     named/topology/t6_connections/SpidersQuery.cpp
     named/topology/t6_connections/ConnectionClustersQuery.cpp
     named/topology/t6_connections/ContactNodePairsQuery.cpp
+    named/topology/t6_connections/ContactFacesTableQuery.cpp
     named/topology/t6_connections/ContactPairsTableQuery.cpp
     named/topology/t6_connections/ContactTablesTableQuery.cpp
     named/topology/t6_connections/ConnectionNodesQuery.cpp

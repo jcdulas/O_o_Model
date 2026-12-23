@@ -16,6 +16,7 @@ void addT6Queries(NamedQueryRegistry& registry)
     addConnectionClustersQuery(registry);
     addContactNodePairsQuery(registry);
     addContactPairsTableQuery(registry);
+    addContactFacesTableQuery(registry);
     addContactTablesTableQuery(registry);
     addConnectionNodesQuery(registry);
 }

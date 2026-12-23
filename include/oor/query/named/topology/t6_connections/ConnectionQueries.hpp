@@ -19,6 +19,7 @@ void addSpidersQuery(NamedQueryRegistry& registry);
 void addConnectionClustersQuery(NamedQueryRegistry& registry);
 void addContactNodePairsQuery(NamedQueryRegistry& registry);
 void addContactPairsTableQuery(NamedQueryRegistry& registry);
+void addContactFacesTableQuery(NamedQueryRegistry& registry);
 void addContactTablesTableQuery(NamedQueryRegistry& registry);
 void addConnectionNodesQuery(NamedQueryRegistry& registry);
 

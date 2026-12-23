@@ -1,6 +1,6 @@
 // The tables of the named queries a companion solver reads, on small models: the face a FacePressureLoad names on
-// each solid shape (pressureTable, loadResultant), and the type of the columns of materialsTable whatever materials
-// the model holds.
+// each solid shape (pressureTable, loadResultant), the type of the columns of materialsTable whatever materials the
+// model holds, and the surfaces of the contact bodies (contactFacesTable).
 
 #include "oor/query/named/NamedQueryRegistry.hpp"
 #include "oor/query/operators/ExecutionContext.hpp"
@@ -10,6 +10,7 @@
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 
+#include <algorithm>
 #include <cmath>
 #include <cstdint>
 #include <memory>
@@ -32,10 +33,10 @@ std::shared_ptr<const q::QueryTable> runNamed(const std::string& name, const std
     return q::NamedQueryRegistry::instance().run(name, run);
 }
 
-// The grid points of the face of row `row` of pressureTable.
-std::vector<std::int32_t> faceOf(const q::QueryTable& table, std::size_t row)
+// The grid points of the face of row `row` of a table, in its column `column` (that of pressureTable by default).
+std::vector<std::int32_t> faceOf(const q::QueryTable& table, std::size_t row, const char* column = "faceNodes")
 {
-    const q::QueryColumn& faces = table.column("faceNodes");
+    const q::QueryColumn& faces = table.column(column);
     const auto nodes = faces.child()->as<std::int32_t>();
     const auto begin = static_cast<std::size_t>(faces.listBegin(row));
     const auto length = static_cast<std::size_t>(faces.listLength(row));
@@ -303,5 +304,55 @@ TEST_CASE("the constants of materialsTable are numbers whatever materials the mo
                 CHECK(numberAt(*table, "density", row) == Catch::Approx(ids[row] == 1 ? 7800.0 : 2700.0));
             }
         }
+    }
+}
+
+TEST_CASE("contactFacesTable gives every face of the bodies in contact", "[queries][named][contact]")
+{
+    // Body 1: two cubes one on the other (elements 1 and 2). Body 2: a ShellQuad8 without its last mid-side point and a
+    // ShellTria3 1.2 above them, 0.2 thick and offset by 0.1. Body 3 is in no pair.
+    std::string model = "IsoMat;1;2.E+5;;0.3\nSolidProp;1;1\nShellProp;2;1;0.2;1\n";
+    const char* const corners[4] = {"0.;0.", "1.;0.", "1.;1.", "0.;1."};
+    for (int layer = 0; layer < 3; ++layer)
+        for (int corner = 0; corner < 4; ++corner)
+            model += "Node;" + std::to_string(1 + 4 * layer + corner) + ";;" + corners[corner] + ";" +
+                     std::to_string(layer) + ".\n";
+    model +=
+        "Node;21;;0.;0.;3.2\nNode;22;;1.;0.;3.2\nNode;23;;1.;1.;3.2\nNode;24;;0.;1.;3.2\n"
+        "Node;25;;0.5;0.;3.2\nNode;26;;1.;0.5;3.2\nNode;27;;0.5;1.;3.2\nNode;28;;2.;0.;3.2\n"
+        "SolidHexa;1;1;1;2;3;4;5;6;7;8\nSolidHexa;2;1;5;6;7;8;9;10;11;12\n"
+        "ShellQuad8;3;2;21;22;23;24;25;26;27;;;;;;;;0.1\nShellTria3;4;2;22;28;23;;;0.1\nShellTria3;5;2;22;28;23\n"
+        "ContactElemSurface;1;1;2\nContactElemSurface;2;3;4\nContactElemSurface;3;5\n"
+        "ContactBody;1;ThreeDimensional;Deformable;1\nContactBody;2;ThreeDimensional;Deformable;2\n"
+        "ContactBody;3;ThreeDimensional;Deformable;3\n"
+        "ContactTable;5;;;1;;;Secondary;2;0.1;;;;1;Primary;1\n";
+    const auto table = runNamed("contactFacesTable", model);
+    // The two cubes have ten faces outside, the one between them is no surface; then the two shells.
+    REQUIRE(table->rowCount() == 12);
+    const auto bodies = table->column("body").as<std::int32_t>();
+    const auto elements = table->column("elementId").as<std::int32_t>();
+    for (std::size_t row = 0; row < 10; ++row)
+    {
+        INFO(row);
+        CHECK(bodies[row] == 1);
+        CHECK(elements[row] == (row < 5 ? 1 : 2));
+        CHECK(table->column("isShell").boolAt(row) == false);
+        CHECK(numberAt(*table, "halfThickness", row) == 0.0);
+        Face face = faceOf(*table, row, "face");
+        std::sort(face.begin(), face.end());
+        CHECK(face != Face{5, 6, 7, 8});
+    }
+    const std::size_t triangle = elements[10] == 4 ? 10 : 11;
+    const std::size_t quadrilateral = 21 - triangle;
+    CHECK(elements[triangle] == 4);
+    CHECK(faceOf(*table, triangle, "face") == Face{22, 28, 23});
+    CHECK(elements[quadrilateral] == 3);
+    CHECK(faceOf(*table, quadrilateral, "face") == Face{21, 22, 23, 24, 25, 26, 27, 0});
+    for (const std::size_t row : {triangle, quadrilateral})
+    {
+        CHECK(bodies[row] == 2);
+        CHECK(table->column("isShell").boolAt(row) == true);
+        CHECK(numberAt(*table, "halfThickness", row) == Catch::Approx(0.1));
+        CHECK(numberAt(*table, "offset", row) == Catch::Approx(0.1));
     }
 }

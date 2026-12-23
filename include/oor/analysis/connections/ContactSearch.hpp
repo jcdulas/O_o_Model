@@ -105,6 +105,8 @@ public:
     [[nodiscard]] const std::vector<ContactPair>& pairs() const noexcept { return m_pairs; }
     // Parallel to pairs().
     [[nodiscard]] const std::vector<ContactPairResult>& results() const noexcept { return m_results; }
+    // The surface of a body. Precondition: `body` is the secondary or the primary body of a pair of pairs().
+    [[nodiscard]] const ContactSurface& surfaceOf(const ContactBody& body) const { return m_surfaces->surfaceOf(body); }
     // True when the pairs come from tables (a pair that does not meet is then reported by `contact.pair-apart`).
     [[nodiscard]] bool fromTables() const noexcept { return m_fromTables; }
     [[nodiscard]] bool isEmpty() const noexcept { return m_pairs.empty(); }
